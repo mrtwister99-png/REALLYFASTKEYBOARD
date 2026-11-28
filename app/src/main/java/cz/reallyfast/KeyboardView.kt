@@ -523,6 +523,7 @@ class KeyboardView(context: Context) : View(context) {
     private var paintFx: PaintFx? = null
     private var ringFx: RingFx? = null
     private var burstFx: BurstFx? = null
+    private var fillFx: FillFx? = null
     // Rozprsknuti cary: 32 bodu podel cary (v souradnicich ohraniceni), cas zacatku a ohraniceni.
     private val burstPts = FloatArray(TRAIL_BURST_N * 2)
     private var burstAt = 0L
@@ -840,6 +841,7 @@ class KeyboardView(context: Context) : View(context) {
         if (paintFx == null) paintFx = try { PaintFx() } catch (_: Throwable) { null }
         if (ringFx == null) ringFx = try { RingFx() } catch (_: Throwable) { null }
         if (burstFx == null) burstFx = try { BurstFx() } catch (_: Throwable) { null }
+        if (fillFx == null) fillFx = try { FillFx() } catch (_: Throwable) { null }
         popEffect = s.tapEffect == "pop"
         glowFlipStyle = s.glowStyle == "flip"
         bgDir = gradDirCode(s.bgGradDir)
@@ -1608,6 +1610,21 @@ class KeyboardView(context: Context) : View(context) {
                 val ghh = gk.h / 2f - padY
                 gfx.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, ga, if (gk.neonCol != 0) gk.neonCol else neon)
             }
+            if (glowActive && !glowFill) {
+                // Neon po tahu: zare kolem klaves slova (stejny shader), barvy jako u rozsviceni klaves.
+                for (ki in keys.indices) {
+                    val gk = keys[ki]
+                    if (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE) continue
+                    val ga = glowAmount(ki, now)
+                    if (ga <= 0f) continue
+                    val gcx = gk.vx + gk.vw / 2f
+                    val gcy = gk.y + gk.h / 2f
+                    val ghw = gk.vw / 2f - padX
+                    val ghh = gk.h / 2f - padY
+                    val gc = (swipeGlowCol(ga, -1, gcx) and 0x00FFFFFF) or 0xFF000000.toInt()
+                    gfx.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, ga, gc)
+                }
+            }
         }
 
         for (ki in keys.indices) {
@@ -1703,15 +1720,7 @@ class KeyboardView(context: Context) : View(context) {
             val glow = if (glowActive && !glowFill) glowAmount(ki, now) else 0f
             val fillSide = if (glowActive && glowFill) glowSide[ki] else -1
             // Duha: v postupnem stylu podle poradi pismene ve slove, ve vybarveni podle vodorovne polohy klavesy.
-            val gCol = when {
-                glowRainbow && glow > 0f -> rainbow(if (glowCount > 1) glowHit / (glowCount - 1f) else 0f)
-                glowRainbow && fillSide >= 0 -> rainbow(cx / max(1f, width.toFloat()))
-                glowRainbow -> glowColor
-                // Druha barva: pismena slova se strida (licha = barva 2); ve vybarveni podle sloupce klavesy.
-                glowCol2 != 0 && glow > 0f -> if (glowHit % 2 == 0) glowColor else glowCol2
-                glowCol2 != 0 && fillSide >= 0 -> if ((cx / max(1f, width / 10f)).toInt() % 2 == 0) glowColor else glowCol2
-                else -> glowColor
-            }
+            val gCol = swipeGlowCol(glow, fillSide, cx)
             val gText = if (glowRainbow || glowCol2 != 0) textOn(gCol) else glowText
             if (glow > 0f) keyColor = tint(keyColor, gCol, glow)
             val neonA = if (k.neonAt != 0L) neonAmount(k, now) else 0f
@@ -1762,20 +1771,8 @@ class KeyboardView(context: Context) : View(context) {
                 paintFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, paintFlood, paintA, paintSeed, paintCols[pIdx], paintCols[(pIdx + 1) % paintCols.size])
             }
             if (fillSide >= 0 && fillAlpha > 0f) {
-                // Vybarveni: klavesa se zleva / zprava / zdola / shora zaplni barvou, orezano na cast klavesy.
-                val w = hw * 2f
-                val h = hh * 2f
-                when (fillSide) {
-                    GLOW_SIDE_LTR -> clip.set(rect.left, rect.top, rect.left + w * fillProgress, rect.bottom)
-                    GLOW_SIDE_RTL -> clip.set(rect.right - w * fillProgress, rect.top, rect.right, rect.bottom)
-                    GLOW_SIDE_BTT -> clip.set(rect.left, rect.bottom - h * fillProgress, rect.right, rect.bottom)
-                    GLOW_SIDE_TTB -> clip.set(rect.left, rect.top, rect.right, rect.top + h * fillProgress)
-                }
-                fill.color = (gCol and 0x00FFFFFF) or ((255f * fillAlpha).toInt().coerceIn(0, 255) shl 24)
-                canvas.save()
-                canvas.clipRect(clip)
-                canvas.drawRoundRect(rect, radius, radius, fill)
-                canvas.restore()
+                // Vybarveni (shader): klavesa se zleva / zprava / zdola / shora zaplni barvou z 0 na 100 %, pak vybledne.
+                fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, fillProgress, fillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt())
             }
 
             // Doznivani barvy po projeti tahem a po klepnuti: spolecne pro znak i obrys (bez alokace).
@@ -1881,6 +1878,18 @@ class KeyboardView(context: Context) : View(context) {
                 }
             }
 
+            if (k.plasmaAt != 0L) {
+                // Plazma: shader jen pres tuhle klavesu, pak nic.
+                val pt = now - k.plasmaAt
+                val fx = plasma
+                if (pt >= PLASMA_MS || fx == null) {
+                    k.plasmaAt = 0L
+                } else if (pt >= 0L) {
+                    animating = true
+                    val pc2 = if (neon2 != 0 && !neon2Rainbow) (if (nc == neon) neon2 else neon) else Theme.blend(nc, WHITE, 0.55f)
+                    fx.draw(canvas, cx - hw, cy - hh, hw * 2f, hh * 2f, radius, pt / PLASMA_MS.toFloat(), k.plasmaX, k.plasmaY, nc, pc2)
+                }
+            }
             if (k.ringAt != 0L) {
                 // Vlna pri prejeti klavesy / pulz pri spatnem tahu (shader), orezano na klavesu.
                 val rt = now - k.ringAt
@@ -3458,6 +3467,16 @@ class KeyboardView(context: Context) : View(context) {
      * Intenzita rozsviceni klavesy 0..1 ve stylu "postupne": rozsviti se na prvni pozici pismene ve slove
      * (plynule, zpomalene) a zustane svitit; po prodleve zhasnou vsechna pismena spolecne.
      */
+    /** Barva klavesy po tahu: duha, nebo dve barvy (v postupnem stylu podle poradi pismene, ve vybarveni podle sloupce klavesy). */
+    private fun swipeGlowCol(glow: Float, fillSide: Int, cx: Float): Int = when {
+        glowRainbow && glow > 0f -> rainbow(if (glowCount > 1) glowHit / (glowCount - 1f) else 0f)
+        glowRainbow && fillSide >= 0 -> rainbow(cx / max(1f, width.toFloat()))
+        glowRainbow -> glowColor
+        glowCol2 != 0 && glow > 0f -> if (glowHit % 2 == 0) glowColor else glowCol2
+        glowCol2 != 0 && fillSide >= 0 -> if ((cx / max(1f, width / 10f)).toInt() % 2 == 0) glowColor else glowCol2
+        else -> glowColor
+    }
+
     private fun glowAmount(index: Int, now: Long): Float {
         glowHit = -1
         val elapsed = now - glowStart

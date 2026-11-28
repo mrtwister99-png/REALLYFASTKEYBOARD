@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.64 – 2026-11-28
+Plazma se zase ukazuje (kreslení omylem zmizelo při přepisu Obvodu); Výplň po tahu (0–100 % ze 4 stran) a Neon po tahu jsou shadery: výplň s měkkou zvlněnou hranou a leskem, neon se září kolem kláves slova.
+
 ## 1.63 – 2026-11-28
 Přepínač jazyka aplikace CZ / EN hned u Aktivace (výchozí čeština, nezávisle na jazyku systému); platí pro obrazovky i klávesnici a po změně se rozhraní postaví znovu.
 
