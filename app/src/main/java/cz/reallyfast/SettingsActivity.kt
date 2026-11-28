@@ -268,15 +268,15 @@ class SettingsActivity : SettingsScreen() {
         badge.setTextColor(0xFF10B981.toInt())
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 39f)
         badge.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        // Kdyz je klavesnice aktivni, misto znaku je obrazek zatrzitka: vyplneny (yo1) a obrys (yo2) pres sebe.
+        // Kdyz je klavesnice aktivni, misto znaku je obrazek zatrzitka: vyplneny a obrys, stejne jako u kroku 1 a 2 pres sebe.
         val badgeBox = FrameLayout(this)
         badgeBox.addView(badge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val check = FrameLayout(this)
         val checkFill = android.widget.ImageView(this)
-        checkFill.setImageResource(R.drawable.yo1)
+        checkFill.setImageResource(R.drawable.ic_check_fill)
         val checkLine = android.widget.ImageView(this)
-        checkLine.setImageResource(R.drawable.yo2)
-        checkLine.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        checkLine.setImageResource(R.drawable.ic_check_line)
+        checkLine.setColorFilter(dim, android.graphics.PorterDuff.Mode.SRC_IN)
         check.addView(checkFill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         check.addView(checkLine, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         check.visibility = View.GONE
