@@ -267,20 +267,24 @@ fn rows_for(qwertz: bool, mode: u8, number_row: bool, space_label: &str, bottom:
     let mut rows = Vec::with_capacity(5);
     match mode {
         MODE_SYMBOLS => {
+            // Strana 1/2 (podle vzoru Samsung klavesnice): cislice, operatory, znaky na shift, interpunkce.
             rows.push(char_row("1234567890"));
-            rows.push(char_row("@#&_-+()/*"));
+            rows.push(char_row("+×÷=/_<>[]"));
+            rows.push(char_row("!@#$%^&*()"));
             rows.push(wrap_specials(
-                special(1.5, CODE_SYMBOLS2, KIND_MODE, "=\\<", "Další symboly"),
-                char_row("\"':;!?€"),
+                special(1.5, CODE_SYMBOLS2, KIND_MODE, "1/2", "Další symboly"),
+                char_row("-'\":;,?"),
                 backspace(),
             ));
         }
         MODE_SYMBOLS2 => {
-            rows.push(char_row("~`|•√π÷×§∆"));
-            rows.push(char_row("£$€¥^°={}\\"));
+            // Strana 2/2: dalsi symboly a meny.
+            rows.push(char_row("~`|•√π¶∆§©"));
+            rows.push(char_row("£¢€¥^°={}\\"));
+            rows.push(char_row("®™%≠≈±¿¡«»"));
             rows.push(wrap_specials(
-                special(1.5, CODE_SYMBOLS, KIND_MODE, "?123", "Symboly a čísla"),
-                char_row("%[]<>≠≈"),
+                special(1.5, CODE_SYMBOLS, KIND_MODE, "2/2", "Symboly a čísla"),
+                char_row("…“”‘’‹›"),
                 backspace(),
             ));
         }
@@ -307,10 +311,8 @@ fn rows_for(qwertz: bool, mode: u8, number_row: bool, space_label: &str, bottom:
 pub fn row_count(mode: u8, number_row: bool) -> usize {
     if mode == MODE_LETTERS && !number_row {
         4
-    } else if mode == MODE_LETTERS {
-        5
     } else {
-        4
+        5
     }
 }
 
@@ -617,12 +619,16 @@ mod tests {
         }
         let s1 = Layout::build(1440.0, 1000.0, true, MODE_SYMBOLS, true, "x");
         assert_eq!(row_chars(&s1, 0), "1234567890");
-        assert_eq!(row_chars(&s1, 1), "@#&_-+()/*");
-        assert_eq!(row_chars(&s1, 2), "\"':;!?€");
+        assert_eq!(row_chars(&s1, 1), "+×÷=/_<>[]");
+        assert_eq!(row_chars(&s1, 2), "!@#$%^&*()");
+        assert_eq!(row_chars(&s1, 3), "-'\":;,?");
+        assert_eq!(s1.rows, 5);
         let s2 = Layout::build(1440.0, 1000.0, true, MODE_SYMBOLS2, true, "x");
-        assert_eq!(row_chars(&s2, 0), "~`|•√π÷×§∆");
-        assert_eq!(row_chars(&s2, 1), "£$€¥^°={}\\");
-        assert_eq!(row_chars(&s2, 2), "%[]<>≠≈");
+        assert_eq!(row_chars(&s2, 0), "~`|•√π¶∆§©");
+        assert_eq!(row_chars(&s2, 1), "£¢€¥^°={}\\");
+        assert_eq!(row_chars(&s2, 2), "®™%≠≈±¿¡«»");
+        assert_eq!(row_chars(&s2, 3), "…“”‘’‹›");
+        assert_eq!(s2.rows, 5);
     }
 
     #[test]

@@ -5,6 +5,9 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.66 – 2026-11-28
+Symboly přeskládané podle Samsung klávesnice: strana 1/2 má pět řad (číslice, + × ÷ = / _ < > [ ], ! @ # $ % ^ & * ( ), - ' " : ; , ?), € už není vedle otazníku a je na straně 2/2; tlačítko přepínání stran je „1/2“ a „2/2“.
+
 ## 1.64 – 2026-11-28
 Plazma se zase ukazuje (kreslení omylem zmizelo při přepisu Obvodu); Výplň po tahu (0–100 % ze 4 stran) a Neon po tahu jsou shadery: výplň s měkkou zvlněnou hranou a leskem, neon se září kolem kláves slova.
 
