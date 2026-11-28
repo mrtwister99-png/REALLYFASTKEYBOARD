@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.63 – 2026-11-28
+Přepínač jazyka aplikace CZ / EN hned u Aktivace (výchozí čeština, nezávisle na jazyku systému); platí pro obrazovky i klávesnici a po změně se rozhraní postaví znovu.
+
 ## 1.62 – 2026-11-28
 Chycený čtvereček posuvníku se změní na samotný obrys bez výplně a po puštění se výplň vrátí.
 

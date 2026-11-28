@@ -41,9 +41,18 @@ abstract class BaseScreen : Activity() {
         return c
     }
 
+    /** Jazyk rozhrani, se kterym se obrazovka vytvorila; po zmene jinde (prepinac u aktivace) se pri navratu postavi znovu. */
+    private var langAtAttach = ""
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        langAtAttach = UiLang.get(newBase)
+        super.attachBaseContext(UiLang.wrap(newBase))
+    }
+
     override fun onResume() {
         super.onResume()
         for (c in chevrons) c.reset()
+        if (langAtAttach.isNotEmpty() && UiLang.get(this) != langAtAttach) recreate()
     }
 
     /** Prave otevrena bublina (napoveda, editor klavesy); nejvyse jedna. */

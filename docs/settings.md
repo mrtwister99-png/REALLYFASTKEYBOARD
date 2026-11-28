@@ -176,3 +176,5 @@ Počet nastavení: **94**.
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `settings_version` | `2` | interní | Verze schématu nastavení; slouží k migracím výchozích hodnot (starý soubor bez pole = 0). | neviditelné |
+
+**Mimo `settings.json`:** jazyk rozhraní aplikace (CZ / EN, výchozí čeština nezávisle na systému) je v preferencích `ui_lang` a přepíná se u Aktivace na úvodní obrazovce; platí pro obrazovky i klávesnici.

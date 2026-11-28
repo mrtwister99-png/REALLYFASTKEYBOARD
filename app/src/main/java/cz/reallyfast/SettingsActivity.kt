@@ -230,6 +230,34 @@ class SettingsActivity : SettingsScreen() {
 
         // Aktivace
         var box = section(container, getString(R.string.sec_setup))
+        // Prepinac jazyka aplikace CZ / EN (vychozi cesky), hned u aktivace.
+        val langRow = LinearLayout(this)
+        langRow.gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+        val curLang = UiLang.get(this)
+        for ((code, caption) in listOf(UiLang.CS to "CZ", UiLang.EN to "EN")) {
+            val on = code == curLang
+            val pill = TextView(this)
+            pill.text = caption
+            pill.gravity = Gravity.CENTER
+            pill.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            pill.setTextColor(if (on) onAccent else text)
+            pill.background = rounded(if (on) accent else field, dp(15f).toFloat())
+            pill.contentDescription = getString(R.string.ui_language)
+            pill.setOnClickListener {
+                if (!on) {
+                    UiLang.set(this, code)
+                    recreate()
+                }
+            }
+            val plp = LinearLayout.LayoutParams(dp(52f), dp(30f))
+            plp.leftMargin = dp(8f)
+            langRow.addView(pill, plp)
+        }
+        val llp = rowParams()
+        llp.topMargin = dp(10f)
+        box.addView(langRow, llp)
         // Stav klavesnice: velke barevne policko se symbolem (zelena = aktivni, oranzova = zapnuta, cervena = vypnuta).
         val card = LinearLayout(this)
         card.gravity = Gravity.CENTER_VERTICAL

@@ -117,6 +117,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onCreate() {
         super.onCreate()
+        // Jazyk rozhrani (CZ / EN z nastaveni) hned na zacatku, aby se pohled klavesnice postavil ve spravnem jazyce.
+        UiLang.applyTo(this, "")
+        appliedUiLang = UiLang.get(this)
         RustBridge.init(this)
         RustBridge.listeners.add(settingsListener)
         clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
@@ -334,8 +337,17 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     @SuppressLint("InlinedApi") // IME_FLAG_NO_PERSONALIZED_LEARNING je konstanta int, na API 24 se jen vlozi hodnota
+    /** Jazyk rozhrani, na ktery jsou prave prepnuta zdroje sluzby (prazdny = jeste ne). */
+    private var appliedUiLang = ""
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        // Jazyk rozhrani (CZ / EN z nastaveni): pri zmene se prepnou zdroje a pohled klavesnice se postavi znovu.
+        val firstLang = appliedUiLang.isEmpty()
+        if (UiLang.applyTo(this, appliedUiLang)) {
+            appliedUiLang = UiLang.get(this)
+            if (!firstLang) setInputView(onCreateInputView())
+        }
         calmShoal()
         val type = info?.inputType ?: 0
         val cls = type and InputType.TYPE_MASK_CLASS
