@@ -921,6 +921,7 @@ class AppearanceActivity : SettingsScreen() {
         items.add { m["key_text_percent"] = int(90, 130) }
         items.add { m["key_shadow"] = r.nextBoolean() }
         items.add { m["special_outline"] = r.nextBoolean() }
+        items.add { m["paint_more"] = r.nextBoolean() }
         items.add { m["number_divider"] = r.nextBoolean() }
         items.add { m["outline_width_dp"] = int(1, 6) }
         items.add { m["key_color2"] = rb(hex()); m["key_grad_dir"] = dir() }
@@ -1227,7 +1228,17 @@ class AppearanceActivity : SettingsScreen() {
             val j = RustBridge.settings.json
             j.optBoolean("key_glow") && j.optString("tap_effect") == "paint"
         }
-        colorRow(s, R.string.neon_color, "neon_color")
+        // Barva efektu: u efektu Barvy ji nahrazuji tri vzorky nad tim, proto se tam skryje.
+        val neonRow = LinearLayout(this)
+        neonRow.orientation = LinearLayout.VERTICAL
+        s.addView(neonRow, rowParams())
+        colorRow(neonRow, R.string.neon_color, "neon_color")
+        val applyNeonRow = {
+            val j = RustBridge.settings.json
+            neonRow.visibility = if (j.optBoolean("key_glow") && j.optString("tap_effect") == "paint") View.GONE else View.VISIBLE
+        }
+        applyNeonRow()
+        fontPainters.add { applyNeonRow() }
     }
 
     /** 3. II. Barva znaku, barva obrysu a druha barva efektu po klepnuti. */
@@ -1237,9 +1248,17 @@ class AppearanceActivity : SettingsScreen() {
         colorRow(s, R.string.outline_tap_color, "outline_tap_color", allowAuto = true)
         // Druha barva efektu: Neon a Duch ji strida, Glitch losuje; Barvy maji dalsi tri barvy; Vybuch a Rez ji pouzivaji take.
         colorRow(s, R.string.tap_key_color2, "neon_color2", allowAuto = true, allowRainbow = true)
+        // Efekt Barvy: prepinac, zda se strida jen tri barvy z I, nebo i dalsi tri odsud.
+        val paintOn = { val j = RustBridge.settings.json; j.optBoolean("key_glow") && j.optString("tap_effect") == "paint" }
+        val moreBox = LinearLayout(this)
+        moreBox.orientation = LinearLayout.VERTICAL
+        s.addView(moreBox, rowParams())
+        switchRow(moreBox, R.string.paint_more, "paint_more", hintRes = R.string.paint_more_hint)
+        val applyMore = { moreBox.visibility = if (paintOn()) View.VISIBLE else View.GONE }
+        applyMore()
+        fontPainters.add { applyMore() }
         colorDotsRow(s, listOf(R.string.paint_color4 to "paint_color4", R.string.paint_color5 to "paint_color5", R.string.paint_color6 to "paint_color6")) {
-            val j = RustBridge.settings.json
-            j.optBoolean("key_glow") && j.optString("tap_effect") == "paint"
+            paintOn() && RustBridge.settings.json.optBoolean("paint_more")
         }
     }
 

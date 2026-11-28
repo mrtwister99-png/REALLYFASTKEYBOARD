@@ -453,7 +453,8 @@ class SettingsActivity : SettingsScreen() {
             enabled -> 0xFFF59E0B.toInt()
             else -> 0xFFEF4444.toInt()
         }
-        statusBadge?.text = if (active) "✓" else if (enabled) "!" else "✕"
+        statusBadge?.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (active) 26f else 39f)
+        statusBadge?.text = if (active) "1+2" else if (enabled) "!" else "✕"
         // Kdyz je klavesnice aktivni, kazde kolo se pri kazdem pootoceni toci nahodnym smerem.
         for (g in gearViews) g.randomDirection = active
         // Symbol bez vyplneneho kolecka: jen znak v barve stavu.

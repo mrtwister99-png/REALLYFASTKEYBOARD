@@ -542,6 +542,8 @@ class KeyboardView(context: Context) : View(context) {
     // Efekt "barvy": pevna tabulka obarvenych klaves podle `src` (index barvy, cas obarveni, doba drzeni); jen v pameti.
     private var paintEffect = false
     private val paintCols = IntArray(6)
+    // Kolik barev efektu Barvy se strida: 3, nebo 6 (prepinac "dalsi tri barvy").
+    private var paintCount = 3
     private val paintSrc = IntArray(PAINT_SLOTS)
     private val paintIdx = IntArray(PAINT_SLOTS) { -1 }
     private val paintAt = LongArray(PAINT_SLOTS)
@@ -882,6 +884,7 @@ class KeyboardView(context: Context) : View(context) {
         paintCols[3] = Theme.parse(s.paintColor4, 0xFF22C55E.toInt())
         paintCols[4] = Theme.parse(s.paintColor5, 0xFFFFD60A.toInt())
         paintCols[5] = Theme.parse(s.paintColor6, 0xFFEC4899.toInt())
+        paintCount = if (s.paintMore) 6 else 3
         digitTextCol = Theme.parse(s.digitTextColor, 0)
         digitKeyCol = Theme.parse(s.digitKeyColor, 0)
         digitKeyCol2 = Theme.parse(s.digitKeyColor2, 0)
@@ -1768,7 +1771,7 @@ class KeyboardView(context: Context) : View(context) {
             }
             if (paintA > 0f && !accentKey && pIdx >= 0) {
                 // Barvy: vlna barvy se rozleje po klavese (shader), po case vybledne.
-                paintFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, paintFlood, paintA, paintSeed, paintCols[pIdx], paintCols[(pIdx + 1) % paintCols.size])
+                paintFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, paintFlood, paintA, paintSeed, paintCols[pIdx], paintCols[(pIdx + 1) % paintCount])
             }
             if (fillSide >= 0 && fillAlpha > 0f) {
                 // Vybarveni (shader): klavesa se zleva / zprava / zdola / shora zaplni barvou z 0 na 100 %, pak vybledne.
@@ -3437,7 +3440,7 @@ class KeyboardView(context: Context) : View(context) {
         paintIdx[slot] = paintNext
         paintAt[slot] = now
         paintHold[slot] = PAINT_MIN_MS + random.nextInt(PAINT_SPAN_MS + 1)
-        paintNext = (paintNext + 1) % paintCols.size
+        paintNext = (paintNext + 1) % paintCount
     }
 
     /** Tah misto klepnuti: vrati posledni obarveni. */

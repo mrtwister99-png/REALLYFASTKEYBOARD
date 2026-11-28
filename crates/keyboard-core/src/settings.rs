@@ -36,7 +36,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "outline_tap_color", "outline_hover_color",
     "outline_passed_color", "outline_width_dp", "char_outline", "char_outline_color",
-    "special_outline", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
+    "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
 ];
@@ -232,6 +232,8 @@ pub struct Settings {
     pub key_font: String,
     /// Obrys specialnich klaves (Shift, ?123, Backspace) v barve akcentu.
     pub special_outline: bool,
+    /// Efekt Barvy: false = jen tri barvy (paint_color1-3), true = i dalsi tri (paint_color4-6).
+    pub paint_more: bool,
     /// Druha barva stopy za prstem: konec stopy ("" = jen jedna barva).
     pub trail_color2: String,
     /// Druha barva pismen po uspesnem tahu: pismena plynule prechazeji z `glow_color` do teto barvy ("" = vypnuto).
@@ -360,6 +362,7 @@ impl Settings {
             trail_width_dp: 4,
             key_font: "system".into(),
             special_outline: true,
+            paint_more: false,
             trail_color2: String::new(),
             glow_color2: String::new(),
             tap_text_color2: String::new(),
@@ -1216,6 +1219,12 @@ mod tests {
         let old = Settings::from_json(r#"{"theme":"light"}"#).unwrap();
         assert_eq!(old.key_color2, "");
         assert_eq!(old.paint_color2, "#FF5100");
+        // dalsi tri barvy efektu Barvy: vychozi vypnuto, kulata cesta
+        assert!(!old.paint_more);
+        let on = Settings::from_json(r#"{"paint_more":true}"#).unwrap();
+        assert!(on.paint_more);
+        assert!(Settings::from_json(&on.to_json()).unwrap().paint_more);
+        assert!(STYLE_KEYS.contains(&"paint_more"));
     }
 
     #[test]

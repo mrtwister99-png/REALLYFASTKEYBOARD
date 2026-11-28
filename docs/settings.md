@@ -122,6 +122,7 @@ Počet nastavení: **94**.
 | `paint_color1` | `#0080FF` | `#RRGGBB` | Efekt Barvy: první barva v pořadí. | Pokročilé → Efekty |
 | `paint_color2` | `#FF5100` | `#RRGGBB` | Efekt Barvy: druhá barva v pořadí. | Pokročilé → Efekty |
 | `paint_color3` | `#6A02E8` | `#RRGGBB` | Efekt Barvy: třetí barva v pořadí. | Pokročilé → Efekty |
+| `paint_more` | `false` | zap / vyp | Efekt Barvy: střídají se jen tři barvy (I), nebo i další tři (II). | Animace po kliknutí II |
 | `paint_color4` | `#22C55E` | `#RRGGBB` | Efekt Barvy: čtvrtá barva v pořadí. | Animace po kliknutí II |
 | `paint_color5` | `#FFD60A` | `#RRGGBB` | Efekt Barvy: pátá barva v pořadí. | Animace po kliknutí II |
 | `paint_color6` | `#EC4899` | `#RRGGBB` | Efekt Barvy: šestá barva v pořadí. | Animace po kliknutí II |

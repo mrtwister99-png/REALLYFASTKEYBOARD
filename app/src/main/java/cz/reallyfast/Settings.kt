@@ -126,6 +126,7 @@ class Settings(val json: JSONObject) {
 
     /** Obrys specialnich klaves (Shift, ?123, Backspace) v barve akcentu. */
     val specialOutline: Boolean get() = json.optBoolean("special_outline", true)
+    val paintMore: Boolean get() = json.optBoolean("paint_more", false)
 
     /** Druhe barvy stavu: konec stopy, konec prechodu pismen po tahu, druha barva znaku / obrysu po klepnuti. */
     val trailColor2: String get() = json.optString("trail_color2", "")
