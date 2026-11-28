@@ -63,6 +63,7 @@ class SettingsActivity : SettingsScreen() {
     private var statusView: TextView? = null
     private var statusCard: LinearLayout? = null
     private var statusBadge: TextView? = null
+    private var statusCheck: View? = null
     private var gearViews: List<GearView> = emptyList()
     private var swipeLogButton: TextView? = null
     private var enableButton: TextView? = null
@@ -267,7 +268,21 @@ class SettingsActivity : SettingsScreen() {
         badge.setTextColor(0xFF10B981.toInt())
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 39f)
         badge.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        card.addView(badge, LinearLayout.LayoutParams(dp(78f), dp(78f)))
+        // Kdyz je klavesnice aktivni, misto znaku je obrazek zatrzitka: vyplneny (yo1) a obrys (yo2) pres sebe.
+        val badgeBox = FrameLayout(this)
+        badgeBox.addView(badge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val check = FrameLayout(this)
+        val checkFill = android.widget.ImageView(this)
+        checkFill.setImageResource(R.drawable.yo1)
+        val checkLine = android.widget.ImageView(this)
+        checkLine.setImageResource(R.drawable.yo2)
+        checkLine.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        check.addView(checkFill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        check.addView(checkLine, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        check.visibility = View.GONE
+        badgeBox.addView(check, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        statusCheck = check
+        card.addView(badgeBox, LinearLayout.LayoutParams(dp(78f), dp(78f)))
         val st = label("", 17f, text)
         st.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         st.setPadding(dp(14f), 0, 0, 0)
@@ -453,8 +468,8 @@ class SettingsActivity : SettingsScreen() {
             enabled -> 0xFFF59E0B.toInt()
             else -> 0xFFEF4444.toInt()
         }
-        statusBadge?.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (active) 26f else 39f)
-        statusBadge?.text = if (active) "1+2" else if (enabled) "!" else "✕"
+        statusBadge?.text = if (active) "" else if (enabled) "!" else "✕"
+        statusCheck?.visibility = if (active) View.VISIBLE else View.GONE
         // Kdyz je klavesnice aktivni, kazde kolo se pri kazdem pootoceni toci nahodnym smerem.
         for (g in gearViews) g.randomDirection = active
         // Symbol bez vyplneneho kolecka: jen znak v barve stavu.
