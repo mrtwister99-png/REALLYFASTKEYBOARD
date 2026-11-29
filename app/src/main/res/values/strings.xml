@@ -131,6 +131,9 @@
     <string name="swipe_log_import_failed">Soubor se nepodařilo načíst</string>
     <string name="share_message">Můj design klávesnice fAZT! Zadáš ho v aplikaci: Záloha a obnova → Zadat kód.\n\n%1$s</string>
     <string name="share_caption">fAZT! · design klávesnice</string>
+    <string name="share_code_pick">Do kterého profilu design uložit?</string>
+    <string name="share_code_overwrite">Opravdu chcete přepsat profil číslo %1$d?</string>
+    <string name="share_code_applied_slot">Design uložen do profilu %1$d a nastaven</string>
     <string name="ui_language">Jazyk aplikace</string>
     <string name="voice_learn_saved">Povel uložen</string>
     <string name="styles">Připravené styly</string>

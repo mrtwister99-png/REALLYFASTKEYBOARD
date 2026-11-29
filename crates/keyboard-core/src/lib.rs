@@ -90,6 +90,7 @@ pub const OP_STYLE_DEFAULT: i32 = 55;
 pub const OP_SHARE_EXPORT: i32 = 56;
 pub const OP_SHARE_IMPORT: i32 = 57;
 pub const OP_SWIPE_LOG_IMPORT: i32 = 58;
+pub const OP_SLOTS_USED: i32 = 59;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -253,16 +254,29 @@ impl Engine {
         serde_json::to_string(&self.settings.share_snapshot()).unwrap_or_default()
     }
 
-    /// Pouzije cizi vzhled (JSON objekt); false = nic pouzitelneho, nastaveni se nezmeni.
-    pub fn share_import(&mut self, json: &str) -> bool {
-        let Ok(serde_json::Value::Object(slot)) = serde_json::from_str::<serde_json::Value>(json) else { return false };
-        match self.settings.with_share(&slot) {
+    /// Pouzije cizi vzhled (JSON objekt) a ulozi ho do slotu stylu `slot` (0..STYLE_SLOTS; jiny index = jen pouzit);
+    /// false = nic pouzitelneho, nastaveni se nezmeni.
+    pub fn share_import(&mut self, json: &str, slot: i64) -> bool {
+        let Ok(serde_json::Value::Object(shared)) = serde_json::from_str::<serde_json::Value>(json) else { return false };
+        match self.settings.with_share(&shared) {
             Some(s) => {
                 self.set_settings(s);
+                self.save_style(slot);
                 true
             }
             None => false,
         }
+    }
+
+    /// Ktere sloty stylu uz maji vlastni (zmeneny) styl: retezec "10100" (1 = slot se lisi od vychoziho).
+    pub fn style_slots_used(&self) -> String {
+        (0..settings::STYLE_SLOTS)
+            .map(|i| {
+                let cur = self.settings.style_slots.get(i).and_then(|v| v.as_object());
+                let def = settings::default_style_slot(i);
+                if cur.is_some() && cur != def.as_ref() { '1' } else { '0' }
+            })
+            .collect()
     }
 
     /// Nacte VYCHOZI vzhled slotu `slot` (ne ulozeny): ulozeny slot se nemeni, ostatni nastaveni zustane.
@@ -940,6 +954,7 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
             Vec::new()
         }
         OP_SWIPE_LOG_COUNT => e.swipe_log_count().to_string().into_bytes(),
+        OP_SLOTS_USED => e.style_slots_used().into_bytes(),
         OP_SWIPE_LOG_IMPORT => e.import_swipe_log(&sa).to_string().into_bytes(),
         OP_BACKUP_EXPORT => e.export_backup(now).into_bytes(),
         OP_BACKUP_IMPORT => e.import_backup(&sa).to_string().into_bytes(),
@@ -1013,7 +1028,7 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
         }
         OP_SHARE_EXPORT => e.share_export().into_bytes(),
         OP_SHARE_IMPORT => {
-            if e.share_import(&sa) {
+            if e.share_import(&sa, num) {
                 e.settings().to_json().into_bytes()
             } else {
                 Vec::new()
@@ -1736,5 +1751,23 @@ mod tests {
 
         *engine() = None; // zavrit databazi pred smazanim adresare
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn share_import_saves_into_chosen_slot() {
+        let mut a = Engine::with_storage(Storage::in_memory(), NOW);
+        a.set_settings_json(r#"{"key_radius_dp":3,"language":"en"}"#);
+        let code = a.share_export();
+        let mut b = Engine::with_storage(Storage::in_memory(), NOW);
+        assert_eq!(b.style_slots_used(), "00000");
+        assert!(b.share_import(&code, 2));
+        assert_eq!(b.settings().key_radius_dp, 3);
+        assert_eq!(b.settings().language, "en");
+        assert_eq!(b.style_slots_used(), "00100");
+        assert_eq!(b.settings().style_slots[2]["key_radius_dp"], 3);
+        // jiny index slot nemeni, nesmysl se odmitne
+        assert!(b.share_import(&code, -1));
+        assert_eq!(b.style_slots_used(), "00100");
+        assert!(!b.share_import("nesmysl", 0));
     }
 }

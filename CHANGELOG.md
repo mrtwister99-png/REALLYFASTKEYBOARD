@@ -5,6 +5,9 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.72 – 2026-11-29
+Zadání kódu designu nabídne 5 čtverců (profilů 1–5), kam se design uloží; je-li profil zabraný vlastním stylem, zeptá se, zda ho opravdu přepsat. Ikona schránky v liště je znovu kreslená jednou čarou, o něco tlustší.
+
 ## 1.71.1 – 2026-11-29
 Ikona schránky v liště je zřetelnější (větší a silnější linky).
 

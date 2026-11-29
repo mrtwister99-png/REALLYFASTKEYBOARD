@@ -89,7 +89,6 @@ class IconView(context: Context, private val icon: Int) : View(context) {
 
     // Schranka a mikrofon jsou obrazky (bile carove ikony); barvi se podle motivu. Nacte se jednou, onDraw nealokuje.
     private val bitmap: android.graphics.Bitmap? = when (icon) {
-        CLIPBOARD -> decodeIcon(R.drawable.ic_bar_schranka)
         MIC -> decodeIcon(R.drawable.ic_nav_hlas)
         else -> null
     }
@@ -105,24 +104,17 @@ class IconView(context: Context, private val icon: Int) : View(context) {
         val bmp = bitmap
         if (bmp != null) {
             bitmapPaint.colorFilter = tintFilter
-            // Schranka ma tenke linky: je o neco vetsi a kresli se vickrat s posunem o zlomek dp, aby byla stejne zretelna jako mikrofon.
-            val thick = icon == CLIPBOARD
-            val half = minOf(width, height) * (if (thick) 0.46f else 0.4f)
-            val o = if (thick) 0.55f * resources.displayMetrics.density else 0f
-            val passes = if (thick) 5 else 1
-            for (i in 0 until passes) {
-                val dx = if (i == 1) o else if (i == 2) -o else 0f
-                val dy = if (i == 3) o else if (i == 4) -o else 0f
-                rect.set(width / 2f - half + dx, height / 2f - half + dy, width / 2f + half + dx, height / 2f + half + dy)
-                canvas.drawBitmap(bmp, null, rect, bitmapPaint)
-            }
+            val half = minOf(width, height) * 0.4f
+            rect.set(width / 2f - half, height / 2f - half, width / 2f + half, height / 2f + half)
+            canvas.drawBitmap(bmp, null, rect, bitmapPaint)
             return
         }
         val cx = width / 2f
         val cy = height / 2f
         val s = minOf(width, height) * 0.2f
         paint.color = color
-        paint.strokeWidth = 1.7f * resources.displayMetrics.density
+        // Schranka je kreslena jednou carou, o neco tlustsi nez ostatni ikony.
+        paint.strokeWidth = (if (icon == CLIPBOARD) 2.3f else 1.7f) * resources.displayMetrics.density
         paint.style = if (filled) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
         path.reset()
         when (icon) {

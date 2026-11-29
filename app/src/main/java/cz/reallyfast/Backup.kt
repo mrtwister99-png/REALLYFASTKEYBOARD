@@ -74,15 +74,7 @@ class BackupActivity : SubScreen() {
             if (json == null) {
                 Toast.makeText(this, R.string.share_code_invalid, Toast.LENGTH_SHORT).show()
             } else {
-                confirmDialog(getString(R.string.share_code_confirm), getString(R.string.share_code_apply), getString(R.string.cancel), true) {
-                    if (RustBridge.shareImport(json)) {
-                        SaveSound.play(this)
-                        codeInput.setText("")
-                        Toast.makeText(this, R.string.share_code_applied, Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(this, R.string.share_code_invalid, Toast.LENGTH_SHORT).show()
-                    }
-                }
+                pickSlotForCode(json) { codeInput.setText("") }
             }
         }
 
@@ -130,6 +122,67 @@ class BackupActivity : SubScreen() {
         } catch (_: Throwable) {
             val msg = if (requestCode == REQ_IMPORT) R.string.backup_restore_failed else R.string.backup_export_failed
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * Zadany kod: nabidne 5 ctvercu (profilu 1-5), kam se design ulozi. Je-li profil uz zabrany vlastnim stylem, zepta se
+     * "Opravdu prepsat?" (Ano / Ne); vybrany profil se hned pouzije.
+     */
+    private fun pickSlotForCode(json: String, done: () -> Unit) {
+        val used = RustBridge.slotsUsed()
+        val dialog = android.app.Dialog(this)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.setPadding(dp(20f), dp(20f), dp(20f), dp(16f))
+        root.background = rounded(card, dp(16f).toFloat())
+        root.addView(label(getString(R.string.share_code_pick), 16f), rowParams())
+        val row = LinearLayout(this)
+        row.gravity = android.view.Gravity.CENTER
+        row.setPadding(0, dp(16f), 0, dp(6f))
+        for (i in 0 until 5) {
+            val taken = used.getOrNull(i) == '1'
+            val sq = label((i + 1).toString(), 18f, if (taken) accent else text)
+            sq.gravity = android.view.Gravity.CENTER
+            sq.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            sq.background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(field)
+                cornerRadius = dp(10f).toFloat()
+                setStroke(dp(if (taken) 2f else 1f), if (taken) accent else dim)
+            }
+            sq.setOnClickListener {
+                dialog.dismiss()
+                if (taken) {
+                    confirmDialog(getString(R.string.share_code_overwrite, i + 1), getString(R.string.yes), getString(R.string.no), true) {
+                        applyCode(json, i, done)
+                    }
+                } else {
+                    applyCode(json, i, done)
+                }
+            }
+            val lp = LinearLayout.LayoutParams(dp(48f), dp(48f))
+            if (i > 0) lp.leftMargin = dp(10f)
+            row.addView(sq, lp)
+        }
+        root.addView(row, rowParams())
+        val cancel = label(getString(R.string.cancel), 15f, accent)
+        cancel.gravity = android.view.Gravity.CENTER
+        cancel.setPadding(dp(16f), dp(12f), dp(16f), dp(6f))
+        cancel.setOnClickListener { dialog.dismiss() }
+        root.addView(cancel, rowParams())
+        dialog.setContentView(root)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
+        dialog.show()
+    }
+
+    private fun applyCode(json: String, slot: Int, done: () -> Unit) {
+        if (RustBridge.shareImport(json, slot)) {
+            SaveSound.play(this)
+            done()
+            Toast.makeText(this, getString(R.string.share_code_applied_slot, slot + 1), Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(this, R.string.share_code_invalid, Toast.LENGTH_SHORT).show()
         }
     }
 

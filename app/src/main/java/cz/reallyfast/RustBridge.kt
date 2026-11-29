@@ -71,6 +71,7 @@ object RustBridge {
     private const val OP_SHARE_EXPORT = 56
     private const val OP_SHARE_IMPORT = 57
     private const val OP_SWIPE_LOG_IMPORT = 58
+    private const val OP_SLOTS_USED = 59
     private const val OP_AUTO_ACCENT = 51
     private const val OP_PENDING_STYLES = 52
     private const val OP_PLACE_STYLE = 53
@@ -264,9 +265,12 @@ object RustBridge {
     /** Vzhled ke sdileni kamaradovi jako JSON (barvy, rozmery, animace, swipe, "Rychle"; zadna makra, povely ani slovnik). */
     fun shareExport(): String = call(OP_SHARE_EXPORT)
 
-    /** Pouzije cizi vzhled (JSON); Rust ho zvaliduje a orizne. false = nic pouzitelneho, nastaveni zustalo. */
-    fun shareImport(json: String): Boolean {
-        val r = call(OP_SHARE_IMPORT, json)
+    /** Ktere ze 5 slotu stylu uz maji vlastni styl (jiny nez vychozi): retezec "10100". */
+    fun slotsUsed(): String = call(OP_SLOTS_USED)
+
+    /** Pouzije cizi vzhled (JSON) a ulozi ho do slotu stylu `slot` (0..4); Rust ho zvaliduje a orizne. false = nic pouzitelneho, nastaveni zustalo. */
+    fun shareImport(json: String, slot: Int): Boolean {
+        val r = call(OP_SHARE_IMPORT, json, null, slot.toLong())
         if (r.isEmpty()) return false
         settingsChanged(r)
         return true

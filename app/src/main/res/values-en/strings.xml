@@ -134,6 +134,9 @@
     <string name="swipe_log_import_failed">Couldn\'t read the file</string>
     <string name="share_message">My fAZT! keyboard design. Enter it in the app: Backup and restore → Enter code.\n\n%1$s</string>
     <string name="share_caption">fAZT! · keyboard design</string>
+    <string name="share_code_pick">Which profile should the design be saved to?</string>
+    <string name="share_code_overwrite">Do you really want to overwrite profile number %1$d?</string>
+    <string name="share_code_applied_slot">Design saved to profile %1$d and applied</string>
     <string name="ui_language">App language</string>
     <string name="voice_learn_saved">Command saved</string>
     <string name="key_height">Key height</string>
