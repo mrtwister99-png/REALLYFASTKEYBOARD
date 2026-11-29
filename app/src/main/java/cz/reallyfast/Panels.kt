@@ -105,9 +105,17 @@ class IconView(context: Context, private val icon: Int) : View(context) {
         val bmp = bitmap
         if (bmp != null) {
             bitmapPaint.colorFilter = tintFilter
-            val half = minOf(width, height) * 0.4f
-            rect.set(width / 2f - half, height / 2f - half, width / 2f + half, height / 2f + half)
-            canvas.drawBitmap(bmp, null, rect, bitmapPaint)
+            // Schranka ma tenke linky: je o neco vetsi a kresli se vickrat s posunem o zlomek dp, aby byla stejne zretelna jako mikrofon.
+            val thick = icon == CLIPBOARD
+            val half = minOf(width, height) * (if (thick) 0.46f else 0.4f)
+            val o = if (thick) 0.55f * resources.displayMetrics.density else 0f
+            val passes = if (thick) 5 else 1
+            for (i in 0 until passes) {
+                val dx = if (i == 1) o else if (i == 2) -o else 0f
+                val dy = if (i == 3) o else if (i == 4) -o else 0f
+                rect.set(width / 2f - half + dx, height / 2f - half + dy, width / 2f + half + dx, height / 2f + half + dy)
+                canvas.drawBitmap(bmp, null, rect, bitmapPaint)
+            }
             return
         }
         val cx = width / 2f
