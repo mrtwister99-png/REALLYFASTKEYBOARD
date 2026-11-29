@@ -228,25 +228,19 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private val dividers = ArrayList<View>(2)
     private val clipButton = IconView(context, IconView.CLIPBOARD)
     private val micButton = IconView(context, IconView.MIC)
-    private val addButton = IconView(context, IconView.PLUS)
+    private val addButton = CrossFxView(context, false)
     private val queryView = TextView(context)
     private val resultsRow = LinearLayout(context)
-    private val closeButton = IconView(context, IconView.CLOSE)
+    private val closeButton = CrossFxView(context, true)
     private var words: List<String> = emptyList()
     private var highlighted = -1
     /** Zobrazeny stavovy text (null = normalni navrhy); pri zmene motivu se vykresli znovu. */
     private var status: String? = null
 
-    private var plusSpin: android.animation.ObjectAnimator? = null
-
-    /** Plus se protoci o 180 stupnu na jednu stranu a zpet, pak na druhou stranu a zpet (bezi-li uz, nezacina znovu). */
+    /** Plus po klepnuti: zvetsi se, otoci, vyplni (zelene zespoda, zlute obrys shora) a dootoci na cerveny krizek; pak se vrati. */
     fun spinPlus() {
-        if (plusSpin?.isRunning == true) return
-        plusSpin = android.animation.ObjectAnimator.ofFloat(addButton, View.ROTATION, 0f, 180f, 0f, -180f, 0f).apply {
-            duration = 1100L
-            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-            start()
-        }
+        if (addButton.busy) return
+        addButton.play(keep = false)
     }
 
     init {
@@ -299,7 +293,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         searchRow.gravity = Gravity.CENTER_VERTICAL
         searchRow.visibility = GONE
         closeButton.contentDescription = context.getString(R.string.close)
-        closeButton.setOnClickListener { callbacks.onSearchClosed() }
+        closeButton.setOnClickListener { closeButton.shrinkOut { callbacks.onSearchClosed() } }
         searchRow.addView(closeButton, LinearLayout.LayoutParams(dp(44f), LayoutParams.MATCH_PARENT))
         queryView.isSingleLine = true
         queryView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -326,7 +320,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         micButton.background = pressable(t.keyPressed, dp(10f).toFloat())
         addButton.background = pressable(t.keyPressed, dp(10f).toFloat())
         closeButton.background = pressable(t.keyPressed, dp(10f).toFloat())
-        clipButton.color = t.barDim
+        // Schranka ma tenke linky: bila (na svetle liste tmava), aby ladila s mikrofonem.
+        clipButton.color = if (Theme.luminance(t.background) < 0.5f) 0xFFFFFFFF.toInt() else 0xFF111113.toInt()
         micButton.color = t.barDim
         addButton.color = t.barDim
         closeButton.color = t.barDim
@@ -475,6 +470,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     }
 
     fun showSearch(query: String, results: List<String>, hint: String = context.getString(R.string.emoji_search_hint)) {
+        if (searchRow.visibility != VISIBLE) closeButton.play(keep = true)
         normalRow.visibility = GONE
         searchRow.visibility = VISIBLE
         queryView.text = if (query.isEmpty()) hint else "$query▏"
@@ -499,6 +495,9 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     fun hideSearch() {
         searchRow.visibility = GONE
         normalRow.visibility = VISIBLE
+        // Cerveny krizek je pryc, novy plus se narodi.
+        closeButton.setCross()
+        addButton.bornAgain()
     }
 }
 
