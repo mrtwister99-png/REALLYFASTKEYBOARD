@@ -340,13 +340,13 @@ class SettingsActivity : SettingsScreen() {
 
         // Podobrazovky nastaveni
         box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(26f) }
-        navRow(box, getString(R.string.appearance_open), kind = LineIcon.PALETTE) { startActivity(Intent(this, AppearanceActivity::class.java)) }
+        navRow(box, getString(R.string.appearance_open), R.drawable.ic_nav_vzhled, tint = true) { startActivity(Intent(this, AppearanceActivity::class.java)) }
         navRow(box, getString(R.string.macros_open), R.drawable.maskot) { startActivity(Intent(this, MacrosActivity::class.java)) }
-        navRow(box, getString(R.string.dictionary_open), kind = LineIcon.BOOK) { startActivity(Intent(this, DictionaryActivity::class.java)) }
-        navRow(box, getString(R.string.voice_open), kind = LineIcon.MIC) { startActivity(Intent(this, VoiceActivity::class.java)) }
-        navRow(box, getString(R.string.typing_open), kind = LineIcon.KEYBOARD) { startActivity(Intent(this, TypingActivity::class.java)) }
-        navRow(box, getString(R.string.backup_open), kind = LineIcon.SAVE) { startActivity(Intent(this, BackupActivity::class.java)) }
-        navRow(box, getString(R.string.sec_about), kind = LineIcon.INFO) { startActivity(Intent(this, AboutActivity::class.java)) }
+        navRow(box, getString(R.string.dictionary_open), R.drawable.ic_nav_slovnik, tint = true) { startActivity(Intent(this, DictionaryActivity::class.java)) }
+        navRow(box, getString(R.string.voice_open), R.drawable.ic_nav_hlas, tint = true) { startActivity(Intent(this, VoiceActivity::class.java)) }
+        navRow(box, getString(R.string.typing_open), R.drawable.ic_nav_psani, tint = true) { startActivity(Intent(this, TypingActivity::class.java)) }
+        navRow(box, getString(R.string.backup_open), R.drawable.ic_nav_zaloha, tint = true) { startActivity(Intent(this, BackupActivity::class.java)) }
+        navRow(box, getString(R.string.sec_about), R.drawable.ic_nav_o_aplikaci, tint = true) { startActivity(Intent(this, AboutActivity::class.java)) }
 
         updateStatus()
     }

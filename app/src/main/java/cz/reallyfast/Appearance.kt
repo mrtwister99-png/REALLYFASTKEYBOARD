@@ -973,6 +973,7 @@ class AppearanceActivity : SettingsScreen() {
             j.put(if (adjLabel) "key_label_y" else "key_hint_y", (adjY * 1000f).roundToInt() / 1000.0)
         }
         RustBridge.setSettings(j)
+        SaveSound.play(this)
         // Tlacitko nejdriv odjede doprava za okraj, az pak se obrazovka vrati do normalu.
         hintSave.animate().cancel()
         hintSave.animate().translationX(resources.displayMetrics.widthPixels.toFloat()).setDuration(250)
@@ -1686,6 +1687,7 @@ class AppearanceActivity : SettingsScreen() {
             return false
         }
         RustBridge.saveStyle(i)
+        SaveSound.play(this)
         changedSinceSave = false
         paintSlots()
         Toast.makeText(this, getString(R.string.style_saved, i + 1), Toast.LENGTH_SHORT).show()

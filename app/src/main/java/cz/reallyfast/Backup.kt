@@ -69,6 +69,7 @@ class BackupActivity : SubScreen() {
             } else {
                 confirmDialog(getString(R.string.share_code_confirm), getString(R.string.share_code_apply), getString(R.string.cancel), true) {
                     if (RustBridge.shareImport(json)) {
+                        SaveSound.play(this)
                         codeInput.setText("")
                         Toast.makeText(this, R.string.share_code_applied, Toast.LENGTH_LONG).show()
                     } else {

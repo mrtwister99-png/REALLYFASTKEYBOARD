@@ -65,9 +65,12 @@ class IconView(context: Context, private val icon: Int) : View(context) {
         const val MIC = 7
     }
 
+    private var tintFilter = android.graphics.PorterDuffColorFilter(0xFFFFFFFF.toInt(), android.graphics.PorterDuff.Mode.SRC_IN)
+
     var color: Int = 0xFFFFFFFF.toInt()
         set(value) {
             field = value
+            tintFilter = android.graphics.PorterDuffColorFilter(value, android.graphics.PorterDuff.Mode.SRC_IN)
             invalidate()
         }
     var filled = false
@@ -84,7 +87,29 @@ class IconView(context: Context, private val icon: Int) : View(context) {
     private val path = Path()
     private val rect = RectF()
 
+    // Schranka a mikrofon jsou obrazky (bile carove ikony); barvi se podle motivu. Nacte se jednou, onDraw nealokuje.
+    private val bitmap: android.graphics.Bitmap? = when (icon) {
+        CLIPBOARD -> decodeIcon(R.drawable.ic_bar_schranka)
+        MIC -> decodeIcon(R.drawable.ic_nav_hlas)
+        else -> null
+    }
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    private fun decodeIcon(id: Int): android.graphics.Bitmap? = try {
+        android.graphics.BitmapFactory.decodeResource(resources, id, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 })
+    } catch (_: Throwable) {
+        null
+    }
+
     override fun onDraw(canvas: Canvas) {
+        val bmp = bitmap
+        if (bmp != null) {
+            bitmapPaint.colorFilter = tintFilter
+            val half = minOf(width, height) * 0.4f
+            rect.set(width / 2f - half, height / 2f - half, width / 2f + half, height / 2f + half)
+            canvas.drawBitmap(bmp, null, rect, bitmapPaint)
+            return
+        }
         val cx = width / 2f
         val cy = height / 2f
         val s = minOf(width, height) * 0.2f

@@ -5,6 +5,9 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.68 – 2026-11-29
+Nové ikony v hlavní nabídce (Vzhled, Slovník, Hlas, Psaní, Záloha, O aplikaci) a obrázkové ikony schránky a mikrofonu v liště klávesnice; zvuk při uložení v nastavení (styl, úprava polohy, zadaný kód).
+
 ## 1.67 – 2026-11-29
 Hlas: bez popisku pod přepínači, u povelů „max. 4 slova“, nastavení ticha před koncem diktování (výchozí beze změny). Schránka a záznam tahů (jen přepínač; export a smazání v Záloze a obnově) přesunuté do Psaní. Vedle R je tlačítko Sdílet, které zkopíruje kód designu (Rychlé, rozložení a písmo, barvy, animace po kliknutí, swipe); v Záloze a obnově ho kamarád zadá do „Zadat kód“ a vzhled se nastaví stejně.
 

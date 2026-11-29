@@ -274,7 +274,7 @@ abstract class BaseScreen : Activity() {
         confirmDialog(message, confirmLabel, getString(R.string.cancel), true, onConfirm = onConfirm)
 
     /** Radek, ktery otevira dalsi obrazovku (text + sipka vpravo). */
-    protected fun navRow(box: LinearLayout, s: CharSequence, icon: Int = 0, kind: Int = -1, onClick: () -> Unit) {
+    protected fun navRow(box: LinearLayout, s: CharSequence, icon: Int = 0, kind: Int = -1, tint: Boolean = false, onClick: () -> Unit) {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         row.minimumHeight = dp(56f)
@@ -283,8 +283,10 @@ abstract class BaseScreen : Activity() {
             val img = android.widget.ImageView(this)
             img.setImageResource(icon)
             img.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            val ilp = LinearLayout.LayoutParams(dp(34f), dp(28f))
-            ilp.rightMargin = dp(12f)
+            // Bile carove ikony z obrazku se barvi podle motivu a jsou o neco vetsi (okolo je volne misto).
+            if (tint) img.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+            val ilp = if (tint) LinearLayout.LayoutParams(dp(38f), dp(38f)) else LinearLayout.LayoutParams(dp(34f), dp(28f))
+            ilp.rightMargin = dp(if (tint) 8f else 12f)
             row.addView(img, ilp)
         }
         if (kind >= 0) {
