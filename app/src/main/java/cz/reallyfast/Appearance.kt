@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -358,17 +359,15 @@ class AppearanceActivity : SettingsScreen() {
         rndHolder.addView(RainbowRingView(this), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         right.addView(rndHolder, rndLp)
         // Sdilet: zkopiruje kod soucasneho designu (Rychle, rozlozeni a pismo, barvy, animace po kliknuti, swipe) do schranky.
-        // Stejny krouzek jako u R: kulate pozadi, ikona sdileni a duhovy obrys.
+        // Jen obrys kolecka (bez vyplne), stejne jako u Obnovit; barva obrysu se nastavuje v updateActions.
         val share = FrameLayout(this)
         share.contentDescription = getString(R.string.share_design)
-        share.background = rounded(field, dp(21f).toFloat())
         val sIcon = android.widget.ImageView(this)
         sIcon.setImageResource(R.drawable.ic_share)
         sIcon.setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
         sIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
         shareIcon = sIcon
         share.addView(sIcon, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        share.addView(RainbowRingView(this), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         share.setOnClickListener { shareDesign() }
         shareBtn = share
         val shareLp = LinearLayout.LayoutParams(dp(42f), dp(42f))
@@ -1649,13 +1648,24 @@ class AppearanceActivity : SettingsScreen() {
         val canSave = saveEnabled()
         backArrow.outline = text
         backBtn.background = rounded(field, dp(14f).toFloat())
-        restoreIcon.color = text
-        restoreBtn.background = rounded(field, dp(21f).toFloat())
+        // Sdilet a Obnovit: jen obrys kolecka a ikona ve vlastni barve, vzdy bila, nebo cerna, kdyz je pozadi svetle.
+        val ringCol = if (Theme.luminance(bg) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+        val ringBg = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(0)
+            setStroke(dp(1.5f), ringCol)
+        }
+        restoreIcon.color = ringCol
+        restoreBtn.background = ringBg
+        shareIcon.setColorFilter(ringCol, android.graphics.PorterDuff.Mode.SRC_IN)
+        shareBtn.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(0)
+            setStroke(dp(1.5f), ringCol)
+        }
         randomBtn.background = rounded(field, dp(21f).toFloat())
         randomBtn.setTextColor(text)
         randomIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
-        shareIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
-        shareBtn.background = rounded(field, dp(21f).toFloat())
         // Obnovit jde vzdy: vrati vychozi vzhled vybraneho profilu.
         restoreBtn.isEnabled = true
         restoreBtn.alpha = 1f
@@ -1733,7 +1743,10 @@ class AppearanceActivity : SettingsScreen() {
         return true
     }
 
-    /** Zkopiruje do schranky kod soucasneho designu, ktery jde poslat kamaradovi (Zaloha a obnova -> Zadat kod). */
+    /**
+     * Sdileni designu: kod se zkopiruje do schranky a otevre se systemova nabidka sdileni. Do zpravy jde text s kodem a obrazek
+     * nahledu klavesnice (kdyz se povedl vykreslit); kamarad kod zada v Zaloze a obnove.
+     */
     private fun shareDesign() {
         val code = ShareCode.encode(RustBridge.shareExport())
         if (code.isEmpty()) {
@@ -1742,7 +1755,62 @@ class AppearanceActivity : SettingsScreen() {
         }
         val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
         cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.share_design), code))
-        Toast.makeText(this, R.string.share_copied, Toast.LENGTH_LONG).show()
+        val message = getString(R.string.share_message, code)
+        val uri = renderShareImage()
+        val send = Intent(Intent.ACTION_SEND)
+        send.putExtra(Intent.EXTRA_TEXT, message)
+        if (uri != null) {
+            send.type = "image/png"
+            send.putExtra(Intent.EXTRA_STREAM, uri)
+            send.clipData = android.content.ClipData.newRawUri("", uri)
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } else {
+            send.type = "text/plain"
+        }
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.share_design)))
+            Toast.makeText(this, R.string.share_copied, Toast.LENGTH_SHORT).show()
+        } catch (_: Throwable) {
+            Toast.makeText(this, R.string.share_copied, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Vykresli nahled klavesnice s aktualnim vzhledem do PNG v cache a vrati jeho content:// adresu; null = nepovedlo se. */
+    private fun renderShareImage(): android.net.Uri? = try {
+        val s = RustBridge.settings
+        val theme = Theme.from(s)
+        val kw = resources.displayMetrics.widthPixels
+        val kh = keyboardKeysHeight(resources, s, dp(s.barHeightDp.toFloat()))
+        val kv = KeyboardView(this)
+        kv.preview = true
+        kv.swipeAllowed = false
+        kv.voiceAllowed = false
+        kv.theme = theme
+        kv.desiredHeight = kh
+        kv.measure(View.MeasureSpec.makeMeasureSpec(kw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(kh, View.MeasureSpec.EXACTLY))
+        kv.layout(0, 0, kw, kh)
+        kv.reloadLayout()
+        val margin = dp(16f)
+        val captionH = dp(44f)
+        val bmp = android.graphics.Bitmap.createBitmap(kw + 2 * margin, kh + 2 * margin + captionH, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.drawColor(theme.background)
+        canvas.save()
+        canvas.translate(margin.toFloat(), margin.toFloat())
+        kv.draw(canvas)
+        canvas.restore()
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.color = theme.text
+        p.typeface = Typeface.DEFAULT_BOLD
+        p.textSize = dp(18f).toFloat()
+        p.textAlign = android.graphics.Paint.Align.CENTER
+        canvas.drawText(getString(R.string.share_caption), bmp.width / 2f, (kh + 2 * margin + captionH * 0.62f), p)
+        val f = java.io.File(ShareProvider.dir(this), "fazt-design.png")
+        java.io.FileOutputStream(f).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        bmp.recycle()
+        ShareProvider.uriFor(f.name)
+    } catch (_: Throwable) {
+        null
     }
 
     private fun paintPills() {

@@ -5,6 +5,9 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.70 – 2026-11-29
+Sdílet otevře systémovou nabídku sdílení (WhatsApp…) s textem s kódem a obrázkem náhledu klávesnice (kód se zároveň zkopíruje do schránky); Sdílet a Obnovit mají jen obrys kolečka ve vlastní barvě (bílá, na světlém pozadí černá).
+
 ## 1.69 – 2026-11-29
 Záznam tahů jde i importovat (sloučí se s tím, co už je); Sdílet je v kroužku s duhovým obrysem a obě tlačítka (Sdílet, Náhodný styl) mají nové obrázkové ikony; náhodný styl se nejdřív tiše nastaví (bez ztlumení a ukázek) a až potom se rozběhne animace.
 

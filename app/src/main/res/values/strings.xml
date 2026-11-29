@@ -129,6 +129,8 @@
     <string name="swipe_log_import">Importovat záznam tahů</string>
     <string name="swipe_log_imported">Přidáno tahů: %1$d</string>
     <string name="swipe_log_import_failed">Soubor se nepodařilo načíst</string>
+    <string name="share_message">Můj design klávesnice fAZT! Zadáš ho v aplikaci: Záloha a obnova → Zadat kód.\n\n%1$s</string>
+    <string name="share_caption">fAZT! · design klávesnice</string>
     <string name="ui_language">Jazyk aplikace</string>
     <string name="voice_learn_saved">Povel uložen</string>
     <string name="styles">Připravené styly</string>

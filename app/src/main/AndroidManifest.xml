@@ -28,6 +28,12 @@
         android:theme="@style/AppTheme"
         tools:targetApi="35">
 
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="cz.reallyfast.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <service
             android:name=".KeyboardService"
             android:exported="true"

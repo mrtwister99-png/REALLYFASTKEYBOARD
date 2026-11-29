@@ -132,6 +132,8 @@
     <string name="swipe_log_import">Import swipe log</string>
     <string name="swipe_log_imported">Swipes added: %1$d</string>
     <string name="swipe_log_import_failed">Couldn\'t read the file</string>
+    <string name="share_message">My fAZT! keyboard design. Enter it in the app: Backup and restore → Enter code.\n\n%1$s</string>
+    <string name="share_caption">fAZT! · keyboard design</string>
     <string name="ui_language">App language</string>
     <string name="voice_learn_saved">Command saved</string>
     <string name="key_height">Key height</string>
