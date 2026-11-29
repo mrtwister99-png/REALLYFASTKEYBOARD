@@ -274,7 +274,10 @@ class AppearanceActivity : SettingsScreen() {
         kv.voiceAllowed = false
         kv.onUserTouch = { userTouched() }
         // Pruh lisly navrhu (jen v uprave radku): sipka u leveho okraje meni vysku lisly.
-        val be = BarEditView(this) { adjBarDp = it }
+        val be = BarEditView(this) {
+            adjBarDp = it
+            applyEditOverlap()
+        }
         be.accent = accent
         be.visibility = View.GONE
         barEdit = be
@@ -846,6 +849,19 @@ class AppearanceActivity : SettingsScreen() {
         paintPills()
     }
 
+    /** Volne misto nad prvni radou se v nahledu prekryje s pruhem lisly (stejne jako na skutecne klavesnici). */
+    private fun applyEditOverlap() {
+        val eff = minOf(preview.topGap(), (adjBarDp * resources.displayMetrics.density).toInt()).coerceAtLeast(0)
+        preview.skipTopPx = eff
+        val lp = preview.layoutParams as? LinearLayout.LayoutParams ?: return
+        if (lp.topMargin != -eff) {
+            lp.topMargin = -eff
+            preview.layoutParams = lp
+        } else {
+            preview.invalidate()
+        }
+    }
+
     /** Zapne upravu vysky radku: ztmavena klavesnice bez pismen, u kazde rady sipka, tah posouva celou radu. */
     private fun startRowEdit() {
         if (adjusting) return
@@ -877,6 +893,8 @@ class AppearanceActivity : SettingsScreen() {
         adjBarDp = RustBridge.settings.barHeightDp
         barEdit.barDp = adjBarDp
         barEdit.visibility = View.VISIBLE
+        preview.onTopGap = { applyEditOverlap() }
+        applyEditOverlap()
         hintPanel.visibility = View.VISIBLE
         hintSave.animate().cancel()
         hintSave.translationX = resources.displayMetrics.widthPixels.toFloat()
@@ -921,6 +939,14 @@ class AppearanceActivity : SettingsScreen() {
             captionView.visibility = View.VISIBLE
             hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(170f) }
             barEdit.visibility = View.GONE
+            preview.onTopGap = null
+            preview.skipTopPx = 0
+            (preview.layoutParams as? LinearLayout.LayoutParams)?.let {
+                if (it.topMargin != 0) {
+                    it.topMargin = 0
+                    preview.layoutParams = it
+                }
+            }
             rowEditButton?.text = getString(R.string.row_edit)
         } else if (adjLabel) {
             preview.clearLabelOverride()

@@ -377,6 +377,21 @@ class KeyboardView(context: Context) : View(context) {
 
     /** O kolik px smi bublina / nabidka variant presahnout nad horni okraj (vyska listy navrhu). */
     var overflowTop = 0
+
+    /** O kolik px nahore se klavesy prekryvaji s listou navrhu (volne misto nad prvni radou patri liste); tam se nic nekresli. */
+    var skipTopPx = 0
+
+    /** Zavola se po sestaveni rozlozeni, kdyz se zmeni volne misto nad prvni radou (px). */
+    var onTopGap: ((Int) -> Unit)? = null
+    private var lastGap = -1
+
+    /** Volne misto nad prvni radou (px, 0 = zadne). */
+    fun topGap(): Int = lastGap.coerceAtLeast(0)
+
+    /** Pripomene soucasne volne misto posluchaci (po zmene vysky listy apod.). */
+    fun pushTopGap() {
+        onTopGap?.invoke(topGap())
+    }
     /** Diktovani podrzenim Enteru (vypnuto v polich pro hesla a v nastaveni). */
     var voiceAllowed = true
 
@@ -1369,6 +1384,11 @@ class KeyboardView(context: Context) : View(context) {
             if (!known && rowCount < 5) rowTops[rowCount++] = k.y
         }
         java.util.Arrays.sort(rowTops, 0, rowCount)
+        val gap = if (rowCount > 0) max(0f, rowTops[0]).toInt() else 0
+        if (gap != lastGap) {
+            lastGap = gap
+            onTopGap?.let { cb -> post { cb(gap) } }
+        }
         resolveMacros()
         if (glowSide.size != parsed.size) glowSide = IntArray(parsed.size) { -1 }
         updateMetrics()
@@ -1466,9 +1486,9 @@ class KeyboardView(context: Context) : View(context) {
         // Volne misto nad prvni radou je ve stejne barve jako pruh lisly navrhu nad nim (lista pak lezi primo nad klavesami).
         val topGap = if (rowCount > 0) max(0f, rowTops[0]) else 0f
         dimPaint.color = 0xFF101012.toInt()
-        canvas.drawRect(0f, 0f, width.toFloat(), topGap, dimPaint)
+        if (topGap > skipTopPx) canvas.drawRect(0f, skipTopPx.toFloat(), width.toFloat(), topGap, dimPaint)
         dimPaint.color = 0xE6101012.toInt()
-        canvas.drawRect(0f, topGap, width.toFloat(), height.toFloat(), dimPaint)
+        canvas.drawRect(0f, max(topGap, skipTopPx.toFloat()), width.toFloat(), height.toFloat(), dimPaint)
         dimPaint.color = 0xFF3A3A40.toInt()
         for (k in keys) {
             rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
@@ -1501,6 +1521,8 @@ class KeyboardView(context: Context) : View(context) {
     private fun rowEditTouch(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                // Prekryvajici se cast nahore patri liste (pruhu nad klavesami), dotyk se ji preda.
+                if (e.y < skipTopPx) return false
                 if (e.x > handleZone() + 20f * density) return true
                 var best = -1
                 var bestD = Float.MAX_VALUE
@@ -1544,11 +1566,11 @@ class KeyboardView(context: Context) : View(context) {
         if (bs != null) {
             fill.color = WHITE
             fill.shader = bs
-            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
+            canvas.drawRect(0f, skipTopPx.toFloat(), width.toFloat(), height.toFloat(), fill)
             fill.shader = null
         } else {
             fill.color = theme.background
-            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
+            canvas.drawRect(0f, skipTopPx.toFloat(), width.toFloat(), height.toFloat(), fill)
         }
         val now = SystemClock.uptimeMillis()
         var animating = false
@@ -3621,7 +3643,7 @@ class KeyboardView(context: Context) : View(context) {
         }
         shownLevel += (voiceLevel.coerceIn(0f, 1f) - shownLevel) * 0.28f
         fill.color = (theme.background and 0x00FFFFFF) or (0xD8 shl 24)
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
+        canvas.drawRect(0f, skipTopPx.toFloat(), width.toFloat(), height.toFloat(), fill)
         val cx = width / 2f
         val cy = voiceCy()
         val base = voiceBase()

@@ -169,6 +169,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         keyboard.listener = this
         keyboard.theme = theme
         keyboard.desiredHeight = keysHeight()
+        keyboard.onTopGap = { g -> applyTopGap(g) }
         keyboard.shiftState = shift
         content.addView(keyboard, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -291,6 +292,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             it.theme = theme
             it.desiredHeight = keysHeight()
             it.reloadLayout()
+            it.pushTopGap()
         }
         // Panely se vytvori znovu s novym tematem pri pristim otevreni.
         showKeyboard()
@@ -303,6 +305,23 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         scheduleSuggestions()
     }
 
+    /**
+     * Volne misto nad prvni radou (rady posunute dolu) se prekryje s listou navrhu: klavesy se posunou nahoru pod listu, takze lista
+     * lezi primo nad vrchni radou a klavesnice je o to nizsi. Bez listy navrhu se nic neprekryva.
+     */
+    private fun applyTopGap(g: Int) {
+        val kb = keyboard ?: return
+        val eff = if (bar?.visibility == View.VISIBLE) minOf(g, barHeight).coerceAtLeast(0) else 0
+        kb.skipTopPx = eff
+        val lp = kb.layoutParams as? FrameLayout.LayoutParams ?: return
+        if (lp.topMargin != -eff) {
+            lp.topMargin = -eff
+            kb.layoutParams = lp
+        } else {
+            kb.invalidate()
+        }
+    }
+
     private fun updateBarVisibility() {
         val s = settings
         val visible = s.showSuggestions || s.clipboardEnabled || searchMode
@@ -310,6 +329,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         bar?.setClipboardVisible(s.clipboardEnabled)
         bar?.setMicVisible(s.voiceByButton && !passwordField)
         keyboard?.overflowTop = if (visible) barHeight else 0
+        keyboard?.pushTopGap()
     }
 
     private fun applyWindowColors() {

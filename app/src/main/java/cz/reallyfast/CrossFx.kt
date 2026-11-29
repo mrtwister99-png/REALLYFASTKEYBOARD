@@ -7,7 +7,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
 import android.view.View
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.OvershootInterpolator
@@ -25,8 +24,6 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         strokeJoin = Paint.Join.ROUND
     }
     private val plus = Path()
-    private val tmp = Path()
-    private val rr = RectF()
     private var half = 0f
 
     /** Barva obrysu v klidu (podle motivu). */
@@ -48,15 +45,32 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         half = minOf(w, h) * 0.34f
-        val t = half * 0.40f
-        val r = t * 0.45f
+        // Plus jako jedna uzavrena kontura: ramena tlusta 0,386 delky, vnejsi rohy zaoblene (tvar podle obrazku), vnitrni ostre.
+        val r = half
+        val a = r * 0.193f
+        val q = r * 0.12f
         plus.reset()
-        rr.set(-half, -t / 2f, half, t / 2f)
-        plus.addRoundRect(rr, r, r, Path.Direction.CW)
-        tmp.reset()
-        rr.set(-t / 2f, -half, t / 2f, half)
-        tmp.addRoundRect(rr, r, r, Path.Direction.CW)
-        plus.op(tmp, Path.Op.UNION)
+        plus.moveTo(-a, -r + q)
+        plus.quadTo(-a, -r, -a + q, -r)
+        plus.lineTo(a - q, -r)
+        plus.quadTo(a, -r, a, -r + q)
+        plus.lineTo(a, -a)
+        plus.lineTo(r - q, -a)
+        plus.quadTo(r, -a, r, -a + q)
+        plus.lineTo(r, a - q)
+        plus.quadTo(r, a, r - q, a)
+        plus.lineTo(a, a)
+        plus.lineTo(a, r - q)
+        plus.quadTo(a, r, a - q, r)
+        plus.lineTo(-a + q, r)
+        plus.quadTo(-a, r, -a, r - q)
+        plus.lineTo(-a, a)
+        plus.lineTo(-r + q, a)
+        plus.quadTo(-r, a, -r, a - q)
+        plus.lineTo(-r, -a + q)
+        plus.quadTo(-r, -a, -r + q, -a)
+        plus.lineTo(-a, -a)
+        plus.close()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -65,7 +79,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         canvas.translate(width / 2f, height / 2f)
         canvas.rotate(rot)
         canvas.scale(gs, gs)
-        strokePaint.strokeWidth = 1.8f * d / gs
+        strokePaint.strokeWidth = 2.0f * d / gs
         if (fillP > 0f) {
             // Vypln roste zespoda.
             canvas.save()

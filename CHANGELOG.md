@@ -5,6 +5,9 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.74.1 – 2026-11-29
+Volné místo nad první řadou (řady posunuté dolů) se překryje s lištou návrhů: lišta leží přímo nad vrchní řadou a klávesnice je o to nižší; stejné je to v úpravě výšky řádků (šipka lišty je těsně nad šipkou první řady). Plus v liště je kreslený jednou souvislou konturou podle obrázku (dřív se uvnitř křížily dvě čáry).
+
 ## 1.74 – 2026-11-29
 Plus v liště návrhů: po klepnutí se zvětší o 50 %, otočí o 20°, zespoda se vyplní zeleně a shora se obrys vyplní žlutě, pak se dootočí na červený křížek; klepnutí na křížek ho smrskne na nulu a narodí se nový plus. Ikona schránky je bílá (na světlé liště tmavá).
 
