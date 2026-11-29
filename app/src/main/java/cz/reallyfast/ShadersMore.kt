@@ -1,23 +1,18 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
-import android.annotation.TargetApi
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 
 /** Dalsi efekty klaves jako shadery (AGSL, Android 13+); stejna pravidla jako v Shaders.kt: vse se vytvori jednou, v onDraw se nealokuje. */
 
-@TargetApi(33)
-private fun RuntimeShader.setRgb(name: String, c: Int) {
-    setFloatUniform(name, Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f)
-}
 
 /**
  * Obvod: zarici obrys, ktery z nahodneho bodu (`start`, 0..1 kolem klavesy) nabehne do `prog` (0..1 dokola) a pak zhasne (`a`).
  * Barva se po obrysu plynule meni z `c1` do `c2`, hlava (konec) obrysu je bila; kolem je mekka zare.
  */
-@TargetApi(33)
 class OrbitFx {
     private val shader = RuntimeShader(SRC)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -82,7 +77,6 @@ class OrbitFx {
  * Duch: tri dozvuky (obrysy) za klavesou, kazdy o `step` ms pozdeji, rostou a miznou; licha ma barvu `c2`, suda `c1`.
  * Vse jednim pruchodem shaderu pres plochu kolem klavesy.
  */
-@TargetApi(33)
 class GhostFx {
     private val shader = RuntimeShader(SRC)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -158,7 +152,6 @@ class GhostFx {
  * do `c2` a na fronte vlny je jemny lesk; `a` je celkova pruhlednost (vybarveni po case zase bledne).
  * Kresli se pres klavesu, orezano na jeji zaobleny tvar.
  */
-@TargetApi(33)
 class PaintFx {
     private val shader = RuntimeShader(SRC)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)

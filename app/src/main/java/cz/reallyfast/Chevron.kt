@@ -7,15 +7,23 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.view.MotionEvent
 import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.random.Random
 
 /**
  * Duta sipka (obrys kolem silne cary): vevnitr se da zleva doprava vyplnit barvou (`progress`), na spicce
@@ -300,7 +308,8 @@ class ChevronView(
 }
 
 /** Ikona obnovy (obrazek kruhove sipky): barvi se podle motivu, `spin` ji pomalu protoci o 360 stupnu. */
-class RestoreIconView(context: Context, color: Int) : android.widget.ImageView(context) {
+@SuppressLint("ViewConstructor")
+class RestoreIconView(context: Context, color: Int) : ImageView(context) {
     init {
         setImageResource(R.drawable.ic_restore)
         scaleType = ScaleType.FIT_CENTER
@@ -328,6 +337,7 @@ class RestoreIconView(context: Context, color: Int) : android.widget.ImageView(c
  * Pruh lisly navrhu v uprave radku: tmavy pruh se tremi siluetami navrhu a plnou sipkou u leveho okraje. Tahem za sipku nahoru / dolu se meni
  * vyska lisly (dp, 36-64); sipka sleduje prst (pruh roste smerem nahoru, proto se tah pocita dvojnasobne). onDraw nealokuje.
  */
+@SuppressLint("ViewConstructor")
 class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(context) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -385,7 +395,13 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
         canvas.drawPath(arrow, paint)
     }
 
-    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN -> {
                 if (e.x > 60f * d) return true
@@ -396,7 +412,7 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
                 invalidate()
             }
             android.view.MotionEvent.ACTION_MOVE -> if (dragging) {
-                val want = startDp - Math.round(2f * (e.rawY - startRawY) / d)
+                val want = startDp - (2f * (e.rawY - startRawY) / d).roundToInt()
                 if (want != barDp) {
                     barDp = want
                     onChange(barDp)
@@ -448,6 +464,7 @@ class RingWaveView(context: Context) : View(context) {
         isClickable = false
     }
 
+    @Suppress("unused")
     fun fire(reachDp: Float, ms: Long) {
         reach = reachDp * d
         animator.cancel()
@@ -544,6 +561,7 @@ class SaveButton(context: Context) : android.widget.TextView(context) {
  * Duhove konfety: z bodu (ox, oy) vyletí na vsechny strany, padaji a mizi. Pohled se pridava na celou obrazovku
  * a po skonceni zase odebira; vse se pripravi v konstruktoru, v onDraw se nealokuje.
  */
+@SuppressLint("ViewConstructor")
 class ConfettiView(context: Context, private val ox: Float, private val oy: Float) : View(context) {
     private val d = resources.displayMetrics.density
     private val n = 46
@@ -563,8 +581,8 @@ class ConfettiView(context: Context, private val ox: Float, private val oy: Floa
         for (i in 0 until n) {
             val ang = r.nextFloat() * 2f * Math.PI.toFloat()
             val speed = (200f + r.nextFloat() * 420f) * d
-            vx[i] = kotlin.math.cos(ang) * speed
-            vy[i] = kotlin.math.sin(ang) * speed - 140f * d
+            vx[i] = cos(ang) * speed
+            vy[i] = sin(ang) * speed - 140f * d
             rot[i] = r.nextFloat() * 360f
             vr[i] = (r.nextFloat() - 0.5f) * 900f
             sz[i] = (5f + r.nextFloat() * 6f) * d
@@ -687,7 +705,8 @@ class RainbowRingView(context: Context) : View(context) {
  * Znacka kroku nastaveni: obrys zatrzitka je videt vzdy, po splneni kroku se pres nej objevi zelena vyplnena a cela znacka
  * se zvetsi. Dva obrazky (stejne platno), obrys se barvi podle motivu.
  */
-class StepMark(context: Context, lineColor: Int) : android.widget.FrameLayout(context) {
+@SuppressLint("ViewConstructor")
+class StepMark(context: Context, lineColor: Int) : FrameLayout(context) {
     private val line = android.widget.ImageView(context)
     private val fill = android.widget.ImageView(context)
     private var done = false
@@ -732,14 +751,15 @@ class StepMark(context: Context, lineColor: Int) : android.widget.FrameLayout(co
  * Ozubene kolo, ktere se po vteri po sobe (jednou za 10 s) pootoci o nahodny uhel z rozsahu `minDeg`..`maxDeg`.
  * Vsechna kola se toci stejnou rychlosti (stupnu za sekundu), proto delsi otoceni trva dele. Bez animaci jen stoji.
  */
-class GearView(context: Context, res: Int, tint: Int, private val minDeg: Int, private val maxDeg: Int) : android.widget.ImageView(context) {
+@SuppressLint("ViewConstructor")
+class GearView(context: Context, res: Int, tint: Int, private val minDeg: Int, private val maxDeg: Int) : ImageView(context) {
     /** Je-li zapnuto, kazde pootoceni zvoli nahodny smer (kola se mohou tocit stejne i kazde jinak). */
     var randomDirection = false
 
     private val tick = object : Runnable {
         override fun run() {
             val deg = minDeg + kotlin.random.Random.nextInt(maxDeg - minDeg + 1)
-            val sign = if (randomDirection && kotlin.random.Random.nextBoolean()) -1f else 1f
+            val sign = if (randomDirection && Random.nextBoolean()) -1f else 1f
             animate().rotationBy(sign * deg.toFloat()).setDuration((deg * 1000L / SPEED_DEG_PER_S)).setInterpolator(android.view.animation.LinearInterpolator()).start()
             postDelayed(this, PERIOD_MS)
         }
@@ -773,11 +793,13 @@ class GearView(context: Context, res: Int, tint: Int, private val minDeg: Int, p
  * Posuvne tlacitko posuvniku: ctverecek v barve akcentu. Pri tazeni jednou za cas "glitchne" do zlutooranzove hvezdicky
  * (dvakrat vetsi) se dvema kopiemi obrysu, tyrkysovou a cervenou, a po chvili se vrati. Kresleni nealokuje.
  */
-class GlitchThumb(private val sizePx: Int, private val color: Int, private val host: View) : android.graphics.drawable.Drawable() {
+class GlitchThumb(sizePx: Int, private val color: Int, private val host: View) : android.graphics.drawable.Drawable() {
+    // Posuvniky: ctverecek 1.5x vetsi.
+    private val sizePx = (sizePx * 1.5f).roundToInt()
     private val d = host.resources.displayMetrics.density
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rect = android.graphics.RectF()
+    private val rect = RectF()
     private val star = Path()
     private var glitching = false
     private var held = false
@@ -857,9 +879,9 @@ class GlitchThumb(private val sizePx: Int, private val color: Int, private val h
     override fun getIntrinsicWidth() = sizePx
     override fun getIntrinsicHeight() = sizePx
     override fun setAlpha(alpha: Int) {}
-    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {}
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
     @Deprecated("Deprecated in Java")
-    override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
 /** Rozprsknuti castic (kratke cary) od stredu pohledu; pohled by mel lezet nad tlacitkem a nesmi orezavat okoli (clipChildren = false). */

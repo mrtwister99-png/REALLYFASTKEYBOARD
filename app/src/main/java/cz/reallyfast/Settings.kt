@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
 import android.graphics.Color
@@ -110,7 +112,7 @@ class Settings(val json: JSONObject) {
     /** Prazdny retezec = automaticka barva znaku pri prejeti tahem / vypnuta barva znaku po klepnuti. */
     val passedTextColor: String get() = json.optString("passed_text_color", "")
     val tapTextColor: String get() = json.optString("tap_text_color", "")
-    val hoverTextColor: String get() = json.optString("hover_text_color", "")
+    @Suppress("unused") val hoverTextColor: String get() = json.optString("hover_text_color", "")
     /** Tloustka pisma znaku a cislic na klavesach: 100..900 po 100 (400 = normalni). */
     val labelWeight: Int get() = (json.optInt("label_weight", 400) / 100 * 100).coerceIn(100, 900)
     val digitWeight: Int get() = (json.optInt("digit_weight", 400) / 100 * 100).coerceIn(100, 900)
@@ -119,13 +121,15 @@ class Settings(val json: JSONObject) {
     val outlineColor: String get() = json.optString("outline_color", "")
     val outlineColor2: String get() = json.optString("outline_color2", "")
     val outlineTapColor: String get() = json.optString("outline_tap_color", "")
-    val outlineHoverColor: String get() = json.optString("outline_hover_color", "")
+    @Suppress("unused") val outlineHoverColor: String get() = json.optString("outline_hover_color", "")
     val traceKeyColor: String get() = json.optString("trace_key_color", "")
     val traceKeyColor2: String get() = json.optString("trace_key_color2", "")
     val traceOutlineColor: String get() = json.optString("trace_outline_color", "")
     val traceOutlineColor2: String get() = json.optString("trace_outline_color2", "")
-    val hoverTextColor2: String get() = json.optString("hover_text_color2", "")
-    val outlineHoverColor2: String get() = json.optString("outline_hover_color2", "")
+    val traceTextColor: String get() = json.optString("trace_text_color", "")
+    val traceTextColor2: String get() = json.optString("trace_text_color2", "")
+    @Suppress("unused") val hoverTextColor2: String get() = json.optString("hover_text_color2", "")
+    @Suppress("unused") val outlineHoverColor2: String get() = json.optString("outline_hover_color2", "")
     val passedTextColor2: String get() = json.optString("passed_text_color2", "")
     val outlinePassedColor2: String get() = json.optString("outline_passed_color2", "")
     val outlinePassedColor: String get() = json.optString("outline_passed_color", "")

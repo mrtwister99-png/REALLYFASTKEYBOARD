@@ -143,6 +143,8 @@
     <string name="glow_color_hint">Barva klávesy (Neon, Výplň), barva textu (Text) nebo otáčeného znaku.</string>
     <string name="trace_outline_color">Barva obrysu stopy</string>
     <string name="trace_outline_color2">Druhá barva obrysu stopy</string>
+    <string name="trace_text_color">Barva znaku stopy</string>
+    <string name="trace_text_color2">Druhá barva znaku stopy</string>
     <string name="ui_language">Jazyk aplikace</string>
     <string name="voice_learn_saved">Povel uložen</string>
     <string name="styles">Připravené styly</string>
@@ -386,8 +388,8 @@
     <string name="cat_tap_2">II. Znak, obrys a druhá barva efektu</string>
     <string name="cat_tap_3">III. Druhá barva obrysu a znaku</string>
     <string name="cat_swipe_1">I. Čára, stopa a animace</string>
-    <string name="cat_swipe_2">II. Druhá barva čáry a stopy, přejetí a úspěšné slovo</string>
-    <string name="cat_swipe_3">III. Druhé barvy: přejetí, animace a úspěšné slovo</string>
+    <string name="cat_swipe_2">II. Druhá barva čáry a stopa</string>
+    <string name="cat_swipe_3">III. Animace po úspěšném tahu</string>
     <string name="cat_keys_hint">Klik na klávesu = úprava písmenka, podržení = makro.</string>
     <string name="sec_fast">Rychle</string>
     <string name="sec_layout_dims">Rozměry</string>

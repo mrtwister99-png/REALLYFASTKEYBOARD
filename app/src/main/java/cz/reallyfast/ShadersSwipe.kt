@@ -1,23 +1,17 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
-import android.annotation.TargetApi
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 
 /** Shadery pro swipe (AGSL, Android 13+): vlna pri prejeti klavesy / pulz pri spatnem tahu a rozprsknuti cary na konci tahu. */
 
-@TargetApi(33)
-private fun RuntimeShader.setRgb3(name: String, c: Int) {
-    setFloatUniform(name, Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f)
-}
-
 /**
  * Prstenec pres jednu klavesu: z bodu `cen` (px v klavese) se rozbehne vlna (`pulses` = 1) nebo dve vlny a cervene zablesknuti
  * (`pulses` = 2, spatny tah). `t` 0..1 je pruchod animace. Orezano na zaobleny tvar klavesy.
  */
-@TargetApi(33)
 class RingFx {
     private val shader = RuntimeShader(SRC)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -32,7 +26,7 @@ class RingFx {
         shader.setFloatUniform("t", t)
         shader.setFloatUniform("cen", cx, cy)
         shader.setFloatUniform("pulses", pulses)
-        shader.setRgb3("c", color)
+        shader.setRgb("c", color)
         canvas.save()
         canvas.translate(left, top)
         canvas.drawRect(0f, 0f, w, h, paint)
@@ -78,7 +72,6 @@ class RingFx {
  * Rozprsknuti cary: po konci tahu se z 32 bodu podel cary rozletí jiskry (kazda ma nahodny smer, rychlost, zpozdeni a velikost).
  * Plocha je ohraniceni cary; body `pts` jsou v souradnicich plochy (32 dvojic x, y).
  */
-@TargetApi(33)
 class BurstFx {
     private val shader = RuntimeShader(SRC)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -93,8 +86,8 @@ class BurstFx {
         shader.setFloatUniform("seed", seed)
         shader.setFloatUniform("dens", dens)
         shader.setFloatUniform("pts", pts)
-        shader.setRgb3("c1", c1)
-        shader.setRgb3("c2", c2)
+        shader.setRgb("c1", c1)
+        shader.setRgb("c2", c2)
         canvas.save()
         canvas.translate(left, top)
         canvas.drawRect(0f, 0f, w, h, paint)

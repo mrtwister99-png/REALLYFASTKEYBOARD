@@ -14,6 +14,7 @@ class BackupActivity : SubScreen() {
         const val REQ_IMPORT = 11
         const val REQ_SWIPE_LOG = 12
         const val REQ_SWIPE_LOG_IMPORT = 13
+        const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
     }
 
     private var swipeLogButton: TextView? = null
@@ -87,6 +88,29 @@ class BackupActivity : SubScreen() {
         }
     }
 
+    private fun readLimitedJson(uri: android.net.Uri): String? {
+        var result: String? = null
+        try {
+            contentResolver.openInputStream(uri)?.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                var total = 0
+                var exceeded = false
+                while (true) {
+                    val n = input.read(buf)
+                    if (n <= 0) break
+                    total += n
+                    if (total > MAX_IMPORT_BYTES) { exceeded = true; break }
+                    out.write(buf, 0, n)
+                }
+                if (!exceeded) result = String(out.toByteArray(), Charsets.UTF_8)
+            }
+        } catch (_: Throwable) {
+            return null
+        }
+        return result
+    }
+
     @Suppress("DEPRECATION") // bez AndroidX neni jina cesta k vysledku aktivity
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -108,15 +132,23 @@ class BackupActivity : SubScreen() {
                     Toast.makeText(this, R.string.swipe_log_exported, Toast.LENGTH_SHORT).show()
                 }
                 REQ_SWIPE_LOG_IMPORT -> {
-                    val json = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
-                    val n = RustBridge.importSwipeLog(json)
-                    swipeLogButton?.text = getString(R.string.swipe_log_export, RustBridge.swipeLogCount())
-                    if (n >= 0) Toast.makeText(this, getString(R.string.swipe_log_imported, n), Toast.LENGTH_SHORT).show()
-                    else Toast.makeText(this, R.string.swipe_log_import_failed, Toast.LENGTH_SHORT).show()
+                    val json = readLimitedJson(uri)
+                    if (json == null) {
+                        Toast.makeText(this, R.string.swipe_log_import_failed, Toast.LENGTH_SHORT).show()
+                    } else {
+                        val n = RustBridge.importSwipeLog(json)
+                        swipeLogButton?.text = getString(R.string.swipe_log_export, RustBridge.swipeLogCount())
+                        if (n >= 0) Toast.makeText(this, getString(R.string.swipe_log_imported, n), Toast.LENGTH_SHORT).show()
+                        else Toast.makeText(this, R.string.swipe_log_import_failed, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 REQ_IMPORT -> {
-                    val json = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
-                    confirmRestore(json)
+                    val json = readLimitedJson(uri)
+                    if (json == null) {
+                        Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+                    } else {
+                        confirmRestore(json)
+                    }
                 }
             }
         } catch (_: Throwable) {

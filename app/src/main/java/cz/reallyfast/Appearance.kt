@@ -8,8 +8,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -20,16 +20,19 @@ import android.text.InputFilter
 import android.text.InputType
 import android.text.TextUtils
 import android.text.TextWatcher
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -37,7 +40,6 @@ import android.widget.Toast
 import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlin.math.min
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -135,7 +137,10 @@ class AppearanceActivity : SettingsScreen() {
     private val dotsRun = object : Runnable {
         override fun run() {
             waitingDots = (waitingDots + 1) % 4
-            waitingTitle?.text = getString(R.string.cat_waiting) + " .".repeat(waitingDots)
+            waitingTitle?.text = buildString {
+                append(getString(R.string.cat_waiting))
+                repeat(waitingDots) { append(" .") }
+            }
             ui.postDelayed(this, 1000L)
         }
     }
@@ -293,12 +298,10 @@ class AppearanceActivity : SettingsScreen() {
 
         // Kdyz je otevrena skutecna klavesnice, nahled se schova - je videt ta prava. Behem upravy
         // klavesy se schova jen klavesnice nahledu, radek s tlacitky zustane nad skutecnou klavesnici.
-        if (Build.VERSION.SDK_INT >= 30) {
-            root.setOnApplyWindowInsetsListener { v, insets ->
-                imeVisible = insets.isVisible(WindowInsets.Type.ime())
-                applyImeLayout()
-                v.onApplyWindowInsets(insets)
-            }
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            imeVisible = insets.isVisible(WindowInsets.Type.ime())
+            applyImeLayout()
+            v.onApplyWindowInsets(insets)
         }
 
         setContentView(root)
@@ -366,7 +369,7 @@ class AppearanceActivity : SettingsScreen() {
         val rIcon = android.widget.ImageView(this)
         rIcon.setImageResource(R.drawable.ic_random)
         rIcon.setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
-        rIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        rIcon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
         randomIcon = rIcon
         rndHolder.addView(rIcon, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         rndHolder.addView(RainbowRingView(this), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -378,7 +381,7 @@ class AppearanceActivity : SettingsScreen() {
         val sIcon = android.widget.ImageView(this)
         sIcon.setImageResource(R.drawable.ic_share)
         sIcon.setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
-        sIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        sIcon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
         sIcon.translationX = -1f
         shareIcon = sIcon
         share.addView(sIcon, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -389,7 +392,7 @@ class AppearanceActivity : SettingsScreen() {
                 val ic = shareIcon
                 ic.animate().cancel()
                 ic.rotation = 0f
-                ic.animate().rotation(360f).setDuration(450L).setInterpolator(android.view.animation.AccelerateDecelerateInterpolator()).withEndAction {
+                ic.animate().rotation(360f).setDuration(450L).setInterpolator(AccelerateDecelerateInterpolator()).withEndAction {
                     ic.rotation = 0f
                     sharing = false
                     shareDesign()
@@ -973,10 +976,10 @@ class AppearanceActivity : SettingsScreen() {
      */
     private fun randomStyle() {
         val r = java.util.Random()
-        fun hex(): String = String.format("#%06X", r.nextInt(0x1000000))
+        fun hex(): String = hex(r.nextInt(0x1000000))
         fun hsv(v0: Float, v1: Float): String {
             val c = android.graphics.Color.HSVToColor(floatArrayOf(r.nextFloat() * 360f, 0.45f + r.nextFloat() * 0.55f, v0 + r.nextFloat() * (v1 - v0)))
-            return String.format("#%06X", c and 0xFFFFFF)
+            return hex(c)
         }
         fun <T> pick(vararg v: T): T = v[r.nextInt(v.size)]
         fun int(lo: Int, hi: Int): Int = lo + r.nextInt(hi - lo + 1)
@@ -992,8 +995,7 @@ class AppearanceActivity : SettingsScreen() {
             "key_color2", "text_color2", "background_color2", "digit_key_color2", "digit_text_color2", "outline_color", "outline_color2",
             "neon_color2", "trail_color2", "glow_color2", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2",
             "hover_text_color", "passed_text_color", "outline_hover_color", "outline_passed_color",
-            "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
-        )) m[k] = ""
+     "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",        )) m[k] = ""
         for (k in listOf("bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir")) m[k] = "top"
         m["theme"] = "custom"
         m["accent_color"] = hex()
@@ -1031,17 +1033,16 @@ class AppearanceActivity : SettingsScreen() {
         items.add { m["tap_text_color2"] = hex() }
         items.add { m["outline_tap_color"] = hex() }
         items.add { m["outline_tap_color2"] = hex() }
-        items.add { m["hover_text_color"] = hex() }
+        items.add { m["trace_text_color"] = hex() }      
         items.add { m["passed_text_color"] = hex() }
         items.add { m["trace_key_color"] = hex() }
         items.add { m["trace_key_color2"] = hex() }
         items.add { m["trace_outline_color"] = hex() }
         items.add { m["trace_outline_color2"] = hex() }
-        items.add { m["hover_text_color2"] = hex() }
-        items.add { m["outline_hover_color2"] = hex() }
+       items.add { m["trace_text_color2"] = hex() }
         items.add { m["passed_text_color2"] = hex() }
         items.add { m["outline_passed_color2"] = hex() }
-        items.add { m["outline_hover_color"] = hex() }
+         // outline_hover smazano - uz se nepouziva, outline_passed uz je v seznamu o radek niz.
         items.add { m["outline_passed_color"] = hex() }
         items.add { m["glow_color2"] = hex() }
         items.add { m["trail_color2"] = hex() }
@@ -1417,7 +1418,7 @@ class AppearanceActivity : SettingsScreen() {
         hintText(s, getString(R.string.glow_color_hint))
     }
 
-    /** 4. II. Druha barva cary a stopy, obrysy a znaky pri prejeti a u uspesneho slova. */
+  /** 4. II. Druha barva cary a stopa (barva, obrys, znak). */
     private fun buildSwipe2(box: LinearLayout) {
         val s = section(box, getString(R.string.cat_swipe_2))
         // Druha barva cary: ohen ma vlastni barvy plamene, takze se u nej skryje.
@@ -1430,20 +1431,17 @@ class AppearanceActivity : SettingsScreen() {
         fontPainters.add { applyTrailColors2() }
         colorRow(s, R.string.trace_key_color2, "trace_key_color2", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.trace_outline_color, "trace_outline_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.outline_hover_color, "outline_hover_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.hover_text_color, "hover_text_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.trace_outline_color2, "trace_outline_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.trace_text_color, "trace_text_color", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.trace_text_color2, "trace_text_color2", allowAuto = true, dependsOn = "swipe_glow")
     }
-
-    /** 4. III. Druhe barvy: obrys pri prejeti, animace, znak pri prejeti, obrys a znak uspesneho slova. */
+     /** 4. III. Animace po uspesnem tahu: barva, obrys, znak. */
     private fun buildSwipe3(box: LinearLayout) {
         val s = section(box, getString(R.string.cat_swipe_3))
-        colorRow(s, R.string.outline_hover_color2, "outline_hover_color2", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
-        colorRow(s, R.string.hover_text_color2, "hover_text_color2", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.trace_outline_color2, "trace_outline_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true, dependsOn = "swipe_glow")
     }
 
@@ -1622,8 +1620,8 @@ class AppearanceActivity : SettingsScreen() {
         "alts_color" -> DEMO_ALTS
         "animations" -> DEMO_PRESS
         "swipe_trail", "trail_style", "trail_color", "trail_color2", "trail_width_dp",
-        "passed_text_color", "outline_passed_color", "hover_text_color", "outline_hover_color",
-        "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
+        "passed_text_color", "outline_passed_color",
+        "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
         "glow_style", "glow_color", "glow_color2", "swipe_glow" -> DEMO_GLOW
         else -> DEMO_NONE
     }
@@ -1745,7 +1743,7 @@ class AppearanceActivity : SettingsScreen() {
         }
         restoreIcon.color = ringCol
         restoreBtn.background = ringBg
-        shareIcon.setColorFilter(ringCol, android.graphics.PorterDuff.Mode.SRC_IN)
+        shareIcon.setColorFilter(ringCol, PorterDuff.Mode.SRC_IN)
         shareBtn.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(0)
@@ -1757,7 +1755,7 @@ class AppearanceActivity : SettingsScreen() {
             setStroke(dp(1.5f), ringCol)
         }
         randomBtn.setTextColor(text)
-        randomIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        randomIcon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
         // Obnovit jde vzdy: vrati vychozi vzhled vybraneho profilu.
         restoreBtn.isEnabled = true
         restoreBtn.alpha = 1f
@@ -2082,7 +2080,7 @@ class AppearanceActivity : SettingsScreen() {
         val charEdit = EditText(this)
         charEdit.background = rounded(theme.key, RustBridge.settings.keyRadiusDp * resources.displayMetrics.density)
         charEdit.setTextColor(theme.text)
-        charEdit.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20f)
+        charEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
         charEdit.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         charEdit.gravity = Gravity.CENTER
         charEdit.setPadding(0, 0, 0, 0)
@@ -2100,7 +2098,7 @@ class AppearanceActivity : SettingsScreen() {
         val altsEdit = EditText(this)
         altsEdit.background = rounded(field, dp(10f).toFloat())
         altsEdit.setTextColor(text)
-        altsEdit.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f)
+        altsEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         altsEdit.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
         altsEdit.isSingleLine = true
         altsEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -2401,8 +2399,6 @@ class AppearanceActivity : SettingsScreen() {
             "glow_color" to R.string.tip_glow_color,
             "passed_text_color" to R.string.tip_passed,
             "outline_passed_color" to R.string.tip_passed,
-            "hover_text_color" to R.string.tip_hover,
-            "outline_hover_color" to R.string.tip_hover,
         )
 
 

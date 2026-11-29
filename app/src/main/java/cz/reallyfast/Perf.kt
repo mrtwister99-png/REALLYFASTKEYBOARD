@@ -16,8 +16,8 @@ object Perf {
     @Volatile
     var enabled = false
 
-    private class Series(val name: String) {
-        val values = LongArray(WINDOW)
+    private class Series {   
+         val values = LongArray(WINDOW)
         var n = 0
     }
 
@@ -45,7 +45,7 @@ object Perf {
 
     @Synchronized
     private fun record(name: String, nanos: Long) {
-        val s = series.getOrPut(name) { Series(name) }
+        val s = series.getOrPut(name) { Series() }
         s.values[s.n++] = nanos
         if (s.n < WINDOW) return
         if (name == "onDraw" && ++drawBatches % 40 != 0) {

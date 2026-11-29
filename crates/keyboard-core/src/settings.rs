@@ -35,7 +35,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "outline_tap_color", "outline_hover_color",
-    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
+    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
@@ -206,7 +206,7 @@ pub struct Settings {
     /// Poloha hlavniho znaku na klavese: x, y v 0..1 (0,5 = uprostred).
     pub key_label_x: f32,
     pub key_label_y: f32,
-    /// Barva znaku klavesy, kterou prochazi prst pri tahu ("" = automaticka).
+    /// Barva znaku uspesneho slova (animace po tahu) ("" = automaticka).
     pub passed_text_color: String,
     /// Barva klavesy, pres kterou prst pri tahu prejel ("" = automaticka, odvozena z akcentu).
     /// Barva znaku po klepnuti ("" = vypnuto).
@@ -224,7 +224,7 @@ pub struct Settings {
     pub outline_tap_color: String,
     /// Barva obrysu klavesy pod prstem ("" = vypnuto).
     pub outline_hover_color: String,
-    /// Barva obrysu klaves, pres ktere prst prejel pri tahu ("" = vypnuto).
+    /// Barva obrysu uspesneho slova (animace po tahu) ("" = vypnuto).
     pub outline_passed_color: String,
     /// Swipe: barva stopy = klavesy oznacene pri pruchodu prstem ("" = barva cary, bez ni akcent).
     pub trace_key_color: String,
@@ -233,9 +233,13 @@ pub struct Settings {
     /// Obrys stopy: obrys klaves oznacenych pri pruchodu prstem a jeho druha barva (strida se); "" = bez zmeny obrysu.
     pub trace_outline_color: String,
     pub trace_outline_color2: String,
-    /// Druhe barvy znaku a obrysu pri prejeti (pod prstem) a znaku a obrysu projetych klaves; strida se podle poradi prejeti klaves.
+    /// Znak stopy: barva znaku klaves oznacenych pri pruchodu prstem a jeji druha barva (strida se); "" = automaticka.
+    pub trace_text_color: String,
+    pub trace_text_color2: String,
+    /// Legacy (UI uz nenabizi, zustava jen kvuli starym settings.json): druha barva znaku / obrysu pod prstem.
     pub hover_text_color2: String,
     pub outline_hover_color2: String,
+    /// Druha barva znaku / obrysu uspesneho slova (animace po tahu); strida se po pismenech.
     pub passed_text_color2: String,
     pub outline_passed_color2: String,
     /// Tloustka obrysu v dp (1..6).
@@ -377,6 +381,8 @@ impl Settings {
             trace_key_color2: String::new(),
             trace_outline_color: String::new(),
             trace_outline_color2: String::new(),
+            trace_text_color: String::new(),
+            trace_text_color2: String::new(),
             hover_text_color2: String::new(),
             outline_hover_color2: String::new(),
             passed_text_color2: String::new(),
@@ -802,6 +808,8 @@ impl Settings {
         fix_optional_color(&mut self.trace_key_color2);
         fix_optional_color(&mut self.trace_outline_color);
         fix_optional_color(&mut self.trace_outline_color2);
+        fix_optional_color(&mut self.trace_text_color);
+        fix_optional_color(&mut self.trace_text_color2);
         fix_optional_color(&mut self.hover_text_color2);
         fix_optional_color(&mut self.outline_hover_color2);
         fix_optional_color(&mut self.passed_text_color2);
@@ -1300,14 +1308,15 @@ mod tests {
     #[test]
     fn swipe_pass_colors_default_empty_validated_and_style_keys() {
         let d = Settings::default();
-        let keys = ["trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2"];
+        let keys = ["trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2"];
         let v = serde_json::to_value(&d).unwrap();
         for k in keys {
             assert_eq!(v[k], "", "{k}");
             assert!(STYLE_KEYS.contains(&k), "{k}");
         }
-        let s = Settings::from_json(r##"{"trace_key_color":"#abcdef","trace_key_color2":"bad","hover_text_color2":"#00ff00","outline_passed_color2":"x"}"##).unwrap();
+        let s = Settings::from_json(r##"{"trace_key_color":"#abcdef","trace_key_color2":"bad","trace_text_color":"#112233","trace_text_color2":"bad","hover_text_color2":"#00ff00","outline_passed_color2":"x"}"##).unwrap();
         assert_eq!((s.trace_key_color.as_str(), s.trace_key_color2.as_str()), ("#ABCDEF", ""));
+        assert_eq!((s.trace_text_color.as_str(), s.trace_text_color2.as_str()), ("#112233", ""));
         assert_eq!((s.hover_text_color2.as_str(), s.outline_passed_color2.as_str()), ("#00FF00", ""));
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
     }

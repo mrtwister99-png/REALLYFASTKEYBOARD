@@ -57,7 +57,7 @@ class Bubble(
     private var width = 0
     private var height = 0
 
-    private fun dp(v: Float) = (v * d + 0.5f).toInt()
+    private fun dp(v: Float) = dpOf(d, v)
 
     init {
         box.background = GradientDrawable().apply {

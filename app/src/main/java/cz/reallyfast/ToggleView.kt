@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
 import android.animation.ValueAnimator
@@ -99,9 +101,9 @@ class ToggleView(context: Context) : View(context) {
             t < PHASE_B -> {
                 val raw = (t - PHASE_A) / (PHASE_B - PHASE_A)
                 // Dvakrat cestou: kulicka na chvili zmeni obrys na ctverecek (a poposkoci do strany).
-                glitch = when {
-                    raw in 0.22f..0.36f -> 1
-                    raw in 0.58f..0.72f -> 2
+                glitch = when (raw) {
+                    in 0.22f..0.36f -> 1
+                    in 0.58f..0.72f -> 2
                     else -> 0
                 }
                 val k = decel.getInterpolation(raw)

@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
 import android.animation.Animator
@@ -7,13 +9,24 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.View
+import kotlin.math.PI
+import kotlin.math.cos
 
 /**
  * Tlacitko s textem, ktery po `play` probehne vlnou: kopecek se prevali zleva doprava pres vsechna pismena
  * a pismena po nem zase spadnou na zakladni radku. onDraw nealokuje (pozice pismen se pocitaji pri zmene textu).
  */
 class WaveTextView(context: Context, text: String, private val color: Int, sizeSp: Float) : View(context) {
+
+    // Konstruktory pro nastroje (Preview / layout editor), bez nich hlasi "missing constructor used by tools".
+    constructor(context: Context) : this(context, "", 0, 0f)
+    @Suppress("UNUSED_PARAMETER")
+    constructor(context: Context, attrs: AttributeSet?) : this(context, "", 0, 0f)
+    @Suppress("UNUSED_PARAMETER")
+    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : this(context, "", 0, 0f)
 
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -32,7 +45,7 @@ class WaveTextView(context: Context, text: String, private val color: Int, sizeS
 
     init {
         paint.color = color
-        paint.textSize = sizeSp * resources.displayMetrics.scaledDensity
+        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, resources.displayMetrics)
         paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         measureText()
         isClickable = true
@@ -83,7 +96,7 @@ class WaveTextView(context: Context, text: String, private val color: Int, sizeS
         for (i in 0 until n) {
             val rel = (i - p) / wide
             val lift = if (rel > -1f && rel < 1f) {
-                val c = Math.cos(rel * Math.PI / 2.0).toFloat()
+                val c = cos(rel * PI / 2.0).toFloat()
                 amp * c * c
             } else 0f
             canvas.drawText(label, i, i + 1, x, base - lift, paint)

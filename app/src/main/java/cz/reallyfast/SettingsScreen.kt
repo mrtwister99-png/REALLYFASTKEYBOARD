@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
 import android.annotation.SuppressLint
@@ -14,11 +16,14 @@ import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowManager
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import kotlin.math.roundToInt
@@ -245,13 +250,13 @@ abstract class SettingsScreen : BaseScreen() {
         head.addView(value)
         col.addView(head, rowParams())
         val seekRow = LinearLayout(this)
-        seekRow.gravity = android.view.Gravity.CENTER_VERTICAL
+        seekRow.gravity = Gravity.CENTER_VERTICAL
         val minus = ChevronView(this, false, dim, card)
         val plus = ChevronView(this, true, dim, card)
         seekRow.addView(minus, LinearLayout.LayoutParams(dp(26f), dp(26f)))
         val seek = SeekBar(this)
         // Posuvne tlacitko je ctverecek v barve akcentu (misto kulate vychozi podoby).
-        val thumb = GlitchThumb(dp(18f), accent, seek)
+        val thumb = GlitchThumb(dp(27f), accent, seek)
         seek.thumb = thumb
         col.clipChildren = false
         seekRow.clipChildren = false
@@ -438,8 +443,9 @@ abstract class SettingsScreen : BaseScreen() {
      */
     protected fun keepInPlace(anchor: View, change: () -> Unit) {
         var p = anchor.parent
-        while (p != null && p !is android.widget.ScrollView) p = p.parent
-        val sv = p as? android.widget.ScrollView
+        while (p != null && p !is ScrollView) p = p.parent
+        val sv = if (p is ScrollView) p else null
+
         if (sv == null) {
             change()
             return
@@ -448,8 +454,7 @@ abstract class SettingsScreen : BaseScreen() {
         anchor.getLocationInWindow(loc)
         val before = loc[1]
         change()
-        anchor.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
+        anchor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {            override fun onPreDraw(): Boolean {
                 anchor.viewTreeObserver.removeOnPreDrawListener(this)
                 anchor.getLocationInWindow(loc)
                 val d = loc[1] - before
@@ -459,8 +464,6 @@ abstract class SettingsScreen : BaseScreen() {
             }
         })
     }
-
-    private fun hex(c: Int): String = String.format("#%06X", c and 0xFFFFFF)
 
     /** Barva, kterou radek ukazuje: u barev motivu ta skutecna (z Theme), jinak ulozena hodnota ("" = automaticka). */
     private fun shownColor(key: String): String {
@@ -486,7 +489,7 @@ abstract class SettingsScreen : BaseScreen() {
             "glow_color" -> t.accent
             "neon_color2", "outline_color", "outline_color2", "outline_tap_color", "outline_hover_color",
             "outline_passed_color", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
-            "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2" -> t.accent
+            "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2" -> t.accent
             else -> t.text
         }
     }
@@ -631,7 +634,7 @@ abstract class SettingsScreen : BaseScreen() {
         root.addView(plane, plp)
 
         // Hex kod barvy: jde z nej kopirovat i do nej vlozit (bez #).
-        val hex = android.widget.EditText(this)
+        val hex = EditText(this)
         var hexBusy = false
         fun showHex(c: Int) {
             hexBusy = true

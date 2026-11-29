@@ -11,9 +11,9 @@ import android.graphics.RuntimeShader
  * meni cisla (uniformy) a kresli se jeden obdelnik; nic se nealokuje.
  */
 
-/** Soucasti: nastavi barvu jako tri slozky 0..1. */
+/** Spolecny helper pro vsechny shadery: nastavi barvu jako tri slozky 0..1. */
 @TargetApi(33)
-private fun RuntimeShader.setColor(name: String, c: Int) {
+internal fun RuntimeShader.setRgb(name: String, c: Int) {
     setFloatUniform(name, Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f)
 }
 
@@ -36,7 +36,7 @@ class GlowFx {
         shader.setFloatUniform("pad", pad)
         shader.setFloatUniform("rad", radius)
         shader.setFloatUniform("a", a)
-        shader.setColor("c", color)
+        shader.setRgb("c", color)
         canvas.save()
         canvas.translate(left, top)
         canvas.drawRect(0f, 0f, w, h, paint)
@@ -92,8 +92,8 @@ class PopFx {
         shader.setFloatUniform("hh", hh)
         shader.setFloatUniform("dens", dens)
         shader.setFloatUniform("rad", radius)
-        shader.setColor("c1", sparkColor)
-        shader.setColor("c2", chunkColor)
+        shader.setRgb("c1", sparkColor)
+        shader.setRgb("c2", chunkColor)
         canvas.save()
         canvas.translate(left, top)
         canvas.drawRect(0f, 0f, box, box, paint)

@@ -1,12 +1,9 @@
 package cz.reallyfast
 
 import android.content.Context
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.os.VibrationEffect
-import android.os.Vibrator
 import android.os.VibratorManager
 import org.json.JSONObject
 
@@ -45,7 +42,7 @@ object Lantern {
         val w = wick
         if (w != null) return w
         val app = c.applicationContext
-        val n = Walk(Jar(app), { SystemClock.uptimeMillis() }) { finish(app) }
+       val n = Walk(Jar(app)) { finish(app) }
         wick = n
         return n
     }
@@ -63,17 +60,8 @@ object Lantern {
 
     private fun pulse(c: Context) {
         try {
-            val v = if (Build.VERSION.SDK_INT >= 31) {
-                (c.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                c.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-            } ?: return
-            if (Build.VERSION.SDK_INT >= 26) {
-                v.vibrate(VibrationEffect.createWaveform(breath, -1))
-            } else {
-                @Suppress("DEPRECATION") v.vibrate(breath, -1)
-            }
+            val v = (c.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator ?: return
+            v.vibrate(VibrationEffect.createWaveform(breath, -1))
         } catch (_: Throwable) {
             // ticho
         }
@@ -89,7 +77,8 @@ object Lantern {
      * Postup krok za krokem; kazda zmena nastaveni posune knot nejvyse o jeden stupen a jen z predchoziho.
      * Zmeni-li se drive splnena hodnota, postup zacina znovu. `done` se zavola jednou, kdyz je postup dokoncen.
      */
-    internal class Walk(private val st: Store, private val clock: () -> Long, private val done: () -> Unit) {
+    internal class Walk(private val st: Store, private val done: () -> Unit) {
+
         companion object {
             const val STEPS = 10
             private fun hex(j: JSONObject, k: String) = j.optString(k).trim().removePrefix("#").lowercase()

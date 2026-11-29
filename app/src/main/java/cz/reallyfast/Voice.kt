@@ -1,17 +1,27 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.app.AlertDialog
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.animation.ValueAnimator
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.sin
 
 /**
  * Diktovani: zapnuti, napoveda k ovladani a vlastni hlasove povely
@@ -19,7 +29,6 @@ import android.widget.Toast
  */
 class VoiceActivity : SubScreen() {
     private companion object {
-        const val REQ_MIC = 3
         val ACTIONS = listOf("delete_word", "delete_last", "newline", "enter", "stop", "text")
         val ACTION_LABELS = listOf(
             R.string.voice_action_delete_word,
@@ -95,7 +104,7 @@ class VoiceActivity : SubScreen() {
     /** Ticho pred koncem promluvy: 0 = vychozi chovani systemu, jinak 0,5 az 5 s po 0,5 s (tlacitka - a +). */
     private fun addSilenceRow(box: LinearLayout) {
         val steps = intArrayOf(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50)
-        var idx = steps.indices.minByOrNull { Math.abs(steps[it] - RustBridge.settings.voiceSilenceDs) } ?: 0
+        var idx = steps.indices.minByOrNull { abs(steps[it] - RustBridge.settings.voiceSilenceDs) } ?: 0
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         row.minimumHeight = dp(52f)
@@ -112,7 +121,7 @@ class VoiceActivity : SubScreen() {
         value.minWidth = dp(64f)
         fun show() {
             val ds = steps[idx]
-            value.text = if (ds == 0) getString(R.string.voice_silence_default) else String.format(java.util.Locale.getDefault(), "%.1f s", ds / 10f)
+            value.text = if (ds == 0) getString(R.string.voice_silence_default) else String.format(Locale.getDefault(), "%.1f s", ds / 10f)
             minus.alpha = if (idx == 0) 0.35f else 1f
             plus.alpha = if (idx == steps.size - 1) 0.35f else 1f
         }
@@ -153,7 +162,7 @@ class VoiceActivity : SubScreen() {
         plus.color = accent
         btn.addView(plus, LinearLayout.LayoutParams(dp(26f), dp(26f)))
         val txt = label(getString(R.string.voice_command_new), 15f, accent)
-        txt.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        txt.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         txt.setPadding(dp(14f), 0, 0, 0)
         btn.addView(txt)
         holder.addView(btn, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -164,7 +173,7 @@ class VoiceActivity : SubScreen() {
         holder.addView(burst, blp)
         holder.post {
             var up = holder.parent as? ViewGroup
-            while (up != null && up !is android.widget.ScrollView) {
+            while (up != null && up !is ScrollView) {
                 up.clipChildren = false
                 up = up.parent as? ViewGroup
             }
@@ -181,20 +190,20 @@ class VoiceActivity : SubScreen() {
             val yellow = 0xFFFFD60A.toInt()
             // 1. Krizek se protoci o 446 stupnu a zvetsi na 300 %.
             plus.animate().rotation(446f).scaleX(3f).scaleY(3f).setDuration(650L)
-                .setInterpolator(android.view.animation.DecelerateInterpolator()).withEndAction {
+                .setInterpolator(DecelerateInterpolator()).withEndAction {
                     // 2. Zelene zapulzuje nekolikrat a vyleti zlute jiskry.
                     burst.burst(yellow, 14, 62f, 800L)
                     ValueAnimator.ofFloat(0f, 1f).apply {
                         duration = 840L
                         addUpdateListener {
                             val f = it.animatedFraction * 3f
-                            val k = kotlin.math.sin((f - f.toInt()) * Math.PI).toFloat()
+                            val k = sin((f - f.toInt()) * PI).toFloat()
                             plus.color = Theme.blend(base, green, k)
                             plus.scaleX = 3f + 0.35f * k
                             plus.scaleY = 3f + 0.35f * k
                         }
-                        addListener(object : android.animation.AnimatorListenerAdapter() {
-                            override fun onAnimationEnd(animation: android.animation.Animator) {
+                        addListener(object : AnimatorListenerAdapter() {
+                            override fun onAnimationEnd(animation: Animator) {
                                 // 3. Zpet do zakladu a otevre se editor.
                                 plus.color = base
                                 plus.animate().rotation(450f).scaleX(1f).scaleY(1f).setDuration(260L).withEndAction {
@@ -207,13 +216,6 @@ class VoiceActivity : SubScreen() {
                         start()
                     }
                 }.start()
-        }
-    }
-
-    private fun ensureMicrophone() {
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, R.string.voice_permission, Toast.LENGTH_SHORT).show()
-            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_MIC)
         }
     }
 

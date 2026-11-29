@@ -35,7 +35,6 @@ const val EXTRA_REQUEST_MIC = "request_mic"
 class SettingsActivity : SettingsScreen() {
 
     private companion object {
-        const val REQ_MIC = 3
         const val TITLE_MS = 900L
         const val TITLE_BRAKE_AT = 0.7f
 
@@ -110,13 +109,6 @@ class SettingsActivity : SettingsScreen() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
-    }
-
-    private fun ensureMicrophone() {
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, R.string.voice_permission, Toast.LENGTH_SHORT).show()
-            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_MIC)
-        }
     }
 
     override fun onResume() {

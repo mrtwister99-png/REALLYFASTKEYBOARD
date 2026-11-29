@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
 import android.annotation.SuppressLint
@@ -7,7 +9,6 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Window
-import android.os.Build
 import android.os.Bundle
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -19,6 +20,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+
+/** Spolecny helper: int barva -> "#RRGGBB". Pouzivaji SettingsScreen i Appearance. */
+internal fun hex(c: Int): String = String.format("#%06X", c and 0xFFFFFF)
+
+/** Spolecny helper: dp -> px z hustoty. Pouzivaji BaseScreen i Bubble. */
+internal fun dpOf(density: Float, v: Float): Int = (v * density + 0.5f).toInt()
 
 /** Spolecny zaklad obrazovek nastaveni: barvy a male stavebni prvky (bez AndroidX, bez XML layoutu). */
 abstract class BaseScreen : Activity() {
@@ -58,15 +65,14 @@ abstract class BaseScreen : Activity() {
     /** Prave otevrena bublina (napoveda, editor klavesy); nejvyse jedna. */
     var currentBubble: Bubble? = null
 
-    private var backCallback: Any? = null
+    private var backCallback: OnBackInvokedCallback? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= 33) {
-            val cb = OnBackInvokedCallback { handleBack() }
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
-            backCallback = cb
-        }
+        // minSdk je 33, takze kontrola SDK_INT tu byla vzdy pravda.
+        val cb = OnBackInvokedCallback { handleBack() }
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
+        backCallback = cb
     }
 
     override fun onPause() {
@@ -76,14 +82,12 @@ abstract class BaseScreen : Activity() {
 
     override fun onDestroy() {
         currentBubble?.hide(immediate = true)
-        if (Build.VERSION.SDK_INT >= 33) {
-            (backCallback as? OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
-        }
+        backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
         backCallback = null
         super.onDestroy()
     }
 
-    // Bez AndroidX: od API 33 zpet ridi OnBackInvokedCallback, tohle zustava jen pro starsi systemy.
+    // Bez AndroidX: zpet ridi OnBackInvokedCallback (minSdk 33), tohle je jen pojistka pro deprecated API.
     @SuppressLint("GestureBackNavigation")
     @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
     @Deprecated("Deprecated in Java")
@@ -102,11 +106,18 @@ abstract class BaseScreen : Activity() {
     /** Obrazovka muze zpet zachytit (true = zpracovano, napr. potvrzovaci dialog). */
     protected open fun onBackRequested(): Boolean = false
 
-    protected fun dp(v: Float): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
+    protected fun dp(v: Float): Int = dpOf(resources.displayMetrics.density, v)
 
     protected fun rounded(color: Int, radius: Float) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = radius
+    }
+
+    protected fun ensureMicrophone() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            android.widget.Toast.makeText(this, R.string.voice_permission, android.widget.Toast.LENGTH_SHORT).show()
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 3)
+        }
     }
 
     protected fun label(s: CharSequence, size: Float = 15f, color: Int = text): TextView = TextView(this).apply {

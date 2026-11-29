@@ -2,14 +2,8 @@ package cz.reallyfast
 
 import android.annotation.TargetApi
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RuntimeShader
-
-@TargetApi(33)
-private fun RuntimeShader.setRgb4(name: String, c: Int) {
-    setFloatUniform(name, Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f)
-}
 
 /**
  * Vypln po tahu: klavesa se od zvolene strany (`side`: 0 zleva, 1 zprava, 2 zdola, 3 shora) zaplni barvou z 0 na 100 %
@@ -31,7 +25,7 @@ class FillFx {
         shader.setFloatUniform("p", p)
         shader.setFloatUniform("a", a)
         shader.setFloatUniform("side", side.toFloat())
-        shader.setRgb4("c", color)
+        shader.setRgb("c", color)
         canvas.save()
         canvas.translate(left, top)
         canvas.drawRect(0f, 0f, w, h, paint)

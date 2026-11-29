@@ -1,6 +1,7 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
-import android.annotation.TargetApi
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -11,7 +12,6 @@ import android.graphics.RuntimeShader
  * Z nahodneho bodu klavesy se rozbehne zvlnene kruhove svetlo ve dvou barvach a pomalu zhasne.
  * Shader i paint se vytvari jednou (pri zmene nastaveni); pri kresleni se jen meni cisla (uniformy), nic se nealokuje.
  */
-@TargetApi(33)
 class PlasmaFx {
     private val shader = RuntimeShader(SRC)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)

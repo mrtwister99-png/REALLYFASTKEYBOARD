@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
 import android.annotation.SuppressLint
@@ -386,7 +388,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         val pw = android.widget.PopupWindow(content, wPx, h, false)
         pw.isOutsideTouchable = true
         pw.elevation = dp(8f).toFloat()
-        pw.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
+        pw.setBackgroundDrawable(GradientDrawable().apply {
             cornerRadius = dp(12f).toFloat()
             setColor(theme.background)
             setStroke(dp(1f), theme.divider)
@@ -531,6 +533,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
 }
 
 /** Mrizka emoji kreslena na Canvas; rolovani zajistuje rodicovsky ScrollView. */
+@SuppressLint("ViewConstructor")
 class EmojiGrid(context: Context) : View(context) {
     var onPick: ((String) -> Unit)? = null
     var items: List<String> = emptyList()
@@ -786,6 +789,7 @@ class ClipboardPanel(context: Context, private val theme: Theme, private val cal
  * Novy hlasovy povel z klavesnice: to, co uzivatel rekl (`phrase`), je spoustec; tady si vybere, co povel udela:
  * vlozi makro, nebo vlozi polozku ze schranky. Ulozi se jako povel s akci "text".
  */
+@SuppressLint("ViewConstructor", "SetTextI18n") // ABC je popisek tlacitka, ne prekladany text
 class CommandPanel(context: Context, private val theme: Theme, private val phrase: String, private val callbacks: Callbacks) : LinearLayout(context) {
     interface Callbacks {
         fun onPanelBack()

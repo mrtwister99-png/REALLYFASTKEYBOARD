@@ -15,7 +15,7 @@ class LanternTest {
 
     private var finishedCount = 0
     private val store = Mem()
-    private val walk = Lantern.Walk(store, { 10_000L }) { finishedCount++ }
+    private val walk = Lantern.Walk(store) { finishedCount++ }
 
     private fun base() = JSONObject()
         .put("swap_shift_delete", false).put("key_map", JSONObject()).put("trail_style", "line")
@@ -38,7 +38,7 @@ class LanternTest {
 
     /** Provede kroky 1 az n. */
     private fun steps(n: Int) {
-        val all = listOf<() -> Unit>(
+        val all = listOf(
             { change("swap_shift_delete", true) },
             { swapSymbols() },
             { change("trail_style", "fire") },

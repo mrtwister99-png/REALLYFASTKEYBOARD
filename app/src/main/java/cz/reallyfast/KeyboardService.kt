@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
 import android.annotation.SuppressLint
@@ -8,9 +10,7 @@ import android.content.res.Configuration
 import android.graphics.Rect
 import android.graphics.Region
 import android.inputmethodservice.InputMethodService
-import android.media.AudioAttributes
 import android.media.AudioManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -124,12 +124,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         RustBridge.listeners.add(settingsListener)
         clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.addPrimaryClipChangedListener(clipListener)
-        vibrator = if (Build.VERSION.SDK_INT >= 31) {
-            (getSystemService(VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            getSystemService(VIBRATOR_SERVICE) as? Vibrator
-        }
+        vibrator = (getSystemService(VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
         audio = getSystemService(AUDIO_SERVICE) as? AudioManager
     }
 
@@ -177,12 +172,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         // Edge-to-edge: kdyz system necha okno klavesnice zasahovat pod gesto lista One UI,
         // odsadime obsah o vysku navigacni listy (jinak je inset 0 a nic se nemeni).
         root.setOnApplyWindowInsetsListener { v, insets ->
-            val bottom = if (Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
-            } else {
-                @Suppress("DEPRECATION")
-                insets.systemWindowInsetBottom
-            }
+            val bottom = insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
             v.setPadding(0, 0, 0, bottom)
             insets
         }
@@ -338,16 +328,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             @Suppress("DEPRECATION")
             w.navigationBarColor = theme.backgroundBottom
             // Svetle tema -> tmave ikony v navigacni liste (a naopak).
-            if (Build.VERSION.SDK_INT >= 30) {
-                val flag = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                w.insetsController?.setSystemBarsAppearance(if (theme.isLight) flag else 0, flag)
-            } else if (Build.VERSION.SDK_INT >= 26) {
-                @Suppress("DEPRECATION")
-                val flag = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                @Suppress("DEPRECATION")
-                w.decorView.systemUiVisibility =
-                    if (theme.isLight) w.decorView.systemUiVisibility or flag else w.decorView.systemUiVisibility and flag.inv()
-            }
+            val flag = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            w.insetsController?.setSystemBarsAppearance(if (theme.isLight) flag else 0, flag)
         } catch (_: Throwable) {
             // jen kosmetika
         }
@@ -492,20 +474,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private fun vibrate(ms: Long) {
         val v = vibrator ?: return
         try {
-            when {
-                Build.VERSION.SDK_INT >= 33 -> v.vibrate(
-                    VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE),
-                    VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH),
-                )
-                Build.VERSION.SDK_INT >= 26 -> @Suppress("DEPRECATION") v.vibrate(
-                    VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE),
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                else -> @Suppress("DEPRECATION") v.vibrate(ms)
-            }
+            v.vibrate(
+                VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE),
+                VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH),
+            )
         } catch (_: Throwable) {
             // bez vibrace
         }
@@ -516,11 +488,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         val v = vibrator ?: return
         try {
             val pattern = longArrayOf(0, 70, 90, 120)
-            if (Build.VERSION.SDK_INT >= 26) {
-                v.vibrate(VibrationEffect.createWaveform(pattern, -1))
-            } else {
-                @Suppress("DEPRECATION") v.vibrate(pattern, -1)
-            }
+            v.vibrate(VibrationEffect.createWaveform(pattern, -1))
         } catch (_: Throwable) {
             // bez vibrace
         }
@@ -1229,7 +1197,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private fun voiceBackends(): List<Int> {
         val list = ArrayList<Int>(3)
         try {
-            if (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) list.add(BACKEND_ON_DEVICE)
+            if (SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) list.add(BACKEND_ON_DEVICE)
         } catch (_: Throwable) {
             // nektere systemy tu vyhazuji vyjimku - povazovat za nedostupne
         }
@@ -1265,9 +1233,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 } catch (_: Throwable) {
                     // stara sluzba uz nemusi existovat
                 }
-                val r = when {
-                    backend == BACKEND_ON_DEVICE && Build.VERSION.SDK_INT >= 31 -> SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
-                    backend == BACKEND_GOOGLE -> SpeechRecognizer.createSpeechRecognizer(this, ComponentName(GOOGLE_APP, GOOGLE_RECOGNIZER))
+                val r = when (backend) {
+                    BACKEND_ON_DEVICE -> SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+                    BACKEND_GOOGLE -> SpeechRecognizer.createSpeechRecognizer(this, ComponentName(GOOGLE_APP, GOOGLE_RECOGNIZER))
                     else -> SpeechRecognizer.createSpeechRecognizer(this)
                 }
                 r.setRecognitionListener(recognitionListener)

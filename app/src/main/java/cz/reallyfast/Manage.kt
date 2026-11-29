@@ -63,21 +63,12 @@ class DictionaryActivity : SubScreen() {
     private lateinit var list: LinearLayout
     private lateinit var search: EditText
 
-    /** Zabrneni po pridani slova (stejny vzor jako pri pridani slova tlacitkem + v liste). */
+   /** Zabrneni po pridani slova (stejny vzor jako pri pridani slova tlacitkem + v liste). */
     private fun vibrateSaved() {
         try {
-            val v = if (android.os.Build.VERSION.SDK_INT >= 31) {
-                (getSystemService(VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator
-            } ?: return
+            val v = (getSystemService(VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator ?: return
             val pattern = longArrayOf(0, 70, 90, 120)
-            if (android.os.Build.VERSION.SDK_INT >= 26) {
-                v.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
-            } else {
-                @Suppress("DEPRECATION") v.vibrate(pattern, -1)
-            }
+            v.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
         } catch (_: Throwable) {
             // bez vibrace
         }

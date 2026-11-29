@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package cz.reallyfast
 
 import android.animation.Animator
@@ -9,14 +11,23 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.LinearInterpolator
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.random.Random
 
 /** Melcina. */
 class Shoal(context: Context, private val onNet: () -> Unit) : View(context) {
+
+    // Konstruktory pro nastroje (Preview / layout editor), bez nich hlasi "missing constructor used by tools".
+    constructor(context: Context) : this(context, {})
+    @Suppress("UNUSED_PARAMETER")
+    constructor(context: Context, attrs: AttributeSet?) : this(context, {})
+    @Suppress("UNUSED_PARAMETER")
+    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : this(context, {})
 
     private companion object {
         const val RISE = 1300f
@@ -74,7 +85,7 @@ class Shoal(context: Context, private val onNet: () -> Unit) : View(context) {
         stop()
         load()
         if (pearl == null) return
-        fromRight = Math.random() < 0.5
+        fromRight = Random.nextBoolean()
         swept = false
         prize = false
         show = 0f
@@ -244,6 +255,11 @@ class Shoal(context: Context, private val onNet: () -> Unit) : View(context) {
         }
     }
 
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
+
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (!active) return false
         if (prize) return spot.contains(e.x.toInt(), e.y.toInt())
@@ -251,6 +267,7 @@ class Shoal(context: Context, private val onNet: () -> Unit) : View(context) {
             swept = true
             reward()
             onNet()
+            performClick()
             return true
         }
         return swept

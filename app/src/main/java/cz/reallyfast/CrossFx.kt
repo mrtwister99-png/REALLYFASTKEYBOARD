@@ -3,6 +3,7 @@ package cz.reallyfast
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -16,7 +17,9 @@ import android.view.animation.OvershootInterpolator
  * vyplni zelene a soucasne se shora vyplni obrys zlute, pak se dootoci na krizek (45 stupnu) a zbarvi cerveno. Po klepnuti na
  * cerveny krizek se znak smrskne na nulu a znovu se "narodi" plus. onDraw nealokuje (cesta se pripravi pri zmene velikosti).
  */
+@SuppressLint("ViewConstructor")
 class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
+
     private val d = resources.displayMetrics.density
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -295,25 +298,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         invalidate()
     }
 
-    /** Znak se smrskne do sebe az na 0 %, pak se zavola `after`. */
-    fun shrinkOut(after: () -> Unit) {
-        anim?.cancel()
-        val g0 = gs
-        val a = ValueAnimator.ofFloat(0f, 1f)
-        a.duration = 220L
-        a.interpolator = AccelerateInterpolator()
-        a.addUpdateListener {
-            gs = g0 * (1f - it.animatedValue as Float)
-            invalidate()
-        }
-        a.addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator) {
-                after()
-            }
-        })
-        anim = a
-        a.start()
-    }
+   // shrinkOut smazano - nikdo ho nevolal, stejnou praci dela suckIn().
 
     /** Novy plus se "narodi": od nuly na plnou velikost s mirnym preskokem. */
     fun bornAgain() {
