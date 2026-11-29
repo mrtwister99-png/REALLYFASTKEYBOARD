@@ -87,6 +87,8 @@ pub const OP_PENDING_STYLES: i32 = 52;
 pub const OP_PLACE_STYLE: i32 = 53;
 pub const OP_DISCARD_STYLES: i32 = 54;
 pub const OP_STYLE_DEFAULT: i32 = 55;
+pub const OP_SHARE_EXPORT: i32 = 56;
+pub const OP_SHARE_IMPORT: i32 = 57;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -243,6 +245,23 @@ impl Engine {
         let Some(saved) = self.settings.style_slots.get(i).and_then(|v| v.as_object()).cloned() else { return };
         let s = self.settings.with_style(&saved);
         self.set_settings(s);
+    }
+
+    /// Vzhled ke sdileni jako JSON (viz `Settings::share_snapshot`).
+    pub fn share_export(&self) -> String {
+        serde_json::to_string(&self.settings.share_snapshot()).unwrap_or_default()
+    }
+
+    /// Pouzije cizi vzhled (JSON objekt); false = nic pouzitelneho, nastaveni se nezmeni.
+    pub fn share_import(&mut self, json: &str) -> bool {
+        let Ok(serde_json::Value::Object(slot)) = serde_json::from_str::<serde_json::Value>(json) else { return false };
+        match self.settings.with_share(&slot) {
+            Some(s) => {
+                self.set_settings(s);
+                true
+            }
+            None => false,
+        }
     }
 
     /// Nacte VYCHOZI vzhled slotu `slot` (ne ulozeny): ulozeny slot se nemeni, ostatni nastaveni zustane.
@@ -972,6 +991,14 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
         OP_STYLE_DEFAULT => {
             e.load_default_style(num);
             e.settings().to_json().into_bytes()
+        }
+        OP_SHARE_EXPORT => e.share_export().into_bytes(),
+        OP_SHARE_IMPORT => {
+            if e.share_import(&sa) {
+                e.settings().to_json().into_bytes()
+            } else {
+                Vec::new()
+            }
         }
         OP_INFO => e.info().into_bytes(),
         _ => Vec::new(),

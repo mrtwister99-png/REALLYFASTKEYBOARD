@@ -34,6 +34,8 @@ class TypingActivity : SettingsScreen() {
         switchRow(box, R.string.swipe_enabled, "swipe_enabled")
         sliderRow(box, R.string.swipe_sensitivity, "swipe_sensitivity", 50, 150, 100) { String.format(Locale.getDefault(), "%.2f", it / 100f) }
         switchRow(box, R.string.swipe_adapt, "swipe_adapt")
+        // Ladeni: jen prepinac, export a smazani zaznamu jsou v Zaloze a obnove.
+        switchRow(box, R.string.swipe_log, "swipe_log", R.string.swipe_log_hint, 10000)
         buttonRow(box, getString(R.string.swipe_adapt_reset), danger) {
             confirmDanger(getString(R.string.swipe_adapt_reset_confirm), getString(R.string.swipe_adapt_reset_do)) {
                 RustBridge.resetCalibration()
@@ -56,5 +58,16 @@ class TypingActivity : SettingsScreen() {
         switchRow(box, R.string.gesture_swipe_up_caps, "gesture_swipe_up_caps")
         switchRow(box, R.string.gesture_swipe_down_hide, "gesture_swipe_down_hide")
         switchRow(box, R.string.gesture_pinch_resize, "gesture_pinch_resize")
+
+        // Schranka (drive na hlavni obrazovce)
+        box = section(container, getString(R.string.sec_clipboard))
+        switchRow(box, R.string.clipboard_enabled, "clipboard_enabled", R.string.clipboard_help, 5000)
+        sliderRow(box, R.string.clipboard_ttl, "clipboard_ttl_minutes", 5, 240, 1) { getString(R.string.unit_minutes, it) }
+        buttonRow(box, getString(R.string.clipboard_clear), danger) {
+            confirmDanger(getString(R.string.clipboard_clear_confirm), getString(R.string.delete)) {
+                RustBridge.clipClear()
+                Toast.makeText(this, R.string.clipboard_cleared, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

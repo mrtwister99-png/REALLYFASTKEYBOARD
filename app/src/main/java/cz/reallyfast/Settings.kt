@@ -45,6 +45,7 @@ class Settings(val json: JSONObject) {
     /** Diktovani podrzenim Enteru ridi voice_input, tlacitkem v liste vedle schranky voice_button. */
     val voiceByEnter: Boolean get() = voiceInput
     val voiceByButton: Boolean get() = json.optBoolean("voice_button", true)
+    val voiceSilenceDs: Int get() = json.optInt("voice_silence_ds", 0)
 
     // Vzhled
     val keyPopup: Boolean get() = json.optBoolean("key_popup", true)

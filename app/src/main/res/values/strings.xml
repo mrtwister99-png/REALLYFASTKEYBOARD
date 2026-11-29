@@ -113,6 +113,19 @@
     <string name="voice_learn_classic">Klasické povely</string>
     <string name="paint_more">Další tři barvy</string>
     <string name="paint_more_hint">Přepíná mezi třemi a šesti barvami efektu Barvy.</string>
+    <string name="voice_silence">Ticho před koncem diktování</string>
+    <string name="voice_silence_default">Výchozí</string>
+    <string name="voice_silence_hint">Jak dlouhé ticho ukončí poslech. Výchozí = nastavení systému; některé služby rozpoznávání hodnotu ignorují.</string>
+    <string name="share_design">Sdílet design</string>
+    <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: v Záloze a obnově ho zadá do „Zadat kód“.</string>
+    <string name="share_failed">Kód se nepodařilo vytvořit.</string>
+    <string name="share_code_title">Zadat kód</string>
+    <string name="share_code_info">Kód designu od kamaráda (tlačítko Sdílet vedle R v Úpravě vzhledu). Nastaví Rychlé, rozložení a písmo, barvy, animace po kliknutí a swipe. Makra, povely a slovník se nemění.</string>
+    <string name="share_code_hint">Sem vlož kód (FAZT1-…)</string>
+    <string name="share_code_apply">Použít kód</string>
+    <string name="share_code_confirm">Použít design z kódu? Přepíše se současný vzhled, jazyk a rozložení písmen (makra, povely a slovník zůstanou).</string>
+    <string name="share_code_applied">Design nastaven podle kódu</string>
+    <string name="share_code_invalid">Kód není platný</string>
     <string name="ui_language">Jazyk aplikace</string>
     <string name="voice_learn_saved">Povel uložen</string>
     <string name="styles">Připravené styly</string>
@@ -192,9 +205,8 @@
     <string name="layout_not_editable">Tuhle klávesu změnit nejde</string>
     <string name="layout_char_invalid">Zadej jeden znak (ne mezeru)</string>
     <string name="voice_open">Hlas</string>
-    <string name="voice_hint">Podrž Enter a diktuj. Po každé větě se diktování pozastaví – pokračuješ klepnutím na ▶. ✕ diktování ukončí, ⌫ smaže poslední slovo (nebo zahodí rozpracovaný přepis).</string>
     <string name="sec_voice_commands">Hlasové povely</string>
-    <string name="voice_commands_hint">Slovo nebo krátká fráze, která při diktování místo zapsání něco udělá. Povel se provede, jakmile domluvíš.</string>
+    <string name="voice_commands_hint">Slovo nebo krátká fráze (max. 4 slova), která při diktování místo zapsání něco udělá. Povel se provede, jakmile domluvíš.</string>
     <string name="voice_commands_empty">Zatím žádné povely.</string>
     <string name="voice_command_new">Nový povel</string>
     <string name="voice_command_edit">Upravit povel</string>

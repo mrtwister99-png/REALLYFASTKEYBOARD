@@ -116,6 +116,19 @@
     <string name="voice_learn_classic">Classic commands</string>
     <string name="paint_more">Three more colors</string>
     <string name="paint_more_hint">Switches the Paint effect between three and six colors.</string>
+    <string name="voice_silence">Silence before dictation ends</string>
+    <string name="voice_silence_default">Default</string>
+    <string name="voice_silence_hint">How long a pause ends listening. Default = system setting; some speech services ignore this value.</string>
+    <string name="share_design">Share design</string>
+    <string name="share_copied">Design code copied. Send it to a friend: they enter it under Backup and restore → Enter code.</string>
+    <string name="share_failed">Couldn\'t create the code.</string>
+    <string name="share_code_title">Enter code</string>
+    <string name="share_code_info">A design code from a friend (the Share button next to R in Appearance). It sets Quick, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
+    <string name="share_code_hint">Paste the code here (FAZT1-…)</string>
+    <string name="share_code_apply">Apply code</string>
+    <string name="share_code_confirm">Apply the design from the code? It replaces the current look, language and letter layout (macros, commands and the dictionary stay).</string>
+    <string name="share_code_applied">Design set from the code</string>
+    <string name="share_code_invalid">The code isn\'t valid</string>
     <string name="ui_language">App language</string>
     <string name="voice_learn_saved">Command saved</string>
     <string name="key_height">Key height</string>
@@ -192,9 +205,8 @@
     <string name="layout_not_editable">This key cannot be changed</string>
     <string name="layout_char_invalid">Enter a single character (not a space)</string>
     <string name="voice_open">Voice</string>
-    <string name="voice_hint">Hold Enter and speak. After each sentence dictation pauses – tap ▶ to continue. ✕ ends dictation, ⌫ deletes the last word (or discards the transcript in progress).</string>
     <string name="sec_voice_commands">Voice commands</string>
-    <string name="voice_commands_hint">A word or short phrase that does something instead of being typed while you dictate. The command runs as soon as you finish speaking.</string>
+    <string name="voice_commands_hint">A word or a short phrase (max. 4 words) that does something instead of being typed while dictating. The command runs as soon as you finish speaking.</string>
     <string name="voice_commands_empty">No commands yet.</string>
     <string name="voice_command_new">New command</string>
     <string name="voice_command_edit">Edit command</string>

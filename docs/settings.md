@@ -27,7 +27,7 @@ Počet nastavení: **94**.
 | `swipe_enabled` | `true` | zap / vyp | Psaní tahem přes písmena. | Psaní |
 | `swipe_sensitivity` | `1.0` | 0,5 – 1,5 | Citlivost psaní tahem. | Psaní |
 | `swipe_adapt` | `true` | zap / vyp | Přizpůsobení tahů tvému stylu: posouvá středy kláves podle potvrzených tahů. | Psaní |
-| `swipe_log` | `false` | zap / vyp | Záznam tahů pro ladění vah (jen v zařízení, drží se posledních 1000 tahů). | Hlavní obrazovka → Záloha a ladění |
+| `swipe_log` | `false` | zap / vyp | Záznam tahů pro ladění vah (jen v zařízení, drží se posledních 1000 tahů). | Psaní → Swipe (export a smazání záznamu: Záloha a obnova) |
 | `autocorrect` | `true` | zap / vyp | Nabízení oprav překlepů v liště (nic se samo nepřepisuje). | Psaní |
 | `auto_diacritics` | `true` | zap / vyp | Mezerník (nebo interpunkce) za neznámým slovem bez diakritiky ho opraví na jedinou podobu s diakritikou (kdyz → když). Známá a osobní slova se nemění. | Psaní |
 | `predictions` | `true` | zap / vyp | Predikce dalšího slova. | Psaní |
@@ -39,6 +39,7 @@ Počet nastavení: **94**.
 | `vibration_ms` | `10` | 0 – 50 | Délka vibrace při stisku (ms), 0 = bez vibrace. | Psaní |
 | `sound_enabled` | `false` | zap / vyp | Zvuk kláves. | Psaní |
 | `voice_input` | `true` | zap / vyp | Diktování podržením Enteru. | Hlas |
+| `voice_silence_ds` | `0` | 0 nebo 5 – 50 | Ticho před koncem promluvy při diktování v desetinách sekundy; 0 = výchozí chování služby rozpoznávání (některé služby hodnotu ignorují). | Hlas |
 | `voice_button` | `true` | zapnuto / vypnuto | Diktování tlačítkem s mikrofonem v liště vedle schránky (nezávisle na podržení Enteru, které řídí `voice_input`). | Hlas |
 
 ## Gesta a schránka
@@ -50,8 +51,8 @@ Počet nastavení: **94**.
 | `gesture_swipe_up_caps` | `true` | zap / vyp | Gesto: švih nahoru přepne Caps. | Psaní |
 | `gesture_swipe_down_hide` | `true` | zap / vyp | Gesto: švih dolů schová klávesnici. | Psaní |
 | `gesture_pinch_resize` | `true` | zap / vyp | Gesto: pinch mění výšku klávesnice. | Psaní |
-| `clipboard_enabled` | `true` | zap / vyp | Historie schránky. | Hlavní obrazovka → Schránka |
-| `clipboard_ttl_minutes` | `60` | 1 – 1440 | Za jak dlouho se položky schránky automaticky mažou (min). | Hlavní obrazovka → Schránka |
+| `clipboard_enabled` | `true` | zap / vyp | Historie schránky. | Psaní → Schránka |
+| `clipboard_ttl_minutes` | `60` | 1 – 1440 | Za jak dlouho se položky schránky automaticky mažou (min). | Psaní → Schránka |
 
 ## Rozměry a polohy
 

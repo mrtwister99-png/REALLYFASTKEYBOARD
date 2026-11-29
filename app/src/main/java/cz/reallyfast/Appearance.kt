@@ -343,6 +343,14 @@ class AppearanceActivity : SettingsScreen() {
         rndHolder.addView(rnd, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         rndHolder.addView(RainbowRingView(this), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         right.addView(rndHolder, rndLp)
+        // Sdilet: zkopiruje kod soucasneho designu (Rychle, rozlozeni a pismo, barvy, animace po kliknuti, swipe) do schranky.
+        val share = FrameLayout(this)
+        share.contentDescription = getString(R.string.share_design)
+        share.addView(ShareIconView(this, text), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        share.setOnClickListener { shareDesign() }
+        val shareLp = LinearLayout.LayoutParams(dp(40f), dp(42f))
+        shareLp.rightMargin = dp(6f)
+        right.addView(share, shareLp)
         // Obnova profilu: nedokonceny kruh se sipkou na konci; po zeptani vrati ulozenou podobu vybraneho profilu.
         val restore = FrameLayout(this)
         val ricon = RestoreIconView(this, text)
@@ -1682,6 +1690,18 @@ class AppearanceActivity : SettingsScreen() {
         paintSlots()
         Toast.makeText(this, getString(R.string.style_saved, i + 1), Toast.LENGTH_SHORT).show()
         return true
+    }
+
+    /** Zkopiruje do schranky kod soucasneho designu, ktery jde poslat kamaradovi (Zaloha a obnova -> Zadat kod). */
+    private fun shareDesign() {
+        val code = ShareCode.encode(RustBridge.shareExport())
+        if (code.isEmpty()) {
+            Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.share_design), code))
+        Toast.makeText(this, R.string.share_copied, Toast.LENGTH_LONG).show()
     }
 
     private fun paintPills() {

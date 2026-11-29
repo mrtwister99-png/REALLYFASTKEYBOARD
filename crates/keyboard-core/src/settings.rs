@@ -40,6 +40,8 @@ pub const STYLE_KEYS: &[&str] = &[
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
 ];
+/// Navic ke STYLE_KEYS: nastaveni "Rychle" (jazyk, rozlozeni pismen, cislicova rada), ktera se sdili spolu s vzhledem.
+pub const SHARE_EXTRA_KEYS: &[&str] = &["language", "layout", "show_number_row"];
 /// Jeden slot stylu: klic nastaveni -> hodnota (jen klice ze STYLE_KEYS).
 pub type StyleSlot = serde_json::Map<String, serde_json::Value>;
 /// Vychozi sloty 2-5: jen jedna barva (accent; neon a barva pismen po tahu jsou stejne), zbytek jako vychozi vzhled.
@@ -88,6 +90,8 @@ pub struct Settings {
     pub voice_input: bool,
     /// Diktovani tlacitkem s mikrofonem v liste vedle schranky (nezavisle na podrzeni Enteru).
     pub voice_button: bool,
+    /// Ticho pred koncem promluvy pri diktovani v desetinach sekundy (0 = vychozi chovani systemu, jinak 5-50).
+    pub voice_silence_ds: u32,
     // --- vzhled (Faze 2) ---
     /// Bublina s pismenem nad stisknutou klavesou.
     pub key_popup: bool,
@@ -284,6 +288,7 @@ impl Settings {
             custom_text: "#F4F4F5".into(),
             voice_input: true,
             voice_button: true,
+            voice_silence_ds: 0,
             key_popup: true,
             key_hints: true,
             key_shadow: true,
@@ -584,6 +589,40 @@ impl Settings {
         out
     }
 
+    /// Vzhled ke sdileni kamaradovi: STYLE_KEYS + SHARE_EXTRA_KEYS (zadna makra, povely, slovnik ani mapy kláves).
+    pub fn share_snapshot(&self) -> StyleSlot {
+        let mut out = self.style_snapshot();
+        if let Ok(serde_json::Value::Object(all)) = serde_json::to_value(self) {
+            for k in SHARE_EXTRA_KEYS {
+                if let Some(v) = all.get(*k) {
+                    out.insert((*k).to_string(), v.clone());
+                }
+            }
+        }
+        out
+    }
+
+    /// Nastaveni s cizim vzhledem (jen klice STYLE_KEYS a SHARE_EXTRA_KEYS, zvalidovane); None = nic pouzitelneho / spatny typ.
+    pub fn with_share(&self, slot: &StyleSlot) -> Option<Settings> {
+        let mut all = match serde_json::to_value(self) {
+            Ok(serde_json::Value::Object(m)) => m,
+            _ => return None,
+        };
+        let mut any = false;
+        for k in STYLE_KEYS.iter().chain(SHARE_EXTRA_KEYS.iter()) {
+            if let Some(v) = slot.get(*k) {
+                all.insert((*k).to_string(), v.clone());
+                any = true;
+            }
+        }
+        if !any {
+            return None;
+        }
+        let mut s: Settings = serde_json::from_value(serde_json::Value::Object(all)).ok()?;
+        s.validate();
+        Some(s)
+    }
+
     /// Kopie s hodnotami ze slotu (jen klice STYLE_KEYS), bez validace; None, kdyz hodnota nema spravny typ.
     fn overlay(&self, slot: &StyleSlot) -> Option<Settings> {
         let mut all = match serde_json::to_value(self) {
@@ -621,6 +660,9 @@ impl Settings {
         }
         self.swipe_sensitivity = self.swipe_sensitivity.clamp(0.5, 1.5);
         self.vibration_ms = self.vibration_ms.min(50);
+        if self.voice_silence_ds != 0 {
+            self.voice_silence_ds = self.voice_silence_ds.clamp(5, 50);
+        }
         self.key_height_dp = self.key_height_dp.clamp(48, 72);
         self.bar_height_dp = self.bar_height_dp.clamp(36, 64);
         self.keyboard_height_percent = self.keyboard_height_percent.clamp(30, 50);
@@ -1225,6 +1267,43 @@ mod tests {
         assert!(on.paint_more);
         assert!(Settings::from_json(&on.to_json()).unwrap().paint_more);
         assert!(STYLE_KEYS.contains(&"paint_more"));
+    }
+
+    #[test]
+    fn share_snapshot_roundtrip_and_limits() {
+        let mut a = Settings::default();
+        a.key_radius_dp = 9;
+        a.language = "en".into();
+        a.paint_more = true;
+        a.voice_button = false;
+        let snap = a.share_snapshot();
+        // jen vzhled a "Rychle": zadna makra, povely, mapy ani hlas
+        assert!(snap.contains_key("key_radius_dp") && snap.contains_key("language") && snap.contains_key("show_number_row"));
+        for k in ["key_macros", "key_map", "voice_button", "style_slots", "clipboard_enabled"] {
+            assert!(!snap.contains_key(k), "{k}");
+        }
+        let b = Settings::default().with_share(&snap).unwrap();
+        assert_eq!((b.key_radius_dp, b.language.as_str(), b.paint_more), (9, "en", true));
+        assert!(b.voice_button, "cizi kod nesmi menit nevzhledova nastaveni");
+        // cizi nesmysly se orizne, neznama pole se ignoruji, prazdny / cizi objekt = None
+        let mut bad = StyleSlot::new();
+        bad.insert("key_radius_dp".into(), serde_json::json!(9999));
+        bad.insert("voice_button".into(), serde_json::json!(false));
+        let c = Settings::default().with_share(&bad).unwrap();
+        assert_eq!(c.key_radius_dp, 22);
+        assert!(c.voice_button);
+        let mut wrong = StyleSlot::new();
+        wrong.insert("key_radius_dp".into(), serde_json::json!("x"));
+        assert!(Settings::default().with_share(&wrong).is_none());
+        assert!(Settings::default().with_share(&StyleSlot::new()).is_none());
+    }
+
+    #[test]
+    fn voice_silence_is_zero_or_clamped() {
+        assert_eq!(Settings::default().voice_silence_ds, 0);
+        assert_eq!(Settings::from_json(r#"{"voice_silence_ds":2}"#).unwrap().voice_silence_ds, 5);
+        assert_eq!(Settings::from_json(r#"{"voice_silence_ds":99}"#).unwrap().voice_silence_ds, 50);
+        assert_eq!(Settings::from_json(r#"{"voice_silence_ds":0}"#).unwrap().voice_silence_ds, 0);
     }
 
     #[test]

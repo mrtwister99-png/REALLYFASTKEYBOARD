@@ -1,0 +1,59 @@
+package cz.reallyfast
+
+import java.io.ByteArrayOutputStream
+import java.util.Base64
+import java.util.zip.Deflater
+import java.util.zip.Inflater
+
+/**
+ * Kod ke sdileni vzhledu kamaradovi: JSON s vybranymi nastavenimi (viz Rust `share_snapshot`) zabaleny (deflate) a prevedeny na text
+ * `FAZT1-...`, ktery se da poslat v obycejne zprave. Zadna sit, jen text.
+ */
+object ShareCode {
+    private const val PREFIX = "FAZT1-"
+    private const val MAX_JSON = 64 * 1024
+    private val TOKEN = Regex("FAZT1-([A-Za-z0-9_-]+)")
+
+    fun encode(json: String): String {
+        if (json.isEmpty()) return ""
+        return try {
+            val raw = json.toByteArray(Charsets.UTF_8)
+            val d = Deflater(Deflater.BEST_COMPRESSION, true)
+            d.setInput(raw)
+            d.finish()
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(1024)
+            while (!d.finished()) out.write(buf, 0, d.deflate(buf))
+            d.end()
+            PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(out.toByteArray())
+        } catch (_: Throwable) {
+            ""
+        }
+    }
+
+    /** JSON z kodu (kod muze byt kdekoli v textu, okolni slova a mezery se ignoruji); null = v textu zadny platny kod neni. */
+    fun decode(text: String): String? {
+        val m = TOKEN.find(text) ?: return null
+        return try {
+            val data = Base64.getUrlDecoder().decode(m.groupValues[1])
+            val inf = Inflater(true)
+            inf.setInput(data)
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(4096)
+            while (!inf.finished()) {
+                val n = inf.inflate(buf)
+                if (n == 0 && (inf.needsInput() || inf.needsDictionary())) break
+                out.write(buf, 0, n)
+                if (out.size() > MAX_JSON) {
+                    inf.end()
+                    return null
+                }
+            }
+            inf.end()
+            val s = out.toString("UTF-8")
+            if (s.startsWith("{")) s else null
+        } catch (_: Throwable) {
+            null
+        }
+    }
+}

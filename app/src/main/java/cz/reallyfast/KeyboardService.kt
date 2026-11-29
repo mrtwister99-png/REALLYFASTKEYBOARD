@@ -1259,6 +1259,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
             if (backend == BACKEND_ON_DEVICE) intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            // Ticho pred koncem promluvy: 0 = vychozi chovani sluzby, jinak hodnota z nastaveni (desetiny sekundy).
+            val silenceMs = settings.voiceSilenceDs * 100L
+            if (silenceMs > 0L) {
+                intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
+                intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
+            }
             recognizer?.startListening(intent)
             true
         } catch (_: Throwable) {

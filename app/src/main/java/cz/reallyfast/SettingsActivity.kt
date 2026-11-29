@@ -36,7 +36,6 @@ class SettingsActivity : SettingsScreen() {
 
     private companion object {
         const val REQ_MIC = 3
-        const val REQ_SWIPE_LOG_EXPORT = 12
         const val TITLE_MS = 900L
         const val TITLE_BRAKE_AT = 0.7f
 
@@ -65,7 +64,6 @@ class SettingsActivity : SettingsScreen() {
     private var statusBadge: TextView? = null
     private var statusCheck: View? = null
     private var gearViews: List<GearView> = emptyList()
-    private var swipeLogButton: TextView? = null
     private var enableButton: TextView? = null
     private var selectButton: TextView? = null
     private var testField: EditText? = null
@@ -130,7 +128,6 @@ class SettingsActivity : SettingsScreen() {
             it.postDelayed(logoFlip, LOGO_FLIP_MS)
         }
         updateStatus()
-        updateSwipeLogButton()
     }
 
     override fun onPause() {
@@ -351,35 +348,6 @@ class SettingsActivity : SettingsScreen() {
         navRow(box, getString(R.string.backup_open), kind = LineIcon.SAVE) { startActivity(Intent(this, BackupActivity::class.java)) }
         navRow(box, getString(R.string.sec_about), kind = LineIcon.INFO) { startActivity(Intent(this, AboutActivity::class.java)) }
 
-        // Schranka
-        box = section(container, getString(R.string.sec_clipboard))
-        switchRow(box, R.string.clipboard_enabled, "clipboard_enabled", R.string.clipboard_help, 5000)
-        sliderRow(box, R.string.clipboard_ttl, "clipboard_ttl_minutes", 5, 240, 1) { getString(R.string.unit_minutes, it) }
-        buttonRow(box, getString(R.string.clipboard_clear), danger) {
-            confirmDanger(getString(R.string.clipboard_clear_confirm), getString(R.string.delete)) {
-                RustBridge.clipClear()
-                Toast.makeText(this, R.string.clipboard_cleared, Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        // Zaloha a ladeni
-        box = section(container, getString(R.string.sec_backup))
-        switchRow(box, R.string.swipe_log, "swipe_log", R.string.swipe_log_hint, 10000)
-        swipeLogButton = buttonRow(box, getString(R.string.swipe_log_export, RustBridge.swipeLogCount()), accent) {
-            val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
-            i.addCategory(Intent.CATEGORY_OPENABLE)
-            i.type = "application/json"
-            i.putExtra(Intent.EXTRA_TITLE, "fazt-tahy.json")
-            @Suppress("DEPRECATION") startActivityForResult(i, REQ_SWIPE_LOG_EXPORT)
-        }
-        buttonRow(box, getString(R.string.swipe_log_clear), danger) {
-            confirmDanger(getString(R.string.swipe_log_clear_confirm), getString(R.string.delete)) {
-                RustBridge.clearSwipeLog()
-                updateSwipeLogButton()
-                Toast.makeText(this, R.string.swipe_log_cleared, Toast.LENGTH_SHORT).show()
-            }
-        }
-
         updateStatus()
     }
 
@@ -419,30 +387,6 @@ class SettingsActivity : SettingsScreen() {
         logoAlt?.let {
             it.translationX = 0f
             it.visibility = View.INVISIBLE
-        }
-    }
-
-    private fun updateSwipeLogButton() {
-        swipeLogButton?.text = getString(R.string.swipe_log_export, RustBridge.swipeLogCount())
-    }
-
-    @Suppress("DEPRECATION") // bez AndroidX neni jina cesta k vysledku aktivity
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        val uri = data?.data
-        if (resultCode != RESULT_OK || uri == null) return
-        try {
-            when (requestCode) {
-                REQ_SWIPE_LOG_EXPORT -> {
-                    contentResolver.openOutputStream(uri)?.use {
-                        it.write(RustBridge.exportSwipeLog().toByteArray(Charsets.UTF_8))
-                    }
-                    Toast.makeText(this, R.string.swipe_log_exported, Toast.LENGTH_SHORT).show()
-                }
-            }
-        } catch (_: Throwable) {
-            Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
         }
     }
 

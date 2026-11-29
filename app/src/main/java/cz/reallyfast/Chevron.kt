@@ -324,6 +324,44 @@ class RestoreIconView(context: Context, color: Int) : android.widget.ImageView(c
     }
 }
 
+/** Ikona sdileni: tri kolecka spojena dvema carami. Barva podle motivu; onDraw nealokuje. */
+class ShareIconView(context: Context, color: Int) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    init {
+        paint.color = color
+        paint.strokeCap = Paint.Cap.ROUND
+    }
+
+    var color: Int = color
+        set(value) {
+            field = value
+            paint.color = value
+            invalidate()
+        }
+
+    override fun onDraw(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val ax = w * 0.70f
+        val ay = h * 0.30f
+        val bx = w * 0.30f
+        val by = h * 0.50f
+        val cx = w * 0.70f
+        val cy = h * 0.70f
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 1.7f * d
+        canvas.drawLine(ax, ay, bx, by, paint)
+        canvas.drawLine(bx, by, cx, cy, paint)
+        paint.style = Paint.Style.FILL
+        val r = 3.6f * d
+        canvas.drawCircle(ax, ay, r, paint)
+        canvas.drawCircle(bx, by, r, paint)
+        canvas.drawCircle(cx, cy, r, paint)
+    }
+}
+
 /**
  * Vlna kolem tlacitka: tri oblouky po 20 % obvodu se rozbehnou od okraje tlacitka ven, mizi a meni barvu ze zlute do zelene.
  * Pohled lezi pres cele tlacitko (MATCH_PARENT) a rodice nesmeji orezavat potomky (clipChildren = false). onDraw nealokuje.

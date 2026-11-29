@@ -79,7 +79,7 @@ class VoiceActivity : SubScreen() {
         row2.addView(sw2)
         row2.setOnClickListener { sw2.toggle() }
         box.addView(row2, rowParams())
-        hintText(box, getString(R.string.voice_hint))
+        addSilenceRow(box)
 
         // Hlasove povely
         val commands = section(container, getString(R.string.sec_voice_commands))
@@ -90,6 +90,49 @@ class VoiceActivity : SubScreen() {
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
+    }
+
+    /** Ticho pred koncem promluvy: 0 = vychozi chovani systemu, jinak 0,5 az 5 s po 0,5 s (tlacitka - a +). */
+    private fun addSilenceRow(box: LinearLayout) {
+        val steps = intArrayOf(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50)
+        var idx = steps.indices.minByOrNull { Math.abs(steps[it] - RustBridge.settings.voiceSilenceDs) } ?: 0
+        val row = LinearLayout(this)
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.minimumHeight = dp(52f)
+        row.addView(label(getString(R.string.voice_silence)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val minus = label("\u2212", 24f, accent)
+        val value = label("", 15f)
+        val plus = label("+", 24f, accent)
+        for (v in arrayOf(minus, plus)) {
+            v.gravity = Gravity.CENTER
+            v.setPadding(dp(8f), 0, dp(8f), 0)
+            v.minWidth = dp(44f)
+        }
+        value.gravity = Gravity.CENTER
+        value.minWidth = dp(64f)
+        fun show() {
+            val ds = steps[idx]
+            value.text = if (ds == 0) getString(R.string.voice_silence_default) else String.format(java.util.Locale.getDefault(), "%.1f s", ds / 10f)
+            minus.alpha = if (idx == 0) 0.35f else 1f
+            plus.alpha = if (idx == steps.size - 1) 0.35f else 1f
+        }
+        fun move(delta: Int) {
+            val n = (idx + delta).coerceIn(0, steps.size - 1)
+            if (n == idx) return
+            idx = n
+            val j = RustBridge.settings.edit()
+            j.put("voice_silence_ds", steps[idx])
+            RustBridge.setSettings(j)
+            show()
+        }
+        minus.setOnClickListener { move(-1) }
+        plus.setOnClickListener { move(1) }
+        show()
+        row.addView(minus, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        row.addView(value, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        row.addView(plus, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        box.addView(row, rowParams())
+        hintText(box, getString(R.string.voice_silence_hint))
     }
 
     /**

@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 
 /** Zaloha a obnoveni: export a import nastaveni klavesnice do souboru, ktery si uzivatel sam ulozi, kam chce. */
@@ -11,7 +12,10 @@ class BackupActivity : SubScreen() {
     private companion object {
         const val REQ_EXPORT = 10
         const val REQ_IMPORT = 11
+        const val REQ_SWIPE_LOG = 12
     }
+
+    private var swipeLogButton: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +34,50 @@ class BackupActivity : SubScreen() {
             i.type = "*/*"
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
         }
+
+        // Zaznam tahu (ladeni): export a smazani; zapina se v Psani u swipe.
+        val log = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
+        swipeLogButton = buttonRow(log, getString(R.string.swipe_log_export, RustBridge.swipeLogCount()), accent) {
+            val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            i.addCategory(Intent.CATEGORY_OPENABLE)
+            i.type = "application/json"
+            i.putExtra(Intent.EXTRA_TITLE, "fazt-tahy.json")
+            @Suppress("DEPRECATION") startActivityForResult(i, REQ_SWIPE_LOG)
+        }
+        buttonRow(log, getString(R.string.swipe_log_clear), danger) {
+            confirmDanger(getString(R.string.swipe_log_clear_confirm), getString(R.string.delete)) {
+                RustBridge.clearSwipeLog()
+                swipeLogButton?.text = getString(R.string.swipe_log_export, RustBridge.swipeLogCount())
+                Toast.makeText(this, R.string.swipe_log_cleared, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Zadat kod: vzhled od kamarada (barvy, tvary, animace, swipe, "Rychle"); makra, povely a slovnik se nemeni.
+        val code = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
+        val codeTitle = label(getString(R.string.share_code_title), 16f)
+        codeTitle.setPadding(0, dp(10f), 0, dp(4f))
+        code.addView(codeTitle, rowParams())
+        hintText(code, getString(R.string.share_code_info))
+        val codeInput = input(getString(R.string.share_code_hint))
+        val cip = rowParams()
+        cip.topMargin = dp(8f)
+        code.addView(codeInput, cip)
+        buttonRow(code, getString(R.string.share_code_apply), accent) {
+            val json = ShareCode.decode(codeInput.text.toString())
+            if (json == null) {
+                Toast.makeText(this, R.string.share_code_invalid, Toast.LENGTH_SHORT).show()
+            } else {
+                confirmDialog(getString(R.string.share_code_confirm), getString(R.string.share_code_apply), getString(R.string.cancel), true) {
+                    if (RustBridge.shareImport(json)) {
+                        codeInput.setText("")
+                        Toast.makeText(this, R.string.share_code_applied, Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(this, R.string.share_code_invalid, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+
         val info = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         for (id in intArrayOf(R.string.backup_how, R.string.backup_privacy)) {
             val p = label(getString(id), 14f)
@@ -52,6 +100,12 @@ class BackupActivity : SubScreen() {
                         it.write(RustBridge.exportBackup().toByteArray(Charsets.UTF_8))
                     }
                     Toast.makeText(this, R.string.backup_exported, Toast.LENGTH_SHORT).show()
+                }
+                REQ_SWIPE_LOG -> {
+                    contentResolver.openOutputStream(uri)?.use {
+                        it.write(RustBridge.exportSwipeLog().toByteArray(Charsets.UTF_8))
+                    }
+                    Toast.makeText(this, R.string.swipe_log_exported, Toast.LENGTH_SHORT).show()
                 }
                 REQ_IMPORT -> {
                     val json = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
