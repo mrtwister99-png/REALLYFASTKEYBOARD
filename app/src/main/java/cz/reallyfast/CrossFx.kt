@@ -44,6 +44,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
     private var confActive = false
     private var confP = 0f
     private var confFade = 1f
+    private var confRed = 1f
 
     val busy: Boolean get() = anim?.isRunning == true
 
@@ -120,9 +121,10 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         // Klidovy obrys pod tim (po dobehnuti zustane jen on).
         strokePaint.color = color
         canvas.drawPath(plus, strokePaint)
-        // Cervena vypln a jeji zluta cast zespoda.
+        // Cervena vypln (na zacatku se odbarvi) a zluta cast zespoda.
+        val redAlpha = (alpha * confRed).toInt().coerceIn(0, 255)
         fillPaint.color = RED
-        fillPaint.alpha = alpha
+        fillPaint.alpha = redAlpha
         canvas.drawPath(plus, fillPaint)
         canvas.save()
         canvas.clipRect(-half - 4f, half - 2f * half * confP, half + 4f, half + 4f)
@@ -132,7 +134,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         canvas.restore()
         // Cerveny obrys a jeho zelena cast shora.
         strokePaint.color = RED
-        strokePaint.alpha = alpha
+        strokePaint.alpha = redAlpha
         canvas.drawPath(plus, strokePaint)
         canvas.save()
         canvas.clipRect(-half - 4f, -half - 4f, half + 4f, -half + 2f * half * confP)
@@ -210,16 +212,20 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         confActive = true
         confP = 0f
         confFade = 1f
+        confRed = 1f
         gs = CROSS_SCALE
         rot = 45f
         val a = ValueAnimator.ofFloat(0f, 1f)
-        a.duration = 1100L
+        a.duration = 1500L
         a.addUpdateListener {
             val t = it.animatedValue as Float
-            confP = ease(t / 0.7f)
-            rot = if (t < 0.7f) 45f + 190f * confP else 235f + 35f * ease((t - 0.7f) / 0.3f)
-            gs = if (t < 0.7f) CROSS_SCALE else CROSS_SCALE - (CROSS_SCALE - 1f) * ease((t - 0.7f) / 0.3f)
-            confFade = 1f - ease((t - 0.8f) / 0.2f)
+            // 0 - 0,2: nejdriv se krizek odbarvi z cervene; 0,2 - 0,8: otoceni o 190 stupnu s vyplnenim; 0,8 - 1: srovnani na plus.
+            confRed = 1f - ease(t / 0.2f)
+            val u = ((t - 0.2f) / 0.6f).coerceIn(0f, 1f)
+            confP = ease(u)
+            rot = if (t < 0.8f) 45f + 190f * confP else 235f + 35f * ease((t - 0.8f) / 0.2f)
+            gs = if (t < 0.8f) CROSS_SCALE else CROSS_SCALE - (CROSS_SCALE - 1f) * ease((t - 0.8f) / 0.2f)
+            confFade = 1f - ease((t - 0.88f) / 0.12f)
             invalidate()
         }
         a.addListener(object : AnimatorListenerAdapter() {

@@ -836,6 +836,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun weightExtra(weight: Int): Float = if (weight <= 500) 0f else (weight - 500) / 400f * 0.05f
 
     private fun applyAppearance() {
+        prepareMenuMasks()
         val s = RustBridge.settings
         animate = s.animations
         drawShadow = s.keyShadow
@@ -1112,6 +1113,28 @@ class KeyboardView(context: Context) : View(context) {
         context.getString(R.string.menu_settings),
     )
     private val quickIcons = intArrayOf(ICON_CLIPBOARD, ICON_GEAR)
+
+    // Ikony schranky a nastaveni v rychle nabidce (podrzeni ?123): obrazky jako alfa masky (barvi se podle stavu polozky),
+    // jednou zmensene na velikost ikony; onDraw nealokuje.
+    private var clipMask: Bitmap? = null
+    private var gearMask: Bitmap? = null
+    private val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    private fun prepareMenuMasks() {
+        if (clipMask != null && gearMask != null) return
+        val size = (48f * density * 0.2f * 2.8f * 1.2f).toInt().coerceAtLeast(16)
+        clipMask = clipMask ?: maskOf(R.drawable.ic_bar_schranka, size)
+        gearMask = gearMask ?: maskOf(R.drawable.ic_menu_nastaveni, size)
+    }
+
+    private fun maskOf(id: Int, size: Int): Bitmap? = try {
+        var b = BitmapFactory.decodeResource(resources, id)
+        while (b.width / 2 >= size) b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
+        if (b.width != size) b = Bitmap.createScaledBitmap(b, size, size, true)
+        b.extractAlpha()
+    } catch (_: Throwable) {
+        null
+    }
     private var menuItems: List<String> = emptyList()
     private var menuIcons: IntArray = IntArray(0)
     private var menuKind = MENU_KIND_QUICK
@@ -2985,6 +3008,14 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun drawMenuIcon(canvas: Canvas, icon: Int, cx: Float, cy: Float, s: Float, color: Int, selected: Boolean) {
+        val mask = if (icon == ICON_CLIPBOARD) clipMask else if (icon == ICON_GEAR) gearMask else null
+        if (mask != null) {
+            val h = s * 1.4f
+            rect.set(cx - h, cy - h, cx + h, cy + h)
+            maskPaint.color = color
+            canvas.drawBitmap(mask, null, rect, maskPaint)
+            return
+        }
         stroke.color = color
         stroke.style = Paint.Style.STROKE
         stroke.strokeWidth = 1.7f * density

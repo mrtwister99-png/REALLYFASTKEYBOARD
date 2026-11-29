@@ -5,6 +5,9 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.75 – 2026-11-29
+Rychlá nabídka (podržení ?123) má ikony schránky a nastavení z obrázků; při potvrzení nového slova se červený křížek nejdřív odbarví a pak pokračuje v animaci; O aplikaci ukazuje za názvem aktuální verzi.
+
 ## 1.74.2 – 2026-11-29
 Přidání slova ručně: potvrzené slovo otočí červený křížek o 190°, zespoda se vyplní žlutě a shora obrys zeleně, pak se srovná na plus; odchod bez potvrzení křížek vcucne do sebe. Text „slovo uloženo“ běží jen uvnitř mezerníku (ořez na tvar klávesy).
 

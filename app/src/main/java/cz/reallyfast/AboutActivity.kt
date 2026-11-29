@@ -16,7 +16,19 @@ class AboutActivity : SubScreen() {
         super.onCreate(savedInstanceState)
         setUp(R.string.sec_about)
 
-        val name = label(getString(R.string.about_title), 34f, accent)
+        // Za nazvem je aktualni verze (mensim pismem v dimmed barve).
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (_: Throwable) {
+            ""
+        }
+        val title = android.text.SpannableString(if (version.isEmpty()) getString(R.string.about_title) else getString(R.string.about_title) + "  v" + version)
+        if (version.isNotEmpty()) {
+            val from = getString(R.string.about_title).length
+            title.setSpan(android.text.style.RelativeSizeSpan(0.42f), from, title.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            title.setSpan(android.text.style.ForegroundColorSpan(dim), from, title.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val name = label(title, 34f, accent)
         name.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         name.setPadding(dp(6f), dp(18f), 0, 0)
         container.addView(name, rowParams())
