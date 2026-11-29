@@ -144,6 +144,8 @@
     <string name="passed_text_color2">Second character color of a successful word</string>
     <string name="outline_passed_color2">Second outline color of a successful word</string>
     <string name="glow_color_hint">Key color (Neon, Fill), text color (Text) or the flipping character.</string>
+    <string name="trace_outline_color">Trace outline color</string>
+    <string name="trace_outline_color2">Second trace outline color</string>
     <string name="ui_language">App language</string>
     <string name="voice_learn_saved">Command saved</string>
     <string name="key_height">Key height</string>

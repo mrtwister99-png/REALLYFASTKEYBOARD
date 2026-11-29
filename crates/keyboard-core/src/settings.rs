@@ -35,7 +35,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "outline_tap_color", "outline_hover_color",
-    "outline_passed_color", "trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
+    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
@@ -230,6 +230,9 @@ pub struct Settings {
     pub trace_key_color: String,
     /// Druha barva stopy: klavesy se pri pruchodu strida (prvni, druha, prvni...), "" = jen jedna.
     pub trace_key_color2: String,
+    /// Obrys stopy: obrys klaves oznacenych pri pruchodu prstem a jeho druha barva (strida se); "" = bez zmeny obrysu.
+    pub trace_outline_color: String,
+    pub trace_outline_color2: String,
     /// Druhe barvy znaku a obrysu pri prejeti (pod prstem) a znaku a obrysu projetych klaves; strida se podle poradi prejeti klaves.
     pub hover_text_color2: String,
     pub outline_hover_color2: String,
@@ -372,6 +375,8 @@ impl Settings {
             outline_passed_color: String::new(),
             trace_key_color: String::new(),
             trace_key_color2: String::new(),
+            trace_outline_color: String::new(),
+            trace_outline_color2: String::new(),
             hover_text_color2: String::new(),
             outline_hover_color2: String::new(),
             passed_text_color2: String::new(),
@@ -795,6 +800,8 @@ impl Settings {
         fix_optional_color(&mut self.outline_passed_color);
         fix_optional_color(&mut self.trace_key_color);
         fix_optional_color(&mut self.trace_key_color2);
+        fix_optional_color(&mut self.trace_outline_color);
+        fix_optional_color(&mut self.trace_outline_color2);
         fix_optional_color(&mut self.hover_text_color2);
         fix_optional_color(&mut self.outline_hover_color2);
         fix_optional_color(&mut self.passed_text_color2);
@@ -1293,7 +1300,7 @@ mod tests {
     #[test]
     fn swipe_pass_colors_default_empty_validated_and_style_keys() {
         let d = Settings::default();
-        let keys = ["trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2"];
+        let keys = ["trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2"];
         let v = serde_json::to_value(&d).unwrap();
         for k in keys {
             assert_eq!(v[k], "", "{k}");

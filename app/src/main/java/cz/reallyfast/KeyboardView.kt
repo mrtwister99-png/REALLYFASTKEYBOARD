@@ -590,6 +590,8 @@ class KeyboardView(context: Context) : View(context) {
     private var outlineHoverCol = 0
     private var outlinePassedCol = 0
     private var traceKeyCol2 = 0
+    private var traceOutCol = 0
+    private var traceOutCol2 = 0
     private var passedTextCol2 = 0
     private var hoverTextCol2 = 0
     private var outlineHoverCol2 = 0
@@ -886,7 +888,10 @@ class KeyboardView(context: Context) : View(context) {
         labelExtra = weightExtra(s.labelWeight)
         digitExtra = weightExtra(s.digitWeight)
         // Barva projetych klaves je barva stopy (bez vlastni barvy stopy odvozena z akcentu).
-        passedKeyCol = Theme.parse(if (s.traceKeyColor.isNotEmpty()) s.traceKeyColor else s.trailColor, 0)
+        // Barva stopy je samostatna (barva cary klavesy neobarvuje); prazdna = akcent.
+        passedKeyCol = Theme.parse(s.traceKeyColor, 0)
+        traceOutCol = Theme.parse(s.traceOutlineColor, 0)
+        traceOutCol2 = Theme.parse(s.traceOutlineColor2, 0)
         traceKeyCol2 = Theme.parse(s.traceKeyColor2, 0)
         passedTextCol2 = Theme.parse(s.passedTextColor2, 0)
         hoverTextCol2 = Theme.parse(s.hoverTextColor2, 0)
@@ -937,8 +942,8 @@ class KeyboardView(context: Context) : View(context) {
         outlineHoverCol = Theme.parse(s.outlineHoverColor, 0)
         outlinePassedCol = Theme.parse(s.outlinePassedColor, 0)
         outlineW = s.outlineWidthDp * density
-        outlineOn = outlineCol != 0 || outlineTapCol != 0 || outlineHoverCol != 0 || outlinePassedCol != 0 || outlineHoverCol2 != 0 || outlinePassedCol2 != 0 || specialOutline
-        passFx = passedTextCol != 0 || passedTextCol2 != 0 || outlinePassedCol != 0 || outlinePassedCol2 != 0 || passedKeyCol != 0 || traceKeyCol2 != 0
+        outlineOn = outlineCol != 0 || outlineTapCol != 0 || outlineHoverCol != 0 || outlinePassedCol != 0 || outlineHoverCol2 != 0 || outlinePassedCol != 0 || outlinePassedCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0 || specialOutline
+        passFx = passedKeyCol != 0 || traceKeyCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0
         glowRainbow = s.glowColor == Theme.RAINBOW
         glowColor = if (glowRainbow) Theme.RAINBOW_COLORS[0] else Theme.parse(s.glowColor, 0xFF0080FF.toInt())
         glowText = textOn(glowColor)
@@ -1458,8 +1463,12 @@ class KeyboardView(context: Context) : View(context) {
      */
     private fun drawRowEdit(canvas: Canvas) {
         dimPaint.style = Paint.Style.FILL
+        // Volne misto nad prvni radou je ve stejne barve jako pruh lisly navrhu nad nim (lista pak lezi primo nad klavesami).
+        val topGap = if (rowCount > 0) max(0f, rowTops[0]) else 0f
+        dimPaint.color = 0xFF101012.toInt()
+        canvas.drawRect(0f, 0f, width.toFloat(), topGap, dimPaint)
         dimPaint.color = 0xE6101012.toInt()
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), dimPaint)
+        canvas.drawRect(0f, topGap, width.toFloat(), height.toFloat(), dimPaint)
         dimPaint.color = 0xFF3A3A40.toInt()
         for (k in keys) {
             rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
@@ -1744,6 +1753,8 @@ class KeyboardView(context: Context) : View(context) {
             // Duha: v postupnem stylu podle poradi pismene ve slove, ve vybarveni podle vodorovne polohy klavesy.
             val gCol = swipeGlowCol(glow, fillSide, cx)
             val gText = if (glowRainbow || glowCol2 != 0) textOn(gCol) else glowText
+            // Uspesne slovo: jak moc je pismeno prave v animaci po tahu (rozsviceni, nebo vybarveni).
+            val succAmt = if (glow > 0f) glow else if (fillSide >= 0) (fillProgress * fillAlpha).coerceIn(0f, 1f) else 0f
             if (glow > 0f) keyColor = tint(keyColor, gCol, glow)
             val neonA = if (k.neonAt != 0L) neonAmount(k, now) else 0f
             val nc = if (k.neonCol != 0) k.neonCol else neon
@@ -1831,16 +1842,22 @@ class KeyboardView(context: Context) : View(context) {
                 val special = specialOutline && (k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO)
                 val baseOc = outlineCol
                 var oc = if (special) theme.accent else baseOc
-                val opc = passAlt(k, outlinePassedCol, outlinePassedCol2)
-                if (k.passed && opc != 0) {
-                    oc = opc
-                } else if (passedFade > 0f && opc != 0) {
-                    oc = mixArgb(oc, opc, passedFade)
+                // Obrys stopy: klavesy oznacene pri pruchodu prstem (po tahu doznivaji).
+                val toc = passAlt(k, traceOutCol, traceOutCol2)
+                if (k.passed && toc != 0) {
+                    oc = toc
+                } else if (passedFade > 0f && toc != 0) {
+                    oc = mixArgb(oc, toc, passedFade)
                 }
                 if (tapF > 0f && outlineTapCol != 0 && tapOutShader == null) oc = mixArgb(oc, if (k.tapOut != 0) k.tapOut else outlineTapCol, tapF)
                 val over = (k.pressed && !k.passed) || (k.passed && k === hoverKey)
                 val ohc = passAlt(k, outlineHoverCol, outlineHoverCol2)
                 if (over && ohc != 0) oc = ohc
+                // Obrys uspesneho slova: az kdyz je slovo slozene (animace po tahu).
+                if (succAmt > 0f) {
+                    val soc = succPick(outlinePassedCol, outlinePassedCol2, glow, cx)
+                    if (soc != 0) oc = mixArgb(oc, soc, succAmt)
+                }
                 // Obrys specialnich klaves je pevne v barve akcentu (zadny efekt ho neprebarvuje).
                 if (special) oc = theme.accent
                 if (oc != 0 && charOutlineCol == 0) charOc = oc
@@ -1939,18 +1956,18 @@ class KeyboardView(context: Context) : View(context) {
             var fg = baseFg
             if (paintA > 0f && !accentKey) fg = Theme.blend(fg, textOn(paintCols[pIdx]), paintA)
             if (k.passed) {
-                val ptc = passAlt(k, passedTextCol, passedTextCol2)
-                fg = if (ptc != 0) ptc else Theme.blend(fg, theme.onAccent, 0.55f)
-                // Klavesa pod prstem ma vlastni barvu (je-li zadana), projete klavesy drzi barvu "po projeti".
+                fg = Theme.blend(fg, theme.onAccent, 0.55f)
+                // Klavesa pod prstem ma vlastni barvu (je-li zadana).
                 val htc = passAlt(k, hoverTextCol, hoverTextCol2)
                 if (htc != 0 && k === hoverKey) fg = htc
-            } else if (passedFade > 0f) {
-                // Po skonceni tahu barva znaku po projeti vybledne zpet.
-                val ptc = passAlt(k, passedTextCol, passedTextCol2)
-                if (ptc != 0) fg = Theme.blend(fg, ptc, passedFade)
             }
             if (glow > 0f) fg = Theme.blend(fg, gText, glow)
             if (fillSide >= 0) fg = Theme.blend(fg, gText,(fillProgress * fillAlpha).coerceIn(0f, 1f))
+            // Znak uspesneho slova: az kdyz je slovo slozene (animace po tahu), ne pri pruchodu prstem.
+            if (succAmt > 0f) {
+                val stc = succPick(passedTextCol, passedTextCol2, glow, cx)
+                if (stc != 0) fg = Theme.blend(fg, stc, succAmt)
+            }
             if (neonA > 0f) fg = Theme.blend(fg, if (k.neonCol != 0) textOn(k.neonCol) else neonText, neonA)
             if (k.flipAt != 0L && now >= k.flipAt) fg = flipColor(k)
             if (tapF > 0f && tapTextCol != 0) {
@@ -3473,6 +3490,13 @@ class KeyboardView(context: Context) : View(context) {
         k.passed = true
         k.passAt = SystemClock.uptimeMillis()
         k.passTarget = 0f
+    }
+
+    /** Barva pismene uspesneho slova: sude pismeno prvni barva, liche druha (ve vybarveni podle sloupce klavesy). */
+    private fun succPick(c1: Int, c2: Int, glow: Float, cx: Float): Int {
+        if (c2 == 0) return c1
+        val odd = if (glow > 0f) (glowHit and 1) == 1 else (cx / max(1f, width / 10f)).toInt() % 2 == 1
+        return if (odd) c2 else c1
     }
 
     /** Barva klavesy `k` pri tahu: sude klavesy prvni barva, liche druha (kdyz je zadana). */

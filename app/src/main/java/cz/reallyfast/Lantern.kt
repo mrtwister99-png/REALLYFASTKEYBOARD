@@ -100,7 +100,7 @@ object Lantern {
 
             private fun swapShift(j: JSONObject) = j.optBoolean("swap_shift_delete", false)
             private fun fire(j: JSONObject) = j.optString("trail_style") == "fire"
-            private fun glow(j: JSONObject) = j.optBoolean("swipe_glow", true).toString() + j.optString("glow_style")
+            private fun wide(j: JSONObject) = j.optInt("trail_width_dp", -1) == 11
             private fun slide(j: JSONObject) = j.optBoolean("key_glow", true) && j.optString("tap_effect") == "slide"
             private fun black(j: JSONObject) = hex(j, "neon_color") == "000000"
             private fun outline5(j: JSONObject) = j.optInt("outline_width_dp", -1) == 5
@@ -113,8 +113,7 @@ object Lantern {
                 j.put("swap_shift_delete", false)
                 j.optJSONObject("key_map")?.let { it.remove("<"); it.remove(">") }
                 j.put("trail_style", "line")
-                j.put("swipe_glow", true)
-                j.put("glow_style", "neon")
+                j.put("trail_width_dp", 4)
                 j.put("key_glow", true)
                 j.put("tap_effect", "neon")
                 j.put("neon_color", "#0080FF")
@@ -138,7 +137,7 @@ object Lantern {
                 0 -> !swapShift(prev) && swapShift(now)
                 1 -> !swapped(prev) && swapped(now)
                 2 -> !fire(prev) && fire(now)
-                3 -> glow(prev) != glow(now)
+                3 -> !wide(prev) && wide(now)
                 4 -> !slide(prev) && slide(now)
                 5 -> !black(prev) && black(now)
                 6 -> !outline5(prev) && outline5(now)

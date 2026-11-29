@@ -21,7 +21,7 @@ class LanternTest {
         .put("swap_shift_delete", false).put("key_map", JSONObject()).put("trail_style", "line")
         .put("swipe_glow", true).put("glow_style", "neon").put("key_glow", true).put("tap_effect", "neon")
         .put("neon_color", "#0080FF").put("outline_width_dp", 2).put("digit_text_color", "")
-        .put("hint_percent", 100).put("macro_key", "right")
+        .put("hint_percent", 100).put("macro_key", "right").put("trail_width_dp", 4)
 
     private var cur = base()
 
@@ -42,7 +42,7 @@ class LanternTest {
             { change("swap_shift_delete", true) },
             { swapSymbols() },
             { change("trail_style", "fire") },
-            { change("glow_style", "paint") },
+            { change("trail_width_dp", 11) },
             { change("tap_effect", "slide") },
             { change("neon_color", "#000000") },
             { change("outline_width_dp", 5) },
@@ -98,6 +98,7 @@ class LanternTest {
         assertEquals("line", cur.getString("trail_style"))
         assertEquals(100, cur.getInt("hint_percent"))
         assertEquals("right", cur.getString("macro_key"))
+        assertEquals(4, cur.getInt("trail_width_dp"))
         assertFalse(cur.getJSONObject("key_map").has("<"))
         assertFalse(cur.getBoolean("swap_shift_delete"))
     }

@@ -486,7 +486,7 @@ abstract class SettingsScreen : BaseScreen() {
             "glow_color" -> t.accent
             "neon_color2", "outline_color", "outline_color2", "outline_tap_color", "outline_hover_color",
             "outline_passed_color", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
-            "trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2" -> t.accent
+            "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2" -> t.accent
             else -> t.text
         }
     }

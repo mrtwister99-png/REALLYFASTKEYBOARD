@@ -5,6 +5,12 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.73.2 – 2026-11-29
+Volné místo nad první řadou v úpravě výšky řádků splývá s lištou návrhů (lišta je opticky přímo nad klávesami).
+
+## 1.73.1 – 2026-11-29
+Barva čáry už neobarvuje stopu (klávesy při průjezdu), stopa má vlastní barvu a nově i obrys (II, druhá barva ve III); barvy znaku a obrysu úspěšného slova se uplatní až při animaci složeného slova; ikony schránky a mikrofonu v liště se zmenšují po půlkách na přesnou velikost, aby nebyly zkreslené.
+
 ## 1.73 – 2026-11-29
 Swipe přeskládaný: I čára, stopa (nová barva kláves při průjezdu) a animace; II druhá barva čáry a stopy, obrys a znak při přejetí a u úspěšného slova; III druhé barvy (obrys při přejetí, animace, znak při přejetí, obrys a znak úspěšného slova). Ukázka swipu dokola jen slovo ahoj (1 % NEČUM).
 

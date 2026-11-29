@@ -966,7 +966,7 @@ class AppearanceActivity : SettingsScreen() {
             "key_color2", "text_color2", "background_color2", "digit_key_color2", "digit_text_color2", "outline_color", "outline_color2",
             "neon_color2", "trail_color2", "glow_color2", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2",
             "hover_text_color", "passed_text_color", "outline_hover_color", "outline_passed_color",
-            "trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
+            "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
         )) m[k] = ""
         for (k in listOf("bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir")) m[k] = "top"
         m["theme"] = "custom"
@@ -1009,6 +1009,8 @@ class AppearanceActivity : SettingsScreen() {
         items.add { m["passed_text_color"] = hex() }
         items.add { m["trace_key_color"] = hex() }
         items.add { m["trace_key_color2"] = hex() }
+        items.add { m["trace_outline_color"] = hex() }
+        items.add { m["trace_outline_color2"] = hex() }
         items.add { m["hover_text_color2"] = hex() }
         items.add { m["outline_hover_color2"] = hex() }
         items.add { m["passed_text_color2"] = hex() }
@@ -1401,6 +1403,7 @@ class AppearanceActivity : SettingsScreen() {
         applyTrailColors2()
         fontPainters.add { applyTrailColors2() }
         colorRow(s, R.string.trace_key_color2, "trace_key_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.trace_outline_color, "trace_outline_color", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.outline_hover_color, "outline_hover_color", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.hover_text_color, "hover_text_color", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true, dependsOn = "swipe_glow")
@@ -1413,6 +1416,7 @@ class AppearanceActivity : SettingsScreen() {
         colorRow(s, R.string.outline_hover_color2, "outline_hover_color2", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
         colorRow(s, R.string.hover_text_color2, "hover_text_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.trace_outline_color2, "trace_outline_color2", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true, dependsOn = "swipe_glow")
         colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true, dependsOn = "swipe_glow")
     }
@@ -1593,7 +1597,7 @@ class AppearanceActivity : SettingsScreen() {
         "animations" -> DEMO_PRESS
         "swipe_trail", "trail_style", "trail_color", "trail_color2", "trail_width_dp",
         "passed_text_color", "outline_passed_color", "hover_text_color", "outline_hover_color",
-        "trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
+        "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
         "glow_style", "glow_color", "glow_color2", "swipe_glow" -> DEMO_GLOW
         else -> DEMO_NONE
     }

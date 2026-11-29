@@ -122,6 +122,8 @@ class Settings(val json: JSONObject) {
     val outlineHoverColor: String get() = json.optString("outline_hover_color", "")
     val traceKeyColor: String get() = json.optString("trace_key_color", "")
     val traceKeyColor2: String get() = json.optString("trace_key_color2", "")
+    val traceOutlineColor: String get() = json.optString("trace_outline_color", "")
+    val traceOutlineColor2: String get() = json.optString("trace_outline_color2", "")
     val hoverTextColor2: String get() = json.optString("hover_text_color2", "")
     val outlineHoverColor2: String get() = json.optString("outline_hover_color2", "")
     val passedTextColor2: String get() = json.optString("passed_text_color2", "")

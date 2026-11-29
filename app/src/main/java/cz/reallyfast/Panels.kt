@@ -88,7 +88,7 @@ class IconView(context: Context, private val icon: Int) : View(context) {
     private val rect = RectF()
 
     // Schranka a mikrofon jsou obrazky (bile carove ikony); barvi se podle motivu. Nacte se jednou, onDraw nealokuje.
-    private val bitmap: android.graphics.Bitmap? = when (icon) {
+    private val source: android.graphics.Bitmap? = when (icon) {
         CLIPBOARD -> decodeIcon(R.drawable.ic_bar_schranka)
         MIC -> decodeIcon(R.drawable.ic_nav_hlas)
         else -> null
@@ -96,18 +96,31 @@ class IconView(context: Context, private val icon: Int) : View(context) {
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
     private fun decodeIcon(id: Int): android.graphics.Bitmap? = try {
-        android.graphics.BitmapFactory.decodeResource(resources, id, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 })
+        android.graphics.BitmapFactory.decodeResource(resources, id)
     } catch (_: Throwable) {
         null
     }
 
+    // Obrazek se jednou zmensi presne na velikost ikony (po pulkach, aby linky nebyly zkreslene) a kresli se 1:1 na cele pixely.
+    private var scaledBmp: android.graphics.Bitmap? = null
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val src = source
+        scaledBmp = if (src != null && w > 0 && h > 0) scaleIcon(src, (minOf(w, h) * 0.8f).toInt().coerceAtLeast(8)) else null
+    }
+
+    private fun scaleIcon(src: android.graphics.Bitmap, target: Int): android.graphics.Bitmap {
+        var b = src
+        while (b.width / 2 >= target) b = android.graphics.Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
+        return if (b.width == target) b else android.graphics.Bitmap.createScaledBitmap(b, target, target, true)
+    }
+
     override fun onDraw(canvas: Canvas) {
-        val bmp = bitmap
+        val bmp = scaledBmp
         if (bmp != null) {
             bitmapPaint.colorFilter = tintFilter
-            val half = minOf(width, height) * 0.4f
-            rect.set(width / 2f - half, height / 2f - half, width / 2f + half, height / 2f + half)
-            canvas.drawBitmap(bmp, null, rect, bitmapPaint)
+            canvas.drawBitmap(bmp, ((width - bmp.width) / 2).toFloat(), ((height - bmp.height) / 2).toFloat(), bitmapPaint)
             return
         }
         val cx = width / 2f

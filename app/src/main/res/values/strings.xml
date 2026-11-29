@@ -141,6 +141,8 @@
     <string name="passed_text_color2">Druhá barva znaku úspěšného slova</string>
     <string name="outline_passed_color2">Druhá barva obrysu úspěšného slova</string>
     <string name="glow_color_hint">Barva klávesy (Neon, Výplň), barva textu (Text) nebo otáčeného znaku.</string>
+    <string name="trace_outline_color">Barva obrysu stopy</string>
+    <string name="trace_outline_color2">Druhá barva obrysu stopy</string>
     <string name="ui_language">Jazyk aplikace</string>
     <string name="voice_learn_saved">Povel uložen</string>
     <string name="styles">Připravené styly</string>
