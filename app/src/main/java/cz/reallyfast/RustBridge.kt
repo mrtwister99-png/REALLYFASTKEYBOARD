@@ -70,6 +70,7 @@ object RustBridge {
     private const val OP_STYLE_DEFAULT = 55
     private const val OP_SHARE_EXPORT = 56
     private const val OP_SHARE_IMPORT = 57
+    private const val OP_SWIPE_LOG_IMPORT = 58
     private const val OP_AUTO_ACCENT = 51
     private const val OP_PENDING_STYLES = 52
     private const val OP_PLACE_STYLE = 53
@@ -514,6 +515,9 @@ object RustBridge {
     fun clearSwipeLog() {
         call(OP_SWIPE_LOG_CLEAR)
     }
+
+    /** Import zaznamu tahu ze souboru exportu; slouci se s tim, co uz je. Vraci pocet pridanych tahu, -1 = neplatny soubor. */
+    fun importSwipeLog(json: String): Int = call(OP_SWIPE_LOG_IMPORT, json).toIntOrNull() ?: -1
 
     fun swipeLogCount(): Int = call(OP_SWIPE_LOG_COUNT).toIntOrNull() ?: 0
 

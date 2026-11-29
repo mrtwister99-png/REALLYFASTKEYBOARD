@@ -13,6 +13,7 @@ class BackupActivity : SubScreen() {
         const val REQ_EXPORT = 10
         const val REQ_IMPORT = 11
         const val REQ_SWIPE_LOG = 12
+        const val REQ_SWIPE_LOG_IMPORT = 13
     }
 
     private var swipeLogButton: TextView? = null
@@ -43,6 +44,12 @@ class BackupActivity : SubScreen() {
             i.type = "application/json"
             i.putExtra(Intent.EXTRA_TITLE, "fazt-tahy.json")
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_SWIPE_LOG)
+        }
+        buttonRow(log, getString(R.string.swipe_log_import), accent) {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            i.addCategory(Intent.CATEGORY_OPENABLE)
+            i.type = "*/*"
+            @Suppress("DEPRECATION") startActivityForResult(i, REQ_SWIPE_LOG_IMPORT)
         }
         buttonRow(log, getString(R.string.swipe_log_clear), danger) {
             confirmDanger(getString(R.string.swipe_log_clear_confirm), getString(R.string.delete)) {
@@ -107,6 +114,13 @@ class BackupActivity : SubScreen() {
                         it.write(RustBridge.exportSwipeLog().toByteArray(Charsets.UTF_8))
                     }
                     Toast.makeText(this, R.string.swipe_log_exported, Toast.LENGTH_SHORT).show()
+                }
+                REQ_SWIPE_LOG_IMPORT -> {
+                    val json = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+                    val n = RustBridge.importSwipeLog(json)
+                    swipeLogButton?.text = getString(R.string.swipe_log_export, RustBridge.swipeLogCount())
+                    if (n >= 0) Toast.makeText(this, getString(R.string.swipe_log_imported, n), Toast.LENGTH_SHORT).show()
+                    else Toast.makeText(this, R.string.swipe_log_import_failed, Toast.LENGTH_SHORT).show()
                 }
                 REQ_IMPORT -> {
                     val json = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""

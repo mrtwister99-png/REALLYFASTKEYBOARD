@@ -126,6 +126,9 @@
     <string name="share_code_confirm">Použít design z kódu? Přepíše se současný vzhled, jazyk a rozložení písmen (makra, povely a slovník zůstanou).</string>
     <string name="share_code_applied">Design nastaven podle kódu</string>
     <string name="share_code_invalid">Kód není platný</string>
+    <string name="swipe_log_import">Importovat záznam tahů</string>
+    <string name="swipe_log_imported">Přidáno tahů: %1$d</string>
+    <string name="swipe_log_import_failed">Soubor se nepodařilo načíst</string>
     <string name="ui_language">Jazyk aplikace</string>
     <string name="voice_learn_saved">Povel uložen</string>
     <string name="styles">Připravené styly</string>

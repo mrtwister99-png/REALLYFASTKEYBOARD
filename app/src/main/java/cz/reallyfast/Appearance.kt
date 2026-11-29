@@ -70,6 +70,9 @@ class AppearanceActivity : SettingsScreen() {
     private lateinit var backArrow: ChevronView
     private lateinit var restoreBtn: FrameLayout
     private lateinit var randomBtn: TextView
+    private lateinit var randomIcon: android.widget.ImageView
+    private lateinit var shareIcon: android.widget.ImageView
+    private lateinit var shareBtn: View
     private lateinit var restoreIcon: RestoreIconView
     private lateinit var saveBtn: TextView
     private val slotViews = ArrayList<StyleSlotView>()
@@ -327,13 +330,17 @@ class AppearanceActivity : SettingsScreen() {
         tlp.rightMargin = dp(8f)
         right.addView(test, tlp)
         // R: uplne nahodny styl (barvy, tvary, efekty); vratit ho jde tlacitkem Obnovit nebo dalsim R.
-        val rnd = label("R", 17f)
+        val rnd = label("", 17f)
         rnd.typeface = Typeface.DEFAULT_BOLD
         rnd.gravity = Gravity.CENTER
         rnd.contentDescription = getString(R.string.style_random)
         rnd.setOnClickListener {
+            // Nejdriv se vse tise vyrandomizuje (bez ztlumeni a bez ukazek), az pak se rozbehne animace.
             randomStyle()
-            confetti(rnd)
+            rnd.postDelayed({
+                confetti(rnd)
+                afterRandomDemo()
+            }, 150L)
         }
         randomBtn = rnd
         val rndLp = LinearLayout.LayoutParams(dp(42f), dp(42f))
@@ -341,15 +348,31 @@ class AppearanceActivity : SettingsScreen() {
         // Kolem R bezi duhovy obrys: nabehne dokola, odbehne do nuly a znovu.
         val rndHolder = FrameLayout(this)
         rndHolder.addView(rnd, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // Ikona kostky (obrazek), barvi se podle motivu; klepnuti propusti na tlacitko pod ni.
+        val rIcon = android.widget.ImageView(this)
+        rIcon.setImageResource(R.drawable.ic_random)
+        rIcon.setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
+        rIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        randomIcon = rIcon
+        rndHolder.addView(rIcon, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         rndHolder.addView(RainbowRingView(this), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         right.addView(rndHolder, rndLp)
         // Sdilet: zkopiruje kod soucasneho designu (Rychle, rozlozeni a pismo, barvy, animace po kliknuti, swipe) do schranky.
+        // Stejny krouzek jako u R: kulate pozadi, ikona sdileni a duhovy obrys.
         val share = FrameLayout(this)
         share.contentDescription = getString(R.string.share_design)
-        share.addView(ShareIconView(this, text), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        share.background = rounded(field, dp(21f).toFloat())
+        val sIcon = android.widget.ImageView(this)
+        sIcon.setImageResource(R.drawable.ic_share)
+        sIcon.setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
+        sIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        shareIcon = sIcon
+        share.addView(sIcon, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        share.addView(RainbowRingView(this), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         share.setOnClickListener { shareDesign() }
-        val shareLp = LinearLayout.LayoutParams(dp(40f), dp(42f))
-        shareLp.rightMargin = dp(6f)
+        shareBtn = share
+        val shareLp = LinearLayout.LayoutParams(dp(42f), dp(42f))
+        shareLp.rightMargin = dp(8f)
         right.addView(share, shareLp)
         // Obnova profilu: nedokonceny kruh se sipkou na konci; po zeptani vrati ulozenou podobu vybraneho profilu.
         val restore = FrameLayout(this)
@@ -957,7 +980,20 @@ class AppearanceActivity : SettingsScreen() {
             any = true
         }
         if (!any) items[r.nextInt(items.size)]()
-        updateAll(*m.map { it.key to it.value }.toTypedArray())
+        // Tichy zapis: bez onSettingUpdated, aby se nespustila zadna ukazka ani ztlumeni klaves, dokud neni vse nastavene.
+        val j = RustBridge.settings.edit()
+        for ((k, v) in m) j.put(k, v)
+        RustBridge.setSettings(j)
+    }
+
+    /** Po nahodnem stylu se rozbehne jedna ukazka (opakovana v kategoriich animaci, jinak slovo) bez ztlumeni klaves. */
+    private fun afterRandomDemo() {
+        if (explicitTest() || adjusting || !previewOpen) return
+        if (loopWanted()) {
+            restartLoop(200L)
+        } else {
+            preview.demoNeon(demoWord())
+        }
     }
 
     private fun saveAdjust() {
@@ -1617,6 +1653,9 @@ class AppearanceActivity : SettingsScreen() {
         restoreBtn.background = rounded(field, dp(21f).toFloat())
         randomBtn.background = rounded(field, dp(21f).toFloat())
         randomBtn.setTextColor(text)
+        randomIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        shareIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        shareBtn.background = rounded(field, dp(21f).toFloat())
         // Obnovit jde vzdy: vrati vychozi vzhled vybraneho profilu.
         restoreBtn.isEnabled = true
         restoreBtn.alpha = 1f

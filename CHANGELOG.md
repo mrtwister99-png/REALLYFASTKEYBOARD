@@ -5,6 +5,9 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.69 – 2026-11-29
+Záznam tahů jde i importovat (sloučí se s tím, co už je); Sdílet je v kroužku s duhovým obrysem a obě tlačítka (Sdílet, Náhodný styl) mají nové obrázkové ikony; náhodný styl se nejdřív tiše nastaví (bez ztlumení a ukázek) a až potom se rozběhne animace.
+
 ## 1.68 – 2026-11-29
 Nové ikony v hlavní nabídce (Vzhled, Slovník, Hlas, Psaní, Záloha, O aplikaci) a obrázkové ikony schránky a mikrofonu v liště klávesnice; zvuk při uložení v nastavení (styl, úprava polohy, zadaný kód).
 

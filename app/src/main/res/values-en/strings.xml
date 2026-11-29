@@ -129,6 +129,9 @@
     <string name="share_code_confirm">Apply the design from the code? It replaces the current look, language and letter layout (macros, commands and the dictionary stay).</string>
     <string name="share_code_applied">Design set from the code</string>
     <string name="share_code_invalid">The code isn\'t valid</string>
+    <string name="swipe_log_import">Import swipe log</string>
+    <string name="swipe_log_imported">Swipes added: %1$d</string>
+    <string name="swipe_log_import_failed">Couldn\'t read the file</string>
     <string name="ui_language">App language</string>
     <string name="voice_learn_saved">Command saved</string>
     <string name="key_height">Key height</string>

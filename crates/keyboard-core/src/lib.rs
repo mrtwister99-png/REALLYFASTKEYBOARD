@@ -89,6 +89,7 @@ pub const OP_DISCARD_STYLES: i32 = 54;
 pub const OP_STYLE_DEFAULT: i32 = 55;
 pub const OP_SHARE_EXPORT: i32 = 56;
 pub const OP_SHARE_IMPORT: i32 = 57;
+pub const OP_SWIPE_LOG_IMPORT: i32 = 58;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -489,6 +490,30 @@ impl Engine {
         self.storage.swipe_log_clear();
     }
 
+    /// Pridá do zaznamu tahy, ktere tam jeste nejsou (cely radek se porovnava, nesmyslne se zahodi); vraci pocet pridanych.
+    fn merge_swipe_traces(&mut self, traces: &[storage::SwipeTrace]) -> i64 {
+        let mut known = self.storage.swipe_log_list();
+        let mut added = 0;
+        for t in traces {
+            let sane = (0..=2).contains(&t.outcome) && t.points.len() % 3 == 0 && t.points.iter().all(|v| v.is_finite());
+            if sane && !known.contains(t) {
+                self.storage.swipe_log_add_trace(t);
+                known.push(t.clone());
+                added += 1;
+            }
+        }
+        added
+    }
+
+    /// Import zaznamu tahu ze souboru exportu (`export_swipe_log`); slouci se s tim, co uz je. Vraci pocet pridanych, -1 = neplatny soubor.
+    pub fn import_swipe_log(&mut self, json: &str) -> i64 {
+        let Ok(file) = serde_json::from_str::<storage::SwipeLogFile>(json) else { return -1 };
+        if file.app != backup::APP_NAME {
+            return -1;
+        }
+        self.merge_swipe_traces(&file.swipes)
+    }
+
     /// Zaznam tahu jako JSON (vstup nastroje `tune`).
     pub fn export_swipe_log(&self) -> String {
         let file = storage::SwipeLogFile {
@@ -678,14 +703,7 @@ impl Engine {
         }
         self.voice = self.storage.voice_list();
         // Zaznam tahu: pridaji se jen radky, ktere tam jeste nejsou (cely radek se porovnava).
-        let mut known_swipes = self.storage.swipe_log_list();
-        for t in &data.swipe_log {
-            let sane = (0..=2).contains(&t.outcome) && t.points.len() % 3 == 0 && t.points.iter().all(|v| v.is_finite());
-            if sane && !known_swipes.contains(t) {
-                self.storage.swipe_log_add_trace(t);
-                known_swipes.push(t.clone());
-            }
-        }
+        self.merge_swipe_traces(&data.swipe_log);
         let mut cal = swipe::Calibration::default();
         let mut any = false;
         for k in &data.calibration {
@@ -922,6 +940,7 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
             Vec::new()
         }
         OP_SWIPE_LOG_COUNT => e.swipe_log_count().to_string().into_bytes(),
+        OP_SWIPE_LOG_IMPORT => e.import_swipe_log(&sa).to_string().into_bytes(),
         OP_BACKUP_EXPORT => e.export_backup(now).into_bytes(),
         OP_BACKUP_IMPORT => e.import_backup(&sa).to_string().into_bytes(),
         OP_USER_WORDS => serde_json::to_vec(&e.user().list()).unwrap_or_default(),
@@ -1586,6 +1605,15 @@ mod tests {
         assert_eq!(v["swipes"][1]["outcome"], 1);
         let file: storage::SwipeLogFile = serde_json::from_str(&e.export_swipe_log()).unwrap();
         assert_eq!(file.swipes[0].points, path);
+        // import: vlastni export se po vymazani vrati, podruhe se nic nepridava, cizi soubor se odmitne
+        let exported = e.export_swipe_log();
+        e.clear_swipe_log();
+        assert_eq!(e.swipe_log_count(), 0);
+        assert_eq!(e.import_swipe_log(&exported), 3);
+        assert_eq!(e.swipe_log_count(), 3);
+        assert_eq!(e.import_swipe_log(&exported), 0);
+        assert_eq!(e.import_swipe_log(r#"{"app":"jina","swipes":[]}"#), -1);
+        assert_eq!(e.import_swipe_log("nesmysl"), -1);
         e.clear_swipe_log();
         assert_eq!(e.swipe_log_count(), 0);
     }
