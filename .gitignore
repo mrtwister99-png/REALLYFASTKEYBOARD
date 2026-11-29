@@ -26,3 +26,5 @@ Thumbs.db
 .vscode/
 .claude/
 __pycache__/
+
+testdata/
