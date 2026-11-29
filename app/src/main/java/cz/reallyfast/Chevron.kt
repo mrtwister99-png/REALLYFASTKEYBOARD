@@ -325,6 +325,93 @@ class RestoreIconView(context: Context, color: Int) : android.widget.ImageView(c
 }
 
 /**
+ * Pruh lisly navrhu v uprave radku: tmavy pruh se tremi siluetami navrhu a plnou sipkou u leveho okraje. Tahem za sipku nahoru / dolu se meni
+ * vyska lisly (dp, 36-64); sipka sleduje prst (pruh roste smerem nahoru, proto se tah pocita dvojnasobne). onDraw nealokuje.
+ */
+class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = android.graphics.RectF()
+    private val arrow = Path()
+    private var dragging = false
+    private var startRawY = 0f
+    private var startDp = 0
+
+    var accent = 0xFF0080FF.toInt()
+
+    var barDp = 44
+        set(value) {
+            field = value.coerceIn(36, 64)
+            requestLayout()
+            invalidate()
+        }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), (barDp * d).toInt())
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        paint.style = Paint.Style.FILL
+        paint.color = 0xFF101012.toInt()
+        canvas.drawRect(0f, 0f, w, h, paint)
+        // Tri siluety navrhu.
+        paint.color = 0xFF3A3A40.toInt()
+        val left = 56f * d
+        val gap = 8f * d
+        val cell = (w - left - 16f * d - 2f * gap) / 3f
+        val ph = h * 0.52f
+        for (i in 0 until 3) {
+            val x = left + i * (cell + gap)
+            rect.set(x, (h - ph) / 2f, x + cell, (h + ph) / 2f)
+            canvas.drawRoundRect(rect, ph / 2f, ph / 2f, paint)
+        }
+        // Plna sipka doprava u leveho okraje (stejna jako u radku klaves).
+        val ah = min(h * 0.62f, 30f * d)
+        val aw = ah * 1.1f
+        val x0 = 6f * d
+        val y0 = h / 2f - ah / 2f
+        arrow.reset()
+        arrow.moveTo(x0, y0 + ah * 0.30f)
+        arrow.lineTo(x0 + aw * 0.60f, y0 + ah * 0.30f)
+        arrow.lineTo(x0 + aw * 0.60f, y0)
+        arrow.lineTo(x0 + aw, y0 + ah * 0.50f)
+        arrow.lineTo(x0 + aw * 0.60f, y0 + ah)
+        arrow.lineTo(x0 + aw * 0.60f, y0 + ah * 0.70f)
+        arrow.lineTo(x0, y0 + ah * 0.70f)
+        arrow.close()
+        paint.color = if (dragging) accent or 0xFF000000.toInt() else 0xFFF4F4F5.toInt()
+        canvas.drawPath(arrow, paint)
+    }
+
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                if (e.x > 60f * d) return true
+                dragging = true
+                startRawY = e.rawY
+                startDp = barDp
+                parent?.requestDisallowInterceptTouchEvent(true)
+                invalidate()
+            }
+            android.view.MotionEvent.ACTION_MOVE -> if (dragging) {
+                val want = startDp - Math.round(2f * (e.rawY - startRawY) / d)
+                if (want != barDp) {
+                    barDp = want
+                    onChange(barDp)
+                }
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                dragging = false
+                invalidate()
+            }
+        }
+        return true
+    }
+}
+
+/**
  * Vlna kolem tlacitka: tri oblouky po 20 % obvodu se rozbehnou od okraje tlacitka ven, mizi a meni barvu ze zlute do zelene.
  * Pohled lezi pres cele tlacitko (MATCH_PARENT) a rodice nesmeji orezavat potomky (clipChildren = false). onDraw nealokuje.
  */

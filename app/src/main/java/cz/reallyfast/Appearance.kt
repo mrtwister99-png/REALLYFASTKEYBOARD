@@ -148,6 +148,9 @@ class AppearanceActivity : SettingsScreen() {
     private var adjOffsets = FloatArray(5)
     private var rowEditButton: TextView? = null
     private lateinit var rowHint: TextView
+    private lateinit var barEdit: BarEditView
+    private var sharing = false
+    private var adjBarDp = 44
     private var saving = false
     private var adjX = 1f
     private var adjY = 0f
@@ -210,6 +213,11 @@ class AppearanceActivity : SettingsScreen() {
         typed.setPadding(dp(12f), 0, dp(12f), 0)
         captionRow.addView(typed, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         testView = typed
+        // Napoveda k uprave radku (jen v tomto rezimu): nad nahledem, misto popisku.
+        val rh = label(getString(R.string.row_edit_hint), 12f, dim)
+        rh.visibility = View.GONE
+        captionRow.addView(rh, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        rowHint = rh
         // Tlacitka editoru klavesy: behem upravy nahrazuji popisek a napsany text.
         val bar = LinearLayout(this)
         bar.visibility = View.GONE
@@ -247,11 +255,6 @@ class AppearanceActivity : SettingsScreen() {
         slp.rightMargin = dp(22f)
         panel.addView(save, slp)
         box.addView(panel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(170f)))
-        // Napoveda k uprave radku (jen v tomto rezimu), misto ovladace polohy napovedy.
-        val rh = label(getString(R.string.row_edit_hint), 13f, dim)
-        rh.visibility = View.GONE
-        panel.addView(rh, FrameLayout.LayoutParams(dp(210f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL).also { it.leftMargin = dp(20f) })
-        rowHint = rh
         hintPanel = panel
         hintPad = pad
         hintSave = save
@@ -270,6 +273,12 @@ class AppearanceActivity : SettingsScreen() {
         kv.swipeAllowed = false
         kv.voiceAllowed = false
         kv.onUserTouch = { userTouched() }
+        // Pruh lisly navrhu (jen v uprave radku): sipka u leveho okraje meni vysku lisly.
+        val be = BarEditView(this) { adjBarDp = it }
+        be.accent = accent
+        be.visibility = View.GONE
+        barEdit = be
+        box.addView(be, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         box.addView(kv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         host.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(host, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -338,6 +347,7 @@ class AppearanceActivity : SettingsScreen() {
         rnd.setOnClickListener {
             // Nejdriv se vse tise vyrandomizuje (bez ztlumeni a bez ukazek), az pak se rozbehne animace.
             randomStyle()
+            shakeIcon(randomIcon)
             rnd.postDelayed({
                 confetti(rnd)
                 afterRandomDemo()
@@ -366,9 +376,23 @@ class AppearanceActivity : SettingsScreen() {
         sIcon.setImageResource(R.drawable.ic_share)
         sIcon.setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
         sIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
+        sIcon.translationX = -1f
         shareIcon = sIcon
         share.addView(sIcon, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        share.setOnClickListener { shareDesign() }
+        share.setOnClickListener {
+            // Ikona se nejdriv otoci o 360 stupnu, teprve pak se otevre sdileni.
+            if (!sharing) {
+                sharing = true
+                val ic = shareIcon
+                ic.animate().cancel()
+                ic.rotation = 0f
+                ic.animate().rotation(360f).setDuration(450L).setInterpolator(android.view.animation.AccelerateDecelerateInterpolator()).withEndAction {
+                    ic.rotation = 0f
+                    sharing = false
+                    shareDesign()
+                }.start()
+            }
+        }
         shareBtn = share
         val shareLp = LinearLayout.LayoutParams(dp(42f), dp(42f))
         shareLp.rightMargin = dp(8f)
@@ -841,7 +865,14 @@ class AppearanceActivity : SettingsScreen() {
         testView.visibility = View.INVISIBLE
         rowEditButton?.text = getString(R.string.cancel)
         hintPad.visibility = View.GONE
+        // Napoveda je nad nahledem (misto popisku), panel zustane jen pro tlacitko Ulozit.
+        captionView.visibility = View.GONE
+        testView.visibility = View.GONE
         rowHint.visibility = View.VISIBLE
+        hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(64f) }
+        adjBarDp = RustBridge.settings.barHeightDp
+        barEdit.barDp = adjBarDp
+        barEdit.visibility = View.VISIBLE
         hintPanel.visibility = View.VISIBLE
         hintSave.animate().cancel()
         hintSave.translationX = resources.displayMetrics.widthPixels.toFloat()
@@ -883,6 +914,9 @@ class AppearanceActivity : SettingsScreen() {
             preview.onRowEdited = null
             hintPad.visibility = View.VISIBLE
             rowHint.visibility = View.GONE
+            captionView.visibility = View.VISIBLE
+            hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(170f) }
+            barEdit.visibility = View.GONE
             rowEditButton?.text = getString(R.string.row_edit)
         } else if (adjLabel) {
             preview.clearLabelOverride()
@@ -985,6 +1019,11 @@ class AppearanceActivity : SettingsScreen() {
         RustBridge.setSettings(j)
     }
 
+    /** Ikona se zatrese (rychle kyvani doleva a doprava, utlumene). */
+    private fun shakeIcon(v: View) {
+        android.animation.ObjectAnimator.ofFloat(v, View.ROTATION, 0f, -22f, 22f, -17f, 17f, -10f, 10f, -4f, 0f).setDuration(480L).start()
+    }
+
     /** Po nahodnem stylu se rozbehne jedna ukazka (opakovana v kategoriich animaci, jinak slovo) bez ztlumeni klaves. */
     private fun afterRandomDemo() {
         if (explicitTest() || adjusting || !previewOpen) return
@@ -1003,6 +1042,7 @@ class AppearanceActivity : SettingsScreen() {
             val arr = org.json.JSONArray()
             for (v in adjOffsets) arr.put((v * 1000f).roundToInt() / 1000.0)
             j.put("row_offsets", arr)
+            j.put("bar_height_dp", adjBarDp)
         } else {
             j.put(if (adjLabel) "key_label_x" else "key_hint_x", (adjX * 1000f).roundToInt() / 1000.0)
             j.put(if (adjLabel) "key_label_y" else "key_hint_y", (adjY * 1000f).roundToInt() / 1000.0)
@@ -1220,8 +1260,6 @@ class AppearanceActivity : SettingsScreen() {
         hintText(s, getString(R.string.bottom_row_hint))
         // Uprava vysky radku: klavesnice se ztmavi a u kazde rady je sipka, kterou jde rada posunout nahoru / dolu.
         rowEditButton = buttonRow(s, getString(R.string.row_edit), accent) { if (adjusting) finishAdjust() else startRowEdit() }
-        // Vyska listy navrhu nad klavesami (dolaďovani vysky klavesnice).
-        sliderRow(s, R.string.bar_height, "bar_height_dp", 36, 64, 1) { getString(R.string.unit_dp, it) }
     }
 
     /** 2. I. Zakladni barvy. */
@@ -1663,7 +1701,11 @@ class AppearanceActivity : SettingsScreen() {
             setColor(0)
             setStroke(dp(1.5f), ringCol)
         }
-        randomBtn.background = rounded(field, dp(21f).toFloat())
+        randomBtn.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(field)
+            setStroke(dp(1.5f), ringCol)
+        }
         randomBtn.setTextColor(text)
         randomIcon.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
         // Obnovit jde vzdy: vrati vychozi vzhled vybraneho profilu.
