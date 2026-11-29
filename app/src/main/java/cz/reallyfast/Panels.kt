@@ -89,6 +89,7 @@ class IconView(context: Context, private val icon: Int) : View(context) {
 
     // Schranka a mikrofon jsou obrazky (bile carove ikony); barvi se podle motivu. Nacte se jednou, onDraw nealokuje.
     private val bitmap: android.graphics.Bitmap? = when (icon) {
+        CLIPBOARD -> decodeIcon(R.drawable.ic_bar_schranka)
         MIC -> decodeIcon(R.drawable.ic_nav_hlas)
         else -> null
     }
@@ -113,8 +114,7 @@ class IconView(context: Context, private val icon: Int) : View(context) {
         val cy = height / 2f
         val s = minOf(width, height) * 0.2f
         paint.color = color
-        // Schranka je kreslena jednou carou, o neco tlustsi nez ostatni ikony.
-        paint.strokeWidth = (if (icon == CLIPBOARD) 2.3f else 1.7f) * resources.displayMetrics.density
+        paint.strokeWidth = 1.7f * resources.displayMetrics.density
         paint.style = if (filled) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
         path.reset()
         when (icon) {
