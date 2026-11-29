@@ -147,6 +147,12 @@ Počet nastavení: **94**.
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `tap_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku po klepnutí (drží asi 2,5 s, pak 0,4 s bledne); prázdná = vypnuto. | Animace po kliknutí II |
+| `trace_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy: klávesy označené při průjezdu prstem; prázdná = barva čáry, bez ní akcent. Funguje jen se zapnutým `swipe_glow`. | Swipe I |
+| `trace_key_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva stopy: klávesy se při průjezdu střídají (sudé první, liché druhá barva). | Swipe II |
+| `hover_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku při přejetí (střídá se podle pořadí přejetých kláves). | Swipe III |
+| `outline_hover_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu při přejetí. | Swipe III |
+| `passed_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku úspěšného slova. | Swipe III |
+| `outline_passed_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu úspěšného slova. | Swipe III |
 | `hover_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku klávesy pod prstem při tahu; prázdná = automatická. Funguje jen se zapnutým `swipe_glow`. | Swipe III |
 | `passed_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku kláves, přes které prst přejel při tahu (po tahu bledne asi 0,5 s). Funguje jen se zapnutým `swipe_glow`. | Swipe III |
 | `outline_tap_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu po klepnutí (drží asi 2,5 s, pak 0,4 s bledne). | Animace po kliknutí II |

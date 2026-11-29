@@ -5,6 +5,9 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 ## 1.65 – 2026-11-28
 Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
+## 1.73 – 2026-11-29
+Swipe přeskládaný: I čára, stopa (nová barva kláves při průjezdu) a animace; II druhá barva čáry a stopy, obrys a znak při přejetí a u úspěšného slova; III druhé barvy (obrys při přejetí, animace, znak při přejetí, obrys a znak úspěšného slova). Ukázka swipu dokola jen slovo ahoj (1 % NEČUM).
+
 ## 1.72 – 2026-11-29
 Zadání kódu designu nabídne 5 čtverců (profilů 1–5), kam se design uloží; je-li profil zabraný vlastním stylem, zeptá se, zda ho opravdu přepsat. Ikona schránky v liště je vrácená na obrázek z v1.71.
 

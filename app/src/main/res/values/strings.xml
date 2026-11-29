@@ -134,6 +134,13 @@
     <string name="share_code_pick">Do kterého profilu design uložit?</string>
     <string name="share_code_overwrite">Opravdu chcete přepsat profil číslo %1$d?</string>
     <string name="share_code_applied_slot">Design uložen do profilu %1$d a nastaven</string>
+    <string name="trace_key_color">Barva stopy (klávesy při průjezdu)</string>
+    <string name="trace_key_color2">Druhá barva stopy (střídá se po klávesách)</string>
+    <string name="hover_text_color2">Druhá barva znaku při přejetí</string>
+    <string name="outline_hover_color2">Druhá barva obrysu při přejetí</string>
+    <string name="passed_text_color2">Druhá barva znaku úspěšného slova</string>
+    <string name="outline_passed_color2">Druhá barva obrysu úspěšného slova</string>
+    <string name="glow_color_hint">Barva klávesy (Neon, Výplň), barva textu (Text) nebo otáčeného znaku.</string>
     <string name="ui_language">Jazyk aplikace</string>
     <string name="voice_learn_saved">Povel uložen</string>
     <string name="styles">Připravené styly</string>
@@ -229,7 +236,7 @@
     <string name="voice_action_text">Vložit text</string>
     <string name="layout_hint_pos">Pozice malé nápovědy na klávese</string>
     <string name="neon_color">Barva efektu</string>
-    <string name="glow_color">Barva stopy (písmena po úspěšném tahu)</string>
+    <string name="glow_color">Barva animace po úspěšném tahu</string>
     <string name="appearance_open">Vzhled a rozložení</string>
     <string name="typing_open">Psaní</string>
     <string name="sec_bottom_row">Spodní řada</string>
@@ -275,7 +282,7 @@
     <string name="style_switch_unsaved">Aktuální styl má neuložené změny. Opravdu chceš změnit styl bez uložení?</string>
     <string name="downgrade_done">Downgrade dokončen!</string>
     <string name="trail_color2">Druhá barva čáry</string>
-    <string name="glow_color2">Druhá barva stopy (písmena po tahu)</string>
+    <string name="glow_color2">Druhá barva animace po úspěšném tahu</string>
     <string name="tap_text_color2">Druhá barva znaku po klepnutí</string>
     <string name="outline_tap_color2">Druhá barva obrysu po klepnutí</string>
     <string name="special_outline">Obrys speciálních kláves</string>
@@ -287,8 +294,8 @@
     <string name="outline_color2">Druhá barva obrysu</string>
     <string name="outline_width">Tloušťka obrysu</string>
     <string name="outline_tap_color">Barva obrysu po klepnutí</string>
-    <string name="outline_hover_color">Barva obrysu pod prstem</string>
-    <string name="outline_passed_color">Barva obrysu po přejetí prstem</string>
+    <string name="outline_hover_color">Barva obrysu při přejetí</string>
+    <string name="outline_passed_color">Barva obrysu úspěšného slova</string>
     <string name="tap_key_color2">Druhá barva efektu</string>
     <string name="number_divider">Oddělovač</string>
     <string name="number_divider_hint">Čárka mezi číslicemi a písmeny</string>
@@ -344,8 +351,8 @@
     <string name="text_color2">Druhá barva znaků</string>
     <string name="label_pos">Pozice hlavního znaku na klávese</string>
     <string name="label_adjust">Nastavit pozici znaku</string>
-    <string name="hover_text_color">Barva znaku pod prstem při tahu</string>
-    <string name="passed_text_color">Barva znaku po projetí</string>
+    <string name="hover_text_color">Barva znaku při přejetí</string>
+    <string name="passed_text_color">Barva znaku úspěšného slova</string>
     <string name="label_weight">Tloušťka znaků</string>
     <string name="digit_weight">Tloušťka číslic</string>
     <string name="tap_text_color">Barva znaku po klepnutí</string>
@@ -376,16 +383,16 @@
     <string name="cat_tap_1">I. Výběr animace</string>
     <string name="cat_tap_2">II. Znak, obrys a druhá barva efektu</string>
     <string name="cat_tap_3">III. Druhá barva obrysu a znaku</string>
-    <string name="cat_swipe_1">I. Čára a stopa</string>
-    <string name="cat_swipe_2">II. Druhá barva čáry a stopy</string>
-    <string name="cat_swipe_3">III. Barva průchodu a pod prstem</string>
+    <string name="cat_swipe_1">I. Čára, stopa a animace</string>
+    <string name="cat_swipe_2">II. Druhá barva čáry a stopy, přejetí a úspěšné slovo</string>
+    <string name="cat_swipe_3">III. Druhé barvy: přejetí, animace a úspěšné slovo</string>
     <string name="cat_keys_hint">Klik na klávesu = úprava písmenka, podržení = makro.</string>
     <string name="sec_fast">Rychle</string>
     <string name="sec_layout_dims">Rozměry</string>
     <string name="sec_layout_pos">Poloha a tloušťka</string>
     <string name="trail_style_dashed">Čárkovaná</string>
     <string name="trail_style_pixel">Pixelová</string>
-    <string name="trail_width">Šířka linky</string>
+    <string name="trail_width">Šířka čáry</string>
     <string name="font_system">Systémové</string>
     <string name="key_font_label">Písmo</string>
     <string name="waiting_key_width">Šířka samostatné klávesy</string>

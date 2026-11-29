@@ -137,6 +137,13 @@
     <string name="share_code_pick">Which profile should the design be saved to?</string>
     <string name="share_code_overwrite">Do you really want to overwrite profile number %1$d?</string>
     <string name="share_code_applied_slot">Design saved to profile %1$d and applied</string>
+    <string name="trace_key_color">Trace color (keys while passing)</string>
+    <string name="trace_key_color2">Second trace color (alternates per key)</string>
+    <string name="hover_text_color2">Second character color while passing</string>
+    <string name="outline_hover_color2">Second outline color while passing</string>
+    <string name="passed_text_color2">Second character color of a successful word</string>
+    <string name="outline_passed_color2">Second outline color of a successful word</string>
+    <string name="glow_color_hint">Key color (Neon, Fill), text color (Text) or the flipping character.</string>
     <string name="ui_language">App language</string>
     <string name="voice_learn_saved">Command saved</string>
     <string name="key_height">Key height</string>
@@ -229,7 +236,7 @@
     <string name="voice_action_text">Insert text</string>
     <string name="layout_hint_pos">Position of the small hint on the key</string>
     <string name="neon_color">Effect color</string>
-    <string name="glow_color">Trace color (letters after a swipe)</string>
+    <string name="glow_color">Success animation color</string>
     <string name="appearance_open">Appearance and layout</string>
     <string name="typing_open">Typing</string>
     <string name="sec_bottom_row">Bottom row</string>
@@ -275,7 +282,7 @@
     <string name="style_switch_unsaved">The current style has unsaved changes. Do you really want to switch style without saving\?</string>
     <string name="downgrade_done">Downgrade complete!</string>
     <string name="trail_color2">Second line color</string>
-    <string name="glow_color2">Second trace color (letters after swipe)</string>
+    <string name="glow_color2">Second success animation color</string>
     <string name="tap_text_color2">Second character color after tap</string>
     <string name="outline_tap_color2">Second outline color after tap</string>
     <string name="special_outline">Outline on special keys</string>
@@ -287,8 +294,8 @@
     <string name="outline_color2">Second outline color</string>
     <string name="outline_width">Outline width</string>
     <string name="outline_tap_color">Outline color after tap</string>
-    <string name="outline_hover_color">Outline color under the finger</string>
-    <string name="outline_passed_color">Outline color after the finger passes</string>
+    <string name="outline_hover_color">Outline color while passing</string>
+    <string name="outline_passed_color">Outline color of a successful word</string>
     <string name="tap_key_color2">Second effect color</string>
     <string name="number_divider">Divider</string>
     <string name="number_divider_hint">A line between the digits and the letters</string>
@@ -344,8 +351,8 @@
     <string name="text_color2">Second character color</string>
     <string name="label_pos">Position of the main character on the key</string>
     <string name="label_adjust">Adjust character position</string>
-    <string name="hover_text_color">Character color under the finger while swiping</string>
-    <string name="passed_text_color">Character color after passing over</string>
+    <string name="hover_text_color">Character color while passing</string>
+    <string name="passed_text_color">Character color of a successful word</string>
     <string name="label_weight">Character weight</string>
     <string name="digit_weight">Digit weight</string>
     <string name="tap_text_color">Character color after tap</string>
@@ -376,16 +383,16 @@
     <string name="cat_tap_1">I. Pick animation</string>
     <string name="cat_tap_2">II. Character, outline and second effect color</string>
     <string name="cat_tap_3">III. Second outline and character color</string>
-    <string name="cat_swipe_1">I. Line and trace</string>
-    <string name="cat_swipe_2">II. Second color of line and trace</string>
-    <string name="cat_swipe_3">III. Pass color and under the finger</string>
+    <string name="cat_swipe_1">I. Line, trace and animation</string>
+    <string name="cat_swipe_2">II. Second line and trace color, passing and successful word</string>
+    <string name="cat_swipe_3">III. Second colors: passing, animation and successful word</string>
     <string name="cat_keys_hint">Tap a key = edit letter, hold = macro.</string>
     <string name="sec_fast">Quick</string>
     <string name="sec_layout_dims">Dimensions</string>
     <string name="sec_layout_pos">Position &amp; weight</string>
     <string name="trail_style_dashed">Dashed</string>
     <string name="trail_style_pixel">Pixel</string>
-    <string name="trail_width">Trail width</string>
+    <string name="trail_width">Line width</string>
     <string name="font_system">System</string>
     <string name="key_font_label">Font</string>
     <string name="waiting_key_width">Single key width</string>

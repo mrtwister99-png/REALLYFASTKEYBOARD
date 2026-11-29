@@ -57,6 +57,9 @@ class KeyboardView(context: Context) : View(context) {
         /** Prst pres klavesu prejel behem aktualniho swipe. */
         var passed = false
 
+        /** Poradi, v jakem klavesa pri tahu prejela (jen parita se pouziva: druhe barvy se strida). */
+        var passSeq = 0
+
         /** Zacatek doznivani barvy znaku po projeti (po skonceni tahu); 0 = nedoznivaji. */
         var passedFadeAt = 0L
 
@@ -586,6 +589,14 @@ class KeyboardView(context: Context) : View(context) {
     private var trailCol2 = 0
     private var outlineHoverCol = 0
     private var outlinePassedCol = 0
+    private var traceKeyCol2 = 0
+    private var passedTextCol2 = 0
+    private var hoverTextCol2 = 0
+    private var outlineHoverCol2 = 0
+    private var outlinePassedCol2 = 0
+    // Je zadana nejaka barva projetych klaves (znak, obrys, klavesa): po tahu doznivaji.
+    private var passFx = false
+    private var passCounter = 0
     private var outlineW = 2f * density
     private var outlineShader: LinearGradient? = null
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -875,7 +886,12 @@ class KeyboardView(context: Context) : View(context) {
         labelExtra = weightExtra(s.labelWeight)
         digitExtra = weightExtra(s.digitWeight)
         // Barva projetych klaves je barva stopy (bez vlastni barvy stopy odvozena z akcentu).
-        passedKeyCol = Theme.parse(s.trailColor, 0)
+        passedKeyCol = Theme.parse(if (s.traceKeyColor.isNotEmpty()) s.traceKeyColor else s.trailColor, 0)
+        traceKeyCol2 = Theme.parse(s.traceKeyColor2, 0)
+        passedTextCol2 = Theme.parse(s.passedTextColor2, 0)
+        hoverTextCol2 = Theme.parse(s.hoverTextColor2, 0)
+        outlineHoverCol2 = Theme.parse(s.outlineHoverColor2, 0)
+        outlinePassedCol2 = Theme.parse(s.outlinePassedColor2, 0)
         hintFace = cf // napoveda ma stejne pismo jako znaky
         tapTextCol = Theme.parse(s.tapTextColor, 0)
         paintCols[0] = Theme.parse(s.paintColor1, 0xFF0080FF.toInt())
@@ -921,7 +937,8 @@ class KeyboardView(context: Context) : View(context) {
         outlineHoverCol = Theme.parse(s.outlineHoverColor, 0)
         outlinePassedCol = Theme.parse(s.outlinePassedColor, 0)
         outlineW = s.outlineWidthDp * density
-        outlineOn = outlineCol != 0 || outlineTapCol != 0 || outlineHoverCol != 0 || outlinePassedCol != 0 || specialOutline
+        outlineOn = outlineCol != 0 || outlineTapCol != 0 || outlineHoverCol != 0 || outlinePassedCol != 0 || outlineHoverCol2 != 0 || outlinePassedCol2 != 0 || specialOutline
+        passFx = passedTextCol != 0 || passedTextCol2 != 0 || outlinePassedCol != 0 || outlinePassedCol2 != 0 || passedKeyCol != 0 || traceKeyCol2 != 0
         glowRainbow = s.glowColor == Theme.RAINBOW
         glowColor = if (glowRainbow) Theme.RAINBOW_COLORS[0] else Theme.parse(s.glowColor, 0xFF0080FF.toInt())
         glowText = textOn(glowColor)
@@ -1715,10 +1732,12 @@ class KeyboardView(context: Context) : View(context) {
             var keyColor = base
             if (p > 0f) keyColor = tint(keyColor, if (accentKey) theme.text else theme.keyPressed, if (accentKey) 0.25f * p else p)
             if (k.passed) {
-                keyColor = if (passedKeyCol != 0) tint(keyColor, passedKeyCol, 1f) else tint(keyColor, theme.accent, 0.55f)
-            } else if (passedKeyCol != 0 && k.passedFadeAt != 0L) {
+                val pk = passAlt(k, passedKeyCol, traceKeyCol2)
+                keyColor = if (pk != 0) tint(keyColor, pk, 1f) else tint(keyColor, theme.accent, 0.55f)
+            } else if (k.passedFadeAt != 0L) {
+                val pk = passAlt(k, passedKeyCol, traceKeyCol2)
                 val pkf = 1f - (now - k.passedFadeAt) / PASSED_FADE_MS
-                if (pkf > 0f) keyColor = tint(keyColor, passedKeyCol, pkf)
+                if (pk != 0 && pkf > 0f) keyColor = tint(keyColor, pk, pkf)
             }
             val glow = if (glowActive && !glowFill) glowAmount(ki, now) else 0f
             val fillSide = if (glowActive && glowFill) glowSide[ki] else -1
@@ -1812,14 +1831,16 @@ class KeyboardView(context: Context) : View(context) {
                 val special = specialOutline && (k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO)
                 val baseOc = outlineCol
                 var oc = if (special) theme.accent else baseOc
-                if (k.passed && outlinePassedCol != 0) {
-                    oc = outlinePassedCol
-                } else if (passedFade > 0f && outlinePassedCol != 0) {
-                    oc = mixArgb(oc, outlinePassedCol, passedFade)
+                val opc = passAlt(k, outlinePassedCol, outlinePassedCol2)
+                if (k.passed && opc != 0) {
+                    oc = opc
+                } else if (passedFade > 0f && opc != 0) {
+                    oc = mixArgb(oc, opc, passedFade)
                 }
                 if (tapF > 0f && outlineTapCol != 0 && tapOutShader == null) oc = mixArgb(oc, if (k.tapOut != 0) k.tapOut else outlineTapCol, tapF)
                 val over = (k.pressed && !k.passed) || (k.passed && k === hoverKey)
-                if (over && outlineHoverCol != 0) oc = outlineHoverCol
+                val ohc = passAlt(k, outlineHoverCol, outlineHoverCol2)
+                if (over && ohc != 0) oc = ohc
                 // Obrys specialnich klaves je pevne v barve akcentu (zadny efekt ho neprebarvuje).
                 if (special) oc = theme.accent
                 if (oc != 0 && charOutlineCol == 0) charOc = oc
@@ -1918,12 +1939,15 @@ class KeyboardView(context: Context) : View(context) {
             var fg = baseFg
             if (paintA > 0f && !accentKey) fg = Theme.blend(fg, textOn(paintCols[pIdx]), paintA)
             if (k.passed) {
-                fg = if (passedTextCol != 0) passedTextCol else Theme.blend(fg, theme.onAccent, 0.55f)
+                val ptc = passAlt(k, passedTextCol, passedTextCol2)
+                fg = if (ptc != 0) ptc else Theme.blend(fg, theme.onAccent, 0.55f)
                 // Klavesa pod prstem ma vlastni barvu (je-li zadana), projete klavesy drzi barvu "po projeti".
-                if (hoverTextCol != 0 && k === hoverKey) fg = hoverTextCol
-            } else if (passedFade > 0f && passedTextCol != 0) {
+                val htc = passAlt(k, hoverTextCol, hoverTextCol2)
+                if (htc != 0 && k === hoverKey) fg = htc
+            } else if (passedFade > 0f) {
                 // Po skonceni tahu barva znaku po projeti vybledne zpet.
-                fg = Theme.blend(fg, passedTextCol, passedFade)
+                val ptc = passAlt(k, passedTextCol, passedTextCol2)
+                if (ptc != 0) fg = Theme.blend(fg, ptc, passedFade)
             }
             if (glow > 0f) fg = Theme.blend(fg, gText, glow)
             if (fillSide >= 0) fg = Theme.blend(fg, gText,(fillProgress * fillAlpha).coerceIn(0f, 1f))
@@ -3216,10 +3240,10 @@ class KeyboardView(context: Context) : View(context) {
      * Ukazka tahu slova "ahoj" (a - h - o - j; nahled v nastaveni): cara za prstem, prejete klavesy
      * (barva pruchodu, obrys, znak) a po konci jejich doznivani; kazde spusteni tah zopakuje.
      */
-    fun demoSwipe() {
+    fun demoSwipe(word: String = "ahoj") {
         if (touchMode != T_NONE) return
         val pts = ArrayList<Key>()
-        for (c in "ahoj") demoKeyFor(c)?.let { pts.add(it) }
+        for (c in word) demoKeyFor(c)?.let { pts.add(it) }
         runDemoPath(pts, DEMO_SWIPE_MS, DEMO_SWIPE_STEPS)
     }
 
@@ -3257,7 +3281,7 @@ class KeyboardView(context: Context) : View(context) {
                     val head = min(pts.size - 1, ((n - 1f) / (DEMO_TRAIL_POINTS - 1f) * (pts.size - 1) + 0.5f).toInt())
                     for (i in 0..head) {
                         val k = pts[i]
-                        if (!k.passed) { startRipple(k, k.vx + k.vw / 2f, k.y + k.h / 2f); k.passed = true; k.passAt = SystemClock.uptimeMillis(); k.passTarget = 0f }
+                        if (!k.passed) { startRipple(k, k.vx + k.vw / 2f, k.y + k.h / 2f); markPassed(k) }
                     }
                     hoverKey = pts[head]
                 }
@@ -3270,7 +3294,7 @@ class KeyboardView(context: Context) : View(context) {
             trailEndedAt = endAt
             startBurst(endAt)
             // Po konci tahu prejete klavesy doznivaji, stejne jako po skutecnem tahu.
-            val fade = passedTextCol != 0 || outlinePassedCol != 0 || passedKeyCol != 0
+            val fade = passFx
             for (k in pts) {
                 if (k.passed && fade) k.passedFadeAt = endAt
                 k.passed = false
@@ -3442,6 +3466,17 @@ class KeyboardView(context: Context) : View(context) {
         paintHold[slot] = PAINT_MIN_MS + random.nextInt(PAINT_SPAN_MS + 1)
         paintNext = (paintNext + 1) % paintCount
     }
+
+    /** Klavesa pri tahu prejela: oznaci se jako projeta a dostane poradi (parita urcuje druhou barvu). */
+    private fun markPassed(k: Key) {
+        if (!k.passed) k.passSeq = passCounter++
+        k.passed = true
+        k.passAt = SystemClock.uptimeMillis()
+        k.passTarget = 0f
+    }
+
+    /** Barva klavesy `k` pri tahu: sude klavesy prvni barva, liche druha (kdyz je zadana). */
+    private fun passAlt(k: Key, c1: Int, c2: Int): Int = if (c2 != 0 && (k.passSeq and 1) == 1) c2 else c1
 
     /** Tah misto klepnuti: vrati posledni obarveni. */
     private fun undoPaint(k: Key) {
@@ -3835,7 +3870,7 @@ class KeyboardView(context: Context) : View(context) {
         val endAt = SystemClock.uptimeMillis()
         for (k in keys) {
             // Projete klavesy po konci tahu doznivaji (casova znacka je predalokovana v klavese).
-            if (k.passed && touchMode == T_SWIPE && (passedTextCol != 0 || outlinePassedCol != 0 || passedKeyCol != 0)) k.passedFadeAt = endAt
+            if (k.passed && touchMode == T_SWIPE && passFx) k.passedFadeAt = endAt
             k.passed = false
         }
         hoverKey = null
@@ -4111,16 +4146,16 @@ class KeyboardView(context: Context) : View(context) {
                     endPreview()
                     if (glowEnabled) {
                         startRipple(k, downX, downY)
-                        k.passed = true; k.passAt = SystemClock.uptimeMillis(); k.passTarget = 0f
+                        markPassed(k)
                         hoverKey = k
-                        keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); it.passed = true; it.passAt = SystemClock.uptimeMillis(); it.passTarget = 0f; hoverKey = it } }
+                        keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it); hoverKey = it } }
                     }
                     trailCount = sampleCount
                     invalidate()
                 }
             }
             T_SWIPE -> {
-                if (glowEnabled) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); it.passed = true; it.passAt = SystemClock.uptimeMillis(); it.passTarget = 0f; hoverKey = it } }
+                if (glowEnabled) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it); hoverKey = it } }
                 trailCount = sampleCount
                 invalidate()
             }

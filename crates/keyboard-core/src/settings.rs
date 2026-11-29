@@ -35,7 +35,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "outline_tap_color", "outline_hover_color",
-    "outline_passed_color", "outline_width_dp", "char_outline", "char_outline_color",
+    "outline_passed_color", "trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
@@ -226,6 +226,15 @@ pub struct Settings {
     pub outline_hover_color: String,
     /// Barva obrysu klaves, pres ktere prst prejel pri tahu ("" = vypnuto).
     pub outline_passed_color: String,
+    /// Swipe: barva stopy = klavesy oznacene pri pruchodu prstem ("" = barva cary, bez ni akcent).
+    pub trace_key_color: String,
+    /// Druha barva stopy: klavesy se pri pruchodu strida (prvni, druha, prvni...), "" = jen jedna.
+    pub trace_key_color2: String,
+    /// Druhe barvy znaku a obrysu pri prejeti (pod prstem) a znaku a obrysu projetych klaves; strida se podle poradi prejeti klaves.
+    pub hover_text_color2: String,
+    pub outline_hover_color2: String,
+    pub passed_text_color2: String,
+    pub outline_passed_color2: String,
     /// Tloustka obrysu v dp (1..6).
     pub outline_width_dp: u32,
     pub char_outline: bool,
@@ -361,6 +370,12 @@ impl Settings {
             outline_tap_color: String::new(),
             outline_hover_color: String::new(),
             outline_passed_color: String::new(),
+            trace_key_color: String::new(),
+            trace_key_color2: String::new(),
+            hover_text_color2: String::new(),
+            outline_hover_color2: String::new(),
+            passed_text_color2: String::new(),
+            outline_passed_color2: String::new(),
             outline_width_dp: 2,
             char_outline: false,
             char_outline_color: String::new(),
@@ -778,6 +793,12 @@ impl Settings {
         fix_optional_color(&mut self.outline_tap_color);
         fix_optional_color(&mut self.outline_hover_color);
         fix_optional_color(&mut self.outline_passed_color);
+        fix_optional_color(&mut self.trace_key_color);
+        fix_optional_color(&mut self.trace_key_color2);
+        fix_optional_color(&mut self.hover_text_color2);
+        fix_optional_color(&mut self.outline_hover_color2);
+        fix_optional_color(&mut self.passed_text_color2);
+        fix_optional_color(&mut self.outline_passed_color2);
         self.outline_width_dp = self.outline_width_dp.clamp(1, 6);
         fix_optional_color(&mut self.trail_color2);
         fix_optional_color(&mut self.glow_color2);
@@ -1267,6 +1288,21 @@ mod tests {
         assert!(on.paint_more);
         assert!(Settings::from_json(&on.to_json()).unwrap().paint_more);
         assert!(STYLE_KEYS.contains(&"paint_more"));
+    }
+
+    #[test]
+    fn swipe_pass_colors_default_empty_validated_and_style_keys() {
+        let d = Settings::default();
+        let keys = ["trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2"];
+        let v = serde_json::to_value(&d).unwrap();
+        for k in keys {
+            assert_eq!(v[k], "", "{k}");
+            assert!(STYLE_KEYS.contains(&k), "{k}");
+        }
+        let s = Settings::from_json(r##"{"trace_key_color":"#abcdef","trace_key_color2":"bad","hover_text_color2":"#00ff00","outline_passed_color2":"x"}"##).unwrap();
+        assert_eq!((s.trace_key_color.as_str(), s.trace_key_color2.as_str()), ("#ABCDEF", ""));
+        assert_eq!((s.hover_text_color2.as_str(), s.outline_passed_color2.as_str()), ("#00FF00", ""));
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
     }
 
     #[test]

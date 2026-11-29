@@ -679,6 +679,9 @@ class AppearanceActivity : SettingsScreen() {
         return if (loopIdx++ % 2 == 0) "FAZT" else "ahoj"
     }
 
+    /** Slovo ukazky swipu: ahoj, jednou ze sta (1 %) NECUM. */
+    private fun swipeWord(): String = if (Random.nextInt(100) < 1) "NE\u010cUM" else "ahoj"
+
     private fun runLoopStep() {
         if (!loopWanted()) return
         val idle = SystemClock.uptimeMillis() - lastTouchAt
@@ -690,11 +693,12 @@ class AppearanceActivity : SettingsScreen() {
             preview.demoPress(loopWord())
             ui.postDelayed(loopRun, 2600L)
         } else {
-            // Tah po domaci rade od a do l dokola; po nem se slovo z tech pismen rozsviti.
-            preview.demoSwipe()
+            // Tah slova ahoj dokola (jednou ze sta NECUM); po nem se pismena toho slova rozsviti.
+            val word = swipeWord()
+            preview.demoSwipe(word)
             val stamp = lastTouchAt
             ui.postDelayed({
-                if (loopWanted() && stamp == lastTouchAt) preview.glowWord(SWIPE_WORD)
+                if (loopWanted() && stamp == lastTouchAt) preview.glowWord(word)
             }, 1800L)
             ui.postDelayed(loopRun, 4600L)
         }
@@ -962,6 +966,7 @@ class AppearanceActivity : SettingsScreen() {
             "key_color2", "text_color2", "background_color2", "digit_key_color2", "digit_text_color2", "outline_color", "outline_color2",
             "neon_color2", "trail_color2", "glow_color2", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2",
             "hover_text_color", "passed_text_color", "outline_hover_color", "outline_passed_color",
+            "trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
         )) m[k] = ""
         for (k in listOf("bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir")) m[k] = "top"
         m["theme"] = "custom"
@@ -1002,6 +1007,12 @@ class AppearanceActivity : SettingsScreen() {
         items.add { m["outline_tap_color2"] = hex() }
         items.add { m["hover_text_color"] = hex() }
         items.add { m["passed_text_color"] = hex() }
+        items.add { m["trace_key_color"] = hex() }
+        items.add { m["trace_key_color2"] = hex() }
+        items.add { m["hover_text_color2"] = hex() }
+        items.add { m["outline_hover_color2"] = hex() }
+        items.add { m["passed_text_color2"] = hex() }
+        items.add { m["outline_passed_color2"] = hex() }
         items.add { m["outline_hover_color"] = hex() }
         items.add { m["outline_passed_color"] = hex() }
         items.add { m["glow_color2"] = hex() }
@@ -1367,15 +1378,18 @@ class AppearanceActivity : SettingsScreen() {
         applyTrailColors()
         fontPainters.add { applyTrailColors() }
         sliderRow(s, R.string.trail_width, "trail_width_dp", 1, 12, 1) { getString(R.string.unit_dp, it) }
+        // Barva stopy: klavesy oznacene pri pruchodu prstem (prazdna = barva cary, bez ni akcent).
+        colorRow(s, R.string.trace_key_color, "trace_key_color", allowAuto = true, dependsOn = "swipe_glow")
         val glowValues = listOf("none", "neon", "paint", "ghost", "flip")
         val glowLabels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip))
         dropdownRow(s, R.string.glow_style_label, glowValues, glowLabels,
             { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
             { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) }, "glow_style")
         colorRow(s, R.string.glow_color, "glow_color", allowRainbow = extraOpen)
+        hintText(s, getString(R.string.glow_color_hint))
     }
 
-    /** 4. II. Barva pruchodu + druhe barvy. */
+    /** 4. II. Druha barva cary a stopy, obrysy a znaky pri prejeti a u uspesneho slova. */
     private fun buildSwipe2(box: LinearLayout) {
         val s = section(box, getString(R.string.cat_swipe_2))
         // Druha barva cary: ohen ma vlastni barvy plamene, takze se u nej skryje.
@@ -1386,16 +1400,21 @@ class AppearanceActivity : SettingsScreen() {
         val applyTrailColors2 = { trailColors2.visibility = if (RustBridge.settings.json.optString("trail_style") == "fire") View.GONE else View.VISIBLE }
         applyTrailColors2()
         fontPainters.add { applyTrailColors2() }
-        colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
+        colorRow(s, R.string.trace_key_color2, "trace_key_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.outline_hover_color, "outline_hover_color", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.hover_text_color, "hover_text_color", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true, dependsOn = "swipe_glow")
     }
 
-    /** 4. III. Barva pruchodu a barvy pod prstem. */
+    /** 4. III. Druhe barvy: obrys pri prejeti, animace, znak pri prejeti, obrys a znak uspesneho slova. */
     private fun buildSwipe3(box: LinearLayout) {
         val s = section(box, getString(R.string.cat_swipe_3))
-        colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.hover_text_color, "hover_text_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.outline_hover_color, "outline_hover_color", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.outline_hover_color2, "outline_hover_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
+        colorRow(s, R.string.hover_text_color2, "hover_text_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true, dependsOn = "swipe_glow")
+        colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true, dependsOn = "swipe_glow")
     }
 
     /** 5. Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
@@ -1573,7 +1592,8 @@ class AppearanceActivity : SettingsScreen() {
         "alts_color" -> DEMO_ALTS
         "animations" -> DEMO_PRESS
         "swipe_trail", "trail_style", "trail_color", "trail_color2", "trail_width_dp",
-        "passed_text_color", "outline_passed_color", "hover_text_color", "outline_hover_color" -> DEMO_SWIPE
+        "passed_text_color", "outline_passed_color", "hover_text_color", "outline_hover_color",
+        "trace_key_color", "trace_key_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
         "glow_style", "glow_color", "glow_color2", "swipe_glow" -> DEMO_GLOW
         else -> DEMO_NONE
     }
@@ -1605,7 +1625,7 @@ class AppearanceActivity : SettingsScreen() {
             DEMO_POPUP -> preview.demoPopup()
             DEMO_ALTS -> preview.demoAlts()
             DEMO_PRESS -> { spotWord(w); preview.demoPress(w) }
-            DEMO_SWIPE -> preview.demoSwipe()
+            DEMO_SWIPE -> preview.demoSwipe(swipeWord())
             DEMO_GLOW -> { spotWord(w); preview.glowWord(w) }
         }
     }
@@ -2278,7 +2298,6 @@ class AppearanceActivity : SettingsScreen() {
         const val CAT_KEYS = 5
         const val CAT_EXTRA = 6
         const val USER_IDLE_MS = 3000L
-        const val SWIPE_WORD = "asdfghjkl"
 
         const val DEMO_NONE = 0
         const val DEMO_TAP = 1
