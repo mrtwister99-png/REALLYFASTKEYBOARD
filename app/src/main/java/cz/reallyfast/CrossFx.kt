@@ -40,6 +40,11 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
     private var redP = if (startAsCross) 1f else 0f
     private var anim: ValueAnimator? = null
 
+    // Potvrzeni slova: cerveny krizek se otoci o 190 stupnu, zespoda se vyplni zlute a shora se obrys vyplni zelene, pak se srovna na plus.
+    private var confActive = false
+    private var confP = 0f
+    private var confFade = 1f
+
     val busy: Boolean get() = anim?.isRunning == true
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -75,6 +80,10 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         if (gs <= 0.01f || half <= 0f) return
+        if (confActive) {
+            drawConfirm(canvas)
+            return
+        }
         canvas.save()
         canvas.translate(width / 2f, height / 2f)
         canvas.rotate(rot)
@@ -98,6 +107,39 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
             canvas.drawPath(plus, strokePaint)
             canvas.restore()
         }
+        canvas.restore()
+    }
+
+    private fun drawConfirm(canvas: Canvas) {
+        val alpha = (255f * confFade).toInt().coerceIn(0, 255)
+        canvas.save()
+        canvas.translate(width / 2f, height / 2f)
+        canvas.rotate(rot)
+        canvas.scale(gs, gs)
+        strokePaint.strokeWidth = 2.0f * d / gs
+        // Klidovy obrys pod tim (po dobehnuti zustane jen on).
+        strokePaint.color = color
+        canvas.drawPath(plus, strokePaint)
+        // Cervena vypln a jeji zluta cast zespoda.
+        fillPaint.color = RED
+        fillPaint.alpha = alpha
+        canvas.drawPath(plus, fillPaint)
+        canvas.save()
+        canvas.clipRect(-half - 4f, half - 2f * half * confP, half + 4f, half + 4f)
+        fillPaint.color = YELLOW
+        fillPaint.alpha = alpha
+        canvas.drawPath(plus, fillPaint)
+        canvas.restore()
+        // Cerveny obrys a jeho zelena cast shora.
+        strokePaint.color = RED
+        strokePaint.alpha = alpha
+        canvas.drawPath(plus, strokePaint)
+        canvas.save()
+        canvas.clipRect(-half - 4f, -half - 4f, half + 4f, -half + 2f * half * confP)
+        strokePaint.color = GREEN
+        strokePaint.alpha = alpha
+        canvas.drawPath(plus, strokePaint)
+        canvas.restore()
         canvas.restore()
     }
 
@@ -159,9 +201,87 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         a.start()
     }
 
+    /**
+     * Potvrzeni noveho slova: cerveny krizek se otoci o 190 stupnu, uz cestou se zespoda vyplni zlute a shora obrys zelene,
+     * pak se srovna na vychozi polohu (plus) a drzi; potom se zavola `after`.
+     */
+    fun playConfirm(after: () -> Unit) {
+        anim?.cancel()
+        confActive = true
+        confP = 0f
+        confFade = 1f
+        gs = CROSS_SCALE
+        rot = 45f
+        val a = ValueAnimator.ofFloat(0f, 1f)
+        a.duration = 1100L
+        a.addUpdateListener {
+            val t = it.animatedValue as Float
+            confP = ease(t / 0.7f)
+            rot = if (t < 0.7f) 45f + 190f * confP else 235f + 35f * ease((t - 0.7f) / 0.3f)
+            gs = if (t < 0.7f) CROSS_SCALE else CROSS_SCALE - (CROSS_SCALE - 1f) * ease((t - 0.7f) / 0.3f)
+            confFade = 1f - ease((t - 0.8f) / 0.2f)
+            invalidate()
+        }
+        a.addListener(object : AnimatorListenerAdapter() {
+            private var cancelled = false
+            override fun onAnimationCancel(animation: Animator) {
+                cancelled = true
+            }
+
+            override fun onAnimationEnd(animation: Animator) {
+                if (cancelled) return
+                setIdle()
+                after()
+            }
+        })
+        anim = a
+        a.start()
+    }
+
+    /** Klidovy plus ve vychozi poloze (bez animace). */
+    fun setIdle() {
+        anim?.cancel()
+        confActive = false
+        gs = 1f
+        rot = 0f
+        fillP = 0f
+        redP = 0f
+        invalidate()
+    }
+
+    /** Odchod bez potvrzeni: znak se vcucne do sebe (zmensuje se az na 0 a pritom se tocí), pak se zavola `after`. */
+    fun suckIn(after: () -> Unit) {
+        anim?.cancel()
+        confActive = false
+        val g0 = gs
+        val r0 = rot
+        val a = ValueAnimator.ofFloat(0f, 1f)
+        a.duration = 380L
+        a.interpolator = AccelerateInterpolator()
+        a.addUpdateListener {
+            val v = it.animatedValue as Float
+            gs = g0 * (1f - v)
+            rot = r0 + 270f * v
+            invalidate()
+        }
+        a.addListener(object : AnimatorListenerAdapter() {
+            private var cancelled = false
+            override fun onAnimationCancel(animation: Animator) {
+                cancelled = true
+            }
+
+            override fun onAnimationEnd(animation: Animator) {
+                if (!cancelled) after()
+            }
+        })
+        anim = a
+        a.start()
+    }
+
     /** Hotovy cerveny krizek bez animace. */
     fun setCross() {
         anim?.cancel()
+        confActive = false
         gs = CROSS_SCALE
         rot = 45f
         fillP = 1f

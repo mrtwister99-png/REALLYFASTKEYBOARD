@@ -239,7 +239,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
 
     /** Plus po klepnuti: zvetsi se, otoci, vyplni (zelene zespoda, zlute obrys shora) a dootoci na cerveny krizek; pak se vrati. */
     fun spinPlus() {
-        if (addButton.busy) return
+        if (addButton.busy || hiding) return
         addButton.play(keep = false)
     }
 
@@ -293,7 +293,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         searchRow.gravity = Gravity.CENTER_VERTICAL
         searchRow.visibility = GONE
         closeButton.contentDescription = context.getString(R.string.close)
-        closeButton.setOnClickListener { closeButton.shrinkOut { callbacks.onSearchClosed() } }
+        closeButton.setOnClickListener { callbacks.onSearchClosed() }
         searchRow.addView(closeButton, LinearLayout.LayoutParams(dp(44f), LayoutParams.MATCH_PARENT))
         queryView.isSingleLine = true
         queryView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -470,7 +470,14 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     }
 
     fun showSearch(query: String, results: List<String>, hint: String = context.getString(R.string.emoji_search_hint)) {
-        if (searchRow.visibility != VISIBLE) closeButton.play(keep = true)
+        if (hiding) {
+            // Rezim se otevrel znovu, nez dobehla animace odchodu: krizek zustane.
+            hiding = false
+            closeButton.setCross()
+        } else if (searchRow.visibility != VISIBLE) {
+            confirmedClose = false
+            closeButton.play(keep = true)
+        }
         normalRow.visibility = GONE
         searchRow.visibility = VISIBLE
         queryView.text = if (query.isEmpty()) hint else "$query▏"
@@ -492,12 +499,34 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     /** Je v liste videt pole hledani / opravy (s krizkem)? */
     val searchShown: Boolean get() = searchRow.visibility == VISIBLE
 
+    /** Pole hledani / pridani slova se zavira kvuli potvrzenemu slovu (krizek se otoci, vyplni a srovna na plus). */
+    private var confirmedClose = false
+    private var hiding = false
+
+    fun markConfirmed() {
+        confirmedClose = true
+    }
+
     fun hideSearch() {
+        if (searchRow.visibility != VISIBLE || hiding) return
+        val confirmed = confirmedClose
+        confirmedClose = false
+        hiding = true
+        if (confirmed) {
+            closeButton.playConfirm { finishHide(false) }
+        } else {
+            // Odchod bez potvrzeni: krizek se vcucne do sebe a novy plus se narodi.
+            closeButton.suckIn { finishHide(true) }
+        }
+    }
+
+    private fun finishHide(born: Boolean) {
+        if (!hiding) return
+        hiding = false
         searchRow.visibility = GONE
         normalRow.visibility = VISIBLE
-        // Cerveny krizek je pryc, novy plus se narodi.
         closeButton.setCross()
-        addButton.bornAgain()
+        if (born) addButton.bornAgain() else addButton.setIdle()
     }
 }
 

@@ -2811,12 +2811,17 @@ class KeyboardView(context: Context) : View(context) {
         val dur = SAVED_BANNER_MS; val dt = now - savedBannerStart
         if (dt >= dur) { savedBannerStart = 0L; savedBannerText = ""; savedBannerEndedAt = now; return true }
         val space = keys.firstOrNull { it.kind == KIND_SPACE } ?: return false
-        val left = space.vx; val right = space.vx + space.vw; val cy = space.y + space.h / 2f
+        // Jen uvnitr vykreslene klavesy (bez mezer mezi klavesami), s jejimi zaoblenymi rohy.
+        val left = space.vx + padX; val right = space.vx + space.vw - padX; val cy = space.y + space.h / 2f
         textPaint.color = (0xFFFFFF - (theme.key and 0xFFFFFF)) or 0xFF000000.toInt(); textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale); textPaint.typeface = labelFace
         val tw = textPaint.measureText(savedBannerText)
         val total = (right - left) + tw + 40f * density
         val x = right + 20f * density - total * (dt / dur.toFloat())
-        canvas.save(); canvas.clipRect(left, space.y, right, space.y + space.h)
+        canvas.save()
+        rect.set(left, space.y + padY, right, space.y + space.h - padY)
+        path.reset()
+        path.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
+        canvas.clipPath(path)
         val baseY = cy - (textPaint.ascent() + textPaint.descent()) / 2f
         val keepAlign = textPaint.textAlign
         textPaint.textAlign = Paint.Align.LEFT

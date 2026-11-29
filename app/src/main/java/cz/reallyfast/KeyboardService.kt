@@ -861,6 +861,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 finishEditWord(target, query)
             } else if (addWordMode && query.isNotEmpty()) {
                 val ok = RustBridge.addUserWord(query)
+                if (ok) bar?.markConfirmed()
                 closeSearch(true)
                 showAddWordResult(ok, query)
             } else {
@@ -1876,12 +1877,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
         if (query == target.word) {
             // Nezmenene slovo: dvojklep + ulozit ho prida do osobniho slovniku (neopravuje se) a zavibruje.
+            bar?.markConfirmed()
             closeSearch(true)
             showAddWordResult(RustBridge.addUserWord(query), query)
             return
         }
         val ic = currentInputConnection ?: return closeSearch(true)
         val replace = ic.endsWithBefore(target.text)
+        bar?.markConfirmed()
         closeSearch(false)
         if (replace) {
             val newText = (if (target.text.startsWith(" ")) " " else "") + query + " "
