@@ -1,6 +1,6 @@
 //! Uplna zaloha do jednoho JSON souboru: nastaveni, osobni slovnik (slova, bigramy, trigramy),
 //! opravy, makra, hlasove povely, prizpusobeni swipe a zaznam tahu (swipe_log, stejny tvar radku jako
-//! export zaznamu). Schranka a nedavne emoji se zamerne nezalohuji (soukromi). Vsechna pole maji `#[serde(default)]`, takze starsi / castecne
+//! export zaznamu). Nepripnuta schranka a nedavne emoji se zamerne nezalohuji (soukromi), pripnute polozky schranky ano. Vsechna pole maji `#[serde(default)]`, takze starsi / castecne
 //! soubory se nactou.
 
 use crate::learning::Export;

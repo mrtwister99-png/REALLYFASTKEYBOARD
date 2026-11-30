@@ -5,8 +5,8 @@ a velmi podrobným přizpůsobením vzhledu. Logika je v Rustu (`crates/keyboard
 (`InputMethodService`, Canvas, haptika). Žádný internet, žádná reklama, žádná telemetrie.
 Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
-**Stav:** verze **1.47.1** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové a pokryté testy
-(215 testů Rustu + 20 testů v JVM: JNI most, shoda kódů operací, postup odemykání). Na skutečném telefonu bylo zatím změřeno jen vykreslování v nastavení (viz [docs/audit-1.41.md](docs/audit-1.41.md)): build, testy
+**Stav:** verze **1.81** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové a pokryté testy
+(224 testů Rustu + 22 testů v JVM: JNI most, shoda kódů operací, sdílení stylu). Na skutečném telefonu bylo zatím změřeno jen vykreslování v nastavení (viz [docs/audit-1.41.md](docs/audit-1.41.md), aktuální audit je [docs/audit-1.81.md](docs/audit-1.81.md)): build, testy
 a logika jsou ověřené, ale vzhled na displeji, animace a gesta je potřeba projít ručně (viz [Známé limitace](#10-známé-limitace)).
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
@@ -17,9 +17,11 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | Soubor | Pro koho a o čem |
 |---|---|
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
-| [docs/settings.md](docs/settings.md) | Seznam všech 94 nastavení: klíč, výchozí hodnota, rozsah, kde je v aplikaci |
+| [docs/settings.md](docs/settings.md) | Seznam nastavení (125 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
-| [docs/audit-1.41.md](docs/audit-1.41.md) | Audit, první měření výkonu na telefonu, nápady na zrychlení a zlepšení |
+| [docs/audit-1.81.md](docs/audit-1.81.md) | Aktuální audit celé aplikace (1.81), vyhodnocení cizích recenzí, doporučené opravy |
+| [docs/roadmap.md](docs/roadmap.md) | Co je zmrazené, plán „pozdní fáze“, šifrování zálohy, autokorekce, diktování offline, galerie |
+| [docs/audit-1.41.md](docs/audit-1.41.md) | Historický audit a první měření výkonu na telefonu (verze 1.37–1.41) |
 | [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí (podklad pro Google Play) |
 | [CHANGELOG.md](CHANGELOG.md) | Historie verzí, jedna věta za verzi |
 | [CLAUDE.md](CLAUDE.md) | Pravidla projektu pro vývoj (styl kódu, testy, commity) |
@@ -160,9 +162,9 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (215 testů + testy bin a benchů)
+scripts/ci.sh                      # cargo test (224 testů + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 20 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, odemykání)
+gradlew.bat :app:testDebugUnitTest # 22 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):
@@ -221,7 +223,7 @@ cargo run --release --bin tune -- ../../app/src/main/assets/dictionary.bin <soub
 Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 - Manifest obsahuje `VIBRATE` a `RECORD_AUDIO`, **ne** `INTERNET`; žádná síťová knihovna v projektu není.
-- Diktování používá systémovou službu rozpoznávání řeči (na Androidu 12+ přednostně rozpoznávání v zařízení).
+- Diktování používá systémovou službu rozpoznávání řeči (na Androidu 13+ přednostně rozpoznávání v zařízení; záložní služba Google a výchozí služba systému se podle [roadmapy](docs/roadmap.md) odstraní).
   Zvuk zpracovává tato služba systému podle svého nastavení – pokud v telefonu není offline model češtiny,
   může ho služba (Google / Samsung) posílat na své servery. Mikrofon se zapíná jen při diktování;
   diktování jde vypnout v nastavení a oprávnění k mikrofonu odebrat v systému.
@@ -258,6 +260,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Měření na S25 Ultra (frame time, paměť) a doladění vah swipe podle reálných tahů.
 - Větší korpus pro trigramy, případně malý neuronový jazykový model.
 - Šifrování osobního slovníku klíčem z Android Keystore.
+- Plán finální podoby (zmrazení vzhledu, pozdní fáze, šifrování zálohy, autokorekce, diktování offline): [docs/roadmap.md](docs/roadmap.md).
 - Jednoruční režim, plovoucí klávesnice, více jazyků.
 - Pro Google Play: vytvořit release keystore (mimo repozitář) a zveřejnit [zásady ochrany soukromí](docs/privacy.md).
 - Výkon: postup a pořadí větších úprav je v [docs/plan-vykon.md](docs/plan-vykon.md).

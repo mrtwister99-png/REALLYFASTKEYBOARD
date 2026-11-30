@@ -2,8 +2,8 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
-## 1.65 – 2026-11-28
-Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
+## 1.81 – 2026-11-30
+Vzhled (barvy a efekty) je finální a zapsaný v `docs/settings.md`; import zálohy odmítne novější formát, `Storage::batch` vrací transakci při chybě, test úplnosti `STYLE_KEYS`; verze sjednoceny (1.76 a 1.77 číslo nezvedly: úklid kódu, lint, stopa má vlastní barvy znaku `trace_text_color(2)`); dokumentace sjednocena s kódem, přidán [audit-1.81](docs/audit-1.81.md) a [roadmap](docs/roadmap.md).
 
 ## 1.75 – 2026-11-29
 Rychlá nabídka (podržení ?123) má ikony schránky a nastavení z obrázků; při potvrzení nového slova se červený křížek nejdřív odbarví a pak pokračuje v animaci; O aplikaci ukazuje za názvem aktuální verzi.
@@ -49,6 +49,9 @@ Hlas: bez popisku pod přepínači, u povelů „max. 4 slova“, nastavení tic
 
 ## 1.66 – 2026-11-28
 Symboly přeskládané podle Samsung klávesnice: strana 1/2 má pět řad (číslice, + × ÷ = / _ < > [ ], ! @ # $ % ^ & * ( ), - ' " : ; , ?), € už není vedle otazníku a je na straně 2/2; tlačítko přepínání stran je „1/2“ a „2/2“.
+
+## 1.65 – 2026-11-28
+Efekt Barvy má na výběr tři barvy a přepínač „Další tři barvy“ (II); u něj se skrývá „Barva efektu“; stav aktivace ukazuje při dokončení obou kroků obrázek zatržítka (stejné jako u kroků 1 a 2) místo ✓.
 
 ## 1.64 – 2026-11-28
 Plazma se zase ukazuje (kreslení omylem zmizelo při přepisu Obvodu); Výplň po tahu (0–100 % ze 4 stran) a Neon po tahu jsou shadery: výplň s měkkou zvlněnou hranou a leskem, neon se září kolem kláves slova.

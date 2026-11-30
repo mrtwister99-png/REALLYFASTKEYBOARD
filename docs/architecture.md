@@ -25,8 +25,8 @@ Tři vrstvy. Rust drží **veškerou logiku a data**, Kotlin jen **kreslí, drž
 
 | Modul | Co dělá |
 |---|---|
-| `lib.rs` | `Engine` (celý stav) a `dispatch(op, a, b, num)`, jediný vstupní bod pro Kotlin. Nikdy nepanikaří; neznámá operace vrací prázdnou odpověď. Kódy `OP_*` (1–50). |
-| `settings.rs` | struktura `Settings` (94 nastavení), výchozí hodnoty, `validate`, styly 1–5 (`STYLE_KEYS`, `style_slots`). Jediný zdroj pravdy pro nastavení. |
+| `lib.rs` | `Engine` (celý stav) a `dispatch(op, a, b, num)`, jediný vstupní bod pro Kotlin. Nikdy nepanikaří; neznámá operace vrací prázdnou odpověď. Kódy `OP_*` (1–59; shodu s `RustBridge.kt` hlídá JVM test `OpCodesTest`). |
+| `settings.rs` | struktura `Settings` (125 klíčů, z toho část vnitřních: sloty stylů, přiřazení maker apod.; uživatelská nastavení jsou v [settings.md](settings.md)), výchozí hodnoty, `validate`, styly 1–5 (`STYLE_KEYS`, `style_slots`). Jediný zdroj pravdy pro nastavení. |
 | `layout.rs` | geometrie kláves (CZ QWERTZ / EN QWERTY, čísla, symboly) v pixelech. Kotlin ji jen kreslí a swipe decoder ji používá taky, takže se kreslení a dekódování nemůže rozejít. |
 | `swipe.rs` | dráha → 64 bodů → sekvence nejbližších kláves → beam search (šířka 50) přes trie → skóre → top 3 |
 | `dictionary.rs`, `charmap.rs` | vestavěný slovník (FST slovo → frekvence, bigramy, trigramy), jednobajtové kódování znaků |
@@ -44,7 +44,7 @@ Tři vrstvy. Rust drží **veškerou logiku a data**, Kotlin jen **kreslí, drž
 
 `RustBridge.call(op, a, b, num)` pošle `byte[]` v UTF-8 (řetězce, JSON) a `long`, vrátí `byte[]` s odpovědí (nejčastěji JSON nebo řádky
 oddělené `\n`). Žádné objekty přes hranici nechodí. Důsledek: nový kus funkcionality v Rustu = nový `OP_*` v `lib.rs`, stejné číslo v `RustBridge.kt`
-(`private const val OP_… `), větev v `dispatch` a tenká funkce v `RustBridge`. **Čísla musí sedět**, neexistuje kontrola při překladu.
+(`private const val OP_… `), větev v `dispatch` a tenká funkce v `RustBridge`. **Čísla musí sedět**: překlad to nepozná, proto je hlídá `OpCodesTest` (běží v `:app:testDebugUnitTest`; jediná výjimka je `OP_DICT_READY`, který Kotlin nepoužívá).
 Swipe má vlastní vstup `nativeSwipe` (pole `float` x, y, t a příznaky).
 
 ### Start a životní cyklus
@@ -89,7 +89,7 @@ vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobra
   Součástí je editor klávesy (bublina), nastavování polohy znaku a nápovědy, výběr kláves k prohození a přiřazení maker.
 - Stavební prvky: `switchRow`, `valueSwitchRow`, `sliderRow`, `choiceRow`, `colorRow` (s barevným kolem, volitelně „Výchozí“ a „Duha“, volitelně `dependsOn`),
   `buttonRow`, `navRow`, `confirmDialog`.
-- **Zápisy do SQLite**: `Engine::learn()` zapisuje slovo, bigram, trigram a opravu v jedné transakci (`Storage::batch`).
+- **Zápisy do SQLite**: `Engine::learn()` zapisuje slovo, bigram, trigram a opravu v jedné transakci (`Storage::batch`; s `ROLLBACK` při panice nebo selhání `COMMIT`). Když se databáze neotevře, klávesnice běží jen v paměti; stav je vidět v O aplikaci (`db: ok` / `db: nedostupna`).
 - **Styly 1–5**: pole `style_slots` v nastavení; ukládání a načítání dělá Rust (`OP_STYLE_SAVE` / `OP_STYLE_LOAD`), takže seznam klíčů vzhledu (`STYLE_KEYS`) existuje jen na jednom místě.
   Klíče, které do stylu patří, se přidávají do `STYLE_KEYS` (jinak se nový vzhledový prvek do stylů neuloží).
 
@@ -103,7 +103,7 @@ vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobra
 ## Záloha
 
 `OP_BACKUP_EXPORT` / `OP_BACKUP_IMPORT` (`backup.rs`, `Engine::export_backup` / `import_backup`). Import nastavení **přepíše**, slovník, opravy a makra **sloučí**.
-Zálohy bez pole `style_slots` (starší verze) sloty stylů v telefonu **zachovají**. Schránka a nedávná emoji se nezálohují záměrně.
+Zálohy bez pole `style_slots` (starší verze) sloty stylů v telefonu **zachovají**. Nepřipnutá schránka a nedávná emoji se nezálohují záměrně; **připnuté položky schránky v záloze jsou** (pole `pinned_clips`). Záloha nese `version` (`BACKUP_VERSION`); import odmítne cizí `app` i zálohu s `version` vyšší než `BACKUP_VERSION` (vrací `-1`, nic se nezmění); chybějící `version` (nejstarší zálohy) projde.
 
 ## Jak přidat nové nastavení (podrobně)
 
@@ -128,6 +128,8 @@ Nejčastější chyby: zapomenutý klíč ve `STYLE_KEYS`; česky bez anglickéh
 změněné číslo `OP_*` jen na jedné straně.
 
 ## Ostatní drobnosti
+
+Další dokumenty: [audit-1.81.md](audit-1.81.md) (aktuální audit a vyhodnocení cizích recenzí) a [roadmap.md](roadmap.md) (zmrazený vzhled, plán „pozdní fáze“, šifrování, autokorekce, diktování).
 
 Menší doplňkové moduly (`Lantern.kt`, `Tide.kt`, `Shoal.kt`) mají záměrně neutrální pojmenování a nejsou součástí uživatelské dokumentace.
 Pravidla pro jejich údržbu jsou v [CLAUDE.md](../CLAUDE.md).

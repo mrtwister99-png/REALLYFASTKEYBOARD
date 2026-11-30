@@ -666,7 +666,8 @@ impl Engine {
     /// Vraci pocet prijatych slov slovniku, -1 pri neplatnem souboru.
     pub fn import_backup(&mut self, json: &str) -> i64 {
         let Ok(data) = serde_json::from_str::<backup::Backup>(json) else { return -1 };
-        if data.app != backup::APP_NAME {
+        if data.app != backup::APP_NAME || data.version > backup::BACKUP_VERSION {
+            // cizi aplikace nebo zaloha z novejsiho formatu, kteremu bychom nerozumeli
             return -1;
         }
         if let Some(v) = data.settings.as_ref().filter(|v| v.is_object()) {
@@ -1769,5 +1770,19 @@ mod tests {
         assert!(b.share_import(&code, -1));
         assert_eq!(b.style_slots_used(), "00100");
         assert!(!b.share_import("nesmysl", 0));
+    }
+
+    #[test]
+    fn import_rejects_newer_backup_version_and_foreign_app() {
+        let mut e = Engine::with_storage(Storage::in_memory(), NOW);
+        let before = e.settings().clone();
+        let newer = format!(r#"{{"app":"reallyFAST","version":{},"settings":{{"theme":"light"}}}}"#, backup::BACKUP_VERSION + 1);
+        assert_eq!(e.import_backup(&newer), -1);
+        assert_eq!(e.import_backup(r#"{"app":"jina","version":1}"#), -1);
+        assert_eq!(*e.settings(), before);
+        let current = format!(r#"{{"app":"reallyFAST","version":{}}}"#, backup::BACKUP_VERSION);
+        assert!(e.import_backup(&current) >= 0);
+        // zaloha bez pole version (nejstarsi) se dal nacte
+        assert!(e.import_backup(r#"{"app":"reallyFAST"}"#) >= 0);
     }
 }

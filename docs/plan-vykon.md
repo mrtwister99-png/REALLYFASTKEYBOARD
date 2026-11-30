@@ -1,5 +1,7 @@
 # Plán: výkon a odlehčení (další krok)
 
+> **Historické** (verze 1.23.3). Krok 2 (index osobních slov) se vrací jako příprava na „pozdní fázi“, viz [audit-1.81.md](audit-1.81.md) a [roadmap.md](roadmap.md).
+
 Stav k verzi 1.23.3. Hotová je „bezpečná dávka“ (jedna transakce v `learn()`, kompaktní JSON nastavení, úklid `wake`).
 Zbylé body jsou větší zásahy. **Žádný z nich se nemá dělat naslepo**: nejdřív změřit na telefonu, pak měnit.
 

@@ -14,8 +14,8 @@ android {
         applicationId = "cz.reallyfast"
         minSdk = 33
         targetSdk = 35
-        versionCode = 97
-        versionName = "1.75"
+        versionCode = 98
+        versionName = "1.81"
         ndk {
             // Jen arm64-v8a (Galaxy S25 Ultra a vsechny dnesni telefony); emulator x86_64 se nepodporuje.
             abiFilters += listOf("arm64-v8a")

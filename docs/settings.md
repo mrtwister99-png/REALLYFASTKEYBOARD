@@ -7,7 +7,7 @@ Přehled všech nastavení fAZT! (`settings.json`). **Jediný zdroj pravdy je st
 - **Úrovně:** 1 = základ (vždy vidět v Hlavní), 2 = Pokročilé (sbalená karta v Hlavní), 3 = Waiting (expertní záložka).
 - **Styly 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Počet nastavení: **94**.
+Ve struktuře `Settings` je **125 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -59,6 +59,7 @@ Počet nastavení: **94**.
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `key_height_dp` | `56` | 48 – 72 | Výška kláves (dp). | Hlavní → Rozměry („Výška klávesnice") |
+| `key_width_dp` | `0` | 0 nebo 24 – 48 | Pevná šířka kláves (dp); 0 = klávesy se roztáhnou na šířku. | Waiting → Rozměry |
 | `bar_height_dp` | `44` | 36 – 64 | Výška lišty návrhů nad klávesami (dp). | Rozložení a písmo → III. Upravit výšku řádků (šipka u pruhu nad klávesami) |
 | `keyboard_height_percent` | `38` | 30 – 50 | Celková výška klávesnice v % výšky obrazovky; mění se gestem pinch. | gesto pinch |
 | `key_radius_dp` | `10` | 2 – 22 | Zaoblení kláves (dp). | Hlavní → Rozměry |
@@ -151,6 +152,9 @@ Počet nastavení: **94**.
 | `trace_key_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva stopy: klávesy se při průjezdu střídají (sudé první, liché druhá barva). | Swipe II |
 | `trace_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys stopy: obrys kláves označených při průjezdu prstem (po tahu bledne). | Swipe II |
 | `trace_outline_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu stopy (střídá se po klávesách). | Swipe III |
+| `trace_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku kláves označených při průchodu prstem (stopa). | Swipe III |
+| `trace_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku stopy (střídá se po klávesách). | Swipe III |
+| `trail_width_dp` | `4` | 1 – 12 | Tloušťka čáry za prstem (dp). | Swipe I |
 | `hover_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku při přejetí (střídá se podle pořadí přejetých kláves). | Swipe III |
 | `outline_hover_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu při přejetí. | Swipe III |
 | `passed_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku úspěšného slova (střídá se po písmenech slova). | Swipe III |
@@ -168,6 +172,31 @@ Počet nastavení: **94**.
 | `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Waiting → Znak |
 | `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). | Waiting → Znak |
 | `bg_grad_dir`, `text_grad_dir`, `key_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, znaky a klávesy. | Waiting → Začátek přechodu |
+
+## Finální sada barev a efektů (zmrazeno od verze 1.81)
+
+Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](roadmap.md)). Seznam níž je to, co uživatel nastavuje, a klíč, který za tím stojí. Zkontrolováno proti `Appearance.kt` (kategorie Barvy, Animace po kliknutí, Swipe).
+
+**Barvy**
+
+| Co | Klíč |
+|---|---|
+| Barva klávesy, znaku, obrysu | `custom_key`, `custom_text`, `outline_color` |
+| Druhá barva klávesy, znaku, obrysu | `key_color2`, `text_color2`, `outline_color2` |
+| Barva nápovědy | `hint_color` |
+| Barva lišty znaků při podržení | `alts_color` |
+| Barva pozadí, druhá barva pozadí | `custom_background`, `background_color2` |
+| Barva akcentu | `accent_color` |
+| Řada číslic: barva znaku, klávesy | `digit_text_color`, `digit_key_color` |
+| Řada číslic: druhá barva znaku, klávesy | `digit_text_color2`, `digit_key_color2` |
+
+**Po kliknutí (7):** efekt `tap_effect` (+ `key_glow`), barva efektu `neon_color`, druhá barva efektu `neon_color2`, barva znaku `tap_text_color`, barva obrysu `outline_tap_color`, druhá barva znaku `tap_text_color2`, druhá barva obrysu `outline_tap_color2`. U efektu Barvy místo barvy efektu platí šest vzorků `paint_color1`–`paint_color6` (druhé tři za přepínačem `paint_more`).
+
+**Swipe (18):** stopa za prstem `swipe_trail`, čára `trail_style`, šířka čáry `trail_width_dp`, barva čáry `trail_color`, druhá barva čáry `trail_color2`, barva stopy `trace_key_color`, druhá barva stopy `trace_key_color2`, animace po úspěšném tahu `glow_style` (+ `swipe_glow`), barva animace `glow_color`, druhá barva animace `glow_color2`, barva obrysu stopy `trace_outline_color`, barva znaku stopy `trace_text_color`, druhá barva obrysu stopy `trace_outline_color2`, druhá barva znaku stopy `trace_text_color2`, barva obrysu úspěšného slova `outline_passed_color`, barva znaku úspěšného slova `passed_text_color`, druhá barva znaku úspěšného slova `passed_text_color2`, druhá barva obrysu úspěšného slova `outline_passed_color2`.
+
+**Navíc v aplikaci, mimo seznam výše:** barva bubliny `popup_color`, tloušťka obrysu `outline_width_dp`, stín kláves `key_shadow`, zvláštní obrys `special_outline`, obrys znaku `char_outline` / `char_outline_color` a směry přechodů `*_grad_dir` (Waiting).
+
+**Poznámka k číslicím:** samostatné barvy obrysu číslic (obrys číslic a jeho druhá barva) v aplikaci nejsou; obrys číslic je stejný jako obrys kláves (`outline_color`, `outline_color2`). Klíč `digit_outline_color2` byl záměrně odstraněn a test hlídá, že se zahazuje.
 
 ## Úprava kláves a makra
 

@@ -171,11 +171,24 @@ impl Storage {
 
     /// Provede vic zapisu v jedne transakci (jeden fsync/WAL zapis misto nekolika). Bez databaze jen zavola `f`.
     pub fn batch(&self, f: impl FnOnce()) {
+        // Hlidac: kdyz `f` zpanikari nebo COMMIT selze, transakce se vrati (jinak by zustala otevrena
+        // a dalsi zapisy by se ztratily v neuzavrene transakci).
+        struct Guard<'a> {
+            conn: Option<&'a Connection>,
+        }
+        impl Drop for Guard<'_> {
+            fn drop(&mut self) {
+                if let Some(c) = self.conn {
+                    let _ = c.execute_batch("ROLLBACK;");
+                }
+            }
+        }
         let began = self.conn.as_ref().map(|c| c.execute_batch("BEGIN;").is_ok()).unwrap_or(false);
+        let mut guard = Guard { conn: if began { self.conn.as_ref() } else { None } };
         f();
-        if began {
-            if let Some(c) = &self.conn {
-                let _ = c.execute_batch("COMMIT;");
+        if let Some(c) = guard.conn {
+            if c.execute_batch("COMMIT;").is_ok() {
+                guard.conn = None;
             }
         }
     }
@@ -860,5 +873,22 @@ mod tests {
         let loaded = st.load_user();
         assert_eq!(loaded.get("Novák").unwrap().count, 1);
         assert!(parse_export("nonsense").is_none());
+    }
+
+    #[test]
+    fn batch_rolls_back_after_panic_and_next_batch_works() {
+        let st = Storage::in_memory();
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            st.batch(|| {
+                st.put_word("zahozene", 1, 1);
+                panic!("zamerna chyba v testu");
+            });
+        }));
+        assert!(r.is_err());
+        // transakce se vratila: dalsi davka se zacne a zapise
+        st.batch(|| st.put_word("ulozene", 1, 1));
+        let words: Vec<String> = st.load_user().export().words.into_iter().map(|w| w.word).collect();
+        assert!(words.contains(&"ulozene".to_string()));
+        assert!(!words.contains(&"zahozene".to_string()));
     }
 }

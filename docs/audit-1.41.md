@@ -1,5 +1,7 @@
 # Audit a měření (verze 1.37–1.41)
 
+> **Historické** (verze 1.37–1.41). Aktuální stav je v [audit-1.81.md](audit-1.81.md).
+
 Shrnutí kontroly kódu, výkonu a prvního měření na skutečném telefonu. Stav k verzi **1.41** (2026-11-27).
 
 ## 1. Je to kompaktní a rychlá klávesnice?
@@ -65,7 +67,7 @@ Rozhodnuto nedělat (zatím):
 | Sada | Počet | Stav |
 |---|---|---|
 | Rust `cargo test --lib` | 215 | prošly |
-| JVM (`:app:testDebugUnitTest`: most, kódy `OP_*`, odemykání) | 20 | prošly |
+| JVM (`:app:testDebugUnitTest`: most, kódy `OP_*`) | 20 | prošly |
 
 Nové testy z těchto verzí: osobní slova a pořadí návrhů, doplnění diakritiky (`auto_accent`), učení z vybraných oprav, rozšířený seznam návrhů,
 sloučení stylů při obnově ze zálohy, přesná podoba výchozích rozložení kláves ve všech režimech.

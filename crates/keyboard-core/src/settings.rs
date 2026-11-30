@@ -1633,4 +1633,31 @@ mod tests {
         }
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
     }
+
+    /// Chovani a vnitrni stav: tyto klice zamerne nepatri do stylu. Kazdy novy klic `Settings` musi byt
+    /// bud ve `STYLE_KEYS` / `SHARE_EXTRA_KEYS`, nebo tady - jinak test selze (zapomenuty klic ve stylu).
+    const NON_STYLE_KEYS: &[&str] = &[
+        "auto_capitalize", "auto_diacritics", "autocorrect", "clipboard_enabled", "clipboard_ttl_minutes",
+        "double_space_to_period", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
+        "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
+        "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
+        "settings_version", "show_suggestions", "sound_enabled", "style_slots", "swap_mode_enter",
+        "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "vibration_ms",
+        "voice_button", "voice_input", "voice_silence_ds",
+    ];
+
+    #[test]
+    fn every_setting_is_style_or_listed_as_non_style() {
+        let all = serde_json::to_value(Settings::default()).unwrap();
+        for k in all.as_object().unwrap().keys() {
+            let k = k.as_str();
+            let in_style = STYLE_KEYS.contains(&k) || SHARE_EXTRA_KEYS.contains(&k);
+            let in_non = NON_STYLE_KEYS.contains(&k);
+            assert!(in_style || in_non, "klic `{k}` neni ani ve STYLE_KEYS, ani v NON_STYLE_KEYS (zapomenuty klic?)");
+            assert!(!(in_style && in_non), "klic `{k}` je zaroven ve stylu i mezi vyjimkami");
+        }
+        for k in NON_STYLE_KEYS {
+            assert!(all.get(*k).is_some(), "NON_STYLE_KEYS obsahuje neexistujici klic `{k}`");
+        }
+    }
 }
