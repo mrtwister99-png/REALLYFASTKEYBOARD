@@ -168,7 +168,7 @@ class ChevronView(
     /** Kratke zablesknuti vyplne (zelena nebo zluta, nahodne) pri klepnuti na sipku posuvniku. */
     fun flash() {
         running?.cancel()
-        fillPaint.color = if (kotlin.random.Random.nextBoolean()) GREEN else YELLOW
+        fillPaint.color = if (Random.nextBoolean()) GREEN else YELLOW
         running = ValueAnimator.ofFloat(0f, 1f, 0f).apply {
             duration = 420L
             addUpdateListener { progress = it.animatedValue as Float }
@@ -341,7 +341,7 @@ class RestoreIconView(context: Context, color: Int) : ImageView(context) {
 class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(context) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rect = android.graphics.RectF()
+    private val rect = RectF()
     private val arrow = Path()
     private var dragging = false
     private var startRawY = 0f
@@ -403,7 +403,7 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
-            android.view.MotionEvent.ACTION_DOWN -> {
+            MotionEvent.ACTION_DOWN -> {
                 if (e.x > 60f * d) return true
                 dragging = true
                 startRawY = e.rawY
@@ -411,14 +411,14 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
                 parent?.requestDisallowInterceptTouchEvent(true)
                 invalidate()
             }
-            android.view.MotionEvent.ACTION_MOVE -> if (dragging) {
+            MotionEvent.ACTION_MOVE -> if (dragging) {
                 val want = startDp - (2f * (e.rawY - startRawY) / d).roundToInt()
                 if (want != barDp) {
                     barDp = want
                     onChange(barDp)
                 }
             }
-            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 dragging = false
                 invalidate()
             }
@@ -434,7 +434,7 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
 class RingWaveView(context: Context) : View(context) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val oval = android.graphics.RectF()
+    private val oval = RectF()
     private var t = -1f
     private var reach = 28f * d
 
@@ -445,13 +445,13 @@ class RingWaveView(context: Context) : View(context) {
         setMeasuredDimension(w, h)
     }
 
-    private val animator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         addUpdateListener {
             t = it.animatedValue as Float
             invalidate()
         }
-        addListener(object : android.animation.AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: android.animation.Animator) {
+        addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
                 t = -1f
                 invalidate()
             }
@@ -496,18 +496,18 @@ class RingWaveView(context: Context) : View(context) {
  */
 class SaveButton(context: Context) : android.widget.TextView(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val clip = android.graphics.Path()
-    private val box = android.graphics.RectF()
+    private val clip = Path()
+    private val box = RectF()
     private var t = -1f
     private var onEnd: (() -> Unit)? = null
 
-    private val animator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         addUpdateListener {
             t = it.animatedValue as Float
             invalidate()
         }
-        addListener(object : android.animation.AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: android.animation.Animator) {
+        addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
                 t = -1f
                 invalidate()
                 val e = onEnd
@@ -521,7 +521,7 @@ class SaveButton(context: Context) : android.widget.TextView(context) {
         super.onSizeChanged(w, h, oldw, oldh)
         box.set(0f, 0f, w.toFloat(), h.toFloat())
         clip.reset()
-        clip.addRoundRect(box, h / 2f, h / 2f, android.graphics.Path.Direction.CW)
+        clip.addRoundRect(box, h / 2f, h / 2f, Path.Direction.CW)
     }
 
     /** Spusti animaci barev; `end` se zavola po jejim konci (i kdyz ji prerusi dalsi `play`, ale pak az po tom novem). */
@@ -573,7 +573,7 @@ class ConfettiView(context: Context, private val ox: Float, private val oy: Floa
     private val col = IntArray(n)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var p = 0f
-    private val animator = android.animation.ValueAnimator.ofFloat(0f, 1f)
+    private val animator = ValueAnimator.ofFloat(0f, 1f)
 
     init {
         val r = java.util.Random()
@@ -598,8 +598,8 @@ class ConfettiView(context: Context, private val ox: Float, private val oy: Floa
             p = it.animatedValue as Float
             invalidate()
         }
-        animator.addListener(object : android.animation.AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: android.animation.Animator) {
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
                 onEnd()
             }
         })
@@ -636,8 +636,8 @@ class ConfettiView(context: Context, private val ox: Float, private val oy: Floa
 class RainbowRingView(context: Context) : View(context) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val ring = android.graphics.Path()
-    private val seg = android.graphics.Path()
+    private val ring = Path()
+    private val seg = Path()
     private val measure = android.graphics.PathMeasure()
     private var len = 0f
     private var t = 0f
@@ -649,9 +649,9 @@ class RainbowRingView(context: Context) : View(context) {
         isClickable = false
     }
 
-    private val animator = android.animation.ValueAnimator.ofFloat(0f, 2f).apply {
+    private val animator = ValueAnimator.ofFloat(0f, 2f).apply {
         duration = 2600L
-        repeatCount = android.animation.ValueAnimator.INFINITE
+        repeatCount = ValueAnimator.INFINITE
         interpolator = android.view.animation.LinearInterpolator()
         addUpdateListener {
             t = it.animatedValue as Float
@@ -669,7 +669,7 @@ class RainbowRingView(context: Context) : View(context) {
         super.onSizeChanged(w, h, oldw, oldh)
         val ins = paint.strokeWidth / 2f + d
         ring.reset()
-        ring.addRoundRect(ins, ins, w - ins, h - ins, h / 2f, h / 2f, android.graphics.Path.Direction.CW)
+        ring.addRoundRect(ins, ins, w - ins, h - ins, h / 2f, h / 2f, Path.Direction.CW)
         measure.setPath(ring, false)
         len = measure.length
         paint.shader = android.graphics.SweepGradient(
@@ -707,8 +707,8 @@ class RainbowRingView(context: Context) : View(context) {
  */
 @SuppressLint("ViewConstructor")
 class StepMark(context: Context, lineColor: Int) : FrameLayout(context) {
-    private val line = android.widget.ImageView(context)
-    private val fill = android.widget.ImageView(context)
+    private val line = ImageView(context)
+    private val fill = ImageView(context)
     private var done = false
 
     init {
@@ -758,7 +758,7 @@ class GearView(context: Context, res: Int, tint: Int, private val minDeg: Int, p
 
     private val tick = object : Runnable {
         override fun run() {
-            val deg = minDeg + kotlin.random.Random.nextInt(maxDeg - minDeg + 1)
+            val deg = minDeg + Random.nextInt(maxDeg - minDeg + 1)
             val sign = if (randomDirection && Random.nextBoolean()) -1f else 1f
             animate().rotationBy(sign * deg.toFloat()).setDuration((deg * 1000L / SPEED_DEG_PER_S)).setInterpolator(android.view.animation.LinearInterpolator()).start()
             postDelayed(this, PERIOD_MS)

@@ -13,7 +13,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -227,10 +226,6 @@ class KeyboardView(context: Context) : View(context) {
 
         private const val NEON_FADE_MS = 1000f
         private const val GLOW_MAX_LETTERS = 48
-        private const val GLOW_SIDE_LTR = 0
-        private const val GLOW_SIDE_RTL = 1
-        private const val GLOW_SIDE_BTT = 2
-        private const val GLOW_SIDE_TTB = 3
         // Styl "postupne": pismeno i startuje v i * STEP, plynule se rozsviti za RISE a zustane svitit;
         // po rozsviceni posledniho a prodleve HOLD zhasnou vsechna naraz behem FADE (kratke casy = svizny prubeh).
         private const val BLINK_STEP_MS = 280L
@@ -748,17 +743,17 @@ class KeyboardView(context: Context) : View(context) {
         invalidate()
     }
     /** Rotace pismenka po uspesnem tahu (styl "otoceni"): cil 90-180 stupnu na jednu stranu, krok 10 stupnu, vydrz 0,25 s, zpet. */
-    private fun flipRotation(k: Key, now: Long): Float {
+   private fun flipRotation(k: Key, now: Long): Float {
         if (k.flipAt == 0L) return 0f
         val dt = now - k.flipAt
         if (dt < 0L) return 0f
         val target = k.flipTarget
-        val up = kotlin.math.abs(target) / 10f * 30L // 30 ms na 10 stupnu
+        val up = abs(target) / 10f * 30L // 30 ms na 10 stupnu
         val hold = 250L
         return when {
-            dt < up -> target * (dt / up.toFloat())
+            dt < up -> target * (dt / up)
             dt < up + hold -> target
-            dt < up + hold + up -> target * (1f - (dt - up - hold) / up.toFloat())
+            dt < up + hold + up -> target * (1f - (dt - up - hold) / up)
             else -> {
                 k.flipAt = 0L
                 0f
@@ -861,7 +856,7 @@ class KeyboardView(context: Context) : View(context) {
         slideEffect = s.tapEffect == "slide"
         orbitEffect = s.tapEffect == "orbit"
         // Plazma je shader (Android 13+); na starsim systemu nebo kdyz se shader nepodari prelozit se chova jako Neon.
-        plasmaEffect = s.tapEffect == "plasma" && Build.VERSION.SDK_INT >= 33
+        plasmaEffect = s.tapEffect == "plasma"
         if (plasmaEffect && plasma == null) plasma = makePlasma()
         if (plasma == null) plasmaEffect = false
         if (glowFx == null) glowFx = try { GlowFx() } catch (_: Throwable) { null }
@@ -1079,7 +1074,6 @@ class KeyboardView(context: Context) : View(context) {
     private var neonToggle = false
 
     /** Druha barva k `first` (barva efektu <-> druha barva); u duhy nahodny odstin. */
-    @android.annotation.TargetApi(33)
     private fun makePlasma(): PlasmaFx? = try {
         PlasmaFx()
     } catch (_: Throwable) {
@@ -1280,7 +1274,6 @@ class KeyboardView(context: Context) : View(context) {
         }
     }.toTypedArray()
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-    private val clip = RectF()
     private val path = Path()
     private val charBuf = CharArray(8)
 
@@ -1401,7 +1394,7 @@ class KeyboardView(context: Context) : View(context) {
         rowCount = 0
         for (k in adjusted) {
             var known = false
-            for (i in 0 until rowCount) if (kotlin.math.abs(rowTops[i] - k.y) < 1f) known = true
+            for (i in 0 until rowCount) if (abs(rowTops[i] - k.y) < 1f) known = true
             if (!known && rowCount < 5) rowTops[rowCount++] = k.y
         }
         java.util.Arrays.sort(rowTops, 0, rowCount)
@@ -1548,7 +1541,7 @@ class KeyboardView(context: Context) : View(context) {
                 var best = -1
                 var bestD = Float.MAX_VALUE
                 for (i in 0 until rowCount) {
-                    val d = kotlin.math.abs(e.y - (rowTops[i] + rowH / 2f))
+                    val d = abs(e.y - (rowTops[i] + rowH / 2f))
                     if (d < bestD && d <= rowH * 0.6f) {
                         bestD = d
                         best = rowCount - 1 - i
@@ -1565,7 +1558,7 @@ class KeyboardView(context: Context) : View(context) {
             MotionEvent.ACTION_MOVE -> if (dragRow >= 0 && rowH > 0f) {
                 val o = editOffsets ?: effOffsets.copyOf()
                 val want = dragStartOffset + (e.y - dragStartY) / rowH
-                if (kotlin.math.abs(want - o[dragRow]) > 0.002f) {
+               if (abs(want - o[dragRow]) > 0.002f) {
                     o[dragRow] = want
                     editOffsets = o
                     reloadLayout()
@@ -2090,7 +2083,7 @@ class KeyboardView(context: Context) : View(context) {
                         val st = now - k.slideAt
                         val q = (st / 420f).coerceIn(0f, 1f)
                         // Znak odjede ve zvolenem smeru (po 30 stupnich) a vrati se.
-                        val dist = kotlin.math.abs(k.slideC) * hw * 2f + kotlin.math.abs(k.slideS) * hh * 2f + 20f * density
+                        val dist = abs(k.slideC) * hw * 2f + abs(k.slideS) * hh * 2f + 20f * density
                         val f = if (q < 0.5f) q * 2f else 1f - (q - 0.5f) * 2f
                         slideDx = k.slideC * f * dist
                         slideDy = k.slideS * f * dist
@@ -2238,10 +2231,6 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /**
-     * Mala napoveda v rohu klavesy. Poloha 0..1 je uvnitr klavesy, mimo ten rozsah se linearne
-     * prodlouzi a zastavi nejdal na obrysu sousedni klavesy (okraj klavesy + cela mezera).
-     */
-    /**
      * Rez: napoveda se rozpuli stejne jako klavesa, pulky spadnou a pak je napoveda skryta, dokud se klavesa nenarodi.
      * Vraci true, kdyz napovedu kreslila (nebo ji skryla); false = nakreslit normalne.
      */
@@ -2257,8 +2246,8 @@ class KeyboardView(context: Context) : View(context) {
         val hw = k.vw / 2f - padX
         val hh = k.h / 2f - padY
         val rad = Math.toRadians(k.cutTilt.toDouble())
-        val nx = kotlin.math.cos(rad).toFloat()
-        val ny = kotlin.math.sin(rad).toFloat()
+        val nx = cos(rad).toFloat()
+        val ny = sin(rad).toFloat()
         val reach = hw * 0.9f * q
         val fall = hh * 2.2f * ease
         val big = (hw + hh) * 2f
@@ -2402,8 +2391,8 @@ class KeyboardView(context: Context) : View(context) {
         val fall = hh * 2.2f * ease
         val a = (255f * (1f - ease)).toInt().coerceIn(0, 255)
         val rad = Math.toRadians(k.cutTilt.toDouble())
-        val nx = kotlin.math.cos(rad).toFloat()
-        val ny = kotlin.math.sin(rad).toFloat()
+        val nx = cos(rad).toFloat()
+        val ny = sin(rad).toFloat()
         val big = (hw + hh) * 2f
         for (half in 0..1) {
             val dir = if (half == 0) -1f else 1f
@@ -2600,7 +2589,7 @@ class KeyboardView(context: Context) : View(context) {
                 @Suppress("NAME_SHADOWING")
                 val shiftTarget = if (shiftState != SHIFT_OFF) 1.3f else 0.75f
                 shiftScale += (shiftTarget - shiftScale) * 0.25f
-                if (kotlin.math.abs(shiftTarget - shiftScale) > 0.01f) shiftNeedsFrame = true else shiftScale = shiftTarget
+                if (abs(shiftTarget - shiftScale) > 0.01f) shiftNeedsFrame = true else shiftScale = shiftTarget
                 val s = s * shiftScale
                 path.moveTo(cx, cy - s * 1.1f)
                 path.lineTo(cx + s * 1.1f, cy)
@@ -3264,7 +3253,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun spotAlpha(now: Long): Float {
         val span = max(1L, spotUntil - spotAt).toFloat()
         val q = ((now - spotAt) / span).coerceIn(0f, 1f)
-        val pulse = 0.5f - 0.5f * kotlin.math.cos(q * 4f * PI.toFloat())
+        val pulse = 0.5f - 0.5f * cos(q * 4f * PI.toFloat())
         return pulse * min(1f, (1f - q) / 0.15f)
     }
 
@@ -3318,11 +3307,11 @@ class KeyboardView(context: Context) : View(context) {
         if (touchMode != T_NONE) return
         val pts = ArrayList<Key>()
         for (c in word) demoKeyFor(c)?.let { pts.add(it) }
-        runDemoPath(pts, DEMO_SWIPE_MS, DEMO_SWIPE_STEPS)
+        runDemoPath(pts)
     }
 
     /** Lomena cara pres klavesy `pts`; postupne se oznacuji prejete klavesy a po konci doznivaji. */
-    private fun runDemoPath(pts: List<Key>, durationMs: Long, stepCount: Int) {
+    private fun runDemoPath(pts: List<Key>) {
         if (pts.size < 2) return
         handler.removeCallbacksAndMessages(demoToken)
         for (k in keys) { k.passed = false }
@@ -3346,8 +3335,8 @@ class KeyboardView(context: Context) : View(context) {
         trailHeld = true
         trailCount = 2
         val start = SystemClock.uptimeMillis()
-        for (step in 1..stepCount) {
-            val n = max(2, DEMO_TRAIL_POINTS * step / stepCount)
+        for (step in 1..DEMO_SWIPE_STEPS) {
+            val n = max(2, DEMO_TRAIL_POINTS * step / DEMO_SWIPE_STEPS)
             handler.postAtTime({
                 trailCount = n
                 if (glowEnabled) {
@@ -3360,7 +3349,7 @@ class KeyboardView(context: Context) : View(context) {
                     hoverKey = pts[head]
                 }
                 invalidate()
-            }, demoToken, start + durationMs * step / stepCount)
+            }, demoToken, start + DEMO_SWIPE_MS * step / DEMO_SWIPE_STEPS)
         }
         handler.postAtTime({
             trailHeld = false
@@ -3375,7 +3364,7 @@ class KeyboardView(context: Context) : View(context) {
             }
             hoverKey = null
             invalidate()
-        }, demoToken, start + durationMs + 1L)
+        }, demoToken, start + DEMO_SWIPE_MS + 1L)
         invalidate()
     }
 
@@ -3659,8 +3648,8 @@ class KeyboardView(context: Context) : View(context) {
         hypot(x - width / 2f, y - playCy()) <= 30f * density
 
     /** Velke tlacitko "Znovu mluvit": vpravo uprostred, velke jako tlacitko Odeslat (Enter). */
-    private val voiceAgainBox = android.graphics.RectF()
-    private fun voiceAgainRect(): android.graphics.RectF {
+    private val voiceAgainBox = RectF()
+    private fun voiceAgainRect(): RectF {
         val w = 64f * density; val h = 64f * density; val right = width - 6f * density; val cy = height * 0.5f
         voiceAgainBox.set(right - w, cy - h / 2f, right, cy + h / 2f)
         return voiceAgainBox
@@ -3826,8 +3815,8 @@ class KeyboardView(context: Context) : View(context) {
                 } else if (slideEffect) {
                     k.neonCol = nextNeon()
                     val slideAng = random.nextFloat() * 2f * PI.toFloat()
-                    k.slideC = kotlin.math.cos(slideAng)
-                    k.slideS = kotlin.math.sin(slideAng)
+                    k.slideC = cos(slideAng)
+                    k.slideS = sin(slideAng)
                     k.slideAt = now
                 } else {
                     k.neonCol = nextNeon()

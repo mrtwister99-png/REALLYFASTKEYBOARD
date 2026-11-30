@@ -73,8 +73,8 @@ class AppearanceActivity : SettingsScreen() {
     private lateinit var backArrow: ChevronView
     private lateinit var restoreBtn: FrameLayout
     private lateinit var randomBtn: TextView
-    private lateinit var randomIcon: android.widget.ImageView
-    private lateinit var shareIcon: android.widget.ImageView
+    private lateinit var randomIcon: ImageView
+    private lateinit var shareIcon: ImageView
     private lateinit var shareBtn: View
     private lateinit var restoreIcon: RestoreIconView
     private lateinit var saveBtn: TextView
@@ -366,7 +366,7 @@ class AppearanceActivity : SettingsScreen() {
         val rndHolder = FrameLayout(this)
         rndHolder.addView(rnd, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         // Ikona kostky (obrazek), barvi se podle motivu; klepnuti propusti na tlacitko pod ni.
-        val rIcon = android.widget.ImageView(this)
+        val rIcon = ImageView(this)
         rIcon.setImageResource(R.drawable.ic_random)
         rIcon.setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
         rIcon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
@@ -378,7 +378,7 @@ class AppearanceActivity : SettingsScreen() {
         // Jen obrys kolecka (bez vyplne), stejne jako u Obnovit; barva obrysu se nastavuje v updateActions.
         val share = FrameLayout(this)
         share.contentDescription = getString(R.string.share_design)
-        val sIcon = android.widget.ImageView(this)
+        val sIcon = ImageView(this)
         sIcon.setImageResource(R.drawable.ic_share)
         sIcon.setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
         sIcon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
@@ -417,7 +417,7 @@ class AppearanceActivity : SettingsScreen() {
         val s = SaveButton(this)
         s.text = getString(R.string.save)
         s.setTextColor(text)
-        s.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+        s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         s.gravity = Gravity.CENTER
         s.typeface = Typeface.DEFAULT_BOLD
         s.setPadding(dp(24f), 0, dp(24f), 0)
@@ -1101,13 +1101,13 @@ class AppearanceActivity : SettingsScreen() {
         // Kategorie 0.-5. + Waiting (IV) jako posledni zamcena. Kazda ma az tri urovne I, II, III.
         extraOpen = Lantern.lit(this)
         val roman = listOf("I", "II", "III")
-        catDefs.add(CatDef(R.string.cat_fast, listOf<(LinearLayout) -> Unit>({ buildFastLevel(it) }), roman, showBar = false))
-        catDefs.add(CatDef(R.string.cat_layout, listOf<(LinearLayout) -> Unit>({ buildLayoutDims(it) }, { buildLayoutPos(it) }, { buildLayoutBottom(it) }), roman, showBar = true))
-        catDefs.add(CatDef(R.string.cat_colors, listOf<(LinearLayout) -> Unit>({ buildColors1(it) }, { buildColors2(it) }, { buildColors3(it) }), roman, showBar = true))
-        catDefs.add(CatDef(R.string.cat_tap_anim, listOf<(LinearLayout) -> Unit>({ buildTap1(it) }, { buildTap2(it) }, { buildTap3(it) }), roman, showBar = true))
-        catDefs.add(CatDef(R.string.cat_swipe, listOf<(LinearLayout) -> Unit>({ buildSwipe1(it) }, { buildSwipe2(it) }, { buildSwipe3(it) }), roman, showBar = true))
-        catDefs.add(CatDef(R.string.cat_keys, listOf<(LinearLayout) -> Unit>({ buildCatKeys(it) }), roman, showBar = false))
-        catDefs.add(CatDef(R.string.cat_waiting, listOf<(LinearLayout) -> Unit>({ buildCatWaiting(it) }), listOf("IV"), showBar = true, locked = !extraOpen))
+        catDefs.add(CatDef(R.string.cat_fast, listOf { buildFastLevel(it) }, roman, showBar = false))
+        catDefs.add(CatDef(R.string.cat_layout, listOf({ buildLayoutDims(it) }, { buildLayoutPos(it) }, { buildLayoutBottom(it) }), roman, showBar = true)) 
+        catDefs.add(CatDef(R.string.cat_colors, listOf({ buildColors1(it) }, { buildColors2(it) }, { buildColors3(it) }), roman, showBar = true))
+        catDefs.add(CatDef(R.string.cat_tap_anim, listOf({ buildTap1(it) }, { buildTap2(it) }, { buildTap3(it) }), roman, showBar = true))     
+        catDefs.add(CatDef(R.string.cat_swipe, listOf({ buildSwipe1(it) }, { buildSwipe2(it) }, { buildSwipe3(it) }), roman, showBar = true))
+        catDefs.add(CatDef(R.string.cat_keys, listOf { buildCatKeys(it) }, roman, showBar = false))
+        catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }, listOf("IV"), showBar = true, locked = !extraOpen))
         for ((i, d) in catDefs.withIndex()) buildCategory(container, i, d)
         for (i in catDefs.indices) paintCatCard(i)
         updateActions()
@@ -1155,8 +1155,8 @@ class AppearanceActivity : SettingsScreen() {
             body.addView(bar, rowParams())
         }
         val boxes = ArrayList<LinearLayout>()
-        for (j in def.levels.indices) {
-            val lb = LinearLayout(this)
+repeat(def.levels.size) {
+    val lb = LinearLayout(this)
             lb.orientation = LinearLayout.VERTICAL
             lb.visibility = View.GONE
             body.addView(lb, rowParams())
@@ -1265,8 +1265,7 @@ class AppearanceActivity : SettingsScreen() {
         switchRow(s, R.string.number_divider, "number_divider", hintRes = R.string.number_divider_hint, dependsOn = "show_number_row")
         switchRow(s, R.string.key_shadow, "key_shadow", hintRes = R.string.key_shadow_hint)
         switchRow(s, R.string.special_outline, "special_outline", hintRes = R.string.special_outline_hint)
-        fontRow(s, R.string.key_font_label, "key_font")
-    }
+        fontRow(s, R.string.key_font_label)    }
 
     /** 1. I. Rozmery. */
     private fun buildLayoutDims(box: LinearLayout) {
@@ -1504,7 +1503,7 @@ class AppearanceActivity : SettingsScreen() {
      * Vyber pisma: radek ukazuje vybrane pismo jeho vlastnim pismem; klepnuti rozvine seznam, kde je
      * kazde pismo vykreslene sebou samym (ukazka textu + nazev). Seznam se sklada az pri prvnim otevreni.
      */
-    private fun fontRow(box: LinearLayout, labelRes: Int, key: String) {
+   private fun fontRow(box: LinearLayout, labelRes: Int) {
         val fonts = ArrayList<String>()
         fonts.add("system")
         try {
@@ -1512,7 +1511,7 @@ class AppearanceActivity : SettingsScreen() {
             for (f in list.sorted()) if (f.endsWith(".ttf", true) || f.endsWith(".otf", true) || f.endsWith(".ttc", true)) fonts.add(f)
         } catch (_: Throwable) {}
         fun nice(f: String) = if (f == "system") getString(R.string.font_system) else f.substringBeforeLast('.')
-        fun current(): String = RustBridge.settings.json.optString(key, "system").let { if (it in fonts) it else "system" }
+        fun current(): String = RustBridge.settings.json.optString("key_font", "system").let { if (it in fonts) it else "system" }   
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
         col.setPadding(0, dp(4f), 0, dp(6f))
@@ -1560,11 +1559,11 @@ class AppearanceActivity : SettingsScreen() {
                 item.addView(name, rowParams())
                 item.setOnClickListener {
                     keepInPlace(head) {
-                        update(key, f)
+                        update("key_font", f)
                         list.visibility = View.GONE
                         arrow.text = "›"
                     }
-                    onSettingTouched(key, col)
+                     onSettingTouched("key_font", col)
                 }
                 val lp = rowParams()
                 lp.topMargin = dp(6f)
@@ -1582,7 +1581,7 @@ class AppearanceActivity : SettingsScreen() {
                 list.visibility = if (open) View.VISIBLE else View.GONE
                 arrow.text = if (open) "⌄" else "›"
             }
-            onSettingTouched(key, col)
+             onSettingTouched("key_font", col)
         }
         box.addView(col, rowParams())
         paint()
@@ -1736,21 +1735,22 @@ class AppearanceActivity : SettingsScreen() {
         backBtn.background = rounded(field, dp(14f).toFloat())
         // Sdilet a Obnovit: jen obrys kolecka a ikona ve vlastni barve, vzdy bila, nebo cerna, kdyz je pozadi svetle.
         val ringCol = if (Theme.luminance(bg) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-        val ringBg = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
+        val ringBg = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
             setColor(0)
             setStroke(dp(1.5f), ringCol)
         }
         restoreIcon.color = ringCol
         restoreBtn.background = ringBg
         shareIcon.setColorFilter(ringCol, PorterDuff.Mode.SRC_IN)
-        shareBtn.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
+        shareBtn.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+
             setColor(0)
             setStroke(dp(1.5f), ringCol)
         }
-        randomBtn.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
+       randomBtn.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
             setColor(field)
             setStroke(dp(1.5f), ringCol)
         }
@@ -1883,17 +1883,17 @@ class AppearanceActivity : SettingsScreen() {
         val margin = dp(16f)
         val captionH = dp(44f)
         val bmp = android.graphics.Bitmap.createBitmap(kw + 2 * margin, kh + 2 * margin + captionH, android.graphics.Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bmp)
+        val canvas = Canvas(bmp)
         canvas.drawColor(theme.background)
         canvas.save()
         canvas.translate(margin.toFloat(), margin.toFloat())
         kv.draw(canvas)
         canvas.restore()
-        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.color = theme.text
         p.typeface = Typeface.DEFAULT_BOLD
         p.textSize = dp(18f).toFloat()
-        p.textAlign = android.graphics.Paint.Align.CENTER
+        p.textAlign = Paint.Align.CENTER
         canvas.drawText(getString(R.string.share_caption), bmp.width / 2f, (kh + 2 * margin + captionH * 0.62f), p)
         val f = java.io.File(ShareProvider.dir(this), "fazt-design.png")
         java.io.FileOutputStream(f).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }

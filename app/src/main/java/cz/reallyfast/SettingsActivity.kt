@@ -4,7 +4,6 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
-import android.app.AlertDialog
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.view.Gravity
@@ -22,7 +21,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
+
 
 /** Klavesnice zada o povoleni mikrofonu (sluzba o nej pozadat nemuze). */
 const val EXTRA_REQUEST_MIC = "request_mic"
@@ -261,9 +260,9 @@ class SettingsActivity : SettingsScreen() {
         val badgeBox = FrameLayout(this)
         badgeBox.addView(badge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val check = FrameLayout(this)
-        val checkFill = android.widget.ImageView(this)
+        val checkFill = ImageView(this)
         checkFill.setImageResource(R.drawable.ic_check_fill)
-        val checkLine = android.widget.ImageView(this)
+        val checkLine = ImageView(this)
         checkLine.setImageResource(R.drawable.ic_check_line)
         checkLine.setColorFilter(dim, android.graphics.PorterDuff.Mode.SRC_IN)
         check.addView(checkFill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -438,7 +437,7 @@ class SettingsActivity : SettingsScreen() {
         if (RustBridge.settings.animations) {
             if (slow) {
                 // Zkusebni pole: obrys i napoveda "Vyzkousej psani" pomalu pulsuji do barvy akcentu.
-                hintAnim = ObjectAnimator.ofArgb(target, "hintTextColor", dim, accent).apply {
+                hintAnim = ObjectAnimator.ofArgb(target as TextView, "hintTextColor", dim, accent).apply {
                     duration = 1200L
                     repeatMode = ValueAnimator.REVERSE
                     repeatCount = ValueAnimator.INFINITE

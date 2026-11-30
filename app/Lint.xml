@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <issue id="Typos" severity="ignore" />
+    <issue id="ObsoleteSdkInt" severity="warning" />
+    <issue id="Unused" severity="warning" />
+    <issue id="CustomViewStyleable" severity="ignore" />
+</lint>
