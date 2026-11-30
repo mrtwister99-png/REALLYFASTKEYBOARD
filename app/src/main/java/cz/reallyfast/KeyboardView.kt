@@ -590,6 +590,7 @@ class KeyboardView(context: Context) : View(context) {
     private var outlineCol = 0
     private var outlineCol2 = 0
     private var outlineRainbow = false
+    private var digitOutlineRainbow = false
     private var outlineTapCol = 0
     private var outlineTapCol2 = 0
     private var tapTextCol2 = 0
@@ -610,6 +611,10 @@ class KeyboardView(context: Context) : View(context) {
     private var passCounter = 0
     private var outlineW = 2f * density
     private var outlineShader: LinearGradient? = null
+    // Obrys klaves cisel: vlastni barva a druha barva (prechod), stavi se jen pri zmene nastaveni.
+    private var digitOutlineCol = 0
+    private var digitOutlineCol2 = 0
+    private var digitOutlineShader: LinearGradient? = null
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var keyShader: LinearGradient? = null
     // Druhe barvy cislic (klavesy, znak, obrys): prechod zleva doprava, stavi se jen pri zmene.
@@ -943,6 +948,9 @@ class KeyboardView(context: Context) : View(context) {
         outlineCol = Theme.parse(s.outlineColor, 0)
         outlineCol2 = Theme.parse(s.outlineColor2, 0)
         outlineRainbow = s.outlineColor2 == Theme.RAINBOW
+        digitOutlineCol = Theme.parse(s.digitOutlineColor, 0)
+        digitOutlineCol2 = Theme.parse(s.digitOutlineColor2, 0)
+        digitOutlineRainbow = s.digitOutlineColor2 == Theme.RAINBOW
         outlineTapCol = Theme.parse(s.outlineTapColor, 0)
         outlineTapCol2 = Theme.parse(s.outlineTapColor2, 0)
         tapTextCol2 = Theme.parse(s.tapTextColor2, 0)
@@ -951,7 +959,7 @@ class KeyboardView(context: Context) : View(context) {
         trailCol2 = Theme.parse(s.trailColor2, 0) and 0x00FFFFFF
         outlinePassedCol = Theme.parse(s.outlinePassedColor, 0)
         outlineW = s.outlineWidthDp * density
-         outlineOn = outlineCol != 0 || outlineTapCol != 0 || outlinePassedCol != 0 || outlinePassedCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0 || specialOutline
+         outlineOn = outlineCol != 0 || digitOutlineCol != 0 || outlineTapCol != 0 || outlinePassedCol != 0 || outlinePassedCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0 || specialOutline
         passFx = passedKeyCol != 0 || traceKeyCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0 || traceTextCol != 0 || traceTextCol2 != 0
         glowRainbow = s.glowColor == Theme.RAINBOW
         glowColor = if (glowRainbow) Theme.RAINBOW_COLORS[0] else Theme.parse(s.glowColor, 0xFF0080FF.toInt())
@@ -1017,6 +1025,13 @@ class KeyboardView(context: Context) : View(context) {
             outlineCol == 0 -> null
             outlineRainbow -> gradShader(outlineCol, 0, true, outlineDir, kw, kh)
             outlineCol2 != 0 -> gradShader(outlineCol, outlineCol2, false, outlineDir, kw, kh)
+            else -> null
+        }
+        val digitOutBase = if (digitOutlineCol != 0) digitOutlineCol else outlineCol
+        digitOutlineShader = when {
+            digitOutBase == 0 -> null
+            digitOutlineRainbow -> gradShader(digitOutBase, 0, true, outlineDir, kw, kh)
+            digitOutlineCol2 != 0 -> gradShader(digitOutBase, digitOutlineCol2, false, outlineDir, kw, kh)
             else -> null
         }
         textShader = when {
@@ -1876,7 +1891,8 @@ class KeyboardView(context: Context) : View(context) {
             if (outlineOn) {
                 // Obrys: zakladni barva (pripadne prechod), po projeti, po klepnuti, pod prstem (posledni vyhrava).
                 val special = specialOutline && (k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO)
-                val baseOc = outlineCol
+                val digitOutOwn = k.isDigit && (digitOutlineCol != 0 || digitOutlineCol2 != 0)
+                val baseOc = if (k.isDigit && digitOutlineCol != 0) digitOutlineCol else outlineCol
                 var oc = if (special) theme.accent else baseOc
                 // Obrys stopy: klavesy oznacene pri pruchodu prstem (po tahu doznivaji).
                 val toc = passAlt(k, traceOutCol, traceOutCol2)
@@ -1898,7 +1914,7 @@ class KeyboardView(context: Context) : View(context) {
                     val ins = outlineW / 2f
                     val r = max(0f, radius - ins)
                     outlinePaint.strokeWidth = outlineW
-                    val os = outlineShader
+                    val os = if (digitOutOwn) digitOutlineShader else outlineShader
                     if (os != null && oc == baseOc && !special && !dimKey) {
                         // Prechod obrysu: shader je vystredeny na nulu, platno se posune na stred klavesy.
                         canvas.save()

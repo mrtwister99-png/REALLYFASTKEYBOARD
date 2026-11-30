@@ -118,6 +118,8 @@ Ve struktuře `Settings` je **125 klíčů**; v tabulkách níže jsou ta, kter�
 | `digit_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva číslicových kláves; prázdná = automatická. | Pokročilé → Číslice |
 | `digit_key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves čísel: přechod zleva doprava. | Barvy II |
 | `digit_text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků čísel (přechod zleva doprava). | Barvy II |
+| `digit_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu kláves čísel; prázdná = jako obrys kláves. | Barvy III |
+| `digit_outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu čísel (přechod, duha). | Barvy III |
 | `bg_grad_dir`, `key_grad_dir`, `digit_key_grad_dir`, `text_grad_dir`, `digit_text_grad_dir`, `outline_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Odkud se rozbíhá přechod druhé barvy (pozadí, klávesy, klávesy čísel, znaky, znaky čísel, obrysy). | Waiting (jen pozadí, znaky a klávesy) |
 | `outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stálého obrysu kláves; prázdná = bez obrysu. | Pokročilé → Obrys kláves |
 | `outline_width_dp` | `2` | 1 – 6 | Tloušťka obrysu (dp). | Pokročilé → Obrys kláves |
@@ -177,7 +179,7 @@ Ve struktuře `Settings` je **125 klíčů**; v tabulkách níže jsou ta, kter�
 
 Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](roadmap.md)). Seznam níž je to, co uživatel nastavuje, a klíč, který za tím stojí. Zkontrolováno proti `Appearance.kt` (kategorie Barvy, Animace po kliknutí, Swipe).
 
-**Barvy**
+**Barvy (17)**
 
 | Co | Klíč |
 |---|---|
@@ -189,6 +191,7 @@ Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](road
 | Barva akcentu | `accent_color` |
 | Řada číslic: barva znaku, klávesy | `digit_text_color`, `digit_key_color` |
 | Řada číslic: druhá barva znaku, klávesy | `digit_text_color2`, `digit_key_color2` |
+| Řada číslic: barva obrysu, druhá barva obrysu | `digit_outline_color`, `digit_outline_color2` |
 
 **Po kliknutí (7):** efekt `tap_effect` (+ `key_glow`), barva efektu `neon_color`, druhá barva efektu `neon_color2`, barva znaku `tap_text_color`, barva obrysu `outline_tap_color`, druhá barva znaku `tap_text_color2`, druhá barva obrysu `outline_tap_color2`. U efektu Barvy místo barvy efektu platí šest vzorků `paint_color1`–`paint_color6` (druhé tři za přepínačem `paint_more`).
 
@@ -196,7 +199,7 @@ Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](road
 
 **Navíc v aplikaci, mimo seznam výše:** barva bubliny `popup_color`, tloušťka obrysu `outline_width_dp`, stín kláves `key_shadow`, zvláštní obrys `special_outline`, obrys znaku `char_outline` / `char_outline_color` a směry přechodů `*_grad_dir` (Waiting).
 
-**Poznámka k číslicím:** samostatné barvy obrysu číslic (obrys číslic a jeho druhá barva) v aplikaci nejsou; obrys číslic je stejný jako obrys kláves (`outline_color`, `outline_color2`). Klíč `digit_outline_color2` byl záměrně odstraněn a test hlídá, že se zahazuje.
+**Poznámka k číslicím:** obrys číslic má vlastní barvu a druhou barvu (od 1.81); prázdná znamená obrys jako u ostatních kláves (`outline_color`). Směr přechodu obrysu je společný (`outline_grad_dir`).
 
 ## Úprava kláves a makra
 

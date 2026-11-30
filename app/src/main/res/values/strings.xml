@@ -446,6 +446,8 @@
     <string name="color_hex">Hex kód barvy</string>
     <string name="digit_key_color2">Druhá barva kláves čísel</string>
     <string name="digit_text_color2">Druhá barva znaků čísel</string>
+    <string name="digit_outline_color">Barva obrysu čísel</string>
+    <string name="digit_outline_color2">Druhá barva obrysu čísel</string>
     <string name="glow_style_paint">Výplň</string>
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_second">Začátek přechodu</string>

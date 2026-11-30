@@ -34,7 +34,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir",
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
-    "neon_color2", "outline_color", "outline_color2", "outline_tap_color", "outline_hover_color",
+    "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
     "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
@@ -220,6 +220,9 @@ pub struct Settings {
     pub outline_color: String,
     /// Druha barva obrysu: prechod shora (barva obrysu) dolu (tato barva); "" = vypnuto, "rainbow" = duha.
     pub outline_color2: String,
+    /// Obrys klaves cisel: vlastni barva ("" = jako obrys klaves) a jeji druha barva (prechod, "rainbow" = duha).
+    pub digit_outline_color: String,
+    pub digit_outline_color2: String,
     /// Barva obrysu po klepnuti ("" = vypnuto).
     pub outline_tap_color: String,
     /// Barva obrysu klavesy pod prstem ("" = vypnuto).
@@ -374,6 +377,8 @@ impl Settings {
             digit_weight: 400,
             outline_color: String::new(),
             outline_color2: String::new(),
+            digit_outline_color: String::new(),
+            digit_outline_color2: String::new(),
             outline_tap_color: String::new(),
             outline_hover_color: String::new(),
             outline_passed_color: String::new(),
@@ -801,6 +806,8 @@ impl Settings {
         fix_optional_color_or_rainbow(&mut self.neon_color2);
         fix_optional_color(&mut self.outline_color);
         fix_optional_color_or_rainbow(&mut self.outline_color2);
+        fix_optional_color(&mut self.digit_outline_color);
+        fix_optional_color_or_rainbow(&mut self.digit_outline_color2);
         fix_optional_color(&mut self.outline_tap_color);
         fix_optional_color(&mut self.outline_hover_color);
         fix_optional_color(&mut self.outline_passed_color);
@@ -963,13 +970,17 @@ mod tests {
     fn second_digit_colors_and_gradient_directions() {
         let d = Settings::default();
         assert_eq!((d.digit_key_color2.as_str(), d.digit_text_color2.as_str()), ("", ""));
-        let s = Settings::from_json(r##"{"digit_key_color2":"#ff0000","digit_text_color2":"rainbow","digit_outline_color2":"#00ff00"}"##).unwrap();
+        let s = Settings::from_json(r##"{"digit_key_color2":"#ff0000","digit_text_color2":"rainbow","digit_outline_color":"#00ff00","digit_outline_color2":"rainbow"}"##).unwrap();
         assert_eq!((s.digit_key_color2.as_str(), s.digit_text_color2.as_str()), ("#FF0000", "rainbow"));
-        assert!(!s.to_json().contains("digit_outline_color2"));
+        assert_eq!((s.digit_outline_color.as_str(), s.digit_outline_color2.as_str()), ("#00FF00", "rainbow"));
+        let bad = Settings::from_json(r##"{"digit_outline_color":"zelena","digit_outline_color2":"#12"}"##).unwrap();
+        assert_eq!((bad.digit_outline_color.as_str(), bad.digit_outline_color2.as_str()), ("", ""));
+        assert_eq!((d.digit_outline_color.as_str(), d.digit_outline_color2.as_str()), ("", ""));
+        assert!(Settings::from_json(&s.to_json()).unwrap() == s);
         assert_eq!(d.bg_grad_dir.as_str(), "top");
         let s = Settings::from_json(r#"{"bg_grad_dir":"left","key_grad_dir":"bottom","text_grad_dir":"right","outline_grad_dir":"diag"}"#).unwrap();
         assert_eq!((s.bg_grad_dir.as_str(), s.key_grad_dir.as_str(), s.text_grad_dir.as_str(), s.outline_grad_dir.as_str()), ("left", "bottom", "right", "top"));
-        for k in ["digit_key_color2", "digit_text_color2", "bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir"] {
+        for k in ["digit_key_color2", "digit_text_color2", "digit_outline_color", "digit_outline_color2", "bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir"] {
             assert!(STYLE_KEYS.contains(&k), "{k}");
         }
     }

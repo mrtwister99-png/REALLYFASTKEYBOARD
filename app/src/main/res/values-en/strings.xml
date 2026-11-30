@@ -444,6 +444,8 @@
     <string name="color_hex">Color hex code</string>
     <string name="digit_key_color2">Second color of number keys</string>
     <string name="digit_text_color2">Second color of number characters</string>
+    <string name="digit_outline_color">Number outline color</string>
+    <string name="digit_outline_color2">Second number outline color</string>
     <string name="glow_style_paint">Fill</string>
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_second">Gradient start</string>

@@ -120,6 +120,8 @@ class Settings(val json: JSONObject) {
     /** Obrys klaves: prazdny retezec = bez obrysu / bez zmeny barvy obrysu; druha barva muze byt "rainbow". */
     val outlineColor: String get() = json.optString("outline_color", "")
     val outlineColor2: String get() = json.optString("outline_color2", "")
+    val digitOutlineColor: String get() = json.optString("digit_outline_color", "")
+    val digitOutlineColor2: String get() = json.optString("digit_outline_color2", "")
     val outlineTapColor: String get() = json.optString("outline_tap_color", "")
     @Suppress("unused") val outlineHoverColor: String get() = json.optString("outline_hover_color", "")
     val traceKeyColor: String get() = json.optString("trace_key_color", "")
