@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí – fAZT!
 
-*Poslední úprava: 19. 11. 2026. Podklad pro Google Play a pro uživatele; před zveřejněním doplň jméno a kontakt vydavatele.*
+*Poslední úprava: 1. 12. 2026. Podklad pro Google Play a pro uživatele; před zveřejněním doplň jméno a kontakt vydavatele.*
 
 ## Stručně
 
@@ -32,15 +32,15 @@ V polích pro hesla a v polích, která si říkají o „no personalized learni
 
 ## Diktování
 
-Diktování používá **službu rozpoznávání řeči tvého telefonu** (na Androidu 12 a novějším přednostně rozpoznávání přímo v zařízení). Pokud telefon nemá stažený
-offline model češtiny, může systémová služba (Google nebo Samsung) poslat zvuk na vlastní servery; to řídí a popisují zásady dané služby, ne fAZT!.
+Diktování používá **výhradně rozpoznávání řeči přímo v tvém telefonu (offline)**. fAZT! nepoužívá žádnou službu Google ani výchozí službu systému, takže zvuk
+nikam neodchází. Když telefon offline rozpoznávání nebo stažený model češtiny nemá, diktování nepoběží (aplikace to napíše) a zvuk se nikam neposílá.
 Mikrofon se zapíná jen při diktování. Diktování lze v nastavení vypnout a oprávnění k mikrofonu kdykoli odebrat v systému.
 
 ## Zálohy
 
 - Systémová záloha Androidu a přenos dat do jiného zařízení jsou pro aplikaci **vypnuté**.
 - Vlastní záloha do souboru vzniká **jen na tvoje vyžádání** a ukládá se tam, kam ji uložíš. Obsahuje nastavení, slovník, opravy, makra, hlasové povely,
-  přizpůsobení tahů a (je-li zapnutý) záznam tahů. Nepřipnutá historie schránky v ní **není**, připnuté položky ano (spolu s makry a osobním slovníkem). Soubor je čitelný text (JSON) a **není šifrovaný**; chraň ho jako jakýkoli soubor s osobními daty (aplikace na to upozorňuje i u tlačítka zálohy).
+  přizpůsobení tahů a (je-li zapnutý) záznam tahů. Nepřipnutá historie schránky v ní **není**, připnuté položky ano (spolu s makry a osobním slovníkem). Soubor je čitelný text (JSON). **Makra a připnuté položky schránky můžeš při ukládání zašifrovat heslem** (AES-256-GCM); heslo se nikde neukládá a bez něj tyto dvě části nejdou obnovit. Zbytek zálohy (nastavení, slovník, opravy, hlasové povely, přizpůsobení a záznam tahů) **zašifrovaný není**; chraň soubor jako jakýkoli soubor s osobními daty.
 
 ## Zabezpečení
 

@@ -120,10 +120,8 @@ class BackupActivity : SubScreen() {
         try {
             when (requestCode) {
                 REQ_EXPORT -> {
-                    contentResolver.openOutputStream(uri)?.use {
-                        it.write(RustBridge.exportBackup().toByteArray(Charsets.UTF_8))
-                    }
-                    Toast.makeText(this, R.string.backup_exported, Toast.LENGTH_SHORT).show()
+                    val plain = RustBridge.exportBackup()
+                    if (SealedBackup.hasSealable(plain)) askSeal(uri, plain) else writeBackup(uri, plain)
                 }
                 REQ_SWIPE_LOG -> {
                     contentResolver.openOutputStream(uri)?.use {
@@ -146,6 +144,8 @@ class BackupActivity : SubScreen() {
                     val json = readLimitedJson(uri)
                     if (json == null) {
                         Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+                    } else if (SealedBackup.hasSealed(json)) {
+                        askUnlock(json)
                     } else {
                         confirmRestore(json)
                     }
@@ -155,6 +155,110 @@ class BackupActivity : SubScreen() {
             val msg = if (requestCode == REQ_IMPORT) R.string.backup_restore_failed else R.string.backup_export_failed
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun writeBackup(uri: android.net.Uri, text: String) {
+        try {
+            contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            Toast.makeText(this, R.string.backup_exported, Toast.LENGTH_SHORT).show()
+        } catch (_: Throwable) {
+            Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Zruseny export: prazdny soubor, ktery uz vytvoril vyber ulozeni, se smaze. */
+    private fun discardExportFile(uri: android.net.Uri) {
+        try {
+            android.provider.DocumentsContract.deleteDocument(contentResolver, uri)
+        } catch (_: Throwable) {
+            // soubor zustane prazdny; nevadi
+        }
+    }
+
+    private fun passwordField(hint: String): android.widget.EditText = input(hint).apply {
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
+    }
+
+    private fun dialogColumn(vararg views: android.view.View): LinearLayout {
+        val col = LinearLayout(this)
+        col.orientation = LinearLayout.VERTICAL
+        col.setPadding(dp(20f), dp(8f), dp(20f), 0)
+        for (v in views) col.addView(v, rowParams().also { it.topMargin = dp(8f) })
+        return col
+    }
+
+    /**
+     * Makra a pripnute polozky schranky: nabidne zasifrovani heslem (dvakrat, kvuli preklepu), nebo ulozeni bez sifrovani.
+     * Zrusenim se nic neulozi.
+     */
+    private fun askSeal(uri: android.net.Uri, plain: String) {
+        val p1 = passwordField(getString(R.string.backup_password))
+        val p2 = passwordField(getString(R.string.backup_password2))
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(R.string.backup_seal_title)
+            .setMessage(R.string.backup_seal_info)
+            .setView(dialogColumn(p1, p2))
+            .setPositiveButton(R.string.backup_seal_yes, null)
+            .setNegativeButton(R.string.backup_seal_no) { _, _ -> writeBackup(uri, plain) }
+            .setNeutralButton(R.string.cancel) { _, _ -> discardExportFile(uri) }
+            .setOnCancelListener { discardExportFile(uri) }
+            .create()
+        dlg.setOnShowListener {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val a = p1.text.toString().toCharArray()
+                val b = p2.text.toString().toCharArray()
+                when {
+                    a.size < SealedBackup.MIN_PASSWORD ->
+                        Toast.makeText(this, getString(R.string.backup_password_short, SealedBackup.MIN_PASSWORD), Toast.LENGTH_SHORT).show()
+                    !a.contentEquals(b) -> Toast.makeText(this, R.string.backup_password_mismatch, Toast.LENGTH_SHORT).show()
+                    else -> {
+                        val sealed = try {
+                            SealedBackup.seal(plain, a)
+                        } catch (_: Throwable) {
+                            null
+                        }
+                        a.fill(' ')
+                        b.fill(' ')
+                        dlg.dismiss()
+                        if (sealed == null) Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+                        else writeBackup(uri, sealed)
+                    }
+                }
+            }
+        }
+        dlg.show()
+    }
+
+    /** Zaloha ma sifrovana makra a pripnute polozky: zadat heslo, nebo obnovit bez nich. */
+    private fun askUnlock(json: String) {
+        val pw = passwordField(getString(R.string.backup_password))
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(R.string.backup_unlock_title)
+            .setMessage(R.string.backup_unlock_info)
+            .setView(dialogColumn(pw))
+            .setPositiveButton(R.string.backup_unlock, null)
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.backup_unlock_skip) { _, _ ->
+                val rest = SealedBackup.strip(json)
+                if (rest == null) Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+                else confirmRestore(rest)
+            }
+            .create()
+        dlg.setOnShowListener {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val a = pw.text.toString().toCharArray()
+                val opened = SealedBackup.open(json, a)
+                a.fill(' ')
+                if (opened == null) {
+                    Toast.makeText(this, R.string.backup_wrong_password, Toast.LENGTH_SHORT).show()
+                } else {
+                    dlg.dismiss()
+                    confirmRestore(opened)
+                }
+            }
+        }
+        dlg.show()
     }
 
     /**

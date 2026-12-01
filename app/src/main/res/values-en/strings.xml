@@ -15,12 +15,10 @@
     <string name="voice_processing">Transcribing…</string>
     <string name="voice_nothing">Nothing heard</string>
     <string name="voice_failed">Dictation failed (error %1$d)</string>
-    <string name="voice_unavailable">Speech recognition is not available on this phone</string>
+    <string name="voice_unavailable">Offline speech recognition is not available on this phone</string>
     <string name="voice_permission">Allow the microphone to dictate</string>
     <string name="voice_preparing">Preparing microphone…</string>
-    <string name="voice_retry">Trying another recognition service – hold Enter again</string>
-    <string name="voice_error_network">The recognition service needs internet</string>
-    <string name="voice_error_language">The language is not downloaded in the recognition service</string>
+    <string name="voice_error_language">The offline language is not downloaded on this phone (phone settings, Voice input)</string>
     <string name="macros">Macros</string>
     <string name="macros_edit">Edit macros…</string>
     <string name="macros_open">Macros and shortcuts</string>
@@ -118,7 +116,7 @@
     <string name="paint_more_hint">Switches the Paint effect between three and six colors.</string>
     <string name="voice_silence">Silence before dictation ends</string>
     <string name="voice_silence_default">Default</string>
-    <string name="voice_silence_hint">How long a pause ends listening. Default = system setting; some speech services ignore this value.</string>
+    <string name="voice_silence_hint">How long a pause ends listening. Default = system setting; some recognizer versions ignore this value.</string>
     <string name="share_design">Share design</string>
     <string name="share_copied">Design code copied. Send it to a friend: they enter it under Backup and restore → Enter code.</string>
     <string name="share_failed">Couldn\'t create the code.</string>
@@ -188,7 +186,7 @@
     <string name="sec_backup">Tuning</string>
     <string name="backup_open">Backup and restore</string>
     <string name="backup_how">How it works: “Save” writes the keyboard settings, personal dictionary, corrections, macros, swipe adaptation and the swipe log into one file. “Restore” loads it back: settings are overwritten (saved styles 1–5 are merged with yours), dictionary and macros are merged with what you already have. Of the clipboard history only pinned items (up to 100) are included.</string>
-    <string name="backup_privacy">No data goes anywhere: the keyboard has no internet access and you save and load the file yourself, wherever you like. Everything stays with you. The backup is not encrypted, keep it somewhere safe.</string>
+    <string name="backup_privacy">No data goes anywhere: the keyboard has no internet access and you save and load the file yourself, wherever you like. Everything stays with you. Macros and pinned clipboard items can be encrypted with a password when saving; the rest of the backup is readable, keep it somewhere safe.</string>
     <string name="backup_export">Save keyboard settings (export)</string>
     <string name="backup_import">Restore keyboard settings (import)</string>
     <string name="backup_exported">Backup saved</string>
@@ -197,6 +195,19 @@
     <string name="backup_restore">Restore</string>
     <string name="backup_restored">Restored, accepted words: %1$d</string>
     <string name="backup_restore_failed">The file is not a valid fAZT! backup</string>
+    <string name="backup_seal_title">Encrypt macros and pinned items?</string>
+    <string name="backup_seal_info">Macros and pinned clipboard items are saved encrypted with a password; the rest of the backup stays readable. The password is not stored anywhere: if you forget it, the macros and pinned items in this backup cannot be restored.</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password2">Password again</string>
+    <string name="backup_seal_yes">Encrypt</string>
+    <string name="backup_seal_no">No encryption</string>
+    <string name="backup_password_short">The password needs at least %1$d characters</string>
+    <string name="backup_password_mismatch">The passwords do not match</string>
+    <string name="backup_unlock_title">Encrypted backup</string>
+    <string name="backup_unlock_info">The backup contains encrypted macros and pinned items. Enter the password, or restore only the rest.</string>
+    <string name="backup_unlock">Unlock</string>
+    <string name="backup_unlock_skip">Without them</string>
+    <string name="backup_wrong_password">Wrong password or damaged file</string>
     <string name="swipe_log">Record swipes for tuning</string>
     <string name="swipe_log_hint">When on, every swipe that types a word is saved: the finger path and the word you confirmed. The last 1000 swipes are kept, the oldest are dropped as new ones arrive. It stays on the phone only and is never saved in password fields. It is for tuning swipe accuracy; you can export it and it is included in the backup. Off by default.</string>
     <string name="swipe_log_export">Export swipe log (%1$d)</string>

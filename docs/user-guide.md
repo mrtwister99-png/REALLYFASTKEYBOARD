@@ -77,8 +77,8 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 4. **Hlasové povely:** v nastavení → **Hlas** si nastavíš slova nebo krátké fráze (nejvýše čtyři slova), které místo zapsání něco udělají: smazat slovo, smazat naposledy
    nadiktované, nový řádek, Enter, ukončit diktování nebo vložit text. Povel se provede, jakmile domluvíš.
 
-Diktování používá rozpoznávání řeči v telefonu. Bez staženého offline modelu češtiny může systémová služba posílat zvuk na své servery
-(viz [zásady ochrany soukromí](privacy.md)). Diktování lze v nastavení vypnout.
+Diktování používá jen rozpoznávání řeči přímo v telefonu (offline); zvuk nikam neodchází (viz [zásady ochrany soukromí](privacy.md)).
+Potřebuješ stažený offline model češtiny v nastavení telefonu (Hlasové zadávání). Diktování lze v nastavení vypnout.
 
 ## 9. Vzhled
 
@@ -115,7 +115,7 @@ Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zep
 
 Hlavní obrazovka → **Záloha a ladění**:
 
-- **Zálohovat do souboru** uloží jeden soubor s nastavením a styly, osobním slovníkem, opravami, makry, hlasovými povely a přizpůsobením tahů a připnutými položkami schránky. Nepřipnutá historie schránky v něm není.
+- **Zálohovat do souboru** uloží jeden soubor s nastavením a styly, osobním slovníkem, opravami, makry, hlasovými povely a přizpůsobením tahů a připnutými položkami schránky. Nepřipnutá historie schránky v něm není. Makra a připnuté položky se při ukládání nabídnou k **zašifrování heslem** (dvakrát zadat); zapomenuté heslo = tyto dvě části nejdou obnovit. Při obnově zašifrované zálohy aplikace heslo vyžádá, nebo obnoví jen zbytek.
 - **Obnovit ze souboru** se nejdřív zeptá. Nastavení přepíše; slovník, opravy a makra sloučí. Uložené styly 1–5 se také sloučí: tvoje zůstanou, styl ze zálohy se uloží na své číslo (je-li volné), jinak na první volný slot. Když je všech 5 obsazených, aplikace se zeptá, který slot smazat a nahradit stylem ze zálohy (nebo styl přeskočit). Starší záloha bez uložených stylů tvoje styly nezmění.
 
 ## 11. Problémy a rady
@@ -125,7 +125,7 @@ Hlavní obrazovka → **Záloha a ladění**:
 | Klávesnice se nenabízí | Zkontroluj pole se stavem na hlavní obrazovce; musí být zelená ✓ |
 | Tah nic nenapíše | Zapni *Psaní tažením prstu* v *Psaní*; slovník se po startu načítá chvíli, klepání funguje hned |
 | Chybí návrhy | Zapni *Zobrazit lištu návrhů* v *Psaní*; v polích pro hesla se nenabízí nic |
-| Diktování nejde | Povol mikrofon; ověř, že telefon umí rozpoznávání řeči a má stažený český model |
+| Diktování nejde | Povol mikrofon; telefon musí umět offline rozpoznávání řeči (Android 13+) a mít stažený český model |
 | Schránka je prázdná | Plní se jen při aktivní klávesnici fAZT!; zkontroluj, že je zapnutá |
 | Chci začít od nuly | V *Vzhled a rozložení* → *Obnovit původní rozložení*; slovník v *Osobní slovník* → *Smazat celý slovník* |
 

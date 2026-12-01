@@ -27,17 +27,12 @@ Cíl: klávesnice po letech používání (tisíce osobních slov, velká záloh
 | Swipe log | max. 1 000 záznamů, opt-in | Beze změny. |
 | Schránka | 30 nepřipnutých + 100 připnutých, expirace | Beze změny. |
 
-## 3. Šifrovaný export (jen schránka a makra)
+## 3. Šifrovaný export (jen schránka a makra): hotovo ve verzi 1.81
 
-Cíl: v záložním souboru jsou **připnuté položky schránky a makra šifrované**, zbytek (nastavení, slovník, opravy, hlasové povely, kalibrace, záznam tahů) zůstává čitelný JSON jako dnes.
-
-Návrh (k potvrzení):
-
-- Šifrování dělá **Kotlin přes `javax.crypto`** (AES-256-GCM, klíč z hesla přes PBKDF2WithHmacSHA256, náhodná sůl a IV v souboru). Nepřidává se žádná závislost ani Rust crate, což odpovídá pravidlu „nové závislosti jen po dohodě“.
-- Tvar souboru: stejný JSON, jen pole `macros` a `pinned_clips` se přesunou do pole `sealed` (`{salt, iv, data}`). Rust při importu dostane už rozbalený JSON; neposkytne-li uživatel heslo, import proběhne bez maker a připnutých položek a řekne to.
-- Verze zálohy se zvedne na 2 a import verzi kontroluje (bod 2). Záloha verze 1 (bez `sealed`) se dál načte.
-- **Zapomenuté heslo = ztracená makra a připnuté položky.** Aplikace to musí říct před exportem. Heslo se nikde neukládá.
-- Testy: kulatá cesta (export → import se správným heslem), špatné heslo, poškozený soubor, záloha verze 1, záloha s verzí vyšší než umíme.
+V záložním souboru jsou **připnuté položky schránky a makra šifrované heslem** (volitelně při ukládání), zbytek zůstává čitelný JSON. Šifruje Kotlin přes `javax.crypto`
+(AES-256-GCM, PBKDF2-SHA256, 200 000 kol), bez nové závislosti; `BACKUP_VERSION` je 2. Zapomenuté heslo znamená ztracená makra a připnuté položky z té zálohy;
+aplikace to řekne před uložením a heslo se žádá dvakrát. Podrobnosti: [architecture.md](architecture.md), sekce Záloha. Testy: `SealedBackupTest` (kulatá cesta, špatné heslo,
+poškození, zlomyslné parametry, krátké heslo), Rust test importu zálohy s polem `sealed`.
 
 ## 4. Automatická oprava
 
@@ -51,16 +46,11 @@ Pravidla (konzervativní, aby oprava nikdy nepřekvapila):
 - Rozhodování je v Rustu (nová operace `OP_*` a test s pevnou sadou slov); Kotlin jen vymění text. Přepínač zůstává `autocorrect`; jemnější stupně (jen diakritika / konzervativní / agresivní) jen pokud se ukáže potřeba.
 - Nová nastavení jdou podle seznamu v [architecture.md](architecture.md), ale **mimo `STYLE_KEYS`**.
 
-## 5. Diktování úplně offline
+## 5. Diktování úplně offline: hotovo ve verzi 1.81
 
-Rozhodnuto: pryč s cestou přes Google. Dnes `KeyboardService.voiceBackends()` zkouší rozpoznávání v zařízení → aplikaci Google → výchozí službu systému; poslední dvě mohou poslat zvuk na server.
-
-Plán:
-
-- Nechat **jen `createOnDeviceSpeechRecognizer`** s `EXTRA_PREFER_OFFLINE`. Odstranit `BACKEND_GOOGLE` a `BACKEND_DEFAULT`.
-- Když rozpoznávání v zařízení nebo český offline model chybí: jasná hláška („Stáhni offline češtinu v nastavení telefonu“), žádný záložní server. Podle dokumentace Androidu lze stažení modelu vyvolat voláním `SpeechRecognizer.triggerModelDownload` (API 33, `minSdk` je 33); stažení pak dělá systém, ne aplikace, takže aplikace dál nemá `INTERNET`. Ověřit na telefonu.
-- Upravit `privacy.md` (věta o serverech Google / Samsung odpadne) a README, bod 9.
-- Hlasové povely a pravidla diktování (`voice.rs`) se nemění.
+Používá se **jen `createOnDeviceSpeechRecognizer`** s `EXTRA_PREFER_OFFLINE`; cesta přes aplikaci Google i výchozí službu systému je odstraněná (včetně dotazu na balíček Google v manifestu).
+Když offline rozpoznávání nebo český model chybí, aplikace to napíše a diktování nepoběží. Volání na stažení modelu (`SpeechRecognizer.triggerModelDownload`, API 33) zatím není
+použité: model se stahuje v nastavení telefonu. Případné tlačítko „stáhnout model“ je možné vylepšení po ověření na telefonu. `privacy.md` a README upravené.
 
 ## 6. Čeština → angličtina při diktování (otevřená otázka)
 
@@ -86,8 +76,8 @@ Galerie je ale první věc, která potřebuje **server a oprávnění `INTERNET`
 ## 8. Pořadí
 
 1. ~~Kontrola verze zálohy, `ROLLBACK` v `batch`, test úplnosti `STYLE_KEYS`, sjednocení verzí~~ (hotovo 1.81).
-2. Diktování jen offline (malá změna, velký přínos pro soukromí).
-3. Šifrovaný export maker a připnuté schránky.
+2. ~~Diktování jen offline~~ (hotovo 1.81).
+3. ~~Šifrovaný export maker a připnuté schránky~~ (hotovo 1.81).
 4. Bench „pozdní fáze“ (osobní slovník) a podle výsledku index.
 5. Automatická oprava.
 6. Úklid duplicit (styly, barvy, `put_*`), pak rozdělení `KeyboardView.kt`.

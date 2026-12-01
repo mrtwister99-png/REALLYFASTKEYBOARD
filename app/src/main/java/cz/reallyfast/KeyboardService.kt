@@ -4,7 +4,6 @@ package cz.reallyfast
 
 import android.annotation.SuppressLint
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Rect
@@ -49,11 +48,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     SuggestionBar.Callbacks, EmojiPanel.Callbacks, ClipboardPanel.Callbacks, CommandPanel.Callbacks {
 
     private companion object {
-        const val BACKEND_ON_DEVICE = 0
-        const val BACKEND_GOOGLE = 1
-        const val BACKEND_DEFAULT = 2
-        const val GOOGLE_APP = "com.google.android.googlequicksearchbox"
-        const val GOOGLE_RECOGNIZER = "com.google.android.voicesearch.serviceapi.GoogleRecognitionService"
         /** Pauza pred prepoctem navrhu behem psani slova (ms). */
         const val SUGGEST_DELAY_MS = 35L
         const val REATTACH_MAX = 48
@@ -1165,7 +1159,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     // ------------------------------------------------------------------ diktovani
 
     private var recognizer: SpeechRecognizer? = null
-    private var recognizerBackend = -1
     private var dictating = false
     /** Relace diktovani bezi (od podrzeni Enteru, dokud uzivatel nezavre panel krizkem nebo se diktovani nezrusi). */
     private var voiceSession = false
@@ -1177,9 +1170,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private var busyRetried = false
     private var dictationPrefix = ""
     private var dictationCapitalize = false
-    /** Ktera sluzba rozpoznavani se pouzije (index do voiceBackends()); pamatuje se ta, ktera fungovala. */
-    private var backendIndex = -1
-    private var backendAttempts = 0
     private val voiceTimeout = Runnable {
         if (dictating) {
             cancelDictation()
@@ -1187,28 +1177,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
     }
 
-    private val voicePrefs by lazy { getSharedPreferences("reallyfast_voice", MODE_PRIVATE) }
-
     /**
-     * Dostupne sluzby rozpoznavani reci v poradi, v jakem se zkousi:
-     * 1) rozpoznavani primo v zarizeni (Android 12+), 2) sluzba aplikace Google, 3) vychozi sluzba systemu.
-     * Kdyz jedna selze (napr. nema stazenou cestinu), zkusi se dalsi.
+     * Diktovani je jen offline: pouziva se vyhradne rozpoznavani primo v zarizeni (Android 13+).
+     * Zadna sluzba Google ani vychozi sluzba systemu (ty by mohly posilat zvuk na server) se nezkousi.
      */
-    private fun voiceBackends(): List<Int> {
-        val list = ArrayList<Int>(3)
-        try {
-            if (SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) list.add(BACKEND_ON_DEVICE)
-        } catch (_: Throwable) {
-            // nektere systemy tu vyhazuji vyjimku - povazovat za nedostupne
-        }
-        try {
-            packageManager.getPackageInfo(GOOGLE_APP, 0)
-            list.add(BACKEND_GOOGLE)
-        } catch (_: Throwable) {
-            // aplikace Google neni nainstalovana
-        }
-        if (SpeechRecognizer.isRecognitionAvailable(this)) list.add(BACKEND_DEFAULT)
-        return list
+    private fun onDeviceAvailable(): Boolean = try {
+        SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
+    } catch (_: Throwable) {
+        false // nektere systemy tu vyhazuji vyjimku - povazovat za nedostupne
     }
 
     private fun showVoiceStatus(text: String, holdMs: Long = 0) {
@@ -1221,33 +1197,19 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     private fun startListening(): Boolean {
-        val backends = voiceBackends()
-        if (backends.isEmpty()) return false
-        if (backendIndex < 0) backendIndex = voicePrefs.getInt("backend", 0)
-        if (backendIndex >= backends.size) backendIndex = 0
-        val backend = backends[backendIndex]
+        if (!onDeviceAvailable()) return false
         return try {
-            if (recognizer == null || recognizerBackend != backend) {
-                try {
-                    recognizer?.destroy()
-                } catch (_: Throwable) {
-                    // stara sluzba uz nemusi existovat
-                }
-                val r = when (backend) {
-                    BACKEND_ON_DEVICE -> SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
-                    BACKEND_GOOGLE -> SpeechRecognizer.createSpeechRecognizer(this, ComponentName(GOOGLE_APP, GOOGLE_RECOGNIZER))
-                    else -> SpeechRecognizer.createSpeechRecognizer(this)
-                }
+            if (recognizer == null) {
+                val r = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
                 r.setRecognitionListener(recognitionListener)
                 recognizer = r
-                recognizerBackend = backend
             }
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (settings.language.startsWith("cs")) "cs-CZ" else "en-US")
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
-            if (backend == BACKEND_ON_DEVICE) intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             // Ticho pred koncem promluvy: 0 = vychozi chovani sluzby, jinak hodnota z nastaveni (desetiny sekundy).
             val silenceMs = settings.voiceSilenceDs * 100L
             if (silenceMs > 0L) {
@@ -1262,8 +1224,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     /**
-     * Podrzeny Enter: prepis reci na text pres sluzbu rozpoznavani reci v telefonu.
-     * Aplikace sama nema pristup k internetu; zvuk zpracovava zvolena sluzba systemu.
+     * Podrzeny Enter: prepis reci na text pres rozpoznavani reci primo v telefonu (offline).
+     * Aplikace nema pristup k internetu a zadnou jinou sluzbu nepouziva.
      */
     override fun onVoiceStart() {
         if (dictating || searchMode || passwordField || !settings.voiceInput) return
@@ -1288,7 +1250,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         showKeyboard()
         refreshDictationContext(ic)
         dictationText = ""
-        backendAttempts = 0
         busyRetried = false
         voicePaused = false
         voiceSession = true
@@ -1550,8 +1511,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private fun voiceErrorText(error: Int): String = when (error) {
         SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> getString(R.string.voice_nothing)
         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> getString(R.string.voice_permission)
-        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> getString(R.string.voice_error_network)
-        12, 13 -> getString(R.string.voice_error_language) // jazyk neni podporovan / neni stazen
+        // Sit aplikace nepouziva; kdyby sluzba o ni stala, znamena to chybejici offline model.
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, 12, 13 -> getString(R.string.voice_error_language)
         else -> getString(R.string.voice_failed, error)
     }
 
@@ -1604,7 +1565,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 showVoiceStatus(getString(R.string.voice_nothing), 1500)
                 return
             }
-            voicePrefs.edit().putInt("backend", backendIndex).apply() // tahle sluzba funguje
             if (commitDictation(ic, text)) voiceSession = false
             if (voiceSession) {
                 pauseSession()
@@ -1649,22 +1609,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 busyRetried = true
                 handler.postDelayed({ if (dictating && voiceSession && !voicePaused) continueSession() }, 300)
                 return
-            }
-            val permission = error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
-            val backends = voiceBackends().size
-            backendAttempts++
-            if (!quiet && !permission && backendAttempts < backends) {
-                // Tahle sluzba nefunguje (napr. nema cestinu): zkusit dalsi.
-                backendIndex = (backendIndex + 1) % backends
-                if (voiceSession) {
-                    showVoiceStatus(getString(R.string.voice_preparing))
-                    if (startListening()) return
-                } else {
-                    ic?.finishComposingText()
-                    endDictation()
-                    showVoiceStatus(getString(R.string.voice_retry), 3000)
-                    return
-                }
             }
             voiceSession = false
             ic?.finishComposingText()

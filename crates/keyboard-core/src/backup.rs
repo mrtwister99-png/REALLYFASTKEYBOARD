@@ -10,7 +10,10 @@ use crate::voice::VoiceCommand;
 use serde::{Deserialize, Serialize};
 
 pub const APP_NAME: &str = "reallyFAST";
-pub const BACKUP_VERSION: u32 = 1;
+/// 2 = zaloha muze nest pole `sealed` (sifrovana makra a pripnute polozky; sifruje a rozsifruje Kotlin). Rust pole ignoruje.
+pub const BACKUP_VERSION: u32 = 2;
+/// Verze souboru se zaznamem tahu (export zaznamu); nezavisla na zalohe.
+pub const SWIPE_LOG_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]

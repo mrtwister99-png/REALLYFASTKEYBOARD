@@ -6,7 +6,7 @@ a velmi podrobným přizpůsobením vzhledu. Logika je v Rustu (`crates/keyboard
 Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Stav:** verze **1.81** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové a pokryté testy
-(224 testů Rustu + 22 testů v JVM: JNI most, shoda kódů operací, sdílení stylu). Na skutečném telefonu bylo zatím změřeno jen vykreslování v nastavení (viz [docs/audit-1.41.md](docs/audit-1.41.md), aktuální audit je [docs/audit-1.81.md](docs/audit-1.81.md)): build, testy
+(225 testů Rustu + 29 testů v JVM: JNI most, shoda kódů operací, sdílení stylu, šifrování zálohy). Na skutečném telefonu bylo zatím změřeno jen vykreslování v nastavení (viz [docs/audit-1.41.md](docs/audit-1.41.md), aktuální audit je [docs/audit-1.81.md](docs/audit-1.81.md)): build, testy
 a logika jsou ověřené, ale vzhled na displeji, animace a gesta je potřeba projít ručně (viz [Známé limitace](#10-známé-limitace)).
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
@@ -77,7 +77,7 @@ takže nic odeslat nemůže.
 | Jazyk | dlouhý stisk mezerníku: Čeština → English → Čeština · English |
 | Rychlé přidání slova | tlačítko + vlevo v liště návrhů přidá rozepsané nebo poslední slovo do osobního slovníku |
 | Makra a zkratky | tlačítko makra (maskot) otevře seznam vlastních textových bloků; makro se zkratkou se vloží i napsáním zkratky a mezery (`mfg` → „S pozdravem“); v textu lze použít `{datum}` a `{cas}`; makro lze přiřadit i přímo klávese (na klik nebo na podržení) a každé má vlastní obrázek |
-| Diktování | podržení Enteru spustí diktování; po každé větě se pozastaví a pokračuje se ▶; křížek ho ukončí; vlastní hlasové povely (smazat slovo, nový řádek, vložit text …); postupně zkouší rozpoznávání v zařízení, službu aplikace Google a výchozí službu systému |
+| Diktování | podržení Enteru spustí diktování; po každé větě se pozastaví a pokračuje se ▶; křížek ho ukončí; vlastní hlasové povely (smazat slovo, nový řádek, vložit text …); jen offline rozpoznávání přímo v telefonu |
 | Rychlá nabídka | podržení `?123`: emoji, schránka, nastavení klávesnice |
 | Schránka | historie 30 položek, automatické mazání (výchozí 60 min), připnutí, smazání všeho, hesla a kódy se neukládají |
 | Emoji | nedávné, smajlíci, zvířata, jídlo, aktivity, symboly + hledání podle názvu (česky i anglicky) |
@@ -162,9 +162,9 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (224 testů + testy bin a benchů)
+scripts/ci.sh                      # cargo test (225 testů + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 22 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu)
+gradlew.bat :app:testDebugUnitTest # 29 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):
@@ -223,10 +223,11 @@ cargo run --release --bin tune -- ../../app/src/main/assets/dictionary.bin <soub
 Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 - Manifest obsahuje `VIBRATE` a `RECORD_AUDIO`, **ne** `INTERNET`; žádná síťová knihovna v projektu není.
-- Diktování používá systémovou službu rozpoznávání řeči (na Androidu 13+ přednostně rozpoznávání v zařízení; záložní služba Google a výchozí služba systému se podle [roadmapy](docs/roadmap.md) odstraní).
-  Zvuk zpracovává tato služba systému podle svého nastavení – pokud v telefonu není offline model češtiny,
-  může ho služba (Google / Samsung) posílat na své servery. Mikrofon se zapíná jen při diktování;
-  diktování jde vypnout v nastavení a oprávnění k mikrofonu odebrat v systému.
+- Diktování je **jen offline**: používá výhradně rozpoznávání řeči přímo v telefonu (Android 13+, stažený offline model češtiny).
+  Žádná služba Google ani výchozí služba systému se nepoužije, takže zvuk nikam neodchází. Když offline rozpoznávání nebo český model
+  chybí, aplikace to řekne a diktování nepoběží. Mikrofon se zapíná jen při diktování; diktování jde vypnout v nastavení.
+- Záloha do souboru je čitelný JSON; **makra a připnuté položky schránky jde při ukládání zašifrovat heslem** (AES-256-GCM, klíč z hesla přes
+  PBKDF2-SHA256, jen platformní `javax.crypto`). Heslo se neukládá; zapomenuté heslo znamená, že tyto dvě části nejdou obnovit.
 - Data jsou v privátním adresáři aplikace (`settings.json`, `reallyfast.db`), zálohy a přenos do jiného
   zařízení systémem jsou vypnuté, při odinstalaci se vše smaže.
 - Osobní slovník **není šifrován na úrovni aplikace**: SQLCipher vyžaduje křížovou kompilaci OpenSSL
@@ -238,7 +239,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 - **Netestováno na reálném zařízení** – včetně vzhledu, animací, bublin, stínů, efektů a gest. Ověřeno: build APK,
   Rust testy, JNI most v JVM. Chování v aplikacích a vzhled na displeji je potřeba vyzkoušet na telefonu.
-- Diktování závisí na službě rozpoznávání řeči v telefonu (kvalita češtiny, offline dostupnost); v polích pro hesla je vypnuté.
+- Diktování závisí na offline rozpoznávání řeči v telefonu (kvalita češtiny, stažený model); bez něj nejde. V polích pro hesla je vypnuté.
 - Švih nahoru/dolů (Caps / schovat) musí být rychlý, dlouhý a téměř svislý; výjimečně se může splést
   se swipe psaním svislého slova. Lze vypnout.
 - Dlouhý stisk mezerníku přepíná jazyk až po delší prodlevě (min. 500 ms), aby nekolidoval s tahem kurzoru.

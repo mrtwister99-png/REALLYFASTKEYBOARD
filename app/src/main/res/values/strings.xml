@@ -11,12 +11,10 @@
     <string name="voice_processing">Přepisuji…</string>
     <string name="voice_nothing">Nic jsem neslyšel</string>
     <string name="voice_failed">Diktování se nepovedlo (chyba %1$d)</string>
-    <string name="voice_unavailable">Rozpoznávání řeči v telefonu není dostupné</string>
+    <string name="voice_unavailable">Offline rozpoznávání řeči v telefonu není dostupné</string>
     <string name="voice_permission">Pro diktování povol mikrofon</string>
     <string name="voice_preparing">Připravuji mikrofon…</string>
-    <string name="voice_retry">Zkouším jinou službu rozpoznávání – podrž Enter znovu</string>
-    <string name="voice_error_network">Služba rozpoznávání potřebuje internet</string>
-    <string name="voice_error_language">Čeština není ve službě rozpoznávání stažená</string>
+    <string name="voice_error_language">Offline čeština není v telefonu stažená (Nastavení telefonu, Hlasové zadávání)</string>
     <string name="macros">Makra</string>
     <string name="macros_edit">Upravit makra…</string>
     <string name="macros_open">Makra a zkratky</string>
@@ -115,7 +113,7 @@
     <string name="paint_more_hint">Přepíná mezi třemi a šesti barvami efektu Barvy.</string>
     <string name="voice_silence">Ticho před koncem diktování</string>
     <string name="voice_silence_default">Výchozí</string>
-    <string name="voice_silence_hint">Jak dlouhé ticho ukončí poslech. Výchozí = nastavení systému; některé služby rozpoznávání hodnotu ignorují.</string>
+    <string name="voice_silence_hint">Jak dlouhé ticho ukončí poslech. Výchozí = nastavení systému; některé verze rozpoznávání hodnotu ignorují.</string>
     <string name="share_design">Sdílet design</string>
     <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: v Záloze a obnově ho zadá do „Zadat kód“.</string>
     <string name="share_failed">Kód se nepodařilo vytvořit.</string>
@@ -186,7 +184,7 @@
     <string name="sec_backup">Ladění</string>
     <string name="backup_open">Záloha a obnovení</string>
     <string name="backup_how">Jak to funguje: „Uložit“ zapíše nastavení klávesnice, osobní slovník, opravy, makra, přizpůsobení swipe a záznam tahů do jednoho souboru. „Obnovit“ ho načte zpět: nastavení se přepíše (uložené styly 1–5 se sloučí s těmi, co už máš), slovník a makra se sloučí s tím, co už máš. Z historie schránky jsou v záloze jen připnuté položky (až 100).</string>
-    <string name="backup_privacy">Žádná data nikam neodcházejí: klávesnice nemá přístup k internetu a soubor ukládáš a načítáš sám, kam chceš. Vše zůstává jen u tebe. Záloha není šifrovaná, ukládej ji na bezpečné místo.</string>
+    <string name="backup_privacy">Žádná data nikam neodcházejí: klávesnice nemá přístup k internetu a soubor ukládáš a načítáš sám, kam chceš. Vše zůstává jen u tebe. Makra a připnuté položky schránky můžeš při ukládání zašifrovat heslem; zbytek zálohy je čitelný, ukládej ji na bezpečné místo.</string>
     <string name="backup_export">Uložit nastavení klávesnice (export)</string>
     <string name="backup_import">Obnovit nastavení klávesnice (import)</string>
     <string name="backup_exported">Záloha uložena</string>
@@ -195,6 +193,19 @@
     <string name="backup_restore">Obnovit</string>
     <string name="backup_restored">Obnoveno, přijatých slov: %1$d</string>
     <string name="backup_restore_failed">Soubor není platná záloha fAZT!</string>
+    <string name="backup_seal_title">Zašifrovat makra a připnuté položky?</string>
+    <string name="backup_seal_info">Makra a připnuté položky schránky se uloží zašifrované heslem; zbytek zálohy zůstane čitelný. Heslo se nikde neukládá: když ho zapomeneš, makra a připnuté položky z této zálohy nejdou obnovit.</string>
+    <string name="backup_password">Heslo</string>
+    <string name="backup_password2">Heslo znovu</string>
+    <string name="backup_seal_yes">Zašifrovat</string>
+    <string name="backup_seal_no">Bez šifrování</string>
+    <string name="backup_password_short">Heslo musí mít aspoň %1$d znaků</string>
+    <string name="backup_password_mismatch">Hesla se neshodují</string>
+    <string name="backup_unlock_title">Zašifrovaná záloha</string>
+    <string name="backup_unlock_info">Záloha obsahuje zašifrovaná makra a připnuté položky. Zadej heslo, nebo obnov jen zbytek.</string>
+    <string name="backup_unlock">Odemknout</string>
+    <string name="backup_unlock_skip">Bez nich</string>
+    <string name="backup_wrong_password">Špatné heslo nebo poškozený soubor</string>
     <string name="swipe_log">Záznam tahů pro ladění</string>
     <string name="swipe_log_hint">Když je zapnuto, ukládá se každý tah, kterým napíšeš slovo: dráha prstu a slovo, které jsi potvrdil. Uchovává se posledních 1000 tahů, nejstarší se průběžně mažou. Zůstává jen v telefonu a nikdy se neukládá v polích pro hesla. Slouží k ladění přesnosti psaní tahem; můžeš ho exportovat a je i v záloze. Ve výchozím stavu je vypnuto.</string>
     <string name="swipe_log_export">Exportovat záznam tahů (%1$d)</string>

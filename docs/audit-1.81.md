@@ -61,8 +61,7 @@ dlouhém psaní, velký osobní slovník (5 000 a víc slov), release build.
    už nenabízí): dokud uživatelé mají staré `settings.json`, musí zůstat. Doporučuju je dát na jedno místo s komentářem „od verze X lze smazat“.
 6. **Docs byly zastaralé**: počet `OP_*` (50 → 59), počet nastavení (94 → 125 klíčů), počty testů (215 → 221 Rust, 20 → 22 JVM), verze v README (1.47.1 → 1.75),
    chyběly `key_width_dp`, `trail_width_dp`, `trace_text_color(2)`. Opraveno.
-7. **Diktování a soukromí**: kód zkouší zařízení → aplikaci Google → výchozí službu systému (`KeyboardService.voiceBackends`). Poslední dvě mohou posílat zvuk na
-   servery. Tvé rozhodnutí „vše offline“ znamená nechat jen rozpoznávání v zařízení; viz roadmap.
+7. **Diktování a soukromí**: vyřešeno ve verzi 1.81, diktování používá jen rozpoznávání v zařízení; cesta přes Google a výchozí službu systému je pryč.
 8. **Soukromí – drobnost**: `looks_like_password` nechytí víceslovné heslo ani token delší než 64 znaků; je to vlastnost heuristiky a stojí za jednu větu v `privacy.md`
    (už je tam „hesla a kódy se neukládají“, ale nepřesně).
 9. **`KeyboardView.kt` (4 478 řádků)**: kreslení efektů, dotyk, TalkBack a stav v jednom souboru. Po zmrazení vzhledu je vhodná chvíle rozdělit
@@ -75,6 +74,7 @@ dlouhém psaní, velký osobní slovník (5 000 a víc slov), release build.
 - Import zálohy odmítne `version > BACKUP_VERSION` (test `import_rejects_newer_backup_version_and_foreign_app`).
 - `Storage::batch` vrací transakci při panice nebo selhání `COMMIT` (test `batch_rolls_back_after_panic_and_next_batch_works`).
 - Test `every_setting_is_style_or_listed_as_non_style`: každý nový klíč `Settings` musí být ve `STYLE_KEYS` / `SHARE_EXTRA_KEYS`, nebo v `NON_STYLE_KEYS`.
+- Diktování jen offline a šifrování maker a připnuté schránky v záloze (viz [roadmap.md](roadmap.md), body 3 a 5).
 - Verze sjednocené: `versionName` 1.81, `versionCode` 98, `Cargo.toml` 1.81.0.
 - Pozn.: test `saving_a_macro_returns_its_id` používá globální engine a při samostatném spuštění selže i bez mých změn (závisí na pořadí testů); v celé sadě prochází.
 

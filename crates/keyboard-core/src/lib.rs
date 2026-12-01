@@ -532,7 +532,7 @@ impl Engine {
     pub fn export_swipe_log(&self) -> String {
         let file = storage::SwipeLogFile {
             app: backup::APP_NAME.to_string(),
-            version: backup::BACKUP_VERSION,
+            version: backup::SWIPE_LOG_VERSION,
             swipes: self.storage.swipe_log_list(),
         };
         serde_json::to_string(&file).unwrap_or_else(|_| "{}".to_string())
@@ -1784,5 +1784,18 @@ mod tests {
         assert!(e.import_backup(&current) >= 0);
         // zaloha bez pole version (nejstarsi) se dal nacte
         assert!(e.import_backup(r#"{"app":"reallyFAST"}"#) >= 0);
+    }
+
+    #[test]
+    fn backup_with_sealed_field_imports_the_readable_part() {
+        // pole `sealed` (sifrovana makra a pripnute polozky) Rust nezna a ignoruje; zbytek se nacte
+        let mut e = Engine::with_storage(Storage::in_memory(), NOW);
+        let json = format!(r#"{{"app":"reallyFAST","version":{},"settings":{{"theme":"light"}},"sealed":{{"v":1,"data":"xx"}}}}"#, backup::BACKUP_VERSION);
+        assert!(e.import_backup(&json) >= 0);
+        assert_eq!(e.settings().theme, "light");
+        assert!(e.macros().is_empty());
+        // export nese aktualni verzi zalohy
+        let v: serde_json::Value = serde_json::from_str(&e.export_backup(NOW)).unwrap();
+        assert_eq!(v["version"], backup::BACKUP_VERSION);
     }
 }
