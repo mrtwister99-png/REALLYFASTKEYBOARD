@@ -93,14 +93,11 @@ class KeyboardView(context: Context) : View(context) {
         var tapAt = 0L
         var cutAt = 0L
         var cutTilt = 0f
-        var slideC = 1f
-        var slideS = 0f
         var flipAt = 0L
         var flipTarget = 0f
         var flipMix = 0f
         /** Poradi pismene ve slove pri otoceni po tahu (stridani prvni a druhe barvy). */
         var flipIdx = 0
-        var slideAt = 0L
         var passAt = 0L
         var passTarget = 0f
 
@@ -496,7 +493,6 @@ class KeyboardView(context: Context) : View(context) {
     private var charOutlineCol = 0
     private var keyWidthDp = 0
     private var cutEffect = false
-    private var slideEffect = false
     private var customFont: Typeface? = null
     private var customFontName: String? = null
     private var dashedTrail = false
@@ -624,7 +620,7 @@ class KeyboardView(context: Context) : View(context) {
     private var digitTextShader: LinearGradient? = null
     private var tapTextShader: LinearGradient? = null
     private var tapOutShader: LinearGradient? = null
-    // Smer efektu Slide (kosinus a sinus uhlu) a styl stopy "otoceni pismen".
+    // Styl stopy "otoceni pismen".
     private var glowFlipStyle = false
     private var labelExtra = 0f
     private var digitExtra = 0f
@@ -858,7 +854,6 @@ class KeyboardView(context: Context) : View(context) {
         glitchEffect = s.tapEffect == "glitch"
         ghostEffect = s.tapEffect == "ghost"
         cutEffect = s.tapEffect == "cut"
-        slideEffect = s.tapEffect == "slide"
         orbitEffect = s.tapEffect == "orbit"
         // Plazma je shader (Android 13+); na starsim systemu nebo kdyz se shader nepodari prelozit se chova jako Neon.
         plasmaEffect = s.tapEffect == "plasma"
@@ -1813,21 +1808,6 @@ class KeyboardView(context: Context) : View(context) {
                 if (k.neonAt > 0L) animating = true
                 keyColor = tint(keyColor, nc, neonA)
             }
-            if (k.ghostAt != 0L) {
-                // Duch: za klavesou se rozbehnou 3 dozvuky (obrysy, shader), kazdy o kousek pozdeji, rostou a miznou.
-                val gt = now - k.ghostAt
-                if (gt >= GHOST_MS + (GHOST_ECHOES - 1) * GHOST_STEP_MS) {
-                    k.ghostAt = 0L
-                } else {
-                    animating = true
-                    val gfx2 = ghostFx
-                    if (gfx2 != null && gt >= 0L) {
-                        val gpad = 18f * density
-                        val gc2 = if (k.ghostCol2 != 0) k.ghostCol2 else nc
-                        gfx2.draw(canvas, cx - hw - gpad, cy - hh - gpad, 2f * (hw + gpad), 2f * (hh + gpad), radius, gpad, gt.toFloat(), GHOST_MS.toFloat(), GHOST_STEP_MS.toFloat(), nc, gc2, density)
-                    }
-                }
-            }
             if (dimKey) keyColor = tint(keyColor, theme.background, 0.7f)
             if (gradKey) {
                 // Prechod z barvy klavesy do druhe barvy: platno se posune na stred klavesy, kde je shader vystredeny.
@@ -1995,7 +1975,6 @@ class KeyboardView(context: Context) : View(context) {
                     ringFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, rt / rdur.toFloat(), k.ringX * 2f * hw, k.ringY * 2f * hh, if (k.ringBad) 2f else 1f, rc)
                 }
             }
-            if (k.slideAt != 0L) { val st = now - k.slideAt; if (st >= 420L) k.slideAt = 0L else animating = true }
             if (deleteFillStart != 0L && deleteKey === k) {
                 val dt = now - deleteFillStart
                 if (dt >= 700L) { deleteFillStart = 0L; deleteKey = null } else { animating = true; val fillQ = (dt / 300f).coerceIn(0f, 1f); val h = hh * 2f; fill.color = (0xFFFF3B30.toInt() and 0x00FFFFFF) or ((255f * 0.85f).toInt() shl 24); canvas.save(); canvas.clipRect(cx - hw, cy + hh - h * fillQ, cx + hw, cy + hh); canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh,radius, radius, fill); canvas.restore() }
@@ -2096,32 +2075,20 @@ class KeyboardView(context: Context) : View(context) {
                     // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.
                     val offX = if (labelX == 0.5f) 0f else (labelX - 0.5f) * 2f * max(0f, hw - labelSize * 0.3f - 2f * density)
                     val offY = if (labelY == 0.5f) 0f else (labelY - 0.5f) * 2f * max(0f, hh - labelSize * 0.36f - 2f * density)
-                    var slideDx = 0f
-                    var slideDy = 0f
-                    if (k.slideAt != 0L) {
-                        val st = now - k.slideAt
-                        val q = (st / 420f).coerceIn(0f, 1f)
-                        // Znak odjede ve zvolenem smeru (po 30 stupnich) a vrati se.
-                        val dist = abs(k.slideC) * hw * 2f + abs(k.slideS) * hh * 2f + 20f * density
-                        val f = if (q < 0.5f) q * 2f else 1f - (q - 0.5f) * 2f
-                        slideDx = k.slideC * f * dist
-                        slideDy = k.slideS * f * dist
-                        textPaint.alpha = ((255f * (1f - q * 0.5f)).toInt()).coerceIn(0, 255)
-                    }
                     var deleteDx = 0f
                     if (deleteFillStart != 0L && deleteKey === k) { val dt = now - deleteFillStart; if (dt > 300L) { val q = ((dt - 300L) / 400f).coerceIn(0f, 1f); val dir = if (cx < width / 2f) 1f else -1f; deleteDx = dir * q * (hw * 2f + 20f * density); textPaint.alpha = ((255f * (1f - q)).toInt()).coerceIn(0, 255) } }
-                    val totalDx = slideDx + deleteDx
+                    val totalDx = deleteDx
                     val passRot = flipRotation(k, now)
                     if (k.flipAt != 0L) animating = true
                     if (popTime >= 0L) {
                         canvas.save()
-                        canvas.scale(popS, popS, cx + offX, cy + offY + shift + slideDy)
+                        canvas.scale(popS, popS, cx + offX, cy + offY + shift)
                         textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
                     }
                     if (grad) {
                         // Shader je vystredeny na nulu: platno se posune na stred znaku.
                         canvas.save()
-                        canvas.translate(cx + offX + totalDx, cy + offY + shift + slideDy)
+                        canvas.translate(cx + offX + totalDx, cy + offY + shift)
                         textPaint.shader = gShader
                         if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
                         if (charOutlineOn) drawCharOutline(canvas, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
@@ -2130,15 +2097,15 @@ class KeyboardView(context: Context) : View(context) {
                         textPaint.shader = null
                         canvas.restore()
                     } else {
-                        if (passRot != 0f) canvas.save().also { canvas.rotate(passRot, cx + offX + totalDx, cy + offY + shift + slideDy - (textPaint.ascent() + textPaint.descent()) / 2f) }
-                        if (charOutlineOn) drawCharOutline(canvas, cx + offX + totalDx, cy + offY + shift + slideDy - (textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
-                        canvas.drawText(charBuf, 0, n, cx + offX + totalDx, cy + offY + shift + slideDy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+                        if (passRot != 0f) canvas.save().also { canvas.rotate(passRot, cx + offX + totalDx, cy + offY + shift - (textPaint.ascent() + textPaint.descent()) / 2f) }
+                        if (charOutlineOn) drawCharOutline(canvas, cx + offX + totalDx, cy + offY + shift - (textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
+                        canvas.drawText(charBuf, 0, n, cx + offX + totalDx, cy + offY + shift - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
                         if (passRot != 0f) canvas.restore()
                     }
                     if (tapGradA > 0f) {
                         // Barva znaku po klepnuti s druhou barvou: prechod uvnitr znaku (shora dolu), pres zakladni vykresleni.
                         canvas.save()
-                        canvas.translate(cx + offX + totalDx, cy + offY + shift + slideDy)
+                        canvas.translate(cx + offX + totalDx, cy + offY + shift)
                         if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
                         textPaint.shader = tapTextShader
                         textPaint.color = WHITE
@@ -2206,6 +2173,29 @@ class KeyboardView(context: Context) : View(context) {
                     val box = hh * 8.6f
                     pfx.draw(canvas, cx - box / 2f, cy - box / 2f, box, popTime.toFloat(), k.popSeed * 1000f, hw, hh, density, radius, nc, baseCol)
                 }
+            }
+        }
+
+        // Duch: dozvuky se kresli az po vsech klavesach, aby prosly pres sousedni klavesy na obe strany (doleva i doprava).
+        val gfx2 = ghostFx
+        if (gfx2 != null) {
+            val gpad = 18f * density
+            for (k in keys) {
+                if (k.ghostAt == 0L) continue
+                val gt = now - k.ghostAt
+                if (gt >= GHOST_MS + (GHOST_ECHOES - 1) * GHOST_STEP_MS) {
+                    k.ghostAt = 0L
+                    continue
+                }
+                animating = true
+                if (gt < 0L) continue
+                val gcx = k.vx + k.vw / 2f
+                val gcy = k.y + k.h / 2f
+                val ghw = k.vw / 2f - padX
+                val ghh = k.h / 2f - padY
+                val gn = if (k.neonCol != 0) k.neonCol else neon
+                val gc2 = if (k.ghostCol2 != 0) k.ghostCol2 else gn
+                gfx2.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, gt.toFloat(), GHOST_MS.toFloat(), GHOST_STEP_MS.toFloat(), gn, gc2, density)
             }
         }
 
@@ -3831,12 +3821,6 @@ class KeyboardView(context: Context) : View(context) {
                     k.neonCol = nextNeon()
                     k.cutTilt = (random.nextFloat() - 0.5f) * 50f
                     k.cutAt = now
-                } else if (slideEffect) {
-                    k.neonCol = nextNeon()
-                    val slideAng = random.nextFloat() * 2f * PI.toFloat()
-                    k.slideC = cos(slideAng)
-                    k.slideS = sin(slideAng)
-                    k.slideAt = now
                 } else {
                     k.neonCol = nextNeon()
                     k.neonAt = -1L

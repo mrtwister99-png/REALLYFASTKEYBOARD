@@ -429,12 +429,46 @@ abstract class SettingsScreen : BaseScreen() {
         }
         col.addView(list, rowParams())
         head.setOnClickListener {
-            keepInPlace(head) { open(list.visibility != View.VISIBLE) }
+            if (list.visibility != View.VISIBLE) {
+                open(true)
+                revealList(head, list)
+            } else {
+                keepInPlace(head) { open(false) }
+            }
             if (touchKey.isNotEmpty()) onSettingTouched(touchKey, col)
         }
         box.addView(col, rowParams())
         paint()
         refreshers.add { paint() }
+    }
+
+    /**
+     * Po rozbaleni seznamu se obsah posune nahoru tak, aby bylo videt co nejvic polozek;
+     * radek `head` (nadpis seznamu) ale zustane na obrazovce.
+     */
+    private fun revealList(head: View, list: View) {
+        var p = head.parent
+        while (p != null && p !is ScrollView) p = p.parent
+        val sv = p as? ScrollView ?: return
+        list.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                list.viewTreeObserver.removeOnPreDrawListener(this)
+                val a = IntArray(2)
+                val b = IntArray(2)
+                sv.getLocationInWindow(a)
+                head.getLocationInWindow(b)
+                val svTop = a[1]
+                val svBottom = a[1] + sv.height
+                val headTop = b[1]
+                list.getLocationInWindow(b)
+                val listBottom = b[1] + list.height
+                val over = listBottom + dp(12f) - svBottom
+                val room = headTop - svTop - dp(8f)
+                val d = minOf(over, room)
+                if (d > 0) sv.smoothScrollBy(0, d)
+                return true
+            }
+        })
     }
 
     /**

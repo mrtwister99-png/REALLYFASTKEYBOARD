@@ -43,7 +43,7 @@ class LanternTest {
             { swapSymbols() },
             { change("trail_style", "fire") },
             { change("trail_width_dp", 11) },
-            { change("tap_effect", "slide") },
+            { change("tap_effect", "cut") },
             { change("neon_color", "#000000") },
             { change("outline_width_dp", 5) },
             { change("digit_text_color", "#FFFFFF") },

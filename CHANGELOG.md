@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.84 – 2026-12-02
+Efekt Slide je zrušen (uložená hodnota se vrátí na Neon), Duch prochází přes sousední klávesy na obě strany (kreslí se po všech klávesách), rozbalený seznam efektů se posune tak, aby byl vidět celý, a chycený posuvník je průhledný a o třetinu menší.
+
 ## 1.83 – 2026-12-01
 Chybí-li offline model řeči, diktování zkusí spustit jeho stažení (systémová služba), nebo otevře nastavení hlasového zadávání; vypnutý obrys speciálních kláves je opravdu bez obrysu; O aplikaci bez řádku s verzí a sestavením (verze zůstává za názvem); kontakt na autora v zásadách soukromí a README.
 

@@ -90,7 +90,7 @@ object Lantern {
             private fun swapShift(j: JSONObject) = j.optBoolean("swap_shift_delete", false)
             private fun fire(j: JSONObject) = j.optString("trail_style") == "fire"
             private fun wide(j: JSONObject) = j.optInt("trail_width_dp", -1) == 11
-            private fun slide(j: JSONObject) = j.optBoolean("key_glow", true) && j.optString("tap_effect") == "slide"
+            private fun slide(j: JSONObject) = j.optBoolean("key_glow", true) && j.optString("tap_effect") == "cut"
             private fun black(j: JSONObject) = hex(j, "neon_color") == "000000"
             private fun outline5(j: JSONObject) = j.optInt("outline_width_dp", -1) == 5
             private fun white(j: JSONObject) = hex(j, "digit_text_color") == "ffffff"

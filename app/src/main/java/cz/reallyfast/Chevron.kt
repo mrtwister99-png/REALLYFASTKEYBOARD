@@ -847,10 +847,14 @@ class GlitchThumb(sizePx: Int, private val color: Int, private val host: View) :
         if (!glitching) {
             rect.set(cx - sizePx / 2f, cy - sizePx / 2f, cx + sizePx / 2f, cy + sizePx / 2f)
             if (held) {
-                // Chyceny posuvnik: jen obrys, bez vyplne.
-                val sw = 2f * d
+                // Chyceny posuvnik: o tretinu mensi, pruhledny (jen slaba vypln a jemny obrys), aby neprekryval nahled.
+                val sw = 1.5f * d
+                val shrink = sizePx / 6f
+                rect.inset(shrink, shrink)
+                fillPaint.color = (color and 0x00FFFFFF) or (0x22 shl 24)
+                canvas.drawRoundRect(rect, 3f * d, 3f * d, fillPaint)
                 linePaint.strokeWidth = sw
-                linePaint.color = color
+                linePaint.color = (color and 0x00FFFFFF) or (0x99 shl 24)
                 rect.inset(sw / 2f, sw / 2f)
                 canvas.drawRoundRect(rect, 3f * d, 3f * d, linePaint)
             } else {
