@@ -20,7 +20,10 @@ import android.os.VibratorManager
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.widget.Toast
 import android.speech.RecognitionListener
+import android.speech.RecognitionSupport
+import android.speech.RecognitionSupportCallback
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.text.InputType
@@ -1267,6 +1270,78 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         false // nektere systemy tu vyhazuji vyjimku - povazovat za nedostupne
     }
 
+    /** Otevre nastaveni hlasoveho zadavani v telefonu (kde se stahuje offline rec); nejde-li, aspon hlavni nastaveni. */
+    private fun openVoiceSettings() {
+        val ok = try {
+            startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (_: Throwable) {
+            try {
+                startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
+        if (ok) {
+            requestHideSelf(0)
+            Toast.makeText(this, R.string.voice_open_settings, Toast.LENGTH_LONG).show()
+        } else {
+            showVoiceStatus(getString(R.string.voice_error_language), 3500)
+        }
+    }
+
+    /**
+     * Offline model reci chybi: telefon se zepta, jestli ho umi stahnout (systemova sluzba, aplikace sama nic nestahuje
+     * a internet nepouziva). Kdyz ano, stahovani se spusti; kdyz ne (nebo to nejde zjistit), otevre se nastaveni
+     * hlasoveho zadavani, kde se model stahuje rucne.
+     */
+    private fun offerSpeechModel() {
+        val tag = if (settings.language.startsWith("cs")) "cs-CZ" else "en-US"
+        val lang = tag.substring(0, 2)
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
+        try {
+            val rec = recognizer ?: if (onDeviceAvailable()) {
+                SpeechRecognizer.createOnDeviceSpeechRecognizer(this).also {
+                    it.setRecognitionListener(recognitionListener)
+                    recognizer = it
+                }
+            } else {
+                null
+            }
+            if (rec == null) {
+                openVoiceSettings()
+                return
+            }
+            rec.checkRecognitionSupport(intent, mainExecutor, object : RecognitionSupportCallback {
+                override fun onSupportResult(support: RecognitionSupport) {
+                    val has = { l: List<String> -> l.any { it.startsWith(lang, ignoreCase = true) } }
+                    when {
+                        has(support.installedOnDeviceLanguages) -> showVoiceStatus(getString(R.string.voice_try_again), 3000)
+                        has(support.pendingOnDeviceLanguages) -> showVoiceStatus(getString(R.string.voice_model_downloading), 4000)
+                        has(support.supportedOnDeviceLanguages) -> {
+                            try {
+                                rec.triggerModelDownload(intent)
+                                showVoiceStatus(getString(R.string.voice_model_downloading), 4000)
+                            } catch (_: Throwable) {
+                                openVoiceSettings()
+                            }
+                        }
+                        else -> openVoiceSettings()
+                    }
+                }
+
+                override fun onError(error: Int) {
+                    openVoiceSettings()
+                }
+            })
+        } catch (_: Throwable) {
+            openVoiceSettings()
+        }
+    }
+
     private fun showVoiceStatus(text: String, holdMs: Long = 0) {
         if (searchMode) return // pole hledani / opravy ma prednost, stav by se ukazal jen v neviditelne radce
         voiceStatus = true
@@ -1340,6 +1415,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (!startListening()) {
             endDictation()
             showVoiceStatus(getString(R.string.voice_unavailable), 3000)
+            // Telefon offline rozpoznavani nema vubec: nabidne se nastaveni, kde se zapina / stahuje.
+            if (!onDeviceAvailable()) handler.postDelayed({ openVoiceSettings() }, 1200)
         }
     }
 
@@ -1592,7 +1669,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> getString(R.string.voice_nothing)
         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> getString(R.string.voice_permission)
         // Sit aplikace nepouziva; kdyby sluzba o ni stala, znamena to chybejici offline model.
-        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, 12, 13 -> getString(R.string.voice_error_language)
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
+        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> getString(R.string.voice_error_language)
         else -> getString(R.string.voice_failed, error)
     }
 
@@ -1693,6 +1771,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             voiceSession = false
             ic?.finishComposingText()
             endDictation()
+            if (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ||
+                error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT
+            ) {
+                // Chybi offline model jazyka: zkusi se stahnout, nebo se otevre nastaveni telefonu.
+                showVoiceStatus(voiceErrorText(error), 2500)
+                offerSpeechModel()
+                return
+            }
             showVoiceStatus(voiceErrorText(error), 3500)
         }
     }

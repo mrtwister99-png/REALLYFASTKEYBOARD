@@ -32,15 +32,6 @@ class AboutActivity : SubScreen() {
         name.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         name.setPadding(dp(6f), dp(18f), 0, 0)
         container.addView(name, rowParams())
-        // Verze a cislo sestaveni zvlast a citelne (v nadpisu je jen drobne).
-        val build = try {
-            packageManager.getPackageInfo(packageName, 0).longVersionCode
-        } catch (_: Throwable) {
-            0L
-        }
-        val ver = label(getString(R.string.about_version, version.ifEmpty { "?" }, build), 15f, text)
-        ver.setPadding(dp(6f), dp(4f), 0, 0)
-        container.addView(ver, rowParams())
         val tag = label(getString(R.string.about_tagline), 14f, dim)
         tag.setPadding(dp(6f), 0, 0, 0)
         container.addView(tag, rowParams())

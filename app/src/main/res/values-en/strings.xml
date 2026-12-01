@@ -19,6 +19,9 @@
     <string name="voice_permission">Allow the microphone to dictate</string>
     <string name="voice_preparing">Preparing microphone…</string>
     <string name="voice_error_language">The offline language is not downloaded on this phone (phone settings, Voice input)</string>
+    <string name="voice_model_downloading">Downloading the speech model to the phone, try again in a moment</string>
+    <string name="voice_try_again">The model is on the phone, try dictating again</string>
+    <string name="voice_open_settings">Download offline speech in the voice input settings, then come back</string>
     <string name="macros">Macros</string>
     <string name="macros_edit">Edit macros…</string>
     <string name="macros_open">Macros and shortcuts</string>
@@ -89,7 +92,6 @@
     <string name="auto_replace_hint">Space or punctuation after an unknown word fixes it by itself when the fix is clear. Backspace right after the fix brings back your original word, and it will not be fixed again. To keep a word as typed, tap the first suggestion in the bar. Works only while corrections are on.</string>
     <string name="autosave_style">Autosave</string>
     <string name="autosave_style_hint">Changes to the look and layout are saved to the selected profile by themselves. Off: you save with the Save button.</string>
-    <string name="about_version">Version %1$s (build %2$d)</string>
     <string name="auto_diacritics_hint">After a space, an unknown word without accents is fixed (e.g. kdyz → když). Known words stay as typed.</string>
     <string name="predictions">Predict the next word</string>
     <string name="show_suggestions">Show suggestion bar</string>
@@ -304,7 +306,7 @@
     <string name="tap_text_color2">Second character color after tap</string>
     <string name="outline_tap_color2">Second outline color after tap</string>
     <string name="special_outline">Outline on special keys</string>
-    <string name="special_outline_hint">Shift, ?123 and delete get an outline in the accent color</string>
+    <string name="special_outline_hint">On: Shift, ?123 and delete have an outline in the accent color. Off: they have no outline at all.</string>
     <string name="tap_effect_paint">Colors</string>
     <string name="tap_effect_ghost">Ghost</string>
     <string name="glow_style_cut">Cut</string>

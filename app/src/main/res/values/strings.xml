@@ -15,6 +15,9 @@
     <string name="voice_permission">Pro diktování povol mikrofon</string>
     <string name="voice_preparing">Připravuji mikrofon…</string>
     <string name="voice_error_language">Offline čeština není v telefonu stažená (Nastavení telefonu, Hlasové zadávání)</string>
+    <string name="voice_model_downloading">Stahuji model řeči do telefonu, zkus to za chvíli znovu</string>
+    <string name="voice_try_again">Model je v telefonu, zkus diktovat znovu</string>
+    <string name="voice_open_settings">Stáhni offline češtinu v nastavení hlasového zadávání a vrať se</string>
     <string name="macros">Makra</string>
     <string name="macros_edit">Upravit makra…</string>
     <string name="macros_open">Makra a zkratky</string>
@@ -85,7 +88,6 @@
     <string name="auto_replace_hint">Mezerník nebo interpunkce za neznámým slovem ho sami opraví, když je oprava jasná. Backspace hned po opravě vrátí původní slovo a příště se už neopraví. Chceš-li slovo nechat, potvrď ho klepnutím na první návrh v liště. Funguje jen při zapnutých opravách.</string>
     <string name="autosave_style">Automatické ukládání</string>
     <string name="autosave_style_hint">Změny vzhledu a rozložení se samy ukládají do vybraného profilu. Vypnuté: ukládáš tlačítkem Uložit.</string>
-    <string name="about_version">Verze %1$s (sestavení %2$d)</string>
     <string name="auto_diacritics_hint">Po mezerníku se neznámé slovo bez diakritiky opraví (např. kdyz → když). Známá slova se nemění.</string>
     <string name="predictions">Předpovídat další slovo</string>
     <string name="show_suggestions">Zobrazit lištu návrhů</string>
@@ -306,7 +308,7 @@
     <string name="tap_text_color2">Druhá barva znaku po klepnutí</string>
     <string name="outline_tap_color2">Druhá barva obrysu po klepnutí</string>
     <string name="special_outline">Obrys speciálních kláves</string>
-    <string name="special_outline_hint">Shift, ?123 a smazání mají obrys v barvě akcentu</string>
+    <string name="special_outline_hint">Zapnuto: Shift, ?123 a smazání mají obrys v barvě akcentu. Vypnuto: nemají žádný obrys.</string>
     <string name="tap_effect_paint">Barvy</string>
     <string name="tap_effect_ghost">Duch</string>
     <string name="glow_style_cut">Řez</string>

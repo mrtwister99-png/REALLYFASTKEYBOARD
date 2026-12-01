@@ -1,6 +1,6 @@
 # Roadmapa: finální podoba a „pozdní fáze“
 
-Stav k verzi 1.82.1 (2026-12-01). Dokument říká, co je hotové a zmrazené, co se plánuje a co je potřeba rozhodnout. Důvody a ověření jsou v [audit-1.81.md](audit-1.81.md).
+Stav k verzi 1.83 (2026-12-01). Dokument říká, co je hotové a zmrazené, co se plánuje a co je potřeba rozhodnout. Důvody a ověření jsou v [audit-1.81.md](audit-1.81.md).
 
 ## 1. Zmrazeno: barvy, animace, efekty, vzhled
 
@@ -47,8 +47,7 @@ Nastavení `auto_replace` (Psaní → Automatické opravy, výchozí zapnuto; fu
 ## 5. Diktování úplně offline: hotovo ve verzi 1.81
 
 Používá se **jen `createOnDeviceSpeechRecognizer`** s `EXTRA_PREFER_OFFLINE`; cesta přes aplikaci Google i výchozí službu systému je odstraněná (včetně dotazu na balíček Google v manifestu).
-Když offline rozpoznávání nebo český model chybí, aplikace to napíše a diktování nepoběží. Volání na stažení modelu (`SpeechRecognizer.triggerModelDownload`, API 33) zatím není
-použité: model se stahuje v nastavení telefonu. Případné tlačítko „stáhnout model“ je možné vylepšení po ověření na telefonu. `privacy.md` a README upravené.
+Když offline rozpoznávání nebo český model chybí, aplikace to napíše a diktování nepoběží. Od 1.83 aplikace při chybějícím modelu zjistí přes `checkRecognitionSupport`, jestli ho telefon umí stáhnout, a spustí stahování (`triggerModelDownload`, API 33; stahuje systémová služba, aplikace internet nepoužívá); jinak otevře nastavení hlasového zadávání (`ACTION_VOICE_INPUT_SETTINGS`). **Neověřeno na telefonu**, chování se liší podle výrobce. `privacy.md` a README upravené.
 
 ## 6. Čeština → angličtina při diktování (otevřená otázka)
 

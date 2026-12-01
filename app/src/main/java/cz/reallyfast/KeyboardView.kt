@@ -1890,7 +1890,9 @@ class KeyboardView(context: Context) : View(context) {
             var charOc = if (charOutlineCol != 0) charOutlineCol else if (outlineCol != 0) outlineCol else theme.accent
             if (outlineOn) {
                 // Obrys: zakladni barva (pripadne prechod), po projeti, po klepnuti, pod prstem (posledni vyhrava).
-                val special = specialOutline && (k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO)
+                val specialKind = k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO
+                val special = specialOutline && specialKind
+                val noOutline = !specialOutline && specialKind // vypnuty obrys specialnich klaves = zadny obrys (ani obecny)
                 val digitOutOwn = k.isDigit && (digitOutlineCol != 0 || digitOutlineCol2 != 0)
                 val baseOc = if (k.isDigit && digitOutlineCol != 0) digitOutlineCol else outlineCol
                 var oc = if (special) theme.accent else baseOc
@@ -1909,6 +1911,7 @@ class KeyboardView(context: Context) : View(context) {
                 }
                 // Obrys specialnich klaves je pevne v barve akcentu (zadny efekt ho neprebarvuje).
                 if (special) oc = theme.accent
+                if (noOutline) oc = 0
                 if (oc != 0 && charOutlineCol == 0) charOc = oc
                 if (oc != 0 && cutS > 0f) {
                     val ins = outlineW / 2f

@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.83 – 2026-12-01
+Chybí-li offline model řeči, diktování zkusí spustit jeho stažení (systémová služba), nebo otevře nastavení hlasového zadávání; vypnutý obrys speciálních kláves je opravdu bez obrysu; O aplikaci bez řádku s verzí a sestavením (verze zůstává za názvem); kontakt na autora v zásadách soukromí a README.
+
 ## 1.82.1 – 2026-12-01
 Efekt Obvod (a ostatní efekty se shaderem) drží tvar klávesy i při úzké nebo nízké klávese a velkém zaoblení: poloměr rohu se ořízne stejně jako u `drawRoundRect` (`fitRadius`); drobná úprava v SettingsScreen.kt.
 

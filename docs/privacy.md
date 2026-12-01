@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí – fAZT!
 
-*Poslední úprava: 1. 12. 2026. Podklad pro Google Play a pro uživatele; před zveřejněním doplň jméno a kontakt vydavatele.*
+*Poslední úprava: 1. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
 
 ## Stručně
 
@@ -61,4 +61,4 @@ Změny se zapíšou do [CHANGELOGu](../CHANGELOG.md) a do data poslední úpravy
 
 ## Kontakt
 
-*(doplnit před zveřejněním)*
+Vydavatel a autor: **Tomáš Pavlíček**, e-mail: **loyo.gruup@gmail.com**.
