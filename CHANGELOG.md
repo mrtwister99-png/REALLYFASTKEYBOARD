@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.82.1 – 2026-12-01
+Efekt Obvod (a ostatní efekty se shaderem) drží tvar klávesy i při úzké nebo nízké klávese a velkém zaoblení: poloměr rohu se ořízne stejně jako u `drawRoundRect` (`fitRadius`); drobná úprava v SettingsScreen.kt.
+
 ## 1.82 – 2026-12-01
 Automatické opravy překlepů při mezerníku a interpunkci (Psaní → Automatické opravy, jde vypnout; Backspace hned po opravě vrátí původní slovo a příště se už neopraví), automatické ukládání vzhledu a rozložení do vybraného profilu (Vzhled → Rychle, jde vypnout) a verze s číslem sestavení v O aplikaci.
 

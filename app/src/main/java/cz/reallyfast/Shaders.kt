@@ -7,6 +7,12 @@ import android.graphics.Paint
 import android.graphics.RuntimeShader
 
 /**
+ * Polomer rohu pro tvar klavesy v shaderu: stejny, jaky ma `drawRoundRect` (polomer se oreze na polovinu kratsi strany).
+ * Kdyz je klavesa uzka nebo nizka a polomer velky, shader tak drzi presne obrys klavesy. `pad` = o kolik je plocha vetsi nez klavesa.
+ */
+internal fun fitRadius(radius: Float, w: Float, h: Float, pad: Float = 0f): Float = maxOf(0f, minOf(radius, w / 2f - pad, h / 2f - pad))
+
+/**
  * Efekty klaves jako shadery (AGSL, Android 13+). Kazdy se vytvori jednou (pri zmene nastaveni), pri kresleni se jen
  * meni cisla (uniformy) a kresli se jeden obdelnik; nic se nealokuje.
  */
@@ -34,7 +40,7 @@ class GlowFx {
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, a: Float, color: Int) {
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("pad", pad)
-        shader.setFloatUniform("rad", radius)
+        shader.setFloatUniform("rad", fitRadius(radius, w, h, pad))
         shader.setFloatUniform("a", a)
         shader.setRgb("c", color)
         canvas.save()
@@ -91,7 +97,7 @@ class PopFx {
         shader.setFloatUniform("hw", hw)
         shader.setFloatUniform("hh", hh)
         shader.setFloatUniform("dens", dens)
-        shader.setFloatUniform("rad", radius)
+        shader.setFloatUniform("rad", maxOf(0f, minOf(radius, hw, hh)))
         shader.setRgb("c1", sparkColor)
         shader.setRgb("c2", chunkColor)
         canvas.save()

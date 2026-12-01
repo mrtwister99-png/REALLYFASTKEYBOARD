@@ -22,7 +22,7 @@ class RingFx {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, t: Float, cx: Float, cy: Float, pulses: Float, color: Int) {
         shader.setFloatUniform("size", w, h)
-        shader.setFloatUniform("rad", radius)
+        shader.setFloatUniform("rad", fitRadius(radius, w, h))
         shader.setFloatUniform("t", t)
         shader.setFloatUniform("cen", cx, cy)
         shader.setFloatUniform("pulses", pulses)

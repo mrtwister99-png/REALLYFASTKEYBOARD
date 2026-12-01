@@ -1,6 +1,6 @@
 # Roadmapa: finální podoba a „pozdní fáze“
 
-Stav k verzi 1.82 (2026-12-01). Dokument říká, co je hotové a zmrazené, co se plánuje a co je potřeba rozhodnout. Důvody a ověření jsou v [audit-1.81.md](audit-1.81.md).
+Stav k verzi 1.82.1 (2026-12-01). Dokument říká, co je hotové a zmrazené, co se plánuje a co je potřeba rozhodnout. Důvody a ověření jsou v [audit-1.81.md](audit-1.81.md).
 
 ## 1. Zmrazeno: barvy, animace, efekty, vzhled
 

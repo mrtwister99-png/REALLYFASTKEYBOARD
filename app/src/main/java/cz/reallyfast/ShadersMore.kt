@@ -25,7 +25,7 @@ class OrbitFx {
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, sw: Float, a: Float, start: Float, prog: Float, c1: Int, c2: Int) {
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("pad", pad)
-        shader.setFloatUniform("rad", radius)
+        shader.setFloatUniform("rad", fitRadius(radius, w, h, pad))
         shader.setFloatUniform("sw", sw)
         shader.setFloatUniform("a", a)
         shader.setFloatUniform("start", start)
@@ -89,7 +89,7 @@ class GhostFx {
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, gt: Float, ms: Float, step: Float, c1: Int, c2: Int, dens: Float) {
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("pad", pad)
-        shader.setFloatUniform("rad", radius)
+        shader.setFloatUniform("rad", fitRadius(radius, w, h, pad))
         shader.setFloatUniform("gt", gt)
         shader.setFloatUniform("ms", ms)
         shader.setFloatUniform("stp", step)
@@ -162,7 +162,7 @@ class PaintFx {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, seed: Float, c1: Int, c2: Int) {
         shader.setFloatUniform("size", w, h)
-        shader.setFloatUniform("rad", radius)
+        shader.setFloatUniform("rad", fitRadius(radius, w, h))
         shader.setFloatUniform("p", p)
         shader.setFloatUniform("a", a)
         shader.setFloatUniform("seed", seed)

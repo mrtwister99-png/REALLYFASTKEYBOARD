@@ -21,7 +21,7 @@ class FillFx {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, side: Int, color: Int) {
         shader.setFloatUniform("size", w, h)
-        shader.setFloatUniform("rad", radius)
+        shader.setFloatUniform("rad", fitRadius(radius, w, h))
         shader.setFloatUniform("p", p)
         shader.setFloatUniform("a", a)
         shader.setFloatUniform("side", side.toFloat())

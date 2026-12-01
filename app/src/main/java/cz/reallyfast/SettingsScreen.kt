@@ -444,8 +444,7 @@ abstract class SettingsScreen : BaseScreen() {
     protected fun keepInPlace(anchor: View, change: () -> Unit) {
         var p = anchor.parent
         while (p != null && p !is ScrollView) p = p.parent
-        val sv = if (p is ScrollView) p else null
-
+        val sv = p as? ScrollView
         if (sv == null) {
             change()
             return
@@ -454,7 +453,8 @@ abstract class SettingsScreen : BaseScreen() {
         anchor.getLocationInWindow(loc)
         val before = loc[1]
         change()
-        anchor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {            override fun onPreDraw(): Boolean {
+        anchor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
                 anchor.viewTreeObserver.removeOnPreDrawListener(this)
                 anchor.getLocationInWindow(loc)
                 val d = loc[1] - before
