@@ -72,6 +72,7 @@ object RustBridge {
     private const val OP_SHARE_IMPORT = 57
     private const val OP_SWIPE_LOG_IMPORT = 58
     private const val OP_SLOTS_USED = 59
+    private const val OP_AUTO_REPLACE = 60
     private const val OP_AUTO_ACCENT = 51
     private const val OP_PENDING_STYLES = 52
     private const val OP_PLACE_STYLE = 53
@@ -391,6 +392,9 @@ object RustBridge {
 
     /** Slovo s doplnenou diakritikou (kdyz -> když), nebo prazdny retezec, kdyz se nema menit. */
     fun autoAccent(word: String): String = call(OP_AUTO_ACCENT, word)
+
+    /** Samocinna oprava neznameho slova (preklep s jednoznacnou opravou), nebo prazdny retezec, kdyz se nema menit. */
+    fun autoReplace(word: String): String = call(OP_AUTO_REPLACE, word)
 
     // ------------------------------------------------------------------ hlasove povely
 

@@ -50,6 +50,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private companion object {
         /** Pauza pred prepoctem navrhu behem psani slova (ms). */
         const val SUGGEST_DELAY_MS = 35L
+        /** Backspace vrati samocinnou opravu jen par vterin po ni. */
+        const val AUTOFIX_REVERT_MS = 15_000L
+        /** Pred timto znakem (hned pred slovem) se neopravuje: adresy, e-maily, hashtagy, cesty. */
+        const val AUTOFIX_STOP = "@#/\\._-:"
         const val REATTACH_MAX = 48
         const val REATTACH_GRACE_MS = 400L
     }
@@ -82,6 +86,16 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private var passwordField = false
     private var noLearning = false
     private var useComposing = true
+
+    /** Pole, kde se nikdy neopravuje samo: hesla, URL, e-mail, jmena, pole bez navrhu a inkognito. */
+    private var noAutoFix = false
+
+    /** Samocinna oprava slova: puvodni podoba, opravena podoba a znak, ktery se za ni vlozil. */
+    private class AutoFix(val original: String, val fixed: String, val tail: String, val at: Long)
+    private var pendingFix: Pair<String, String>? = null
+    private var lastFix: AutoFix? = null
+    /** Slovo, jehoz opravu uzivatel vratil: v teto relaci se uz samo neopravuje (i kdyz se uceni vypne). */
+    private var rejectedFix: String? = null
 
     /** Slovo znovu pripojene k rozepsanemu po smazani zpet do nej (nenauci se podruhe, kdyz se nezmenilo). */
     private var reattached: String? = null
@@ -357,6 +371,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         noLearning = passwordField ||
             ((info?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
         useComposing = cls == InputType.TYPE_CLASS_TEXT && !passwordField
+        noAutoFix = noLearning || cls != InputType.TYPE_CLASS_TEXT ||
+            variation == InputType.TYPE_TEXT_VARIATION_URI ||
+            variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
+            variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
+            variation == InputType.TYPE_TEXT_VARIATION_PERSON_NAME ||
+            variation == InputType.TYPE_TEXT_VARIATION_FILTER ||
+            (type and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+        lastFix = null
+        pendingFix = null
 
         if (!restarting) {
             composing.setLength(0)
@@ -564,6 +587,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
         val ic = currentInputConnection ?: return
         flushSwipeLearning()
+        lastFix = null
         val out = if (!alreadyCased && shift != KeyboardView.SHIFT_OFF) text.uppercase() else text
         if (useComposing && isWordChar(out)) {
             dropStaleComposing(ic)
@@ -576,12 +600,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             val punctuation = out.length == 1 && out[0] in ".,!?:;"
             ic.beginBatchEdit()
             fixAccents(ic)
+            if (punctuation) autoReplace(ic)
             commitComposing(ic)
             // Po automaticke mezere (swipe / navrh) patri interpunkce tesne za slovo.
             if (punctuation && autoSpace && ic.endsWithBefore(" ")) {
                 ic.deleteSurroundingText(1, 0)
             }
             ic.commitText(out, 1)
+            finishFix(out)
             ic.endBatchEdit()
             autoSpace = false
             if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
@@ -614,6 +640,51 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         composing.setLength(0)
         composing.append(fixed)
         ic.setComposingText(composing, 1)
+    }
+
+    /**
+     * Mezernik / interpunkce: neznamemu slovu s jednoznacnou opravou (preklep) se oprava provede sama (Rust rozhoduje).
+     * Ne v polich bez oprav, ne uprostred adresy (@ # / . _ - :), ne u slova, jehoz opravu uzivatel prave vratil.
+     * Backspace hned po oprave vrati puvodni slovo.
+     */
+    private fun autoReplace(ic: InputConnection) {
+        pendingFix = null
+        if (composing.isEmpty() || noAutoFix || editWordMode || !settings.autoReplace) return
+        val typed = composing.toString()
+        if (typed == rejectedFix) return
+        val before = ic.getTextBeforeCursor(typed.length + 1, 0)?.toString() ?: ""
+        if (before.length > typed.length && AUTOFIX_STOP.indexOf(before[before.length - typed.length - 1]) >= 0) return
+        val fixed = RustBridge.autoReplace(typed)
+        if (fixed.isEmpty() || fixed == typed) return
+        composing.setLength(0)
+        composing.append(fixed)
+        ic.setComposingText(composing, 1)
+        pendingFix = typed to fixed
+    }
+
+    /** Za opravenym slovem se vlozil `tail`: zapamatuje si opravu pro Backspace. */
+    private fun finishFix(tail: String) {
+        val p = pendingFix
+        pendingFix = null
+        lastFix = if (p == null) null else AutoFix(p.first, p.second, tail, SystemClock.uptimeMillis())
+    }
+
+    /** Backspace hned po samocinne oprave: vrati puvodni slovo (jako rozepsane) a zapamatuje si, ze oprava nepatri. */
+    private fun revertFix(ic: InputConnection): Boolean {
+        val fx = lastFix
+        lastFix = null
+        if (fx == null || composing.isNotEmpty() || SystemClock.uptimeMillis() - fx.at > AUTOFIX_REVERT_MS) return false
+        val done = fx.fixed + fx.tail
+        if (!ic.endsWithBefore(done)) return false
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(done.length, 0)
+        composing.setLength(0)
+        composing.append(fx.original)
+        ic.setComposingText(composing, 1)
+        ic.endBatchEdit()
+        rejectedFix = fx.original
+        if (!noLearning) RustBridge.correction(fx.original, "")
+        return true
     }
 
     /** Potvrdi rozepsane slovo (a nauci se ho). */
@@ -651,6 +722,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
         val ic = currentInputConnection ?: return
         flushSwipeLearning()
+        lastFix = null
         if (expandShortcut(ic)) {
             autoSpace = true
             updateShift()
@@ -660,8 +732,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         ic.beginBatchEdit()
         if (composing.isNotEmpty()) {
             fixAccents(ic)
+            autoReplace(ic)
             commitComposing(ic)
             ic.commitText(" ", 1)
+            finishFix(" ")
         } else if (autoSpace) {
             // Mezera uz byla vlozena automaticky za slovem ze swipe / navrhu.
         } else {
@@ -754,6 +828,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         val ic = currentInputConnection ?: return
         var wholeWord = false
         dropStaleComposing(ic)
+        if (revertFix(ic)) {
+            autoSpace = false
+            updateShift()
+            scheduleSuggestions(SUGGEST_DELAY_MS)
+            return
+        }
         if (composing.isNotEmpty()) {
             composing.setLength(composing.offsetByCodePoints(composing.length, -1))
             ic.setComposingText(composing, 1)

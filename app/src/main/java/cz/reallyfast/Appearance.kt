@@ -89,6 +89,8 @@ class AppearanceActivity : SettingsScreen() {
     private var changedSinceSave = false
     private var lastChangeAt = 0L
     private var restoring = false
+    private var autosaving = false
+    private val autosaveRun = Runnable { autosaveNow() }
 
     // Vlastni styly (sloty 1-5).
     private var chosenSlot = -1
@@ -487,6 +489,7 @@ class AppearanceActivity : SettingsScreen() {
         // Odejiti z obrazovky ukonci nastavovani napovedy (bez ulozeni) i zkusebni rezim.
         if (adjusting) finishAdjust()
         if (testMode) stopTest()
+        flushAutosave()
         ui.removeCallbacks(loopRun)
         ui.removeCallbacks(dotsRun)
         Lantern.onLit = null
@@ -516,7 +519,8 @@ class AppearanceActivity : SettingsScreen() {
     }
 
     override fun onSettingsChanged() {
-        if (!restoring) trackChange()
+        if (!restoring && !autosaving) trackChange()
+        if (!autosaving) scheduleAutosave()
         updateActions()
         updatePreview()
         updateStatus()
@@ -1259,6 +1263,7 @@ repeat(def.levels.size) {
     private fun buildFastLevel(box: LinearLayout) {
         val s = section(box, getString(R.string.sec_fast))
         presetRow(s)
+        switchRow(s, R.string.autosave_style, "autosave_style", hintRes = R.string.autosave_style_hint)
         choiceRow(s, R.string.language, "language", listOf("cs", "en", "cs+en"), listOf(getString(R.string.lang_cs), getString(R.string.lang_en), getString(R.string.lang_both)))
         choiceRow(s, R.string.layout, "layout", listOf("qwertz", "qwerty"), listOf("QWERTZ", "QWERTY"))
         switchRow(s, R.string.show_number_row, "show_number_row")
@@ -1784,6 +1789,7 @@ repeat(def.levels.size) {
      * ho opravdu zmenit bez ulozeni (Ano = prepnout, Ne = zustat).
      */
     private fun pickSlot(i: Int) {
+        flushAutosave()
         val unsaved = if (chosenSlot in 0 until STYLE_SLOTS) !slotMatches(chosenSlot) else (0 until STYLE_SLOTS).none { slotMatches(it) }
         if (unsaved) {
             confirmDialog(getString(R.string.style_switch_unsaved), getString(R.string.yes), getString(R.string.no), false) { switchTo(i) }
@@ -1818,6 +1824,38 @@ repeat(def.levels.size) {
             updateActions()
             restoreIcon.spin()
         }
+    }
+
+    /**
+     * Automaticke ukladani: po zmene (vzhled i rozlozeni) se po chvilce klidu aktualni vzhled ulozi do vybraneho profilu.
+     * Nepise se, kdyz je vypnute v nastaveni, kdyz se prave nastavuje napoveda (ta se uklada az potvrzenim)
+     * ani kdyz neni co ukladat. Odchod z obrazovky a prepnuti profilu ulozeni dokonci hned.
+     */
+    private fun scheduleAutosave() {
+        ui.removeCallbacks(autosaveRun)
+        if (!RustBridge.settings.autosaveStyle || adjusting || !changedSinceSave) return
+        ui.postDelayed(autosaveRun, AUTOSAVE_MS)
+    }
+
+    private fun flushAutosave() {
+        ui.removeCallbacks(autosaveRun)
+        autosaveNow()
+    }
+
+    private fun autosaveNow() {
+        val i = chosenSlot
+        if (i !in 0 until STYLE_SLOTS || adjusting || autosaving || !RustBridge.settings.autosaveStyle) return
+        if (!changedSinceSave && slotMatches(i)) return
+        autosaving = true
+        try {
+            RustBridge.saveStyle(i)
+        } finally {
+            autosaving = false
+        }
+        lastSnap = RustBridge.settings.json.toString()
+        changedSinceSave = false
+        paintSlots()
+        updateActions()
     }
 
     /** Ulozi aktualni vzhled do vybraneho profilu; vraci true, kdyz se ulozilo. */
@@ -2318,6 +2356,7 @@ repeat(def.levels.size) {
     private companion object {
         const val STYLE_SLOTS = 5
         const val UNDO_MERGE_MS = 700L
+        const val AUTOSAVE_MS = 900L
         const val UNDO_MAX = 50
         const val UI_PREFS = "appearance_ui"
         const val KEY_CHOSEN_SLOT = "chosen_slot"

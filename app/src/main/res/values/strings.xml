@@ -81,6 +81,11 @@
     <string name="sec_typing">Psaní</string>
     <string name="autocorrect">Nabízet opravy překlepů</string>
     <string name="auto_diacritics">Doplňovat diakritiku mezerníkem</string>
+    <string name="auto_replace">Automatické opravy</string>
+    <string name="auto_replace_hint">Mezerník nebo interpunkce za neznámým slovem ho sami opraví, když je oprava jasná. Backspace hned po opravě vrátí původní slovo a příště se už neopraví. Chceš-li slovo nechat, potvrď ho klepnutím na první návrh v liště. Funguje jen při zapnutých opravách.</string>
+    <string name="autosave_style">Automatické ukládání</string>
+    <string name="autosave_style_hint">Změny vzhledu a rozložení se samy ukládají do vybraného profilu. Vypnuté: ukládáš tlačítkem Uložit.</string>
+    <string name="about_version">Verze %1$s (sestavení %2$d)</string>
     <string name="auto_diacritics_hint">Po mezerníku se neznámé slovo bez diakritiky opraví (např. kdyz → když). Známá slova se nemění.</string>
     <string name="predictions">Předpovídat další slovo</string>
     <string name="show_suggestions">Zobrazit lištu návrhů</string>

@@ -5,8 +5,8 @@ a velmi podrobným přizpůsobením vzhledu. Logika je v Rustu (`crates/keyboard
 (`InputMethodService`, Canvas, haptika). Žádný internet, žádná reklama, žádná telemetrie.
 Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
-**Stav:** verze **1.81** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové a pokryté testy
-(225 testů Rustu + 29 testů v JVM: JNI most, shoda kódů operací, sdílení stylu, šifrování zálohy). Na skutečném telefonu bylo zatím změřeno jen vykreslování v nastavení (viz [docs/audit-1.41.md](docs/audit-1.41.md), aktuální audit je [docs/audit-1.81.md](docs/audit-1.81.md)): build, testy
+**Stav:** verze **1.82** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové a pokryté testy
+(230 testů Rustu + 29 testů v JVM: JNI most, shoda kódů operací, sdílení stylu, šifrování zálohy). Na skutečném telefonu bylo zatím změřeno jen vykreslování v nastavení (viz [docs/audit-1.41.md](docs/audit-1.41.md), aktuální audit je [docs/audit-1.81.md](docs/audit-1.81.md)): build, testy
 a logika jsou ověřené, ale vzhled na displeji, animace a gesta je potřeba projít ručně (viz [Známé limitace](#10-známé-limitace)).
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
@@ -17,7 +17,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | Soubor | Pro koho a o čem |
 |---|---|
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
-| [docs/settings.md](docs/settings.md) | Seznam nastavení (125 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
+| [docs/settings.md](docs/settings.md) | Seznam nastavení (127 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
 | [docs/audit-1.81.md](docs/audit-1.81.md) | Aktuální audit celé aplikace (1.81), vyhodnocení cizích recenzí, doporučené opravy |
 | [docs/roadmap.md](docs/roadmap.md) | Co je zmrazené, plán „pozdní fáze“, šifrování zálohy, autokorekce, diktování offline, galerie |
@@ -162,7 +162,7 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (225 testů + testy bin a benchů)
+scripts/ci.sh                      # cargo test (230 testů + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
 gradlew.bat :app:testDebugUnitTest # 29 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```

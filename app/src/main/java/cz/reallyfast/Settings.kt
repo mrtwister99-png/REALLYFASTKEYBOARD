@@ -30,6 +30,8 @@ class Settings(val json: JSONObject) {
     val autoCapitalize: Boolean get() = json.optBoolean("auto_capitalize", true)
     val doubleSpaceToPeriod: Boolean get() = json.optBoolean("double_space_to_period", true)
     val autoDiacritics: Boolean get() = json.optBoolean("auto_diacritics", true)
+    val autoReplace: Boolean get() = json.optBoolean("auto_replace", true)
+    val autosaveStyle: Boolean get() = json.optBoolean("autosave_style", true)
     /** Posuny radku (radkove vysky, od spodni rady, kladne = dolu); vzdy 5 hodnot. */
     val rowOffsets: FloatArray get() {
         val a = json.optJSONArray("row_offsets")

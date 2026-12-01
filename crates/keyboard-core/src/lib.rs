@@ -91,6 +91,7 @@ pub const OP_SHARE_EXPORT: i32 = 56;
 pub const OP_SHARE_IMPORT: i32 = 57;
 pub const OP_SWIPE_LOG_IMPORT: i32 = 58;
 pub const OP_SLOTS_USED: i32 = 59;
+pub const OP_AUTO_REPLACE: i32 = 60;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -386,6 +387,23 @@ impl Engine {
             predictions: self.settings.predictions,
         };
         predict::auto_accent(&ctx, typed).unwrap_or_default()
+    }
+
+    /// Samocinna oprava slova napsaneho pred mezerou / interpunkci (jen kdyz je zapnute `auto_replace` i `autocorrect`);
+    /// prazdny retezec = nechat jak je. Rozhoduje `predict::auto_replace`.
+    pub fn auto_replace(&self, typed: &str, now: i64) -> String {
+        if !self.settings.auto_replace || !self.settings.autocorrect {
+            return String::new();
+        }
+        let dicts = active(&self.dicts, &self.settings);
+        let ctx = predict::Context {
+            dicts: &dicts,
+            user: &self.user,
+            now,
+            autocorrect: self.settings.autocorrect,
+            predictions: self.settings.predictions,
+        };
+        predict::auto_replace(&ctx, typed).unwrap_or_default()
     }
 
     /// Sjednoti velikost pismen: zname slovo podle slovniku, nezname na zacatku vety malymi.
@@ -941,6 +959,7 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
         OP_VOICE_SPLIT => e.voice_split(&sa).into_bytes(),
         OP_SHORTCUT => e.expand_shortcut(&sa).as_bytes().to_vec(),
         OP_AUTO_ACCENT => e.auto_accent(&sa, now).into_bytes(),
+        OP_AUTO_REPLACE => e.auto_replace(&sa, now).into_bytes(),
         OP_CORRECTION => {
             e.note_correction(&sa, &sb);
             Vec::new()

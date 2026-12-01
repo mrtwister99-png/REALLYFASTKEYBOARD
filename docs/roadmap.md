@@ -1,6 +1,6 @@
 # Roadmapa: finální podoba a „pozdní fáze“
 
-Stav k verzi 1.81 (2026-11-30). Dokument říká, co je hotové a zmrazené, co se plánuje a co je potřeba rozhodnout. Důvody a ověření jsou v [audit-1.81.md](audit-1.81.md).
+Stav k verzi 1.82 (2026-12-01). Dokument říká, co je hotové a zmrazené, co se plánuje a co je potřeba rozhodnout. Důvody a ověření jsou v [audit-1.81.md](audit-1.81.md).
 
 ## 1. Zmrazeno: barvy, animace, efekty, vzhled
 
@@ -10,7 +10,7 @@ Důsledky pro vývoj:
 
 - Nová vzhledová nastavení (nový klíč ve `STYLE_KEYS`, nový efekt, nová barva) se **nepřidávají**; výjimka jen po výslovné dohodě.
 - Povolené jsou opravy chyb, ladění hodnot a úklid (duplicity, mrtvý kód), vždy s testem.
-- Počet klíčů `Settings` (dnes 125) by se tím měl zastavit. Nová nastavení, která přijdou (autokorekce, diktování), jsou chování, ne vzhled, a nepatří do `STYLE_KEYS`.
+- Počet klíčů `Settings` (dnes 127) by se tím měl zastavit. Nová nastavení, která přijdou (autokorekce, diktování), jsou chování, ne vzhled, a nepatří do `STYLE_KEYS`.
 - Pojistka proti zapomenutému klíči: test, že každé pole `Settings` je buď ve `STYLE_KEYS`, nebo na explicitním seznamu výjimek (audit, bod 3.3).
 - Po dokončení autokorekce je vhodné rozdělit `KeyboardView.kt` (4 478 řádků) na dotyk a efekty; do té doby se nemíchají dva druhy změn.
 
@@ -20,10 +20,10 @@ Cíl: klávesnice po letech používání (tisíce osobních slov, velká záloh
 
 | Co | Stav | Další krok |
 |---|---|---|
-| Velikost nastavení | `settings.json` ≈ 125 klíčů, zápis celého souboru při každé změně, `setSettings` 14–18 ms | Po zmrazení vzhledu už neroste; ověřit na telefonu, že tah posuvníku nezapisuje soubor na každý pixel. |
+| Velikost nastavení | `settings.json` ≈ 127 klíčů, zápis celého souboru při každé změně, `setSettings` 14–18 ms | Po zmrazení vzhledu už neroste; ověřit na telefonu, že tah posuvníku nezapisuje soubor na každý pixel. |
 | Osobní slovník | Čistí se podle stáří (`forget_stale`); dotazy procházejí slova lineárně (`predict.rs`, `swipe.rs`) | Bench s 5 000 a 20 000 slov. Při překročení rozpočtu (návrhy 8 ms, swipe 30 ms) index podle prefixu ([plan-vykon.md](plan-vykon.md), krok 2) + strop počtu slov. |
 | Úložiště | WAL, jedna transakce v `learn()`, `ROLLBACK` při chybě (od 1.81), stav DB v O aplikaci | Beze změny. |
-| Záloha | `BACKUP_VERSION = 1`, import odmítne vyšší verzi (od 1.81) | Při změně formátu zvednout číslo a umět číst starší. |
+| Záloha | `BACKUP_VERSION = 2`, import odmítne vyšší verzi (od 1.81) | Při změně formátu zvednout číslo a umět číst starší. |
 | Swipe log | max. 1 000 záznamů, opt-in | Beze změny. |
 | Schránka | 30 nepřipnutých + 100 připnutých, expirace | Beze změny. |
 
@@ -34,17 +34,15 @@ V záložním souboru jsou **připnuté položky schránky a makra šifrované h
 aplikace to řekne před uložením a heslo se žádá dvakrát. Podrobnosti: [architecture.md](architecture.md), sekce Záloha. Testy: `SealedBackupTest` (kulatá cesta, špatné heslo,
 poškození, zlomyslné parametry, krátké heslo), Rust test importu zálohy s polem `sealed`.
 
-## 4. Automatická oprava
+## 4. Automatická oprava: základ hotový ve verzi 1.82
 
-Dnes (`autocorrect = true`) se opravy jen **nabízejí v liště**; samy nic nepřepisují. Cíl: volitelné samočinné opravy.
+Nastavení `auto_replace` (Psaní → Automatické opravy, výchozí zapnuto; funguje jen při zapnutém `autocorrect`). Rozhoduje Rust (`predict::auto_replace`, `OP_AUTO_REPLACE` = 60), Kotlin jen vymění rozepsané slovo.
 
-Pravidla (konzervativní, aby oprava nikdy nepřekvapila):
-
-- Opraví se jen při mezerníku / interpunkci za slovem, které **není** ve slovníku ani v osobním slovníku, a jen když je kandidát jednoznačný (vzdálenost 1, výrazně lepší skóre než druhý v pořadí).
-- Nikdy v polích pro hesla, URL, e-mail a v polích s „no personalized learning“; nikdy na slova s číslicí, velká písmena uprostřed apod.
-- **Jedno Backspace hned po opravě vrátí původní text** a zapíše záznam do `corrections` (Rust už tabulku má), takže příště se stejné slovo neopraví.
-- Rozhodování je v Rustu (nová operace `OP_*` a test s pevnou sadou slov); Kotlin jen vymění text. Přepínač zůstává `autocorrect`; jemnější stupně (jen diakritika / konzervativní / agresivní) jen pokud se ukáže potřeba.
-- Nová nastavení jdou podle seznamu v [architecture.md](architecture.md), ale **mimo `STYLE_KEYS`**.
+- Opraví se jen neznámé slovo (ne ve slovníku ani v osobním), aspoň 4 písmena, jen písmena, bez velkého písmene uprostřed; kandidát je jediný ve vzdálenosti 1, nebo má aspoň 1,5× lepší skóre než druhý. Diakritika zůstává věcí `auto_diacritics`.
+- Jen při mezerníku a interpunkci `. , ! ? : ;`, nikdy v polích pro hesla, URL, e-mail, jména, „bez návrhů“ a inkognito, ani za `@ # / . _ - :`.
+- **Backspace do 15 s po opravě vrátí původní slovo** (jako rozepsané) a zapíše odmítnutí (`corrections`), takže se slovo už neopraví; po potvrzení se navíc naučí jako osobní.
+- Testy: `auto_replace_*` v `predict.rs`, `autosave_style_*` a `auto_replace_*` v `settings.rs`. **Neověřeno na telefonu:** chování v různých aplikacích (editory, které rozepsané slovo ruší), pocit z agresivity.
+- Možné později: jemnější stupně (jen diakritika / konzervativní / agresivní), jen pokud se ukáže potřeba.
 
 ## 5. Diktování úplně offline: hotovo ve verzi 1.81
 
@@ -79,6 +77,6 @@ Galerie je ale první věc, která potřebuje **server a oprávnění `INTERNET`
 2. ~~Diktování jen offline~~ (hotovo 1.81).
 3. ~~Šifrovaný export maker a připnuté schránky~~ (hotovo 1.81).
 4. Bench „pozdní fáze“ (osobní slovník) a podle výsledku index.
-5. Automatická oprava.
+5. ~~Automatická oprava~~ (základ hotový 1.82, ladit podle zkušenosti z telefonu).
 6. Úklid duplicit (styly, barvy, `put_*`), pak rozdělení `KeyboardView.kt`.
 7. Překlad při diktování a galerie: až po rozhodnutí z bodů 6 a 7.

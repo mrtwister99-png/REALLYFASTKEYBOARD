@@ -36,8 +36,8 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 
 ## 4. Návrhy a oprava
 
-Lišta nad klávesnicí nabízí doplnění slova, doplnění diakritiky, opravu překlepu a další slovo. Překlepy se **nikdy neopravují automaticky bez tvé volby**,
-jen se nabídnou; výjimkou je doplnění diakritiky neznámému slovu při mezerníku (*Psaní → Doplňovat diakritiku mezerníkem*, kdyz → když). Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad, tlačítka emoji a maker ve spodní řadě; tlačítko s kruhovou šipkou nahoře ve Vzhledu vrátí uložený stav profilu. Diktování se dá spouštět podržením Enteru, tlačítkem vedle schránky nebo obojím (*Hlas*). Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → 1 → III → Upravit výšku řádků* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Podržíš-li slovo v liště, nad ním vyjedou další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Správa slov je v nastavení → **Osobní slovník**
+Lišta nad klávesnicí nabízí doplnění slova, doplnění diakritiky, opravu překlepu a další slovo. Překlepy se opravují **automaticky jen u neznámého slova s jasnou opravou** při mezerníku nebo interpunkci (*Psaní → Automatické opravy*, jde vypnout);
+Backspace hned po opravě vrátí původní slovo a příště se už neopraví, slovo lze také nechat klepnutím na první návrh v liště. Ostatní opravy se jen nabídnou v liště. Dál je tu doplnění diakritiky neznámému slovu při mezerníku (*Psaní → Doplňovat diakritiku mezerníkem*, kdyz → když). Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad, tlačítka emoji a maker ve spodní řadě; tlačítko s kruhovou šipkou nahoře ve Vzhledu vrátí uložený stav profilu. Diktování se dá spouštět podržením Enteru, tlačítkem vedle schránky nebo obojím (*Hlas*). Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → 1 → III → Upravit výšku řádků* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Podržíš-li slovo v liště, nad ním vyjedou další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Správa slov je v nastavení → **Osobní slovník**
 (přidání, hledání, mazání, export a import).
 
 ## 5. Gesta
@@ -102,6 +102,7 @@ Vlevo nahoře je **Zpět**, vpravo **Uložit** (a v kategorii 5 také **Test**).
 Dokud je neuložíš, má styl 1 výchozí vzhled a styly 2–5 stejný vzhled s jednou jinou barvou (modrá, zelená, tmavě modrá, růžová) a základními efekty. Vybraný styl se pamatuje i po zavření obrazovky.
 
 - **Výběr stylu** rovnou přepne a načte ho. Má-li aktuální styl neuložené změny, aplikace se zeptá, zda ho opravdu změnit bez uložení (Ano / Ne).
+- **Automatické ukládání** (*Vzhled → Rychle*, ve výchozím stavu zapnuté) ukládá změny vzhledu i rozložení samo do vybraného stylu po chvíli klidu; vypnuté: ukládáš sám.
 - Tlačítko **Uložit** uloží **celý aktuální vzhled** do vybraného stylu. Je zešedlé, dokud nic nezměníš; svítí, když se vzhled liší od uloženého stylu.
 - Řádky v Nastavení (Vzhled, Slovník, Hlas, Psaní, O aplikaci) mají tenké čárové ikony, Makra maskota.
 - Styly ukládají vzhled, ne jazyk, makra ani přemapování kláves. Jsou i v záloze.

@@ -67,6 +67,10 @@ pub struct Settings {
     pub autocorrect: bool,
     /// Mezernik za neznamym slovem doplni diakritiku (kdyz -> když).
     pub auto_diacritics: bool,
+    /// Mezernik / interpunkce za neznamym slovem ho samo opravi, kdyz je oprava jednoznacna (Backspace ji vrati).
+    pub auto_replace: bool,
+    /// Obrazovka Vzhled a rozlozeni po kazde zmene sama ulozi vybrany profil (po chvilce klidu a pri odchodu).
+    pub autosave_style: bool,
     pub predictions: bool,
     pub learn_from_typing: bool,
     pub vibration_ms: u32,
@@ -287,6 +291,8 @@ impl Settings {
             swipe_sensitivity: 1.0,
             autocorrect: true,
             auto_diacritics: true,
+            auto_replace: true,
+            autosave_style: true,
             predictions: true,
             learn_from_typing: true,
             vibration_ms: 10,
@@ -919,6 +925,24 @@ mod tests {
         assert_eq!(s.char_outline_color, "#ABCDEF");
         assert_eq!(Settings::from_json(r#"{"char_outline_color":"bad"}"#).unwrap().char_outline_color, "");
         assert!(STYLE_KEYS.contains(&"char_outline_color"));
+    }
+
+    #[test]
+    fn autosave_style_defaults_on_and_is_not_part_of_a_style() {
+        assert!(Settings::default().autosave_style);
+        let s = Settings::from_json(r#"{"autosave_style":false}"#).unwrap();
+        assert!(!s.autosave_style);
+        assert!(!Settings::from_json(&s.to_json()).unwrap().autosave_style);
+        assert!(!Settings::default().style_snapshot().contains_key("autosave_style"));
+    }
+
+    #[test]
+    fn auto_replace_defaults_on_and_round_trips() {
+        assert!(Settings::default().auto_replace);
+        let s = Settings::from_json(r#"{"auto_replace":false}"#).unwrap();
+        assert!(!s.auto_replace);
+        assert!(!Settings::from_json(&s.to_json()).unwrap().auto_replace);
+        assert!(!Settings::default().style_snapshot().contains_key("auto_replace"));
     }
 
     #[test]
@@ -1648,7 +1672,7 @@ mod tests {
     /// Chovani a vnitrni stav: tyto klice zamerne nepatri do stylu. Kazdy novy klic `Settings` musi byt
     /// bud ve `STYLE_KEYS` / `SHARE_EXTRA_KEYS`, nebo tady - jinak test selze (zapomenuty klic ve stylu).
     const NON_STYLE_KEYS: &[&str] = &[
-        "auto_capitalize", "auto_diacritics", "autocorrect", "clipboard_enabled", "clipboard_ttl_minutes",
+        "auto_capitalize", "auto_diacritics", "auto_replace", "autocorrect", "autosave_style", "clipboard_enabled", "clipboard_ttl_minutes",
         "double_space_to_period", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
         "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
         "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",

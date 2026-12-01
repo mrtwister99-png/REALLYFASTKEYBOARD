@@ -7,7 +7,7 @@ Přehled všech nastavení fAZT! (`settings.json`). **Jediný zdroj pravdy je st
 - **Úrovně:** 1 = základ (vždy vidět v Hlavní), 2 = Pokročilé (sbalená karta v Hlavní), 3 = Waiting (expertní záložka).
 - **Styly 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **125 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **127 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -28,9 +28,11 @@ Ve struktuře `Settings` je **125 klíčů**; v tabulkách níže jsou ta, kter�
 | `swipe_sensitivity` | `1.0` | 0,5 – 1,5 | Citlivost psaní tahem. | Psaní |
 | `swipe_adapt` | `true` | zap / vyp | Přizpůsobení tahů tvému stylu: posouvá středy kláves podle potvrzených tahů. | Psaní |
 | `swipe_log` | `false` | zap / vyp | Záznam tahů pro ladění vah (jen v zařízení, drží se posledních 1000 tahů). | Psaní → Swipe (export a smazání záznamu: Záloha a obnova) |
-| `autocorrect` | `true` | zap / vyp | Nabízení oprav překlepů v liště (nic se samo nepřepisuje). | Psaní |
+| `autocorrect` | `true` | zap / vyp | Nabízení oprav překlepů v liště. Vypnuté vypíná i automatické opravy (`auto_replace`). | Psaní |
+| `auto_replace` | `true` | zap / vyp | Automatické opravy (od 1.82): mezerník nebo interpunkce `. , ! ? : ;` za **neznámým** slovem ho samy opraví, když je oprava jasná (jediný kandidát ve vzdálenosti 1 nebo aspoň 1,5× lepší než druhý; slovo má aspoň 4 písmena, jen písmena, žádné velké písmeno uprostřed, není v žádném slovníku). Nikdy v polích pro hesla, URL, e-mail, jména, „bez návrhů“ a inkognito, ani uprostřed adresy (`@ # / . _ - :` před slovem). Backspace do 15 s po opravě vrátí původní slovo (jako rozepsané) a slovo se už neopraví. Slovo lze nechat i klepnutím na první návrh v liště. Mimo styl. | Psaní |
 | `auto_diacritics` | `true` | zap / vyp | Mezerník (nebo interpunkce) za neznámým slovem bez diakritiky ho opraví na jedinou podobu s diakritikou (kdyz → když). Známá a osobní slova se nemění. | Psaní |
 | `predictions` | `true` | zap / vyp | Predikce dalšího slova. | Psaní |
+| `autosave_style` | `true` | zap / vyp | Automatické ukládání (od 1.82): po změně vzhledu nebo rozložení se po 0,9 s klidu aktuální vzhled sám uloží do vybraného profilu 1–5; při odchodu z obrazovky a při přepnutí profilu se uloží hned. Při nastavování nápovědy (bez uložení) se nic neukládá. Vypnuté: ukládá tlačítko Uložit. Mimo styl. | Vzhled → Rychle |
 | `learn_from_typing` | `true` | zap / vyp | Učení nových slov z psaní. | Psaní |
 | `show_suggestions` | `true` | zap / vyp | Lišta s návrhy nad klávesnicí. | Psaní |
 | `auto_capitalize` | `true` | zap / vyp | Automatická velká písmena podle pole. | Psaní |

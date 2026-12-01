@@ -470,6 +470,52 @@ pub fn auto_accent(ctx: &Context, typed: &str) -> Option<String> {
     best.map(|(w, _)| apply_case(w, typed))
 }
 
+/// Samocinna oprava pri mezerniku / interpunkci: jen neznamé slovo, jen kdyz je kandidat jednoznacny.
+/// Konzervativni pravidla: aspon 4 pismena, jen pismena (zadna cislice ani apostrof), zadne velke pismeno
+/// uprostred slova ani samé velke (zkratky), slovo neni v zadnem slovniku, nikdy drive nevratene (`rejections`).
+/// Kandidat musi mit editacni vzdalenost 1 a byt jediny, nebo mit aspon 1,5x lepsi skore nez druhy.
+pub fn auto_replace(ctx: &Context, typed: &str) -> Option<String> {
+    let n = typed.chars().count();
+    if n < 4 || !typed.chars().all(|c| c.is_alphabetic()) {
+        return None;
+    }
+    let mut rest = typed.chars();
+    rest.next();
+    if rest.any(|c| c.is_uppercase()) {
+        return None; // zkratka, CamelCase, VELKA PISMENA
+    }
+    if is_known(ctx, typed) || ctx.user.rejections(&typed.to_lowercase()) > 0 || ctx.user.rejections(typed) > 0 {
+        return None;
+    }
+    let enc = charmap::encode_word(typed)?;
+    // Uz pritomna varianta s diakritikou je vec auto_accent, ne teto opravy.
+    if ctx.dicts.iter().any(|d| accent_variants(d, &enc).iter().any(|f| f.dist == 0)) {
+        return None;
+    }
+    let mut cands: Vec<(String, f32)> = Vec::new();
+    for dict in ctx.dicts {
+        for f in fuzzy(dict, &enc, 1).into_iter().take(COLLECT_TOP) {
+            if f.dist != 1 {
+                continue;
+            }
+            let word = render(&f.enc, f.entry);
+            let q = quality(f.entry.freq, ctx.user.strength(&word, ctx.now));
+            match cands.iter_mut().find(|(w, _)| w.to_lowercase() == word.to_lowercase()) {
+                Some(c) => c.1 = c.1.max(q),
+                None => cands.push((word, q)),
+            }
+        }
+    }
+    cands.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let best = cands.first()?;
+    if let Some(second) = cands.get(1) {
+        if best.1 < second.1 * 1.5 + 0.02 {
+            return None;
+        }
+    }
+    Some(apply_case(best.0.clone(), typed))
+}
+
 /// Predikce dalsiho slova po `prev` (prazdne `prev` = zacatek vety). `prev2` je slovo pred nim
 /// (prazdne, kdyz neni): dvojice slov ma prednost (trigramy), pak jedno slovo (bigramy),
 /// nakonec nejcastejsi slova jazyka. Osobni data maji vzdy prednost pred vestavenymi.
@@ -624,6 +670,45 @@ mod tests {
         assert_eq!(auto_accent(&c, "xyz"), None);
         assert_eq!(auto_accent(&c, "a"), None);
         assert_eq!(auto_accent(&c, "příliš"), None);
+    }
+
+    #[test]
+    fn auto_replace_fixes_only_clear_typos() {
+        let d = dict();
+        let u = UserDict::new();
+        let dicts = [&d];
+        let c = ctx(&dicts, &u);
+        assert_eq!(auto_replace(&c, "klavesnicw").as_deref(), Some("klávesnice"));
+        assert_eq!(auto_replace(&c, "Klavesnicw").as_deref(), Some("Klávesnice"));
+        assert_eq!(auto_replace(&c, "klavesnice"), None); // jen diakritika: to je auto_accent
+        assert_eq!(auto_replace(&c, "děkuji"), None); // zname
+        assert_eq!(auto_replace(&c, "pes"), None); // kratke
+        assert_eq!(auto_replace(&c, "xyzqw"), None); // zadny kandidat
+        assert_eq!(auto_replace(&c, "klavesnicW"), None); // velke pismeno uprostred
+        assert_eq!(auto_replace(&c, "KLAVESNICW"), None); // samé velke
+        assert_eq!(auto_replace(&c, "klaves1ice"), None); // cislice
+    }
+
+    #[test]
+    fn auto_replace_skips_personal_and_rejected_words() {
+        let d = dict();
+        let mut u = UserDict::new();
+        let dicts = [&d];
+        assert!(auto_replace(&ctx(&dicts, &u), "klavesnicw").is_some());
+        u.note_correction("klavesnicw", ""); // uzivatel opravu vratil
+        assert_eq!(auto_replace(&ctx(&dicts, &u), "klavesnicw"), None);
+        let mut u2 = UserDict::new();
+        u2.insert_word("klavesnicw", 3, NOW); // osobni slovo
+        assert_eq!(auto_replace(&ctx(&dicts, &u2), "klavesnicw"), None);
+    }
+
+    #[test]
+    fn auto_replace_needs_a_clear_winner() {
+        // dve stejne dobra slova ve vzdalenosti 1 (prosim / prosím jsou jen akcent; "kladesa" -> klavesa? jen jedno)
+        let d = Dictionary::from_words_bigrams("cs", &[("kolo", 150), ("polo", 150), ("molo", 150)], &[]);
+        let u = UserDict::new();
+        let dicts = [&d];
+        assert_eq!(auto_replace(&ctx(&dicts, &u), "xolo"), None, "tri stejne kandidaty");
     }
 
     #[test]

@@ -85,6 +85,11 @@
     <string name="sec_typing">Typing</string>
     <string name="autocorrect">Suggest typo corrections</string>
     <string name="auto_diacritics">Add accents on space</string>
+    <string name="auto_replace">Automatic corrections</string>
+    <string name="auto_replace_hint">Space or punctuation after an unknown word fixes it by itself when the fix is clear. Backspace right after the fix brings back your original word, and it will not be fixed again. To keep a word as typed, tap the first suggestion in the bar. Works only while corrections are on.</string>
+    <string name="autosave_style">Autosave</string>
+    <string name="autosave_style_hint">Changes to the look and layout are saved to the selected profile by themselves. Off: you save with the Save button.</string>
+    <string name="about_version">Version %1$s (build %2$d)</string>
     <string name="auto_diacritics_hint">After a space, an unknown word without accents is fixed (e.g. kdyz → když). Known words stay as typed.</string>
     <string name="predictions">Predict the next word</string>
     <string name="show_suggestions">Show suggestion bar</string>

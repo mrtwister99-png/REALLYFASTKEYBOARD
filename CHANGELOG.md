@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.82 – 2026-12-01
+Automatické opravy překlepů při mezerníku a interpunkci (Psaní → Automatické opravy, jde vypnout; Backspace hned po opravě vrátí původní slovo a příště se už neopraví), automatické ukládání vzhledu a rozložení do vybraného profilu (Vzhled → Rychle, jde vypnout) a verze s číslem sestavení v O aplikaci.
+
 ## 1.81 – 2026-12-01
 Diktování je jen offline (rozpoznávání v telefonu, žádná služba Google ani výchozí služba systému); makra a připnuté položky schránky jde při zálohování zašifrovat heslem (AES-256-GCM, `BACKUP_VERSION` 2); Čísla mají vlastní barvu obrysu a druhou barvu obrysu (`digit_outline_color`, `digit_outline_color2`); Vzhled (barvy a efekty) je finální a zapsaný v `docs/settings.md`; import zálohy odmítne novější formát, `Storage::batch` vrací transakci při chybě, test úplnosti `STYLE_KEYS`; verze sjednoceny (1.76 a 1.77 číslo nezvedly: úklid kódu, lint, stopa má vlastní barvy znaku `trace_text_color(2)`); dokumentace sjednocena s kódem, přidán [audit-1.81](docs/audit-1.81.md) a [roadmap](docs/roadmap.md).
 
