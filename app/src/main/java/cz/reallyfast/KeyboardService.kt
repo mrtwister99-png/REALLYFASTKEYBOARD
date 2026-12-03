@@ -137,6 +137,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         clipboard?.addPrimaryClipChangedListener(clipListener)
         vibrator = (getSystemService(VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
         audio = getSystemService(AUDIO_SERVICE) as? AudioManager
+        // Systemove zvuky dotyku muzou byt vypnute a nenactene; nacist predem, aby klik zaznel hned.
+        try {
+            audio?.loadSoundEffects()
+        } catch (_: Throwable) {
+            // zvuk neni kriticky
+        }
     }
 
     override fun onDestroy() {

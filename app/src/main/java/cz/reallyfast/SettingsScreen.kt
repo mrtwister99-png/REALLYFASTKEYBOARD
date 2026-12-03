@@ -504,7 +504,7 @@ abstract class SettingsScreen : BaseScreen() {
         val t = Theme.from(RustBridge.settings)
         return when (key) {
             "custom_background" -> hex(t.background)
-            "custom_key" -> hex(t.key)
+            "custom_key" -> RustBridge.settings.customKey
             "custom_text" -> hex(t.text)
             else -> RustBridge.settings.json.optString(key)
         }
@@ -516,6 +516,7 @@ abstract class SettingsScreen : BaseScreen() {
         return when (key) {
             "popup_color", "alts_color" -> Theme.autoPopup(t.key)
             "trail_color" -> t.accent
+            "custom_key" -> t.key
             "hint_color" -> t.hint
             "tap_text_color" -> t.accent
             "digit_key_color", "key_color2" -> t.key
@@ -539,7 +540,8 @@ abstract class SettingsScreen : BaseScreen() {
             val j = s.edit()
             j.put("theme", "custom")
             j.put("custom_background", hex(t.background))
-            j.put("custom_key", hex(t.key))
+            // Barva klaves se sama nedoplnuje: bez zvolene barvy zustavaji bez vyplne.
+            j.put("custom_key", if (s.keyFill) hex(t.key) else "")
             j.put("custom_text", hex(t.text))
             j.put(key, color)
             RustBridge.setSettings(j)
@@ -792,7 +794,7 @@ abstract class SettingsScreen : BaseScreen() {
         // Styl je vybrany, kdyz se skutecne barvy (z Theme) shoduji s jeho barvami.
         fun isCurrent(p: Preset): Boolean {
             val t = Theme.from(RustBridge.settings)
-            return t.background == Theme.parse(p.bg, 0) && t.key == Theme.parse(p.key, 0) &&
+            return t.background == Theme.parse(p.bg, 0) && !RustBridge.settings.keyFill &&
                 t.text == Theme.parse(p.text, 0) && t.accent == Theme.parse(p.accent, 0)
         }
         for ((i, p) in PRESETS.withIndex()) {
@@ -813,7 +815,7 @@ abstract class SettingsScreen : BaseScreen() {
                 j.put("theme", "custom")
                 j.put("accent_color", p.accent)
                 j.put("custom_background", p.bg)
-                j.put("custom_key", p.key)
+                j.put("custom_key", "")
                 j.put("custom_text", p.text)
                 RustBridge.setSettings(j)
             }

@@ -991,7 +991,9 @@ class AppearanceActivity : SettingsScreen() {
         fun rb(c: String): String = if (r.nextInt(8) == 0) "rainbow" else c
         val bgc = hex()
         val keyc = hex()
-        val keyLight = Theme.luminance(Theme.parse(keyc, 0xFF000000.toInt())) > 0.5f
+        // Polovina nahodnych stylu je bez vyplne klaves, pak se text ladi proti pozadi.
+        val filled = r.nextBoolean()
+        val keyLight = Theme.luminance(Theme.parse(if (filled) keyc else bgc, 0xFF000000.toInt())) > 0.5f
         // Text citelny na klavese: na svetle klavese tmavy, na tmave svetly.
         fun readable(): String = if (keyLight) hsv(0.05f, 0.35f) else hsv(0.75f, 1f)
         val m = LinkedHashMap<String, Any>()
@@ -1004,7 +1006,7 @@ class AppearanceActivity : SettingsScreen() {
         m["theme"] = "custom"
         m["accent_color"] = hex()
         m["custom_background"] = bgc
-        m["custom_key"] = keyc
+        m["custom_key"] = if (filled) keyc else ""
         m["custom_text"] = readable()
         m["key_glow"] = true
         m["tap_effect"] = pick("neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma")
@@ -1022,7 +1024,6 @@ class AppearanceActivity : SettingsScreen() {
         items.add { m["key_text_percent"] = int(90, 130) }
         items.add { m["key_shadow"] = r.nextBoolean() }
         items.add { m["special_outline"] = r.nextBoolean() }
-        items.add { m["key_fill"] = r.nextBoolean() }
         items.add { m["paint_more"] = r.nextBoolean() }
         items.add { m["number_divider"] = r.nextBoolean() }
         items.add { m["outline_width_dp"] = int(1, 6) }
@@ -1311,8 +1312,7 @@ repeat(def.levels.size) {
     private fun buildColors1(box: LinearLayout) {
         val s = section(box, getString(R.string.cat_colors_1))
         colorRow(s, R.string.custom_background, "custom_background")
-        switchRow(s, R.string.key_fill, "key_fill", hintRes = R.string.key_fill_hint)
-        colorRow(s, R.string.custom_key, "custom_key")
+        colorRow(s, R.string.custom_key, "custom_key", allowAuto = true)
         colorRow(s, R.string.custom_text, "custom_text")
         colorRow(s, R.string.outline_color, "outline_color", allowAuto = true)
         sliderRow(s, R.string.outline_width, "outline_width_dp", 1, 6, 1) { getString(R.string.unit_dp, it) }
@@ -1679,7 +1679,7 @@ repeat(def.levels.size) {
             "layout" -> kv.spotKeys { it.isLetter && (it.code == 'y'.code || it.code == 'z'.code) }
             "language" -> kv.spotKeys { it.kind == KeyboardView.KIND_SPACE }
             "macro_key" -> kv.spotKeys { it.kind == KeyboardView.KIND_MACRO }
-            "special_outline" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { it.kind == KeyboardView.KIND_SHIFT || it.kind == KeyboardView.KIND_MODE || it.kind == KeyboardView.KIND_BACKSPACE || it.kind == KeyboardView.KIND_EMOJI || it.kind == KeyboardView.KIND_MACRO }
+            "special_outline" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { it.kind == KeyboardView.KIND_SHIFT || it.kind == KeyboardView.KIND_MODE || it.kind == KeyboardView.KIND_BACKSPACE || it.kind == KeyboardView.KIND_EMOJI || it.kind == KeyboardView.KIND_MACRO || it.kind == KeyboardView.KIND_ENTER }
             "accent_color" -> kv.spotKeys { it.kind == KeyboardView.KIND_ENTER || it.kind == KeyboardView.KIND_SHIFT }
             "hint_color", "hint_percent", "key_hints" -> kv.spotKeys { it.hint.isNotEmpty() }
             "key_font", "key_text_percent", "label_weight" -> kv.spotKeys { it.kind == KeyboardView.KIND_CHAR }
@@ -2392,7 +2392,6 @@ repeat(def.levels.size) {
             "number_divider" to R.string.number_divider_hint,
             "key_shadow" to R.string.key_shadow_hint,
             "special_outline" to R.string.special_outline_hint,
-            "key_fill" to R.string.key_fill_hint,
             "language" to R.string.tip_language,
             "layout" to R.string.tip_layout,
             "key_height_dp" to R.string.tip_key_height,

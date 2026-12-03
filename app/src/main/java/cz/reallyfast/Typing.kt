@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.ScrollView
@@ -8,6 +9,16 @@ import java.util.Locale
 
 /** Psani: opravy a navrhy, swipe, odezva (vibrace, zvuk, dlouhy stisk) a gesta. */
 class TypingActivity : SettingsScreen() {
+
+    override fun onSettingUpdated(key: String, value: Any) {
+        // Zapnuti zvuku pri ztlumenem telefonu: rict hned, proc nebude slyset.
+        if (key == "sound_enabled" && value == true) {
+            val am = getSystemService(AUDIO_SERVICE) as? AudioManager
+            if (am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+                Toast.makeText(this, R.string.sound_muted, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,7 +60,7 @@ class TypingActivity : SettingsScreen() {
         sliderRow(box, R.string.vibration, "vibration_ms", 0, 50, 1) {
             if (it == 0) getString(R.string.unit_off) else getString(R.string.unit_ms, it)
         }
-        switchRow(box, R.string.sound_enabled, "sound_enabled")
+        switchRow(box, R.string.sound_enabled, "sound_enabled", hintRes = R.string.sound_enabled_hint)
         sliderRow(box, R.string.long_press_delay, "long_press_delay_ms", 150, 500, 1) { getString(R.string.unit_ms, it) }
 
         // Gesta

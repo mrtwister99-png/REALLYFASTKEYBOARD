@@ -592,6 +592,8 @@ class KeyboardView(context: Context) : View(context) {
     private var tapTextCol2 = 0
     private var specialOutline = false
     private var keyFill = false
+    /** Ma prave kreslena klavesa vypln (obecna barva klaves, u cislic i jejich vlastni). */
+    private var curFill = false
     private var glowCol2 = 0
     private var trailCol2 = 0
     // Obrys uspesneho slova (animace po tahu).
@@ -1099,7 +1101,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun tint(cur: Int, x: Int, t: Float): Int {
         // Prechod i klavesa bez vyplne: barvy efektu se skladaji do samostatne pruhledne vrstvy.
-        if ((gradKey || !keyFill) && t > 0f) {
+        if ((gradKey || !curFill) && t > 0f) {
             val keep = 1f - t
             val na = 1f - (1f - ovA) * keep
             if (na > 0f) {
@@ -1757,7 +1759,8 @@ class KeyboardView(context: Context) : View(context) {
                 else -> theme.keySpecial
             }
             val shader = if (digitOwn) digitKeyShader else keyShader
-            gradKey = keyFill && shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
+            curFill = keyFill || digitOwn
+            gradKey = curFill && shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
             // Rez: klavesa se rozpuli, pulky odletí a po prodleve se klavesa narodi znovu (cutS = meritko klavesy).
             var cutT = -1L
             var cutS = 1f
@@ -1781,7 +1784,7 @@ class KeyboardView(context: Context) : View(context) {
             val hw = (k.vw / 2f - padX) * scale
             val hh = (k.h / 2f - padY) * scale
 
-            if (((drawShadow && keyFill) || shadowSpot > 0f) && p < 1f) {
+            if (((drawShadow && curFill) || shadowSpot > 0f) && p < 1f) {
                 // Plochy "stin" = tmavsi obrys posunuty o 1.5 dp dolu (zadny blur -> zadna cena navic).
                 fill.color = if (shadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, shadowSpot * 0.8f) else theme.keyShadow
                 rect.set(cx - hw, cy - hh + shadowOffset * shadowMul * (1f - p), cx + hw, cy + hh + shadowOffset * shadowMul * (1f - p))
@@ -1812,7 +1815,7 @@ class KeyboardView(context: Context) : View(context) {
                 keyColor = tint(keyColor, nc, neonA)
             }
             if (dimKey) keyColor = tint(keyColor, theme.background, 0.7f)
-            if (!keyFill) {
+            if (!curFill) {
                 // Bez vyplne: nakresli se jen vrstva efektu (stisk, stopa, zare), kdyz nejaka je.
                 rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
                 if (ovA > 0f) {
@@ -1880,7 +1883,7 @@ class KeyboardView(context: Context) : View(context) {
             var charOc = if (charOutlineCol != 0) charOutlineCol else if (outlineCol != 0) outlineCol else theme.accent
             if (outlineOn) {
                 // Obrys: zakladni barva (pripadne prechod), po projeti, po klepnuti, pod prstem (posledni vyhrava).
-                val specialKind = k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO
+                val specialKind = k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO || k.kind == KIND_ENTER
                 val special = specialOutline && specialKind
                 val noOutline = !specialOutline && specialKind // vypnuty obrys specialnich klaves = zadny obrys (ani obecny)
                 val digitOutOwn = k.isDigit && (digitOutlineCol != 0 || digitOutlineCol2 != 0)
@@ -1991,7 +1994,7 @@ class KeyboardView(context: Context) : View(context) {
             }
             val baseFg = when {
                 // Bez vyplne je Enter a Caps Lock poznat podle znaku v barve akcentu.
-                accentKey -> if (keyFill) theme.onAccent else theme.accent
+                accentKey -> if (curFill) theme.onAccent else theme.accent
                 k.isDigit && digitTextCol != 0 -> digitTextCol
                 else -> theme.text
             }

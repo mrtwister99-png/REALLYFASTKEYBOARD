@@ -39,7 +39,8 @@ class Settings(val json: JSONObject) {
     }
     val longPressDelayMs: Int get() = json.optInt("long_press_delay_ms", 250)
     val customBackground: String get() = json.optString("custom_background", "#111113")
-    val customKey: String get() = json.optString("custom_key", "#26262B")
+    /** Barva klaves; prazdna = klavesy bez vyplne. */
+    val customKey: String get() = json.optString("custom_key", "")
     val customText: String get() = json.optString("custom_text", "#F4F4F5")
     val gestureSpaceCursor: Boolean get() = json.optBoolean("gesture_space_cursor", true)
     val gesturePinchResize: Boolean get() = json.optBoolean("gesture_pinch_resize", true)
@@ -143,7 +144,7 @@ class Settings(val json: JSONObject) {
 
     /** Obrys specialnich klaves (Shift, ?123, Backspace) v barve akcentu. */
     val specialOutline: Boolean get() = json.optBoolean("special_outline", false)
-    val keyFill: Boolean get() = json.optBoolean("key_fill", false)
+    val keyFill: Boolean get() = customKey.isNotEmpty()
     val paintMore: Boolean get() = json.optBoolean("paint_more", false)
 
     /** Druhe barvy stavu: konec stopy, konec prechodu pismen po tahu, druha barva znaku / obrysu po klepnuti. */
@@ -326,8 +327,9 @@ class Theme(
                 "oled_black" -> of(0xFF000000.toInt(), 0xFF17171A.toInt(), 0xFFF5F5F7.toInt(), accent, 0xFF0D0D0F.toInt(), bg2)
                 "custom" -> {
                     val bg = parse(s.customBackground, 0xFF111113.toInt())
-                    val key = parse(s.customKey, 0xFF26262B.toInt())
                     val text = parse(s.customText, 0xFFF4F4F5.toInt())
+                    // Bez barvy klaves: bubliny a panely si ji odvodi z pozadi a textu.
+                    val key = parse(s.customKey, blend(bg, text, 0.11f))
                     of(bg, key, text, accent, legacySpecial(bg, key, text), bg2)
                 }
                 else -> of(0xFF101012.toInt(), 0xFF2A2A30.toInt(), 0xFFF5F5F7.toInt(), accent, 0xFF1C1C21.toInt(), bg2)

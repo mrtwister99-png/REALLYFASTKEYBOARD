@@ -163,6 +163,8 @@
     <string name="sec_feedback">Feedback</string>
     <string name="vibration">Vibration on key press</string>
     <string name="sound_enabled">Key sound</string>
+    <string name="sound_enabled_hint">Uses the system sound: it is silent in silent and vibrate mode, the volume follows the System slider.</string>
+    <string name="sound_muted">The phone is silent or on vibrate, you won\'t hear the key sound.</string>
     <string name="long_press_delay">Long-press delay</string>
 
     <string name="sec_gestures">Gestures</string>
@@ -305,10 +307,8 @@
     <string name="glow_color2">Second success animation color</string>
     <string name="tap_text_color2">Second character color after tap</string>
     <string name="outline_tap_color2">Second outline color after tap</string>
-    <string name="key_fill">Key fill</string>
-    <string name="key_fill_hint">On: keys have a background and a shadow. Off: only the characters and effects are visible, key colors are not used.</string>
     <string name="special_outline">Outline on special keys</string>
-    <string name="special_outline_hint">On: Shift, ?123 and delete have an outline in the accent color. Off: they have no outline at all.</string>
+    <string name="special_outline_hint">On: Shift, ?123, Enter and delete have an outline in the accent color. Off: they have no outline at all.</string>
     <string name="tap_effect_paint">Colors</string>
     <string name="tap_effect_ghost">Ghost</string>
     <string name="glow_style_cut">Cut</string>

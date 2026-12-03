@@ -36,7 +36,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
     "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
-    "special_outline", "key_fill", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
+    "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
 ];
@@ -259,8 +259,6 @@ pub struct Settings {
     pub key_font: String,
     /// Obrys specialnich klaves (Shift, ?123, Backspace) v barve akcentu.
     pub special_outline: bool,
-    /// Klavesy maji podklad (vyplnu a stin). Vychozi vypnuto: kresli se jen znaky a efekty.
-    pub key_fill: bool,
     /// Efekt Barvy: false = jen tri barvy (paint_color1-3), true = i dalsi tri (paint_color4-6).
     pub paint_more: bool,
     /// Druha barva stopy za prstem: konec stopy ("" = jen jedna barva).
@@ -311,7 +309,7 @@ impl Settings {
             double_space_to_period: true,
             long_press_delay_ms: 250,
             custom_background: "#111113".into(),
-            custom_key: "#26262B".into(),
+            custom_key: String::new(),
             custom_text: "#F4F4F5".into(),
             voice_input: true,
             voice_button: true,
@@ -406,7 +404,6 @@ impl Settings {
             trail_width_dp: 4,
             key_font: "system".into(),
             special_outline: false,
-            key_fill: false,
             paint_more: false,
             trail_color2: String::new(),
             glow_color2: String::new(),
@@ -477,6 +474,30 @@ fn default_slots_value() -> serde_json::Value {
     serde_json::Value::Array(default_style_slots().iter().cloned().map(serde_json::Value::Object).collect())
 }
 
+/// Do verze 2 mely klavesy barvu vzdy nastavenou a o vyplni rozhodoval (kratce) prepinac `key_fill`.
+/// Barva se vymaze (= bez vyplne), kdyz byl prepinac vypnuty, nebo u stareho souboru (`old`) neexistoval.
+fn drop_unfilled_key_color(obj: &mut serde_json::Map<String, serde_json::Value>, old: bool) {
+    let unfilled = match obj.get("key_fill").and_then(|v| v.as_bool()) {
+        Some(on) => !on,
+        None => old,
+    };
+    if unfilled && obj.contains_key("custom_key") {
+        obj.insert("custom_key".to_string(), serde_json::Value::String(String::new()));
+    }
+}
+
+/// Totez pro cely ulozeny soubor vcetne slotu stylu.
+fn migrate_key_color(root: &mut serde_json::Value) {
+    let Some(obj) = root.as_object_mut() else { return };
+    let old = obj.get("settings_version").and_then(|v| v.as_u64()).is_some_and(|v| v < 3);
+    drop_unfilled_key_color(obj, old);
+    if let Some(slots) = obj.get_mut("style_slots").and_then(|v| v.as_array_mut()) {
+        for slot in slots.iter_mut().filter_map(|s| s.as_object_mut()) {
+            drop_unfilled_key_color(slot, old);
+        }
+    }
+}
+
 /// Presne STYLE_SLOTS slotu; kazdy = vychozi slot prepsany ulozenymi hodnotami, zvalidovany, jen klice STYLE_KEYS.
 fn normalize_slots(v: &serde_json::Value) -> serde_json::Value {
     let defaults = default_style_slots();
@@ -493,7 +514,16 @@ fn normalize_slots(v: &serde_json::Value) -> serde_json::Value {
                         t.validate_fields();
                         let snap = t.style_snapshot();
                         // Nezmeneny drivejsi vychozi slot (cele barvy) se nahradi novym jednobarevnym.
-                        if i >= 1 && legacy_style_slots().get(i - 1) == Some(&snap) {
+                        // Barva klaves se pri porovnani nebere (migrace ji mohla vymazat).
+                        let untouched = i >= 1
+                            && legacy_style_slots().get(i - 1).is_some_and(|l| {
+                                let mut same = snap.clone();
+                                if same.get("custom_key").and_then(|v| v.as_str()) == Some("") {
+                                    same.insert("custom_key".to_string(), l["custom_key"].clone());
+                                }
+                                same == *l
+                            });
+                        if untouched {
                             serde_json::Value::Object(d.clone())
                         } else {
                             serde_json::Value::Object(snap)
@@ -546,7 +576,7 @@ fn single_char(s: &str) -> Option<char> {
     Some(c)
 }
 
-pub const SETTINGS_VERSION: u32 = 2;
+pub const SETTINGS_VERSION: u32 = 3;
 pub const DEFAULT_ACCENT: &str = "#0080FF";
 /// Vychozi accent barva do verze 1 (oranzova).
 const LEGACY_ACCENT: &str = "#F59E0B";
@@ -649,6 +679,9 @@ impl Settings {
             _ => return None,
         };
         let mut any = false;
+        // Sdileny vzhled s vypnutou vyplni (starsi verze) = klavesy bez barvy.
+        let mut slot = slot.clone();
+        drop_unfilled_key_color(&mut slot, false);
         for k in STYLE_KEYS.iter().chain(SHARE_EXTRA_KEYS.iter()) {
             if let Some(v) = slot.get(*k) {
                 all.insert((*k).to_string(), v.clone());
@@ -839,19 +872,22 @@ impl Settings {
         fix_color_or_rainbow(&mut self.glow_color, &d.glow_color);
         fix_color(&mut self.accent_color, &d.accent_color);
         fix_color(&mut self.custom_background, &d.custom_background);
-        fix_color(&mut self.custom_key, &d.custom_key);
+        // Prazdna barva klaves = klavesy bez vyplne.
+        fix_optional_color(&mut self.custom_key);
         fix_color(&mut self.custom_text, &d.custom_text);
     }
 
     /// Nacte nastaveni z JSON. Chybejici pole dostanou vychozi hodnoty,
     /// neplatny JSON vraci `None`.
     pub fn from_json(json: &str) -> Option<Settings> {
-        let mut s: Settings = serde_json::from_str(json).ok()?;
+        let mut value: serde_json::Value = serde_json::from_str(json).ok()?;
+        migrate_key_color(&mut value);
+        let mut s: Settings = serde_json::from_value(value).ok()?;
+        // Migrace: kdo mel puvodni vychozi oranzovou, dostane novou vychozi modrou (jen pred verzi 2).
+        if s.settings_version < 2 && s.accent_color.eq_ignore_ascii_case(LEGACY_ACCENT) {
+            s.accent_color = DEFAULT_ACCENT.into();
+        }
         if s.settings_version < SETTINGS_VERSION {
-            // Migrace: kdo mel puvodni vychozi oranzovou, dostane novou vychozi modrou.
-            if s.accent_color.eq_ignore_ascii_case(LEGACY_ACCENT) {
-                s.accent_color = DEFAULT_ACCENT.into();
-            }
             s.settings_version = SETTINGS_VERSION;
         }
         s.validate();
@@ -1658,24 +1694,45 @@ mod tests {
     #[test]
     fn special_outline_and_second_state_colors() {
         let d = Settings::default();
-        assert!(!d.special_outline && !d.key_fill);
+        assert!(!d.special_outline && d.custom_key.is_empty());
         assert_eq!(
             (d.trail_color2.as_str(), d.glow_color2.as_str(), d.tap_text_color2.as_str(), d.outline_tap_color2.as_str()),
             ("", "", "", "")
         );
         let s = Settings::from_json(
-            r##"{"special_outline":true,"key_fill":true,"trail_color2":"#abcdef","glow_color2":"rainbow","tap_text_color2":"bad","outline_tap_color2":"#00ff00"}"##,
+            r##"{"special_outline":true,"custom_key":"#26262b","trail_color2":"#abcdef","glow_color2":"rainbow","tap_text_color2":"bad","outline_tap_color2":"#00ff00"}"##,
         )
         .unwrap();
-        assert!(s.special_outline && s.key_fill);
+        assert!(s.special_outline && s.custom_key == "#26262B");
         assert_eq!(
             (s.trail_color2.as_str(), s.glow_color2.as_str(), s.tap_text_color2.as_str(), s.outline_tap_color2.as_str()),
             ("#ABCDEF", "", "", "#00FF00")
         );
-        for k in ["special_outline", "key_fill", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2"] {
+        for k in ["special_outline", "custom_key", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2"] {
             assert!(STYLE_KEYS.contains(&k), "{k}");
         }
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+    }
+
+    #[test]
+    fn old_key_colour_is_cleared_unless_the_fill_was_on() {
+        let load = |json: &str| Settings::from_json(json).unwrap();
+        // starsi soubor: barva tam byla vzdy -> bez vyplne, i v ulozenych slotech
+        let s = load(r##"{"settings_version":2,"theme":"custom","custom_key":"#112233","style_slots":[{"custom_key":"#445566"}]}"##);
+        assert_eq!(s.custom_key, "");
+        assert_eq!(s.style_slots[0]["custom_key"], "");
+        assert_eq!(s.settings_version, SETTINGS_VERSION);
+        // zapnuta vypln -> barva zustane
+        let s = load(r##"{"settings_version":2,"key_fill":true,"custom_key":"#112233"}"##);
+        assert_eq!(s.custom_key, "#112233");
+        let s = load(r##"{"settings_version":2,"key_fill":false,"custom_key":"#112233"}"##);
+        assert_eq!(s.custom_key, "");
+        // nova verze: zvolena barva zustane
+        let s = load(r##"{"settings_version":3,"custom_key":"#112233"}"##);
+        assert_eq!(s.custom_key, "#112233");
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        // stara oranzova ve verzi 2 byla volba uzivatele a nemeni se
+        assert_eq!(load(r##"{"settings_version":2,"accent_color":"#F59E0B"}"##).accent_color, "#F59E0B");
     }
 
     /// Chovani a vnitrni stav: tyto klice zamerne nepatri do stylu. Kazdy novy klic `Settings` musi byt

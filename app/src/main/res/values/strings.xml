@@ -161,6 +161,8 @@
     <string name="sec_feedback">Odezva</string>
     <string name="vibration">Vibrace při stisku</string>
     <string name="sound_enabled">Zvuk kláves</string>
+    <string name="sound_enabled_hint">Používá systémový zvuk: v tichém režimu a při vibracích není slyšet, hlasitost řídí posuvník Systém.</string>
+    <string name="sound_muted">Telefon je v tichém režimu nebo na vibrace, zvuk kláves neuslyšíš.</string>
     <string name="long_press_delay">Prodleva dlouhého stisku</string>
 
     <string name="sec_gestures">Gesta</string>
@@ -307,10 +309,8 @@
     <string name="glow_color2">Druhá barva animace po úspěšném tahu</string>
     <string name="tap_text_color2">Druhá barva znaku po klepnutí</string>
     <string name="outline_tap_color2">Druhá barva obrysu po klepnutí</string>
-    <string name="key_fill">Výplň kláves</string>
-    <string name="key_fill_hint">Zapnuto: klávesy mají podklad a stín. Vypnuto: jsou vidět jen znaky a efekty, barvy kláves se nepoužijí.</string>
     <string name="special_outline">Obrys speciálních kláves</string>
-    <string name="special_outline_hint">Zapnuto: Shift, ?123 a smazání mají obrys v barvě akcentu. Vypnuto: nemají žádný obrys.</string>
+    <string name="special_outline_hint">Zapnuto: Shift, ?123, Enter a smazání mají obrys v barvě akcentu. Vypnuto: nemají žádný obrys.</string>
     <string name="tap_effect_paint">Barvy</string>
     <string name="tap_effect_ghost">Duch</string>
     <string name="glow_style_cut">Řez</string>

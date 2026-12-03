@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.86 – 2026-12-03
+Přepínač Výplň kláves je pryč: Barva kláves má stav Výchozí (bez výplně) a zvolená barva klávesy vyplní; obrys speciálních kláves platí i pro Enter; u zvuku kláves je vysvětlení a upozornění, že na vibrace a v tichém režimu není slyšet, a zvuky se načítají předem.
+
 ## 1.85 – 2026-12-03
 Klávesy jsou ve výchozím stavu bez výplně, stínu i obrysu (nový přepínač Barvy I → Výplň kláves; obrys speciálních kláves je výchozí vypnutý).
 
