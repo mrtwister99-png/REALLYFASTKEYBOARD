@@ -80,12 +80,15 @@ object Lantern {
     internal class Walk(private val st: Store, private val done: () -> Unit) {
 
         companion object {
-            const val STEPS = 10
+            const val STEPS = 11
             private fun hex(j: JSONObject, k: String) = j.optString(k).trim().removePrefix("#").lowercase()
-            private fun swapped(j: JSONObject): Boolean {
+            private fun traded(j: JSONObject, a: String, b: String): Boolean {
                 val m = j.optJSONObject("key_map") ?: return false
-                return m.optString("<") == ">" && m.optString(">") == "<"
+                return m.optString(a).equals(b, ignoreCase = true) && m.optString(b).equals(a, ignoreCase = true)
             }
+
+            private fun letters(j: JSONObject) = traded(j, "k", "l")
+            private fun swapped(j: JSONObject) = traded(j, "<", ">")
 
             private fun swapShift(j: JSONObject) = j.optBoolean("swap_shift_delete", false)
             private fun fire(j: JSONObject) = j.optString("trail_style") == "fire"
@@ -100,7 +103,7 @@ object Lantern {
             /** Vrati do puvodniho stavu vsechno, co postup menil. */
             fun restore(j: JSONObject) {
                 j.put("swap_shift_delete", false)
-                j.optJSONObject("key_map")?.let { it.remove("<"); it.remove(">") }
+                j.optJSONObject("key_map")?.let { it.remove("k"); it.remove("l"); it.remove("<"); it.remove(">") }
                 j.put("trail_style", "line")
                 j.put("trail_width_dp", 4)
                 j.put("key_glow", true)
@@ -113,26 +116,27 @@ object Lantern {
             }
         }
 
-        /** Podminky, ktere musi po splneni kroku trvale platit; ctvrty krok je jen udalost. */
+        /** Podminky, ktere musi po splneni kroku trvale platit; paty krok je jen udalost. */
         private fun holds(rank: Int, j: JSONObject): Boolean =
-            (rank < 1 || swapShift(j)) && (rank < 2 || swapped(j)) && (rank < 3 || fire(j)) &&
-                (rank < 5 || slide(j)) && (rank < 6 || black(j)) && (rank < 7 || outline5(j)) &&
-                (rank < 8 || white(j)) && (rank < 9 || hint60(j))
+            (rank < 1 || letters(j)) && (rank < 2 || swapShift(j)) && (rank < 3 || swapped(j)) &&
+                (rank < 4 || fire(j)) && (rank < 6 || slide(j)) && (rank < 7 || black(j)) &&
+                (rank < 8 || outline5(j)) && (rank < 9 || white(j)) && (rank < 10 || hint60(j))
 
         fun moved(prev: JSONObject, now: JSONObject) {
             if (st.lit) return
             if (st.rank > 0 && !holds(st.rank, now)) st.rank = 0
             val next = when (st.rank) {
-                0 -> !swapShift(prev) && swapShift(now)
-                1 -> !swapped(prev) && swapped(now)
-                2 -> !fire(prev) && fire(now)
-                3 -> !wide(prev) && wide(now)
-                4 -> !slide(prev) && slide(now)
-                5 -> !black(prev) && black(now)
-                6 -> !outline5(prev) && outline5(now)
-                7 -> !white(prev) && white(now)
-                8 -> !hint60(prev) && hint60(now)
-                9 -> !hidden(prev) && hidden(now)
+                0 -> !letters(prev) && letters(now)
+                1 -> !swapShift(prev) && swapShift(now)
+                2 -> !swapped(prev) && swapped(now)
+                3 -> !fire(prev) && fire(now)
+                4 -> !wide(prev) && wide(now)
+                5 -> !slide(prev) && slide(now)
+                6 -> !black(prev) && black(now)
+                7 -> !outline5(prev) && outline5(now)
+                8 -> !white(prev) && white(now)
+                9 -> !hint60(prev) && hint60(now)
+                10 -> !hidden(prev) && hidden(now)
                 else -> false
             }
             if (!next) return

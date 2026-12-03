@@ -7,8 +7,8 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.86.1** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové a pokryté testy
-(232 testů Rustu + 29 testů v JVM: JNI most, shoda kódů operací, sdílení stylu, šifrování zálohy). Na skutečném telefonu bylo zatím změřeno jen vykreslování v nastavení (viz [docs/audit-1.41.md](docs/audit-1.41.md), aktuální audit je [docs/audit-1.81.md](docs/audit-1.81.md)): build, testy
+**Stav:** verze **1.87** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové a pokryté testy
+(232 testů Rustu + 33 testů v JVM: JNI most, shoda kódů operací, sdílení stylu, šifrování zálohy). Na skutečném telefonu byla změřena plynulost vykreslování ([docs/mereni-1.86.md](docs/mereni-1.86.md), dříve i nastavení: viz [docs/audit-1.41.md](docs/audit-1.41.md), aktuální audit je [docs/audit-1.81.md](docs/audit-1.81.md)): build, testy
 a logika jsou ověřené, ale vzhled na displeji, animace a gesta je potřeba projít ručně (viz [Známé limitace](#10-známé-limitace)).
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
@@ -19,6 +19,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | Soubor | Pro koho a o čem |
 |---|---|
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
+| [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
 | [docs/settings.md](docs/settings.md) | Seznam nastavení (127 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
 | [docs/audit-1.81.md](docs/audit-1.81.md) | Aktuální audit celé aplikace (1.81), vyhodnocení cizích recenzí, doporučené opravy |

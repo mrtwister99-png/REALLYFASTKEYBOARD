@@ -2542,7 +2542,9 @@ class KeyboardView(context: Context) : View(context) {
     private fun drawGlitch(canvas: Canvas, now: Long): Boolean {
         var active = false
         stroke.style = Paint.Style.STROKE
-        stroke.strokeWidth = 2f * density
+        // Tloustka i tvar jako obrys klavesy: cara zustava uvnitr klavesy a roh se oreze podle kratsi strany.
+        stroke.strokeWidth = outlineW
+        val ins = outlineW / 2f
         for (i in 0 until GLITCH_SLOTS) {
             val k = glitchKeys[i] ?: continue
             val count = glitchCount[i]
@@ -2558,19 +2560,22 @@ class KeyboardView(context: Context) : View(context) {
             val j = i * GLITCH_MAX_FLASHES + flash
             val cx = k.vx + k.vw / 2f
             val cy = k.y + k.h / 2f
-            val hw = k.vw / 2f - padX
-            val hh = k.h / 2f - padY
+            val hw = max(1f, k.vw / 2f - padX)
+            val hh = max(1f, k.h / 2f - padY)
+            val r = max(0f, fitRadius(keyRadius, 2f * hw, 2f * hh) - ins)
+            val iw = max(0f, hw - ins)
+            val ih = max(0f, hh - ins)
             stroke.color = glitchInv[i]
             canvas.save()
             canvas.rotate(glitchAngle[j], cx, cy)
-            rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-            canvas.drawRoundRect(rect, keyRadius, keyRadius, stroke)
+            rect.set(cx - iw, cy - ih, cx + iw, cy + ih)
+            canvas.drawRoundRect(rect, r, r, stroke)
             canvas.restore()
             val ox = cx + glitchDx[j] * hw * 2f
             val oy = cy + glitchDy[j] * hh * 2f
             stroke.color = glitchCol[j]
-            rect.set(ox - hw, oy - hh, ox + hw, oy + hh)
-            canvas.drawRoundRect(rect, keyRadius, keyRadius, stroke)
+            rect.set(ox - iw, oy - ih, ox + iw, oy + ih)
+            canvas.drawRoundRect(rect, r, r, stroke)
         }
         return active
     }

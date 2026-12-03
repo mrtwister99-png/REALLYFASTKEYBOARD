@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.87 – 2026-12-03
+Efekt Glitch má tloušťku čáry podle tloušťky obrysu kláves a drží tvar klávesy; závěry z měření plynulosti na telefonu jsou v docs/mereni-1.86.md.
+
 ## 1.86.1 – 2026-12-03
 Posuvníky v nastavení: jeden čtvereček o třetinu menší, při držení jen obrys; bez kolečka kolem prstu a bez problikávající hvězdičky.
 

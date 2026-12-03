@@ -51,6 +51,51 @@ class RustBridgeTest {
         RustBridge.loadStyle(0)
     }
 
+    /** Postup pres skutecnou validaci v Rustu: kazda hodnota musi po zapisu zustat tak, jak ji postup ceka. */
+    @Test
+    fun walkSurvivesRustValidation() {
+        requireCore()
+        val start = RustBridge.settings.edit()
+        val mem = object : Lantern.Store {
+            override var rank = 0
+            override var lit = false
+        }
+        var done = 0
+        val walk = Lantern.Walk(mem) { done++ }
+        fun change(set: (JSONObject) -> Unit) {
+            val prev = JSONObject(RustBridge.settings.json.toString())
+            val j = RustBridge.settings.edit()
+            set(j)
+            RustBridge.setSettings(j)
+            walk.moved(prev, RustBridge.settings.json)
+        }
+        fun trade(a: String, b: String) = change { j ->
+            val m = j.optJSONObject("key_map") ?: JSONObject()
+            j.put("key_map", m.put(a, b).put(b, a))
+        }
+        val all = listOf(
+            { trade("k", "l") },
+            { change { it.put("swap_shift_delete", true) } },
+            { trade("<", ">") },
+            { change { it.put("trail_style", "fire") } },
+            { change { it.put("trail_width_dp", 11) } },
+            { change { it.put("tap_effect", "cut") } },
+            { change { it.put("neon_color", "#000000") } },
+            { change { it.put("outline_width_dp", 5) } },
+            { change { it.put("digit_text_color", "#FFFFFF") } },
+            { change { it.put("hint_percent", 60) } },
+            { change { it.put("macro_key", "hidden") } },
+        )
+        assertEquals(Lantern.Walk.STEPS, all.size)
+        for ((i, step) in all.withIndex()) {
+            step()
+            if (i < all.lastIndex) assertEquals("krok " + (i + 1), i + 1, mem.rank)
+        }
+        assertTrue(mem.lit)
+        assertEquals(1, done)
+        RustBridge.setSettings(start)
+    }
+
     @Test
     fun defaultSettingsAreCreated() {
         requireCore()
