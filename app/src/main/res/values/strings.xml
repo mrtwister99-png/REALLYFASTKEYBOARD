@@ -66,7 +66,7 @@
         <item>Symboly</item>
     </string-array>
 
-    <string name="settings_subtitle">Soukromá swipe klávesnice · bez přístupu k internetu</string>
+    <string name="settings_subtitle">Soukromá swipe klávesnice</string>
     <string name="sec_setup">Aktivace</string>
     <string name="setup_enable">1. Povolit klávesnici v systému</string>
     <string name="setup_select">2. Vybrat fAZT! jako aktivní</string>
@@ -219,7 +219,7 @@
     <string name="swipe_log_cleared">Záznam tahů smazán</string>
 
     <string name="sec_about">O aplikaci</string>
-    <string name="about_privacy">Bez internetu, bez reklam, bez telemetrie. Všechna data zůstávají v telefonu a při odinstalaci se smažou.</string>
+    <string name="about_privacy">Bez reklam a telemetrie. Data zůstávají v telefonu a při odinstalaci se smažou. Internet se může týkat jen diktování: tam odchází pouze zvuk, a to do služby rozpoznávání řeči v telefonu.</string>
 
     <string name="unit_ms">%1$d ms</string>
     <string name="unit_dp">%1$d dp</string>

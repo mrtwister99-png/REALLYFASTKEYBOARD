@@ -1,13 +1,15 @@
 # fAZT! – rychlá soukromá swipe klávesnice
 
-Offline klávesnice pro Android s psaním tahem prstu přes písmena, česko-anglickým slovníkem, makry, diktováním
+Klávesnice pro Android s psaním tahem prstu přes písmena, česko-anglickým slovníkem, makry, diktováním
 a velmi podrobným přizpůsobením vzhledu. Logika je v Rustu (`crates/keyboard-core`), Kotlin je tenká slupka
-(`InputMethodService`, Canvas, haptika). Žádný internet, žádná reklama, žádná telemetrie.
+(`InputMethodService`, Canvas, haptika). Žádná reklama, žádná telemetrie; aplikace nemá přístup k internetu.
+Internet se může týkat **jen diktování**: odchází při něm pouze zvuk, a to do služby rozpoznávání řeči v telefonu. Nic dalšího z toho, co píšeš nebo máš
+v klávesnici uložené, se nikam neposílá.
 Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.89** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 235 testy Rustu
+**Stav:** verze **1.89.1** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 235 testy Rustu
 a 33 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 

@@ -1,7 +1,7 @@
 # Návod k použití – fAZT!
 
-fAZT! je rychlá česko-anglická klávesnice, která funguje **bez internetu**. Píšeš klepáním, nebo **tahem prstu přes písmena**; učí se tvoje slova
-a opravy a všechno zůstává jen v telefonu.
+fAZT! je rychlá česko-anglická klávesnice bez přístupu k internetu. Píšeš klepáním, nebo **tahem prstu přes písmena**; učí se tvoje slova
+a opravy a všechno zůstává v telefonu. Internet se může týkat jen diktování: odchází při něm pouze zvuk (viz [Diktování](#8-diktování)).
 
 ## 1. První spuštění
 
@@ -9,7 +9,7 @@ a opravy a všechno zůstává jen v telefonu.
    - **zelená ✓** – fAZT! je aktivní klávesnice, hotovo;
    - **oranžový !** – povolená, ale ještě ji vyber jako aktivní;
    - **červený ✕** – zatím není povolená.
-2. Klepni na **1. Povolit klávesnici v systému** a zapni fAZT!. Android ukáže varování pro klávesnice třetích stran; fAZT! nemá přístup k internetu, takže nic neodesílá.
+2. Klepni na **1. Povolit klávesnici v systému** a zapni fAZT!. Android ukáže varování pro klávesnice třetích stran; fAZT! nemá přístup k internetu; jedinou výjimkou, kdy něco opouští telefon, je zvuk při diktování.
 3. Klepni na **2. Vybrat fAZT! jako aktivní** a zvol fAZT!.
 4. Pod tlačítky je pole na vyzkoušení psaní.
 
@@ -78,7 +78,7 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
    nadiktované, nový řádek, Enter, ukončit diktování nebo vložit text. Povel se provede, jakmile domluvíš.
 
 Řeč přepisuje služba rozpoznávání v telefonu: nejdřív se zkusí přímo zařízení, pak služba Google a výchozí služba systému. Poslední dvě mohou zvuk
-posílat na internet (viz [zásady ochrany soukromí](privacy.md)). Diktování lze v nastavení vypnout.
+posílat na internet. Odchází jen zvuk, nic z napsaného textu ani uložených dat (viz [zásady ochrany soukromí](privacy.md)). Diktování lze v nastavení vypnout.
 
 ## 9. Vzhled
 

@@ -70,7 +70,7 @@
         <item>Symbols</item>
     </string-array>
 
-    <string name="settings_subtitle">Private swipe keyboard · no internet access</string>
+    <string name="settings_subtitle">Private swipe keyboard</string>
     <string name="sec_setup">Setup</string>
     <string name="setup_enable">1. Enable the keyboard in system settings</string>
     <string name="setup_select">2. Select fAZT! as active</string>
@@ -223,7 +223,7 @@
     <string name="swipe_log_cleared">Swipe log deleted</string>
 
     <string name="sec_about">About</string>
-    <string name="about_privacy">No internet, no ads, no telemetry. All data stays on the phone and is deleted on uninstall.</string>
+    <string name="about_privacy">No ads, no telemetry. Your data stays on the phone and is deleted on uninstall. The internet can only be involved in dictation: only the audio goes out, to the phone\'s speech recognition service.</string>
 
     <string name="unit_off">off</string>
     <string name="layout_hint">Tap a letter in the preview below and choose which character it should have, or swap it with another letter. Tap ?123 or Enter, or Shift or ⌫, to swap their positions. The Macro button puts a macro on a key: on tap (the key then shows a picture instead of the character) or on hold (the key stays as it is).</string>

@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.89.1 – 2026-12-04
+Z úvodní obrazovky zmizelo „bez přístupu k internetu“ a texty i dokumentace říkají, že internet se může týkat jen diktování a odchází při něm pouze zvuk.
+
 ## 1.89 – 2026-12-03
 Diktování opět funguje i přes službu rozpoznávání řeči Google a výchozí službu systému, když rozpoznávání přímo v telefonu neumí zvolený jazyk; tyto služby mohou zvuk posílat na internet. Heslem v záloze jde nově zašifrovat i slovník s opravami a záznam tahů, připravené styly nastaví neon v barvě svého akcentu a uložené profily ztratí dřívější výchozí obrys speciálních kláves.
 

@@ -1,11 +1,14 @@
 # Zásady ochrany soukromí – fAZT!
 
-*Poslední úprava: 3. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
+*Poslední úprava: 4. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
 
 ## Stručně
 
-fAZT! je klávesnice, která **funguje bez internetu**. Nesbírá žádná data o tobě, nemá reklamy, analytiku ani telemetrii a **nic nikam neodesílá**.
-Všechno, co si klávesnice pamatuje, zůstává jen v tvém telefonu.
+fAZT! **nemá přístup k internetu**. Nesbírá žádná data o tobě, nemá reklamy, analytiku ani telemetrii. Všechno, co si klávesnice pamatuje, zůstává v tvém telefonu.
+
+**Jediné místo, kde se může uplatnit internet, je diktování.** Odchází při něm **pouze zvuk** z mikrofonu, a to do služby rozpoznávání řeči v telefonu, která ho
+může poslat na své servery (podrobně v části [Diktování](#diktování)). Napsaný text, slovník, opravy, makra, schránka, záznam tahů ani nastavení se nikam
+neposílají. Soubor zálohy nebo kód stylu opustí telefon jen tehdy, když ho sám někam uložíš nebo pošleš.
 
 ## Co aplikace ukládá (a kde)
 
