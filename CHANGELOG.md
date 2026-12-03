@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.85 – 2026-12-03
+Klávesy jsou ve výchozím stavu bez výplně, stínu i obrysu (nový přepínač Barvy I → Výplň kláves; obrys speciálních kláves je výchozí vypnutý).
+
 ## 1.84 – 2026-12-02
 Efekt Slide je zrušen (uložená hodnota se vrátí na Neon), Duch prochází přes sousední klávesy na obě strany (kreslí se po všech klávesách), rozbalený seznam efektů se posune tak, aby byl vidět celý, a chycený posuvník je průhledný a o třetinu menší.
 

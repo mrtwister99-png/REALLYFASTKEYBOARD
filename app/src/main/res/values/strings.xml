@@ -307,6 +307,8 @@
     <string name="glow_color2">Druhá barva animace po úspěšném tahu</string>
     <string name="tap_text_color2">Druhá barva znaku po klepnutí</string>
     <string name="outline_tap_color2">Druhá barva obrysu po klepnutí</string>
+    <string name="key_fill">Výplň kláves</string>
+    <string name="key_fill_hint">Zapnuto: klávesy mají podklad a stín. Vypnuto: jsou vidět jen znaky a efekty, barvy kláves se nepoužijí.</string>
     <string name="special_outline">Obrys speciálních kláves</string>
     <string name="special_outline_hint">Zapnuto: Shift, ?123 a smazání mají obrys v barvě akcentu. Vypnuto: nemají žádný obrys.</string>
     <string name="tap_effect_paint">Barvy</string>

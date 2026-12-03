@@ -10,7 +10,7 @@ Důsledky pro vývoj:
 
 - Nová vzhledová nastavení (nový klíč ve `STYLE_KEYS`, nový efekt, nová barva) se **nepřidávají**; výjimka jen po výslovné dohodě.
 - Povolené jsou opravy chyb, ladění hodnot a úklid (duplicity, mrtvý kód), vždy s testem.
-- Počet klíčů `Settings` (dnes 127) by se tím měl zastavit. Nová nastavení, která přijdou (autokorekce, diktování), jsou chování, ne vzhled, a nepatří do `STYLE_KEYS`.
+- Počet klíčů `Settings` (dnes 128) by se tím měl zastavit. Nová nastavení, která přijdou (autokorekce, diktování), jsou chování, ne vzhled, a nepatří do `STYLE_KEYS`.
 - Pojistka proti zapomenutému klíči: test, že každé pole `Settings` je buď ve `STYLE_KEYS`, nebo na explicitním seznamu výjimek (audit, bod 3.3).
 - Po dokončení autokorekce je vhodné rozdělit `KeyboardView.kt` (4 478 řádků) na dotyk a efekty; do té doby se nemíchají dva druhy změn.
 
@@ -20,7 +20,7 @@ Cíl: klávesnice po letech používání (tisíce osobních slov, velká záloh
 
 | Co | Stav | Další krok |
 |---|---|---|
-| Velikost nastavení | `settings.json` ≈ 127 klíčů, zápis celého souboru při každé změně, `setSettings` 14–18 ms | Po zmrazení vzhledu už neroste; ověřit na telefonu, že tah posuvníku nezapisuje soubor na každý pixel. |
+| Velikost nastavení | `settings.json` ≈ 128 klíčů, zápis celého souboru při každé změně, `setSettings` 14–18 ms | Po zmrazení vzhledu už neroste; ověřit na telefonu, že tah posuvníku nezapisuje soubor na každý pixel. |
 | Osobní slovník | Čistí se podle stáří (`forget_stale`); dotazy procházejí slova lineárně (`predict.rs`, `swipe.rs`) | Bench s 5 000 a 20 000 slov. Při překročení rozpočtu (návrhy 8 ms, swipe 30 ms) index podle prefixu ([plan-vykon.md](plan-vykon.md), krok 2) + strop počtu slov. |
 | Úložiště | WAL, jedna transakce v `learn()`, `ROLLBACK` při chybě (od 1.81), stav DB v O aplikaci | Beze změny. |
 | Záloha | `BACKUP_VERSION = 2`, import odmítne vyšší verzi (od 1.81) | Při změně formátu zvednout číslo a umět číst starší. |

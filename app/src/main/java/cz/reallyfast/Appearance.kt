@@ -1022,6 +1022,7 @@ class AppearanceActivity : SettingsScreen() {
         items.add { m["key_text_percent"] = int(90, 130) }
         items.add { m["key_shadow"] = r.nextBoolean() }
         items.add { m["special_outline"] = r.nextBoolean() }
+        items.add { m["key_fill"] = r.nextBoolean() }
         items.add { m["paint_more"] = r.nextBoolean() }
         items.add { m["number_divider"] = r.nextBoolean() }
         items.add { m["outline_width_dp"] = int(1, 6) }
@@ -1310,6 +1311,7 @@ repeat(def.levels.size) {
     private fun buildColors1(box: LinearLayout) {
         val s = section(box, getString(R.string.cat_colors_1))
         colorRow(s, R.string.custom_background, "custom_background")
+        switchRow(s, R.string.key_fill, "key_fill", hintRes = R.string.key_fill_hint)
         colorRow(s, R.string.custom_key, "custom_key")
         colorRow(s, R.string.custom_text, "custom_text")
         colorRow(s, R.string.outline_color, "outline_color", allowAuto = true)
@@ -2390,6 +2392,7 @@ repeat(def.levels.size) {
             "number_divider" to R.string.number_divider_hint,
             "key_shadow" to R.string.key_shadow_hint,
             "special_outline" to R.string.special_outline_hint,
+            "key_fill" to R.string.key_fill_hint,
             "language" to R.string.tip_language,
             "layout" to R.string.tip_layout,
             "key_height_dp" to R.string.tip_key_height,

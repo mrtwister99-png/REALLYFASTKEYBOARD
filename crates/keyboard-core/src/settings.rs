@@ -36,7 +36,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
     "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
-    "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
+    "special_outline", "key_fill", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
 ];
@@ -259,6 +259,8 @@ pub struct Settings {
     pub key_font: String,
     /// Obrys specialnich klaves (Shift, ?123, Backspace) v barve akcentu.
     pub special_outline: bool,
+    /// Klavesy maji podklad (vyplnu a stin). Vychozi vypnuto: kresli se jen znaky a efekty.
+    pub key_fill: bool,
     /// Efekt Barvy: false = jen tri barvy (paint_color1-3), true = i dalsi tri (paint_color4-6).
     pub paint_more: bool,
     /// Druha barva stopy za prstem: konec stopy ("" = jen jedna barva).
@@ -403,7 +405,8 @@ impl Settings {
             char_outline_color: String::new(),
             trail_width_dp: 4,
             key_font: "system".into(),
-            special_outline: true,
+            special_outline: false,
+            key_fill: false,
             paint_more: false,
             trail_color2: String::new(),
             glow_color2: String::new(),
@@ -1655,21 +1658,21 @@ mod tests {
     #[test]
     fn special_outline_and_second_state_colors() {
         let d = Settings::default();
-        assert!(d.special_outline);
+        assert!(!d.special_outline && !d.key_fill);
         assert_eq!(
             (d.trail_color2.as_str(), d.glow_color2.as_str(), d.tap_text_color2.as_str(), d.outline_tap_color2.as_str()),
             ("", "", "", "")
         );
         let s = Settings::from_json(
-            r##"{"special_outline":false,"trail_color2":"#abcdef","glow_color2":"rainbow","tap_text_color2":"bad","outline_tap_color2":"#00ff00"}"##,
+            r##"{"special_outline":true,"key_fill":true,"trail_color2":"#abcdef","glow_color2":"rainbow","tap_text_color2":"bad","outline_tap_color2":"#00ff00"}"##,
         )
         .unwrap();
-        assert!(!s.special_outline);
+        assert!(s.special_outline && s.key_fill);
         assert_eq!(
             (s.trail_color2.as_str(), s.glow_color2.as_str(), s.tap_text_color2.as_str(), s.outline_tap_color2.as_str()),
             ("#ABCDEF", "", "", "#00FF00")
         );
-        for k in ["special_outline", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2"] {
+        for k in ["special_outline", "key_fill", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2"] {
             assert!(STYLE_KEYS.contains(&k), "{k}");
         }
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);

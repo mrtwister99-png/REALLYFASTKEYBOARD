@@ -590,7 +590,8 @@ class KeyboardView(context: Context) : View(context) {
     private var outlineTapCol = 0
     private var outlineTapCol2 = 0
     private var tapTextCol2 = 0
-    private var specialOutline = true
+    private var specialOutline = false
+    private var keyFill = false
     private var glowCol2 = 0
     private var trailCol2 = 0
     // Obrys uspesneho slova (animace po tahu).
@@ -950,6 +951,7 @@ class KeyboardView(context: Context) : View(context) {
         outlineTapCol2 = Theme.parse(s.outlineTapColor2, 0)
         tapTextCol2 = Theme.parse(s.tapTextColor2, 0)
         specialOutline = s.specialOutline
+        keyFill = s.keyFill
         glowCol2 = Theme.parse(s.glowColor2, 0)
         trailCol2 = Theme.parse(s.trailColor2, 0) and 0x00FFFFFF
         outlinePassedCol = Theme.parse(s.outlinePassedColor, 0)
@@ -1096,7 +1098,8 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun tint(cur: Int, x: Int, t: Float): Int {
-        if (gradKey && t > 0f) {
+        // Prechod i klavesa bez vyplne: barvy efektu se skladaji do samostatne pruhledne vrstvy.
+        if ((gradKey || !keyFill) && t > 0f) {
             val keep = 1f - t
             val na = 1f - (1f - ovA) * keep
             if (na > 0f) {
@@ -1754,7 +1757,7 @@ class KeyboardView(context: Context) : View(context) {
                 else -> theme.keySpecial
             }
             val shader = if (digitOwn) digitKeyShader else keyShader
-            gradKey = shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
+            gradKey = keyFill && shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
             // Rez: klavesa se rozpuli, pulky odletí a po prodleve se klavesa narodi znovu (cutS = meritko klavesy).
             var cutT = -1L
             var cutS = 1f
@@ -1778,7 +1781,7 @@ class KeyboardView(context: Context) : View(context) {
             val hw = (k.vw / 2f - padX) * scale
             val hh = (k.h / 2f - padY) * scale
 
-            if ((drawShadow || shadowSpot > 0f) && p < 1f) {
+            if (((drawShadow && keyFill) || shadowSpot > 0f) && p < 1f) {
                 // Plochy "stin" = tmavsi obrys posunuty o 1.5 dp dolu (zadny blur -> zadna cena navic).
                 fill.color = if (shadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, shadowSpot * 0.8f) else theme.keyShadow
                 rect.set(cx - hw, cy - hh + shadowOffset * shadowMul * (1f - p), cx + hw, cy + hh + shadowOffset * shadowMul * (1f - p))
@@ -1809,7 +1812,14 @@ class KeyboardView(context: Context) : View(context) {
                 keyColor = tint(keyColor, nc, neonA)
             }
             if (dimKey) keyColor = tint(keyColor, theme.background, 0.7f)
-            if (gradKey) {
+            if (!keyFill) {
+                // Bez vyplne: nakresli se jen vrstva efektu (stisk, stopa, zare), kdyz nejaka je.
+                rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
+                if (ovA > 0f) {
+                    fill.color = Color.argb((255f * ovA).toInt().coerceIn(0, 255), ovR.toInt(), ovG.toInt(), ovB.toInt())
+                    canvas.drawRoundRect(rect, radius, radius, fill)
+                }
+            } else if (gradKey) {
                 // Prechod z barvy klavesy do druhe barvy: platno se posune na stred klavesy, kde je shader vystredeny.
                 canvas.save()
                 canvas.translate(cx, cy)
@@ -1980,7 +1990,8 @@ class KeyboardView(context: Context) : View(context) {
                 if (dt >= 700L) { deleteFillStart = 0L; deleteKey = null } else { animating = true; val fillQ = (dt / 300f).coerceIn(0f, 1f); val h = hh * 2f; fill.color = (0xFFFF3B30.toInt() and 0x00FFFFFF) or ((255f * 0.85f).toInt() shl 24); canvas.save(); canvas.clipRect(cx - hw, cy + hh - h * fillQ, cx + hw, cy + hh); canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh,radius, radius, fill); canvas.restore() }
             }
             val baseFg = when {
-                accentKey -> theme.onAccent
+                // Bez vyplne je Enter a Caps Lock poznat podle znaku v barve akcentu.
+                accentKey -> if (keyFill) theme.onAccent else theme.accent
                 k.isDigit && digitTextCol != 0 -> digitTextCol
                 else -> theme.text
             }

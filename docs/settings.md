@@ -7,7 +7,7 @@ Přehled všech nastavení fAZT! (`settings.json`). **Jediný zdroj pravdy je st
 - **Úrovně:** 1 = základ (vždy vidět v Hlavní), 2 = Pokročilé (sbalená karta v Hlavní), 3 = Waiting (expertní záložka).
 - **Styly 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **127 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **128 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -98,7 +98,8 @@ Ve struktuře `Settings` je **127 klíčů**; v tabulkách níže jsou ta, kter�
 | `key_hints` | `true` | zap / vyp | Malé nápovědy znaků pro dlouhý stisk v rozích kláves. | Hlavní → Klávesy a efekty |
 | `key_shadow` | `true` | zap / vyp | Jemný stín pod klávesami. | Hlavní → Klávesy a efekty |
 | `animations` | `true` | zap / vyp | Plynulé animace (stisk, přechody panelů, návrhy). | Hlavní → Klávesy a efekty |
-| `special_outline` | `true` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | Hlavní → Klávesy a efekty |
+| `key_fill` | `false` | zap / vyp | Podklad kláves (výplň a stín). Vypnuto: kreslí se jen znaky a vrstvy efektů (stisk, stopa, záře); Enter a Caps Lock mají znak v barvě akcentu; `custom_key`, `key_color2` a `digit_key_color` se na podklad nepoužijí. | Barvy I |
+| `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | Hlavní → Klávesy a efekty |
 | `swipe_trail` | `true` | zap / vyp | Stopa za prstem při tahu. | Hlavní → Klávesy a efekty |
 | `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel` | Vzhled stopy za prstem: čára, čárkovaná, hořící čára nebo pixely. | Animace → Swipe I |
 | `swipe_glow` | `true` | zap / vyp | Rozsvícení kláves při tahu a animace po úspěšném tahu (zapíná se výběrem animace, „Žádná“ ji vypne). | Hlavní → Animace po úspěšném tahu |
@@ -199,7 +200,7 @@ Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](road
 
 **Swipe (18):** stopa za prstem `swipe_trail`, čára `trail_style`, šířka čáry `trail_width_dp`, barva čáry `trail_color`, druhá barva čáry `trail_color2`, barva stopy `trace_key_color`, druhá barva stopy `trace_key_color2`, animace po úspěšném tahu `glow_style` (+ `swipe_glow`), barva animace `glow_color`, druhá barva animace `glow_color2`, barva obrysu stopy `trace_outline_color`, barva znaku stopy `trace_text_color`, druhá barva obrysu stopy `trace_outline_color2`, druhá barva znaku stopy `trace_text_color2`, barva obrysu úspěšného slova `outline_passed_color`, barva znaku úspěšného slova `passed_text_color`, druhá barva znaku úspěšného slova `passed_text_color2`, druhá barva obrysu úspěšného slova `outline_passed_color2`.
 
-**Navíc v aplikaci, mimo seznam výše:** barva bubliny `popup_color`, tloušťka obrysu `outline_width_dp`, stín kláves `key_shadow`, zvláštní obrys `special_outline`, obrys znaku `char_outline` / `char_outline_color` a směry přechodů `*_grad_dir` (Waiting).
+**Navíc v aplikaci, mimo seznam výše:** barva bubliny `popup_color`, tloušťka obrysu `outline_width_dp`, stín kláves `key_shadow`, zvláštní obrys `special_outline`, výplň kláves `key_fill`, obrys znaku `char_outline` / `char_outline_color` a směry přechodů `*_grad_dir` (Waiting).
 
 **Poznámka k číslicím:** obrys číslic má vlastní barvu a druhou barvu (od 1.81); prázdná znamená obrys jako u ostatních kláves (`outline_color`). Směr přechodu obrysu je společný (`outline_grad_dir`).
 
