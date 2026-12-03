@@ -60,6 +60,29 @@ pub struct UserDict {
     /// Uceni z oprav: spatne slovo -> (cim ho uzivatel nahradil, kolikrat).
     /// Prazdna nahrada = slovo bylo po swipe smazano (odmitnuto).
     corrections: HashMap<String, Vec<(String, u32)>>,
+    /// Naslednici vytlaceni plnym seznamem (true = trigram, kontext, slovo); uloziste je ma smazat.
+    evicted: Vec<(bool, String, String)>,
+}
+
+/// Zapocita naslednika; do plneho seznamu se novy dostane vytlacenim nejslabsiho. Vraci (pocet, vytlacena slova).
+fn bump(list: &mut Vec<(String, u32)>, word: &str) -> (u32, Vec<String>) {
+    let mut gone = Vec::new();
+    let count = match list.iter_mut().find(|(w, _)| w == word) {
+        Some(e) => {
+            e.1 = e.1.saturating_add(1);
+            e.1
+        }
+        None => {
+            list.sort_by(|a, b| b.1.cmp(&a.1));
+            while list.len() >= MAX_FOLLOWERS {
+                gone.extend(list.pop().map(|(w, _)| w));
+            }
+            list.push((word.to_string(), 1));
+            1
+        }
+    };
+    list.sort_by(|a, b| b.1.cmp(&a.1));
+    (count, gone)
 }
 
 /// Slovo vhodne k uceni: 1-30 znaku, jen pismena (a apostrof uvnitr).
@@ -138,22 +161,16 @@ impl UserDict {
         let mut bigram = None;
         if is_learnable(prev) {
             let w1 = prev.to_lowercase();
-            let list = self.bigrams.entry(w1.clone()).or_default();
-            let c = match list.iter_mut().find(|(w, _)| w == word) {
-                Some(e) => {
-                    e.1 = e.1.saturating_add(1);
-                    e.1
-                }
-                None => {
-                    list.push((word.to_string(), 1));
-                    1
-                }
-            };
-            list.sort_by(|a, b| b.1.cmp(&a.1));
-            list.truncate(MAX_FOLLOWERS);
+            let (c, gone) = bump(self.bigrams.entry(w1.clone()).or_default(), word);
+            self.evicted.extend(gone.into_iter().map(|w| (false, w1.clone(), w)));
             bigram = Some((w1, word.to_string(), c));
         }
         Some(Learned { word: word.to_string(), count, bigram })
+    }
+
+    /// Naslednici vytlaceni od posledniho volani.
+    pub fn take_evicted(&mut self) -> Vec<(bool, String, String)> {
+        std::mem::take(&mut self.evicted)
     }
 
     /// Osobni frekvence slova (zkousi i variantu malymi pismeny).
@@ -176,10 +193,16 @@ impl UserDict {
         let removed = self.words.remove(word).is_some();
         self.encs.remove(word);
         self.corrections.remove(word);
+        let lower = word.to_lowercase();
+        // Smazane slovo se nesmi nabizet ani jako nahrada za opravene.
+        for list in self.corrections.values_mut() {
+            list.retain(|(w, _)| w.to_lowercase() != lower);
+        }
+        self.corrections.retain(|_, l| !l.is_empty());
         for list in self.trigrams.values_mut() {
             list.retain(|(w, _)| w != word);
         }
-        self.trigrams.retain(|_, l| !l.is_empty());
+        self.trigrams.retain(|ctx, l| !l.is_empty() && !ctx.split(' ').any(|w| w == lower));
         self.bigrams.remove(&word.to_lowercase());
         for list in self.bigrams.values_mut() {
             list.retain(|(w, _)| w != word);
@@ -298,19 +321,8 @@ impl UserDict {
             return None;
         }
         let ctx = Self::context_key(prev2, prev);
-        let list = self.trigrams.entry(ctx.clone()).or_default();
-        let c = match list.iter_mut().find(|(w, _)| w == word) {
-            Some(e) => {
-                e.1 = e.1.saturating_add(1);
-                e.1
-            }
-            None => {
-                list.push((word.to_string(), 1));
-                1
-            }
-        };
-        list.sort_by(|a, b| b.1.cmp(&a.1));
-        list.truncate(MAX_FOLLOWERS);
+        let (c, gone) = bump(self.trigrams.entry(ctx.clone()).or_default(), word);
+        self.evicted.extend(gone.into_iter().map(|w| (true, ctx.clone(), w)));
         Some((ctx, word.to_string(), c))
     }
 

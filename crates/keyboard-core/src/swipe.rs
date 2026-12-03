@@ -511,11 +511,6 @@ impl SwipeDecoder {
         }
     }
 
-    /// Sekvence nejblizsich klaves z posledniho dekodovani (pismena a-z).
-    pub fn last_key_sequence(&self) -> String {
-        self.keyseq.iter().map(|&k| (b'a' + k) as char).collect()
-    }
-
     pub fn last_resampled(&self) -> &[Pt; RESAMPLE_N] {
         &self.pts
     }

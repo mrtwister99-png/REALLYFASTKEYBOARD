@@ -4,8 +4,8 @@ Přehled všech nastavení fAZT! (`settings.json`). **Jediný zdroj pravdy je st
 
 - **Prázdná barva** znamená „automatická“ nebo „vypnuto“, podle řádku.
 - **`rainbow`** je zvláštní hodnota barvy (duha); povolená je jen tam, kde je to v tabulce uvedeno.
-- **Úrovně:** 1 = základ (vždy vidět v Hlavní), 2 = Pokročilé (sbalená karta v Hlavní), 3 = Waiting (expertní záložka).
-- **Styly 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
+- **Kde v aplikaci:** *Vzhled a rozložení* má kategorie **0–5** (a poslední zamčenou IV, „Waiting“), každá až se třemi úrovněmi **I–III**. Ostatní volby jsou na obrazovkách Psaní, Hlas a Makra.
+- **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
 Ve struktuře `Settings` je **127 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
@@ -14,11 +14,11 @@ Ve struktuře `Settings` je **127 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `language` | `cs+en` | `cs`, `en`, `cs+en` | Jazyk psaní a slovníku. | Hlavní → Jazyk; dlouhý stisk mezerníku |
-| `layout` | `qwertz` | `qwertz`, `qwerty` | Rozložení písmen. | Hlavní → Jazyk |
-| `show_number_row` | `true` | zap / vyp | Řada čísel nad písmeny. | Hlavní → Jazyk |
-| `number_divider` | `true` | zap / vyp | Čára mezi řadou čísel a písmeny (jen když je řada čísel zapnutá). | Hlavní → Jazyk |
-| `macro_key` | `right` | `left`, `right`, `hidden` | Kde je ve spodní řadě tlačítko maker (výchozí vpravo vedle mezerníku); podržením otevře emoji (emoji jsou jen tady; podržení ?123 nabízí schránku a nastavení). Skryté: makra jsou v nastavení a emoji nejdou otevřít. | Hlavní → Spodní řada |
+| `language` | `cs+en` | `cs`, `en`, `cs+en` | Jazyk psaní a slovníku. | 0. Rychle; dlouhý stisk mezerníku |
+| `layout` | `qwertz` | `qwertz`, `qwerty` | Rozložení písmen. | 0. Rychle |
+| `show_number_row` | `true` | zap / vyp | Řada čísel nad písmeny. | 0. Rychle |
+| `number_divider` | `true` | zap / vyp | Čára mezi řadou čísel a písmeny (jen když je řada čísel zapnutá). | 0. Rychle |
+| `macro_key` | `right` | `left`, `right`, `hidden` | Kde je ve spodní řadě tlačítko maker (výchozí vpravo vedle mezerníku); podržením otevře emoji (emoji jsou jen tady; podržení ?123 nabízí schránku a nastavení). Skryté: makra jsou v nastavení a emoji nejdou otevřít. | 1. Rozložení a písmo → III |
 
 ## Psaní a tah
 
@@ -60,116 +60,116 @@ Ve struktuře `Settings` je **127 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `key_height_dp` | `56` | 48 – 72 | Výška kláves (dp). | Hlavní → Rozměry („Výška klávesnice") |
-| `key_width_dp` | `0` | 0 nebo 24 – 48 | Pevná šířka kláves (dp); 0 = klávesy se roztáhnou na šířku. | Waiting → Rozměry |
-| `bar_height_dp` | `44` | 36 – 64 | Výška lišty návrhů nad klávesami (dp). | Rozložení a písmo → III. Upravit výšku řádků (šipka u pruhu nad klávesami) |
+| `key_height_dp` | `56` | 48 – 72 | Výška kláves (dp). | 1. Rozložení a písmo → I |
+| `key_width_dp` | `0` | 0 nebo 24 – 48 | Pevná šířka kláves (dp); 0 = klávesy se roztáhnou na šířku (na posuvníku levá poloha „Výchozí“). | 1. Rozložení a písmo → I |
+| `bar_height_dp` | `44` | 36 – 64 | Výška lišty návrhů nad klávesami (dp). | 1. Rozložení a písmo → III → Upravit polohu řad |
 | `keyboard_height_percent` | `38` | 30 – 50 | Celková výška klávesnice v % výšky obrazovky; mění se gestem pinch. | gesto pinch |
-| `key_radius_dp` | `10` | 2 – 22 | Zaoblení kláves (dp). | Hlavní → Rozměry |
-| `key_text_percent` | `100` | 70 – 150 | Velikost znaků na klávesách (%). | Hlavní → Rozměry |
-| `key_font` | `system` | `system` nebo název souboru z `assets/fonts` | Písmo znaků na klávesách i malé nápovědy (bez cesty; neplatný název = systémové). | Rychle |
-| `key_gap_dp` | `5` | 1 – 10 | Vodorovná mezera mezi klávesami (dp). | Pokročilé → Rozměry a detaily |
-| `row_gap_dp` | `8` | 0 – 16 | Svislá mezera mezi řadami (dp); menší mezera zmenší i celkovou výšku klávesnice (řada = `key_height_dp` + `row_gap_dp` − 8); u starého souboru se odvodí z `key_gap_dp`. | Pokročilé → Rozměry a detaily |
-| `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a řady se nesmí překrýt. | Rozložení a písmo III → Upravit výšku řádků (patří do profilu 1–5) |
-| `key_label_x` | `0.5` | 0 – 1 | Vodorovná poloha hlavního znaku na klávese (0,5 = uprostřed). | Pokročilé → Polohy a nápovědy |
-| `key_label_y` | `0.5` | 0 – 1 | Svislá poloha hlavního znaku na klávese (0,5 = uprostřed). | Pokročilé → Polohy a nápovědy |
-| `label_weight` | `400` | 100 – 900 po 100 | Tloušťka písma znaků na písmenech. | Pokročilé → Rozměry a detaily |
-| `digit_weight` | `400` | 100 – 900 po 100 | Tloušťka písma číslic. | Pokročilé → Rozměry a detaily |
-| `key_hint_x` | `1.0` | −1 – 2 | Vodorovná poloha nápovědy (0 vlevo, 1 vpravo; mimo 0..1 = za okrajem klávesy, nejdále −1..2). | Pokročilé → Polohy a nápovědy |
-| `key_hint_y` | `0.0` | −1 – 2 | Svislá poloha nápovědy (0 nahoře, 1 dole; mimo 0..1 = za okrajem klávesy, nejdále −1..2). | Pokročilé → Polohy a nápovědy |
-| `hint_percent` | `100` | 60 – 180 | Velikost nápovědy (%). Podle ní se kreslí i obrázek makra na podržení. | Pokročilé → Polohy a nápovědy |
+| `key_radius_dp` | `10` | 2 – 22 | Zaoblení kláves (dp). | 1. Rozložení a písmo → I |
+| `key_text_percent` | `100` | 70 – 200 | Velikost znaků na klávesách (%). | 1. Rozložení a písmo → I |
+| `key_font` | `system` | `system` nebo název souboru z `assets/fonts` | Písmo znaků na klávesách i malé nápovědy (bez cesty; neplatný název = systémové). | 0. Rychle |
+| `key_gap_dp` | `5` | 0 – 10 | Vodorovná mezera mezi klávesami (dp). | 1. Rozložení a písmo → I |
+| `row_gap_dp` | `8` | 0 – 16 | Svislá mezera mezi řadami (dp); menší mezera zmenší i celkovou výšku klávesnice (řada = `key_height_dp` + `row_gap_dp` − 8); u starého souboru se odvodí z `key_gap_dp`. | 1. Rozložení a písmo → I |
+| `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a řady se nesmí překrýt. | 1. Rozložení a písmo → III → Upravit polohu řad (patří do profilu 1–5) |
+| `key_label_x` | `0.5` | 0 – 1 | Vodorovná poloha hlavního znaku na klávese (0,5 = uprostřed). | 1. Rozložení a písmo → II |
+| `key_label_y` | `0.5` | 0 – 1 | Svislá poloha hlavního znaku na klávese (0,5 = uprostřed). | 1. Rozložení a písmo → II |
+| `label_weight` | `400` | 100 – 900 po 100 | Tloušťka písma znaků na písmenech. | 1. Rozložení a písmo → II |
+| `digit_weight` | `400` | 100 – 900 po 100 | Tloušťka písma číslic. | 1. Rozložení a písmo → II |
+| `key_hint_x` | `1.0` | −1 – 2 | Vodorovná poloha nápovědy (0 vlevo, 1 vpravo; mimo 0..1 = za okrajem klávesy, nejdále −1..2). | 1. Rozložení a písmo → II |
+| `key_hint_y` | `0.0` | −1 – 2 | Svislá poloha nápovědy (0 nahoře, 1 dole; mimo 0..1 = za okrajem klávesy, nejdále −1..2). | 1. Rozložení a písmo → II |
+| `hint_percent` | `100` | 60 – 180 | Velikost nápovědy (%). Podle ní se kreslí i obrázek makra na podržení. | 1. Rozložení a písmo → I |
 | `key_hint_pos` | `top_right` | `top_right`, `top_left`, `top_center`, `bottom_right`, `bottom_left`, `bottom_center` | Starý způsob určení polohy nápovědy; slouží už jen k migraci na `key_hint_x/y`. | neviditelné |
 
-## Základní barvy a styly (úroveň 1)
+## Základní barvy a profily
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `theme` | `dark` | `dark`, `light`, `oled_black`, `custom` | Téma: tmavé, světlé, OLED černé nebo vlastní barvy. | Hlavní → Barvy (hotové styly) |
-| `accent_color` | `#0080FF` | `#RRGGBB` | Accent barva (zvýraznění, Enter, přepínače). | Hlavní → Barvy |
-| `custom_background` | `#111113` | `#RRGGBB` | Barva pozadí ve vlastním tématu. | Hlavní → Barvy |
-| `custom_key` | prázdné | `#RRGGBB` / prázdné | Barva kláves. Prázdné (Výchozí) = klávesy bez výplně a stínu: kreslí se jen znaky a vrstvy efektů, Enter a Caps Lock mají znak v barvě akcentu. Zvolená barva klávesy vyplní a motiv přepne na vlastní. Číslice vyplní i samotná `digit_key_color`. | Barvy I |
-| `custom_text` | `#F4F4F5` | `#RRGGBB` | Barva textu ve vlastním tématu. | Hlavní → Barvy |
-| `style_slots` | `5 výchozích stylů` | pole 5 objektů | Moje styly 1–5: pět uložených vzhledů (každý obsahuje právě klíče z `STYLE_KEYS`). Chybějící nebo neplatné sloty se doplní výchozími (slot 1 = výchozí vzhled, sloty 2–5 = výchozí vzhled s jednou jinou barvou; nezměněné starší výchozí sloty s plnými barvami se při načtení nahradí novými). | Hlavní → Barvy → Moje styly |
+| `theme` | `dark` | `dark`, `light`, `oled_black`, `custom` | Téma: tmavé, světlé, OLED černé nebo vlastní barvy. | 0. Rychle (hotové styly) |
+| `accent_color` | `#0080FF` | `#RRGGBB` | Accent barva (zvýraznění, Enter, přepínače). | 2. Barvy → I |
+| `custom_background` | `#111113` | `#RRGGBB` | Barva pozadí ve vlastním tématu. | 2. Barvy → I |
+| `custom_key` | prázdné | `#RRGGBB` / prázdné | Barva kláves. Prázdné (Výchozí) = klávesy bez výplně a stínu: kreslí se jen znaky a vrstvy efektů, Enter a Caps Lock mají znak v barvě akcentu. Zvolená barva klávesy vyplní a motiv přepne na vlastní. Číslice vyplní i samotná `digit_key_color`. | 2. Barvy → I |
+| `custom_text` | `#F4F4F5` | `#RRGGBB` | Barva textu ve vlastním tématu. | 2. Barvy → I |
+| `style_slots` | `5 výchozích stylů` | pole 5 objektů | Profily 1–5: pět uložených vzhledů (každý obsahuje právě klíče z `STYLE_KEYS`). Chybějící nebo neplatné sloty se doplní výchozími (slot 1 = výchozí vzhled, sloty 2–5 = výchozí vzhled s jednou jinou barvou; nezměněné starší výchozí sloty s plnými barvami se při načtení nahradí novými). | hlavička Vzhledu: 1–5 |
 
-## Přepínače vzhledu a efekty (úroveň 1)
-
-| Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
-|---|---|---|---|---|
-| `key_popup` | `true` | zap / vyp | Bublina s písmenem nad stisknutou klávesou. | Hlavní → Klávesy a efekty |
-| `key_hints` | `true` | zap / vyp | Malé nápovědy znaků pro dlouhý stisk v rozích kláves. | Hlavní → Klávesy a efekty |
-| `key_shadow` | `true` | zap / vyp | Jemný stín pod klávesami. | Hlavní → Klávesy a efekty |
-| `animations` | `true` | zap / vyp | Plynulé animace (stisk, přechody panelů, návrhy). | Hlavní → Klávesy a efekty |
-| `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫, Enter) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | Hlavní → Klávesy a efekty |
-| `swipe_trail` | `true` | zap / vyp | Stopa za prstem při tahu. | Hlavní → Klávesy a efekty |
-| `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel` | Vzhled stopy za prstem: čára, čárkovaná, hořící čára nebo pixely. | Animace → Swipe I |
-| `swipe_glow` | `true` | zap / vyp | Rozsvícení kláves při tahu a animace po úspěšném tahu (zapíná se výběrem animace, „Žádná“ ji vypne). | Hlavní → Animace po úspěšném tahu |
-| `key_glow` | `true` | zap / vyp | Efekt po klepnutí (zapíná se výběrem efektu). | Hlavní → Efekt při klepnutí |
-| `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (obrys proběhne kolem klávesy) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (ozvěny), Barvy (vlna barvy) i Plazma jsou shadery (AGSL), aplikace proto vyžaduje Android 13+. | Hlavní → Efekt při klepnutí (rozbalovací seznam) |
-| `neon_color` | `#0080FF` | `#RRGGBB` | Barva efektu po klepnutí (Neon, Glitch, Duch). | Animace po kliknutí I (Barva efektu) |
-| `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | Animace → Swipe I |
-| `glow_color` | `#0080FF` | `#RRGGBB` nebo `rainbow` | Barva písmen po úspěšném tahu. Smí být `rainbow`. | Hlavní (duha jen s Waiting) |
-
-## Pokročilé barvy a obrys (úroveň 2)
+## Přepínače vzhledu a efekty
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `hint_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků nápovědy; prázdná = automatická. | Barvy II |
-| `trail_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy za prstem; prázdná = accent. | Pokročilé → Rozměry a detaily |
-| `popup_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva bubliny nad klávesou; prázdná = automatická podle klávesy. | Pokročilé → Rozměry a detaily |
-| `alts_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva lišty znaků při podržení klávesy; prázdná = automatická. | Pokročilé → Rozměry a detaily |
-| `digit_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků číslicových kláves; prázdná = automatická. | Pokročilé → Číslice |
-| `digit_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva číslicových kláves; prázdná = automatická. | Pokročilé → Číslice |
-| `digit_key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves čísel: přechod zleva doprava. | Barvy II |
-| `digit_text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků čísel (přechod zleva doprava). | Barvy II |
-| `digit_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu kláves čísel; prázdná = jako obrys kláves. | Barvy III |
-| `digit_outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu čísel (přechod, duha). | Barvy III |
+| `key_popup` | `true` | zap / vyp | Bublina s písmenem nad stisknutou klávesou. | bez ovládání (jen v profilech a sdíleném designu) |
+| `key_hints` | `true` | zap / vyp | Malé nápovědy znaků pro dlouhý stisk v rozích kláves. | bez ovládání (jen v profilech a sdíleném designu) |
+| `key_shadow` | `true` | zap / vyp | Jemný stín pod klávesami. | 0. Rychle |
+| `animations` | `true` | zap / vyp | Plynulé animace (stisk, přechody panelů, návrhy). | bez ovládání (jen v profilech a sdíleném designu) |
+| `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫, Enter, tlačítko maker) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | 0. Rychle |
+| `swipe_trail` | `true` | zap / vyp | Stopa za prstem při tahu. | 4. Swipe → I |
+| `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel` | Vzhled stopy za prstem: čára, čárkovaná, hořící čára nebo pixely. | 4. Swipe → I |
+| `swipe_glow` | `true` | zap / vyp | Rozsvícení kláves při tahu a animace po úspěšném tahu (zapíná se výběrem animace, „Žádná“ ji vypne). | 4. Swipe → I (Žádná = vypnuto) |
+| `key_glow` | `true` | zap / vyp | Efekt po klepnutí (zapíná se výběrem efektu). | 3. Animace po kliknutí → I (Žádný = vypnuto) |
+| `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (obrys proběhne kolem klávesy) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (ozvěny), Barvy (vlna barvy) i Plazma jsou shadery (AGSL), aplikace proto vyžaduje Android 13+. | 3. Animace po kliknutí → I |
+| `neon_color` | `#0080FF` | `#RRGGBB` | Barva efektu po klepnutí (Neon, Glitch, Duch). | 3. Animace po kliknutí → I |
+| `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | 4. Swipe → I |
+| `glow_color` | `#0080FF` | `#RRGGBB` nebo `rainbow` | Barva písmen po úspěšném tahu. Smí být `rainbow`. | 4. Swipe → I |
+
+## Další barvy a obrys
+
+| Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
+|---|---|---|---|---|
+| `hint_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků nápovědy; prázdná = automatická. | 2. Barvy → II |
+| `trail_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy za prstem; prázdná = accent. | 4. Swipe → I |
+| `popup_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva bubliny nad klávesou; prázdná = automatická podle klávesy. | 2. Barvy → I |
+| `alts_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva lišty znaků při podržení klávesy; prázdná = automatická. | 2. Barvy → I |
+| `digit_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků číslicových kláves; prázdná = automatická. | 2. Barvy → III |
+| `digit_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva číslicových kláves; prázdná = automatická. | 2. Barvy → III |
+| `digit_key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves čísel: přechod zleva doprava. | 2. Barvy → III |
+| `digit_text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků čísel (přechod zleva doprava). | 2. Barvy → III |
+| `digit_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu kláves čísel; prázdná = jako obrys kláves. | 2. Barvy → III |
+| `digit_outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu čísel (přechod, duha). | 2. Barvy → III |
 | `bg_grad_dir`, `key_grad_dir`, `digit_key_grad_dir`, `text_grad_dir`, `digit_text_grad_dir`, `outline_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Odkud se rozbíhá přechod druhé barvy (pozadí, klávesy, klávesy čísel, znaky, znaky čísel, obrysy). | Waiting (jen pozadí, znaky a klávesy) |
-| `outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stálého obrysu kláves; prázdná = bez obrysu. | Pokročilé → Obrys kláves |
-| `outline_width_dp` | `2` | 1 – 6 | Tloušťka obrysu (dp). | Pokročilé → Obrys kláves |
-| `paint_color1` | `#0080FF` | `#RRGGBB` | Efekt Barvy: první barva v pořadí. | Pokročilé → Efekty |
-| `paint_color2` | `#FF5100` | `#RRGGBB` | Efekt Barvy: druhá barva v pořadí. | Pokročilé → Efekty |
-| `paint_color3` | `#6A02E8` | `#RRGGBB` | Efekt Barvy: třetí barva v pořadí. | Pokročilé → Efekty |
-| `paint_more` | `false` | zap / vyp | Efekt Barvy: střídají se jen tři barvy (I), nebo i další tři (II). | Animace po kliknutí II |
-| `paint_color4` | `#22C55E` | `#RRGGBB` | Efekt Barvy: čtvrtá barva v pořadí. | Animace po kliknutí II |
-| `paint_color5` | `#FFD60A` | `#RRGGBB` | Efekt Barvy: pátá barva v pořadí. | Animace po kliknutí II |
-| `paint_color6` | `#EC4899` | `#RRGGBB` | Efekt Barvy: šestá barva v pořadí. | Animace po kliknutí II |
+| `outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stálého obrysu kláves; prázdná = bez obrysu. | 2. Barvy → I |
+| `outline_width_dp` | `2` | 1 – 6 | Tloušťka obrysu (dp). | 2. Barvy → I |
+| `paint_color1` | `#0080FF` | `#RRGGBB` | Efekt Barvy: první barva v pořadí. | 3. Animace po kliknutí → I |
+| `paint_color2` | `#FF5100` | `#RRGGBB` | Efekt Barvy: druhá barva v pořadí. | 3. Animace po kliknutí → I |
+| `paint_color3` | `#6A02E8` | `#RRGGBB` | Efekt Barvy: třetí barva v pořadí. | 3. Animace po kliknutí → I |
+| `paint_more` | `false` | zap / vyp | Efekt Barvy: střídají se jen tři barvy (I), nebo i další tři (II). | 3. Animace po kliknutí → II |
+| `paint_color4` | `#22C55E` | `#RRGGBB` | Efekt Barvy: čtvrtá barva v pořadí. | 3. Animace po kliknutí → II |
+| `paint_color5` | `#FFD60A` | `#RRGGBB` | Efekt Barvy: pátá barva v pořadí. | 3. Animace po kliknutí → II |
+| `paint_color6` | `#EC4899` | `#RRGGBB` | Efekt Barvy: šestá barva v pořadí. | 3. Animace po kliknutí → II |
 
 ## Druhé barvy
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves: přechod shora (barva klávesy) dolů. | Barvy II |
-| `text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků: přechod shora (barva textu) dolů. | Barvy II |
-| `background_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva pozadí: přechod shora dolů; poslední odstín je i pod klávesnicí a v navigační liště. | Barvy II |
-| `neon_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva efektu po klepnutí: Neon, Výbuch a Řez střídají obě barvy, Glitch losuje barvu u každého záblesku, Duch střídá barvu dozvuků; Obvod ji má jako přechod uvnitř klávesy. `rainbow` = náhodný odstín. | Animace po kliknutí II |
-| `trail_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva čáry (stopy za prstem): konec čáry přechází do této barvy. | Swipe II |
-| `glow_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva písmen po tahu: písmena slova se střídají mezi `glow_color` a touto barvou (1., 3. … první barva, 2., 4. … druhá). | Swipe II |
-| `tap_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku po klepnutí: klepnutí střídají obě barvy. | Animace po kliknutí III |
-| `outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu: přechod shora (barva obrysu) dolů. | Barvy II |
-| `outline_tap_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu po klepnutí: klepnutí střídají obě barvy. | Animace po kliknutí III |
+| `key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves: přechod shora (barva klávesy) dolů. | 2. Barvy → II |
+| `text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků: přechod shora (barva textu) dolů. | 2. Barvy → II |
+| `background_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva pozadí: přechod shora dolů; poslední odstín je i pod klávesnicí a v navigační liště. | 2. Barvy → II |
+| `neon_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva efektu po klepnutí: Neon, Výbuch a Řez střídají obě barvy, Glitch losuje barvu u každého záblesku, Duch střídá barvu dozvuků; Obvod ji má jako přechod uvnitř klávesy. `rainbow` = náhodný odstín. | 3. Animace po kliknutí → II |
+| `trail_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva čáry (stopy za prstem): konec čáry přechází do této barvy. | 4. Swipe → II |
+| `glow_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva písmen po tahu: písmena slova se střídají mezi `glow_color` a touto barvou (1., 3. … první barva, 2., 4. … druhá). | 4. Swipe → III |
+| `tap_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku po klepnutí: klepnutí střídají obě barvy. | 3. Animace po kliknutí → III |
+| `outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu: přechod shora (barva obrysu) dolů. | 2. Barvy → II |
+| `outline_tap_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu po klepnutí: klepnutí střídají obě barvy. | 3. Animace po kliknutí → III |
 
 ## Barvy podle prstu
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `tap_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku po klepnutí (drží asi 2,5 s, pak 0,4 s bledne); prázdná = vypnuto. | Animace po kliknutí II |
-| `trace_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy: klávesy označené při průjezdu prstem (barva čáry je samostatná); prázdná = akcent. Funguje jen se zapnutým `swipe_glow`. | Swipe I |
-| `trace_key_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva stopy: klávesy se při průjezdu střídají (sudé první, liché druhá barva). | Swipe II |
-| `trace_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys stopy: obrys kláves označených při průjezdu prstem (po tahu bledne). | Swipe II |
-| `trace_outline_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu stopy (střídá se po klávesách). | Swipe III |
-| `trace_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku kláves označených při průchodu prstem (stopa). | Swipe III |
-| `trace_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku stopy (střídá se po klávesách). | Swipe III |
-| `trail_width_dp` | `4` | 1 – 12 | Tloušťka čáry za prstem (dp). | Swipe I |
-| `hover_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku při přejetí (střídá se podle pořadí přejetých kláves). | Swipe III |
-| `outline_hover_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu při přejetí. | Swipe III |
-| `passed_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku úspěšného slova (střídá se po písmenech slova). | Swipe III |
-| `outline_passed_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu úspěšného slova (střídá se po písmenech slova). | Swipe III |
-| `hover_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku klávesy pod prstem při tahu; prázdná = automatická. Funguje jen se zapnutým `swipe_glow`. | Swipe III |
-| `passed_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | Swipe III |
-| `outline_tap_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu po klepnutí (drží asi 2,5 s, pak 0,4 s bledne). | Animace po kliknutí II |
-| `outline_hover_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu klávesy pod prstem. Funguje jen se zapnutým `swipe_glow`. | Swipe III |
-| `outline_passed_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | Swipe III |
+| `tap_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku po klepnutí (drží asi 2,5 s, pak 0,4 s bledne); prázdná = vypnuto. | 3. Animace po kliknutí → II |
+| `trace_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy: klávesy označené při průjezdu prstem (barva čáry je samostatná); prázdná = akcent. Funguje jen se zapnutým `swipe_glow`. | 4. Swipe → I |
+| `trace_key_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva stopy: klávesy se při průjezdu střídají (sudé první, liché druhá barva). | 4. Swipe → II |
+| `trace_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys stopy: obrys kláves označených při průjezdu prstem (po tahu bledne). | 4. Swipe → II |
+| `trace_outline_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu stopy (střídá se po klávesách). | 4. Swipe → II |
+| `trace_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku kláves označených při průchodu prstem (stopa). | 4. Swipe → II |
+| `trace_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku stopy (střídá se po klávesách). | 4. Swipe → II |
+| `trail_width_dp` | `4` | 1 – 12 | Tloušťka čáry za prstem (dp). | 4. Swipe → I |
+| `hover_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku při přejetí (střídá se podle pořadí přejetých kláves). | bez ovládání (starý klíč) |
+| `outline_hover_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu při přejetí. | bez ovládání (starý klíč) |
+| `passed_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku úspěšného slova (střídá se po písmenech slova). | 4. Swipe → III |
+| `outline_passed_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu úspěšného slova (střídá se po písmenech slova). | 4. Swipe → III |
+| `hover_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku klávesy pod prstem při tahu; prázdná = automatická. Funguje jen se zapnutým `swipe_glow`. | bez ovládání (starý klíč) |
+| `passed_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | 4. Swipe → III |
+| `outline_tap_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu po klepnutí (drží asi 2,5 s, pak 0,4 s bledne). | 3. Animace po kliknutí → II |
+| `outline_hover_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu klávesy pod prstem. Funguje jen se zapnutým `swipe_glow`. | bez ovládání (starý klíč) |
+| `outline_passed_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | 4. Swipe → III |
 
-## Waiting (úroveň 3)
+## Waiting (kategorie IV)
 
 | Klíč | Výchozí | Rozsah | Popis | Kde v aplikaci |
 |---|---|---|---|---|
@@ -207,12 +207,12 @@ Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](road
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `key_map` | `{}` | mapa, nejvýše 64 záznamů | Přemapování kláves: původní znak pozice → znak, který tam je. | Hlavní → Úprava kláves |
-| `key_alts` | `{}` | mapa, nejvýše 64 záznamů, 12 variant | Znaky pro dlouhý stisk: původní znak pozice → řetězec variant (prázdný = žádné). | Hlavní → Úprava kláves |
-| `swap_mode_enter` | `false` | zap / vyp | Prohozené pozice ?123/ABC a Enter. | Hlavní → Úprava kláves (s potvrzením) |
-| `swap_shift_delete` | `false` | zap / vyp | Prohozené pozice Shift (nebo přepínače symbolů) a ⌫. | Hlavní → Úprava kláves (s potvrzením) |
-| `key_macros` | `{}` | mapa, nejvýše 16 záznamů | Makro přiřazené klávese na klik: původní znak pozice → id makra. | Hlavní → Úprava kláves → Makro |
-| `key_macros_hold` | `{}` | mapa, nejvýše 16 záznamů | Makro přiřazené klávese na podržení: původní znak pozice → id makra. | Hlavní → Úprava kláves → Makro |
+| `key_map` | `{}` | mapa, nejvýše 64 záznamů | Přemapování kláves: původní znak pozice → znak, který tam je. | 5. Konfigurace klávesnice |
+| `key_alts` | `{}` | mapa, nejvýše 64 záznamů, 12 variant | Znaky pro dlouhý stisk: původní znak pozice → řetězec variant (prázdný = žádné). | 5. Konfigurace klávesnice |
+| `swap_mode_enter` | `false` | zap / vyp | Prohozené pozice ?123/ABC a Enter. | 5. Konfigurace klávesnice (s potvrzením) |
+| `swap_shift_delete` | `false` | zap / vyp | Prohozené pozice Shift (nebo přepínače symbolů) a ⌫. | 5. Konfigurace klávesnice (s potvrzením) |
+| `key_macros` | `{}` | mapa, nejvýše 16 záznamů | Makro přiřazené klávese na klik: původní znak pozice → id makra. | 5. Konfigurace klávesnice → Makro |
+| `key_macros_hold` | `{}` | mapa, nejvýše 16 záznamů | Makro přiřazené klávese na podržení: původní znak pozice → id makra. | 5. Konfigurace klávesnice → Makro |
 | `macro_faces` | `{}` | mapa, nejvýše 256 záznamů, hodnoty 0 – 3 | Obrázek makra (zvolený při jeho tvorbě): id makra → 0 trol, 1 chocho, 2 dollo, 3 maskot. | Makra a zkratky → editor makra |
 
 ## Interní

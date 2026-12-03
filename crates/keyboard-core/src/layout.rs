@@ -200,7 +200,7 @@ pub enum KeyPlace {
 }
 
 impl KeyPlace {
-    /// Neznama hodnota = vychozi (vlevo).
+    /// Neznama hodnota = vpravo.
     pub fn parse(s: &str) -> KeyPlace {
         match s {
             "right" => KeyPlace::Right,

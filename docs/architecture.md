@@ -84,8 +84,8 @@ vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobra
 
 - `SettingsActivity` (hlavní: aktivace, rozcestník, schránka, ladění), `BackupActivity` (`Backup.kt`: záloha a obnovení), `AppearanceActivity` (`Appearance.kt`: Vzhled a rozložení), `TypingActivity`, `VoiceActivity`,
   `DictionaryActivity`, `MacrosActivity`, `AboutActivity`. Všechny dědí z `BaseScreen` (`Ui.kt`: barvy, dialogy, zpět); obrazovky s řádky voleb ze `SettingsScreen`, ostatní podobrazovky ze `SubScreen` (`Manage.kt`). Je to jen kód v Kotlinu, žádné layouty.
-- **`Appearance.kt`** má dvě záložky: `buildMain` (úroveň 1: základ; pod ním `buildAdvanced` = úroveň 2 ve sbalené kartě „Pokročilé“) a `buildExtra` (úroveň 3: záložka Waiting). Nadpis, záložky a výběr stylů 1–5 jsou připnuté nahoře mimo posuvnou část; nad náhledem je řádek Zpět / Uložit. Zpět drží historii snímků nastavení (`undoStack`, nejvýš 50 kroků, změny blíž než 700 ms tvoří jeden krok).
-  Nahoře je živý náhled (`KeyboardView` v režimu `preview`), který ukazuje každou změnu; `onSettingUpdated` spouští krátké ukázky (`demoNeon`, `demoTrail`, …).
+- **`Appearance.kt`** je seznam kategorií 0–5 (a zamčená IV), každá s úrovněmi I–III; každou úroveň staví jedna funkce (`buildFastLevel`, `buildLayout*`, `buildColors1–3`, `buildTap1–3`, `buildSwipe1–3`, `buildCatKeys`, `buildCatWaiting`). Nadpis a výběr profilů 1–5 jsou připnuté nahoře. Po „Obnovit profil“ se automaticky neukládá, dokud uživatel něco nezmění.
+  Dole je živý náhled (`KeyboardView` v režimu `preview`), který ukazuje každou změnu; `onSettingUpdated` spouští krátké ukázky (`demoNeon`, `demoTrail`, …).
   Součástí je editor klávesy (bublina), nastavování polohy znaku a nápovědy, výběr kláves k prohození a přiřazení maker.
 - Stavební prvky: `switchRow`, `valueSwitchRow`, `sliderRow`, `choiceRow`, `colorRow` (s barevným kolem, volitelně „Výchozí“ a „Duha“, volitelně `dependsOn`),
   `buttonRow`, `navRow`, `confirmDialog`.
@@ -105,6 +105,7 @@ vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobra
 `OP_BACKUP_EXPORT` / `OP_BACKUP_IMPORT` (`backup.rs`, `Engine::export_backup` / `import_backup`). `BACKUP_VERSION` je 2 (od 1.81: zálohy mohou nést šifrovanou část; starší aplikace, která kontroluje verzi, takovou zálohu odmítne místo tichého zahození maker). Záznam tahů má vlastní `SWIPE_LOG_VERSION`.
 
 **Šifrování (Kotlin, `SealedBackup.kt`):** Rust o šifrování neví. `BackupActivity` před zápisem přesune pole `macros` a `pinned_clips` do pole `sealed` (`{v, kdf, iter, salt, iv, data}`, AES-256-GCM, klíč PBKDF2WithHmacSHA256 200 000 kol, AAD pevný řetězec) a při importu je po zadání hesla vrátí zpět, takže Rust vždy dostane běžný JSON. Špatné heslo nebo poškození pozná GCM; parametry ze souboru se kontrolují (počet kol, délky). Bez hesla jde obnovit jen zbytek (`SealedBackup.strip`). Testy: `SealedBackupTest`. Import nastavení **přepíše**, slovník, opravy a makra **sloučí**.
+Při obnově dostávají makra nová id; přiřazení klávesám a obrázky se na ně přepíšou (zálohám bez maker zůstane přiřazení v telefonu).
 Zálohy bez pole `style_slots` (starší verze) sloty stylů v telefonu **zachovají**. Nepřipnutá schránka a nedávná emoji se nezálohují záměrně; **připnuté položky schránky v záloze jsou** (pole `pinned_clips`). Záloha nese `version` (`BACKUP_VERSION`); import odmítne cizí `app` i zálohu s `version` vyšší než `BACKUP_VERSION` (vrací `-1`, nic se nezmění); chybějící `version` (nejstarší zálohy) projde.
 
 ## Jak přidat nové nastavení (podrobně)
@@ -120,7 +121,7 @@ Příklad: nová barva `foo_color` (volitelná, výchozí prázdná, patří do 
    `STYLE_KEYS.contains(..)`. Spustit `cargo test --lib`. (Existující testy `style_keys_exist_and_default_slots_are_full` a `style_slots_are_normalized` hlídají, že klíče ze `STYLE_KEYS` skutečně existují.)
 3. **`Settings.kt`**: `val fooColor: String get() = json.optString("foo_color", "")`.
 4. **Použití**: pro vzhled `KeyboardView.applyAppearance()` (načíst do pole, případně sestavit shader v `updateMetrics()`) a kreslení v `onDraw` (bez alokací).
-5. **UI řádek** v `Appearance.kt`: `colorRow(box, R.string.foo_color, "foo_color", allowAuto = true)` v `buildMain` / `buildAdvanced` / `buildExtra` podle úrovně;
+5. **UI řádek** v `Appearance.kt`: `colorRow(box, R.string.foo_color, "foo_color", allowAuto = true)` ve funkci příslušné kategorie a úrovně;
    pro barvy doplnit `autoColor` v `SettingsScreen.kt` (barva, která se v kole ukáže u „Výchozí“); v `onSettingUpdated` přidat klíč k ukázce v náhledu.
 6. **Řetězce** `foo_color` (a případně `foo_color_hint`) do `values/strings.xml` a `values-en/strings.xml`.
 7. **Build** (`./gradlew.bat :app:testDebugUnitTest :app:assembleDebug`) a kontrola, že se `jniLibs/*/libkeyboard_core.so` změnilo.
@@ -131,7 +132,7 @@ změněné číslo `OP_*` jen na jedné straně.
 
 ## Ostatní drobnosti
 
-Další dokumenty: [audit-1.81.md](audit-1.81.md) (aktuální audit a vyhodnocení cizích recenzí) a [roadmap.md](roadmap.md) (zmrazený vzhled, plán „pozdní fáze“, šifrování, autokorekce, diktování).
+Další dokumenty: [audit-1.88.md](audit-1.88.md) (poslední kontrola), [audit-1.81.md](audit-1.81.md) (vyhodnocení cizích recenzí), [mereni-1.86.md](mereni-1.86.md) (měření na telefonu) a [roadmap.md](roadmap.md) (zmrazený vzhled, plán „pozdní fáze“, šifrování, autokorekce, diktování).
 
 Menší doplňkové moduly (`Lantern.kt`, `Tide.kt`, `Shoal.kt`) mají záměrně neutrální pojmenování a nejsou součástí uživatelské dokumentace.
 Pravidla pro jejich údržbu jsou v [CLAUDE.md](../CLAUDE.md).

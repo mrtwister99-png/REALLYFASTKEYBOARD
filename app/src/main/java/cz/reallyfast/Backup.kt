@@ -124,7 +124,7 @@ class BackupActivity : SubScreen() {
                     if (SealedBackup.hasSealable(plain)) askSeal(uri, plain) else writeBackup(uri, plain)
                 }
                 REQ_SWIPE_LOG -> {
-                    contentResolver.openOutputStream(uri)?.use {
+                    contentResolver.openOutputStream(uri, "wt")!!.use {
                         it.write(RustBridge.exportSwipeLog().toByteArray(Charsets.UTF_8))
                     }
                     Toast.makeText(this, R.string.swipe_log_exported, Toast.LENGTH_SHORT).show()
@@ -159,7 +159,7 @@ class BackupActivity : SubScreen() {
 
     private fun writeBackup(uri: android.net.Uri, text: String) {
         try {
-            contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
             Toast.makeText(this, R.string.backup_exported, Toast.LENGTH_SHORT).show()
         } catch (_: Throwable) {
             Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
@@ -357,7 +357,13 @@ class BackupActivity : SubScreen() {
         var picked = 0
         val names = Array(5) { getString(R.string.style_slot_n, it + 1) }
         AlertDialog.Builder(this)
-            .setMessage(R.string.style_import_full)
+            // Dotaz je v nadpisu: zprava (setMessage) by seznam slotu schovala.
+            .setCustomTitle(TextView(this).apply {
+                setText(R.string.style_import_full)
+                setTextColor(this@BackupActivity.text)
+                textSize = 15f
+                setPadding(dp(24f), dp(20f), dp(24f), dp(8f))
+            })
             .setSingleChoiceItems(names, 0) { _, which -> picked = which }
             .setPositiveButton(R.string.style_import_replace) { _, _ ->
                 RustBridge.placePendingStyle(picked)

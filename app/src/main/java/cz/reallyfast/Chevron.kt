@@ -428,68 +428,6 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
 }
 
 /**
- * Vlna kolem tlacitka: tri oblouky po 20 % obvodu se rozbehnou od okraje tlacitka ven, mizi a meni barvu ze zlute do zelene.
- * Pohled lezi pres cele tlacitko (MATCH_PARENT) a rodice nesmeji orezavat potomky (clipChildren = false). onDraw nealokuje.
- */
-class RingWaveView(context: Context) : View(context) {
-    private val d = resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val oval = RectF()
-    private var t = -1f
-    private var reach = 28f * d
-
-    /** Vlna sama nema zadnou vlastni velikost: nesmi roztahnout rodice (jinak tlacitko Ulozit zabere celou sirku radku). */
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val w = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) MeasureSpec.getSize(widthMeasureSpec) else 0
-        val h = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) MeasureSpec.getSize(heightMeasureSpec) else 0
-        setMeasuredDimension(w, h)
-    }
-
-    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
-        addUpdateListener {
-            t = it.animatedValue as Float
-            invalidate()
-        }
-        addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator) {
-                t = -1f
-                invalidate()
-            }
-        })
-    }
-
-    init {
-        paint.style = Paint.Style.STROKE
-        paint.strokeCap = Paint.Cap.ROUND
-        isClickable = false
-    }
-
-    @Suppress("unused")
-    fun fire(reachDp: Float, ms: Long) {
-        reach = reachDp * d
-        animator.cancel()
-        animator.duration = ms
-        animator.start()
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        if (t < 0f) return
-        val grow = reach * t
-        oval.set(-grow, -grow, width + grow, height + grow)
-        paint.color = Theme.blend(ChevronView.YELLOW, ChevronView.GREEN, t)
-        paint.alpha = ((1f - t) * 255f).toInt().coerceIn(0, 255)
-        paint.strokeWidth = (4f - 2f * t) * d
-        val base = 60f * t
-        for (i in 0 until 3) canvas.drawArc(oval, base + i * 120f, 72f, false, paint)
-    }
-
-    override fun onDetachedFromWindow() {
-        animator.cancel()
-        super.onDetachedFromWindow()
-    }
-}
-
-/**
  * Tlacitko Ulozit: po `play` se pres nej (jako vrchni vrstva, nad pozadim i textem) zleva rozbehne zelena a zprava zluta,
  * obe dojedou do stredu, chvili tam zustanou a vybledne. Barvy se kresli primo v tlacitku (orezane na zaoblene tvary),
  * takze nezavisi na rozmerech zadneho jineho pohledu; v onDraw se nic nealokuje.

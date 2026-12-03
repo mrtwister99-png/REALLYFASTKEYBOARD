@@ -1,7 +1,7 @@
 //! Navrhy pri psani: doplnovani slova, varianty s diakritikou, autocorrect (edit distance <= 2)
 //! a predikce dalsiho slova (bigramy vestaveneho slovniku + osobni bigramy).
 //!
-//! Autocorrect nikdy nic neprepisuje sam - opravy se jen nabizeji v suggestion baru.
+//! Opravy se nabizeji v liste navrhu; samo prepisuje jen `auto_replace` (zapnute nastavenim).
 
 use crate::charmap::{self, fold_byte, variants, APOSTROPHE};
 use crate::dictionary::{Dictionary, Entry, PREFIX_TABLE_LEN};

@@ -9,8 +9,8 @@
     <string name="unit_percent">%1$d %%</string>
     <string name="unit_minutes">%1$d min</string>
 
-    <string name="voice_button">Dictation by the button next to clipboard</string>
-    <string name="voice_input">Dictation by holding Enter</string>
+    <string name="voice_button">Dictate with the button next to the clipboard button</string>
+    <string name="voice_input">Dictate by holding Enter</string>
     <string name="voice_listening">● Listening… ✕ to stop</string>
     <string name="voice_processing">Transcribing…</string>
     <string name="voice_nothing">Nothing heard</string>
@@ -19,9 +19,9 @@
     <string name="voice_permission">Allow the microphone to dictate</string>
     <string name="voice_preparing">Preparing microphone…</string>
     <string name="voice_error_language">The offline language is not downloaded on this phone (phone settings, Voice input)</string>
-    <string name="voice_model_downloading">Downloading the speech model to the phone, try again in a moment</string>
+    <string name="voice_model_downloading">Downloading the speech model to the phone; try again in a moment</string>
     <string name="voice_try_again">The model is on the phone, try dictating again</string>
-    <string name="voice_open_settings">Download offline speech in the voice input settings, then come back</string>
+    <string name="voice_open_settings">Download the offline language in the voice input settings, then come back</string>
     <string name="macros">Macros</string>
     <string name="macros_edit">Edit macros…</string>
     <string name="macros_open">Macros and shortcuts</string>
@@ -46,7 +46,6 @@
     <string name="swipe_adapt_reset">Forget swipe adaptation</string>
     <string name="swipe_adapt_reset_done">Swipe adaptation cleared</string>
     <string name="back">Back</string>
-    <string name="menu_emoji">Emoji</string>
     <string name="menu_settings">Keyboard settings</string>
     <string name="voice_start">Dictation</string>
     <string name="clipboard">Clipboard</string>
@@ -87,7 +86,7 @@
 
     <string name="sec_typing">Typing</string>
     <string name="autocorrect">Suggest typo corrections</string>
-    <string name="auto_diacritics">Add accents on space</string>
+    <string name="auto_diacritics">Add accents when you press space</string>
     <string name="auto_replace">Automatic corrections</string>
     <string name="auto_replace_hint">Space or punctuation after an unknown word fixes it by itself when the fix is clear. Backspace right after the fix brings back your original word, and it will not be fixed again. To keep a word as typed, tap the first suggestion in the bar. Works only while corrections are on.</string>
     <string name="autosave_style">Autosave</string>
@@ -101,7 +100,7 @@
     <string name="show_number_row">Number row</string>
 
     <string name="sec_swipe">Swipe typing</string>
-    <string name="swipe_enabled">Glide typing</string>
+    <string name="swipe_enabled">Swipe to type</string>
     <string name="swipe_sensitivity">Sensitivity (tolerance)</string>
 
     <string name="accent_color">Accent color</string>
@@ -109,7 +108,6 @@
     <string name="custom_key">Key color</string>
     <string name="custom_text">Text color</string>
     <string name="preview">Preview</string>
-    <string name="bar_height">Suggestion bar height</string>
     <string name="clip_pin_full">You can pin up to 100 items</string>
     <string name="clip_pinned_empty">No pinned clipboard items yet</string>
     <string name="voice_learn_title">New command: “%1$s”</string>
@@ -128,11 +126,9 @@
     <string name="share_copied">Design code copied. Send it to a friend: they enter it under Backup and restore → Enter code.</string>
     <string name="share_failed">Couldn\'t create the code.</string>
     <string name="share_code_title">Enter code</string>
-    <string name="share_code_info">A design code from a friend (the Share button next to R in Appearance). It sets Quick, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
+    <string name="share_code_info">A design code from a friend (the Share button next to the dice in Appearance and layout). It sets Quick, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
     <string name="share_code_hint">Paste the code here (FAZT1-…)</string>
     <string name="share_code_apply">Apply code</string>
-    <string name="share_code_confirm">Apply the design from the code? It replaces the current look, language and letter layout (macros, commands and the dictionary stay).</string>
-    <string name="share_code_applied">Design set from the code</string>
     <string name="share_code_invalid">The code isn\'t valid</string>
     <string name="swipe_log_import">Import swipe log</string>
     <string name="swipe_log_imported">Swipes added: %1$d</string>
@@ -144,11 +140,11 @@
     <string name="share_code_applied_slot">Design saved to profile %1$d and applied</string>
     <string name="trace_key_color">Trace color (keys while passing)</string>
     <string name="trace_key_color2">Second trace color (alternates per key)</string>
-    <string name="hover_text_color2">Second character color while passing</string>
-    <string name="outline_hover_color2">Second outline color while passing</string>
     <string name="passed_text_color2">Second character color of a successful word</string>
     <string name="outline_passed_color2">Second outline color of a successful word</string>
-    <string name="glow_color_hint">Key color (Neon, Fill), text color (Text) or the flipping character.</string>
+    <string name="glow_color_hint">Colors the key (Neon, Fill), the text (Text) or the flipping letter (Letter flip).</string>
+    <string name="trace_text_color">Trace character color</string>
+    <string name="trace_text_color2">Second trace character color</string>
     <string name="trace_outline_color">Trace outline color</string>
     <string name="trace_outline_color2">Second trace outline color</string>
     <string name="ui_language">App language</string>
@@ -169,7 +165,7 @@
 
     <string name="sec_gestures">Gestures</string>
     <string name="gesture_delete_word">Swipe left from ⌫ deletes a word</string>
-    <string name="gesture_space_cursor">Swipe on space bar moves the cursor</string>
+    <string name="gesture_space_cursor">Swiping on the space bar moves the cursor</string>
     <string name="gesture_swipe_up_caps">Flick up turns on Caps Lock</string>
     <string name="gesture_swipe_down_hide">Flick down hides the keyboard</string>
     <string name="gesture_pinch_resize">Pinch resizes the keyboard</string>
@@ -192,9 +188,8 @@
     <string name="dictionary_import_failed">Could not read the file</string>
     <string name="dictionary_show_more">Showing the first %1$d words</string>
 
-    <string name="sec_backup">Tuning</string>
     <string name="backup_open">Backup and restore</string>
-    <string name="backup_how">How it works: “Save” writes the keyboard settings, personal dictionary, corrections, macros, swipe adaptation and the swipe log into one file. “Restore” loads it back: settings are overwritten (saved styles 1–5 are merged with yours), dictionary and macros are merged with what you already have. Of the clipboard history only pinned items (up to 100) are included.</string>
+    <string name="backup_how">How it works: “Save” writes the keyboard settings, personal dictionary, corrections, macros, swipe adaptation and the swipe log into one file. “Restore” loads it back: settings are overwritten (saved styles 1–5 are merged with yours), dictionary and macros are merged with what you already have. From the clipboard history, only pinned items (up to 100) are included.</string>
     <string name="backup_privacy">No data goes anywhere: the keyboard has no internet access and you save and load the file yourself, wherever you like. Everything stays with you. Macros and pinned clipboard items can be encrypted with a password when saving; the rest of the backup is readable, keep it somewhere safe.</string>
     <string name="backup_export">Save keyboard settings (export)</string>
     <string name="backup_import">Restore keyboard settings (import)</string>
@@ -202,7 +197,7 @@
     <string name="backup_export_failed">Could not save the backup</string>
     <string name="backup_restore_confirm">Restore from backup? Settings will be overwritten (saved styles 1–5 are merged with yours), dictionary and macros will be merged with what you already have.</string>
     <string name="backup_restore">Restore</string>
-    <string name="backup_restored">Restored, accepted words: %1$d</string>
+    <string name="backup_restored">Restored. Words imported: %1$d</string>
     <string name="backup_restore_failed">The file is not a valid fAZT! backup</string>
     <string name="backup_seal_title">Encrypt macros and pinned items?</string>
     <string name="backup_seal_info">Macros and pinned clipboard items are saved encrypted with a password; the rest of the backup stays readable. The password is not stored anywhere: if you forget it, the macros and pinned items in this backup cannot be restored.</string>
@@ -263,7 +258,7 @@
     <string name="typing_open">Typing</string>
     <string name="sec_bottom_row">Bottom row</string>
     <string name="sec_keys">Key editing</string>
-    <string name="macro_key_label">Macro button (bolt)</string>
+    <string name="macro_key_label">Macro key</string>
     <string name="key_place_left">Left</string>
     <string name="key_place_right">Right of space</string>
     <string name="key_place_hidden">Hide</string>
@@ -289,8 +284,8 @@
     <string name="alts_color">Long-press strip color</string>
     <string name="color_default">Default</string>
     <string name="color_rainbow">Rainbow</string>
-    <string name="style_slot_n">Style %1$d</string>
-    <string name="style_import_full">All 5 styles are taken. Do you want to delete one and replace it with the style from the backup\?</string>
+    <string name="style_slot_n">Profile %1$d</string>
+    <string name="style_import_full">All 5 profiles are taken. Do you want to delete one and replace it with the style from the backup\?</string>
     <string name="style_import_replace">Replace</string>
     <string name="style_import_skip">Skip</string>
     <string name="style_restore">Restore profile</string>
@@ -298,17 +293,17 @@
     <string name="style_restored_default">Profile %1$d: default look</string>
     <string name="row_edit">Edit row positions</string>
     <string name="row_edit_hint">Drag the arrows up and down. The arrow on the strip above the keys changes the suggestion bar height. Every row has its own limits, the top row can only go up a little.</string>
-    <string name="style_saved">Look saved to style %1$d</string>
-    <string name="style_loaded">Style %1$d loaded</string>
-    <string name="style_pick_first">First select style 1–5 above</string>
-    <string name="style_switch_unsaved">The current style has unsaved changes. Do you really want to switch style without saving\?</string>
+    <string name="style_saved">Look saved to profile %1$d</string>
+    <string name="style_loaded">Profile %1$d loaded</string>
+    <string name="style_pick_first">First select profile 1–5 above</string>
+    <string name="style_switch_unsaved">The current profile has unsaved changes. Do you really want to switch without saving\?</string>
     <string name="downgrade_done">Downgrade complete!</string>
     <string name="trail_color2">Second line color</string>
     <string name="glow_color2">Second success animation color</string>
     <string name="tap_text_color2">Second character color after tap</string>
     <string name="outline_tap_color2">Second outline color after tap</string>
     <string name="special_outline">Outline on special keys</string>
-    <string name="special_outline_hint">On: Shift, ?123, Enter and delete have an outline in the accent color. Off: they have no outline at all.</string>
+    <string name="special_outline_hint">On: Shift, ?123, Enter, delete and the macro key have an outline in the accent color. Off: they have no outline at all.</string>
     <string name="tap_effect_paint">Colors</string>
     <string name="tap_effect_ghost">Ghost</string>
     <string name="glow_style_cut">Cut</string>
@@ -316,7 +311,6 @@
     <string name="outline_color2">Second outline color</string>
     <string name="outline_width">Outline width</string>
     <string name="outline_tap_color">Outline color after tap</string>
-    <string name="outline_hover_color">Outline color while passing</string>
     <string name="outline_passed_color">Outline color of a successful word</string>
     <string name="tap_key_color2">Second effect color</string>
     <string name="number_divider">Divider</string>
@@ -357,8 +351,8 @@
     <string name="tap_effect_neon">Neon</string>
     <string name="tap_effect_glitch">Glitch</string>
     <string name="color_done">OK</string>
-    <string name="digit_text_color">Digit color – character</string>
-    <string name="digit_key_color">Digit color – key</string>
+    <string name="digit_text_color">Digit character color</string>
+    <string name="digit_key_color">Digit key color</string>
     <string name="key_color2">Second key color</string>
     <string name="background_color2">Second background color</string>
     <string name="paint_color1">Color 1</string>
@@ -373,7 +367,6 @@
     <string name="text_color2">Second character color</string>
     <string name="label_pos">Position of the main character on the key</string>
     <string name="label_adjust">Adjust character position</string>
-    <string name="hover_text_color">Character color while passing</string>
     <string name="passed_text_color">Character color of a successful word</string>
     <string name="label_weight">Character weight</string>
     <string name="digit_weight">Digit weight</string>
@@ -406,8 +399,8 @@
     <string name="cat_tap_2">II. Character, outline and second effect color</string>
     <string name="cat_tap_3">III. Second outline and character color</string>
     <string name="cat_swipe_1">I. Line, trace and animation</string>
-    <string name="cat_swipe_2">II. Second line and trace color, passing and successful word</string>
-    <string name="cat_swipe_3">III. Second colors: passing, animation and successful word</string>
+    <string name="cat_swipe_2">II. Second line color and trace</string>
+    <string name="cat_swipe_3">III. Animation after a successful swipe</string>
     <string name="cat_keys_hint">Tap a key = edit letter, hold = macro.</string>
     <string name="sec_fast">Quick</string>
     <string name="sec_layout_dims">Dimensions</string>
@@ -421,7 +414,7 @@
     <string name="sec_waiting_char">Character</string>
     <string name="waiting_char_outline_color">Character outline color</string>
     <string name="waiting_char_outline">Character outline</string>
-    <string name="waiting_char_outline_hint">Char on key gets a thin outline. Without its own color it uses the key outline color (or the accent).</string>
+    <string name="waiting_char_outline_hint">The character on each key gets a thin outline. Without its own color it uses the key outline color (or the accent).</string>
     <string name="tap_effect_plasma">Plasma</string>
     <string name="font_sample">fAZT! Hello 123</string>
     <string name="tip_number_row">Number row above the letters. Turning it off makes the keyboard shorter.</string>
@@ -438,9 +431,9 @@
     <string name="tip_label_weight">Weight of the letters on the keys.</string>
     <string name="tip_digit_weight">Weight of the digits.</string>
     <string name="tip_macro_key">Where the macro key sits (hold it for emoji): left, right or hidden.</string>
-    <string name="tip_hint_color">Color of the small hint. Auto derives it from the text color.</string>
+    <string name="tip_hint_color">Color of the small hint. Default derives it from the text color.</string>
     <string name="tip_colors_base">Background, key and text colors. Changing them switches the theme to custom.</string>
-    <string name="tip_outline_color">Key outline color. Auto = no outline.</string>
+    <string name="tip_outline_color">Key outline color. Default = no outline.</string>
     <string name="tip_outline_width">Thickness of the key outline.</string>
     <string name="tip_accent">Accent color: Enter, active Shift and highlights in settings.</string>
     <string name="tip_popup_color">Color of the bubble above a pressed key.</string>
@@ -458,8 +451,7 @@
     <string name="tip_swipe_glow">After a swipe the letters of the word light up.</string>
     <string name="tip_glow_style">Animation of the word letters after a swipe.</string>
     <string name="tip_glow_color">Color of the word animation after a swipe.</string>
-    <string name="tip_passed">Colors of a key your finger has already passed during a swipe.</string>
-    <string name="tip_hover">Colors of the key directly under your finger during a swipe.</string>
+    <string name="tip_passed">Colors of the keys of a successfully typed word.</string>
     <string name="color_hex">Color hex code</string>
     <string name="digit_key_color2">Second color of number keys</string>
     <string name="digit_text_color2">Second color of number characters</string>

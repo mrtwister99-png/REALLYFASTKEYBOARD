@@ -364,7 +364,8 @@ impl Engine {
         } else {
             let mut out = predict::suggest_composing_n(&ctx, composing, limit);
             // Zkratka makra: rozvinuty text jako prvni navrh.
-            if let Some(text) = macros::expand(&self.macros, composing) {
+            // Viceradkove makro se v liste nenabizi (navrhy se oddeluji koncem radku); rozvine ho mezera.
+            if let Some(text) = macros::expand(&self.macros, composing).filter(|t| !t.contains(['\n', '\r'])) {
                 out.retain(|w| w != text);
                 out.insert(0, text.to_string());
                 out.truncate(limit);
@@ -445,6 +446,9 @@ impl Engine {
             if let Some((ctx, w, c)) = user.learn_trigram(prev2, prev, &stored) {
                 storage.put_trigram(&ctx, &w, c);
             }
+            for (trigram, key, word) in user.take_evicted() {
+                storage.delete_follower(trigram, &key, &word);
+            }
             if let Some(c) = user.forgive(&stored) {
                 storage.put_correction(&stored, "", c);
             }
@@ -475,6 +479,10 @@ impl Engine {
             self.finish_swipe_log(None); // smazano hned po swipe
         }
         if !self.settings.learn_from_typing || bad.is_empty() {
+            return;
+        }
+        // Vlozeni makra misto zkratky neni oprava (a text makra se nesmi dostat do oprav a zalohy).
+        if macros::expand(&self.macros, bad) == Some(good) || (!good.is_empty() && !learning::is_learnable(good)) {
             return;
         }
         let bad = self.normalize_word(bad, true);
@@ -526,7 +534,9 @@ impl Engine {
     fn merge_swipe_traces(&mut self, traces: &[storage::SwipeTrace]) -> i64 {
         let mut known = self.storage.swipe_log_list();
         let mut added = 0;
-        for t in traces {
+        // Vic nez drzi zaznam se neprochazi (velky nebo skodny soubor nesmi aplikaci zastavit).
+        let newest = traces.len().saturating_sub(storage::SWIPE_LOG_MAX as usize);
+        for t in &traces[newest..] {
             let sane = (0..=2).contains(&t.outcome) && t.points.len() % 3 == 0 && t.points.iter().all(|v| v.is_finite());
             if sane && !known.contains(t) {
                 self.storage.swipe_log_add_trace(t);
@@ -688,6 +698,9 @@ impl Engine {
             // cizi aplikace nebo zaloha z novejsiho formatu, kteremu bychom nerozumeli
             return -1;
         }
+        // Prirazeni maker klavesam: zaloha je vede pod svymi id, po vlozeni maker se musi prepsat na nova.
+        let before = (self.settings.key_macros.clone(), self.settings.key_macros_hold.clone(), self.settings.macro_faces.clone());
+        let mut imported_settings = false;
         if let Some(v) = data.settings.as_ref().filter(|v| v.is_object()) {
             if let Some(mut s) = Settings::from_json(&v.to_string()) {
                 // Sloty stylu se slucuji: co mam v telefonu, zustane; styl ze zalohy se ulozi na svoje misto,
@@ -702,28 +715,59 @@ impl Engine {
                     self.pending_styles = left;
                 }
                 self.set_settings(s);
+                imported_settings = true;
             }
         }
         let n = self.user.import(&data.user);
         self.storage.replace_user(&self.user.export());
         for c in &data.corrections {
-            if c.bad.is_empty() || c.count == 0 || c.bad.chars().count() > 64 || c.good.chars().count() > 64 {
+            let bad_good = !c.good.is_empty() && !learning::is_learnable(&c.good);
+            if c.bad.is_empty() || c.count == 0 || c.bad.chars().count() > 64 || bad_good {
                 continue;
             }
             let count = self.user.merge_correction(&c.bad, &c.good, c.count);
             self.storage.put_correction(&c.bad, &c.good, count);
         }
-        let mut known: Vec<(String, String, String)> =
-            self.macros.iter().map(|m| (m.name.clone(), m.text.clone(), m.shortcut.clone())).collect();
+        let mut known: Vec<((String, String, String), i64)> =
+            self.macros.iter().map(|m| ((m.name.clone(), m.text.clone(), m.shortcut.clone()), m.id)).collect();
+        let mut ids: Vec<(i64, i64)> = Vec::new();
         for m in &data.macros {
             let Some(mut m) = m.clone().normalized() else { continue };
+            let old = m.id;
             m.id = 0;
             let triple = (m.name.clone(), m.text.clone(), m.shortcut.clone());
-            if !known.contains(&triple) && self.storage.macro_save(&m) {
-                known.push(triple);
+            let new = match known.iter().find(|(t, _)| *t == triple) {
+                Some((_, id)) => *id,
+                None => {
+                    let id = self.storage.macro_save_id(&m);
+                    if id > 0 {
+                        known.push((triple, id));
+                    }
+                    id
+                }
+            };
+            if new > 0 {
+                ids.push((old, new));
             }
         }
         self.macros = self.storage.macro_list();
+        if imported_settings {
+            let mut s = self.settings.clone();
+            if data.macros.is_empty() {
+                // Zaloha bez maker (treba bez hesla): prirazeni v telefonu zustanou.
+                (s.key_macros, s.key_macros_hold, s.macro_faces) = before;
+            } else {
+                let new_id = |old: i64| ids.iter().find(|(o, _)| *o == old).map(|(_, n)| *n as u32);
+                for map in [&mut s.key_macros, &mut s.key_macros_hold] {
+                    *map = std::mem::take(map).into_iter().filter_map(|(k, v)| Some((k, new_id(i64::from(v))?))).collect();
+                }
+                s.macro_faces = std::mem::take(&mut s.macro_faces)
+                    .into_iter()
+                    .filter_map(|(k, v)| Some((new_id(k.parse().ok()?)?.to_string(), v)))
+                    .collect();
+            }
+            self.set_settings(s);
+        }
         let mut known_voice: Vec<(String, String, String)> =
             self.voice.iter().map(|c| (c.phrase.clone(), c.action.clone(), c.text.clone())).collect();
         for c in &data.voice {
@@ -1335,10 +1379,56 @@ mod tests {
         assert_eq!(e.macros().iter().find(|m| m.name == "Druhe").map(|m| m.id), Some(id));
         assert_eq!(e.save_macro_id(&format!(r#"{{"id":{id},"name":"Druhe","text":"jiny","shortcut":"dr"}}"#)), id);
         assert_eq!(e.save_macro_id("nonsense"), 0);
-        // operace vraci id jako text, "0" pri neuspechu
-        let reply = dispatch(OP_MACRO_SAVE, br#"{"id":0,"name":"Treti","text":"x"}"#, b"", 0);
-        assert!(String::from_utf8(reply).unwrap().parse::<i64>().unwrap() > 0);
-        assert_eq!(dispatch(OP_MACRO_SAVE, b"nonsense", b"", 0), b"0");
+    }
+
+    #[test]
+    fn restore_keeps_macros_on_their_keys() {
+        let mut a = Engine::with_storage(Storage::in_memory(), NOW);
+        let first = a.save_macro_id(r#"{"id":0,"name":"A","text":"a","shortcut":""}"#);
+        let b = a.save_macro_id(r#"{"id":0,"name":"B","text":"b","shortcut":""}"#);
+        let c = a.save_macro_id(r#"{"id":0,"name":"C","text":"c","shortcut":""}"#);
+        a.delete_macro(first); // mezera v id
+        let mut s = a.settings().clone();
+        s.key_macros.insert("q".into(), b as u32);
+        s.key_macros_hold.insert("w".into(), c as u32);
+        s.macro_faces.insert(c.to_string(), 2);
+        a.set_settings(s);
+        let backup = a.export_backup(NOW);
+        let mut phone = Engine::with_storage(Storage::in_memory(), NOW);
+        for _ in 0..2 {
+            assert!(phone.import_backup(&backup) >= 0);
+            let id = |name: &str| phone.macros().iter().find(|m| m.name == name).unwrap().id as u32;
+            assert_eq!(phone.settings().key_macros.get("q"), Some(&id("B")));
+            assert_eq!(phone.settings().key_macros_hold.get("w"), Some(&id("C")));
+            assert_eq!(phone.settings().macro_faces.get(&id("C").to_string()), Some(&2));
+            assert_eq!(phone.macros().len(), 2);
+        }
+    }
+
+    #[test]
+    fn macro_text_is_not_a_correction_and_new_followers_get_in() {
+        let mut e = Engine::with_storage(Storage::in_memory(), NOW);
+        e.save_macro_id(r#"{"id":0,"name":"U","text":"CZ6508000000192000145399","shortcut":"ib"}"#);
+        e.note_correction("ib", "CZ6508000000192000145399");
+        e.note_correction("ib", "dva slova");
+        assert!(!e.export_backup(NOW).contains("\"bad\""));
+        let mut u = learning::UserDict::new();
+        for i in 0..12u8 {
+            let w = format!("slovo{}", char::from(b'a' + i));
+            u.learn(&w, "po", NOW);
+            u.learn(&w, "po", NOW);
+        }
+        for _ in 0..50 {
+            u.learn("nove", "po", NOW);
+        }
+        assert_eq!(u.next_words("po")[0], ("nove".to_string(), 50));
+        assert_eq!(u.next_words("po").len(), 12);
+        assert_eq!(u.take_evicted().len(), 1);
+        u.note_correction("tajn", "tajne");
+        u.learn_trigram("tajne", "heslo", "dnes");
+        u.remove("tajne");
+        assert!(u.corrections_from("tajn").next().is_none());
+        assert!(u.next_after("tajne", "heslo").is_empty());
     }
 
     #[test]
@@ -1768,6 +1858,11 @@ mod tests {
         assert_eq!(dispatch(OP_BACKUP_IMPORT, b"nonsense", b"", 0), b"-1");
         assert!(dispatch(9999, b"", b"", 0).is_empty());
         assert!(swipe_global(&[f32::NAN; 9], 0).is_empty());
+
+        // id pres operaci: text s cislem, "0" pri neuspechu (jen tady, globalni engine je spolecny)
+        let reply = dispatch(OP_MACRO_SAVE, br#"{"id":0,"name":"Treti","text":"x"}"#, b"", 0);
+        assert!(String::from_utf8(reply).unwrap().parse::<i64>().unwrap() > 0);
+        assert_eq!(dispatch(OP_MACRO_SAVE, b"nonsense", b"", 0), b"0");
 
         *engine() = None; // zavrit databazi pred smazanim adresare
         let _ = std::fs::remove_dir_all(&dir);

@@ -21,7 +21,7 @@ pub const RAINBOW: &str = "rainbow";
 /// Pocet slotu vlastnich stylu.
 pub const STYLE_SLOTS: usize = 5;
 /// Klice nastaveni, ktere tvori vzhled (ulozi se do slotu stylu). Jazyk, rozlozeni, cislicova rada,
-/// mapy klaves, makra, gesta, spodni rada ani chovani psani sem nepatri.
+/// mapy klaves, makra, gesta ani chovani psani sem nepatri.
 pub const STYLE_KEYS: &[&str] = &[
     "theme", "accent_color", "custom_background", "custom_key", "custom_text",
     "key_height_dp", "bar_height_dp", "key_width_dp", "key_radius_dp", "key_text_percent", "key_gap_dp", "row_gap_dp", "key_font", "trail_width_dp",
@@ -134,7 +134,7 @@ pub struct Settings {
     pub hint_color: String,
     /// Velikost znaku napovedy v procentech (100 = vychozi).
     pub hint_percent: u32,
-    /// Efekt po klepnuti na klavesu: "neon", "glitch", "paint" nebo "ghost" (dozvuk). Zapina ho `key_glow`.
+    /// Efekt po klepnuti na klavesu (viz `TAP_EFFECTS`). Zapina ho `key_glow`.
     pub tap_effect: String,
     /// Barva neonu po klepnuti.
     pub neon_color: String,
@@ -143,9 +143,9 @@ pub struct Settings {
     pub neon_color2: String,
     /// Barva pismen po uspesnem tahu.
     pub glow_color: String,
-    /// Animace pismen po uspesnem tahu: "blink" (postupne zablikani) nebo "fill" (vybarveni klaves).
+    /// Animace pismen po uspesnem tahu (viz `GLOW_STYLES`).
     pub glow_style: String,
-    /// Vzhled stopy za prstem: "line" (cara) nebo "fire" (horici cara se stopami, ktere dohori).
+    /// Vzhled stopy za prstem (viz `TRAIL_STYLES`).
     pub trail_style: String,
     /// Vodorovna mezera mezi klavesami v dp.
     pub key_gap_dp: u32,
@@ -212,7 +212,6 @@ pub struct Settings {
     pub key_label_y: f32,
     /// Barva znaku uspesneho slova (animace po tahu) ("" = automaticka).
     pub passed_text_color: String,
-    /// Barva klavesy, pres kterou prst pri tahu prejel ("" = automaticka, odvozena z akcentu).
     /// Barva znaku po klepnuti ("" = vypnuto).
     pub tap_text_color: String,
     /// Barva znaku klavesy primo pod prstem pri tahu ("" = automaticka).
@@ -604,13 +603,14 @@ fn fix_optional_color(value: &mut String) {
     }
 }
 
-/// Jako `fix_optional_color`, navic povoli duhu (bez ohledu na velikost pismen).
+/// Neznamy smer prechodu = shora.
 fn fix_grad_dir(value: &mut String) {
     if !GRAD_DIRS.contains(&value.as_str()) {
         *value = "top".into();
     }
 }
 
+/// Jako `fix_optional_color`, navic povoli duhu (bez ohledu na velikost pismen).
 fn fix_optional_color_or_rainbow(value: &mut String) {
     if value.eq_ignore_ascii_case(RAINBOW) {
         *value = RAINBOW.to_string();
@@ -743,7 +743,11 @@ impl Settings {
         self.clipboard_ttl_minutes = self.clipboard_ttl_minutes.clamp(1, 1440);
         self.key_radius_dp = self.key_radius_dp.clamp(2, 22);
         self.key_gap_dp = self.key_gap_dp.clamp(0, 10);
-        if self.key_width_dp != 0 { self.key_width_dp = self.key_width_dp.clamp(24, 48); }
+        // 0 = automaticka sirka; 23 je leva poloha posuvniku, ktera ji znamena.
+        self.key_width_dp = match self.key_width_dp {
+            0 | 23 => 0,
+            w => w.clamp(24, 48),
+        };
         self.trail_width_dp = self.trail_width_dp.clamp(1, 12);
         // Nazev pisma: jen jednoduchy nazev souboru (zadna cesta), jinak systemove.
         if self.key_font.is_empty() || self.key_font.len() > 64 || self.key_font.contains(['/', '\\'])|| self.key_font.contains("..") {
@@ -947,7 +951,7 @@ mod tests {
     }
 
     #[test]
-    fn row_offsets_are_padded_clamped_and_not_style() {
+    fn row_offsets_are_padded_and_clamped() {
         let d = Settings::default();
         assert_eq!(d.row_offsets, vec![0.0; 5]);
         let s = Settings::from_json(r#"{"row_offsets":[2.0,-3.0,0.12345]}"#).unwrap();
@@ -1054,8 +1058,9 @@ mod tests {
         assert_eq!(s.key_width_dp, 48);
         let s = Settings::from_json(r#"{"key_width_dp":5}"#).unwrap();
         assert_eq!(s.key_width_dp, 24);
-        let s = Settings::from_json(r#"{"key_width_dp":0}"#).unwrap();
-        assert_eq!(s.key_width_dp, 0);
+        for auto in [r#"{"key_width_dp":0}"#, r#"{"key_width_dp":23}"#] {
+            assert_eq!(Settings::from_json(auto).unwrap().key_width_dp, 0);
+        }
     }
 
     #[test]

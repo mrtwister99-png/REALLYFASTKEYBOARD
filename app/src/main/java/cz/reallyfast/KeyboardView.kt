@@ -98,8 +98,6 @@ class KeyboardView(context: Context) : View(context) {
         var flipMix = 0f
         /** Poradi pismene ve slove pri otoceni po tahu (stridani prvni a druhe barvy). */
         var flipIdx = 0
-        var passAt = 0L
-        var passTarget = 0f
 
         /** Makro prirazene klavese (null = obycejna znakova klavesa); nastavuje reloadLayout. */
         var macro: RustBridge.Macro? = null
@@ -138,7 +136,7 @@ class KeyboardView(context: Context) : View(context) {
         fun onBeforeSwipe()
         /** Enter podrzen: zacit diktovat. */
         fun onVoiceStart()
-        /** Enter pusten (nebo dotyk zrusen): ukoncit poslech. */
+        /** Ukoncit diktovani (tlacitko na obrazovce diktovani). */
         fun onVoiceStop()
         /** Tlacitko smazani na obrazovce diktovani (opakuje se pri drzeni). */
         fun onVoiceDelete()
@@ -216,7 +214,6 @@ class KeyboardView(context: Context) : View(context) {
         const val MENU_KIND_MACRO = 1
 
         const val ICON_NONE = -1
-        const val ICON_DIAMOND = 0
         const val ICON_CLIPBOARD = 1
         const val ICON_GEAR = 2
         const val ICON_BOLT = 3
@@ -281,12 +278,10 @@ class KeyboardView(context: Context) : View(context) {
         private const val FIRE_MID = 0xFFFF7A00.toInt()
         private const val FIRE_COLD = 0xFFB3200A.toInt()
         // Styl "rez": po dopadu slovo chvili drzi, pak se kazde pismeno rozrizne (30-70 % vysky, nahodny sklon) a poloviny odpadnou.
-        private const val CUT_HOLD_MS = 320L
         private const val CUT_FLY_MS = 420L
         private const val CUT_GAP_MS = 140L
         private const val CUT_BORN_MS = 360L
         private const val CUT_TOTAL_MS = CUT_FLY_MS + CUT_GAP_MS + CUT_BORN_MS
-        private const val CUT_FALL_MS = 800L
         // Styl "slovo": pismena vzletnou z klaves, slozi slovo, chvili drzi a vybledou.
         private const val FLY_MS = 450L
         // Po slozeni slovo vyskoci na 1.5x a problikne (POP), pomalu se vrati na 100 % (SETTLE), pak zmizi.
@@ -330,7 +325,7 @@ class KeyboardView(context: Context) : View(context) {
 
     /**
      * Zkusebni rezim nahledu: klavesy reaguji vizualne jako na pravde (stisk, neon, bublina,
-     * nabidka variant), ale nic se nepise - listener je null, swipe a diktovani jsou vypnute.
+     * nabidka variant), ale do zadne aplikace se nepise, diktovani je vypnute.
      * Rust se vola jen jako u nahledu (`preview` zustava zapnuty).
      */
     var previewTouch = false
@@ -459,7 +454,7 @@ class KeyboardView(context: Context) : View(context) {
 
     // --- vzhled z nastaveni (cte se jen pri zmene, ne v onDraw)
     private var animate = true
-    // Waiting+PIN + nove: sirka klavesy, obrys znaku, cut/slide, delete, shift kopie, font, Enter slide + pulzy, banner ulozeni
+    // Mazani, obrys znaku, posun Enteru a banner ulozeni.
     private var deleteFillStart = 0L
     private var deleteKey: Key? = null
     private var charOutlineOn = false
@@ -500,7 +495,6 @@ class KeyboardView(context: Context) : View(context) {
     private var trailWidthDp = 4
     private var enterSlideStart = 0L
     private var enterSlideKey: Key? = null
-    private var enterSlideDir = 1f
     private var savedBannerText = ""
     /** Kde v textu banneru je ulozene slovo (zvyrazni se akcentem). */
     private var savedWordFrom = 0
@@ -543,9 +537,6 @@ class KeyboardView(context: Context) : View(context) {
     private var burstSeed = 0f
     private var popEffect = false
     private var fireTrail = false
-    private var glowCutStyle = false
-    private var flyCut = false
-    private var flySeed = 0
     private val ghostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var glowFlyStyle = false
     // Efekt "barvy": pevna tabulka obarvenych klaves podle `src` (index barvy, cas obarveni, doba drzeni); jen v pameti.
@@ -568,7 +559,6 @@ class KeyboardView(context: Context) : View(context) {
     // Barva znaku uspesneho slova (animace po tahu) a po klepnuti (0 = automaticky / vypnuto).
     private var passedTextCol = 0
     private var tapTextCol = 0
-    private var hoverKey: Key? = null
     private val wake = Runnable { invalidate() }
     // Barvy cislic, druha barva klaves a pozadi (0 = vypnuto / automaticky); shadery se stavi jen pri zmene.
     private var digitTextCol = 0
@@ -795,6 +785,7 @@ class KeyboardView(context: Context) : View(context) {
         val keepColor = textPaint.color
         val keepShader = textPaint.shader
         val keepStyle = textPaint.style
+        val keepWidth = textPaint.strokeWidth
         textPaint.shader = null
         textPaint.style = Paint.Style.STROKE
         textPaint.strokeWidth = 1.5f * density
@@ -802,6 +793,7 @@ class KeyboardView(context: Context) : View(context) {
         textPaint.alpha = (Color.alpha(color) * keepAlpha / 255).coerceIn(0, 255)
         canvas.drawText(charBuf, 0, n, x, y, textPaint)
         textPaint.style = keepStyle
+        textPaint.strokeWidth = keepWidth
         textPaint.shader = keepShader
         textPaint.color = keepColor
         textPaint.alpha = keepAlpha
@@ -900,7 +892,6 @@ class KeyboardView(context: Context) : View(context) {
         digitFace = loadKeyFont(s.keyFont, s.digitWeight)
         labelExtra = weightExtra(s.labelWeight)
         digitExtra = weightExtra(s.digitWeight)
-        // Barva projetych klaves je barva stopy (bez vlastni barvy stopy odvozena z akcentu).
         // Barva stopy je samostatna (barva cary klavesy neobarvuje); prazdna = akcent.
          passedKeyCol = Theme.parse(s.traceKeyColor, 0)
         traceOutCol = Theme.parse(s.traceOutlineColor, 0)
@@ -1666,8 +1657,8 @@ class KeyboardView(context: Context) : View(context) {
         var flyLabel = 1f
         if (flyCount > 0) {
             val ft = now - flyStart
-            val hold = if (flyCut) CUT_HOLD_MS else FLY_HOLD_MS
-            val fadeMs = if (flyCut) CUT_FALL_MS else FLY_FADE_MS
+            val hold = FLY_HOLD_MS
+            val fadeMs = FLY_FADE_MS
             if (ft >= FLY_MS + hold + fadeMs) {
                 flyCount = 0
             } else {
@@ -1680,7 +1671,8 @@ class KeyboardView(context: Context) : View(context) {
         val gfx = glowFx
         if (gfx != null) {
             val gpad = 10f * density
-            for (gk in keys) {
+            for (gi in keys.indices) {
+                val gk = keys[gi]
                 if (gk.neonAt == 0L || (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE)) continue
                 val ga = neonAmount(gk, now)
                 if (ga <= 0f) continue
@@ -1958,8 +1950,8 @@ class KeyboardView(context: Context) : View(context) {
                     val ofx = orbitFx
                     if (ofx != null && ot >= 0L) {
                         val oc2 = if (neon2 != 0 && !neon2Rainbow) neon2 else Theme.blend(nc, WHITE, 0.5f)
-                        val opad = 0f // svit zustava uvnitr klavesy
-                        ofx.draw(canvas, cx - hw - opad, cy - hh - opad, 2f * (hw + opad), 2f * (hh + opad), radius, opad, sw, fade.coerceIn(0f, 1f), k.orbitStart, prog, nc, oc2)
+                        // Svit zustava uvnitr klavesy.
+                        ofx.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, 0f, sw, fade.coerceIn(0f, 1f), k.orbitStart, prog, nc, oc2)
                     }
                 }
             }
@@ -2085,24 +2077,22 @@ class KeyboardView(context: Context) : View(context) {
                     val grad = gShader != null && fg == baseFg && !accentKey && (dts || !(k.isDigit && digitTextCol != 0)) &&
                         !(flyCount > 0 && flyLabel < 1f && isFlying(ki))
                     val n = labelChars(k.label, upper)
-                    val shift = 0f
                     // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.
                     val offX = if (labelX == 0.5f) 0f else (labelX - 0.5f) * 2f * max(0f, hw - labelSize * 0.3f - 2f * density)
                     val offY = if (labelY == 0.5f) 0f else (labelY - 0.5f) * 2f * max(0f, hh - labelSize * 0.36f - 2f * density)
                     var deleteDx = 0f
                     if (deleteFillStart != 0L && deleteKey === k) { val dt = now - deleteFillStart; if (dt > 300L) { val q = ((dt - 300L) / 400f).coerceIn(0f, 1f); val dir = if (cx < width / 2f) 1f else -1f; deleteDx = dir * q * (hw * 2f + 20f * density); textPaint.alpha = ((255f * (1f - q)).toInt()).coerceIn(0, 255) } }
-                    val totalDx = deleteDx
                     val passRot = flipRotation(k, now)
                     if (k.flipAt != 0L) animating = true
                     if (popTime >= 0L) {
                         canvas.save()
-                        canvas.scale(popS, popS, cx + offX, cy + offY + shift)
+                        canvas.scale(popS, popS, cx + offX, cy + offY)
                         textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
                     }
                     if (grad) {
                         // Shader je vystredeny na nulu: platno se posune na stred znaku.
                         canvas.save()
-                        canvas.translate(cx + offX + totalDx, cy + offY + shift)
+                        canvas.translate(cx + offX + deleteDx, cy + offY)
                         textPaint.shader = gShader
                         if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
                         if (charOutlineOn) drawCharOutline(canvas, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
@@ -2111,15 +2101,15 @@ class KeyboardView(context: Context) : View(context) {
                         textPaint.shader = null
                         canvas.restore()
                     } else {
-                        if (passRot != 0f) canvas.save().also { canvas.rotate(passRot, cx + offX + totalDx, cy + offY + shift - (textPaint.ascent() + textPaint.descent()) / 2f) }
-                        if (charOutlineOn) drawCharOutline(canvas, cx + offX + totalDx, cy + offY + shift - (textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
-                        canvas.drawText(charBuf, 0, n, cx + offX + totalDx, cy + offY + shift - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+                        if (passRot != 0f) canvas.save().also { canvas.rotate(passRot, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f) }
+                        if (charOutlineOn) drawCharOutline(canvas, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
+                        canvas.drawText(charBuf, 0, n, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
                         if (passRot != 0f) canvas.restore()
                     }
                     if (tapGradA > 0f) {
                         // Barva znaku po klepnuti s druhou barvou: prechod uvnitr znaku (shora dolu), pres zakladni vykresleni.
                         canvas.save()
-                        canvas.translate(cx + offX + totalDx, cy + offY + shift)
+                        canvas.translate(cx + offX + deleteDx, cy + offY)
                         if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
                         textPaint.shader = tapTextShader
                         textPaint.color = WHITE
@@ -2194,7 +2184,8 @@ class KeyboardView(context: Context) : View(context) {
         val gfx2 = ghostFx
         if (gfx2 != null) {
             val gpad = 18f * density
-            for (k in keys) {
+            for (gi in keys.indices) {
+                val k = keys[gi]
                 if (k.ghostAt == 0L) continue
                 val gt = now - k.ghostAt
                 if (gt >= GHOST_MS + (GHOST_ECHOES - 1) * GHOST_STEP_MS) {
@@ -2225,7 +2216,8 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
         // Makro na podrzeni: obrazek makra na pozici napovedy. Skryje se s napovedami.
-        if (drawHints || hintFocus) for (k in keys) {
+        if (drawHints || hintFocus) for (hi in keys.indices) {
+            val k = keys[hi]
             if (k.kind != KIND_CHAR || k.macro != null || k.holdMacro == null) continue
             drawHint(canvas, k, "", if (k.changedAt == 0L) 0f else pressAmount(k, now), radius, faceBitmaps[k.macroFace])
         }
@@ -2336,16 +2328,16 @@ class KeyboardView(context: Context) : View(context) {
     private fun drawFly(canvas: Canvas, now: Long) {
         if (flyCount == 0) return
         val t = now - flyStart
-        val hold = if (flyCut) CUT_HOLD_MS else FLY_HOLD_MS
-        val fadeMs = if (flyCut) CUT_FALL_MS else FLY_FADE_MS
+        val hold = FLY_HOLD_MS
+        val fadeMs = FLY_FADE_MS
         if (t >= FLY_MS + hold + fadeMs) return
         val f = min(1f, t / FLY_MS.toFloat())
         val e = 1f - (1f - f) * (1f - f)
-        val fade = if (flyCut || t < FLY_MS + hold) 1f else 1f - (t - FLY_MS - hold) / fadeMs.toFloat()
+        val fade = if (t < FLY_MS + hold) 1f else 1f - (t - FLY_MS - hold) / fadeMs.toFloat()
         val alpha = (255f * fade).toInt().coerceIn(0, 255)
         // Faze po dopadu: rychle zvetseni + probliknuti, pak pomaly navrat na 100 %.
         var pop = 0f
-        if (t > FLY_MS && !flyCut) {
+        if (t > FLY_MS) {
             val pt = t - FLY_MS
             pop = if (pt < FLY_POP_MS) {
                 pt / FLY_POP_MS.toFloat()
@@ -2356,10 +2348,6 @@ class KeyboardView(context: Context) : View(context) {
         }
         val scale = 1f + (flyPopScale - 1f) * pop
         val size = (flyStartSize + (flyEndSize - flyStartSize) * e) * scale
-        if (flyCut && t >= FLY_MS + hold) {
-            drawCut(canvas, (t - FLY_MS - hold) / fadeMs.toFloat(), size)
-            return
-        }
         flyFill.textSize = size
         flyOutline.textSize = size
         flyOutline.strokeWidth = size * 0.14f
@@ -2425,9 +2413,12 @@ class KeyboardView(context: Context) : View(context) {
             canvas.rotate(k.cutTilt, cx, cy)
             if (half == 0) canvas.clipRect(cx - big, cy - big, cx, cy + big) else canvas.clipRect(cx, cy - big, cx + big, cy + big)
             canvas.rotate(-k.cutTilt, cx, cy)
-            fill.color = (color and 0x00FFFFFF) or (a shl 24)
-            rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-            canvas.drawRoundRect(rect, radius, radius, fill)
+            // Klavesa bez vyplne: rozpuli se jen znak.
+            if (keyFill || (k.isDigit && (digitKeyCol != 0 || digitKeyCol2 != 0))) {
+                fill.color = (color and 0x00FFFFFF) or (a shl 24)
+                rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
+                canvas.drawRoundRect(rect, radius, radius, fill)
+            }
             if (k.kind == KIND_CHAR) {
                 textPaint.color = (fg and 0x00FFFFFF) or (a shl 24)
                 textPaint.typeface = labelFace
@@ -2437,47 +2428,6 @@ class KeyboardView(context: Context) : View(context) {
                 textPaint.typeface = baseFace
             }
             canvas.restore()
-        }
-    }
-
-    private fun drawCut(canvas: Canvas, q: Float, size: Float) {
-        val landY = if (overflowTop > 0) -overflowTop / 2f else flyEndSize * 0.75f
-        val dy = -(flyFill.ascent() + flyFill.descent()) / 2f
-        val baseline = landY + dy
-        val alpha = (255f * (1f - q * q)).toInt().coerceIn(0, 255)
-        flyOutline.color = ((alpha * 0.6f).toInt().coerceIn(0, 255) shl 24)
-        val reach = size * (0.5f * q + 0.7f * q * q)
-        val gravity = size * 2.2f * q * q
-        val big = size * 3f
-        for (j in 0 until flyCount) {
-            val c = when {
-                glowRainbow -> rainbow(if (flyCount > 1) j / (flyCount - 1f) else 0f)
-                glowCol2 != 0 -> if (j % 2 == 0) glowColor else glowCol2
-                else -> glowColor
-            }
-            flyFill.color = (c and 0x00FFFFFF) or (alpha shl 24)
-            val x = flyToX[j]
-            // Telo pismene: male pismeno saha do 0,5 vysky, ostatni do 0,72 (rez musi vzdy protnout pismeno).
-            val top = baseline - size * (if (flyChars[j].isLowerCase()) 0.5f else 0.72f)
-            val cutY = top + (baseline + size * 0.02f - top) * (0.3f + 0.4f * sparkRand(flySeed, j, 0))
-            val tilt = (sparkRand(flySeed, j, 1) - 0.5f) * 40f
-            val rad = Math.toRadians(tilt.toDouble())
-            val nx = sin(rad).toFloat()
-            val ny = -cos(rad).toFloat()
-            val side = if (sparkRand(flySeed, j, 2) < 0.5f) 1f else -1f
-            val spin = (8f + 30f * sparkRand(flySeed, j, 3)) * q
-            for (half in 0..1) {
-                val dir = if (half == 0) 1f else -1f
-                canvas.save()
-                canvas.translate(nx * reach * dir + side * dir * size * 0.25f * q, ny * reach * dir + gravity)
-                canvas.rotate(side * dir * spin, x, cutY)
-                canvas.rotate(tilt, x, cutY)
-                if (half == 0) canvas.clipRect(x - big, cutY - big, x + big, cutY) else canvas.clipRect(x - big, cutY, x + big, cutY + big)
-                canvas.rotate(-tilt, x, cutY)
-                canvas.drawText(flyChars, j, 1, x, baseline, flyOutline)
-                canvas.drawText(flyChars, j, 1, x, baseline, flyFill)
-                canvas.restore()
-            }
         }
     }
 
@@ -2528,8 +2478,6 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
         flyCount = n
-        flyCut = glowCutStyle
-        flySeed = random.nextInt()
         flyStart = SystemClock.uptimeMillis()
         glowCount = 0
         invalidate()
@@ -2849,7 +2797,9 @@ class KeyboardView(context: Context) : View(context) {
         if (savedBannerStart == 0L || savedBannerText.isEmpty()) return false
         val dur = SAVED_BANNER_MS; val dt = now - savedBannerStart
         if (dt >= dur) { savedBannerStart = 0L; savedBannerText = ""; savedBannerEndedAt = now; return true }
-        val space = keys.firstOrNull { it.kind == KIND_SPACE } ?: return false
+        var space: Key? = null
+        for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
+        if (space == null) return false
         // Jen uvnitr vykreslene klavesy (bez mezer mezi klavesami), s jejimi zaoblenymi rohy.
         val left = space.vx + padX; val right = space.vx + space.vw - padX; val cy = space.y + space.h / 2f
         textPaint.color = (0xFFFFFF - (theme.key and 0xFFFFFF)) or 0xFF000000.toInt(); textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale); textPaint.typeface = labelFace
@@ -3036,7 +2986,6 @@ class KeyboardView(context: Context) : View(context) {
         stroke.style = Paint.Style.STROKE
         stroke.strokeWidth = 1.7f * density
         when (icon) {
-            ICON_DIAMOND -> drawDiamond(canvas, cx, cy, s, if (selected) color else theme.accent)
             ICON_CLIPBOARD -> {
                 rect.set(cx - s * 0.85f, cy - s * 0.9f, cx + s * 0.85f, cy + s * 1.1f)
                 canvas.drawRoundRect(rect, s * 0.25f, s * 0.25f, stroke)
@@ -3232,7 +3181,8 @@ class KeyboardView(context: Context) : View(context) {
     /** Zapise obdelniky klaves vybranych `pick` z aktualniho rozlozeni; vraci jejich pocet. */
     private fun fillSpotRects(pick: (Key) -> Boolean): Int {
         var n = 0
-        for (k in keys) {
+        for (i in keys.indices) {
+            val k = keys[i]
             if (n >= SPOT_MAX || !pick(k)) continue
             spotRects[n * 4] = k.vx + padX
             spotRects[n * 4 + 1] = k.y + padY
@@ -3343,7 +3293,6 @@ class KeyboardView(context: Context) : View(context) {
         if (pts.size < 2) return
         handler.removeCallbacksAndMessages(demoToken)
         for (k in keys) { k.passed = false }
-        hoverKey = null
         // Lomena cara pres klavesy slova do bufferu vzorku (stejny jako u skutecneho tahu).
         val segs = pts.size - 1
         for (i in 0 until DEMO_TRAIL_POINTS) {
@@ -3374,7 +3323,6 @@ class KeyboardView(context: Context) : View(context) {
                         val k = pts[i]
                         if (!k.passed) { startRipple(k, k.vx + k.vw / 2f, k.y + k.h / 2f); markPassed(k) }
                     }
-                    hoverKey = pts[head]
                 }
                 invalidate()
             }, demoToken, start + DEMO_SWIPE_MS * step / DEMO_SWIPE_STEPS)
@@ -3390,7 +3338,6 @@ class KeyboardView(context: Context) : View(context) {
                 if (k.passed && fade) k.passedFadeAt = endAt
                 k.passed = false
             }
-            hoverKey = null
             invalidate()
         }, demoToken, start + DEMO_SWIPE_MS + 1L)
         invalidate()
@@ -3406,7 +3353,6 @@ class KeyboardView(context: Context) : View(context) {
                 k.flipAt = 0L
             }
         }
-        hoverKey = null
         trailHeld = false
         trailCount = 0
         glowCount = 0
@@ -3517,7 +3463,7 @@ class KeyboardView(context: Context) : View(context) {
                 for (ch in word) {
                     val k = demoKeyFor(ch)
                     if (k != null && n < 6) {
-                        if (glitchEffect) startGlitch(k, now + n * 140L) else if (ghostEffect) { k.neonCol = nextNeon(); k.ghostCol2 = otherNeon(k.neonCol); k.ghostAt = now + n * 140L } else if (orbitEffect) { k.neonCol = nextNeon(); k.orbitStart = random.nextFloat(); k.orbitAt = now + n * 140L } else if (popEffect) { k.neonCol = nextNeon(); k.popSeed = random.nextFloat() * 2f * PI.toFloat(); k.popAt = now + n * 140L } else { k.neonCol = nextNeon(); k.neonAt = now }
+                        if (glitchEffect) startGlitch(k, now + n * 140L) else if (ghostEffect) { k.neonCol = nextNeon(); k.ghostCol2 = otherNeon(k.neonCol); k.ghostAt = now + n * 140L } else if (orbitEffect) { k.neonCol = nextNeon(); k.orbitStart = random.nextFloat(); k.orbitAt = now + n * 140L } else if (popEffect) { k.neonCol = nextNeon(); k.popSeed = random.nextFloat() * 2f * PI.toFloat(); k.popAt = now + n * 140L } else if (plasmaEffect) { k.neonCol = nextNeon(); k.plasmaX = 0.5f; k.plasmaY = 0.5f; k.plasmaAt = now + n * 140L } else if (cutEffect) { k.neonCol = nextNeon(); k.cutTilt = (random.nextFloat() - 0.5f) * 50f; k.cutAt = now + n * 140L } else { k.neonCol = nextNeon(); k.neonAt = now }
                         n++
                     }
                 }
@@ -3562,8 +3508,6 @@ class KeyboardView(context: Context) : View(context) {
     private fun markPassed(k: Key) {
         if (!k.passed) k.passSeq = passCounter++
         k.passed = true
-        k.passAt = SystemClock.uptimeMillis()
-        k.passTarget = 0f
     }
 
     /** Barva pismene uspesneho slova: sude pismeno prvni barva, liche druha (ve vybarveni podle sloupce klavesy). */
@@ -3814,7 +3758,7 @@ class KeyboardView(context: Context) : View(context) {
         if (down) {
             // Neon svici po dobu stisku i bez animaci; doznivani po pusteni jen s animacemi.
             if (k.kind == KIND_BACKSPACE) { deleteFillStart = now; deleteKey = k }
-            if (k.kind == KIND_ENTER) { enterSlideStart = now; enterSlideKey = k; enterSlideDir = if ((k.vx + k.vw / 2f) < width / 2f) -1f else 1f }
+            if (k.kind == KIND_ENTER) { enterSlideStart = now; enterSlideKey = k }
             if (neonEnabled && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
                 if (paintEffect) {
                     paintKey(k, now)
@@ -3822,6 +3766,7 @@ class KeyboardView(context: Context) : View(context) {
                     startGlitch(k, now)
                 } else if (ghostEffect) {
                     k.neonCol = nextNeon()
+                    k.ghostCol2 = otherNeon(k.neonCol)
                     k.ghostAt = now
                 } else if (orbitEffect) {
                     k.neonCol = nextNeon()
@@ -3955,6 +3900,8 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun cancelTouch() {
+        // Nabidka drzena prstem po preruseni dotyku nesmi zustat viset.
+        if (!menuSticky) closeMenu()
         handler.removeCallbacks(longPress)
         handler.removeCallbacks(repeat)
         stopVoiceDelete()
@@ -3965,7 +3912,6 @@ class KeyboardView(context: Context) : View(context) {
             if (k.passed && touchMode == T_SWIPE && passFx) k.passedFadeAt = endAt
             k.passed = false
         }
-        hoverKey = null
         if (touchMode == T_SWIPE) {
             trailEndedAt = endAt
             invalidate()
@@ -4065,7 +4011,7 @@ class KeyboardView(context: Context) : View(context) {
             MotionEvent.ACTION_POINTER_DOWN -> {
                 // Druhy prst: bud rychle psani dvema palci, nebo pinch.
                 if (e.pointerCount == 2 && secondId == -1 && activeId != -1 &&
-                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED) {
+                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU) {
                     val i = e.actionIndex
                     handler.removeCallbacks(longPress)
                     handler.removeCallbacks(repeat)
@@ -4239,15 +4185,14 @@ class KeyboardView(context: Context) : View(context) {
                     if (glowEnabled) {
                         startRipple(k, downX, downY)
                         markPassed(k)
-                        hoverKey = k
-                        keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it); hoverKey = it } }
+                        keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
                     }
                     trailCount = sampleCount
                     invalidate()
                 }
             }
             T_SWIPE -> {
-                if (glowEnabled) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it); hoverKey = it } }
+                if (glowEnabled) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
                 trailCount = sampleCount
                 invalidate()
             }
@@ -4427,7 +4372,7 @@ class KeyboardView(context: Context) : View(context) {
         return true
     }
 
-    @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 24
+    @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 33
     private fun sendVirtualEvent(index: Int, type: Int) {
         val k = keys.getOrNull(index) ?: return
         val event = AccessibilityEvent.obtain(type)
@@ -4441,7 +4386,7 @@ class KeyboardView(context: Context) : View(context) {
     private val nodeProvider = object : AccessibilityNodeProvider() {
         private val tmp = IntArray(2)
 
-        @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 24
+        @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 33
         override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? {
             if (virtualViewId == HOST_VIEW_ID) {
                 val info = AccessibilityNodeInfo.obtain(this@KeyboardView)

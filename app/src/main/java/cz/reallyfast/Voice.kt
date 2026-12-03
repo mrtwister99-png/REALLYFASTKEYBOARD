@@ -257,6 +257,8 @@ class VoiceActivity : SubScreen() {
     }
 
     private fun edit(existing: RustBridge.VoiceCommand?) {
+        // Editor se otevira po animaci; obrazovka uz mezitim muze byt pryc.
+        if (isFinishing || isDestroyed) return
         val form = LinearLayout(this)
         form.orientation = LinearLayout.VERTICAL
         form.setPadding(dp(20f), dp(12f), dp(20f), 0)

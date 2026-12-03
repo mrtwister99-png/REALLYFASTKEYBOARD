@@ -199,7 +199,7 @@ class ToggleView(context: Context) : View(context) {
     }
 
     override fun onDetachedFromWindow() {
-        animator.cancel()
+        animator.end() // dojet do konecne polohy, jinak by kulicka zustala v pulce
         super.onDetachedFromWindow()
     }
 

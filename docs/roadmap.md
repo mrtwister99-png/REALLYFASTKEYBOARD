@@ -1,6 +1,6 @@
 # Roadmapa: finální podoba a „pozdní fáze“
 
-Stav k verzi 1.83 (2026-12-01). Dokument říká, co je hotové a zmrazené, co se plánuje a co je potřeba rozhodnout. Důvody a ověření jsou v [audit-1.81.md](audit-1.81.md).
+Stav k verzi 1.88 (2026-12-03). Poslední kontrola celé aplikace: [audit-1.88.md](audit-1.88.md). Dokument říká, co je hotové a zmrazené, co se plánuje a co je potřeba rozhodnout. Důvody a ověření jsou v [audit-1.81.md](audit-1.81.md).
 
 ## 1. Zmrazeno: barvy, animace, efekty, vzhled
 
@@ -12,7 +12,7 @@ Důsledky pro vývoj:
 - Povolené jsou opravy chyb, ladění hodnot a úklid (duplicity, mrtvý kód), vždy s testem.
 - Počet klíčů `Settings` (dnes 127) by se tím měl zastavit. Nová nastavení, která přijdou (autokorekce, diktování), jsou chování, ne vzhled, a nepatří do `STYLE_KEYS`.
 - Pojistka proti zapomenutému klíči: test, že každé pole `Settings` je buď ve `STYLE_KEYS`, nebo na explicitním seznamu výjimek (audit, bod 3.3).
-- Po dokončení autokorekce je vhodné rozdělit `KeyboardView.kt` (4 478 řádků) na dotyk a efekty; do té doby se nemíchají dva druhy změn.
+- Po dokončení autokorekce je vhodné rozdělit `KeyboardView.kt` (přes 4 000 řádků) na dotyk a efekty; do té doby se nemíchají dva druhy změn.
 
 ## 2. Pozdní fáze: hodně slov, velká data
 

@@ -257,13 +257,17 @@ class DictionaryActivity : SubScreen() {
         try {
             when (requestCode) {
                 REQ_EXPORT -> {
-                    contentResolver.openOutputStream(uri)?.use {
+                    contentResolver.openOutputStream(uri, "wt")!!.use {
                         it.write(RustBridge.exportUserDictionary().toByteArray(Charsets.UTF_8))
                     }
                     Toast.makeText(this, R.string.dictionary_exported, Toast.LENGTH_SHORT).show()
                 }
                 REQ_IMPORT -> {
-                    val json = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+                    // Stejny strop jako u zalohy: omylem vybrany velky soubor nesmi zamrznout obrazovku.
+                    val json = contentResolver.openInputStream(uri)?.use { input ->
+                        val bytes = input.readNBytes(MAX_IMPORT_BYTES + 1)
+                        if (bytes.size > MAX_IMPORT_BYTES) "" else bytes.toString(Charsets.UTF_8)
+                    } ?: ""
                     val n = RustBridge.importUserDictionary(json)
                     val msg = if (n >= 0) getString(R.string.dictionary_imported, n) else getString(R.string.dictionary_import_failed)
                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
@@ -275,6 +279,9 @@ class DictionaryActivity : SubScreen() {
         }
     }
 }
+
+/** Nejvetsi importovany soubor slovniku. */
+private const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
 
 /** Obrazky makra na vyber (poradi = index v `macro_faces` i v KeyboardView.faceBitmaps). */
 object MacroFaces {
@@ -404,18 +411,7 @@ class MacrosActivity : SubScreen() {
         val dialog = AlertDialog.Builder(this)
             .setTitle(if (existing == null) R.string.macro_new else R.string.macro_edit)
             .setView(form)
-            .setPositiveButton(R.string.save) { _, _ ->
-                // Jadro vrati id ulozeneho makra (0 = neulozeno), obrazek se priradi primo jemu.
-                val id = RustBridge.saveMacro(
-                    existing?.id ?: 0, name.text.toString(), body.text.toString(), shortcut.text.toString(),
-                )
-                if (id <= 0) {
-                    Toast.makeText(this, R.string.macro_save_failed, Toast.LENGTH_LONG).show()
-                } else {
-                    RustBridge.setMacroFace(id, face)
-                }
-                refresh()
-            }
+            .setPositiveButton(R.string.save, null)
             .setNegativeButton(R.string.cancel, null)
         if (existing != null) {
             dialog.setNeutralButton(R.string.delete) { _, _ ->
@@ -423,6 +419,20 @@ class MacrosActivity : SubScreen() {
                 refresh()
             }
         }
-        dialog.show()
+        val shown = dialog.show()
+        // Vlastni obsluha Ulozit: pri neuspechu zustane dialog otevreny a napsany text se neztrati.
+        shown.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            // Jadro vrati id ulozeneho makra (0 = neulozeno), obrazek se priradi primo jemu.
+            val id = RustBridge.saveMacro(
+                existing?.id ?: 0, name.text.toString(), body.text.toString(), shortcut.text.toString(),
+            )
+            if (id <= 0) {
+                Toast.makeText(this, R.string.macro_save_failed, Toast.LENGTH_LONG).show()
+            } else {
+                RustBridge.setMacroFace(id, face)
+                shown.dismiss()
+                refresh()
+            }
+        }
     }
 }

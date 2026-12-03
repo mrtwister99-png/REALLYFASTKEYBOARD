@@ -84,11 +84,10 @@ class AppearanceActivity : SettingsScreen() {
     private var slideAnim: ValueAnimator? = null
 
     // Zmeny vzhledu od otevreni obrazovky: Ulozit se rozsviti az po zmene.
-    private val undoStack = ArrayList<String>()
     private var lastSnap = ""
     private var changedSinceSave = false
-    private var lastChangeAt = 0L
-    private var restoring = false
+    /** Po obnove profilu se do nej automaticky neuklada, dokud uzivatel neco dalsiho nezmeni. */
+    private var holdAutosave = false
     private var autosaving = false
     private val autosaveRun = Runnable { autosaveNow() }
 
@@ -405,7 +404,7 @@ class AppearanceActivity : SettingsScreen() {
         val shareLp = LinearLayout.LayoutParams(dp(42f), dp(42f))
         shareLp.rightMargin = dp(8f)
         right.addView(share, shareLp)
-        // Obnova profilu: nedokonceny kruh se sipkou na konci; po zeptani vrati ulozenou podobu vybraneho profilu.
+        // Obnova profilu: nedokonceny kruh se sipkou na konci; po zeptani nacte do vybraneho profilu vychozi vzhled.
         val restore = FrameLayout(this)
         val ricon = RestoreIconView(this, text)
         restore.contentDescription = getString(R.string.style_restore)
@@ -519,8 +518,11 @@ class AppearanceActivity : SettingsScreen() {
     }
 
     override fun onSettingsChanged() {
-        if (!restoring && !autosaving) trackChange()
-        if (!autosaving) scheduleAutosave()
+        if (!autosaving) {
+            trackChange()
+            holdAutosave = false
+            scheduleAutosave()
+        }
         updateActions()
         updatePreview()
         updateStatus()
@@ -1278,7 +1280,8 @@ repeat(def.levels.size) {
     private fun buildLayoutDims(box: LinearLayout) {
         val s = section(box, getString(R.string.sec_layout_dims))
         sliderRow(s, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
-        sliderRow(s, R.string.waiting_key_width, "key_width_dp", 24, 48, 1) { getString(R.string.unit_dp, it.coerceAtLeast(24)) }
+        // Prvni poloha (23) znamena automatickou sirku: Rust ji ulozi jako 0 nebo ji sam prepocte.
+        sliderRow(s, R.string.waiting_key_width, "key_width_dp", 23, 48, 1) { if (it < 24) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
         sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1) { getString(R.string.unit_dp, it) }
         sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
         sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1) { getString(R.string.unit_dp, it) }
@@ -1709,22 +1712,16 @@ repeat(def.levels.size) {
         return true
     }
 
-    /** Zaznamena zmenu nastaveni do historie; zmeny blize nez UNDO_MERGE_MS (tah posuvniku) tvori jeden krok. */
+    /** Pozna, ze se nastaveni od posledne zmenilo (rozsviti Ulozit). */
     private fun trackChange() {
         val cur = RustBridge.settings.json.toString()
         if (cur == lastSnap) return
         changedSinceSave = true // i zmena mimo vzhled profilu (jazyk, rozlozeni...) rozsviti Ulozit
-        val now = SystemClock.uptimeMillis()
-        if (undoStack.isEmpty() || now - lastChangeAt > UNDO_MERGE_MS) {
-            undoStack.add(lastSnap)
-            if (undoStack.size > UNDO_MAX) undoStack.removeAt(0)
-        }
-        lastChangeAt = now
         lastSnap = cur
     }
 
     /** Ulozit svici, kdyz se vzhled lisi od vybraneho stylu (bez vybraneho stylu po jakekoli zmene). */
-    private fun saveEnabled() = if (chosenSlot in 0 until STYLE_SLOTS) (!slotMatches(chosenSlot) || changedSinceSave) else undoStack.isNotEmpty()
+    private fun saveEnabled() = if (chosenSlot in 0 until STYLE_SLOTS) (!slotMatches(chosenSlot) || changedSinceSave) else changedSinceSave
 
     /** Duhove konfety z tlacitka `from` do vsech stran (pridaji se na celou obrazovku a po skonceni zmizi). */
     private fun confetti(from: View) {
@@ -1814,7 +1811,7 @@ repeat(def.levels.size) {
         Toast.makeText(this, getString(R.string.style_loaded, i + 1), Toast.LENGTH_SHORT).show()
     }
 
-    /** Obnova vybraneho profilu: zahodi neulozene zmeny a nacte ulozenou podobu (po potvrzeni). */
+    /** Obnova vybraneho profilu: po potvrzeni nacte vychozi vzhled; ulozi se az pozdeji. */
     private fun askRestoreSlot() {
         val i = chosenSlot
         if (i !in 0 until STYLE_SLOTS) return
@@ -1822,6 +1819,9 @@ repeat(def.levels.size) {
             RustBridge.loadDefaultStyle(i)
             Toast.makeText(this, getString(R.string.style_restored_default, i + 1), Toast.LENGTH_SHORT).show()
             changedSinceSave = true
+            // Ulozeny profil se meni az tlacitkem Ulozit nebo dalsi upravou, jak slibuje dotaz.
+            ui.removeCallbacks(autosaveRun)
+            holdAutosave = true
             paintSlots()
             updateActions()
             restoreIcon.spin()
@@ -1835,12 +1835,13 @@ repeat(def.levels.size) {
      */
     private fun scheduleAutosave() {
         ui.removeCallbacks(autosaveRun)
-        if (!RustBridge.settings.autosaveStyle || adjusting || !changedSinceSave) return
+        if (!RustBridge.settings.autosaveStyle || adjusting || holdAutosave || !changedSinceSave) return
         ui.postDelayed(autosaveRun, AUTOSAVE_MS)
     }
 
     private fun flushAutosave() {
         ui.removeCallbacks(autosaveRun)
+        if (holdAutosave) return
         autosaveNow()
     }
 
@@ -2357,9 +2358,7 @@ repeat(def.levels.size) {
 
     private companion object {
         const val STYLE_SLOTS = 5
-        const val UNDO_MERGE_MS = 700L
         const val AUTOSAVE_MS = 900L
-        const val UNDO_MAX = 50
         const val UI_PREFS = "appearance_ui"
         const val KEY_CHOSEN_SLOT = "chosen_slot"
         const val MAX_ALTS_EDIT = 5

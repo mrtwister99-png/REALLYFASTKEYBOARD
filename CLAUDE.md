@@ -28,7 +28,7 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 1. `settings.rs`: pole ve `struct Settings`, výchozí hodnota v `base_default()`, ořezání v `validate_fields()`; je-li to vzhled, přidat klíč do `STYLE_KEYS`.
 2. Rust test v `settings.rs` (výchozí hodnota, ořezání, kulatá cesta `from_json`/`to_json`, členství v `STYLE_KEYS`).
 3. `Settings.kt`: přístupová vlastnost. `KeyboardView.applyAppearance` / vykreslení, je-li to vzhled.
-4. UI řádek v `Appearance.kt` (`buildMain` = úroveň 1, `buildAdvanced` = úroveň 2, `buildExtra` = úroveň 3 Waiting) nebo v `Typing.kt` / `Voice.kt`;
+4. UI řádek v `Appearance.kt` (funkce kategorie a úrovně: `buildFastLevel`, `buildLayout*`, `buildColors*`, `buildTap*`, `buildSwipe*`, `buildCatKeys`, `buildCatWaiting`) nebo v `Typing.kt` / `Voice.kt`;
    v `onSettingUpdated` případně ukázka v náhledu; `autoColor` v `SettingsScreen.kt`, jde-li o barvu.
 5. Řetězce `values` i `values-en`.
 6. Přidat řádek do `docs/settings.md` a větu do `CHANGELOG.md`.
@@ -38,7 +38,7 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 Z kořene repozitáře (Windows: Git Bash nebo PowerShell):
 
 ```
-cd crates/keyboard-core && cargo test --lib          # rychlé testy jádra (215)
+cd crates/keyboard-core && cargo test --lib          # rychlé testy jádra (234)
 cd crates/keyboard-core && cargo test --all-targets  # vše včetně bin a benchů (pomalejší)
 ./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --console=plain   # JVM testy mostu + APK
 ```
@@ -60,7 +60,7 @@ po každé změně Kotlinu build s JVM testy.
 
 ## Poctivost o stavu
 
-Nic z aplikace nebylo vyzkoušeno na skutečném telefonu. Při hlášení hotové práce vždy napiš, co je **ověřeno** (testy, build) a co **ne**
+Na telefonu uživatel zkouší ručně a změřena je jen plynulost kreslení (`docs/mereni-1.86.md`). Při hlášení hotové práce vždy napiš, co je **ověřeno** (testy, build) a co **ne**
 (vzhled, animace, gesta na displeji). Neslibuj nic, co jsi nespustil.
 
 ## Praktické poznámky pro Windows

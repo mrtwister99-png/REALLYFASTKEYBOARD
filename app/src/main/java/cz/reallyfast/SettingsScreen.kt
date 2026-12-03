@@ -266,7 +266,8 @@ abstract class SettingsScreen : BaseScreen() {
         seek.max = (max - min) / step
         fun current(): Int {
             val j = RustBridge.settings.json
-            return if (scale == 1) j.optInt(key, min) else (j.optDouble(key, min.toDouble() / scale) * scale).roundToInt()
+            // Hodnota pod rozsahem (0 = automaticky) patri na levy doraz.
+            return (if (scale == 1) j.optInt(key, min) else (j.optDouble(key, min.toDouble() / scale) * scale).roundToInt()).coerceAtLeast(min)
         }
         seek.progress = (current() - min) / step
         value.text = format(current())

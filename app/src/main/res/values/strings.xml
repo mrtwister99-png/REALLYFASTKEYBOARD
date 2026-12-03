@@ -14,10 +14,10 @@
     <string name="voice_unavailable">Offline rozpoznávání řeči v telefonu není dostupné</string>
     <string name="voice_permission">Pro diktování povol mikrofon</string>
     <string name="voice_preparing">Připravuji mikrofon…</string>
-    <string name="voice_error_language">Offline čeština není v telefonu stažená (Nastavení telefonu, Hlasové zadávání)</string>
+    <string name="voice_error_language">Offline jazyk pro diktování není v telefonu stažený (Nastavení telefonu, Hlasové zadávání)</string>
     <string name="voice_model_downloading">Stahuji model řeči do telefonu, zkus to za chvíli znovu</string>
     <string name="voice_try_again">Model je v telefonu, zkus diktovat znovu</string>
-    <string name="voice_open_settings">Stáhni offline češtinu v nastavení hlasového zadávání a vrať se</string>
+    <string name="voice_open_settings">Stáhni offline jazyk v nastavení hlasového zadávání a vrať se</string>
     <string name="macros">Makra</string>
     <string name="macros_edit">Upravit makra…</string>
     <string name="macros_open">Makra a zkratky</string>
@@ -42,7 +42,6 @@
     <string name="swipe_adapt_reset">Zapomenout přizpůsobení swipe</string>
     <string name="swipe_adapt_reset_done">Přizpůsobení swipe smazáno</string>
     <string name="back">Zpět</string>
-    <string name="menu_emoji">Emoji</string>
     <string name="menu_settings">Nastavení klávesnice</string>
     <string name="voice_start">Diktování</string>
     <string name="clipboard">Schránka</string>
@@ -100,13 +99,12 @@
     <string name="swipe_enabled">Psaní tažením prstu</string>
     <string name="swipe_sensitivity">Citlivost (tolerance)</string>
 
-    <string name="accent_color">Accent barva</string>
+    <string name="accent_color">Barva akcentu</string>
     <string name="custom_background">Barva pozadí</string>
     <string name="custom_key">Barva kláves</string>
     <string name="custom_text">Barva textu</string>
     <string name="preview">Náhled</string>
     <string name="key_height">Výška kláves</string>
-    <string name="bar_height">Výška lišty návrhů</string>
     <string name="clip_pin_full">Připnout jde nejvýše 100 položek</string>
     <string name="clip_pinned_empty">Zatím nemáš žádné připnuté položky schránky</string>
     <string name="voice_learn_title">Nový povel: „%1$s“</string>
@@ -122,27 +120,23 @@
     <string name="voice_silence_default">Výchozí</string>
     <string name="voice_silence_hint">Jak dlouhé ticho ukončí poslech. Výchozí = nastavení systému; některé verze rozpoznávání hodnotu ignorují.</string>
     <string name="share_design">Sdílet design</string>
-    <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: v Záloze a obnově ho zadá do „Zadat kód“.</string>
+    <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: v Záloze a obnovení ho zadá do „Zadat kód“.</string>
     <string name="share_failed">Kód se nepodařilo vytvořit.</string>
     <string name="share_code_title">Zadat kód</string>
-    <string name="share_code_info">Kód designu od kamaráda (tlačítko Sdílet vedle R v Úpravě vzhledu). Nastaví Rychlé, rozložení a písmo, barvy, animace po kliknutí a swipe. Makra, povely a slovník se nemění.</string>
+    <string name="share_code_info">Kód designu od kamaráda (tlačítko Sdílet vedle kostky ve Vzhledu a rozložení). Nastaví Rychlé, rozložení a písmo, barvy, animace po kliknutí a swipe. Makra, povely a slovník se nemění.</string>
     <string name="share_code_hint">Sem vlož kód (FAZT1-…)</string>
     <string name="share_code_apply">Použít kód</string>
-    <string name="share_code_confirm">Použít design z kódu? Přepíše se současný vzhled, jazyk a rozložení písmen (makra, povely a slovník zůstanou).</string>
-    <string name="share_code_applied">Design nastaven podle kódu</string>
     <string name="share_code_invalid">Kód není platný</string>
     <string name="swipe_log_import">Importovat záznam tahů</string>
     <string name="swipe_log_imported">Přidáno tahů: %1$d</string>
     <string name="swipe_log_import_failed">Soubor se nepodařilo načíst</string>
-    <string name="share_message">Můj design klávesnice fAZT! Zadáš ho v aplikaci: Záloha a obnova → Zadat kód.\n\n%1$s</string>
+    <string name="share_message">Můj design klávesnice fAZT! Zadáš ho v aplikaci: Záloha a obnovení → Zadat kód.\n\n%1$s</string>
     <string name="share_caption">fAZT! · design klávesnice</string>
     <string name="share_code_pick">Do kterého profilu design uložit?</string>
-    <string name="share_code_overwrite">Opravdu chcete přepsat profil číslo %1$d?</string>
+    <string name="share_code_overwrite">Opravdu chceš přepsat profil číslo %1$d?</string>
     <string name="share_code_applied_slot">Design uložen do profilu %1$d a nastaven</string>
     <string name="trace_key_color">Barva stopy (klávesy při průjezdu)</string>
     <string name="trace_key_color2">Druhá barva stopy (střídá se po klávesách)</string>
-    <string name="hover_text_color2">Druhá barva znaku při přejetí</string>
-    <string name="outline_hover_color2">Druhá barva obrysu při přejetí</string>
     <string name="passed_text_color2">Druhá barva znaku úspěšného slova</string>
     <string name="outline_passed_color2">Druhá barva obrysu úspěšného slova</string>
     <string name="glow_color_hint">Barva klávesy (Neon, Výplň), barva textu (Text) nebo otáčeného znaku.</string>
@@ -190,7 +184,6 @@
     <string name="dictionary_import_failed">Soubor se nepodařilo načíst</string>
     <string name="dictionary_show_more">Zobrazeno prvních %1$d slov</string>
 
-    <string name="sec_backup">Ladění</string>
     <string name="backup_open">Záloha a obnovení</string>
     <string name="backup_how">Jak to funguje: „Uložit“ zapíše nastavení klávesnice, osobní slovník, opravy, makra, přizpůsobení swipe a záznam tahů do jednoho souboru. „Obnovit“ ho načte zpět: nastavení se přepíše (uložené styly 1–5 se sloučí s těmi, co už máš), slovník a makra se sloučí s tím, co už máš. Z historie schránky jsou v záloze jen připnuté položky (až 100).</string>
     <string name="backup_privacy">Žádná data nikam neodcházejí: klávesnice nemá přístup k internetu a soubor ukládáš a načítáš sám, kam chceš. Vše zůstává jen u tebe. Makra a připnuté položky schránky můžeš při ukládání zašifrovat heslem; zbytek zálohy je čitelný, ukládej ji na bezpečné místo.</string>
@@ -291,26 +284,26 @@
     <string name="alts_color">Barva lišty znaků při podržení</string>
     <string name="color_default">Výchozí</string>
     <string name="color_rainbow">Duha</string>
-    <string name="style_slot_n">Styl %1$d</string>
-    <string name="style_import_full">Všech 5 stylů je obsazených. Chceš některý smazat a nahradit ho stylem ze zálohy?</string>
+    <string name="style_slot_n">Profil %1$d</string>
+    <string name="style_import_full">Všech 5 profilů je obsazených. Chceš některý smazat a nahradit ho stylem ze zálohy?</string>
     <string name="style_import_replace">Nahradit</string>
     <string name="style_import_skip">Přeskočit</string>
     <string name="style_restore">Obnovit profil</string>
     <string name="style_restore_confirm">Vrátit vzhled tohoto profilu na výchozí? Neuložené změny se ztratí (uložený profil se změní až po Uložit).</string>
     <string name="style_restored_default">Profil %1$d: výchozí vzhled</string>
-    <string name="row_edit">Upravit výšku řádků</string>
+    <string name="row_edit">Upravit polohu řad</string>
     <string name="row_edit_hint">Táhni šipky nahoru a dolů. Šipka u pruhu nad klávesami mění výšku lišty návrhů. Každá řada má své meze, nejvyšší jde jen kousek nahoru.</string>
-    <string name="style_saved">Vzhled uložen do stylu %1$d</string>
-    <string name="style_loaded">Načten styl %1$d</string>
-    <string name="style_pick_first">Nejdřív nahoře vyberte styl 1–5</string>
-    <string name="style_switch_unsaved">Aktuální styl má neuložené změny. Opravdu chceš změnit styl bez uložení?</string>
+    <string name="style_saved">Vzhled uložen do profilu %1$d</string>
+    <string name="style_loaded">Načten profil %1$d</string>
+    <string name="style_pick_first">Nejdřív nahoře vyber profil 1–5</string>
+    <string name="style_switch_unsaved">Aktuální profil má neuložené změny. Opravdu chceš profil změnit bez uložení?</string>
     <string name="downgrade_done">Downgrade dokončen!</string>
     <string name="trail_color2">Druhá barva čáry</string>
     <string name="glow_color2">Druhá barva animace po úspěšném tahu</string>
     <string name="tap_text_color2">Druhá barva znaku po klepnutí</string>
     <string name="outline_tap_color2">Druhá barva obrysu po klepnutí</string>
     <string name="special_outline">Obrys speciálních kláves</string>
-    <string name="special_outline_hint">Zapnuto: Shift, ?123, Enter a smazání mají obrys v barvě akcentu. Vypnuto: nemají žádný obrys.</string>
+    <string name="special_outline_hint">Zapnuto: Shift, ?123, Enter, smazání a tlačítko maker mají obrys v barvě akcentu. Vypnuto: nemají žádný obrys.</string>
     <string name="tap_effect_paint">Barvy</string>
     <string name="tap_effect_ghost">Duch</string>
     <string name="glow_style_cut">Řez</string>
@@ -318,7 +311,6 @@
     <string name="outline_color2">Druhá barva obrysu</string>
     <string name="outline_width">Tloušťka obrysu</string>
     <string name="outline_tap_color">Barva obrysu po klepnutí</string>
-    <string name="outline_hover_color">Barva obrysu při přejetí</string>
     <string name="outline_passed_color">Barva obrysu úspěšného slova</string>
     <string name="tap_key_color2">Druhá barva efektu</string>
     <string name="number_divider">Oddělovač</string>
@@ -375,7 +367,6 @@
     <string name="text_color2">Druhá barva znaků</string>
     <string name="label_pos">Pozice hlavního znaku na klávese</string>
     <string name="label_adjust">Nastavit pozici znaku</string>
-    <string name="hover_text_color">Barva znaku při přejetí</string>
     <string name="passed_text_color">Barva znaku úspěšného slova</string>
     <string name="label_weight">Tloušťka znaků</string>
     <string name="digit_weight">Tloušťka číslic</string>
@@ -440,9 +431,9 @@
     <string name="tip_label_weight">Tloušťka písmen na klávesách.</string>
     <string name="tip_digit_weight">Tloušťka číslic.</string>
     <string name="tip_macro_key">Kde je tlačítko maker (podržením otevře emoji): vlevo, vpravo, nebo skryté.</string>
-    <string name="tip_hint_color">Barva malé nápovědy. Auto ji odvodí z barvy textu.</string>
+    <string name="tip_hint_color">Barva malé nápovědy. Výchozí ji odvodí z barvy textu.</string>
     <string name="tip_colors_base">Barvy pozadí, kláves a znaků. Změna přepne motiv na vlastní.</string>
-    <string name="tip_outline_color">Barva obrysu kláves. Auto = bez obrysu.</string>
+    <string name="tip_outline_color">Barva obrysu kláves. Výchozí = bez obrysu.</string>
     <string name="tip_outline_width">Tloušťka obrysu kláves.</string>
     <string name="tip_accent">Barva akcentu: Enter, zapnutý Shift a zvýraznění v nastavení.</string>
     <string name="tip_popup_color">Barva bubliny nad stisknutou klávesou.</string>
@@ -460,8 +451,7 @@
     <string name="tip_swipe_glow">Po tahu se písmena napsaného slova rozsvítí.</string>
     <string name="tip_glow_style">Animace písmen slova po tahu.</string>
     <string name="tip_glow_color">Barva animace slova po tahu.</string>
-    <string name="tip_passed">Barvy klávesy, přes kterou už prst při tahu přejel.</string>
-    <string name="tip_hover">Barvy klávesy přímo pod prstem při tahu.</string>
+    <string name="tip_passed">Barvy kláves úspěšně napsaného slova.</string>
     <string name="color_hex">Hex kód barvy</string>
     <string name="digit_key_color2">Druhá barva kláves čísel</string>
     <string name="digit_text_color2">Druhá barva znaků čísel</string>

@@ -285,7 +285,7 @@ abstract class BaseScreen : Activity() {
         confirmDialog(message, confirmLabel, getString(R.string.cancel), true, onConfirm = onConfirm)
 
     /** Radek, ktery otevira dalsi obrazovku (text + sipka vpravo). */
-    protected fun navRow(box: LinearLayout, s: CharSequence, icon: Int = 0, kind: Int = -1, tint: Boolean = false, onClick: () -> Unit) {
+    protected fun navRow(box: LinearLayout, s: CharSequence, icon: Int = 0, tint: Boolean = false, onClick: () -> Unit) {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         row.minimumHeight = dp(56f)
@@ -298,15 +298,6 @@ abstract class BaseScreen : Activity() {
             if (tint) img.setColorFilter(text, android.graphics.PorterDuff.Mode.SRC_IN)
             val ilp = if (tint) LinearLayout.LayoutParams(dp(38f), dp(38f)) else LinearLayout.LayoutParams(dp(34f), dp(28f))
             ilp.rightMargin = dp(if (tint) 8f else 12f)
-            row.addView(img, ilp)
-        }
-        if (kind >= 0) {
-            // Tenka carova ikona pred popiskem.
-            val img = android.widget.ImageView(this)
-            img.setImageDrawable(LineIcon(kind, text, dp(24f), dp(1.3f).toFloat().coerceAtLeast(1.3f)))
-            img.scaleType = android.widget.ImageView.ScaleType.CENTER
-            val ilp = LinearLayout.LayoutParams(dp(34f), dp(28f))
-            ilp.rightMargin = dp(12f)
             row.addView(img, ilp)
         }
         row.addView(label(s, 16f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))

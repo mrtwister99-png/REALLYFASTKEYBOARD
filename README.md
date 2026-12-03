@@ -7,9 +7,9 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.87** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové a pokryté testy
-(232 testů Rustu + 33 testů v JVM: JNI most, shoda kódů operací, sdílení stylu, šifrování zálohy). Na skutečném telefonu byla změřena plynulost vykreslování ([docs/mereni-1.86.md](docs/mereni-1.86.md), dříve i nastavení: viz [docs/audit-1.41.md](docs/audit-1.41.md), aktuální audit je [docs/audit-1.81.md](docs/audit-1.81.md)): build, testy
-a logika jsou ověřené, ale vzhled na displeji, animace a gesta je potřeba projít ručně (viz [Známé limitace](#10-známé-limitace)).
+**Stav:** verze **1.88** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 234 testy Rustu
+a 33 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
+v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
 Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstaluj ho – systém ho bere jako jinou aplikaci.
@@ -22,9 +22,11 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
 | [docs/settings.md](docs/settings.md) | Seznam nastavení (127 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
-| [docs/audit-1.81.md](docs/audit-1.81.md) | Aktuální audit celé aplikace (1.81), vyhodnocení cizích recenzí, doporučené opravy |
+| [docs/audit-1.88.md](docs/audit-1.88.md) | Poslední kontrola celé aplikace: co se opravilo a co zbývá |
+| [docs/audit-1.81.md](docs/audit-1.81.md) | Starší audit (1.81) a vyhodnocení cizích recenzí |
 | [docs/roadmap.md](docs/roadmap.md) | Co je zmrazené, plán „pozdní fáze“, šifrování zálohy, autokorekce, diktování offline, galerie |
 | [docs/audit-1.41.md](docs/audit-1.41.md) | Historický audit a první měření výkonu na telefonu (verze 1.37–1.41) |
+| [docs/plan-vykon.md](docs/plan-vykon.md) | Historický plán úprav výkonu |
 | [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí (podklad pro Google Play) |
 | [CHANGELOG.md](CHANGELOG.md) | Historie verzí, jedna věta za verzi |
 | [CLAUDE.md](CLAUDE.md) | Pravidla projektu pro vývoj (styl kódu, testy, commity) |
@@ -45,7 +47,7 @@ do stejného commitu jako zdrojáky.
 
 **Build > Build App Bundle(s) / APK(s) > Build APK(s)**
 
-Výsledek: `app/build/outputs/apk/debug/app-debug.apk` (cca 17 MB).
+Výsledek: `app/build/outputs/apk/debug/app-debug.apk` (cca 14 MB; release cca 10 MB).
 Z příkazové řádky: `gradlew.bat :app:assembleDebug` (release: `:app:assembleRelease`; podepisuje se klíčem z `release.keystore`, `release.storePassword`, `release.keyAlias`, `release.keyPassword` v `local.properties`; bez nich release selže, nepodepisuje se debug klíčem).
 
 ## 3. Instalace do telefonu
@@ -91,20 +93,19 @@ takže nic odeslat nemůže.
 
 ### Vzhled a nastavení
 
-Nastavení vzhledu má **tři úrovně**, aby nikdo nemusel přemýšlet víc, než chce:
+*Vzhled a rozložení* má kategorie, každá až se třemi úrovněmi (**I–III**), a pod seznamem živý náhled klávesnice:
 
-1. **Základ** (záložka *Hlavní*, vždy vidět): hotové styly, **Moje styly 1–5**, čtyři barvy, rozměry, přepínače
-   (nápovědy, stopa, bublina, stín, animace, obrys speciálních kláves), efekt při klepnutí (žádný / Neon / Glitch /
-   Barvy / Duch) a animace po úspěšném tahu (žádná / Postupně / Vybarvení / Slovo).
-2. **Pokročilé** (sbalená karta v *Hlavní*): pozice a velikost znaků a nápovědy, mezery, barvy detailů a číslic,
-   tloušťky písma, obrys kláves a barvy efektu Barvy.
-3. **Expert** (záložka *Waiting*): všechny druhé barvy (přechody kláves, znaků, pozadí, obrysu, stopy, efektu,
-   písmen po tahu) a barvy podle toho, co dělá prst (po klepnutí, pod prstem, po přejetí) pro znaky i obrys.
+| Kategorie | Co v ní je |
+|---|---|
+| 0. Rychle | hotové styly, automatické ukládání, jazyk, rozložení, řada čísel, stín, obrys speciálních kláves, písmo |
+| 1. Rozložení a písmo | rozměry, polohy a tloušťka znaků, spodní řada a posun řad |
+| 2. Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
+| 3. Animace po kliknutí | žádná / Neon / Glitch / Barvy / Duch / Obvod / Výbuch / Řez / Plazma a jejich barvy |
+| 4. Swipe | čára (plná, čárkovaná, oheň, pixely), barvy stopy, animace po úspěšném tahu (Neon / Výplň / Text / Otočení písmen) |
+| 5. Konfigurace klávesnice | vlastní znaky, nabídka při podržení, makra na klávesách, prohození kláves |
 
-Přechody a „druhé barvy“ umí v některých řádcích i **duhu**. Pod záložkami je pořád vidět výběr stylů 1–5, nad náhledem vlevo šipka *Zpět* (vrací změny vzhledu
-krok za krokem) a vpravo *Uložit* (uloží celý vzhled do vybraného stylu); obě se rozsvítí až po změně. Dole je živý
-náhled klávesnice ve skutečné velikosti.
-Úplný seznam voleb je v [docs/settings.md](docs/settings.md).
+Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je zvolená *Barva kláves* (Barvy I). Vzhled i rozložení se ukládají do
+**profilů 1–5** (automaticky, nebo tlačítkem Uložit). Úplný seznam voleb je v [docs/settings.md](docs/settings.md).
 
 ## 6. Struktura
 
@@ -120,11 +121,14 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     Typing.kt, Voice.kt, Manage.kt obrazovky Psaní, Hlas, Osobní slovník, Makra
     RustBridge.kt                  JNI wrapper (kódy operací OP_*)
     Settings.kt                    pohled na nastavení + barvy tématu (Theme)
+    Backup.kt, SealedBackup.kt     záloha a obnova, šifrování části zálohy
+    ShareCode.kt, ShareProvider.kt sdílení designu kódem a obrázkem
+    Shaders*.kt, Plasma.kt, CrossFx.kt, Chevron.kt   efekty a animace
     Bubble.kt, ColorPlaneView.kt, ToggleView.kt   malé vlastní prvky
   src/main/res/                    texty (values = česky, values-en = anglicky), ikony, obrázky
   src/main/jniLibs/                přeložené libkeyboard_core.so (arm64-v8a)
   src/main/assets/dictionary.bin   slovník (FST)
-  src/test/.../RustBridgeTest.kt   JVM test JNI mostu
+  src/test/                        JVM testy (JNI most, kódy operací, sdílení, šifrování a další)
 crates/keyboard-core/              Rust jádro
   src/layout.rs  swipe.rs  dictionary.rs  predict.rs  settings.rs  gestures.rs  storage.rs
       learning.rs  clipboard.rs  emoji.rs  charmap.rs  macros.rs  voice.rs  backup.rs  jni.rs  lib.rs
@@ -135,7 +139,7 @@ dictionaries/                      zdrojová data slovníku (cs_CZ.dic, cs_CZ.af
 branding/                          zdroj ikony, zdroj loga, obrázek pro Google Play
 scripts/download-dictionary.py     stažení korpusů + sestavení slovníku
 scripts/ci.sh, scripts/ci.ps1      cargo test (CI)
-.github/workflows/ci.yml           CI: testy Rustu
+.github/workflows/ci.yml           CI: testy Rustu, JVM testy, build a Android lint
 docs/                              dokumentace (viz výše)
 ```
 
@@ -165,9 +169,9 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (232 testů + testy bin a benchů)
+scripts/ci.sh                      # cargo test (234 testů + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 29 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
+gradlew.bat :app:testDebugUnitTest # 33 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):
@@ -191,14 +195,15 @@ na S25 Ultra čekej několikanásobně vyšší časy, stále s velkou rezervou 
 | Přesnost swipe, 600 častých slov, simulovaný tah se šumem | 1. místo 579–581, top 3 600/600 | – |
 
 Přesnost je měřená na simulovaných tazích (ideální dráha + šum), ne na skutečném psaní prstem.
-Vykreslení snímku, odezva tapu, start klávesnice a paměť **nebyly na zařízení změřeny**; kód je na ně navržen
-(žádné alokace v `onDraw`, synchronní JNI, líné načtení slovníku).
+Doby snímků na telefonu jsou v [docs/mereni-1.86.md](docs/mereni-1.86.md). Odezva tapu, start klávesnice, paměť a baterie
+změřené nejsou.
 
 ### Záloha a obnova
 
 Hlavní obrazovka → **Záloha a obnovení** → *Uložit nastavení klávesnice (export)* uloží jeden JSON (`fazt-zaloha.json`):
 nastavení (včetně uložených stylů 1–5), osobní slovník (slova, bigramy, trigramy), opravy, makra, hlasové povely,
-přizpůsobení swipe a záznam tahů. Historie schránky a nedávná emoji se do zálohy **nedávají** (soukromí).
+přizpůsobení swipe, záznam tahů a **připnuté** položky schránky. Nepřipnutá historie schránky a nedávná emoji se do zálohy
+**nedávají** (soukromí). Makra a připnuté položky jde při ukládání zašifrovat heslem.
 
 *Obnovit nastavení klávesnice (import)* se nejdřív zeptá a pak: nastavení **přepíše**, slovník, opravy a makra **sloučí**
 (u slov a oprav platí vyšší počet, existující makra se nezdvojují) a přizpůsobení swipe nahradí, pokud je
@@ -240,8 +245,8 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 ## 10. Známé limitace
 
-- **Netestováno na reálném zařízení** – včetně vzhledu, animací, bublin, stínů, efektů a gest. Ověřeno: build APK,
-  Rust testy, JNI most v JVM. Chování v aplikacích a vzhled na displeji je potřeba vyzkoušet na telefonu.
+- **Na telefonu se zkouší ručně** (jeden typ zařízení, Galaxy S25 Ultra): vzhled, animace, gesta a chování v různých aplikacích
+  automatické testy nepokrývají.
 - Diktování závisí na offline rozpoznávání řeči v telefonu (kvalita češtiny, stažený model); bez něj nejde. V polích pro hesla je vypnuté.
 - Švih nahoru/dolů (Caps / schovat) musí být rychlý, dlouhý a téměř svislý; výjimečně se může splést
   se swipe psaním svislého slova. Lze vypnout.
@@ -260,8 +265,8 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 ## 11. Co dál
 
-- Projít všechno na skutečném telefonu (vzhled, animace, efekty, gesta, diktování) a doladit podle dojmu.
-- Měření na S25 Ultra (frame time, paměť) a doladění vah swipe podle reálných tahů.
+- Zlevnit efekt Výbuch a stopu tahu (viz měření), doměřit paměť a baterii.
+- Doladit váhy swipe podle reálných tahů.
 - Větší korpus pro trigramy, případně malý neuronový jazykový model.
 - Šifrování osobního slovníku klíčem z Android Keystore.
 - Plán finální podoby (zmrazení vzhledu, pozdní fáze, šifrování zálohy, autokorekce, diktování offline): [docs/roadmap.md](docs/roadmap.md).

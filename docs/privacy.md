@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí – fAZT!
 
-*Poslední úprava: 1. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
+*Poslední úprava: 3. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
 
 ## Stručně
 
@@ -22,7 +22,8 @@ Vše v privátním úložišti aplikace, ke kterému nemají přístup jiné apl
 | Nedávná emoji | seznam naposledy použitých |
 | Záznam tahů | **jen když ho sám zapneš** (výchozí je vypnuto): dráhy tahů a potvrzená slova, nejvýše 1000 posledních, pro ladění přesnosti |
 
-V polích pro hesla a v polích, která si říkají o „no personalized learning“, se nic neučí, nezaznamenává ani nezapisuje do slovníku a psaní tahem je vypnuté.
+V polích pro hesla a v polích, která si říkají o „no personalized learning“, se nic neučí, nezaznamenává ani nezapisuje do slovníku a psaní tahem je vypnuté. Ani tlačítko **+** (přidat slovo) tam z textu nic nevezme.
+Mezi opravy se neukládá text vložených maker.
 
 ## Oprávnění
 

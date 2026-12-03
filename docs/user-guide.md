@@ -30,7 +30,7 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 - Nahoře se ukážou **3 návrhy** (nejlepší je napsané); klepnutím vybereš jiný.
 - Diakritika se doplní sama, takže tahem píšeš „prilis“ a vyjde „příliš“.
 - Slova, která klávesnice nezná, ji naučíš jednou klepáním; pak je rozpozná i tahem.
-- Citlivost se nastavuje v *Psaní*. Tahy lze úplně vypnout.
+- Citlivost se nastavuje v *Psaní*. Tahy lze úplně vypnout. Tamtéž je *Zvuk kláves* (systémový zvuk: v tichém režimu a na vibrace ho neslyšíš).
 - **Dvojklepnutí na napsané slovo** v liště návrhů otevře jeho opravu. Uložení (Enter) se změněným slovem ho opraví a přidá do osobního slovníku; uložení **beze změny** ho jen přidá do osobního slovníku (klávesnice ho pak neopravuje) a krátce zavibruje.
 - Pokud po tahu vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a příště nabídne správné výš.
 
@@ -85,39 +85,41 @@ Potřebuješ stažený offline model češtiny v nastavení telefonu (Hlasové z
 Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod ní jezdí seznam kategorií. Po rozbalení kategorie **plynule vyjede dole živý náhled** klávesnice,
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
-- **0. Rychle**: hotové styly, jazyk, rozložení, řada čísel, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
-- **1. Rozložení a písmo**: I rozměry, II poloha a tloušťka písma, III spodní řada (emoji a makra).
-- **2. Barvy**: I základní, II bublina / držení / číslice, III druhé barvy.
-- **3. Animace po kliknutí**: I výběr efektu a barvy, II obrys a znak, III druhé barvy.
-- **4. Swipe**: I stopa, průchod a úspěšné slovo, II barvy průchodu a druhé barvy.
+- **0. Rychle**: hotové styly, automatické ukládání, jazyk, rozložení, řada čísel, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
+- **1. Rozložení a písmo**: I rozměry (šířka kláves „Výchozí“ = roztáhnou se samy), II poloha a tloušťka písma, III spodní řada a posun řad.
+- **2. Barvy**: I první barvy, II druhé barvy, III barvy číslic.
+- **3. Animace po kliknutí**: I výběr efektu a barvy, II znak, obrys a druhá barva efektu, III druhá barva obrysu a znaku.
+- **4. Swipe**: I čára, stopa a animace, II druhá barva čáry a stopa, III animace po úspěšném tahu.
 - **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách.
 - **IV** je poslední, zamčená kategorie.
+
+**Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *0. Rychle*.
 
 **Živé ukázky:** klepneš-li na libovolný řádek nastavení, vyskočí krátká **nápověda** a v náhledu **zabliká v barvě akcentu** to, čeho se nastavení týká (řada čísel, Y a Z, mezerník,
 spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. U animací po klepnutí a po tahu se v náhledu napíše slovo (většinou FAZT nebo ahoj).
 
-### Hlavička: Zpět, Test, Uložit a styly 1–5
+### Hlavička a profily 1–5
 
-Vlevo nahoře je **Zpět**, vpravo **Uložit** (a v kategorii 5 také **Test**). Pod nimi jsou čtvercová tlačítka se styly **1 2 3 4 5**. V kategoriích 0–4 je náhled stále v zkušebním režimu, takže si na něm můžeš psát a tahat; v animacích běží dokola ukázka slov FAZT a ahoj (občas NEČUM) a po 3 s bez dotyku se po tvém psaní znovu rozběhne.
-Dokud je neuložíš, má styl 1 výchozí vzhled a styly 2–5 stejný vzhled s jednou jinou barvou (modrá, zelená, tmavě modrá, růžová) a základními efekty. Vybraný styl se pamatuje i po zavření obrazovky.
+Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**), **Sdílet design**, **Obnovit profil** a **Uložit** (v kategorii 5 také **Test**).
+Pod nimi jsou čtvercová tlačítka s profily **1 2 3 4 5**. V kategoriích 0–4 je náhled stále v zkušebním režimu, takže si na něm můžeš psát a tahat; v animacích běží dokola ukázka slov a po 3 s bez dotyku se po tvém psaní znovu rozběhne.
+Dokud je neupravíš, má profil 1 výchozí vzhled a profily 2–5 stejný vzhled s jednou jinou barvou a základními efekty. Vybraný profil se pamatuje i po zavření obrazovky.
 
-- **Výběr stylu** rovnou přepne a načte ho. Má-li aktuální styl neuložené změny, aplikace se zeptá, zda ho opravdu změnit bez uložení (Ano / Ne).
-- **Automatické ukládání** (*Vzhled → Rychle*, ve výchozím stavu zapnuté) ukládá změny vzhledu i rozložení samo do vybraného stylu po chvíli klidu; vypnuté: ukládáš sám.
-- Tlačítko **Uložit** uloží **celý aktuální vzhled** do vybraného stylu. Je zešedlé, dokud nic nezměníš; svítí, když se vzhled liší od uloženého stylu.
-- Řádky v Nastavení (Vzhled, Slovník, Hlas, Psaní, O aplikaci) mají tenké čárové ikony, Makra maskota.
-- Styly ukládají vzhled, ne jazyk, makra ani přemapování kláves. Jsou i v záloze.
+- **Výběr profilu** ho rovnou načte. Má-li aktuální profil neuložené změny, aplikace se zeptá, zda ho opravdu změnit bez uložení.
+- **Automatické ukládání** (*0. Rychle*, ve výchozím stavu zapnuté) ukládá změny vzhledu i rozložení samo do vybraného profilu po chvíli klidu; vypnuté: ukládáš tlačítkem **Uložit**.
+- **Obnovit profil** načte po potvrzení výchozí vzhled. Uložený profil se změní až tlačítkem Uložit nebo další úpravou.
+- Profily ukládají vzhled a rozměry, ne jazyk, makra ani přemapování kláves. Jsou i v záloze.
 
 ### Úprava kláves
 
-V *Vzhled a rozložení* → **Úprava kláves** klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, co se nabídne **při podržení**, nebo na něj dej **makro**.
+V *Vzhled a rozložení* → **5. Konfigurace klávesnice** klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, co se nabídne **při podržení**, nebo na něj dej **makro**.
 Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zeptá **Ano / Ne**). *Obnovit původní rozložení* vrátí všechno zpět.
 
 ## 10. Záloha a obnova
 
-Hlavní obrazovka → **Záloha a ladění**:
+Hlavní obrazovka → **Záloha a obnovení**:
 
-- **Zálohovat do souboru** uloží jeden soubor s nastavením a styly, osobním slovníkem, opravami, makry, hlasovými povely a přizpůsobením tahů a připnutými položkami schránky. Nepřipnutá historie schránky v něm není. Makra a připnuté položky se při ukládání nabídnou k **zašifrování heslem** (dvakrát zadat); zapomenuté heslo = tyto dvě části nejdou obnovit. Při obnově zašifrované zálohy aplikace heslo vyžádá, nebo obnoví jen zbytek.
-- **Obnovit ze souboru** se nejdřív zeptá. Nastavení přepíše; slovník, opravy a makra sloučí. Uložené styly 1–5 se také sloučí: tvoje zůstanou, styl ze zálohy se uloží na své číslo (je-li volné), jinak na první volný slot. Když je všech 5 obsazených, aplikace se zeptá, který slot smazat a nahradit stylem ze zálohy (nebo styl přeskočit). Starší záloha bez uložených stylů tvoje styly nezmění.
+- **Uložit nastavení klávesnice (export)** uloží jeden soubor s nastavením a styly, osobním slovníkem, opravami, makry, hlasovými povely a přizpůsobením tahů a připnutými položkami schránky. Nepřipnutá historie schránky v něm není. Makra a připnuté položky se při ukládání nabídnou k **zašifrování heslem** (dvakrát zadat); zapomenuté heslo = tyto dvě části nejdou obnovit. Při obnově zašifrované zálohy aplikace heslo vyžádá, nebo obnoví jen zbytek.
+- **Obnovit nastavení klávesnice (import)** se nejdřív zeptá. Nastavení přepíše; slovník, opravy a makra sloučí. Uložené profily 1–5 se také sloučí: tvoje zůstanou, profil ze zálohy se uloží na své číslo (je-li volné), jinak na první volný slot. Když je všech 5 obsazených, aplikace se zeptá, který slot smazat a nahradit stylem ze zálohy (nebo styl přeskočit). Starší záloha bez uložených stylů tvoje styly nezmění.
 
 ## 11. Problémy a rady
 

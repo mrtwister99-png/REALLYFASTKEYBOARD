@@ -162,7 +162,10 @@ impl Storage {
         if let Ok(mut st) = conn.prepare("SELECT bad, good, count FROM corrections WHERE count > 0") {
             if let Ok(rows) = st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, u32>(2)?))) {
                 for (a, b, c) in rows.flatten() {
-                    user.insert_correction(&a, &b, c);
+                    // Delsi text (drive i obsah makra) do oprav nepatri.
+                    if b.is_empty() || crate::learning::is_learnable(&b) {
+                        user.insert_correction(&a, &b, c);
+                    }
                 }
             }
         }
@@ -237,12 +240,31 @@ impl Storage {
     pub fn delete_word(&self, word: &str) {
         if let Some(conn) = &self.conn {
             let _ = conn.execute("DELETE FROM user_words WHERE word = ?1", params![word]);
-            let _ = conn.execute("DELETE FROM user_trigrams WHERE w = ?1", params![word]);
-            let _ = conn.execute("DELETE FROM corrections WHERE bad = ?1", params![word]);
+            // Slovo je jen z pismen a apostrofu, ve vzoru LIKE tedy zadny zastupny znak neni.
+            let _ = conn.execute(
+                "DELETE FROM user_trigrams WHERE w = ?1 OR ctx LIKE ?2 || ' %' OR ctx LIKE '% ' || ?2",
+                params![word, word.to_lowercase()],
+            );
+            let _ = conn.execute(
+                "DELETE FROM corrections WHERE bad = ?1 OR good = ?1 OR good = ?2",
+                params![word, word.to_lowercase()],
+            );
             let _ = conn.execute(
                 "DELETE FROM user_bigrams WHERE w2 = ?1 OR w1 = ?2",
                 params![word, word.to_lowercase()],
             );
+        }
+    }
+
+    /// Smaze jednoho naslednika (`trigram` = z trojic, `key` je pak kontext dvou slov).
+    pub fn delete_follower(&self, trigram: bool, key: &str, word: &str) {
+        if let Some(conn) = &self.conn {
+            let sql = if trigram {
+                "DELETE FROM user_trigrams WHERE ctx = ?1 AND w = ?2"
+            } else {
+                "DELETE FROM user_bigrams WHERE w1 = ?1 AND w2 = ?2"
+            };
+            let _ = conn.execute(sql, params![key, word]);
         }
     }
 

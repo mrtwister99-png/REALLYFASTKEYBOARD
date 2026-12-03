@@ -223,6 +223,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         this.content = content
         this.keyboard = keyboard
         emojiPanel = null
+        cmdPanel = null
         clipPanel = null
         updateBarVisibility()
         // Novy pohled listy: kdyz bezi hledani / oprava, musi se v nem znovu ukazat pole, jinak by se psalo naslepo.
@@ -355,17 +356,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Krajina: zadny fullscreen "extract" rezim, klavesnice zustava dole. */
     override fun onEvaluateFullscreenMode(): Boolean = false
 
-    @SuppressLint("InlinedApi") // IME_FLAG_NO_PERSONALIZED_LEARNING je konstanta int, na API 24 se jen vlozi hodnota
     /** Jazyk rozhrani, na ktery jsou prave prepnuta zdroje sluzby (prazdny = jeste ne). */
     private var appliedUiLang = ""
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         // Jazyk rozhrani (CZ / EN z nastaveni): pri zmene se prepnou zdroje a pohled klavesnice se postavi znovu.
-        val firstLang = appliedUiLang.isEmpty()
         if (UiLang.applyTo(this, appliedUiLang)) {
             appliedUiLang = UiLang.get(this)
-            if (!firstLang) setInputView(onCreateInputView())
+            setInputView(onCreateInputView())
         }
         calmShoal()
         val type = info?.inputType ?: 0
@@ -449,6 +448,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         composing.setLength(0)
         closeSearch(false)
         super.onFinishInputView(finishingInput)
+        // Uzivatel uz z pole odesel: nastaveni se samo neotevre.
+        handler.removeCallbacks(openSettingsLater)
     }
 
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
@@ -1092,13 +1093,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             return
         }
         ic.beginBatchEdit()
+        // Navrh muze byt text makra: doplni se datum a cas (u slov se nic nemeni).
+        val insert = fillPlaceholders(word)
         val before: String
         var midWordPicked = false
         if (composing.isNotEmpty()) {
             val typed = composing.toString()
             before = ic.getTextBeforeCursor(64, 0)?.toString()?.removeSuffix(typed) ?: ""
             composing.setLength(0)
-            ic.commitText("$word ", 1) // nahradi rozepsane slovo
+            ic.commitText("$insert ", 1) // nahradi rozepsane slovo
             // Opravu (vybrane slovo neni jen doplneni napsaneho) si klavesnice pamatuje: priste ji nabidne drive.
             if (!noLearning && !word.startsWith(typed, ignoreCase = true)) RustBridge.correction(typed, word)
             if (word == reattached) {
@@ -1121,17 +1124,17 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 // Klepnuti doprostred slova: navrh nahradi cele slovo (kus pred i za kurzorem), mezera se nepridava.
                 before = raw.dropLast(tw.before)
                 ic.deleteSurroundingText(tw.before, tw.after)
-                ic.commitText(word, 1)
+                ic.commitText(insert, 1)
                 midWordPicked = true
                 if (!noLearning && !word.equals(tw.word, ignoreCase = true)) RustBridge.correction(tw.word, word)
             } else if (tail.isNotEmpty() && tail.length <= REATTACH_MAX && word.startsWith(tail, ignoreCase = true)) {
-                Log.w("fAZT", "navrh nahradil ztracene slovo: tail=$tail word=$word")
+                Log.w("fAZT", "navrh nahradil ztracene slovo: ${tail.length} -> ${word.length} znaku")
                 before = raw.dropLast(tail.length)
                 ic.deleteSurroundingText(tail.length, 0)
-                ic.commitText("$word ", 1)
+                ic.commitText("$insert ", 1)
             } else {
                 before = raw
-                ic.commitText((if (needsSpaceBefore(ic)) " " else "") + word + " ", 1)
+                ic.commitText((if (needsSpaceBefore(ic)) " " else "") + insert + " ", 1)
             }
         }
         ic.endBatchEdit()
@@ -1422,9 +1425,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             endDictation()
             showVoiceStatus(getString(R.string.voice_unavailable), 3000)
             // Telefon offline rozpoznavani nema vubec: nabidne se nastaveni, kde se zapina / stahuje.
-            if (!onDeviceAvailable()) handler.postDelayed({ openVoiceSettings() }, 1200)
+            if (!onDeviceAvailable()) handler.postDelayed(openSettingsLater, 1200)
         }
     }
+
+    private val openSettingsLater = Runnable { openVoiceSettings() }
 
     /** Podrzeni mikrofonu: jednorazove nadiktovani spoustece noveho povelu, pak vyber, co udela. */
     override fun onVoiceLearn() {
@@ -1776,7 +1781,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             }
             voiceSession = false
             ic?.finishComposingText()
-            endDictation()
+            // Po chybe se nic samo neodesle (posledni veta by chybela).
+            endDictation(allowSend = quiet)
             if (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ||
                 error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT
             ) {
@@ -1998,6 +2004,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     /** Tlacitko "+" v liste: prida slovo u kurzoru (nebo rozepsane) do osobniho slovniku, jinak necha slovo napsat. */
     override fun onAddWordClicked() {
+        // V polich pro hesla a bez uceni se z textu nic nebere.
+        if (noLearning) return
         onPressFeedback(keyboardSpaceKey)
         bar?.spinPlus()
         val word = if (composing.isNotEmpty()) composing.toString()

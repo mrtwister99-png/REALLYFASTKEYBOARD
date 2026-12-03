@@ -298,7 +298,6 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         invalidate()
     }
 
-   // shrinkOut smazano - nikdo ho nevolal, stejnou praci dela suckIn().
 
     /** Novy plus se "narodi": od nuly na plnou velikost s mirnym preskokem. */
     fun bornAgain() {
