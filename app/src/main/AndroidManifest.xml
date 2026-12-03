@@ -11,6 +11,8 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <!-- Sluzba rozpoznavani reci aplikace Google (zaloha, kdyz telefon sam neumi cesky). -->
+        <package android:name="com.google.android.googlequicksearchbox" />
     </queries>
 
     <application

@@ -813,6 +813,13 @@ abstract class SettingsScreen : BaseScreen() {
                 j.put("custom_background", p.bg)
                 j.put("custom_key", "")
                 j.put("custom_text", p.text)
+                // Pripraveny styl ma vzdy neon a barvy efektu podle sveho akcentu.
+                j.put("key_glow", true)
+                j.put("tap_effect", "neon")
+                j.put("glow_style", "neon")
+                j.put("neon_color", p.accent)
+                j.put("glow_color", p.accent)
+                for (k in arrayOf("neon_color2", "glow_color2", "trail_color", "trail_color2")) j.put(k, "")
                 RustBridge.setSettings(j)
             }
             val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)

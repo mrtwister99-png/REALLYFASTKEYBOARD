@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Sifrovani casti zalohy (makra, pripnute polozky): kulata cesta, spatne heslo, poskozeni, zbytek zalohy zustava ctivy. */
+/** Sifrovani casti zalohy (makra, pripnute polozky, slovnik, zaznam tahu): kulata cesta, spatne heslo, poskozeni, zbytek zalohy zustava ctivy. */
 class SealedBackupTest {
     private val pw = "spravne-heslo".toCharArray()
 
@@ -19,7 +19,10 @@ class SealedBackupTest {
         .put("settings", JSONObject().put("theme", "dark"))
         .put("macros", JSONArray().put(JSONObject().put("id", 1).put("name", "Adresa").put("text", "Ulice 1, Praha")))
         .put("pinned_clips", JSONArray().put("tajny text"))
-        .put("corrections", JSONArray())
+        .put("corrections", JSONArray().put(JSONObject().put("bad", "preklep").put("good", "oprava")))
+        .put("user", JSONObject().put("words", JSONArray().put(JSONObject().put("word", "mojeslovo"))))
+        .put("swipe_log", JSONArray().put(JSONObject().put("word", "tazene")))
+        .put("voice", JSONArray())
         .toString()
 
     @Test
@@ -42,6 +45,19 @@ class SealedBackupTest {
         assertTrue(sealed.contains("\"theme\":\"dark\""))
         assertTrue(SealedBackup.hasSealed(sealed))
         assertFalse(SealedBackup.hasSealed(sample()))
+    }
+
+    @Test
+    fun dictionaryCorrectionsAndSwipeLogAreSealedToo() {
+        val sealed = SealedBackup.seal(sample(), pw)
+        for (secret in listOf("mojeslovo", "preklep", "tazene")) assertFalse(sealed.contains(secret))
+        val back = JSONObject(SealedBackup.open(sealed, pw)!!)
+        assertEquals("mojeslovo", back.getJSONObject("user").getJSONArray("words").getJSONObject(0).getString("word"))
+        assertEquals("preklep", back.getJSONArray("corrections").getJSONObject(0).getString("bad"))
+        assertEquals("tazene", back.getJSONArray("swipe_log").getJSONObject(0).getString("word"))
+        // samotny slovnik staci k tomu, aby se sifrovani nabidlo; prazdny ne
+        assertTrue(SealedBackup.hasSealable("""{"user":{"version":1,"words":[{"word":"a"}]}}"""))
+        assertFalse(SealedBackup.hasSealable("""{"user":{"version":1,"words":[],"bigrams":[]},"swipe_log":[]}"""))
     }
 
     @Test

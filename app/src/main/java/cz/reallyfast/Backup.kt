@@ -189,7 +189,7 @@ class BackupActivity : SubScreen() {
     }
 
     /**
-     * Makra a pripnute polozky schranky: nabidne zasifrovani heslem (dvakrat, kvuli preklepu), nebo ulozeni bez sifrovani.
+     * Citlive casti zalohy (viz SealedBackup): nabidne zasifrovani heslem (dvakrat, kvuli preklepu), nebo ulozeni bez sifrovani.
      * Zrusenim se nic neulozi.
      */
     private fun askSeal(uri: android.net.Uri, plain: String) {
@@ -230,7 +230,7 @@ class BackupActivity : SubScreen() {
         dlg.show()
     }
 
-    /** Zaloha ma sifrovana makra a pripnute polozky: zadat heslo, nebo obnovit bez nich. */
+    /** Zaloha ma sifrovanou cast: zadat heslo, nebo obnovit bez nich. */
     private fun askUnlock(json: String) {
         val pw = passwordField(getString(R.string.backup_password))
         val dlg = AlertDialog.Builder(this)

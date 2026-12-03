@@ -44,7 +44,10 @@ Nastavení `auto_replace` (Psaní → Automatické opravy, výchozí zapnuto; fu
 - Testy: `auto_replace_*` v `predict.rs`, `autosave_style_*` a `auto_replace_*` v `settings.rs`. **Neověřeno na telefonu:** chování v různých aplikacích (editory, které rozepsané slovo ruší), pocit z agresivity.
 - Možné později: jemnější stupně (jen diakritika / konzervativní / agresivní), jen pokud se ukáže potřeba.
 
-## 5. Diktování úplně offline: hotovo ve verzi 1.81
+## 5. Diktování úplně offline: zavedeno v 1.81, zrušeno v 1.89
+
+Na telefonu uživatele offline čeština není, diktování proto nešlo. Od 1.89 se znovu zkouší i služba Google a výchozí služba systému (viz [privacy.md](privacy.md)).
+Níže stav verzí 1.81–1.88.
 
 Používá se **jen `createOnDeviceSpeechRecognizer`** s `EXTRA_PREFER_OFFLINE`; cesta přes aplikaci Google i výchozí službu systému je odstraněná (včetně dotazu na balíček Google v manifestu).
 Když offline rozpoznávání nebo český model chybí, aplikace to napíše a diktování nepoběží. Od 1.83 aplikace při chybějícím modelu zjistí přes `checkRecognitionSupport`, jestli ho telefon umí stáhnout, a spustí stahování (`triggerModelDownload`, API 33; stahuje systémová služba, aplikace internet nepoužívá); jinak otevře nastavení hlasového zadávání (`ACTION_VOICE_INPUT_SETTINGS`). **Neověřeno na telefonu**, chování se liší podle výrobce. `privacy.md` a README upravené.
@@ -73,7 +76,7 @@ Galerie je ale první věc, která potřebuje **server a oprávnění `INTERNET`
 ## 8. Pořadí
 
 1. ~~Kontrola verze zálohy, `ROLLBACK` v `batch`, test úplnosti `STYLE_KEYS`, sjednocení verzí~~ (hotovo 1.81).
-2. ~~Diktování jen offline~~ (hotovo 1.81).
+2. ~~Diktování jen offline~~ (hotovo 1.81, v 1.89 zrušeno).
 3. ~~Šifrovaný export maker a připnuté schránky~~ (hotovo 1.81).
 4. Bench „pozdní fáze“ (osobní slovník) a podle výsledku index.
 5. ~~Automatická oprava~~ (základ hotový 1.82, ladit podle zkušenosti z telefonu).

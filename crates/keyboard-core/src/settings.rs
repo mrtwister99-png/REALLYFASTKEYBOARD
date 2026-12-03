@@ -495,6 +495,22 @@ fn migrate_key_color(root: &mut serde_json::Value) {
             drop_unfilled_key_color(slot, old);
         }
     }
+    drop_default_special_outline(obj);
+}
+
+/// Do verze 3 mely ulozene profily 1-5 z drivejsiho vychoziho vzhledu zapnuty obrys specialnich klaves.
+/// Dnesni vychozi vzhled je bez obrysu, proto se v profilech jednou vypne.
+fn drop_default_special_outline(root: &mut serde_json::Map<String, serde_json::Value>) {
+    if !root.get("settings_version").and_then(|v| v.as_u64()).is_some_and(|v| v < 4) {
+        return;
+    }
+    if let Some(slots) = root.get_mut("style_slots").and_then(|v| v.as_array_mut()) {
+        for slot in slots.iter_mut().filter_map(|s| s.as_object_mut()) {
+            if slot.contains_key("special_outline") {
+                slot.insert("special_outline".to_string(), serde_json::Value::Bool(false));
+            }
+        }
+    }
 }
 
 /// Presne STYLE_SLOTS slotu; kazdy = vychozi slot prepsany ulozenymi hodnotami, zvalidovany, jen klice STYLE_KEYS.
@@ -575,7 +591,7 @@ fn single_char(s: &str) -> Option<char> {
     Some(c)
 }
 
-pub const SETTINGS_VERSION: u32 = 3;
+pub const SETTINGS_VERSION: u32 = 4;
 pub const DEFAULT_ACCENT: &str = "#0080FF";
 /// Vychozi accent barva do verze 1 (oranzova).
 const LEGACY_ACCENT: &str = "#F59E0B";
@@ -1738,6 +1754,28 @@ mod tests {
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
         // stara oranzova ve verzi 2 byla volba uzivatele a nemeni se
         assert_eq!(load(r##"{"settings_version":2,"accent_color":"#F59E0B"}"##).accent_color, "#F59E0B");
+    }
+
+    #[test]
+    fn old_profiles_lose_the_former_default_outline_once() {
+        let load = |json: &str| Settings::from_json(json).unwrap();
+        let s = load(r##"{"settings_version":3,"special_outline":true,"style_slots":[{"special_outline":true,"outline_color":"#112233"}]}"##);
+        assert_eq!(s.style_slots[0]["special_outline"], false);
+        // vlastni barva obrysu v profilu i aktualni vzhled zustavaji
+        assert_eq!(s.style_slots[0]["outline_color"], "#112233");
+        assert!(s.special_outline);
+        // nova verze: zapnuty obrys v profilu zustane
+        let s = load(r##"{"settings_version":4,"style_slots":[{"special_outline":true}]}"##);
+        assert_eq!(s.style_slots[0]["special_outline"], true);
+        // vychozi profily 1-5: neon v barve akcentu, bez barvy klaves a bez obrysu
+        for slot in Settings::default().style_slots.as_array().unwrap() {
+            assert_eq!(slot["tap_effect"], "neon");
+            assert_eq!(slot["neon_color"], slot["accent_color"]);
+            assert_eq!(slot["glow_color"], slot["accent_color"]);
+            assert_eq!(slot["custom_key"], "");
+            assert_eq!(slot["outline_color"], "");
+            assert_eq!(slot["special_outline"], false);
+        }
     }
 
     /// Chovani a vnitrni stav: tyto klice zamerne nepatri do stylu. Kazdy novy klic `Settings` musi byt

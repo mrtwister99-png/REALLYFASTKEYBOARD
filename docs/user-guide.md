@@ -77,15 +77,15 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 4. **Hlasové povely:** v nastavení → **Hlas** si nastavíš slova nebo krátké fráze (nejvýše čtyři slova), které místo zapsání něco udělají: smazat slovo, smazat naposledy
    nadiktované, nový řádek, Enter, ukončit diktování nebo vložit text. Povel se provede, jakmile domluvíš.
 
-Diktování používá jen rozpoznávání řeči přímo v telefonu (offline); zvuk nikam neodchází (viz [zásady ochrany soukromí](privacy.md)).
-Potřebuješ stažený offline model češtiny v nastavení telefonu (Hlasové zadávání). Diktování lze v nastavení vypnout.
+Řeč přepisuje služba rozpoznávání v telefonu: nejdřív se zkusí přímo zařízení, pak služba Google a výchozí služba systému. Poslední dvě mohou zvuk
+posílat na internet (viz [zásady ochrany soukromí](privacy.md)). Diktování lze v nastavení vypnout.
 
 ## 9. Vzhled
 
 Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod ní jezdí seznam kategorií. Po rozbalení kategorie **plynule vyjede dole živý náhled** klávesnice,
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
-- **0. Rychle**: hotové styly, automatické ukládání, jazyk, rozložení, řada čísel, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
+- **0. Rychle**: hotové styly (vždy s neonem v barvě akcentu), automatické ukládání, jazyk, rozložení, řada čísel, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
 - **1. Rozložení a písmo**: I rozměry (šířka kláves „Výchozí“ = roztáhnou se samy), II poloha a tloušťka písma, III spodní řada a posun řad.
 - **2. Barvy**: I první barvy, II druhé barvy, III barvy číslic.
 - **3. Animace po kliknutí**: I výběr efektu a barvy, II znak, obrys a druhá barva efektu, III druhá barva obrysu a znaku.
@@ -118,7 +118,7 @@ Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zep
 
 Hlavní obrazovka → **Záloha a obnovení**:
 
-- **Uložit nastavení klávesnice (export)** uloží jeden soubor s nastavením a styly, osobním slovníkem, opravami, makry, hlasovými povely a přizpůsobením tahů a připnutými položkami schránky. Nepřipnutá historie schránky v něm není. Makra a připnuté položky se při ukládání nabídnou k **zašifrování heslem** (dvakrát zadat); zapomenuté heslo = tyto dvě části nejdou obnovit. Při obnově zašifrované zálohy aplikace heslo vyžádá, nebo obnoví jen zbytek.
+- **Uložit nastavení klávesnice (export)** uloží jeden soubor s nastavením a styly, osobním slovníkem, opravami, makry, hlasovými povely a přizpůsobením tahů a připnutými položkami schránky. Nepřipnutá historie schránky v něm není. Slovník s opravami, makra, připnuté položky a záznam tahů se při ukládání nabídnou k **zašifrování heslem** (dvakrát zadat, aspoň 8 znaků); zapomenuté heslo = tyto části nejdou obnovit. Při obnově zašifrované zálohy aplikace heslo vyžádá, nebo obnoví jen zbytek.
 - **Obnovit nastavení klávesnice (import)** se nejdřív zeptá. Nastavení přepíše; slovník, opravy a makra sloučí. Uložené profily 1–5 se také sloučí: tvoje zůstanou, profil ze zálohy se uloží na své číslo (je-li volné), jinak na první volný slot. Když je všech 5 obsazených, aplikace se zeptá, který slot smazat a nahradit stylem ze zálohy (nebo styl přeskočit). Starší záloha bez uložených stylů tvoje styly nezmění.
 
 ## 11. Problémy a rady
@@ -128,7 +128,7 @@ Hlavní obrazovka → **Záloha a obnovení**:
 | Klávesnice se nenabízí | Zkontroluj pole se stavem na hlavní obrazovce; musí být zelená ✓ |
 | Tah nic nenapíše | Zapni *Psaní tažením prstu* v *Psaní*; slovník se po startu načítá chvíli, klepání funguje hned |
 | Chybí návrhy | Zapni *Zobrazit lištu návrhů* v *Psaní*; v polích pro hesla se nenabízí nic |
-| Diktování nejde | Povol mikrofon; telefon musí umět offline rozpoznávání řeči (Android 13+) a mít stažený český model |
+| Diktování nejde | Povol mikrofon; bez staženého českého modelu v telefonu je potřeba aplikace Google a připojení k internetu |
 | Schránka je prázdná | Plní se jen při aktivní klávesnici fAZT!; zkontroluj, že je zapnutá |
 | Chci začít od nuly | V *Vzhled a rozložení* → *Obnovit původní rozložení*; slovník v *Osobní slovník* → *Smazat celý slovník* |
 

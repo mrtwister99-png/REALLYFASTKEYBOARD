@@ -11,7 +11,9 @@
     <string name="voice_processing">Přepisuji…</string>
     <string name="voice_nothing">Nic jsem neslyšel</string>
     <string name="voice_failed">Diktování se nepovedlo (chyba %1$d)</string>
-    <string name="voice_unavailable">Offline rozpoznávání řeči v telefonu není dostupné</string>
+    <string name="voice_unavailable">Rozpoznávání řeči v telefonu není dostupné</string>
+    <string name="voice_retry">Zkouším jinou službu rozpoznávání – spusť diktování znovu</string>
+    <string name="voice_error_network">Služba rozpoznávání potřebuje internet</string>
     <string name="voice_permission">Pro diktování povol mikrofon</string>
     <string name="voice_preparing">Připravuji mikrofon…</string>
     <string name="voice_error_language">Offline jazyk pro diktování není v telefonu stažený (Nastavení telefonu, Hlasové zadávání)</string>
@@ -64,7 +66,7 @@
         <item>Symboly</item>
     </string-array>
 
-    <string name="settings_subtitle">Soukromá swipe klávesnice · vše offline</string>
+    <string name="settings_subtitle">Soukromá swipe klávesnice · bez přístupu k internetu</string>
     <string name="sec_setup">Aktivace</string>
     <string name="setup_enable">1. Povolit klávesnici v systému</string>
     <string name="setup_select">2. Vybrat fAZT! jako aktivní</string>
@@ -186,7 +188,7 @@
 
     <string name="backup_open">Záloha a obnovení</string>
     <string name="backup_how">Jak to funguje: „Uložit“ zapíše nastavení klávesnice, osobní slovník, opravy, makra, přizpůsobení swipe a záznam tahů do jednoho souboru. „Obnovit“ ho načte zpět: nastavení se přepíše (uložené styly 1–5 se sloučí s těmi, co už máš), slovník a makra se sloučí s tím, co už máš. Z historie schránky jsou v záloze jen připnuté položky (až 100).</string>
-    <string name="backup_privacy">Žádná data nikam neodcházejí: klávesnice nemá přístup k internetu a soubor ukládáš a načítáš sám, kam chceš. Vše zůstává jen u tebe. Makra a připnuté položky schránky můžeš při ukládání zašifrovat heslem; zbytek zálohy je čitelný, ukládej ji na bezpečné místo.</string>
+    <string name="backup_privacy">Žádná data nikam neodcházejí: klávesnice nemá přístup k internetu a soubor ukládáš a načítáš sám, kam chceš. Vše zůstává jen u tebe. Slovník s opravami, makra, připnuté položky schránky a záznam tahů můžeš při ukládání zašifrovat heslem; zbytek zálohy je čitelný, ukládej ji na bezpečné místo.</string>
     <string name="backup_export">Uložit nastavení klávesnice (export)</string>
     <string name="backup_import">Obnovit nastavení klávesnice (import)</string>
     <string name="backup_exported">Záloha uložena</string>
@@ -195,8 +197,8 @@
     <string name="backup_restore">Obnovit</string>
     <string name="backup_restored">Obnoveno, přijatých slov: %1$d</string>
     <string name="backup_restore_failed">Soubor není platná záloha fAZT!</string>
-    <string name="backup_seal_title">Zašifrovat makra a připnuté položky?</string>
-    <string name="backup_seal_info">Makra a připnuté položky schránky se uloží zašifrované heslem; zbytek zálohy zůstane čitelný. Heslo se nikde neukládá: když ho zapomeneš, makra a připnuté položky z této zálohy nejdou obnovit.</string>
+    <string name="backup_seal_title">Zašifrovat zálohu heslem?</string>
+    <string name="backup_seal_info">Slovník s opravami, makra, připnuté položky schránky a záznam tahů se uloží zašifrované heslem; nastavení, hlasové povely a přizpůsobení tahů zůstanou čitelné. Heslo se nikde neukládá: když ho zapomeneš, zašifrované části z této zálohy nejdou obnovit.</string>
     <string name="backup_password">Heslo</string>
     <string name="backup_password2">Heslo znovu</string>
     <string name="backup_seal_yes">Zašifrovat</string>
@@ -204,7 +206,7 @@
     <string name="backup_password_short">Heslo musí mít aspoň %1$d znaků</string>
     <string name="backup_password_mismatch">Hesla se neshodují</string>
     <string name="backup_unlock_title">Zašifrovaná záloha</string>
-    <string name="backup_unlock_info">Záloha obsahuje zašifrovaná makra a připnuté položky. Zadej heslo, nebo obnov jen zbytek.</string>
+    <string name="backup_unlock_info">Část zálohy je zašifrovaná (slovník, makra, připnuté položky, záznam tahů). Zadej heslo, nebo obnov jen zbytek.</string>
     <string name="backup_unlock">Odemknout</string>
     <string name="backup_unlock_skip">Bez nich</string>
     <string name="backup_wrong_password">Špatné heslo nebo poškozený soubor</string>
@@ -336,7 +338,7 @@
     <string name="about_tagline">Rychlá soukromá klávesnice</string>
     <string name="about_p1">Rychlá česko-anglická klávesnice s psaním tahem prstu přes písmena. Učí se tvoje slova a opravy.</string>
     <string name="about_p2">Diktování spustíš podržením Enteru, včetně vlastních hlasových povelů. K tomu makra se zkratkami a historie schránky.</string>
-    <string name="about_p3">Vzhled i rozložení kláves si přizpůsobíš podle sebe. Funguje bez internetu, bez reklam a bez telemetrie.</string>
+    <string name="about_p3">Vzhled i rozložení kláves si přizpůsobíš podle sebe. Klávesnice nemá přístup k internetu, žádné reklamy ani telemetrii; diktování zpracovává služba rozpoznávání řeči v telefonu, ta internet použít může.</string>
     <string name="about_p4">Data zůstávají v telefonu a můžeš je zálohovat do souboru.</string>
     <string name="voice_paused">Pozastaveno – klepni na ▶ a mluv dál</string>
     <string name="tab_locked">Zamčeno</string>

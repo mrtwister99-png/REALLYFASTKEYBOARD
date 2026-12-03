@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.89 – 2026-12-03
+Diktování opět funguje i přes službu rozpoznávání řeči Google a výchozí službu systému, když rozpoznávání přímo v telefonu neumí zvolený jazyk; tyto služby mohou zvuk posílat na internet. Heslem v záloze jde nově zašifrovat i slovník s opravami a záznam tahů, připravené styly nastaví neon v barvě svého akcentu a uložené profily ztratí dřívější výchozí obrys speciálních kláves.
+
 ## 1.88 – 2026-12-03
 Opravy po kontrole celé aplikace: obnova zálohy drží makra na správných klávesách, text makra se neukládá mezi opravy, tlačítko + nic nebere z polí pro hesla, smazané slovo se přestane nabízet, nová následující slova se učí i při plném seznamu, chyby v nabídce po podržení ?123, v Duchu, Plazmě a Řezu, výběr slotu při obnově zálohy, automatická šířka kláves, editor makra neztratí text, anglické texty, mrtvý kód pryč a CI zase prochází.
 

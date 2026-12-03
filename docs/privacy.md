@@ -33,15 +33,16 @@ Mezi opravy se neukládá text vložených maker.
 
 ## Diktování
 
-Diktování používá **výhradně rozpoznávání řeči přímo v tvém telefonu (offline)**. fAZT! nepoužívá žádnou službu Google ani výchozí službu systému, takže zvuk
-nikam neodchází. Když telefon offline rozpoznávání nebo stažený model češtiny nemá, diktování nepoběží (aplikace to napíše) a zvuk se nikam neposílá.
+Zvuk nepřepisuje fAZT!, ale **služba rozpoznávání řeči v tvém telefonu**. Aplikace je zkouší v tomto pořadí: rozpoznávání přímo v zařízení, služba aplikace
+Google, výchozí služba systému; příště začne tou, která naposledy fungovala. **Služba Google a výchozí služba systému mohou zvuk posílat na své servery** a řídí se
+vlastními zásadami ochrany soukromí. fAZT! sám přístup k internetu nemá a zvuk neukládá. Kdo nechce, aby zvuk mohl opustit telefon, ať diktování nepoužívá.
 Mikrofon se zapíná jen při diktování. Diktování lze v nastavení vypnout a oprávnění k mikrofonu kdykoli odebrat v systému.
 
 ## Zálohy
 
 - Systémová záloha Androidu a přenos dat do jiného zařízení jsou pro aplikaci **vypnuté**.
 - Vlastní záloha do souboru vzniká **jen na tvoje vyžádání** a ukládá se tam, kam ji uložíš. Obsahuje nastavení, slovník, opravy, makra, hlasové povely,
-  přizpůsobení tahů a (je-li zapnutý) záznam tahů. Nepřipnutá historie schránky v ní **není**, připnuté položky ano (spolu s makry a osobním slovníkem). Soubor je čitelný text (JSON). **Makra a připnuté položky schránky můžeš při ukládání zašifrovat heslem** (AES-256-GCM); heslo se nikde neukládá a bez něj tyto dvě části nejdou obnovit. Zbytek zálohy (nastavení, slovník, opravy, hlasové povely, přizpůsobení a záznam tahů) **zašifrovaný není**; chraň soubor jako jakýkoli soubor s osobními daty.
+  přizpůsobení tahů a (je-li zapnutý) záznam tahů. Nepřipnutá historie schránky v ní **není**, připnuté položky ano (spolu s makry a osobním slovníkem). Soubor je čitelný text (JSON). **Slovník s opravami, makra, připnuté položky schránky a záznam tahů můžeš při ukládání zašifrovat heslem** (AES-256-GCM); heslo se nikde neukládá a bez něj tyto části nejdou obnovit. Zbytek zálohy (nastavení, hlasové povely a přizpůsobení tahů) **zašifrovaný není**, stejně jako samostatný export záznamu tahů; chraň soubor jako jakýkoli soubor s osobními daty.
 
 ## Zabezpečení
 

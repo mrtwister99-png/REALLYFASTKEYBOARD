@@ -15,7 +15,9 @@
     <string name="voice_processing">Transcribing…</string>
     <string name="voice_nothing">Nothing heard</string>
     <string name="voice_failed">Dictation failed (error %1$d)</string>
-    <string name="voice_unavailable">Offline speech recognition is not available on this phone</string>
+    <string name="voice_unavailable">Speech recognition is not available on this phone</string>
+    <string name="voice_retry">Trying another recognition service – start dictation again</string>
+    <string name="voice_error_network">The recognition service needs internet</string>
     <string name="voice_permission">Allow the microphone to dictate</string>
     <string name="voice_preparing">Preparing microphone…</string>
     <string name="voice_error_language">The offline language is not downloaded on this phone (phone settings, Voice input)</string>
@@ -68,7 +70,7 @@
         <item>Symbols</item>
     </string-array>
 
-    <string name="settings_subtitle">Private swipe keyboard · fully offline</string>
+    <string name="settings_subtitle">Private swipe keyboard · no internet access</string>
     <string name="sec_setup">Setup</string>
     <string name="setup_enable">1. Enable the keyboard in system settings</string>
     <string name="setup_select">2. Select fAZT! as active</string>
@@ -190,7 +192,7 @@
 
     <string name="backup_open">Backup and restore</string>
     <string name="backup_how">How it works: “Save” writes the keyboard settings, personal dictionary, corrections, macros, swipe adaptation and the swipe log into one file. “Restore” loads it back: settings are overwritten (saved styles 1–5 are merged with yours), dictionary and macros are merged with what you already have. From the clipboard history, only pinned items (up to 100) are included.</string>
-    <string name="backup_privacy">No data goes anywhere: the keyboard has no internet access and you save and load the file yourself, wherever you like. Everything stays with you. Macros and pinned clipboard items can be encrypted with a password when saving; the rest of the backup is readable, keep it somewhere safe.</string>
+    <string name="backup_privacy">No data goes anywhere: the keyboard has no internet access and you save and load the file yourself, wherever you like. Everything stays with you. The dictionary with corrections, macros, pinned clipboard items and the swipe log can be encrypted with a password when saving; the rest of the backup is readable, keep it somewhere safe.</string>
     <string name="backup_export">Save keyboard settings (export)</string>
     <string name="backup_import">Restore keyboard settings (import)</string>
     <string name="backup_exported">Backup saved</string>
@@ -199,8 +201,8 @@
     <string name="backup_restore">Restore</string>
     <string name="backup_restored">Restored. Words imported: %1$d</string>
     <string name="backup_restore_failed">The file is not a valid fAZT! backup</string>
-    <string name="backup_seal_title">Encrypt macros and pinned items?</string>
-    <string name="backup_seal_info">Macros and pinned clipboard items are saved encrypted with a password; the rest of the backup stays readable. The password is not stored anywhere: if you forget it, the macros and pinned items in this backup cannot be restored.</string>
+    <string name="backup_seal_title">Encrypt the backup with a password?</string>
+    <string name="backup_seal_info">The dictionary with corrections, macros, pinned clipboard items and the swipe log are saved encrypted with a password; settings, voice commands and swipe adaptation stay readable. The password is not stored anywhere: if you forget it, the encrypted parts of this backup cannot be restored.</string>
     <string name="backup_password">Password</string>
     <string name="backup_password2">Password again</string>
     <string name="backup_seal_yes">Encrypt</string>
@@ -208,7 +210,7 @@
     <string name="backup_password_short">The password needs at least %1$d characters</string>
     <string name="backup_password_mismatch">The passwords do not match</string>
     <string name="backup_unlock_title">Encrypted backup</string>
-    <string name="backup_unlock_info">The backup contains encrypted macros and pinned items. Enter the password, or restore only the rest.</string>
+    <string name="backup_unlock_info">Part of the backup is encrypted (dictionary, macros, pinned items, swipe log). Enter the password, or restore only the rest.</string>
     <string name="backup_unlock">Unlock</string>
     <string name="backup_unlock_skip">Without them</string>
     <string name="backup_wrong_password">Wrong password or damaged file</string>
@@ -336,7 +338,7 @@
     <string name="about_tagline">A fast, private keyboard</string>
     <string name="about_p1">A fast Czech and English keyboard with swipe typing across the letters. It learns your words and corrections.</string>
     <string name="about_p2">Start dictation by holding Enter, with your own voice commands. Plus macros with shortcuts and a clipboard history.</string>
-    <string name="about_p3">Customize both the look and the key layout. Works offline, with no ads and no telemetry.</string>
+    <string name="about_p3">Customize both the look and the key layout. The keyboard has no internet access, no ads and no telemetry; dictation is handled by the phone\'s speech recognition service, which may use the internet.</string>
     <string name="about_p4">Your data stays on the phone and can be backed up to a file.</string>
     <string name="voice_paused">Paused – tap ▶ to continue</string>
     <string name="tab_locked">Locked</string>
