@@ -428,7 +428,7 @@
     <string name="trail_kind_press">Press in</string>
     <string name="trail_kind_wave">Wave</string>
     <string name="trail_kind_domino">Domino</string>
-    <string name="trail_extra_hint">Only one trail applies: the one picked here replaces the choice in Swipe and keys are not colored. Press in: crossed keys sink. Wave: a bump follows your finger. Domino: after you lift your finger, keys hop in swipe order.</string>
+    <string name="trail_extra_hint">Only one trail applies: the one picked here replaces the choice in Swipe. Trail colors apply to all of them. Press in: crossed keys sink. Wave: a bump follows your finger. Domino: after you lift your finger, keys hop in swipe order.</string>
     <string name="trail_lift_hint">Keys crossed by the swipe rise, stay up for a moment and then sink back.</string>
     <string name="sec_waiting_color2">Second color</string>
     <string name="color2_grad">Gradient</string>

@@ -1004,6 +1004,7 @@ class KeyboardView(context: Context) : View(context) {
         trailCol2 = Theme.parse(s.trailColor2, 0) and 0x00FFFFFF
         outlinePassedCol = Theme.parse(s.outlinePassedColor, 0)
         outlineW = s.outlineWidthDp * density
+        fillMissingFirstColors()
          outlineOn = outlineCol != 0 || digitOutlineCol != 0 || outlineTapCol != 0 || outlinePassedCol != 0 || outlinePassedCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0 || specialOutline
         glowRainbow = s.glowColor == Theme.RAINBOW
         glowColor = if (glowRainbow) Theme.RAINBOW_COLORS[0] else Theme.parse(s.glowColor, 0xFF0080FF.toInt())
@@ -1034,6 +1035,24 @@ class KeyboardView(context: Context) : View(context) {
             altsSelFg = theme.onAccent
         }
         updateMetrics()
+    }
+
+    /**
+     * Druha barva funguje i bez prvni: misto chybejici prvni se doplni nenapadny zaklad (stejne jako u barvy
+     * klaves cislic), takze vysledek je jen o neco slabsi.
+     */
+    private fun fillMissingFirstColors() {
+        val soft = Theme.blend(theme.background, theme.text, 0.2f)
+        // Obrys cislic drive nez obecny obrys: bez vlastniho si ho bere z obecneho, jen kdyz ten je zadany.
+        if (digitOutlineCol == 0 && outlineCol == 0 && (digitOutlineCol2 != 0 || digitOutlineRainbow)) digitOutlineCol = soft
+        if (outlineCol == 0 && (outlineCol2 != 0 || outlineRainbow)) outlineCol = soft
+        if (outlineTapCol == 0 && outlineTapCol2 != 0) outlineTapCol = soft
+        if (traceOutCol == 0 && traceOutCol2 != 0) traceOutCol = soft
+        if (outlinePassedCol == 0 && outlinePassedCol2 != 0) outlinePassedCol = soft
+        if (tapTextCol == 0 && tapTextCol2 != 0) tapTextCol = theme.text
+        if (traceTextCol == 0 && traceTextCol2 != 0) traceTextCol = theme.text
+        if (passedTextCol == 0 && passedTextCol2 != 0) passedTextCol = theme.text
+        if (passedKeyCol == 0 && traceKeyCol2 != 0) passedKeyCol = Theme.blend(theme.key, theme.accent, 0.55f)
     }
 
     /** Vzdalenost dvou barev v RGB (0..441). */
@@ -1811,6 +1830,8 @@ class KeyboardView(context: Context) : View(context) {
         }
     }
 
+    private fun secondKeyFill(k: Key): Boolean = (keyCol2 != 0 || keyRainbow) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
+
     /** Jedna klavesa se vsemi efekty. */
     private fun drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, radius: Float, upper: Boolean) {
         val p = if (k.changedAt == 0L) 0f else pressAmount(k, now)
@@ -1874,7 +1895,8 @@ class KeyboardView(context: Context) : View(context) {
             else -> theme.keySpecial
         }
         val shader = if (digitOwn) digitKeyShader else keyShader
-        curFill = keyFill || digitOwn
+        // Druha barva klaves (i duha) vyplni pismena a mezernik i bez prvni barvy klaves.
+        curFill = keyFill || digitOwn || secondKeyFill(k)
         gradKey = curFill && shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
         // Rez: klavesa se rozpuli, pulky odletí a po prodleve se klavesa narodi znovu (cutS = meritko klavesy).
         var cutT = -1L
@@ -2621,7 +2643,7 @@ class KeyboardView(context: Context) : View(context) {
             if (half == 0) canvas.clipRect(cx - big, cy - big, cx, cy + big) else canvas.clipRect(cx, cy - big, cx + big, cy + big)
             canvas.rotate(-k.cutTilt, cx, cy)
             // Klavesa bez vyplne: rozpuli se jen znak.
-            if (keyFill || (k.isDigit && (digitKeyCol != 0 || digitKeyCol2 != 0))) {
+            if (keyFill || secondKeyFill(k) || (k.isDigit && (digitKeyCol != 0 || digitKeyCol2 != 0))) {
                 fill.color = (color and 0x00FFFFFF) or (a shl 24)
                 rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
                 canvas.drawRoundRect(rect, radius, radius, fill)
@@ -3021,9 +3043,6 @@ class KeyboardView(context: Context) : View(context) {
         dominoCount = 0
         for (k in keys) k.liftAt = 0L
     }
-
-    /** Obarveni projetych klaves plati jen bez jine stopy. */
-    internal fun traceColors(): Boolean = glowEnabled && (trailMotion == MOTION_NONE || trailMotion == MOTION_LIFT)
 
     /** Zacatek tahu. */
     internal fun motionStart() {

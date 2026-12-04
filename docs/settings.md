@@ -135,6 +135,8 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 
 ## Druhé barvy
 
+Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný základ, takže výsledek je o něco slabší.
+
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves: přechod shora (barva klávesy) dolů. | 2. Barvy → II |
@@ -178,7 +180,7 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 | `color2_tap` | `grad` | `grad` / `next` | Druhá barva znaku a obrysu po klepnutí. | Waiting → Druhá barva |
 | `color2_swipe` | `next` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Waiting → Druhá barva |
 | `color2_done` | `next` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Waiting → Druhá barva |
-| `trail_extra` | `none` | `none` / `press` / `wave` / `domino` | Jiná stopa: Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí volbu ze Swipe → II (`trail_lift` se vypne) a klávesy se při tahu neobarvují. | Waiting → Stopa |
+| `trail_extra` | `none` | `none` / `press` / `wave` / `domino` | Jiná stopa: Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí volbu ze Swipe → II (`trail_lift` se vypne). Barvy stopy ze Swipe platí pro všechny stejně. | Waiting → Stopa |
 | `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Waiting → Znak |
 | `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). | Waiting → Znak |
 | `bg_grad_dir`, `text_grad_dir`, `key_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, znaky a klávesy. | Waiting → Začátek přechodu |

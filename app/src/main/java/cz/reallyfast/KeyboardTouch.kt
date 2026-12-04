@@ -254,7 +254,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
                 k.tapAt = 0L
                 undoPaint(k)
                 endPreview()
-                if (traceColors()) {
+                if (glowEnabled) {
                     startRipple(k, downX, downY)
                     markPassed(k)
                     keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
@@ -265,7 +265,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
         }
         T_SWIPE -> {
             motionAt(x, y)
-            if (traceColors()) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
+            if (glowEnabled) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
             trailCount = sampleCount
             invalidate()
         }

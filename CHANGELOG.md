@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.95 – 2026-12-05
+Všechny druhé barvy fungují i bez první (jen slaběji, jako u kláves čísel) a barvy stopy platí i pro Zamáčknutí, Vlnu a Domino.
+
 ## 1.94 – 2026-12-04
 Ve Waiting jsou tři nové stopy (Zamáčknutí, Vlna, Domino); platí vždy jen jedna stopa, takže vybraná ve Waiting nahradí Klasickou i Zdvih ze Swipe → II.
 

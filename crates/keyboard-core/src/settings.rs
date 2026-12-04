@@ -258,7 +258,7 @@ pub struct Settings {
     pub color2_done: String,
     /// Zdvih: klavesy projete tahem se nadzvednou a po chvili klesnou.
     pub trail_lift: bool,
-    /// Jina stopa misto obarveni a zdvihu: "none", "press", "wave", "domino".
+    /// Jina stopa misto zdvihu: "none", "press", "wave", "domino".
     pub trail_extra: String,
     /// Barva obrysu znaku (prazdna = barva obrysu klavesy, jinak akcent).
     pub char_outline_color: String,

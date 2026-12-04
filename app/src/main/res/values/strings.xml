@@ -428,7 +428,7 @@
     <string name="trail_kind_press">Zamáčknutí</string>
     <string name="trail_kind_wave">Vlna</string>
     <string name="trail_kind_domino">Domino</string>
-    <string name="trail_extra_hint">Platí vždy jen jedna stopa: vybraná tady nahradí volbu ze Swipe, klávesy se pak neobarvují. Zamáčknutí: projeté klávesy zapadnou. Vlna: za prstem se přelévá hrb. Domino: po puštění prstu klávesy poskočí v pořadí tahu.</string>
+    <string name="trail_extra_hint">Platí vždy jen jedna stopa: vybraná tady nahradí volbu ze Swipe. Barvy stopy platí pro všechny stejně. Zamáčknutí: projeté klávesy zapadnou. Vlna: za prstem se přelévá hrb. Domino: po puštění prstu klávesy poskočí v pořadí tahu.</string>
     <string name="trail_lift_hint">Klávesy projeté tahem se nadzvednou, chvíli drží nahoře a pak klesnou.</string>
     <string name="sec_waiting_color2">Druhá barva</string>
     <string name="color2_grad">Přechod</string>

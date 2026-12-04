@@ -231,7 +231,7 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
 /** Waiting jako posledni kategorie (IV), porad zamcena: obrys znaku (ano / ne, barva) a zacatek prechodu druhych barev. */
 internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
     var s = section(box, getString(R.string.trail_kind))
-    // Jina stopa nahradi volbu ze Swipe II (plati vzdy jen jedna).
+    // Jina stopa nahradi volbu ze Swipe II (plati vzdy jen jeden pohyb); barvy stopy plati pro vsechny.
     dropdownRow(s, R.string.trail_kind, listOf("none", "press", "wave", "domino"),
         listOf(getString(R.string.anim_none), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino)),
         { RustBridge.settings.json.optString("trail_extra", "none") },
