@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.90.1 – 2026-12-04
+Stopa za prstem má délku podle dráhy (asi pět kláves) místo pevného počtu vzorků dotyku, takže ji při tahu neschová prst; platí pro všechny vzhledy čáry. Barvy projetých kláves, otočeného písmene a červené výplně mazání už nemizí skokem, ale plynule.
+
 ## 1.90 – 2026-12-04
 Smazání makra se ptá na potvrzení, stav jádra v O aplikaci a názvy exportovaných souborů jsou i anglicky, opravené texty (Čára, profily místo stylů u zálohy) a verze jádra sedí s verzí aplikace; efekt Výbuch je přepsaný tak, aby méně zatěžoval grafický čip (úspora zatím nezměřena), a KeyboardView a Appearance jsou rozdělené do menších souborů beze změny chování.
 

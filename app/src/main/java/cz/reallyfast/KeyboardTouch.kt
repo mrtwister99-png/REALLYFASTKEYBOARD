@@ -17,7 +17,7 @@ import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
 import cz.reallyfast.KeyboardView.Companion.SHIFT_OFF
 import cz.reallyfast.KeyboardView.Companion.TRAIL_BURST_MS
 import cz.reallyfast.KeyboardView.Companion.TRAIL_BURST_N
-import cz.reallyfast.KeyboardView.Companion.TRAIL_POINTS
+import cz.reallyfast.KeyboardView.Companion.BURST_POINTS
 import cz.reallyfast.KeyboardView.Companion.T_BACKSPACE
 import cz.reallyfast.KeyboardView.Companion.T_CONSUMED
 import cz.reallyfast.KeyboardView.Companion.T_MENU
@@ -74,7 +74,7 @@ internal fun KeyboardView.badPulse(start: Key) {
 /** Rozprsknuti cary: z 32 bodu podel poslednich vzorku cary se rozletí jiskry. */
 internal fun KeyboardView.startBurst(now: Long) {
     if (!animate || !drawTrailEnabled || burstFx == null || trailCount < 2) return
-    val first = max(0, trailCount - TRAIL_POINTS)
+    val first = max(0, trailCount - BURST_POINTS)
     val n = trailCount - first
     var minX = Float.MAX_VALUE
     var minY = Float.MAX_VALUE
@@ -129,7 +129,7 @@ internal fun KeyboardView.cancelTouch() {
     val endAt = SystemClock.uptimeMillis()
     for (k in keys) {
         // Projete klavesy po konci tahu doznivaji (casova znacka je predalokovana v klavese).
-        if (k.passed && touchMode == T_SWIPE && passFx) k.passedFadeAt = endAt
+        if (k.passed && touchMode == T_SWIPE) k.passedFadeAt = endAt
         k.passed = false
     }
     if (touchMode == T_SWIPE) {

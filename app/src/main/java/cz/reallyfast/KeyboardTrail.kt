@@ -9,12 +9,34 @@ import cz.reallyfast.KeyboardView.Companion.FIRE_MID
 import cz.reallyfast.KeyboardView.Companion.FIRE_OUT_MS
 import cz.reallyfast.KeyboardView.Companion.FIRE_POINTS
 import cz.reallyfast.KeyboardView.Companion.TRAIL_FADE_MS
+import cz.reallyfast.KeyboardView.Companion.TRAIL_LENGTH_DP
 import cz.reallyfast.KeyboardView.Companion.TRAIL_POINTS
 import cz.reallyfast.KeyboardView.Companion.T_SWIPE
 import cz.reallyfast.KeyboardView.Companion.WHITE
 import kotlin.math.max
+import kotlin.math.sqrt
 
 // Kresleni stopy za prstem (cara, pixely, carkovana, ohen).
+
+/**
+ * Prvni vzorek viditelne stopy: od prstu zpet, dokud draha nedosahne TRAIL_LENGTH_DP (nejvys `maxPoints` vzorku).
+ * Delka se meri po draze, ne poctem vzorku: dotyk hlasi stovky vzorku za sekundu a stopa z par desitek vzorku by
+ * zustala schovana pod prstem. Ukazka v nastaveni (trailHeld) se kresli cela. Bez alokace.
+ */
+internal fun KeyboardView.trailStart(maxPoints: Int): Int {
+    val lowest = max(0, trailCount - maxPoints)
+    if (trailHeld) return lowest
+    val limit = TRAIL_LENGTH_DP * density
+    var length = 0f
+    var i = trailCount - 1
+    while (i > lowest && length < limit) {
+        val dx = samples[i * 3] - samples[(i - 1) * 3]
+        val dy = samples[i * 3 + 1] - samples[(i - 1) * 3 + 1]
+        length += sqrt(dx * dx + dy * dy)
+        i--
+    }
+    return i
+}
 
 /**
  * Stopa za prstem: zuzuje se a blednne smerem k ocasu. Po zvednuti prstu jeste kratce
@@ -33,7 +55,7 @@ internal fun KeyboardView.drawTrail(canvas: Canvas, now: Long): Boolean {
         trailCount = 0
         return false
     }
-    val first = max(0, trailCount - TRAIL_POINTS)
+    val first = trailStart(TRAIL_POINTS)
     val span = (trailCount - first).toFloat()
     val rgb = trailCol
     stroke.style = Paint.Style.STROKE
@@ -65,7 +87,7 @@ internal fun KeyboardView.drawPixelTrail(canvas: Canvas, now: Long): Boolean {
     val fade = if (touchMode == T_SWIPE || trailHeld) 1f else { if (!animate) return false; 1f - (now - trailEndedAt) / TRAIL_FADE_MS }
     if (fade <= 0f) { trailCount = 0; return false }
     val s = (3f + trailWidthDp * 0.9f) * density
-    val first = max(0, trailCount - TRAIL_POINTS)
+    val first = trailStart(TRAIL_POINTS)
     for (i in first until trailCount) {
         val f = (i - first) / max(1f, (trailCount - first).toFloat())
         val x = samples[i * 3]; val y = samples[i * 3 + 1]
@@ -80,7 +102,7 @@ internal fun KeyboardView.drawPixelTrail(canvas: Canvas, now: Long): Boolean {
 internal fun KeyboardView.drawDashedTrail(canvas: Canvas, now: Long): Boolean {
     val fade = if (touchMode == T_SWIPE || trailHeld) 1f else { if (!animate) return false; 1f - (now - trailEndedAt) / TRAIL_FADE_MS }
     if (fade <= 0f) { trailCount = 0; return false }
-    val first = max(0, trailCount - TRAIL_POINTS)
+    val first = trailStart(TRAIL_POINTS)
     val span = (trailCount - first).toFloat()
     stroke.style = Paint.Style.STROKE
     stroke.strokeCap = Paint.Cap.ROUND
@@ -110,7 +132,7 @@ internal fun KeyboardView.drawFire(canvas: Canvas, now: Long): Boolean {
             return false
         }
     }
-    val first = max(0, trailCount - FIRE_POINTS)
+    val first = trailStart(FIRE_POINTS)
     val span = (trailCount - first).toFloat()
     val bucket = (now / FIRE_FLICKER_MS).toInt()
     val life = 1f - burn

@@ -191,8 +191,11 @@ class KeyboardView(context: Context) : View(context) {
         private const val PREVIEW_IN_MS = 60f
         private const val PREVIEW_OUT_MS = 90f
         internal const val TRAIL_FADE_MS = 180f
-        internal const val TRAIL_POINTS = 56
+        /** Delka viditelne stopy za prstem (asi 5 klaves) a nejvyssi pocet vzorku, ze kterych se kresli. */
+        internal const val TRAIL_LENGTH_DP = 220f
+        internal const val TRAIL_POINTS = 240
         internal const val MAX_SAMPLES = 2000
+        internal const val BURST_POINTS = 56
 
         internal const val T_NONE = 0
         internal const val T_TAP = 1
@@ -271,7 +274,7 @@ class KeyboardView(context: Context) : View(context) {
         private const val POP_SPARK_END_MS = POP_SPARK_MAX_DELAY_MS + POP_SPARK_MIN_LIFE_MS + POP_SPARK_LIFE_SPAN_MS
         private const val POP_TOTAL_MS = POP_SPARK_END_MS.toLong()
         // Horici cara: okno poslednich bodu stopy, doba dohoreni po zvednuti prstu a prodleva plamenu (zmena nahody).
-        internal const val FIRE_POINTS = 70
+        internal const val FIRE_POINTS = 140
         internal const val FIRE_OUT_MS = 900f
         internal const val FIRE_FLICKER_MS = 70L
         internal const val FIRE_HOT = 0xFFFFE070.toInt()
@@ -595,8 +598,6 @@ class KeyboardView(context: Context) : View(context) {
     private var traceTextCol2 = 0
     private var passedTextCol2 = 0
     private var outlinePassedCol2 = 0
-    // Je zadana nejaka barva projetych klaves (znak, obrys, klavesa): po tahu doznivaji.
-    internal var passFx = false
     private var passCounter = 0
     private var outlineW = 2f * density
     private var outlineShader: LinearGradient? = null
@@ -736,6 +737,13 @@ class KeyboardView(context: Context) : View(context) {
         savedBannerStart = SystemClock.uptimeMillis()
         invalidate()
     }
+    /** Sila barvy otaceneho pismene: pri otaceni zpet plynule mizi do vychozi barvy. */
+    private fun flipStrength(k: Key, now: Long): Float {
+        val up = abs(k.flipTarget) / 10f * 30L
+        val back = now - k.flipAt - up - 250L
+        return if (back <= 0f) 1f else (1f - back / up).coerceIn(0f, 1f)
+    }
+
     /** Rotace pismenka po uspesnem tahu (styl "otoceni"): cil 90-180 stupnu na jednu stranu, krok 10 stupnu, vydrz 0,25 s, zpet. */
    private fun flipRotation(k: Key, now: Long): Float {
         if (k.flipAt == 0L) return 0f
@@ -950,7 +958,6 @@ class KeyboardView(context: Context) : View(context) {
         outlinePassedCol = Theme.parse(s.outlinePassedColor, 0)
         outlineW = s.outlineWidthDp * density
          outlineOn = outlineCol != 0 || digitOutlineCol != 0 || outlineTapCol != 0 || outlinePassedCol != 0 || outlinePassedCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0 || specialOutline
-        passFx = passedKeyCol != 0 || traceKeyCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0 || traceTextCol != 0 || traceTextCol2 != 0
         glowRainbow = s.glowColor == Theme.RAINBOW
         glowColor = if (glowRainbow) Theme.RAINBOW_COLORS[0] else Theme.parse(s.glowColor, 0xFF0080FF.toInt())
         glowText = textOn(glowColor)
@@ -1790,7 +1797,8 @@ class KeyboardView(context: Context) : View(context) {
             } else if (k.passedFadeAt != 0L) {
                 val pk = passAlt(k, passedKeyCol, traceKeyCol2)
                 val pkf = 1f - (now - k.passedFadeAt) / PASSED_FADE_MS
-                if (pk != 0 && pkf > 0f) keyColor = tint(keyColor, pk, pkf)
+                // Bez vlastni barvy stopy se stejne plynule ztraci vychozi zvyrazneni akcentem.
+                if (pkf > 0f) keyColor = if (pk != 0) tint(keyColor, pk, pkf) else tint(keyColor, theme.accent, 0.55f * pkf)
             }
             val glow = if (glowActive && !glowFill) glowAmount(ki, now) else 0f
             val fillSide = if (glowActive && glowFill) glowSide[ki] else -1
@@ -1982,7 +1990,7 @@ class KeyboardView(context: Context) : View(context) {
             }
             if (deleteFillStart != 0L && deleteKey === k) {
                 val dt = now - deleteFillStart
-                if (dt >= 700L) { deleteFillStart = 0L; deleteKey = null } else { animating = true; val fillQ = (dt / 300f).coerceIn(0f, 1f); val h = hh * 2f; fill.color = (0xFFFF3B30.toInt() and 0x00FFFFFF) or ((255f * 0.85f).toInt() shl 24); canvas.save(); canvas.clipRect(cx - hw, cy + hh - h * fillQ, cx + hw, cy + hh); canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh,radius, radius, fill); canvas.restore() }
+                if (dt >= 700L) { deleteFillStart = 0L; deleteKey = null } else { animating = true; val fillQ = (dt / 300f).coerceIn(0f, 1f); val h = hh * 2f; fill.color = (0xFFFF3B30.toInt() and 0x00FFFFFF) or ((255f * 0.85f * ((700L - dt) / 300f).coerceIn(0f, 1f)).toInt() shl 24); canvas.save(); canvas.clipRect(cx - hw, cy + hh - h * fillQ, cx + hw, cy + hh); canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh,radius, radius, fill); canvas.restore() }
             }
             val baseFg = when {
                 // Bez vyplne je Enter a Caps Lock poznat podle znaku v barve akcentu.
@@ -1999,6 +2007,7 @@ class KeyboardView(context: Context) : View(context) {
                 if (ttc != 0) fg = ttc
             } else if (passedFade > 0f) {
                 // Doznivani znaku stopy po zvednuti prstu, stejne jako u klavesy a obrysu.
+                fg = Theme.blend(fg, theme.onAccent, 0.55f * passedFade)
                 val ttc = passAlt(k, traceTextCol, traceTextCol2)
                 if (ttc != 0) fg = Theme.blend(fg, ttc, passedFade)
             }
@@ -2010,7 +2019,7 @@ class KeyboardView(context: Context) : View(context) {
                 if (stc != 0) fg = Theme.blend(fg, stc, succAmt)
             }
             if (neonA > 0f) fg = Theme.blend(fg, if (k.neonCol != 0) textOn(k.neonCol) else neonText, neonA)
-            if (k.flipAt != 0L && now >= k.flipAt) fg = flipColor(k)
+            if (k.flipAt != 0L && now >= k.flipAt) fg = Theme.blend(fg, flipColor(k), flipStrength(k, now))
             if (tapF > 0f && tapTextCol != 0) {
                 val ttc = if (k.tapTxt != 0) k.tapTxt else tapTextCol
                 fg = if (tapF >= 1f) ttc else Theme.blend(fg, ttc, tapF)

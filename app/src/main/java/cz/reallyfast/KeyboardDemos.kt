@@ -196,9 +196,8 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
         trailEndedAt = endAt
         startBurst(endAt)
         // Po konci tahu prejete klavesy doznivaji, stejne jako po skutecnem tahu.
-        val fade = passFx
         for (k in pts) {
-            if (k.passed && fade) k.passedFadeAt = endAt
+            if (k.passed) k.passedFadeAt = endAt
             k.passed = false
         }
         invalidate()
