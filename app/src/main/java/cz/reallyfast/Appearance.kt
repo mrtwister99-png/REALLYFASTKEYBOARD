@@ -473,11 +473,16 @@ class AppearanceActivity : SettingsScreen() {
 
     override fun onResume() {
         super.onResume()
-        Lantern.onLit = {
-            extraOpen = true
-            catDefs.lastOrNull()?.locked = false
-            confirmDialog(getString(R.string.downgrade_done), getString(R.string.notice_ok), null, false, 0xFF22C55E.toInt()) { expandCat(6) }
+        val notice = {
+            if (Lantern.smoke(this)) {
+                extraOpen = true
+                catDefs.lastOrNull()?.locked = false
+                confirmDialog(getString(R.string.downgrade_done), getString(R.string.notice_ok), null, false, 0xFF22C55E.toInt()) { expandCat(6) }
+            }
         }
+        Lantern.onLit = notice
+        // Postup dokonceny mimo tuhle obrazovku (psanim): zprava pocka sem.
+        ui.post { notice() }
         ui.removeCallbacks(dotsRun)
         ui.postDelayed(dotsRun, 1000L)
         // Po navratu z plochy se zkusebni rezim kategorii obnovi (onPause ho vypina).
@@ -1390,7 +1395,7 @@ repeat(def.levels.size) {
         "key_popup", "popup_color" -> DEMO_POPUP
         "alts_color" -> DEMO_ALTS
         "animations" -> DEMO_PRESS
-        "swipe_trail", "trail_style", "trail_color", "trail_color2", "trail_width_dp",
+        "swipe_trail", "trail_lift", "trail_style", "trail_color", "trail_color2", "trail_width_dp",
         "passed_text_color", "outline_passed_color",
         "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
         "glow_style", "glow_color", "glow_color2", "swipe_glow" -> DEMO_GLOW

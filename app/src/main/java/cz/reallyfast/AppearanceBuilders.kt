@@ -225,7 +225,10 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
 
 /** Waiting jako posledni kategorie (IV), porad zamcena: obrys znaku (ano / ne, barva) a zacatek prechodu druhych barev. */
 internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
-    var s = section(box, getString(R.string.sec_waiting_char))
+    var s = section(box, getString(R.string.sec_waiting_effects))
+    switchRow(s, R.string.hold_fill, "hold_fill", hintRes = R.string.hold_fill_hint)
+    switchRow(s, R.string.trail_lift, "trail_lift", hintRes = R.string.trail_lift_hint)
+    s = section(box, getString(R.string.sec_waiting_char))
     switchRow(s, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)
     colorRow(s, R.string.waiting_char_outline_color, "char_outline_color", allowAuto = true)
     s = section(box, getString(R.string.sec_waiting_second))

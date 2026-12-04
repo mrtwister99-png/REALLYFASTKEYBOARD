@@ -2,8 +2,6 @@ package cz.reallyfast
 
 import android.annotation.TargetApi
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RuntimeShader
 
 /**
  * Vypln po tahu: klavesa se od zvolene strany (`side`: 0 zleva, 1 zprava, 2 zdola, 3 shora) zaplni barvou z 0 na 100 %
@@ -11,13 +9,7 @@ import android.graphics.RuntimeShader
  * Orezano na zaobleny tvar klavesy.
  */
 @TargetApi(33)
-class FillFx {
-    private val shader = RuntimeShader(SRC)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    init {
-        paint.shader = shader
-    }
+class FillFx : ShaderFx(SRC) {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, side: Int, color: Int) {
         shader.setFloatUniform("size", w, h)
@@ -26,10 +18,7 @@ class FillFx {
         shader.setFloatUniform("a", a)
         shader.setFloatUniform("side", side.toFloat())
         shader.setRgb("c", color)
-        canvas.save()
-        canvas.translate(left, top)
-        canvas.drawRect(0f, 0f, w, h, paint)
-        canvas.restore()
+        area(canvas, left, top, 0f, 0f, w, h)
     }
 
     private companion object {

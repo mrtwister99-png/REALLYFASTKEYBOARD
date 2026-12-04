@@ -135,6 +135,8 @@ class Settings(val json: JSONObject) {
     val outlinePassedColor2: String get() = json.optString("outline_passed_color2", "")
     val outlinePassedColor: String get() = json.optString("outline_passed_color", "")
     val outlineWidthDp: Int get() = json.optInt("outline_width_dp", 2).coerceIn(1, 6)
+    val holdFill: Boolean get() = json.optBoolean("hold_fill", false)
+    val trailLift: Boolean get() = json.optBoolean("trail_lift", false)
     val charOutline: Boolean get() = json.optBoolean("char_outline", false)
     val charOutlineColor: String get() = json.optString("char_outline_color", "")
 

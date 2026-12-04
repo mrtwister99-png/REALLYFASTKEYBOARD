@@ -6,11 +6,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Test postupu odemykani (cisty automat bez Androidu). */
+/** Test postupu (cisty automat bez Androidu). */
 class LanternTest {
     private class Mem : Lantern.Store {
         override var rank = 0
         override var lit = false
+        override var ash = ""
     }
 
     private var finishedCount = 0
@@ -18,98 +19,83 @@ class LanternTest {
     private val walk = Lantern.Walk(store) { finishedCount++ }
 
     private fun base() = JSONObject()
-        .put("swap_shift_delete", false).put("key_map", JSONObject()).put("trail_style", "line")
-        .put("swipe_glow", true).put("glow_style", "neon").put("key_glow", true).put("tap_effect", "neon")
-        .put("neon_color", "#0080FF").put("outline_width_dp", 2).put("digit_text_color", "")
-        .put("hint_percent", 100).put("macro_key", "right").put("trail_width_dp", 4)
+        .put("key_map", JSONObject()).put("trail_width_dp", 4).put("tap_text_color2", "").put("digit_text_color", "")
 
     private var cur = base()
 
-    /** Provede jednu zmenu nastaveni. */
     private fun change(key: String, value: Any) {
         val to = JSONObject(cur.toString()).put(key, value)
         walk.moved(cur, to)
         cur = to
     }
 
-    /** Prida do mapy klaves dalsi dvojici a puvodni necha (stejne jako obrazovka rozlozeni). */
-    private fun trade(a: String, b: String) {
-        val m = JSONObject(cur.optJSONObject("key_map")?.toString() ?: "{}")
-        change("key_map", m.put(a, b).put(b, a))
-    }
-
-    /** Provede kroky 1 az n. */
     private fun steps(n: Int) {
-        val all = listOf(
-            { trade("k", "l") },
-            { change("swap_shift_delete", true) },
-            { trade("<", ">") },
-            { change("trail_style", "fire") },
-            { change("trail_width_dp", 11) },
-            { change("tap_effect", "cut") },
-            { change("neon_color", "#000000") },
-            { change("outline_width_dp", 5) },
-            { change("digit_text_color", "#FFFFFF") },
-            { change("hint_percent", 60) },
-            { change("macro_key", "hidden") },
+        val all = listOf<() -> Unit>(
+            { change("key_map", JSONObject().put("%", "?").put("?", "%")) },
+            { change("trail_width_dp", 10) },
+            { walk.face() },
+            { change("tap_text_color2", "#0E009A") },
+            { change("digit_text_color", "#010000") },
+            { walk.jotted("Downgrade", "Jopryne", "/ok") },
+            { walk.echoed("jopryne jopryne ") },
         )
         for (i in 0 until n) all[i]()
     }
 
     @Test
-    fun fullWalkUnlocks() {
-        steps(10)
-        assertEquals(10, store.rank)
-        assertFalse(store.lit)
-        steps(11)
-        assertTrue(store.lit)
-        assertEquals(1, finishedCount)
-    }
-
-    @Test
-    fun outOfOrderChangesAreIgnored() {
-        change("macro_key", "hidden")
-        change("hint_percent", 60)
-        assertEquals(0, store.rank)
-        steps(3)
-        assertEquals(3, store.rank)
-        change("hint_percent", 60)
-        assertEquals(3, store.rank)
-    }
-
-    @Test
-    fun changingAnEarlierValueRestartsTheWalk() {
+    fun fullWalkFinishesOnce() {
         steps(6)
         assertEquals(6, store.rank)
-        change("trail_style", "line")
+        assertFalse(store.lit)
+        assertTrue(walk.echoed("jopryne jopryne "))
+        assertTrue(store.lit)
+        assertEquals(1, finishedCount)
+        assertFalse(walk.echoed("jopryne jopryne "))
+    }
+
+    @Test
+    fun eventsOutOfOrderAreIgnored() {
+        walk.face()
+        walk.jotted("downgrade", "jopryne", "/ok")
+        assertFalse(walk.echoed("jopryne jopryne"))
+        assertEquals(0, store.rank)
+        change("trail_width_dp", 10)
+        assertEquals(0, store.rank)
+    }
+
+    @Test
+    fun changingAnEarlierValueRestarts() {
+        steps(4)
+        assertEquals(4, store.rank)
+        change("trail_width_dp", 4)
         assertEquals(0, store.rank)
     }
 
     @Test
     fun wrongValuesDoNotAdvance() {
+        steps(3)
+        change("tap_text_color2", "#0E009B")
+        walk.jotted("downgrade", "jine", "/ok")
+        assertEquals(3, store.rank)
+        steps(0)
+        change("tap_text_color2", "#0E009A")
+        assertEquals(4, store.rank)
+    }
+
+    @Test
+    fun oneEchoIsNotEnough() {
         steps(6)
-        change("neon_color", "#111111")
+        assertFalse(walk.echoed("ahoj jopryne "))
         assertEquals(6, store.rank)
-        change("neon_color", "#000000")
-        assertEquals(7, store.rank)
     }
 
     @Test
-    fun theOldFirstStepAloneDoesNothing() {
-        change("swap_shift_delete", true)
-        assertEquals(0, store.rank)
-    }
-
-    @Test
-    fun restoreReturnsEverything() {
-        steps(11)
-        Lantern.Walk.restore(cur)
-        assertEquals("line", cur.getString("trail_style"))
-        assertEquals(100, cur.getInt("hint_percent"))
-        assertEquals("right", cur.getString("macro_key"))
+    fun restoreReturnsPreviousValues() {
+        steps(7)
+        Lantern.Walk.restore(cur, store.ash)
         assertEquals(4, cur.getInt("trail_width_dp"))
-        assertFalse(cur.getJSONObject("key_map").has("<"))
-        assertFalse(cur.getJSONObject("key_map").has("k"))
-        assertFalse(cur.getBoolean("swap_shift_delete"))
+        assertEquals("", cur.getString("tap_text_color2"))
+        assertEquals("", cur.getString("digit_text_color"))
+        assertEquals(0, cur.getJSONObject("key_map").length())
     }
 }

@@ -422,6 +422,11 @@
     <string name="font_system">Systémové</string>
     <string name="key_font_label">Písmo</string>
     <string name="waiting_key_width">Šířka samostatné klávesy</string>
+    <string name="sec_waiting_effects">Efekty</string>
+    <string name="hold_fill">Náběh</string>
+    <string name="hold_fill_hint" formatted="false">Držená klávesa se postupně vybarvuje akcentem (1 s = 20 %, plná po 5 s). Po puštění barva vydrží stejně dlouho a pak vybledne.</string>
+    <string name="trail_lift">Zdvih kláves při swipu</string>
+    <string name="trail_lift_hint">Klávesy projeté tahem se nadzvednou, chvíli drží nahoře a pak klesnou.</string>
     <string name="sec_waiting_char">Znak</string>
     <string name="waiting_char_outline_color">Barva obrysu znaku</string>
     <string name="waiting_char_outline">Obrys znaku</string>

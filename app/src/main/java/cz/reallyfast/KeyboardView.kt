@@ -94,6 +94,12 @@ class KeyboardView(context: Context) : View(context) {
         var cutAt = 0L
         var cutTilt = 0f
         var flipAt = 0L
+        /** Nabeh: kdy zacalo drzeni a kdy skoncilo (0 = jeste drzi). */
+        var holdAt = 0L
+        var holdUpAt = 0L
+        /** Zdvih: kdy se klavesa zacala zvedat a o kolik px je zdvizena v tomto snimku. */
+        var liftAt = 0L
+        var liftNow = 0f
         var flipTarget = 0f
         var flipMix = 0f
         /** Poradi pismene ve slove pri otoceni po tahu (stridani prvni a druhe barvy). */
@@ -292,6 +298,14 @@ class KeyboardView(context: Context) : View(context) {
         private const val FLY_SETTLE_MS = 650L
         private const val FLY_HOLD_MS = FLY_POP_MS + FLY_SETTLE_MS
         private const val FLY_FADE_MS = 300L
+        /** Nabeh: plna barva po 5 s drzeni (1 s = 20 %), po pusteni drzi stejne dlouho a pak vybledne. */
+        private const val HOLD_FULL_MS = 5000L
+        private const val HOLD_FADE_MS = 400f
+        /** Zdvih: nahoru, vydrz, zpet dolu; vyska jako cast vysky klavesy. */
+        private const val LIFT_UP_MS = 120L
+        private const val LIFT_STAY_MS = 700L
+        private const val LIFT_DOWN_MS = 450L
+        private const val LIFT_PART = 0.3f
         private const val FLY_POP_SCALE = 1.5f
         private const val FLY_FLASH = 0xFFFFE600.toInt()
         private const val FLY_FLASH_ALT = 0xFFFF2D55.toInt()
@@ -461,6 +475,8 @@ class KeyboardView(context: Context) : View(context) {
     private var deleteFillStart = 0L
     private var deleteKey: Key? = null
     private var charOutlineOn = false
+    private var holdFill = false
+    internal var trailLift = false
 
     // --- uprava vysky radku (nahled v nastaveni): tmava klavesnice bez pismen a u kazde rady sipka, kterou jde tahnout nahoru a dolu
     /** Je zapnuta uprava radku. */
@@ -535,8 +551,6 @@ class KeyboardView(context: Context) : View(context) {
     internal var burstAt = 0L
     internal var burstL = 0f
     internal var burstT = 0f
-    internal var burstW = 0f
-    internal var burstH = 0f
     internal var burstSeed = 0f
     internal var popEffect = false
     internal var fireTrail = false
@@ -879,6 +893,8 @@ class KeyboardView(context: Context) : View(context) {
         digitTextDir = gradDirCode(s.digitTextGradDir)
         outlineDir = gradDirCode(s.outlineGradDir)
         charOutlineOn = s.charOutline
+        holdFill = s.holdFill
+        trailLift = s.trailLift
         charOutlineCol = Theme.parse(s.charOutlineColor, 0)
         keyWidthDp = s.keyWidthDp
         dashedTrail = s.trailStyle == "dashed"
@@ -1586,7 +1602,85 @@ class KeyboardView(context: Context) : View(context) {
         return true
     }
 
+    // Stav prave kresleneho snimku (jen pro drawKeys a jeho casti).
+    private var frameAnimating = false
+    private var frameWake = Long.MAX_VALUE
+    private var framePaintLive = false
+    private var frameFlyLabel = 1f
+    private var frameFillProgress = 0f
+    private var frameFillAlpha = 0f
+    private var frameGlowActive = false
+    private var frameSpotOn = false
+    private var frameSpotDims = false
+    private var frameShadowMul = 1f
+    private var frameShadowSpot = 0f
+
     private fun drawKeys(canvas: Canvas) {
+        drawBackdrop(canvas)
+        val now = SystemClock.uptimeMillis()
+        frameAnimating = false
+        frameWake = Long.MAX_VALUE
+        framePaintLive = false
+        if (paintEffect) for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0) framePaintLive = true
+        val radius = keyRadius
+        val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS
+
+        if (numberRow && showDivider) {
+            // Deliciska uprostred mezery mezi radou cislic a prvnim radkem pismen.
+            fill.color = theme.divider
+            canvas.drawRect(0f, rowH - 0.5f * density, width.toFloat(), rowH + 0.5f * density, fill)
+        }
+
+        prepareSpot(canvas, now)
+        frameGlowActive = false
+        if (glowCount > 0) {
+            val total = if (glowFill) FILL_IN_MS + FILL_HOLD_MS + FILL_OUT_MS
+            else (glowCount - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS + BLINK_FADE_MS
+            if (now - glowStart >= total) glowCount = 0 else frameGlowActive = true
+        }
+        if (frameGlowActive) frameAnimating = true
+        // Styl "vybarveni": postup a pruhlednost jsou pro vsechny klavesy stejne (zacinaji naraz).
+        frameFillProgress = 0f
+        frameFillAlpha = 0f
+        if (frameGlowActive && glowFill) {
+            val t = now - glowStart
+            val f = min(1f, t / FILL_IN_MS.toFloat())
+            frameFillProgress = 1f - (1f - f) * (1f - f) // zpomalovani
+            frameFillAlpha = if (t < FILL_IN_MS + FILL_HOLD_MS) 1f else 1f - (t - FILL_IN_MS - FILL_HOLD_MS) / FILL_OUT_MS.toFloat()
+        }
+
+        // Styl "slovo": pismena slova mizi z klaves, po dolozeni slova se vraci.
+        frameFlyLabel = 1f
+        if (flyCount > 0) {
+            val ft = now - flyStart
+            val hold = FLY_HOLD_MS
+            val fadeMs = FLY_FADE_MS
+            if (ft >= FLY_MS + hold + fadeMs) {
+                flyCount = 0
+            } else {
+                frameAnimating = true
+                frameFlyLabel = if (ft < FLY_MS + hold) 0f else (ft - FLY_MS - hold) / fadeMs.toFloat()
+            }
+        }
+
+        drawHalos(canvas, now, radius)
+
+        for (ki in keys.indices) drawKey(canvas, ki, keys[ki], now, radius, upper)
+
+        drawGhosts(canvas, now, radius)
+        drawHintPass(canvas, now, radius)
+        drawOverlays(canvas, now, radius)
+        if (frameAnimating) {
+            postInvalidateOnAnimation()
+        } else if (frameWake != Long.MAX_VALUE) {
+            // Barva drzi bez animace: staci jeden zpozdeny prekres na zacatek vybledani.
+            handler.removeCallbacks(wake)
+            handler.postDelayed(wake, frameWake + 1L)
+        }
+    }
+
+    /** Pozadi pod klavesami. */
+    private fun drawBackdrop(canvas: Canvas) {
         // Pozadi jen v ramci teto plochy: rodic neorezava (kvuli bublinam), takze drawColor
         // by prekreslil i listu navrhu nad klavesami.
         val bs = bgShader
@@ -1599,25 +1693,15 @@ class KeyboardView(context: Context) : View(context) {
             fill.color = theme.background
             canvas.drawRect(0f, skipTopPx.toFloat(), width.toFloat(), height.toFloat(), fill)
         }
-        val now = SystemClock.uptimeMillis()
-        var animating = false
-        var wakeIn = Long.MAX_VALUE
-        var paintLive = false
-        if (paintEffect) for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0) paintLive = true
-        val radius = keyRadius
-        val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS
+    }
 
-        if (numberRow && showDivider) {
-            // Deliciska uprostred mezery mezi radou cislic a prvnim radkem pismen.
-            fill.color = theme.divider
-            canvas.drawRect(0f, rowH - 0.5f * density, width.toFloat(), rowH + 0.5f * density, fill)
-        }
-
+    /** Ukazka v nastaveni: priprava ztlumeni, stinu a pozadi. */
+    private fun prepareSpot(canvas: Canvas, now: Long) {
         // Ukazka v nastaveni: klavesy mimo vybranou skupinu jsou ztlumene, vybrane blikaji v barve akcentu.
-        val spotOn = now < spotUntil
-        if (!spotOn && spotCount > 0) spotCount = 0
-        if (spotOn) animating = true
-        if (spotOn && (spotMode == SPOT_FILL || spotMode == SPOT_OUTLINE)) {
+        frameSpotOn = now < spotUntil
+        if (!frameSpotOn && spotCount > 0) spotCount = 0
+        if (frameSpotOn) frameAnimating = true
+        if (frameSpotOn && (spotMode == SPOT_FILL || spotMode == SPOT_OUTLINE)) {
             // Pri zmene rozmeru klaves se blikajici obdelniky prepocitaji z aktualnich klaves (zmizela-li klavesa, zustane stara poloha).
             val pk = spotPick
             if (pk != null) {
@@ -1625,55 +1709,27 @@ class KeyboardView(context: Context) : View(context) {
                 if (sn > 0) spotCount = sn
             }
         }
-        if (spotOn && spotMode == SPOT_LINE) {
+        if (frameSpotOn && spotMode == SPOT_LINE) {
             spotRects[1] = rowH - 1.5f * density
             spotRects[3] = rowH + 1.5f * density
         }
-        val spotDims = spotOn && spotCount > 0 && spotMode != SPOT_SHADOW && spotMode != SPOT_BG
+        frameSpotDims = frameSpotOn && spotCount > 0 && spotMode != SPOT_SHADOW && spotMode != SPOT_BG
         // Stin: pri ukazce se na chvili zvetsi az na 200 % a zabarvi se akcentem.
-        var shadowMul = 1f
-        var shadowSpot = 0f
-        if (spotOn && spotMode == SPOT_SHADOW) {
-            shadowSpot = spotAlpha(now)
-            shadowMul = 1f + shadowSpot
+        frameShadowMul = 1f
+        frameShadowSpot = 0f
+        if (frameSpotOn && spotMode == SPOT_SHADOW) {
+            frameShadowSpot = spotAlpha(now)
+            frameShadowMul = 1f + frameShadowSpot
         }
-        if (spotOn && spotMode == SPOT_BG) {
+        if (frameSpotOn && spotMode == SPOT_BG) {
             val a = spotAlpha(now)
             fill.color = (theme.accent and 0x00FFFFFF) or ((150f * a).toInt().coerceIn(0, 255) shl 24)
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
         }
+    }
 
-        var glowActive = false
-        if (glowCount > 0) {
-            val total = if (glowFill) FILL_IN_MS + FILL_HOLD_MS + FILL_OUT_MS
-            else (glowCount - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS + BLINK_FADE_MS
-            if (now - glowStart >= total) glowCount = 0 else glowActive = true
-        }
-        if (glowActive) animating = true
-        // Styl "vybarveni": postup a pruhlednost jsou pro vsechny klavesy stejne (zacinaji naraz).
-        var fillProgress = 0f
-        var fillAlpha = 0f
-        if (glowActive && glowFill) {
-            val t = now - glowStart
-            val f = min(1f, t / FILL_IN_MS.toFloat())
-            fillProgress = 1f - (1f - f) * (1f - f) // zpomalovani
-            fillAlpha = if (t < FILL_IN_MS + FILL_HOLD_MS) 1f else 1f - (t - FILL_IN_MS - FILL_HOLD_MS) / FILL_OUT_MS.toFloat()
-        }
-
-        // Styl "slovo": pismena slova mizi z klaves, po dolozeni slova se vraci.
-        var flyLabel = 1f
-        if (flyCount > 0) {
-            val ft = now - flyStart
-            val hold = FLY_HOLD_MS
-            val fadeMs = FLY_FADE_MS
-            if (ft >= FLY_MS + hold + fadeMs) {
-                flyCount = 0
-            } else {
-                animating = true
-                flyLabel = if (ft < FLY_MS + hold) 0f else (ft - FLY_MS - hold) / fadeMs.toFloat()
-            }
-        }
-
+    /** Zare kolem klaves pod vsemi klavesami. */
+    private fun drawHalos(canvas: Canvas, now: Long, radius: Float) {
         // Neon: zare kolem klaves (shader) se kresli pod vsemi klavesami, aby sousedni klavesy nebyly kryty nerovnomerne.
         val gfx = glowFx
         if (gfx != null) {
@@ -1689,7 +1745,7 @@ class KeyboardView(context: Context) : View(context) {
                 val ghh = gk.h / 2f - padY
                 gfx.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, ga, if (gk.neonCol != 0) gk.neonCol else neon)
             }
-            if (glowActive && !glowFill) {
+            if (frameGlowActive && !glowFill) {
                 // Neon po tahu: zare kolem klaves slova (stejny shader), barvy jako u rozsviceni klaves.
                 for (ki in keys.indices) {
                     val gk = keys[ki]
@@ -1705,489 +1761,524 @@ class KeyboardView(context: Context) : View(context) {
                 }
             }
         }
+    }
 
-        for (ki in keys.indices) {
-            val k = keys[ki]
-            val p = if (k.changedAt == 0L) 0f else pressAmount(k, now)
-            if (animate && k.changedAt != 0L && now - k.changedAt < RELEASE_ANIM_MS) animating = true
+    /** Jedna klavesa se vsemi efekty. */
+    private fun drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, radius: Float, upper: Boolean) {
+        val k = keys[ki]
+        val p = if (k.changedAt == 0L) 0f else pressAmount(k, now)
+        if (animate && k.changedAt != 0L && now - k.changedAt < RELEASE_ANIM_MS) frameAnimating = true
+        // Zdvih: cela klavesa se kresli posunuta nahoru, na jejim miste zustane stin.
+        k.liftNow = if (k.liftAt != 0L) liftAmount(k, now) else 0f
+        if (k.liftAt != 0L) frameAnimating = true
+        if (k.liftNow > 0f) {
+            fill.color = theme.keyShadow
+            rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
+            canvas.drawRoundRect(rect, radius, radius, fill)
+            canvas.save()
+            canvas.translate(0f, -k.liftNow)
+        }
 
-            val hintText = if (k === hintSample) "1" else k.hint
-            val dimKey = (hintFocus && !(k.kind == KIND_CHAR && hintText.isNotEmpty())) ||
-                (spotDims && !inSpot(k.vx + k.vw / 2f, k.y + k.h / 2f))
-            val marked = k.kind == KIND_CHAR && k.src == markedSrc
-            val accentKey = marked || k.kind == KIND_ENTER || (k.kind == KIND_SHIFT && shiftState == SHIFT_CAPS)
-            var paintA = 0f
-            var pIdx = -1
-            var paintFlood = 1f
-            var paintSeed = 0f
-            if (paintLive && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
-                var slot = -1
-                for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0 && paintSrc[i] == k.src) {
-                    slot = i
-                    break
-                }
-                if (slot >= 0) {
-                    val t = now - paintAt[slot]
-                    val hold = paintHold[slot]
-                    paintSeed = (paintAt[slot] and 1023L) / 1023f
-                    if (t < hold) {
-                        paintA = 1f
-                        pIdx = paintIdx[slot]
-                        if (t < PAINT_FLOOD_MS) {
-                            paintFlood = t / PAINT_FLOOD_MS.toFloat()
-                            animating = true
-                        }
-                        wakeIn = min(wakeIn, hold - t)
-                    } else {
-                        val f = (t - hold) / PAINT_FADE_MS
-                        if (f >= 1f) {
-                            paintIdx[slot] = -1
-                        } else {
-                            paintA = 1f - f * f * (3f - 2f * f)
-                            pIdx = paintIdx[slot]
-                            animating = true
-                        }
+        val hintText = if (k === hintSample) "1" else k.hint
+        val dimKey = (hintFocus && !(k.kind == KIND_CHAR && hintText.isNotEmpty())) ||
+            (frameSpotDims && !inSpot(k.vx + k.vw / 2f, k.y + k.h / 2f))
+        val marked = k.kind == KIND_CHAR && k.src == markedSrc
+        val accentKey = marked || k.kind == KIND_ENTER || (k.kind == KIND_SHIFT && shiftState == SHIFT_CAPS)
+        var paintA = 0f
+        var pIdx = -1
+        var paintFlood = 1f
+        var paintSeed = 0f
+        if (framePaintLive && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
+            var slot = -1
+            for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0 && paintSrc[i] == k.src) {
+                slot = i
+                break
+            }
+            if (slot >= 0) {
+                val t = now - paintAt[slot]
+                val hold = paintHold[slot]
+                paintSeed = (paintAt[slot] and 1023L) / 1023f
+                if (t < hold) {
+                    paintA = 1f
+                    pIdx = paintIdx[slot]
+                    if (t < PAINT_FLOOD_MS) {
+                        paintFlood = t / PAINT_FLOOD_MS.toFloat()
+                        frameAnimating = true
                     }
-                }
-            }
-            val digitOwn = k.isDigit && (digitKeyCol != 0 || digitKeyCol2 != 0)
-            val base = when {
-                accentKey -> theme.accent
-                digitOwn -> if (digitKeyCol != 0) digitKeyCol else theme.key
-                k.kind == KIND_CHAR || k.kind == KIND_SPACE -> theme.key
-                else -> theme.keySpecial
-            }
-            val shader = if (digitOwn) digitKeyShader else keyShader
-            curFill = keyFill || digitOwn
-            gradKey = curFill && shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
-            // Rez: klavesa se rozpuli, pulky odletí a po prodleve se klavesa narodi znovu (cutS = meritko klavesy).
-            var cutT = -1L
-            var cutS = 1f
-            if (k.cutAt != 0L) {
-                cutT = now - k.cutAt
-                if (cutT >= CUT_TOTAL_MS) {
-                    k.cutAt = 0L
-                    cutT = -1L
+                    frameWake = min(frameWake, hold - t)
                 } else {
-                    animating = true
-                    if (cutT < 0L) cutT = -1L else cutS = cutScale(cutT)
-                }
-            }
-            ovA = 0f
-            ovR = 0f
-            ovG = 0f
-            ovB = 0f
-            val scale = (1f - 0.04f * p) * cutS
-            val cx = k.vx + k.vw / 2f
-            val cy = k.y + k.h / 2f
-            val hw = (k.vw / 2f - padX) * scale
-            val hh = (k.h / 2f - padY) * scale
-
-            if (((drawShadow && curFill) || shadowSpot > 0f) && p < 1f) {
-                // Plochy "stin" = tmavsi obrys posunuty o 1.5 dp dolu (zadny blur -> zadna cena navic).
-                fill.color = if (shadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, shadowSpot * 0.8f) else theme.keyShadow
-                rect.set(cx - hw, cy - hh + shadowOffset * shadowMul * (1f - p), cx + hw, cy + hh + shadowOffset * shadowMul * (1f - p))
-                canvas.drawRoundRect(rect, radius, radius, fill)
-            }
-            var keyColor = base
-            if (p > 0f) keyColor = tint(keyColor, if (accentKey) theme.text else theme.keyPressed, if (accentKey) 0.25f * p else p)
-            if (k.passed) {
-                val pk = passAlt(k, passedKeyCol, traceKeyCol2)
-                keyColor = if (pk != 0) tint(keyColor, pk, 1f) else tint(keyColor, theme.accent, 0.55f)
-            } else if (k.passedFadeAt != 0L) {
-                val pk = passAlt(k, passedKeyCol, traceKeyCol2)
-                val pkf = 1f - (now - k.passedFadeAt) / PASSED_FADE_MS
-                // Bez vlastni barvy stopy se stejne plynule ztraci vychozi zvyrazneni akcentem.
-                if (pkf > 0f) keyColor = if (pk != 0) tint(keyColor, pk, pkf) else tint(keyColor, theme.accent, 0.55f * pkf)
-            }
-            val glow = if (glowActive && !glowFill) glowAmount(ki, now) else 0f
-            val fillSide = if (glowActive && glowFill) glowSide[ki] else -1
-            // Duha: v postupnem stylu podle poradi pismene ve slove, ve vybarveni podle vodorovne polohy klavesy.
-            val gCol = swipeGlowCol(glow, fillSide, cx)
-            val gText = if (glowRainbow || glowCol2 != 0) textOn(gCol) else glowText
-            // Uspesne slovo: jak moc je pismeno prave v animaci po tahu (rozsviceni, nebo vybarveni).
-            val succAmt = if (glow > 0f) glow else if (fillSide >= 0) (fillProgress * fillAlpha).coerceIn(0f, 1f) else 0f
-            if (glow > 0f) keyColor = tint(keyColor, gCol, glow)
-            val neonA = if (k.neonAt != 0L) neonAmount(k, now) else 0f
-            val nc = if (k.neonCol != 0) k.neonCol else neon
-            if (neonA > 0f) {
-                if (k.neonAt > 0L) animating = true
-                keyColor = tint(keyColor, nc, neonA)
-            }
-            if (dimKey) keyColor = tint(keyColor, theme.background, 0.7f)
-            if (!curFill) {
-                // Bez vyplne: nakresli se jen vrstva efektu (stisk, stopa, zare), kdyz nejaka je.
-                rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-                if (ovA > 0f) {
-                    fill.color = Color.argb((255f * ovA).toInt().coerceIn(0, 255), ovR.toInt(), ovG.toInt(), ovB.toInt())
-                    canvas.drawRoundRect(rect, radius, radius, fill)
-                }
-            } else if (gradKey) {
-                // Prechod z barvy klavesy do druhe barvy: platno se posune na stred klavesy, kde je shader vystredeny.
-                canvas.save()
-                canvas.translate(cx, cy)
-                rect.set(-hw, -hh, hw, hh)
-                fill.color = WHITE
-                fill.alpha = 255
-                fill.shader = shader
-                canvas.drawRoundRect(rect, radius, radius, fill)
-                fill.shader = null
-                if (ovA > 0f) {
-                    fill.color = Color.argb((255f * ovA).toInt().coerceIn(0, 255), ovR.toInt(), ovG.toInt(), ovB.toInt())
-                    canvas.drawRoundRect(rect, radius, radius, fill)
-                }
-                canvas.restore()
-                rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-            } else {
-                fill.color = keyColor
-                rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-                canvas.drawRoundRect(rect, radius, radius, fill)
-            }
-            if (paintA > 0f && !accentKey && pIdx >= 0) {
-                // Barvy: vlna barvy se rozleje po klavese (shader), po case vybledne.
-                paintFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, paintFlood, paintA, paintSeed, paintCols[pIdx], paintCols[(pIdx + 1) % paintCount])
-            }
-            if (fillSide >= 0 && fillAlpha > 0f) {
-                // Vybarveni (shader): klavesa se zleva / zprava / zdola / shora zaplni barvou z 0 na 100 %, pak vybledne.
-                fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, fillProgress, fillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt())
-            }
-
-            // Doznivani barvy po projeti tahem a po klepnuti: spolecne pro znak i obrys (bez alokace).
-            var passedFade = 0f
-            if (!k.passed && k.passedFadeAt != 0L) {
-                val f = (now - k.passedFadeAt) / PASSED_FADE_MS
-                if (f >= 1f) {
-                    k.passedFadeAt = 0L
-                } else {
-                    passedFade = 1f - f
-                    animating = true
-                }
-            }
-            var tapF = 0f
-            if (k.tapAt != 0L) {
-                val t = now - k.tapAt
-                if (t < TAP_TEXT_MS) {
-                    tapF = 1f
-                    wakeIn = min(wakeIn, TAP_TEXT_MS - t)
-                } else {
-                    val f = (t - TAP_TEXT_MS) / TAP_TEXT_FADE_MS
+                    val f = (t - hold) / PAINT_FADE_MS
                     if (f >= 1f) {
-                        k.tapAt = 0L
+                        paintIdx[slot] = -1
                     } else {
-                        tapF = 1f - f
-                        animating = true
+                        paintA = 1f - f * f * (3f - 2f * f)
+                        pIdx = paintIdx[slot]
+                        frameAnimating = true
                     }
                 }
             }
-            // Barva obrysu znaku (Waiting): stejna jako aktualni obrys klavesy, bez nej barva akcentu.
-            var charOc = if (charOutlineCol != 0) charOutlineCol else if (outlineCol != 0) outlineCol else theme.accent
-            if (outlineOn) {
-                // Obrys: zakladni barva (pripadne prechod), po projeti, po klepnuti, pod prstem (posledni vyhrava).
-                val specialKind = k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO || k.kind == KIND_ENTER
-                val special = specialOutline && specialKind
-                val noOutline = !specialOutline && specialKind // vypnuty obrys specialnich klaves = zadny obrys (ani obecny)
-                val digitOutOwn = k.isDigit && (digitOutlineCol != 0 || digitOutlineCol2 != 0)
-                val baseOc = if (k.isDigit && digitOutlineCol != 0) digitOutlineCol else outlineCol
-                var oc = if (special) theme.accent else baseOc
-                // Obrys stopy: klavesy oznacene pri pruchodu prstem (po tahu doznivaji).
-                val toc = passAlt(k, traceOutCol, traceOutCol2)
-                if (k.passed && toc != 0) {
-                    oc = toc
-                } else if (passedFade > 0f && toc != 0) {
-                    oc = mixArgb(oc, toc, passedFade)
-                }
-                if (tapF > 0f && outlineTapCol != 0 && tapOutShader == null) oc = mixArgb(oc, if (k.tapOut != 0) k.tapOut else outlineTapCol, tapF)
-                // Obrys uspesneho slova: az kdyz je slovo slozene (animace po tahu).
-                if (succAmt > 0f) {
-                    val soc = succPick(outlinePassedCol, outlinePassedCol2, glow, cx)
-                    if (soc != 0) oc = mixArgb(oc, soc, succAmt)
-                }
-                // Obrys specialnich klaves je pevne v barve akcentu (zadny efekt ho neprebarvuje).
-                if (special) oc = theme.accent
-                if (noOutline) oc = 0
-                if (oc != 0 && charOutlineCol == 0) charOc = oc
-                if (oc != 0 && cutS > 0f) {
-                    val ins = outlineW / 2f
-                    val r = max(0f, radius - ins)
-                    outlinePaint.strokeWidth = outlineW
-                    val os = if (digitOutOwn) digitOutlineShader else outlineShader
-                    if (os != null && oc == baseOc && !special && !dimKey) {
-                        // Prechod obrysu: shader je vystredeny na nulu, platno se posune na stred klavesy.
-                        canvas.save()
-                        canvas.translate(cx, cy)
-                        rect.set(-hw + ins, -hh + ins, hw - ins, hh - ins)
-                        outlinePaint.color = WHITE
-                        outlinePaint.shader = os
-                        canvas.drawRoundRect(rect, r, r, outlinePaint)
-                        outlinePaint.shader = null
-                        canvas.restore()
-                    } else {
-                        outlinePaint.color = if (dimKey) mixArgb(oc, theme.background, 0.7f) else oc
-                        rect.set(cx - hw + ins, cy - hh + ins, cx + hw - ins, cy + hh - ins)
-                        canvas.drawRoundRect(rect, r, r, outlinePaint)
-                    }
-                }
+        }
+        val digitOwn = k.isDigit && (digitKeyCol != 0 || digitKeyCol2 != 0)
+        val base = when {
+            accentKey -> theme.accent
+            digitOwn -> if (digitKeyCol != 0) digitKeyCol else theme.key
+            k.kind == KIND_CHAR || k.kind == KIND_SPACE -> theme.key
+            else -> theme.keySpecial
+        }
+        val shader = if (digitOwn) digitKeyShader else keyShader
+        curFill = keyFill || digitOwn
+        gradKey = curFill && shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
+        // Rez: klavesa se rozpuli, pulky odletí a po prodleve se klavesa narodi znovu (cutS = meritko klavesy).
+        var cutT = -1L
+        var cutS = 1f
+        if (k.cutAt != 0L) {
+            cutT = now - k.cutAt
+            if (cutT >= CUT_TOTAL_MS) {
+                k.cutAt = 0L
+                cutT = -1L
+            } else {
+                frameAnimating = true
+                if (cutT < 0L) cutT = -1L else cutS = cutScale(cutT)
             }
+        }
+        ovA = 0f
+        ovR = 0f
+        ovG = 0f
+        ovB = 0f
+        val scale = (1f - 0.04f * p) * cutS
+        val cx = k.vx + k.vw / 2f
+        val cy = k.y + k.h / 2f
+        val hw = (k.vw / 2f - padX) * scale
+        val hh = (k.h / 2f - padY) * scale
 
-            if (tapF > 0f && tapOutShader != null && cutS > 0f) {
-                // Druha barva obrysu po klepnuti: prechod uvnitr jedne klavesy (shora dolu).
-                val tIns = outlineW / 2f
-                val tr = max(0f, radius - tIns)
-                canvas.save()
-                canvas.translate(cx, cy)
-                rect.set(-hw + tIns, -hh + tIns, hw - tIns, hh - tIns)
-                outlinePaint.strokeWidth = outlineW
-                outlinePaint.shader = tapOutShader
-                outlinePaint.color = (WHITE and 0x00FFFFFF) or ((255f * tapF).toInt().coerceIn(0, 255) shl 24)
-                canvas.drawRoundRect(rect, tr, tr, outlinePaint)
-                outlinePaint.shader = null
-                canvas.restore()
+        if (((drawShadow && curFill) || frameShadowSpot > 0f) && p < 1f) {
+            // Plochy "stin" = tmavsi obrys posunuty o 1.5 dp dolu (zadny blur -> zadna cena navic).
+            fill.color = if (frameShadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, frameShadowSpot * 0.8f) else theme.keyShadow
+            rect.set(cx - hw, cy - hh + shadowOffset * frameShadowMul * (1f - p), cx + hw, cy + hh + shadowOffset * frameShadowMul * (1f - p))
+            canvas.drawRoundRect(rect, radius, radius, fill)
+        }
+        var keyColor = base
+        if (p > 0f) keyColor = tint(keyColor, if (accentKey) theme.text else theme.keyPressed, if (accentKey) 0.25f * p else p)
+        if (k.passed) {
+            val pk = passAlt(k, passedKeyCol, traceKeyCol2)
+            keyColor = if (pk != 0) tint(keyColor, pk, 1f) else tint(keyColor, theme.accent, 0.55f)
+        } else if (k.passedFadeAt != 0L) {
+            val pk = passAlt(k, passedKeyCol, traceKeyCol2)
+            val pkf = 1f - (now - k.passedFadeAt) / PASSED_FADE_MS
+            // Bez vlastni barvy stopy se stejne plynule ztraci vychozi zvyrazneni akcentem.
+            if (pkf > 0f) keyColor = if (pk != 0) tint(keyColor, pk, pkf) else tint(keyColor, theme.accent, 0.55f * pkf)
+        }
+        val glow = if (frameGlowActive && !glowFill) glowAmount(ki, now) else 0f
+        val fillSide = if (frameGlowActive && glowFill) glowSide[ki] else -1
+        // Duha: v postupnem stylu podle poradi pismene ve slove, ve vybarveni podle vodorovne polohy klavesy.
+        val gCol = swipeGlowCol(glow, fillSide, cx)
+        val gText = if (glowRainbow || glowCol2 != 0) textOn(gCol) else glowText
+        // Uspesne slovo: jak moc je pismeno prave v animaci po tahu (rozsviceni, nebo vybarveni).
+        val succAmt = if (glow > 0f) glow else if (fillSide >= 0) (frameFillProgress * frameFillAlpha).coerceIn(0f, 1f) else 0f
+        if (glow > 0f) keyColor = tint(keyColor, gCol, glow)
+        val neonA = if (k.neonAt != 0L) neonAmount(k, now) else 0f
+        val nc = if (k.neonCol != 0) k.neonCol else neon
+        if (neonA > 0f) {
+            if (k.neonAt > 0L) frameAnimating = true
+            keyColor = tint(keyColor, nc, neonA)
+        }
+        val holdA = if (k.holdAt != 0L) holdAmount(k, now) else 0f
+        if (k.holdAt != 0L) frameAnimating = true
+        if (holdA > 0f) keyColor = tint(keyColor, theme.accent, holdA)
+        if (dimKey) keyColor = tint(keyColor, theme.background, 0.7f)
+        if (!curFill) {
+            // Bez vyplne: nakresli se jen vrstva efektu (stisk, stopa, zare), kdyz nejaka je.
+            rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
+            if (ovA > 0f) {
+                fill.color = Color.argb((255f * ovA).toInt().coerceIn(0, 255), ovR.toInt(), ovG.toInt(), ovB.toInt())
+                canvas.drawRoundRect(rect, radius, radius, fill)
             }
+        } else if (gradKey) {
+            // Prechod z barvy klavesy do druhe barvy: platno se posune na stred klavesy, kde je shader vystredeny.
+            canvas.save()
+            canvas.translate(cx, cy)
+            rect.set(-hw, -hh, hw, hh)
+            fill.color = WHITE
+            fill.alpha = 255
+            fill.shader = shader
+            canvas.drawRoundRect(rect, radius, radius, fill)
+            fill.shader = null
+            if (ovA > 0f) {
+                fill.color = Color.argb((255f * ovA).toInt().coerceIn(0, 255), ovR.toInt(), ovG.toInt(), ovB.toInt())
+                canvas.drawRoundRect(rect, radius, radius, fill)
+            }
+            canvas.restore()
+            rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
+        } else {
+            fill.color = keyColor
+            rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
+            canvas.drawRoundRect(rect, radius, radius, fill)
+        }
+        if (paintA > 0f && !accentKey && pIdx >= 0) {
+            // Barvy: vlna barvy se rozleje po klavese (shader), po case vybledne.
+            paintFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, paintFlood, paintA, paintSeed, paintCols[pIdx], paintCols[(pIdx + 1) % paintCount])
+        }
+        if (fillSide >= 0 && frameFillAlpha > 0f) {
+            // Vybarveni (shader): klavesa se zleva / zprava / zdola / shora zaplni barvou z 0 na 100 %, pak vybledne.
+            fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt())
+        }
 
-            if (k.orbitAt != 0L) {
-                // Obvod: zarici obrys (shader) probehne po cele klavese od nahodneho bodu (0 az 100 %), pak zhasne.
-                val ot = now - k.orbitAt
-                if (ot >= ORBIT_TOTAL_MS) {
-                    k.orbitAt = 0L
+        // Doznivani barvy po projeti tahem a po klepnuti: spolecne pro znak i obrys (bez alokace).
+        var passedFade = 0f
+        if (!k.passed && k.passedFadeAt != 0L) {
+            val f = (now - k.passedFadeAt) / PASSED_FADE_MS
+            if (f >= 1f) {
+                k.passedFadeAt = 0L
+            } else {
+                passedFade = 1f - f
+                frameAnimating = true
+            }
+        }
+        var tapF = 0f
+        if (k.tapAt != 0L) {
+            val t = now - k.tapAt
+            if (t < TAP_TEXT_MS) {
+                tapF = 1f
+                frameWake = min(frameWake, TAP_TEXT_MS - t)
+            } else {
+                val f = (t - TAP_TEXT_MS) / TAP_TEXT_FADE_MS
+                if (f >= 1f) {
+                    k.tapAt = 0L
                 } else {
-                    animating = true
-                    val run = min(1f, ot / ORBIT_RUN_MS.toFloat())
-                    val prog = 1f - (1f - run) * (1f - run)
-                    val fade = if (ot <= ORBIT_RUN_MS + ORBIT_HOLD_MS) 1f else 1f - (ot - ORBIT_RUN_MS - ORBIT_HOLD_MS) / ORBIT_FADE_MS.toFloat()
-                    val sw = max(outlineW, density) + 2f * density
-                    val ofx = orbitFx
-                    if (ofx != null && ot >= 0L) {
-                        val oc2 = if (neon2 != 0 && !neon2Rainbow) neon2 else Theme.blend(nc, WHITE, 0.5f)
-                        // Svit zustava uvnitr klavesy.
-                        ofx.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, 0f, sw, fade.coerceIn(0f, 1f), k.orbitStart, prog, nc, oc2)
-                    }
+                    tapF = 1f - f
+                    frameAnimating = true
                 }
             }
+        }
+        // Obrys klavesy; vraci barvu obrysu znaku.
+        val charOc = drawKeyOutline(canvas, k, cx, cy, hw, hh, radius, tapF, passedFade, succAmt, glow, cutS, dimKey)
+        drawKeyEffects(canvas, k, now, cx, cy, hw, hh, radius, tapF, cutS, nc)
+        val baseFg = when {
+            // Bez vyplne je Enter a Caps Lock poznat podle znaku v barve akcentu.
+            accentKey -> if (curFill) theme.onAccent else theme.accent
+            k.isDigit && digitTextCol != 0 -> digitTextCol
+            else -> theme.text
+        }
+        var fg = baseFg
+        if (paintA > 0f && !accentKey) fg = Theme.blend(fg, textOn(paintCols[pIdx]), paintA)
+        if (k.passed) {
+            fg = Theme.blend(fg, theme.onAccent, 0.55f)
+            // Znak stopy: vsechny projete klavesy, ne jen ta pod prstem.
+            val ttc = passAlt(k, traceTextCol, traceTextCol2)
+            if (ttc != 0) fg = ttc
+        } else if (passedFade > 0f) {
+            // Doznivani znaku stopy po zvednuti prstu, stejne jako u klavesy a obrysu.
+            fg = Theme.blend(fg, theme.onAccent, 0.55f * passedFade)
+            val ttc = passAlt(k, traceTextCol, traceTextCol2)
+            if (ttc != 0) fg = Theme.blend(fg, ttc, passedFade)
+        }
+        if (glow > 0f) fg = Theme.blend(fg, gText, glow)
+        if (fillSide >= 0) fg = Theme.blend(fg, gText,(frameFillProgress * frameFillAlpha).coerceIn(0f, 1f))
+        // Znak uspesneho slova: az kdyz je slovo slozene (animace po tahu), ne pri pruchodu prstem.
+        if (succAmt > 0f) {
+            val stc = succPick(passedTextCol, passedTextCol2, glow, cx)
+            if (stc != 0) fg = Theme.blend(fg, stc, succAmt)
+        }
+        if (neonA > 0f) fg = Theme.blend(fg, if (k.neonCol != 0) textOn(k.neonCol) else neonText, neonA)
+        if (holdA > 0f) fg = Theme.blend(fg, theme.onAccent, holdA)
+        if (k.flipAt != 0L && now >= k.flipAt) fg = Theme.blend(fg, flipColor(k), flipStrength(k, now))
+        if (tapF > 0f && tapTextCol != 0) {
+            val ttc = if (k.tapTxt != 0) k.tapTxt else tapTextCol
+            fg = if (tapF >= 1f) ttc else Theme.blend(fg, ttc, tapF)
+        }
+        if (dimKey) fg = Theme.blend(fg, theme.background, 0.7f)
+        // Vybuch: pismeno se zvetsi a zmizi, rozprsknou se jiskry, pak se pismeno znovu narodi (s malym presahem).
+        var popTime = -1L
+        var popS = 1f
+        var popA = 1f
+        if (k.popAt != 0L) {
+            popTime = now - k.popAt
+            if (popTime >= POP_TOTAL_MS) {
+                k.popAt = 0L
+                popTime = -1L
+            } else {
+                frameAnimating = true
+                if (popTime >= POP_BURST_MS + POP_GAP_MS + POP_BORN_MS) {
+                    popS = 1f
+                    popA = 1f
+                } else if (popTime < POP_BURST_MS) {
+                    val q = popTime / POP_BURST_MS.toFloat()
+                    popS = 1f + 0.45f * q
+                    popA = 1f - q
+                } else if (popTime < POP_BURST_MS + POP_GAP_MS) {
+                    popS = 0f
+                    popA = 0f
+                } else {
+                    val q = (popTime - POP_BURST_MS - POP_GAP_MS) / POP_BORN_MS.toFloat()
+                    val x = q - 1f
+                    popS = 1f + 2.70158f * x * x * x + 1.70158f * x * x
+                    popA = min(1f, q * 2f)
+                }
+            }
+        }
+        if (cutT >= 0L && cutS < 1f) {
+            // Klavesa je rozrezana nebo se jeste rodi: znak se meni spolu s klavesou.
+            popTime = 0L
+            popS = cutS
+            popA = cutS.coerceIn(0f, 1f)
+        }
+        if (cutT in 0L until CUT_FLY_MS) {
+            drawCutHalves(canvas, k, cx, cy, k.vw / 2f - padX, k.h / 2f - padY, radius, cutT / CUT_FLY_MS.toFloat(), keyColor, fg, upper)
+        }
+        drawKeyFace(canvas, ki, k, now, cx, cy, hw, hh, dimKey, accentKey, fg, baseFg, tapF, charOc, popTime, popS, popA, upper)
+        if (k.popAt != 0L && popTime >= 0L && popTime < POP_TOTAL_MS) {
+            // Vybuch: jiskry a vetsi kusy vyplne klavesy, jeden pruchod shaderu pres plochu s casticemi.
+            val pfx = popFx
+            if (pfx != null) {
+                val baseCol = if (k.isDigit && digitKeyCol != 0) digitKeyCol else theme.key
+                pfx.draw(canvas, cx, cy, popTime.toFloat(), k.popSeed * 1000f, hw, hh, density, radius, nc, baseCol)
+            }
+        }
+        if (k.liftNow > 0f) canvas.restore()
+    }
 
-            if (k.plasmaAt != 0L) {
-                // Plazma: shader jen pres tuhle klavesu, pak nic.
-                val pt = now - k.plasmaAt
-                val fx = plasma
-                if (pt >= PLASMA_MS || fx == null) {
-                    k.plasmaAt = 0L
-                } else if (pt >= 0L) {
-                    animating = true
-                    val pc2 = if (neon2 != 0 && !neon2Rainbow) (if (nc == neon) neon2 else neon) else Theme.blend(nc, WHITE, 0.55f)
-                    fx.draw(canvas, cx - hw, cy - hh, hw * 2f, hh * 2f, radius, pt / PLASMA_MS.toFloat(), k.plasmaX, k.plasmaY, nc, pc2)
-                }
+    /** Obrys klavesy; vraci barvu obrysu znaku. */
+    private fun drawKeyOutline(canvas: Canvas, k: Key, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, tapF: Float, passedFade: Float, succAmt: Float, glow: Float, cutS: Float, dimKey: Boolean): Int {
+        // Barva obrysu znaku (Waiting): stejna jako aktualni obrys klavesy, bez nej barva akcentu.
+        var charOc = if (charOutlineCol != 0) charOutlineCol else if (outlineCol != 0) outlineCol else theme.accent
+        if (outlineOn) {
+            // Obrys: zakladni barva (pripadne prechod), po projeti, po klepnuti, pod prstem (posledni vyhrava).
+            val specialKind = k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO || k.kind == KIND_ENTER
+            val special = specialOutline && specialKind
+            val noOutline = !specialOutline && specialKind // vypnuty obrys specialnich klaves = zadny obrys (ani obecny)
+            val digitOutOwn = k.isDigit && (digitOutlineCol != 0 || digitOutlineCol2 != 0)
+            val baseOc = if (k.isDigit && digitOutlineCol != 0) digitOutlineCol else outlineCol
+            var oc = if (special) theme.accent else baseOc
+            // Obrys stopy: klavesy oznacene pri pruchodu prstem (po tahu doznivaji).
+            val toc = passAlt(k, traceOutCol, traceOutCol2)
+            if (k.passed && toc != 0) {
+                oc = toc
+            } else if (passedFade > 0f && toc != 0) {
+                oc = mixArgb(oc, toc, passedFade)
             }
-            if (k.ringAt != 0L) {
-                // Vlna pri prejeti klavesy / pulz pri spatnem tahu (shader), orezano na klavesu.
-                val rt = now - k.ringAt
-                val rdur = if (k.ringBad) RING_BAD_MS else RING_MS
-                if (rt >= rdur) {
-                    k.ringAt = 0L
-                } else if (rt >= 0L) {
-                    animating = true
-                    val rc = if (k.ringBad) 0xFFFF3B30.toInt() else if (trailCol != 0 && !fireTrail) (trailCol and 0x00FFFFFF) or 0xFF000000.toInt() else theme.accent
-                    ringFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, rt / rdur.toFloat(), k.ringX * 2f * hw, k.ringY * 2f * hh, if (k.ringBad) 2f else 1f, rc)
-                }
-            }
-            if (deleteFillStart != 0L && deleteKey === k) {
-                val dt = now - deleteFillStart
-                if (dt >= 700L) { deleteFillStart = 0L; deleteKey = null } else { animating = true; val fillQ = (dt / 300f).coerceIn(0f, 1f); val h = hh * 2f; fill.color = (0xFFFF3B30.toInt() and 0x00FFFFFF) or ((255f * 0.85f * ((700L - dt) / 300f).coerceIn(0f, 1f)).toInt() shl 24); canvas.save(); canvas.clipRect(cx - hw, cy + hh - h * fillQ, cx + hw, cy + hh); canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh,radius, radius, fill); canvas.restore() }
-            }
-            val baseFg = when {
-                // Bez vyplne je Enter a Caps Lock poznat podle znaku v barve akcentu.
-                accentKey -> if (curFill) theme.onAccent else theme.accent
-                k.isDigit && digitTextCol != 0 -> digitTextCol
-                else -> theme.text
-            }
-            var fg = baseFg
-            if (paintA > 0f && !accentKey) fg = Theme.blend(fg, textOn(paintCols[pIdx]), paintA)
-            if (k.passed) {
-                fg = Theme.blend(fg, theme.onAccent, 0.55f)
-                // Znak stopy: vsechny projete klavesy, ne jen ta pod prstem.
-                val ttc = passAlt(k, traceTextCol, traceTextCol2)
-                if (ttc != 0) fg = ttc
-            } else if (passedFade > 0f) {
-                // Doznivani znaku stopy po zvednuti prstu, stejne jako u klavesy a obrysu.
-                fg = Theme.blend(fg, theme.onAccent, 0.55f * passedFade)
-                val ttc = passAlt(k, traceTextCol, traceTextCol2)
-                if (ttc != 0) fg = Theme.blend(fg, ttc, passedFade)
-            }
-            if (glow > 0f) fg = Theme.blend(fg, gText, glow)
-            if (fillSide >= 0) fg = Theme.blend(fg, gText,(fillProgress * fillAlpha).coerceIn(0f, 1f))
-            // Znak uspesneho slova: az kdyz je slovo slozene (animace po tahu), ne pri pruchodu prstem.
+            if (tapF > 0f && outlineTapCol != 0 && tapOutShader == null) oc = mixArgb(oc, if (k.tapOut != 0) k.tapOut else outlineTapCol, tapF)
+            // Obrys uspesneho slova: az kdyz je slovo slozene (animace po tahu).
             if (succAmt > 0f) {
-                val stc = succPick(passedTextCol, passedTextCol2, glow, cx)
-                if (stc != 0) fg = Theme.blend(fg, stc, succAmt)
+                val soc = succPick(outlinePassedCol, outlinePassedCol2, glow, cx)
+                if (soc != 0) oc = mixArgb(oc, soc, succAmt)
             }
-            if (neonA > 0f) fg = Theme.blend(fg, if (k.neonCol != 0) textOn(k.neonCol) else neonText, neonA)
-            if (k.flipAt != 0L && now >= k.flipAt) fg = Theme.blend(fg, flipColor(k), flipStrength(k, now))
-            if (tapF > 0f && tapTextCol != 0) {
-                val ttc = if (k.tapTxt != 0) k.tapTxt else tapTextCol
-                fg = if (tapF >= 1f) ttc else Theme.blend(fg, ttc, tapF)
-            }
-            if (dimKey) fg = Theme.blend(fg, theme.background, 0.7f)
-            // Vybuch: pismeno se zvetsi a zmizi, rozprsknou se jiskry, pak se pismeno znovu narodi (s malym presahem).
-            var popTime = -1L
-            var popS = 1f
-            var popA = 1f
-            if (k.popAt != 0L) {
-                popTime = now - k.popAt
-                if (popTime >= POP_TOTAL_MS) {
-                    k.popAt = 0L
-                    popTime = -1L
-                } else {
-                    animating = true
-                    if (popTime >= POP_BURST_MS + POP_GAP_MS + POP_BORN_MS) {
-                        popS = 1f
-                        popA = 1f
-                    } else if (popTime < POP_BURST_MS) {
-                        val q = popTime / POP_BURST_MS.toFloat()
-                        popS = 1f + 0.45f * q
-                        popA = 1f - q
-                    } else if (popTime < POP_BURST_MS + POP_GAP_MS) {
-                        popS = 0f
-                        popA = 0f
-                    } else {
-                        val q = (popTime - POP_BURST_MS - POP_GAP_MS) / POP_BORN_MS.toFloat()
-                        val x = q - 1f
-                        popS = 1f + 2.70158f * x * x * x + 1.70158f * x * x
-                        popA = min(1f, q * 2f)
-                    }
-                }
-            }
-            if (cutT >= 0L && cutS < 1f) {
-                // Klavesa je rozrezana nebo se jeste rodi: znak se meni spolu s klavesou.
-                popTime = 0L
-                popS = cutS
-                popA = cutS.coerceIn(0f, 1f)
-            }
-            if (cutT in 0L until CUT_FLY_MS) {
-                drawCutHalves(canvas, k, cx, cy, k.vw / 2f - padX, k.h / 2f - padY, radius, cutT / CUT_FLY_MS.toFloat(), keyColor, fg, upper)
-            }
-            val tapGradA = if (tapF > 0f && tapTextShader != null) tapF else 0f
-            val face = if (k.macro != null) faceBitmaps[k.macroFace] else null
-            when (k.kind) {
-                KIND_CHAR -> if (face != null && (drawHints || hintFocus)) {
-                    drawMacroImage(canvas, face, cx, cy, hw, hh, dimKey, 0.85f)
-                } else {
-                    textPaint.color = fg
-                    textPaint.typeface = if (k.isDigit) digitFace else labelFace
-                    val wExtra = (if (k.isDigit) digitExtra else labelExtra) * labelSize
-                    if (wExtra > 0f) {
-                        textPaint.style = Paint.Style.FILL_AND_STROKE
-                        textPaint.strokeWidth = wExtra
-                    }
-                    if (flyCount > 0 && flyLabel < 1f && isFlying(ki)) {
-                        textPaint.color = (fg and 0x00FFFFFF) or ((255f * flyLabel).toInt().coerceIn(0, 255) shl 24)
-                    }
-                    textPaint.textSize = labelSize
-                    // Prechod barvy znaku jen kdyz zadny docasny efekt nemeni barvu znaku.
-                    val dts = k.isDigit && digitTextShader != null
-                    val gShader: Shader? = if (dts) digitTextShader else textShader
-                    val grad = gShader != null && fg == baseFg && !accentKey && (dts || !(k.isDigit && digitTextCol != 0)) &&
-                        !(flyCount > 0 && flyLabel < 1f && isFlying(ki))
-                    val n = labelChars(k.label, upper)
-                    // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.
-                    val offX = if (labelX == 0.5f) 0f else (labelX - 0.5f) * 2f * max(0f, hw - labelSize * 0.3f - 2f * density)
-                    val offY = if (labelY == 0.5f) 0f else (labelY - 0.5f) * 2f * max(0f, hh - labelSize * 0.36f - 2f * density)
-                    var deleteDx = 0f
-                    if (deleteFillStart != 0L && deleteKey === k) { val dt = now - deleteFillStart; if (dt > 300L) { val q = ((dt - 300L) / 400f).coerceIn(0f, 1f); val dir = if (cx < width / 2f) 1f else -1f; deleteDx = dir * q * (hw * 2f + 20f * density); textPaint.alpha = ((255f * (1f - q)).toInt()).coerceIn(0, 255) } }
-                    val passRot = flipRotation(k, now)
-                    if (k.flipAt != 0L) animating = true
-                    if (popTime >= 0L) {
-                        canvas.save()
-                        canvas.scale(popS, popS, cx + offX, cy + offY)
-                        textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
-                    }
-                    if (grad) {
-                        // Shader je vystredeny na nulu: platno se posune na stred znaku.
-                        canvas.save()
-                        canvas.translate(cx + offX + deleteDx, cy + offY)
-                        textPaint.shader = gShader
-                        if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
-                        if (charOutlineOn) drawCharOutline(canvas, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
-                        canvas.drawText(charBuf, 0, n, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
-                        if (passRot != 0f) canvas.rotate(-passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
-                        textPaint.shader = null
-                        canvas.restore()
-                    } else {
-                        if (passRot != 0f) canvas.save().also { canvas.rotate(passRot, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f) }
-                        if (charOutlineOn) drawCharOutline(canvas, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
-                        canvas.drawText(charBuf, 0, n, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
-                        if (passRot != 0f) canvas.restore()
-                    }
-                    if (tapGradA > 0f) {
-                        // Barva znaku po klepnuti s druhou barvou: prechod uvnitr znaku (shora dolu), pres zakladni vykresleni.
-                        canvas.save()
-                        canvas.translate(cx + offX + deleteDx, cy + offY)
-                        if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
-                        textPaint.shader = tapTextShader
-                        textPaint.color = WHITE
-                        textPaint.alpha = (255f * tapGradA * popA).toInt().coerceIn(0, 255)
-                        canvas.drawText(charBuf, 0, n, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
-                        textPaint.shader = null
-                        canvas.restore()
-                    }
-                    if (popTime >= 0L) canvas.restore()
-                    textPaint.typeface = baseFace
-                    textPaint.style = Paint.Style.FILL
-                }
-                KIND_SPACE -> {
-                    textPaint.color = theme.textDim
-                    textPaint.textSize = min(rowH * 0.24f, 13f * fontScale * density)
-                    if (popTime >= 0L) {
-                        canvas.save()
-                        canvas.scale(popS, popS, cx, cy)
-                        textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
-                    }
-                    // Behem probihajiciho textu (ulozene slovo) je zakladni popisek mezerniku schovany, potom se kratce objevi.
-                    val bannerOn = savedBannerStart != 0L
-                    var reveal = 1f
-                    if (savedBannerEndedAt != 0L) {
-                        reveal = ((now - savedBannerEndedAt) / 350f).coerceIn(0f, 1f)
-                        if (reveal >= 1f) savedBannerEndedAt = 0L else animating = true
-                    }
-                    if (!bannerOn) {
-                        canvas.save()
-                        canvas.scale(0.8f + 0.2f * reveal, 0.8f + 0.2f * reveal, cx, cy)
-                        textPaint.alpha = (textPaint.alpha * reveal).toInt().coerceIn(0, 255)
-                        canvas.drawText(k.label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
-                        canvas.restore()
-                    }
-                    if (popTime >= 0L) canvas.restore()
-                }
-                KIND_MODE -> {
-                    textPaint.color = fg
-                    textPaint.textSize = min(rowH * 0.27f, unitW * 0.36f)
-                    canvas.drawText(k.label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
-                }
-                KIND_MACRO -> if (macroBitmap != null) {
-                    drawMacroImage(canvas, macroBitmap, cx, cy, hw, hh, dimKey)
-                } else {
-                    drawIcon(canvas, k.kind, cx, cy, min(k.vw, k.h) * 0.2f, fg)
-                }
-                else -> if (k.kind == KIND_BACKSPACE && deleteFillStart != 0L && deleteKey === k) {
-                    drawBackspaceBurst(canvas, cx, cy, min(k.vw, k.h) * 0.2f, fg, now - deleteFillStart)
-                } else if (k.kind == KIND_ENTER && enterSlideKey === k && enterSlideStart != 0L && now - enterSlideStart < ENTER_SPIN_MS) {
-                    val sq = (now - enterSlideStart) / ENTER_SPIN_MS.toFloat()
-                    val ease = sq * sq * (3f - 2f * sq)
+            // Obrys specialnich klaves je pevne v barve akcentu (zadny efekt ho neprebarvuje).
+            if (special) oc = theme.accent
+            if (noOutline) oc = 0
+            if (oc != 0 && charOutlineCol == 0) charOc = oc
+            if (oc != 0 && cutS > 0f) {
+                val ins = outlineW / 2f
+                val r = max(0f, radius - ins)
+                outlinePaint.strokeWidth = outlineW
+                val os = if (digitOutOwn) digitOutlineShader else outlineShader
+                if (os != null && oc == baseOc && !special && !dimKey) {
+                    // Prechod obrysu: shader je vystredeny na nulu, platno se posune na stred klavesy.
                     canvas.save()
-                    canvas.rotate(360f * ease, cx, cy)
-                    drawIcon(canvas, k.kind, cx, cy, min(k.vw, k.h) * 0.2f, fg)
+                    canvas.translate(cx, cy)
+                    rect.set(-hw + ins, -hh + ins, hw - ins, hh - ins)
+                    outlinePaint.color = WHITE
+                    outlinePaint.shader = os
+                    canvas.drawRoundRect(rect, r, r, outlinePaint)
+                    outlinePaint.shader = null
                     canvas.restore()
                 } else {
-                    drawIcon(canvas, k.kind, cx, cy, min(k.vw, k.h) * 0.2f, fg)
+                    outlinePaint.color = if (dimKey) mixArgb(oc, theme.background, 0.7f) else oc
+                    rect.set(cx - hw + ins, cy - hh + ins, cx + hw - ins, cy + hh - ins)
+                    canvas.drawRoundRect(rect, r, r, outlinePaint)
                 }
             }
-            if (k.popAt != 0L && popTime >= 0L && popTime < POP_TOTAL_MS) {
-                // Vybuch: jiskry a vetsi kusy vyplne klavesy, jeden pruchod shaderu pres plochu s casticemi.
-                val pfx = popFx
-                if (pfx != null) {
-                    val baseCol = if (k.isDigit && digitKeyCol != 0) digitKeyCol else theme.key
-                    pfx.draw(canvas, cx, cy, popTime.toFloat(), k.popSeed * 1000f, hw, hh, density, radius, nc, baseCol)
+        }
+        return charOc
+    }
+
+    /** Efekty pres plochu klavesy (obrys po klepnuti, Obvod, Plazma, vlna, mazani). */
+    private fun drawKeyEffects(canvas: Canvas, k: Key, now: Long, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, tapF: Float, cutS: Float, nc: Int) {
+        if (tapF > 0f && tapOutShader != null && cutS > 0f) {
+            // Druha barva obrysu po klepnuti: prechod uvnitr jedne klavesy (shora dolu).
+            val tIns = outlineW / 2f
+            val tr = max(0f, radius - tIns)
+            canvas.save()
+            canvas.translate(cx, cy)
+            rect.set(-hw + tIns, -hh + tIns, hw - tIns, hh - tIns)
+            outlinePaint.strokeWidth = outlineW
+            outlinePaint.shader = tapOutShader
+            outlinePaint.color = (WHITE and 0x00FFFFFF) or ((255f * tapF).toInt().coerceIn(0, 255) shl 24)
+            canvas.drawRoundRect(rect, tr, tr, outlinePaint)
+            outlinePaint.shader = null
+            canvas.restore()
+        }
+
+        if (k.orbitAt != 0L) {
+            // Obvod: zarici obrys (shader) probehne po cele klavese od nahodneho bodu (0 az 100 %), pak zhasne.
+            val ot = now - k.orbitAt
+            if (ot >= ORBIT_TOTAL_MS) {
+                k.orbitAt = 0L
+            } else {
+                frameAnimating = true
+                val run = min(1f, ot / ORBIT_RUN_MS.toFloat())
+                val prog = 1f - (1f - run) * (1f - run)
+                val fade = if (ot <= ORBIT_RUN_MS + ORBIT_HOLD_MS) 1f else 1f - (ot - ORBIT_RUN_MS - ORBIT_HOLD_MS) / ORBIT_FADE_MS.toFloat()
+                val sw = max(outlineW, density) + 2f * density
+                val ofx = orbitFx
+                if (ofx != null && ot >= 0L) {
+                    val oc2 = if (neon2 != 0 && !neon2Rainbow) neon2 else Theme.blend(nc, WHITE, 0.5f)
+                    // Svit zustava uvnitr klavesy.
+                    ofx.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, 0f, sw, fade.coerceIn(0f, 1f), k.orbitStart, prog, nc, oc2)
                 }
             }
         }
 
+        if (k.plasmaAt != 0L) {
+            // Plazma: shader jen pres tuhle klavesu, pak nic.
+            val pt = now - k.plasmaAt
+            val fx = plasma
+            if (pt >= PLASMA_MS || fx == null) {
+                k.plasmaAt = 0L
+            } else if (pt >= 0L) {
+                frameAnimating = true
+                val pc2 = if (neon2 != 0 && !neon2Rainbow) (if (nc == neon) neon2 else neon) else Theme.blend(nc, WHITE, 0.55f)
+                fx.draw(canvas, cx - hw, cy - hh, hw * 2f, hh * 2f, radius, pt / PLASMA_MS.toFloat(), k.plasmaX, k.plasmaY, nc, pc2)
+            }
+        }
+        if (k.ringAt != 0L) {
+            // Vlna pri prejeti klavesy / pulz pri spatnem tahu (shader), orezano na klavesu.
+            val rt = now - k.ringAt
+            val rdur = if (k.ringBad) RING_BAD_MS else RING_MS
+            if (rt >= rdur) {
+                k.ringAt = 0L
+            } else if (rt >= 0L) {
+                frameAnimating = true
+                val rc = if (k.ringBad) 0xFFFF3B30.toInt() else if (trailCol != 0 && !fireTrail) (trailCol and 0x00FFFFFF) or 0xFF000000.toInt() else theme.accent
+                ringFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, rt / rdur.toFloat(), k.ringX * 2f * hw, k.ringY * 2f * hh, if (k.ringBad) 2f else 1f, rc)
+            }
+        }
+        if (deleteFillStart != 0L && deleteKey === k) {
+            val dt = now - deleteFillStart
+            if (dt >= 700L) { deleteFillStart = 0L; deleteKey = null } else { frameAnimating = true; val fillQ = (dt / 300f).coerceIn(0f, 1f); val h = hh * 2f; fill.color = (0xFFFF3B30.toInt() and 0x00FFFFFF) or ((255f * 0.85f * ((700L - dt) / 300f).coerceIn(0f, 1f)).toInt() shl 24); canvas.save(); canvas.clipRect(cx - hw, cy + hh - h * fillQ, cx + hw, cy + hh); canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh,radius, radius, fill); canvas.restore() }
+        }
+    }
+
+    /** Znak nebo ikona na klavese. */
+    private fun drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long, cx: Float, cy: Float, hw: Float, hh: Float, dimKey: Boolean, accentKey: Boolean, fg: Int, baseFg: Int, tapF: Float, charOc: Int, popTime: Long, popS: Float, popA: Float, upper: Boolean) {
+        val tapGradA = if (tapF > 0f && tapTextShader != null) tapF else 0f
+        val face = if (k.macro != null) faceBitmaps[k.macroFace] else null
+        when (k.kind) {
+            KIND_CHAR -> if (face != null && (drawHints || hintFocus)) {
+                drawMacroImage(canvas, face, cx, cy, hw, hh, dimKey, 0.85f)
+            } else {
+                textPaint.color = fg
+                textPaint.typeface = if (k.isDigit) digitFace else labelFace
+                val wExtra = (if (k.isDigit) digitExtra else labelExtra) * labelSize
+                if (wExtra > 0f) {
+                    textPaint.style = Paint.Style.FILL_AND_STROKE
+                    textPaint.strokeWidth = wExtra
+                }
+                if (flyCount > 0 && frameFlyLabel < 1f && isFlying(ki)) {
+                    textPaint.color = (fg and 0x00FFFFFF) or ((255f * frameFlyLabel).toInt().coerceIn(0, 255) shl 24)
+                }
+                textPaint.textSize = labelSize
+                // Prechod barvy znaku jen kdyz zadny docasny efekt nemeni barvu znaku.
+                val dts = k.isDigit && digitTextShader != null
+                val gShader: Shader? = if (dts) digitTextShader else textShader
+                val grad = gShader != null && fg == baseFg && !accentKey && (dts || !(k.isDigit && digitTextCol != 0)) &&
+                    !(flyCount > 0 && frameFlyLabel < 1f && isFlying(ki))
+                val n = labelChars(k.label, upper)
+                // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.
+                val offX = if (labelX == 0.5f) 0f else (labelX - 0.5f) * 2f * max(0f, hw - labelSize * 0.3f - 2f * density)
+                val offY = if (labelY == 0.5f) 0f else (labelY - 0.5f) * 2f * max(0f, hh - labelSize * 0.36f - 2f * density)
+                var deleteDx = 0f
+                if (deleteFillStart != 0L && deleteKey === k) { val dt = now - deleteFillStart; if (dt > 300L) { val q = ((dt - 300L) / 400f).coerceIn(0f, 1f); val dir = if (cx < width / 2f) 1f else -1f; deleteDx = dir * q * (hw * 2f + 20f * density); textPaint.alpha = ((255f * (1f - q)).toInt()).coerceIn(0, 255) } }
+                val passRot = flipRotation(k, now)
+                if (k.flipAt != 0L) frameAnimating = true
+                if (popTime >= 0L) {
+                    canvas.save()
+                    canvas.scale(popS, popS, cx + offX, cy + offY)
+                    textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
+                }
+                if (grad) {
+                    // Shader je vystredeny na nulu: platno se posune na stred znaku.
+                    canvas.save()
+                    canvas.translate(cx + offX + deleteDx, cy + offY)
+                    textPaint.shader = gShader
+                    if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
+                    if (charOutlineOn) drawCharOutline(canvas, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
+                    canvas.drawText(charBuf, 0, n, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+                    if (passRot != 0f) canvas.rotate(-passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
+                    textPaint.shader = null
+                    canvas.restore()
+                } else {
+                    if (passRot != 0f) canvas.save().also { canvas.rotate(passRot, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f) }
+                    if (charOutlineOn) drawCharOutline(canvas, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
+                    canvas.drawText(charBuf, 0, n, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+                    if (passRot != 0f) canvas.restore()
+                }
+                if (tapGradA > 0f) {
+                    // Barva znaku po klepnuti s druhou barvou: prechod uvnitr znaku (shora dolu), pres zakladni vykresleni.
+                    canvas.save()
+                    canvas.translate(cx + offX + deleteDx, cy + offY)
+                    if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
+                    textPaint.shader = tapTextShader
+                    textPaint.color = WHITE
+                    textPaint.alpha = (255f * tapGradA * popA).toInt().coerceIn(0, 255)
+                    canvas.drawText(charBuf, 0, n, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+                    textPaint.shader = null
+                    canvas.restore()
+                }
+                if (popTime >= 0L) canvas.restore()
+                textPaint.typeface = baseFace
+                textPaint.style = Paint.Style.FILL
+            }
+            KIND_SPACE -> {
+                textPaint.color = theme.textDim
+                textPaint.textSize = min(rowH * 0.24f, 13f * fontScale * density)
+                if (popTime >= 0L) {
+                    canvas.save()
+                    canvas.scale(popS, popS, cx, cy)
+                    textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
+                }
+                // Behem probihajiciho textu (ulozene slovo) je zakladni popisek mezerniku schovany, potom se kratce objevi.
+                val bannerOn = savedBannerStart != 0L
+                var reveal = 1f
+                if (savedBannerEndedAt != 0L) {
+                    reveal = ((now - savedBannerEndedAt) / 350f).coerceIn(0f, 1f)
+                    if (reveal >= 1f) savedBannerEndedAt = 0L else frameAnimating = true
+                }
+                if (!bannerOn) {
+                    canvas.save()
+                    canvas.scale(0.8f + 0.2f * reveal, 0.8f + 0.2f * reveal, cx, cy)
+                    textPaint.alpha = (textPaint.alpha * reveal).toInt().coerceIn(0, 255)
+                    canvas.drawText(k.label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+                    canvas.restore()
+                }
+                if (popTime >= 0L) canvas.restore()
+            }
+            KIND_MODE -> {
+                textPaint.color = fg
+                textPaint.textSize = min(rowH * 0.27f, unitW * 0.36f)
+                canvas.drawText(k.label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+            }
+            KIND_MACRO -> if (macroBitmap != null) {
+                drawMacroImage(canvas, macroBitmap, cx, cy, hw, hh, dimKey)
+            } else {
+                drawIcon(canvas, k.kind, cx, cy, min(k.vw, k.h) * 0.2f, fg)
+            }
+            else -> if (k.kind == KIND_BACKSPACE && deleteFillStart != 0L && deleteKey === k) {
+                drawBackspaceBurst(canvas, cx, cy, min(k.vw, k.h) * 0.2f, fg, now - deleteFillStart)
+            } else if (k.kind == KIND_ENTER && enterSlideKey === k && enterSlideStart != 0L && now - enterSlideStart < ENTER_SPIN_MS) {
+                val sq = (now - enterSlideStart) / ENTER_SPIN_MS.toFloat()
+                val ease = sq * sq * (3f - 2f * sq)
+                canvas.save()
+                canvas.rotate(360f * ease, cx, cy)
+                drawIcon(canvas, k.kind, cx, cy, min(k.vw, k.h) * 0.2f, fg)
+                canvas.restore()
+            } else {
+                drawIcon(canvas, k.kind, cx, cy, min(k.vw, k.h) * 0.2f, fg)
+            }
+        }
+    }
+
+    /** Dozvuky Ducha pres uz nakreslene klavesy. */
+    private fun drawGhosts(canvas: Canvas, now: Long, radius: Float) {
         // Duch: dozvuky se kresli az po vsech klavesach, aby prosly pres sousedni klavesy na obe strany (doleva i doprava).
         val gfx2 = ghostFx
         if (gfx2 != null) {
@@ -2200,7 +2291,7 @@ class KeyboardView(context: Context) : View(context) {
                     k.ghostAt = 0L
                     continue
                 }
-                animating = true
+                frameAnimating = true
                 if (gt < 0L) continue
                 val gcx = k.vx + k.vw / 2f
                 val gcy = k.y + k.h / 2f
@@ -2211,7 +2302,10 @@ class KeyboardView(context: Context) : View(context) {
                 gfx2.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, gt.toFloat(), GHOST_MS.toFloat(), GHOST_STEP_MS.toFloat(), gn, gc2, density)
             }
         }
+    }
 
+    /** Napovedy a obrazky maker ve druhem pruchodu. */
+    private fun drawHintPass(canvas: Canvas, now: Long, radius: Float) {
         // Napovedy ve druhem pruchodu: napoveda za okrajem klavesy nesmi zakryt sousedni klavesa kreslena pozdeji.
         if (drawHints || hintFocus) {
             for (ki in keys.indices) {
@@ -2220,7 +2314,10 @@ class KeyboardView(context: Context) : View(context) {
                 val hintText = if (k === hintSample) "1" else k.hint
                 if (hintText.isEmpty()) continue
                 if (drawCutHint(canvas, k, hintText, now, radius)) continue
+                canvas.save()
+                canvas.translate(0f, -k.liftNow)
                 drawHint(canvas, k, hintText, if (k.changedAt == 0L) 0f else pressAmount(k, now), radius)
+                canvas.restore()
             }
         }
         // Makro na podrzeni: obrazek makra na pozici napovedy. Skryje se s napovedami.
@@ -2229,28 +2326,25 @@ class KeyboardView(context: Context) : View(context) {
             if (k.kind != KIND_CHAR || k.macro != null || k.holdMacro == null) continue
             drawHint(canvas, k, "", if (k.changedAt == 0L) 0f else pressAmount(k, now), radius, faceBitmaps[k.macroFace])
         }
-        if (spotOn) drawSpot(canvas, now, radius)
-        if (drawGlitch(canvas, now)) animating = true
-        if (drawTrail(canvas, now)) animating = true
-        if (drawBurst(canvas, now)) animating = true
-        if (drawPreview(canvas, now)) animating = true
+    }
+
+    /** Vrstvy nad klavesami: stopa, bublina, nabidka, diktovani. */
+    private fun drawOverlays(canvas: Canvas, now: Long, radius: Float) {
+        if (frameSpotOn) drawSpot(canvas, now, radius)
+        if (drawGlitch(canvas, now)) frameAnimating = true
+        if (drawTrail(canvas, now)) frameAnimating = true
+        if (drawBurst(canvas, now)) frameAnimating = true
+        if (drawPreview(canvas, now)) frameAnimating = true
         drawPopup(canvas)
         drawMenu(canvas)
         if (shiftNeedsFrame) {
-            animating = true
+            frameAnimating = true
             shiftNeedsFrame = false
         }
-        if (drawEnterSlide(canvas, now)) animating = true
-        if (drawSavedBanner(canvas, now)) animating = true
+        if (drawEnterSlide(canvas, now)) frameAnimating = true
+        if (drawSavedBanner(canvas, now)) frameAnimating = true
         drawFly(canvas, now)
-        if (drawVoice(canvas)) animating = true
-        if (animating) {
-            postInvalidateOnAnimation()
-        } else if (wakeIn != Long.MAX_VALUE) {
-            // Barva drzi bez animace: staci jeden zpozdeny prekres na zacatek vybledani.
-            handler.removeCallbacks(wake)
-            handler.postDelayed(wake, wakeIn + 1L)
-        }
+        if (drawVoice(canvas)) frameAnimating = true
     }
 
     /**
@@ -2809,6 +2903,47 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /** Klavesa pri tahu prejela: oznaci se jako projeta a dostane poradi (parita urcuje druhou barvu). */
+    /** Sila nabehu 0..1: roste s dobou drzeni, po pusteni stejne dlouho vydrzi a pak vybledne. */
+    private fun holdAmount(k: Key, now: Long): Float {
+        val held = min(HOLD_FULL_MS, (if (k.holdUpAt == 0L) now else k.holdUpAt) - k.holdAt)
+        val level = held / HOLD_FULL_MS.toFloat()
+        if (k.holdUpAt == 0L) return level
+        val after = now - k.holdUpAt - held
+        if (after <= 0L) return level
+        val f = 1f - after / HOLD_FADE_MS
+        if (f <= 0f) {
+            k.holdAt = 0L
+            return 0f
+        }
+        return level * f
+    }
+
+    /** Zdvihne klavesu; kdyz je prst porad na ni, zustane nahore. */
+    internal fun lift(k: Key) {
+        val now = SystemClock.uptimeMillis()
+        val t = now - k.liftAt
+        if (k.liftAt == 0L || t >= LIFT_UP_MS + LIFT_STAY_MS + LIFT_DOWN_MS) k.liftAt = now
+        else if (t >= LIFT_UP_MS) k.liftAt = now - LIFT_UP_MS
+        invalidate()
+    }
+
+    /** Vyska zdvihu klavesy v px v case `now`. */
+    private fun liftAmount(k: Key, now: Long): Float {
+        val t = now - k.liftAt
+        val top = k.h * LIFT_PART
+        if (t < LIFT_UP_MS) {
+            val q = t / LIFT_UP_MS.toFloat()
+            return top * (1f - (1f - q) * (1f - q))
+        }
+        if (t < LIFT_UP_MS + LIFT_STAY_MS) return top
+        val q = (t - LIFT_UP_MS - LIFT_STAY_MS) / LIFT_DOWN_MS.toFloat()
+        if (q >= 1f) {
+            k.liftAt = 0L
+            return 0f
+        }
+        return top * (1f - q * q * (3f - 2f * q))
+    }
+
     internal fun markPassed(k: Key) {
         if (!k.passed) k.passSeq = passCounter++
         k.passed = true
@@ -2942,6 +3077,12 @@ class KeyboardView(context: Context) : View(context) {
         k.pressed = down
         val now = SystemClock.uptimeMillis()
         k.changedAt = now
+        if (down && holdFill && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
+            k.holdAt = now
+            k.holdUpAt = 0L
+        } else if (!down && k.holdAt != 0L && k.holdUpAt == 0L) {
+            k.holdUpAt = now
+        }
         if (down) {
             // Neon svici po dobu stisku i bez animaci; doznivani po pusteni jen s animacemi.
             if (k.kind == KIND_BACKSPACE) { deleteFillStart = now; deleteKey = k }

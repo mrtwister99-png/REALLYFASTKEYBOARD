@@ -179,6 +179,7 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
         val n = max(2, DEMO_TRAIL_POINTS * step / DEMO_SWIPE_STEPS)
         handler.postAtTime({
             trailCount = n
+            if (trailLift) lift(pts[min(pts.size - 1, ((n - 1f) / (DEMO_TRAIL_POINTS - 1f) * (pts.size - 1) + 0.5f).toInt())])
             if (glowEnabled) {
                 // Klavesa pod hlavou cary je pod prstem, vsechny pred ni jsou prejete.
                 val head = min(pts.size - 1, ((n - 1f) / (DEMO_TRAIL_POINTS - 1f) * (pts.size - 1) + 0.5f).toInt())

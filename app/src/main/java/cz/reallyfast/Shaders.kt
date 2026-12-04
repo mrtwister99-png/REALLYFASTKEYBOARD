@@ -3,7 +3,6 @@ package cz.reallyfast
 import android.annotation.TargetApi
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.RuntimeShader
 import kotlin.math.cos
 import kotlin.math.floor
@@ -32,13 +31,7 @@ internal fun RuntimeShader.setRgb(name: String, c: Int) {
  * `a` (0..1) je sila zare, ktera po klepnuti doznivá.
  */
 @TargetApi(33)
-class GlowFx {
-    private val shader = RuntimeShader(SRC)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    init {
-        paint.shader = shader
-    }
+class GlowFx : ShaderFx(SRC) {
 
     /** Plocha `left`, `top`, `w` x `h` je klavesa zvetsena o `pad` na vsech stranach; `radius` je zaobleni klavesy. */
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, a: Float, color: Int) {
@@ -47,10 +40,7 @@ class GlowFx {
         shader.setFloatUniform("rad", fitRadius(radius, w, h, pad))
         shader.setFloatUniform("a", a)
         shader.setRgb("c", color)
-        canvas.save()
-        canvas.translate(left, top)
-        canvas.drawRect(0f, 0f, w, h, paint)
-        canvas.restore()
+        area(canvas, left, top, 0f, 0f, w, h)
     }
 
     private companion object {
@@ -83,9 +73,7 @@ class GlowFx {
  * kresli, a to jen obdelnik, ve kterem castice zrovna jsou. Bez alokace.
  */
 @TargetApi(33)
-class PopFx {
-    private val shader = RuntimeShader(SRC)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+class PopFx : ShaderFx(SRC) {
 
     /** Jiskry: x, y (od stredu klavesy), polomer, pruhlednost. */
     private val sparks = FloatArray(SPARKS * 4)
@@ -101,10 +89,6 @@ class PopFx {
     private var minY = 0f
     private var maxX = 0f
     private var maxY = 0f
-
-    init {
-        paint.shader = shader
-    }
 
     private fun h(n: Float): Float {
         val v = sin(n * 12.9898 + seed * 0.731) * 43758.5453
@@ -188,10 +172,7 @@ class PopFx {
         shader.setFloatUniform("rad", maxOf(0f, minOf(radius, hw, hh)))
         shader.setRgb("c1", sparkColor)
         shader.setRgb("c2", chunkColor)
-        canvas.save()
-        canvas.translate(cx, cy)
-        canvas.drawRect(left, top, right, bottom, paint)
-        canvas.restore()
+        area(canvas, cx, cy, left, top, right, bottom)
     }
 
     private companion object {

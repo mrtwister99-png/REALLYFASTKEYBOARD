@@ -26,7 +26,7 @@ Tři vrstvy. Rust drží **veškerou logiku a data**, Kotlin jen **kreslí, drž
 | Modul | Co dělá |
 |---|---|
 | `lib.rs` | `Engine` (celý stav) a `dispatch(op, a, b, num)`, jediný vstupní bod pro Kotlin. Nikdy nepanikaří; neznámá operace vrací prázdnou odpověď. Kódy `OP_*` (1–60; shodu s `RustBridge.kt` hlídá JVM test `OpCodesTest`). |
-| `settings.rs` | struktura `Settings` (127 klíčů, z toho část vnitřních: sloty stylů, přiřazení maker apod.; uživatelská nastavení jsou v [settings.md](settings.md)), výchozí hodnoty, `validate`, styly 1–5 (`STYLE_KEYS`, `style_slots`). Jediný zdroj pravdy pro nastavení. |
+| `settings.rs` | struktura `Settings` (131 klíčů, z toho část vnitřních: sloty stylů, přiřazení maker apod.; uživatelská nastavení jsou v [settings.md](settings.md)), výchozí hodnoty, `validate`, styly 1–5 (`STYLE_KEYS`, `style_slots`). Jediný zdroj pravdy pro nastavení. |
 | `layout.rs` | geometrie kláves (CZ QWERTZ / EN QWERTY, čísla, symboly) v pixelech. Kotlin ji jen kreslí a swipe decoder ji používá taky, takže se kreslení a dekódování nemůže rozejít. |
 | `swipe.rs` | dráha → 64 bodů → sekvence nejbližších kláves → beam search (šířka 50) přes trie → skóre → top 3 |
 | `dictionary.rs`, `charmap.rs` | vestavěný slovník (FST slovo → frekvence, bigramy, trigramy), jednobajtové kódování znaků |
@@ -85,6 +85,7 @@ vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobra
 - `SettingsActivity` (hlavní: aktivace, rozcestník, schránka, ladění), `BackupActivity` (`Backup.kt`: záloha a obnovení), `AppearanceActivity` (`Appearance.kt`: Vzhled a rozložení), `TypingActivity`, `VoiceActivity`,
   `DictionaryActivity`, `MacrosActivity`, `AboutActivity`. Všechny dědí z `BaseScreen` (`Ui.kt`: barvy, dialogy, zpět); obrazovky s řádky voleb ze `SettingsScreen`, ostatní podobrazovky ze `SubScreen` (`Manage.kt`). Je to jen kód v Kotlinu, žádné layouty.
 - Části `KeyboardView` jsou v rozšiřujících funkcích ve vlastních souborech: `KeyboardTouch.kt`, `KeyboardTrail.kt`, `KeyboardIcons.kt`, `KeyboardVoice.kt`, `KeyboardDemos.kt`. Obrazovka Vzhled má obsah kategorií v `AppearanceBuilders.kt`, profily v `AppearanceSlots.kt` a editor kláves v `AppearanceEditor.kt`.
+- `KeyboardService` má psaní, návrhy, hledání a diktování v souborech `ServiceTyping.kt`, `ServiceSuggest.kt`, `ServiceSearch.kt`, `ServiceDictation.kt`; shadery dědí ze `ShaderFx.kt`.
 - **`Appearance.kt`** je seznam kategorií 0–5 (a zamčená IV), každá s úrovněmi I–III; každou úroveň staví jedna funkce (`buildFastLevel`, `buildLayout*`, `buildColors1–3`, `buildTap1–3`, `buildSwipe1–3`, `buildCatKeys`, `buildCatWaiting`). Nadpis a výběr profilů 1–5 jsou připnuté nahoře. Po „Obnovit profil“ se automaticky neukládá, dokud uživatel něco nezmění.
   Dole je živý náhled (`KeyboardView` v režimu `preview`), který ukazuje každou změnu; `onSettingUpdated` spouští krátké ukázky (`demoNeon`, `demoTrail`, …).
   Součástí je editor klávesy (bublina), nastavování polohy znaku a nápovědy, výběr kláves k prohození a přiřazení maker.

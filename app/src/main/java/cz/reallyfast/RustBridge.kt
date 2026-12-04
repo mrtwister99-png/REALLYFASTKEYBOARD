@@ -359,7 +359,9 @@ object RustBridge {
         o.put("name", name)
         o.put("text", text)
         o.put("shortcut", shortcut)
-        return call(OP_MACRO_SAVE, o.toString()).toLongOrNull() ?: 0L
+        val saved = call(OP_MACRO_SAVE, o.toString()).toLongOrNull() ?: 0L
+        if (saved > 0) appContext?.let { Lantern.jotted(it, name, text, shortcut) }
+        return saved
     }
 
     /**

@@ -94,8 +94,6 @@ internal fun KeyboardView.startBurst(now: Long) {
     val m = 60f * density
     burstL = minX - m
     burstT = minY - m
-    burstW = maxX - minX + 2f * m
-    burstH = maxY - minY + 2f * m
     for (i in 0 until TRAIL_BURST_N) {
         burstPts[i * 2] -= burstL
         burstPts[i * 2 + 1] -= burstT
@@ -115,7 +113,7 @@ internal fun KeyboardView.drawBurst(canvas: Canvas, now: Long): Boolean {
     if (t < 0L) return true
     val c1 = if (trailCol != 0 && !fireTrail) (trailCol and 0x00FFFFFF) or 0xFF000000.toInt() else theme.accent
     val c2 = if (trailCol2 != 0) (trailCol2 and 0x00FFFFFF) or 0xFF000000.toInt() else Theme.blend(c1, WHITE, 0.6f)
-    burstFx?.draw(canvas, burstL, burstT, burstW, burstH, t.toFloat(), burstSeed, density, burstPts, c1, c2)
+    burstFx?.draw(canvas, burstL, burstT, t.toFloat(), burstSeed, density, burstPts, c1, c2)
     return true
 }
 
@@ -249,6 +247,11 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             if (swipeAllowed && k.isLetter && mode == MODE_LETTERS && RustBridge.settings.swipeEnabled) {
                 touchMode = T_SWIPE
                 k.neonAt = 0L // pri tahu se klavesa nerozsveti
+                k.holdAt = 0L
+                if (trailLift) {
+                    lift(k)
+                    keyAt(x, y)?.let { if (it.isLetter) lift(it) }
+                }
                 clearGlitch(k)
                 k.tapAt = 0L
                 undoPaint(k)
@@ -263,6 +266,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             }
         }
         T_SWIPE -> {
+            if (trailLift) keyAt(x, y)?.let { if (it.isLetter) lift(it) }
             if (glowEnabled) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
             trailCount = sampleCount
             invalidate()

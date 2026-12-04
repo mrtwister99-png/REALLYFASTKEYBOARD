@@ -7,7 +7,7 @@ Přehled všech nastavení fAZT! (`settings.json`). **Jediný zdroj pravdy je st
 - **Kde v aplikaci:** *Vzhled a rozložení* má kategorie **0–5** (a poslední zamčenou IV, „Waiting“), každá až se třemi úrovněmi **I–III**. Ostatní volby jsou na obrazovkách Psaní, Hlas a Makra.
 - **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **127 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **131 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -173,6 +173,8 @@ Ve struktuře `Settings` je **127 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah | Popis | Kde v aplikaci |
 |---|---|---|---|---|
+| `hold_fill` | `false` | zap / vyp | Náběh: držená klávesa se postupně vybarvuje akcentem a po puštění vydrží stejně dlouho. | Waiting → Efekty |
+| `trail_lift` | `false` | zap / vyp | Zdvih: klávesy projeté swipem se nadzvednou a po chvíli klesnou. | Waiting → Efekty |
 | `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Waiting → Znak |
 | `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). | Waiting → Znak |
 | `bg_grad_dir`, `text_grad_dir`, `key_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, znaky a klávesy. | Waiting → Začátek přechodu |

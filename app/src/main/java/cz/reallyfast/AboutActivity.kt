@@ -55,6 +55,7 @@ class AboutActivity : SubScreen() {
         val face = ImageView(this)
         face.setImageResource(R.drawable.guest)
         face.scaleType = ImageView.ScaleType.FIT_CENTER
+        face.setOnClickListener { Lantern.face(this) }
         face.setOnLongClickListener {
             Tide.moon(this)
             true

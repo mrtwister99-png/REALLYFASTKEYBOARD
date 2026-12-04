@@ -3,8 +3,6 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RuntimeShader
 
 /** Dalsi efekty klaves jako shadery (AGSL, Android 13+); stejna pravidla jako v Shaders.kt: vse se vytvori jednou, v onDraw se nealokuje. */
 
@@ -13,13 +11,7 @@ import android.graphics.RuntimeShader
  * Obvod: zarici obrys, ktery z nahodneho bodu (`start`, 0..1 kolem klavesy) nabehne do `prog` (0..1 dokola) a pak zhasne (`a`).
  * Barva se po obrysu plynule meni z `c1` do `c2`, hlava (konec) obrysu je bila; kolem je mekka zare.
  */
-class OrbitFx {
-    private val shader = RuntimeShader(SRC)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    init {
-        paint.shader = shader
-    }
+class OrbitFx : ShaderFx(SRC) {
 
     /** Plocha je klavesa zvetsena o `pad`; `sw` je tloustka obrysu v px. */
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, sw: Float, a: Float, start: Float, prog: Float, c1: Int, c2: Int) {
@@ -32,10 +24,7 @@ class OrbitFx {
         shader.setFloatUniform("prog", prog)
         shader.setRgb("c1", c1)
         shader.setRgb("c2", c2)
-        canvas.save()
-        canvas.translate(left, top)
-        canvas.drawRect(0f, 0f, w, h, paint)
-        canvas.restore()
+        area(canvas, left, top, 0f, 0f, w, h)
     }
 
     private companion object {
@@ -77,13 +66,7 @@ class OrbitFx {
  * Duch: tri dozvuky (obrysy) za klavesou, kazdy o `step` ms pozdeji, rostou a miznou; licha ma barvu `c2`, suda `c1`.
  * Vse jednim pruchodem shaderu pres plochu kolem klavesy.
  */
-class GhostFx {
-    private val shader = RuntimeShader(SRC)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    init {
-        paint.shader = shader
-    }
+class GhostFx : ShaderFx(SRC) {
 
     /** `gt` je cas od klepnuti v ms, `ms` doba jednoho dozvuku, `step` zpozdeni dalsiho; plocha = klavesa zvetsena o `pad`. */
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, gt: Float, ms: Float, step: Float, c1: Int, c2: Int, dens: Float) {
@@ -96,10 +79,7 @@ class GhostFx {
         shader.setFloatUniform("dens", dens)
         shader.setRgb("c1", c1)
         shader.setRgb("c2", c2)
-        canvas.save()
-        canvas.translate(left, top)
-        canvas.drawRect(0f, 0f, w, h, paint)
-        canvas.restore()
+        area(canvas, left, top, 0f, 0f, w, h)
     }
 
     private companion object {
@@ -152,13 +132,7 @@ class GhostFx {
  * do `c2` a na fronte vlny je jemny lesk; `a` je celkova pruhlednost (vybarveni po case zase bledne).
  * Kresli se pres klavesu, orezano na jeji zaobleny tvar.
  */
-class PaintFx {
-    private val shader = RuntimeShader(SRC)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    init {
-        paint.shader = shader
-    }
+class PaintFx : ShaderFx(SRC) {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, seed: Float, c1: Int, c2: Int) {
         shader.setFloatUniform("size", w, h)
@@ -168,10 +142,7 @@ class PaintFx {
         shader.setFloatUniform("seed", seed)
         shader.setRgb("c1", c1)
         shader.setRgb("c2", c2)
-        canvas.save()
-        canvas.translate(left, top)
-        canvas.drawRect(0f, 0f, w, h, paint)
-        canvas.restore()
+        area(canvas, left, top, 0f, 0f, w, h)
     }
 
     private companion object {

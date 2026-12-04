@@ -35,7 +35,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
-    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color",
+    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "hold_fill", "trail_lift",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
@@ -251,6 +251,10 @@ pub struct Settings {
     /// Tloustka obrysu v dp (1..6).
     pub outline_width_dp: u32,
     pub char_outline: bool,
+    /// Nabeh: drzena klavesa se postupne vybarvuje akcentem.
+    pub hold_fill: bool,
+    /// Zdvih: klavesy projete tahem se nadzvednou a po chvili klesnou.
+    pub trail_lift: bool,
     /// Barva obrysu znaku (prazdna = barva obrysu klavesy, jinak akcent).
     pub char_outline_color: String,
     pub trail_width_dp: u32,
@@ -399,6 +403,8 @@ impl Settings {
             outline_passed_color2: String::new(),
             outline_width_dp: 2,
             char_outline: false,
+            hold_fill: false,
+            trail_lift: false,
             char_outline_color: String::new(),
             trail_width_dp: 4,
             key_font: "system".into(),
@@ -984,6 +990,16 @@ mod tests {
         assert_eq!(s.char_outline_color, "#ABCDEF");
         assert_eq!(Settings::from_json(r#"{"char_outline_color":"bad"}"#).unwrap().char_outline_color, "");
         assert!(STYLE_KEYS.contains(&"char_outline_color"));
+    }
+
+    #[test]
+    fn hold_fill_and_trail_lift_are_off_by_default_and_style_keys() {
+        let d = Settings::default();
+        assert!(!d.hold_fill && !d.trail_lift);
+        let s = Settings::from_json(r#"{"hold_fill":true,"trail_lift":true}"#).unwrap();
+        let back = Settings::from_json(&s.to_json()).unwrap();
+        assert!(back.hold_fill && back.trail_lift);
+        assert!(STYLE_KEYS.contains(&"hold_fill") && STYLE_KEYS.contains(&"trail_lift"));
     }
 
     #[test]

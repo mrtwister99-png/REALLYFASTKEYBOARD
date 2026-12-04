@@ -4,7 +4,9 @@ package cz.reallyfast
 
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RuntimeShader
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.sin
 
 /** Shadery pro swipe (AGSL, Android 13+): vlna pri prejeti klavesy / pulz pri spatnem tahu a rozprsknuti cary na konci tahu. */
 
@@ -12,13 +14,7 @@ import android.graphics.RuntimeShader
  * Prstenec pres jednu klavesu: z bodu `cen` (px v klavese) se rozbehne vlna (`pulses` = 1) nebo dve vlny a cervene zablesknuti
  * (`pulses` = 2, spatny tah). `t` 0..1 je pruchod animace. Orezano na zaobleny tvar klavesy.
  */
-class RingFx {
-    private val shader = RuntimeShader(SRC)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    init {
-        paint.shader = shader
-    }
+class RingFx : ShaderFx(SRC) {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, t: Float, cx: Float, cy: Float, pulses: Float, color: Int) {
         shader.setFloatUniform("size", w, h)
@@ -27,10 +23,7 @@ class RingFx {
         shader.setFloatUniform("cen", cx, cy)
         shader.setFloatUniform("pulses", pulses)
         shader.setRgb("c", color)
-        canvas.save()
-        canvas.translate(left, top)
-        canvas.drawRect(0f, 0f, w, h, paint)
-        canvas.restore()
+        area(canvas, left, top, 0f, 0f, w, h)
     }
 
     private companion object {
@@ -70,69 +63,39 @@ class RingFx {
 
 /**
  * Rozprsknuti cary: po konci tahu se z 32 bodu podel cary rozletí jiskry (kazda ma nahodny smer, rychlost, zpozdeni a velikost).
- * Plocha je ohraniceni cary; body `pts` jsou v souradnicich plochy (32 dvojic x, y).
+ * Body `pts` jsou v souradnicich plochy (32 dvojic x, y). Jiskry se kresli jako obycejne kruhy: shader pres celou plochu tahu
+ * stal 32 pruchodu na kazdy pixel a byl nejdrazsi cast swipu. Bez alokace.
  */
 class BurstFx {
-    private val shader = RuntimeShader(SRC)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var seed = 0f
 
-    init {
-        paint.shader = shader
+    private fun h(n: Float): Float {
+        val v = sin(n * 12.9898 + seed * 0.731) * 43758.5453
+        return (v - floor(v)).toFloat()
     }
 
-    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, ms: Float, seed: Float, dens: Float, pts: FloatArray, c1: Int, c2: Int) {
-        shader.setFloatUniform("size", w, h)
-        shader.setFloatUniform("ms", ms)
-        shader.setFloatUniform("seed", seed)
-        shader.setFloatUniform("dens", dens)
-        shader.setFloatUniform("pts", pts)
-        shader.setRgb("c1", c1)
-        shader.setRgb("c2", c2)
-        canvas.save()
-        canvas.translate(left, top)
-        canvas.drawRect(0f, 0f, w, h, paint)
-        canvas.restore()
-    }
-
-    private companion object {
-        const val SRC = """
-            uniform float2 size;
-            uniform float ms;
-            uniform float seed;
-            uniform float dens;
-            uniform float2 pts[32];
-            uniform float3 c1;
-            uniform float3 c2;
-
-            float h(float n) {
-                return fract(sin(n * 12.9898 + seed * 0.731) * 43758.5453);
-            }
-
-            half4 main(float2 fc) {
-                float3 col = float3(0.0);
-                float acc = 0.0;
-                for (int i = 0; i < 32; i++) {
-                    float fi = float(i);
-                    float delay = h(fi * 1.7 + 0.1) * 70.0;
-                    float life = 320.0 + h(fi * 2.3 + 1.0) * 420.0;
-                    float q = (ms - delay) / life;
-                    if (q > 0.0 && q < 1.0) {
-                        float ang = h(fi * 3.1 + 2.0) * 6.2831853;
-                        float reach = (14.0 + 40.0 * h(fi * 7.9 + 3.0)) * dens;
-                        float e = 1.0 - (1.0 - q) * (1.0 - q);
-                        float2 pos = pts[i] + float2(cos(ang), sin(ang)) * reach * e + float2(0.0, 26.0 * dens * q * q);
-                        float r = (1.0 + 2.4 * h(fi * 9.7 + 5.0)) * dens * (1.0 - 0.7 * q);
-                        float al = (1.0 - smoothstep(r * 0.55, r, length(fc - pos))) * (1.0 - q * q);
-                        float3 sc = mix(c1, c2, fract(fi * 0.37));
-                        if (mod(fi, 4.0) < 0.5) sc = mix(sc, float3(1.0), 0.6);
-                        col += sc * al;
-                        acc += al;
-                    }
-                }
-                float aa = clamp(acc, 0.0, 1.0);
-                float3 cc = min(col, float3(aa));
-                return half4(half3(cc), half(aa));
-            }
-        """
+    fun draw(canvas: Canvas, left: Float, top: Float, ms: Float, seed: Float, dens: Float, pts: FloatArray, c1: Int, c2: Int) {
+        this.seed = seed
+        for (i in 0 until pts.size / 2) {
+            val delay = h(i * 1.7f + 0.1f) * 70f
+            val life = 320f + h(i * 2.3f + 1f) * 420f
+            val q = (ms - delay) / life
+            if (q <= 0f || q >= 1f) continue
+            val ang = h(i * 3.1f + 2f) * 6.2831855f
+            val reach = (14f + 40f * h(i * 7.9f + 3f)) * dens
+            val e = 1f - (1f - q) * (1f - q)
+            val x = left + pts[i * 2] + cos(ang) * reach * e
+            val y = top + pts[i * 2 + 1] + sin(ang) * reach * e + 26f * dens * q * q
+            val r = (1f + 2.4f * h(i * 9.7f + 5f)) * dens * (1f - 0.7f * q)
+            var color = Theme.blend(c1, c2, (i * 0.37f) % 1f)
+            if (i % 4 == 0) color = Theme.blend(color, -1, 0.6f)
+            val alpha = (255f * (1f - q * q)).toInt().coerceIn(0, 255)
+            // Mekky okraj: slabsi vetsi kruh a pres nej plne jadro.
+            paint.color = (color and 0x00FFFFFF) or ((alpha / 2) shl 24)
+            canvas.drawCircle(x, y, r, paint)
+            paint.color = (color and 0x00FFFFFF) or (alpha shl 24)
+            canvas.drawCircle(x, y, r * 0.72f, paint)
+        }
     }
 }

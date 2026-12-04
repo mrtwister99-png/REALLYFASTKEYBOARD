@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.91 – 2026-12-04
+Dva nové efekty ve Waiting (Náběh: držená klávesa se vybarvuje akcentem; Zdvih: klávesy projeté swipem se nadzvednou), levnější záblesk po tahu (kruhy místo shaderu, úspora zatím nezměřena) a rozdělení kreslení kláves, služby klávesnice a shaderů na menší části.
+
 ## 1.90.1 – 2026-12-04
 Stopa za prstem má délku podle dráhy (asi pět kláves) místo pevného počtu vzorků dotyku, takže ji při tahu neschová prst; platí pro všechny vzhledy čáry. Barvy projetých kláves, otočeného písmene a červené výplně mazání už nemizí skokem, ale plynule.
 

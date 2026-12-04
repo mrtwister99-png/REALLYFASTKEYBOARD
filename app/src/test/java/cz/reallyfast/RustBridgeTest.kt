@@ -59,6 +59,7 @@ class RustBridgeTest {
         val mem = object : Lantern.Store {
             override var rank = 0
             override var lit = false
+            override var ash = ""
         }
         var done = 0
         val walk = Lantern.Walk(mem) { done++ }
@@ -69,22 +70,14 @@ class RustBridgeTest {
             RustBridge.setSettings(j)
             walk.moved(prev, RustBridge.settings.json)
         }
-        fun trade(a: String, b: String) = change { j ->
-            val m = j.optJSONObject("key_map") ?: JSONObject()
-            j.put("key_map", m.put(a, b).put(b, a))
-        }
-        val all = listOf(
-            { trade("k", "l") },
-            { change { it.put("swap_shift_delete", true) } },
-            { trade("<", ">") },
-            { change { it.put("trail_style", "fire") } },
-            { change { it.put("trail_width_dp", 11) } },
-            { change { it.put("tap_effect", "cut") } },
-            { change { it.put("neon_color", "#000000") } },
-            { change { it.put("outline_width_dp", 5) } },
-            { change { it.put("digit_text_color", "#FFFFFF") } },
-            { change { it.put("hint_percent", 60) } },
-            { change { it.put("macro_key", "hidden") } },
+        val all = listOf<() -> Unit>(
+            { change { it.put("key_map", JSONObject().put("%", "?").put("?", "%")) } },
+            { change { it.put("trail_width_dp", 10) } },
+            { walk.face() },
+            { change { it.put("tap_text_color2", "#0e009a") } },
+            { change { it.put("digit_text_color", "#010000") } },
+            { walk.jotted("downgrade", "jopryne", "/ok") },
+            { walk.echoed("jopryne jopryne ") },
         )
         assertEquals(Lantern.Walk.STEPS, all.size)
         for ((i, step) in all.withIndex()) {
