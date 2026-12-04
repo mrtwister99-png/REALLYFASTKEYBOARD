@@ -1,0 +1,412 @@
+package cz.reallyfast
+
+import android.graphics.Canvas
+import android.os.SystemClock
+import android.view.MotionEvent
+import cz.reallyfast.KeyboardView.Companion.CODE_LETTERS
+import cz.reallyfast.KeyboardView.Companion.CODE_SYMBOLS
+import cz.reallyfast.KeyboardView.Companion.KIND_BACKSPACE
+import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
+import cz.reallyfast.KeyboardView.Companion.KIND_ENTER
+import cz.reallyfast.KeyboardView.Companion.KIND_MACRO
+import cz.reallyfast.KeyboardView.Companion.KIND_MODE
+import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
+import cz.reallyfast.KeyboardView.Companion.MAX_SAMPLES
+import cz.reallyfast.KeyboardView.Companion.MENU_KIND_QUICK
+import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
+import cz.reallyfast.KeyboardView.Companion.SHIFT_OFF
+import cz.reallyfast.KeyboardView.Companion.TRAIL_BURST_MS
+import cz.reallyfast.KeyboardView.Companion.TRAIL_BURST_N
+import cz.reallyfast.KeyboardView.Companion.TRAIL_POINTS
+import cz.reallyfast.KeyboardView.Companion.T_BACKSPACE
+import cz.reallyfast.KeyboardView.Companion.T_CONSUMED
+import cz.reallyfast.KeyboardView.Companion.T_MENU
+import cz.reallyfast.KeyboardView.Companion.T_NONE
+import cz.reallyfast.KeyboardView.Companion.T_POPUP
+import cz.reallyfast.KeyboardView.Companion.T_SPACE
+import cz.reallyfast.KeyboardView.Companion.T_SWIPE
+import cz.reallyfast.KeyboardView.Companion.T_TAP
+import cz.reallyfast.KeyboardView.Companion.T_VOICE
+import cz.reallyfast.KeyboardView.Companion.WHITE
+import cz.reallyfast.KeyboardView.Key
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.max
+
+// Zpracovani dotyku (klepnuti, tah, podrzeni, stisk dvema prsty).
+
+internal fun KeyboardView.stopVoiceDelete() {
+    voiceDeleting = false
+    handler.removeCallbacks(voiceDeleteRepeat)
+}
+
+internal fun KeyboardView.inVoiceButton(x: Float, y: Float, cx: Float): Boolean =
+    hypot(x - cx, y - 32 * density) <= 34 * density
+
+/** Vlna po prejeti klavesy `k` z bodu (x, y); jen s animacemi. */
+internal fun KeyboardView.startRipple(k: Key, x: Float, y: Float) {
+    if (!animate || ringFx == null) return
+    k.ringAt = SystemClock.uptimeMillis()
+    k.ringBad = false
+    k.ringX = ((x - k.vx) / max(1f, k.vw)).coerceIn(0f, 1f)
+    k.ringY = ((y - k.y) / max(1f, k.h)).coerceIn(0f, 1f)
+}
+
+/** Spatny tah (dost dlouhy, ale nerozpoznany): prejete klavesy dvakrat cervene zapulzuji. */
+internal fun KeyboardView.badPulse(start: Key) {
+    if (!animate || ringFx == null || sampleCount < 2) return
+    var len = 0f
+    for (i in 1 until sampleCount) len += hypot(samples[i * 3] - samples[(i - 1) * 3], samples[i * 3 + 1] - samples[(i - 1) * 3 + 1])
+    if (len < 2.2f * unitW) return // kratky tah = jen sklouznuty prst pri klepnuti
+    val now = SystemClock.uptimeMillis()
+    val last = keyAt(samples[(sampleCount - 1) * 3], samples[(sampleCount - 1) * 3 + 1])
+    for (key in keys) {
+        if (key.passed || key === start || key === last) {
+            key.ringAt = now
+            key.ringBad = true
+            key.ringX = 0.5f
+            key.ringY = 0.5f
+        }
+    }
+    invalidate()
+}
+
+/** Rozprsknuti cary: z 32 bodu podel poslednich vzorku cary se rozletí jiskry. */
+internal fun KeyboardView.startBurst(now: Long) {
+    if (!animate || !drawTrailEnabled || burstFx == null || trailCount < 2) return
+    val first = max(0, trailCount - TRAIL_POINTS)
+    val n = trailCount - first
+    var minX = Float.MAX_VALUE
+    var minY = Float.MAX_VALUE
+    var maxX = -Float.MAX_VALUE
+    var maxY = -Float.MAX_VALUE
+    for (i in 0 until TRAIL_BURST_N) {
+        val si = first + (i * (n - 1)) / (TRAIL_BURST_N - 1)
+        val x = samples[si * 3]
+        val y = samples[si * 3 + 1]
+        burstPts[i * 2] = x
+        burstPts[i * 2 + 1] = y
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+    }
+    val m = 60f * density
+    burstL = minX - m
+    burstT = minY - m
+    burstW = maxX - minX + 2f * m
+    burstH = maxY - minY + 2f * m
+    for (i in 0 until TRAIL_BURST_N) {
+        burstPts[i * 2] -= burstL
+        burstPts[i * 2 + 1] -= burstT
+    }
+    burstSeed = random.nextFloat() * 1000f
+    burstAt = now
+    invalidate()
+}
+
+internal fun KeyboardView.drawBurst(canvas: Canvas, now: Long): Boolean {
+    if (burstAt == 0L) return false
+    val t = now - burstAt
+    if (t >= TRAIL_BURST_MS) {
+        burstAt = 0L
+        return false
+    }
+    if (t < 0L) return true
+    val c1 = if (trailCol != 0 && !fireTrail) (trailCol and 0x00FFFFFF) or 0xFF000000.toInt() else theme.accent
+    val c2 = if (trailCol2 != 0) (trailCol2 and 0x00FFFFFF) or 0xFF000000.toInt() else Theme.blend(c1, WHITE, 0.6f)
+    burstFx?.draw(canvas, burstL, burstT, burstW, burstH, t.toFloat(), burstSeed, density, burstPts, c1, c2)
+    return true
+}
+
+internal fun KeyboardView.cancelTouch() {
+    // Nabidka drzena prstem po preruseni dotyku nesmi zustat viset.
+    if (!menuSticky) closeMenu()
+    handler.removeCallbacks(longPress)
+    handler.removeCallbacks(repeat)
+    stopVoiceDelete()
+    endPreview()
+    val endAt = SystemClock.uptimeMillis()
+    for (k in keys) {
+        // Projete klavesy po konci tahu doznivaji (casova znacka je predalokovana v klavese).
+        if (k.passed && touchMode == T_SWIPE && passFx) k.passedFadeAt = endAt
+        k.passed = false
+    }
+    if (touchMode == T_SWIPE) {
+        trailEndedAt = endAt
+        invalidate()
+    }
+    press(downKey, false)
+    press(secondKey, false)
+    touchMode = T_NONE
+    activeId = -1
+    secondId = -1
+    downKey = null
+    secondKey = null
+    pinching = false
+    popupKey = null
+    sampleCount = 0
+}
+
+internal fun KeyboardView.addSample(x: Float, y: Float, t: Long) {
+    if (sampleCount >= MAX_SAMPLES) return
+    val i = sampleCount * 3
+    samples[i] = x
+    samples[i + 1] = y
+    samples[i + 2] = (t - downTime).toFloat()
+    sampleCount++
+}
+
+internal fun KeyboardView.span(e: MotionEvent): Float =
+    if (e.pointerCount < 2) 0f else hypot(e.getX(0) - e.getX(1), e.getY(0) - e.getY(1))
+
+internal fun KeyboardView.finishPinch() {
+    if (span0 > 0f && lastSpan > 0f) listener?.onPinchScale(lastSpan / span0)
+    pinching = false
+    secondId = -1
+    press(downKey, false)
+    press(secondKey, false)
+    touchMode = T_CONSUMED
+}
+
+/** Obycejne potvrzeni klavesy (pri psani dvema prsty). */
+internal fun KeyboardView.commitSimple(k: Key?) {
+    if (k == null || touchMode == T_CONSUMED) return
+    if (touchMode == T_BACKSPACE && repeatCount > 0) return
+    listener?.onKeyTap(k)
+}
+
+internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) {
+    val k = keyAt(x, y) ?: return
+    activeId = id
+    downKey = k
+    downX = x
+    downY = y
+    downTime = time
+    moved = false
+    longPressFired = false
+    cursorMoved = false
+    consumedDx = 0f
+    repeatCount = 0
+    sampleCount = 0
+    addSample(x, y, time)
+    trailCount = 0
+    press(k, true)
+    startPreview(k)
+    listener?.onPressFeedback(k)
+    touchMode = when (k.kind) {
+        KIND_BACKSPACE -> T_BACKSPACE
+        KIND_SPACE -> T_SPACE
+        else -> T_TAP
+    }
+    if (k.kind == KIND_BACKSPACE) handler.postDelayed(repeat, 350)
+    val delay = RustBridge.settings.longPressDelayMs.toLong()
+    if (k.kind == KIND_CHAR && k.holdMacro != null) {
+        handler.postDelayed(longPress, delay)
+    } else if (k.alts.isNotEmpty() && k.macro == null) {
+        handler.postDelayed(longPress, delay)
+    } else if (k.kind == KIND_MODE && (k.code == CODE_SYMBOLS || k.code == CODE_LETTERS)) {
+        handler.postDelayed(longPress, maxOf(delay, 300L))
+    } else if (k.kind == KIND_ENTER && voiceAllowed && RustBridge.settings.voiceByEnter) {
+        handler.postDelayed(longPress, maxOf(delay, 350L))
+    } else if (k.kind == KIND_MACRO) {
+        // Podrzeni tlacitka maker otevre emoji.
+        handler.postDelayed(longPress, maxOf(delay, 300L))
+    } else if (k.kind == KIND_SPACE) {
+        // Mezernik: delsi prodleva, aby pomalejsi tap neprepnul jazyk omylem.
+        handler.postDelayed(longPress, maxOf(2 * delay, 500L))
+    }
+}
+
+internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
+    val k = downKey ?: return
+    // Historicke vzorky: displej 120 Hz + touch 240 Hz -> vyrazne pres 60 vzorku za sekundu.
+    for (h in 0 until e.historySize) addSample(e.getHistoricalX(idx, h), e.getHistoricalY(idx, h), e.getHistoricalEventTime(h))
+    val x = e.getX(idx)
+    val y = e.getY(idx)
+    addSample(x, y, e.eventTime)
+    val dx = x - downX
+    val dy = y - downY
+    val slop = 0.4f * unitW
+    when (touchMode) {
+        T_MENU -> {
+            val sel = menuAt(x, y)
+            if (sel != menuSel) {
+                menuSel = sel
+                invalidate()
+            }
+        }
+        T_POPUP -> {
+            val sel = ((x - popupLeft) / popupCell).toInt().coerceIn(0, popupAlts.size - 1)
+            if (sel != popupSel) {
+                popupSel = sel
+                invalidate()
+            }
+        }
+        T_TAP -> if (hypot(dx, dy) > slop) {
+            moved = true
+            handler.removeCallbacks(longPress)
+            if (swipeAllowed && k.isLetter && mode == MODE_LETTERS && RustBridge.settings.swipeEnabled) {
+                touchMode = T_SWIPE
+                k.neonAt = 0L // pri tahu se klavesa nerozsveti
+                clearGlitch(k)
+                k.tapAt = 0L
+                undoPaint(k)
+                endPreview()
+                if (glowEnabled) {
+                    startRipple(k, downX, downY)
+                    markPassed(k)
+                    keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
+                }
+                trailCount = sampleCount
+                invalidate()
+            }
+        }
+        T_SWIPE -> {
+            if (glowEnabled) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
+            trailCount = sampleCount
+            invalidate()
+        }
+        T_SPACE -> if (abs(dx) > slop) {
+            moved = true
+            handler.removeCallbacks(longPress)
+            // Pomaly tah = posun po znacich; rychly svih (do 220 ms) se vyhodnoti az po zvednuti.
+            val step = 0.4f * unitW
+            if (RustBridge.settings.gestureSpaceCursor && e.eventTime - downTime > 220 && abs(dx - consumedDx) >= step) {
+                val steps = RustBridge.cursorSteps(dx - consumedDx, unitW)
+                if (steps != 0) {
+                    consumedDx += steps * step
+                    cursorMoved = true
+                    listener?.onCursorSteps(steps)
+                }
+            }
+        }
+        T_BACKSPACE -> if (dx < -slop) {
+            moved = true
+            handler.removeCallbacks(repeat)
+        }
+    }
+}
+
+internal fun KeyboardView.upPrimary(e: MotionEvent) {
+    val k = downKey ?: return
+    handler.removeCallbacks(longPress)
+    handler.removeCallbacks(repeat)
+    val idx = max(0, e.findPointerIndex(activeId))
+    val dx = e.getX(idx) - downX
+    val dy = e.getY(idx) - downY
+    val dt = (e.eventTime - downTime).toFloat()
+    val l = listener ?: return
+    when (touchMode) {
+        T_POPUP -> popupAlts.getOrNull(popupSel)?.let { l.onAltText(it) }
+        T_MENU -> if (menuSel >= 0) {
+            val sel = menuSel
+            val kind = menuKind
+            closeMenu()
+            l.onMenuAction(kind, sel)
+        } else {
+            menuSticky = true // prst zvednut bez vyberu: nabidka ceka na klepnuti
+        }
+        T_BACKSPACE -> {
+            val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE
+            if (g != RustBridge.ACTION_NONE) l.onGestureAction(g) else if (repeatCount == 0) l.onKeyTap(k)
+        }
+        T_SPACE -> if (!cursorMoved && !longPressFired) {
+            val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE
+            if (g != RustBridge.ACTION_NONE) l.onGestureAction(g) else l.onKeyTap(k)
+        }
+        T_TAP, T_SWIPE -> {
+            val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE
+            if (g != RustBridge.ACTION_NONE) {
+                l.onGestureAction(g)
+            } else if (touchMode == T_SWIPE) {
+                l.onBeforeSwipe()
+                val words = RustBridge.swipe(samples, sampleCount * 3, shiftState != SHIFT_OFF, preview)
+                // Prazdny vysledek = prilis kratky / pomaly tah -> bereme jako tap.
+                if (words.isEmpty()) {
+                    badPulse(k)
+                    l.onKeyTap(k)
+                } else {
+                    startBurst(SystemClock.uptimeMillis())
+                    l.onSwipeWords(words)
+                }
+            } else if (!longPressFired) {
+                l.onKeyTap(k)
+            }
+        }
+    }
+}
+
+internal fun KeyboardView.onLongPress() {
+    val k = downKey ?: return
+    if (touchMode == T_TAP && !moved && k.kind == KIND_ENTER) {
+        // Podrzeny Enter = diktovani; poslech trva, dokud je klavesa drzena.
+        longPressFired = true
+        touchMode = T_VOICE
+        listener?.onPressFeedback(k)
+        listener?.onVoiceStart()
+        return
+    }
+    if (touchMode == T_SPACE && !moved) {
+        longPressFired = true
+        touchMode = T_CONSUMED
+        press(k, false)
+        listener?.onSpaceLongPress()
+        return
+    }
+    if (touchMode == T_TAP && !moved && k.kind == KIND_MODE && (k.code == CODE_SYMBOLS || k.code == CODE_LETTERS)) {
+        openMenu(k, quickLabels, quickIcons, MENU_KIND_QUICK, sticky = false)
+        longPressFired = true
+        touchMode = T_MENU
+        previewKey = null
+        listener?.onPressFeedback(k)
+        invalidate()
+        return
+    }
+    if (touchMode == T_TAP && !moved && k.kind == KIND_MACRO) {
+        longPressFired = true
+        touchMode = T_CONSUMED
+        press(k, false)
+        listener?.onPressFeedback(k)
+        listener?.onKeyHold(k)
+        return
+    }
+    if (touchMode == T_TAP && !moved && k.kind == KIND_CHAR && k.holdMacro != null) {
+        // Makro na podrzeni: misto nabidky variant se vlozi makro.
+        longPressFired = true
+        touchMode = T_CONSUMED
+        press(k, false)
+        listener?.onPressFeedback(k)
+        listener?.onKeyHold(k)
+        return
+    }
+    if (touchMode != T_TAP || k.alts.isEmpty() || k.macro != null) return
+    openPopup(k, k.alts)
+    popupSel = 0
+    previewKey = null
+    longPressFired = true
+    touchMode = T_POPUP
+    listener?.onPressFeedback(k)
+    invalidate()
+}
+
+/** Pripravi nabidku variant (`alts` = znaky, kazdy jedna varianta) nad klavesou `k`. */
+internal fun KeyboardView.openPopup(k: Key, altsText: String) {
+    val alts = ArrayList<String>(8)
+    var i = 0
+    val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS
+    while (i < altsText.length) {
+        val cp = altsText.codePointAt(i)
+        val s = String(Character.toChars(cp))
+        alts.add(if (upper) s.uppercase() else s)
+        i += Character.charCount(cp)
+    }
+    popupKey = k
+    popupAlts = alts
+    popupCell = max(unitW, 44f * density)
+    val total = popupCell * alts.size
+    popupLeft = (k.vx + k.vw / 2f - total / 2f).coerceIn(0f, max(0f, width - total))
+    popupTop = max(-overflowTop.toFloat(), k.y - rowH)
+}
+
+// ------------------------------------------------------------------ S Pen / hover / TalkBack

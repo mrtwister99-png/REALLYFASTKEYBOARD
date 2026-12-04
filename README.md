@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.89.1** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 235 testy Rustu
+**Stav:** verze **1.90** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 236 testy Rustu
 a 33 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -115,10 +115,12 @@ Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je zvolená
 app/                               Android aplikace (Kotlin, bez AndroidX)
   src/main/java/cz/reallyfast/
     KeyboardService.kt             InputMethodService, InputConnection, haptika, diktování
-    KeyboardView.kt                vykreslení kláves (Canvas), dotyk, efekty, TalkBack
+    KeyboardView.kt                vykreslení kláves (Canvas), efekty, TalkBack
+    Keyboard{Touch,Trail,Icons,Voice,Demos}.kt   dotyk, stopa, ikony a nabídka, diktování, ukázky
     Panels.kt                      lišta návrhů, emoji panel, panel schránky
     SettingsActivity.kt            hlavní obrazovka: aktivace, rozcestník, schránka, ladění (záloha je v Backup.kt)
-    Appearance.kt                  Vzhled a rozložení (záložky Hlavní / Waiting, živý náhled, editor kláves)
+    Appearance.kt                  Vzhled a rozložení (záložky Hlavní / Waiting, živý náhled)
+    Appearance{Builders,Slots,Editor}.kt   obsah kategorií, profily, editor kláves
     SettingsScreen.kt, Ui.kt       společné stavební prvky obrazovek (řádky, výběr barvy, dialogy)
     Typing.kt, Voice.kt, Manage.kt obrazovky Psaní, Hlas, Osobní slovník, Makra
     RustBridge.kt                  JNI wrapper (kódy operací OP_*)
@@ -171,7 +173,7 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (235 testů + testy bin a benchů)
+scripts/ci.sh                      # cargo test (236 testů + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
 gradlew.bat :app:testDebugUnitTest # 34 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
@@ -266,7 +268,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 ## 11. Co dál
 
-- Zlevnit efekt Výbuch a stopu tahu (viz měření), doměřit paměť a baterii.
+- Přeměřit efekt Výbuch po zlevnění, zjistit, co stojí čas při tahu (viz měření), doměřit baterii.
 - Doladit váhy swipe podle reálných tahů.
 - Větší korpus pro trigramy, případně malý neuronový jazykový model.
 - Šifrování osobního slovníku klíčem z Android Keystore.

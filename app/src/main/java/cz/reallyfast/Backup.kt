@@ -27,7 +27,7 @@ class BackupActivity : SubScreen() {
             val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
             i.addCategory(Intent.CATEGORY_OPENABLE)
             i.type = "application/json"
-            i.putExtra(Intent.EXTRA_TITLE, "fazt-zaloha.json")
+            i.putExtra(Intent.EXTRA_TITLE, getString(R.string.file_backup))
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_EXPORT)
         }
         buttonRow(box, getString(R.string.backup_import), accent) {
@@ -43,7 +43,7 @@ class BackupActivity : SubScreen() {
             val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
             i.addCategory(Intent.CATEGORY_OPENABLE)
             i.type = "application/json"
-            i.putExtra(Intent.EXTRA_TITLE, "fazt-tahy.json")
+            i.putExtra(Intent.EXTRA_TITLE, getString(R.string.file_swipe_log))
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_SWIPE_LOG)
         }
         buttonRow(log, getString(R.string.swipe_log_import), accent) {

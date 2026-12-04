@@ -146,7 +146,7 @@ abstract class SettingsScreen : BaseScreen() {
         return c
     }
 
-    protected fun update(key: String, value: Any) {
+    internal fun update(key: String, value: Any) {
         onSettingWillUpdate(key, value)
         val j = RustBridge.settings.edit()
         j.put(key, value)
@@ -155,7 +155,7 @@ abstract class SettingsScreen : BaseScreen() {
     }
 
     /** Zapise vic hodnot jednim volanim (rozlozeni se prepocita jednou); ukazky se pusti pro kazdy klic. */
-    protected fun updateAll(vararg pairs: Pair<String, Any>) {
+    internal fun updateAll(vararg pairs: Pair<String, Any>) {
         for ((k, v) in pairs) onSettingWillUpdate(k, v)
         val j = RustBridge.settings.edit()
         for ((k, v) in pairs) j.put(k, v)
@@ -169,7 +169,7 @@ abstract class SettingsScreen : BaseScreen() {
      * Prepinac. S `helpRes` je mezi popiskem a prepinacem kulate "?"; klepnuti otevre nad nim
      * bublinu s napovedou, ktera se po `helpMs` (nebo klepnutim kamkoli) zase zasune.
      */
-    protected fun switchRow(
+    internal fun switchRow(
         box: LinearLayout, labelRes: Int, key: String, helpRes: Int = 0, helpMs: Long = 5000, hintRes: Int = 0,
         dependsOn: String = "",
     ) {
@@ -240,7 +240,7 @@ abstract class SettingsScreen : BaseScreen() {
      * Posuvnik. `scale` = delitel (100 pro float hodnoty typu 0.5-1.5).
      * Hodnota se zapisuje uz behem tazeni, aby nahled reagoval okamzite.
      */
-    protected fun sliderRow(box: LinearLayout, labelRes: Int, key: String, min: Int, max: Int, scale: Int, step: Int = 1, enabledWhen: (() -> Boolean)? = null, format: (Int) -> String) {
+    internal fun sliderRow(box: LinearLayout, labelRes: Int, key: String, min: Int, max: Int, scale: Int, step: Int = 1, enabledWhen: (() -> Boolean)? = null, format: (Int) -> String) {
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
         col.setPadding(0, dp(10f), 0, dp(6f))
@@ -322,12 +322,12 @@ abstract class SettingsScreen : BaseScreen() {
         }
     }
 
-    protected fun choiceRow(box: LinearLayout, labelRes: Int, key: String, values: List<String>, labels: List<String>) {
+    internal fun choiceRow(box: LinearLayout, labelRes: Int, key: String, values: List<String>, labels: List<String>) {
         choiceRow(box, labelRes, values, labels, { RustBridge.settings.json.optString(key) }, { update(key, it) }, key)
     }
 
     /** Volba z pilulek; `current` vraci vybranou hodnotu (nebo cokoli mimo `values` = nic vybrano), `onPick` ji zapise. */
-    protected fun choiceRow(
+    internal fun choiceRow(
         box: LinearLayout, labelRes: Int, values: List<String>, labels: List<String>,
         current: () -> String, onPick: (String) -> Unit, touchKey: String = "",
     ) {
@@ -372,7 +372,7 @@ abstract class SettingsScreen : BaseScreen() {
      * Rozbalovaci volba: radek ukazuje vybranou hodnotu a sipku; klepnuti rozvine cely seznam
      * (vybrana polozka v accent barve), vyber seznam zase sbali.
      */
-    protected fun dropdownRow(
+    internal fun dropdownRow(
         box: LinearLayout, labelRes: Int, values: List<String>, labels: List<String>,
         current: () -> String, onPick: (String) -> Unit, touchKey: String = "",
     ) {
@@ -548,7 +548,7 @@ abstract class SettingsScreen : BaseScreen() {
     }
 
     /** Barevny radek: popisek a vpravo kulaty vzorek aktualni barvy; klepnuti otevre vyber barvy nahore. */
-    protected fun colorRow(box: LinearLayout, labelRes: Int, key: String, allowAuto: Boolean = false, allowRainbow: Boolean = false, dependsOn: String = "") {
+    internal fun colorRow(box: LinearLayout, labelRes: Int, key: String, allowAuto: Boolean = false, allowRainbow: Boolean = false, dependsOn: String = "") {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         row.minimumHeight = dp(52f)
@@ -604,7 +604,7 @@ abstract class SettingsScreen : BaseScreen() {
     }
 
     /** Rada kulatych vzorku barev (klepnutim se otevre vyber barvy); zobrazuje se jen, kdyz `visible` vraci true. */
-    protected fun colorDotsRow(box: LinearLayout, items: List<Pair<Int, String>>, visible: () -> Boolean) {
+    internal fun colorDotsRow(box: LinearLayout, items: List<Pair<Int, String>>, visible: () -> Boolean) {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         row.setPadding(0, dp(4f), 0, dp(12f))
@@ -781,7 +781,7 @@ abstract class SettingsScreen : BaseScreen() {
     }
 
     /** Vodorovny pruh hotovych stylu s miniaturami. */
-    protected fun presetRow(box: LinearLayout) {
+    internal fun presetRow(box: LinearLayout) {
         box.addView(label(getString(R.string.styles), 15f).also { it.setPadding(0, dp(12f), 0, dp(8f)) }, rowParams())
         val scroll = HorizontalScrollView(this)
         scroll.isHorizontalScrollBarEnabled = false

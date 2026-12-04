@@ -830,15 +830,17 @@ impl Engine {
             .map_or(f32::INFINITY, |c| c.cost)
     }
 
+    /// Stav jadra jako JSON; text pro obrazovku sklada Kotlin podle jazyka.
     pub fn info(&self) -> String {
-        let dicts: Vec<String> = self.dicts.iter().map(|d| format!("{}: {} slov", d.lang, d.len())).collect();
-        format!(
-            "keyboard-core {} | {} | osobni slovnik: {} slov | db: {}",
-            env!("CARGO_PKG_VERSION"),
-            if dicts.is_empty() { "slovnik nenacten".to_string() } else { dicts.join(", ") },
-            self.user.len(),
-            if self.storage.has_db() { "ok" } else { "nedostupna" }
-        )
+        let dicts: Vec<serde_json::Value> =
+            self.dicts.iter().map(|d| serde_json::json!({ "lang": d.lang, "words": d.len() })).collect();
+        serde_json::json!({
+            "version": env!("CARGO_PKG_VERSION"),
+            "dicts": dicts,
+            "user_words": self.user.len(),
+            "db": self.storage.has_db(),
+        })
+        .to_string()
     }
 }
 
@@ -1109,6 +1111,15 @@ mod tests {
     use layout::MODE_SYMBOLS;
 
     const NOW: i64 = 1_800_000_000_000;
+
+    /// Verze jadra se ukazuje v O aplikaci, musi sedet s verzi aplikace (1.90 = 1.90.0).
+    #[test]
+    fn core_version_matches_app_version() {
+        let gradle = include_str!("../../../app/build.gradle.kts");
+        let app = gradle.split("versionName = \"").nth(1).and_then(|s| s.split('"').next()).expect("versionName");
+        let full = if app.matches('.').count() == 1 { format!("{app}.0") } else { app.to_string() };
+        assert_eq!(env!("CARGO_PKG_VERSION"), full);
+    }
 
     #[test]
     fn style_slots_save_load_and_backup() {

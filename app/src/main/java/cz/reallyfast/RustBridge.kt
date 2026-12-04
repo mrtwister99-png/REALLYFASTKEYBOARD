@@ -568,5 +568,6 @@ object RustBridge {
         call(OP_EMOJI_USED, emoji)
     }
 
+    /** Stav jadra: verze, nactene slovniky, pocet osobnich slov a zda bezi databaze. */
     fun info(): String = call(OP_INFO)
 }

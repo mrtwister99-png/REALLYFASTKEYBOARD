@@ -58,9 +58,43 @@ Sloupce: **p50 / p90 / p99** = doba snímku v ms; **> 16 ms** = podíl snímků 
    pro porovnání ber p90, p99 a podíl nad 16 ms.
 6. Fáze nejsou přesně srovnatelné: jiná verze aplikace, jiná délka úseků i způsob psaní.
 
+## 3. fáze: doměření (4. 12., verze 1.89.1)
+
+Po jednotlivých testech, nastavování se neměřilo. Obnovovací frekvence 120 Hz (část úseků 60/120 Hz), snímek má při 120 Hz asi 8,3 ms.
+
+| Test | Snímků | p50 / p90 / p99 | > 8 ms | > 16 ms | paměť (PSS) |
+|---|---|---|---|---|---|
+| Bez efektu, ťukání | 6 419 | 5 / 5 / 6 | 0,3 % | 0,1 % | 163 MB |
+| Bez efektu, swipe bez stopy | 12 485 | 5 / 8 / 15 | 5,4 % | 0,2 % | 253 MB |
+| Obvod, jedna barva | 22 778 | 5 / 8 / 17 | 3,2 % | 1,1 % | 259 MB |
+| Výbuch, jedna barva | 18 455 | 6 / 11 / 20 | 29,7 % | 4,5 % | 238 MB |
+| Řez, jedna barva | 15 709 | 5 / 8 / 9 | 8,0 % | 0,1 % | 178 MB |
+| Čárkovaná čára, jedna barva | 4 331 | 9 / 15 / 18 | 52,9 % | 4,5 % | 208 MB |
+| Glitch, všechny barvy | 3 691 | 7 / 8 / 13 | 3,1 % | 0,7 % | 211 MB |
+| Řez, všechny barvy | 20 780 | 5 / 8 / 13 | 9,9 % | 0,0 % | 329 MB |
+| Duch, všechny barvy | 5 859 | 7 / 8 / 11 | 6,7 % | 0,8 % | 252 MB |
+| Výbuch, všechny barvy (jen 47 s) | 5 692 | 10 / 14 / 17 | 61,2 % | 1,5 % | 284 MB |
+| Výbuch, všechny barvy (zopakováno) | 6 337 | 11 / 18 / 29 | 64,5 % | 17,2 % | 274 MB |
+| Zátěž, swipe (slovník 20 000 slov, více aplikací) | 14 366 | 8 / 13 / 26 | 45,4 % | 5,1 % | 332 MB |
+| Zátěž, mix (167 s) | 29 065 | 6 / 12 / 22 | 35,1 % | 3,5 % | 249 MB |
+
+Zátěžový test ťukáním (11) neplatí: byl ukončen dřív, než vznikl jediný snímek.
+
+## Celkový závěr (4. 12.)
+
+1. **Pád ani zásek se neukázal.** Snímků nad 32 ms je ve 3. fázi nejvýš 0,8 %.
+2. **Klávesnice sama je rychlá:** bez efektu je typický snímek 5 ms a nad 8 ms jen 0,3 % snímků.
+3. **Při 120 Hz je nejnáročnější Výbuch se všemi barvami** (asi dvě třetiny snímků nad 8 ms), pak čárkovaná čára s animací po tahu a swipe v zátěži (45–53 %).
+4. **Zátěž se slovníkem 20 000 slov** prošla bez pádu a záseků. Vliv samotného slovníku z těchto čísel oddělit nejde a zpoždění návrhů a swipe se tímto neměří.
+5. **Paměť** kolísala mezi 163 a 340 MB; po nejdelším testu byla 249 MB, trvalý růst vidět není.
+6. Během zátěže se v logu během čtyř sekund 17× objevilo „rozepsané slovo v poli chybí, zahazuji“. Příčina ani aplikace známá není, stojí za ověření.
+
+Ve verzi 1.90 je Výbuch zlevněný (polohy částic se počítají jednou za snímek a kreslí se jen plocha s částicemi). **Úspora zatím změřena není.**
+Stopa swipe se neměnila: samotná čára je nejvýš 56 úseků za snímek a z těchto čísel nelze určit, co při tahu stojí čas.
+
 ## Co z toho dál
 
-- Zlevnit **Výbuch** (kreslení jisker při více barvách).
-- Zlevnit **stopu swipe**, hlavně pixelovou a ohnivou s animací písmen.
-- Ostatní efekty není potřeba kvůli výkonu měnit.
-- Příště zaznamenat i obnovovací frekvenci displeje a spotřebu baterie.
+- Přeměřit Výbuch na verzi 1.90 (testy 4 a 10).
+- U swipe zjistit, co je drahé (profil snímku; porovnání se zapnutou a vypnutou animací po tahu).
+- Zjistit, ve které aplikaci se zahazuje rozepsané slovo.
+- Baterie a procesor změřeny nebyly.

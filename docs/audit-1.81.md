@@ -61,7 +61,7 @@ dlouhém psaní, velký osobní slovník (5 000 a víc slov), release build.
    už nenabízí): dokud uživatelé mají staré `settings.json`, musí zůstat. Doporučuju je dát na jedno místo s komentářem „od verze X lze smazat“.
 6. **Docs byly zastaralé**: počet `OP_*` (50 → 59), počet nastavení (94 → 125 klíčů), počty testů (215 → 221 Rust, 20 → 22 JVM), verze v README (1.47.1 → 1.75),
    chyběly `key_width_dp`, `trail_width_dp`, `trace_text_color(2)`. Opraveno.
-7. **Diktování a soukromí**: vyřešeno ve verzi 1.81, diktování používá jen rozpoznávání v zařízení; cesta přes Google a výchozí službu systému je pryč.
+7. **Diktování a soukromí**: vyřešeno ve verzi 1.81, diktování používá jen rozpoznávání v zařízení; cesta přes Google a výchozí službu systému je pryč. *Od verze 1.89 neplatí: obě cesty jsou zpět, viz [privacy.md](privacy.md).*
 8. **Soukromí – drobnost**: `looks_like_password` nechytí víceslovné heslo ani token delší než 64 znaků; je to vlastnost heuristiky a stojí za jednu větu v `privacy.md`
    (už je tam „hesla a kódy se neukládají“, ale nepřesně).
 9. **`KeyboardView.kt` (4 478 řádků)**: kreslení efektů, dotyk, TalkBack a stav v jednom souboru. Po zmrazení vzhledu je vhodná chvíle rozdělit

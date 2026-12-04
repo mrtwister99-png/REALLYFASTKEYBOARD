@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.graphics.Typeface
+import org.json.JSONObject
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
@@ -65,9 +66,25 @@ class AboutActivity : SubScreen() {
         tally = count
         container.addView(row, rowParams())
 
-        val info = label(RustBridge.info(), 12f, dim)
+        val info = label(coreInfo(), 12f, dim)
         info.setPadding(dp(6f), dp(16f), dp(6f), 0)
         container.addView(info, rowParams())
+    }
+
+    /** Stav jadra slozeny z JSON podle jazyka rozhrani. */
+    private fun coreInfo(): String = try {
+        val o = JSONObject(RustBridge.info())
+        val list = o.getJSONArray("dicts")
+        val dicts = (0 until list.length()).joinToString(", ") {
+            val d = list.getJSONObject(it)
+            getString(R.string.core_info_dict, d.getString("lang"), d.getInt("words"))
+        }
+        getString(
+            R.string.core_info, o.getString("version"), dicts.ifEmpty { getString(R.string.core_info_no_dict) },
+            o.getInt("user_words"), getString(if (o.getBoolean("db")) R.string.core_info_db_ok else R.string.core_info_db_missing),
+        )
+    } catch (_: Exception) {
+        ""
     }
 
     override fun onResume() {

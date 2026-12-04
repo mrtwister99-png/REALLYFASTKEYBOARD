@@ -1,0 +1,251 @@
+package cz.reallyfast
+
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+
+// Obsah kategorii a urovni obrazovky Vzhled a rozlozeni.
+
+/** 0. Rychle: styly, jazyk, rada cislic, oddelovac, jemny stin, obrys specialnich, pisma. */
+internal fun AppearanceActivity.buildFastLevel(box: LinearLayout) {
+    val s = section(box, getString(R.string.sec_fast))
+    presetRow(s)
+    switchRow(s, R.string.autosave_style, "autosave_style", hintRes = R.string.autosave_style_hint)
+    choiceRow(s, R.string.language, "language", listOf("cs", "en", "cs+en"), listOf(getString(R.string.lang_cs), getString(R.string.lang_en), getString(R.string.lang_both)))
+    choiceRow(s, R.string.layout, "layout", listOf("qwertz", "qwerty"), listOf("QWERTZ", "QWERTY"))
+    switchRow(s, R.string.show_number_row, "show_number_row")
+    switchRow(s, R.string.number_divider, "number_divider", hintRes = R.string.number_divider_hint, dependsOn = "show_number_row")
+    switchRow(s, R.string.key_shadow, "key_shadow", hintRes = R.string.key_shadow_hint)
+    switchRow(s, R.string.special_outline, "special_outline", hintRes = R.string.special_outline_hint)
+    fontRow(s, R.string.key_font_label)    }
+
+/** 1. I. Rozmery. */
+internal fun AppearanceActivity.buildLayoutDims(box: LinearLayout) {
+    val s = section(box, getString(R.string.sec_layout_dims))
+    sliderRow(s, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
+    // Prvni poloha (23) znamena automatickou sirku: Rust ji ulozi jako 0 nebo ji sam prepocte.
+    sliderRow(s, R.string.waiting_key_width, "key_width_dp", 23, 48, 1) { if (it < 24) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
+    sliderRow(s, R.string.hint_size, "hint_percent", 60, 180, 1) { getString(R.string.unit_percent, it) }
+}
+
+/** 1. II. Poloha a tloustka. */
+internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
+    val s = section(box, getString(R.string.sec_layout_pos))
+    labelAdjustButton = adjustRow(s, R.string.label_pos, R.string.label_adjust, true)
+    hintAdjustButton = adjustRow(s, R.string.layout_hint_pos, R.string.hint_adjust, false)
+    // Tloustka se meni jen u systemoveho pisma; vlastni pismo ma tloustku pevnou, proto se posuvniky zatmi.
+    val systemFont = { RustBridge.settings.json.optString("key_font", "system") == "system" }
+    sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, systemFont) { it.toString() }
+    sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, systemFont) { it.toString() }
+}
+
+/** 1. III. Spodni rada. */
+internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
+    val s = section(box, getString(R.string.sec_bottom_row))
+    val places = listOf("left", "right", "hidden")
+    val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right), getString(R.string.key_place_hidden))
+    choiceRow(s, R.string.macro_key_label, "macro_key", places, placeLabels)
+    hintText(s, getString(R.string.bottom_row_hint))
+    // Uprava vysky radku: klavesnice se ztmavi a u kazde rady je sipka, kterou jde rada posunout nahoru / dolu.
+    rowEditButton = buttonRow(s, getString(R.string.row_edit), accent) { if (adjusting) finishAdjust() else startRowEdit() }
+}
+
+/** 2. I. Zakladni barvy. */
+internal fun AppearanceActivity.buildColors1(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_colors_1))
+    colorRow(s, R.string.custom_background, "custom_background")
+    colorRow(s, R.string.custom_key, "custom_key", allowAuto = true)
+    colorRow(s, R.string.custom_text, "custom_text")
+    colorRow(s, R.string.outline_color, "outline_color", allowAuto = true)
+    sliderRow(s, R.string.outline_width, "outline_width_dp", 1, 6, 1) { getString(R.string.unit_dp, it) }
+    colorRow(s, R.string.accent_color, "accent_color")
+    colorRow(s, R.string.popup_color, "popup_color", allowAuto = true)
+    colorRow(s, R.string.alts_color, "alts_color", allowAuto = true)
+}
+
+/** 2. II. Vsechny druhe barvy. */
+internal fun AppearanceActivity.buildColors2(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_colors_2))
+    colorRow(s, R.string.background_color2, "background_color2", allowAuto = true, allowRainbow = true)
+    colorRow(s, R.string.key_color2, "key_color2", allowAuto = true, allowRainbow = true)
+    colorRow(s, R.string.text_color2, "text_color2", allowAuto = true, allowRainbow = true)
+    colorRow(s, R.string.outline_color2, "outline_color2", allowAuto = true, allowRainbow = true)
+    colorRow(s, R.string.hint_color, "hint_color", allowAuto = true)
+}
+
+/** 2. III. Barvy cislic (a jejich druhe barvy). */
+internal fun AppearanceActivity.buildColors3(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_colors_3))
+    colorRow(s, R.string.digit_key_color, "digit_key_color", allowAuto = true)
+    colorRow(s, R.string.digit_text_color, "digit_text_color", allowAuto = true)
+    colorRow(s, R.string.digit_key_color2, "digit_key_color2", allowAuto = true, allowRainbow = true)
+    colorRow(s, R.string.digit_text_color2, "digit_text_color2", allowAuto = true, allowRainbow = true)
+    colorRow(s, R.string.digit_outline_color, "digit_outline_color", allowAuto = true)
+    colorRow(s, R.string.digit_outline_color2, "digit_outline_color2", allowAuto = true, allowRainbow = true)
+}
+
+internal fun AppearanceActivity.tapEffects(): Pair<List<String>, List<String>> = Pair(
+    listOf("none", "neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma"),
+    listOf(getString(R.string.effect_none), getString(R.string.tap_effect_neon), getString(R.string.tap_effect_glitch), getString(R.string.tap_effect_paint), getString(R.string.tap_effect_ghost), getString(R.string.tap_effect_orbit), getString(R.string.tap_effect_pop), getString(R.string.glow_style_cut), getString(R.string.tap_effect_plasma)),
+)
+
+/** 3. I. Vyber animace + barva (rovnou 3 barvy vybarveni). */
+internal fun AppearanceActivity.buildTap1(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_tap_1))
+    val (values, labels) = tapEffects()
+    dropdownRow(s, R.string.tap_effect_label, values, labels,
+        { val j = RustBridge.settings.json; if (j.optBoolean("key_glow")) j.optString("tap_effect") else "none" },
+        { v -> if (v == "none") update("key_glow", false) else updateAll("key_glow" to true, "tap_effect" to v) }, "tap_effect")
+    colorDotsRow(s, listOf(R.string.paint_color1 to "paint_color1", R.string.paint_color2 to "paint_color2", R.string.paint_color3 to "paint_color3")) {
+        val j = RustBridge.settings.json
+        j.optBoolean("key_glow") && j.optString("tap_effect") == "paint"
+    }
+    // Barva efektu: u efektu Barvy ji nahrazuji tri vzorky nad tim, proto se tam skryje.
+    val neonRow = LinearLayout(this)
+    neonRow.orientation = LinearLayout.VERTICAL
+    s.addView(neonRow, rowParams())
+    colorRow(neonRow, R.string.neon_color, "neon_color")
+    val applyNeonRow = {
+        val j = RustBridge.settings.json
+        neonRow.visibility = if (j.optBoolean("key_glow") && j.optString("tap_effect") == "paint") View.GONE else View.VISIBLE
+    }
+    applyNeonRow()
+    fontPainters.add { applyNeonRow() }
+}
+
+/** 3. II. Barva znaku, barva obrysu a druha barva efektu po klepnuti. */
+internal fun AppearanceActivity.buildTap2(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_tap_2))
+    colorRow(s, R.string.tap_text_color, "tap_text_color", allowAuto = true)
+    colorRow(s, R.string.outline_tap_color, "outline_tap_color", allowAuto = true)
+    // Druha barva efektu: Neon a Duch ji strida, Glitch losuje; Barvy maji dalsi tri barvy; Vybuch a Rez ji pouzivaji take.
+    colorRow(s, R.string.tap_key_color2, "neon_color2", allowAuto = true, allowRainbow = true)
+    // Efekt Barvy: prepinac, zda se strida jen tri barvy z I, nebo i dalsi tri odsud.
+    val paintOn = { val j = RustBridge.settings.json; j.optBoolean("key_glow") && j.optString("tap_effect") == "paint" }
+    val moreBox = LinearLayout(this)
+    moreBox.orientation = LinearLayout.VERTICAL
+    s.addView(moreBox, rowParams())
+    switchRow(moreBox, R.string.paint_more, "paint_more", hintRes = R.string.paint_more_hint)
+    val applyMore = { moreBox.visibility = if (paintOn()) View.VISIBLE else View.GONE }
+    applyMore()
+    fontPainters.add { applyMore() }
+    colorDotsRow(s, listOf(R.string.paint_color4 to "paint_color4", R.string.paint_color5 to "paint_color5", R.string.paint_color6 to "paint_color6")) {
+        paintOn() && RustBridge.settings.json.optBoolean("paint_more")
+    }
+}
+
+/** 3. III. Druha barva obrysu a druha barva znaku po klepnuti. */
+internal fun AppearanceActivity.buildTap3(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_tap_3))
+    colorRow(s, R.string.outline_tap_color2, "outline_tap_color2", allowAuto = true)
+    colorRow(s, R.string.tap_text_color2, "tap_text_color2", allowAuto = true)
+}
+
+/** 4. I. Linka + pruchod + uspesne slovo. */
+internal fun AppearanceActivity.buildSwipe1(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_swipe_1))
+    switchRow(s, R.string.swipe_trail, "swipe_trail")
+    val trailValues = listOf("line", "dashed", "fire", "pixel")
+    val trailLabels = listOf(getString(R.string.trail_style_line), getString(R.string.trail_style_dashed), getString(R.string.trail_style_fire), getString(R.string.trail_style_pixel))
+    dropdownRow(s, R.string.trail_style_label, trailValues, trailLabels, { RustBridge.settings.json.optString("trail_style") }, { update("trail_style", it) }, "trail_style")
+    // Ohen ma vlastni barvy plamene: barvy stopy se u nej skryji, zustane jen sirka.
+    val trailColors = LinearLayout(this)
+    trailColors.orientation = LinearLayout.VERTICAL
+    s.addView(trailColors, rowParams())
+    colorRow(trailColors, R.string.trail_color, "trail_color", allowAuto = true)
+    val applyTrailColors = { trailColors.visibility = if (RustBridge.settings.json.optString("trail_style") == "fire") View.GONE else View.VISIBLE }
+    applyTrailColors()
+    fontPainters.add { applyTrailColors() }
+    sliderRow(s, R.string.trail_width, "trail_width_dp", 1, 12, 1) { getString(R.string.unit_dp, it) }
+    // Barva stopy: klavesy oznacene pri pruchodu prstem (prazdna = barva cary, bez ni akcent).
+    colorRow(s, R.string.trace_key_color, "trace_key_color", allowAuto = true, dependsOn = "swipe_glow")
+    val glowValues = listOf("none", "neon", "paint", "ghost", "flip")
+    val glowLabels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip))
+    dropdownRow(s, R.string.glow_style_label, glowValues, glowLabels,
+        { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
+        { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) }, "glow_style")
+    colorRow(s, R.string.glow_color, "glow_color", allowRainbow = extraOpen)
+    hintText(s, getString(R.string.glow_color_hint))
+}
+
+  /** 4. II. Druha barva cary a stopa (barva, obrys, znak). */
+
+internal fun AppearanceActivity.buildSwipe2(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_swipe_2))
+    // Druha barva cary: ohen ma vlastni barvy plamene, takze se u nej skryje.
+    val trailColors2 = LinearLayout(this)
+    trailColors2.orientation = LinearLayout.VERTICAL
+    s.addView(trailColors2, rowParams())
+    colorRow(trailColors2, R.string.trail_color2, "trail_color2", allowAuto = true)
+    val applyTrailColors2 = { trailColors2.visibility = if (RustBridge.settings.json.optString("trail_style") == "fire") View.GONE else View.VISIBLE }
+    applyTrailColors2()
+    fontPainters.add { applyTrailColors2() }
+    colorRow(s, R.string.trace_key_color2, "trace_key_color2", allowAuto = true, dependsOn = "swipe_glow")
+    colorRow(s, R.string.trace_outline_color, "trace_outline_color", allowAuto = true, dependsOn = "swipe_glow")
+    colorRow(s, R.string.trace_outline_color2, "trace_outline_color2", allowAuto = true, dependsOn = "swipe_glow")
+    colorRow(s, R.string.trace_text_color, "trace_text_color", allowAuto = true, dependsOn = "swipe_glow")
+    colorRow(s, R.string.trace_text_color2, "trace_text_color2", allowAuto = true, dependsOn = "swipe_glow")
+}
+ /** 4. III. Animace po uspesnem tahu: barva, obrys, znak. */
+
+internal fun AppearanceActivity.buildSwipe3(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_swipe_3))
+    colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
+    colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true, dependsOn = "swipe_glow")
+    colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true, dependsOn = "swipe_glow")
+    colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true, dependsOn = "swipe_glow")
+    colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true, dependsOn = "swipe_glow")
+}
+
+/** 5. Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
+internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
+    section(box, getString(R.string.sec_keys))
+    box.addView(label(getString(R.string.layout_hint), 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(4f)) }, rowParams())
+    val modes = listOf(KeyboardView.MODE_LETTERS to R.string.layout_mode_letters, KeyboardView.MODE_SYMBOLS to R.string.layout_mode_symbols, KeyboardView.MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
+    val row = LinearLayout(this)
+    for ((i, m) in modes.withIndex()) {
+        val p = label(getString(m.second), 14f); p.gravity = Gravity.CENTER; p.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
+        p.setOnClickListener { if (adjusting) return@setOnClickListener; currentBubble?.hide(immediate = true); shownMode = m.first; preview.setMode(m.first); paintPills() }
+        pills.add(p); val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); if (i > 0) lp.leftMargin = dp(6f); row.addView(p, lp)
+    }
+    val rlp = rowParams(); rlp.topMargin = dp(10f); rlp.bottomMargin = dp(6f); box.addView(row, rlp)
+    statusView = label("", 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(6f)); box.addView(it, rowParams()) }
+    cancelSwapView = buttonRow(box, getString(R.string.layout_swap_cancel), accent) { cancelSwap() }
+    cancelSwapView?.visibility = View.GONE
+    buttonRow(box, getString(R.string.layout_reset), danger) { confirmDanger(getString(R.string.layout_reset_confirm), getString(R.string.layout_reset_do)) { cancelSwap(); writeMaps(LinkedHashMap(), LinkedHashMap(), resetSwaps = true, clearMacros = true) } }
+    hintText(box, getString(R.string.cat_keys_hint))
+    updateStatus()
+}
+
+/** Waiting jako posledni kategorie (IV), porad zamcena: obrys znaku (ano / ne, barva) a zacatek prechodu druhych barev. */
+internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
+    var s = section(box, getString(R.string.sec_waiting_char))
+    switchRow(s, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)
+    colorRow(s, R.string.waiting_char_outline_color, "char_outline_color", allowAuto = true)
+    s = section(box, getString(R.string.sec_waiting_second))
+    val dirValues = listOf("top", "bottom", "left", "right")
+    val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
+    choiceRow(s, R.string.grad_dir_bg, "bg_grad_dir", dirValues, dirLabels)
+    choiceRow(s, R.string.grad_dir_text, "text_grad_dir", dirValues, dirLabels)
+    choiceRow(s, R.string.grad_dir_key, "key_grad_dir", dirValues, dirLabels)
+}
+
+/** Tlacitko s popiskem, ktere zapne nastavovani polohy (znaku nebo napovedy) nad klavesnici. */
+internal fun AppearanceActivity.adjustRow(box: LinearLayout, labelRes: Int, buttonRes: Int, forLabel: Boolean): TextView {
+    val col = LinearLayout(this)
+    col.orientation = LinearLayout.VERTICAL
+    col.addView(label(getString(labelRes), 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(2f)) }, rowParams())
+    val button = buttonView(getString(buttonRes), accent) { if (adjusting) finishAdjust() else startAdjust(forLabel) }
+    val lp = rowParams()
+    lp.topMargin = dp(5f)
+    lp.bottomMargin = dp(5f)
+    col.addView(button, lp)
+    box.addView(col, rowParams())
+    return button
+}

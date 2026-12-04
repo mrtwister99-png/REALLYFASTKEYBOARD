@@ -55,6 +55,15 @@
     <string name="clear_all">Clear all</string>
     <string name="close">Close</string>
     <string name="delete">Delete</string>
+    <string name="macro_delete_confirm">Really delete this macro\?</string>
+    <string name="core_info">keyboard-core %1$s | %2$s | personal dictionary: %3$d words | db: %4$s</string>
+    <string name="core_info_dict">%1$s: %2$d words</string>
+    <string name="core_info_no_dict">dictionary not loaded</string>
+    <string name="core_info_db_ok">ok</string>
+    <string name="core_info_db_missing">unavailable</string>
+    <string name="file_backup">fazt-backup.json</string>
+    <string name="file_dictionary">fazt-dictionary.json</string>
+    <string name="file_swipe_log">fazt-swipes.json</string>
     <string name="pin">Pin</string>
     <string name="unpin">Unpin</string>
     <string name="back_to_keyboard">Back to keyboard</string>
@@ -191,13 +200,13 @@
     <string name="dictionary_show_more">Showing the first %1$d words</string>
 
     <string name="backup_open">Backup and restore</string>
-    <string name="backup_how">How it works: “Save” writes the keyboard settings, personal dictionary, corrections, macros, swipe adaptation and the swipe log into one file. “Restore” loads it back: settings are overwritten (saved styles 1–5 are merged with yours), dictionary and macros are merged with what you already have. From the clipboard history, only pinned items (up to 100) are included.</string>
+    <string name="backup_how">How it works: “Save” writes the keyboard settings, personal dictionary, corrections, macros, swipe adaptation and the swipe log into one file. “Restore” loads it back: settings are overwritten (saved profiles 1–5 are merged with yours), dictionary and macros are merged with what you already have. From the clipboard history, only pinned items (up to 100) are included.</string>
     <string name="backup_privacy">No data goes anywhere: the keyboard has no internet access and you save and load the file yourself, wherever you like. Everything stays with you. The dictionary with corrections, macros, pinned clipboard items and the swipe log can be encrypted with a password when saving; the rest of the backup is readable, keep it somewhere safe.</string>
     <string name="backup_export">Save keyboard settings (export)</string>
     <string name="backup_import">Restore keyboard settings (import)</string>
     <string name="backup_exported">Backup saved</string>
     <string name="backup_export_failed">Could not save the backup</string>
-    <string name="backup_restore_confirm">Restore from backup? Settings will be overwritten (saved styles 1–5 are merged with yours), dictionary and macros will be merged with what you already have.</string>
+    <string name="backup_restore_confirm">Restore from backup? Settings will be overwritten (saved profiles 1–5 are merged with yours), dictionary and macros will be merged with what you already have.</string>
     <string name="backup_restore">Restore</string>
     <string name="backup_restored">Restored. Words imported: %1$d</string>
     <string name="backup_restore_failed">The file is not a valid fAZT! backup</string>
@@ -287,7 +296,7 @@
     <string name="color_default">Default</string>
     <string name="color_rainbow">Rainbow</string>
     <string name="style_slot_n">Profile %1$d</string>
-    <string name="style_import_full">All 5 profiles are taken. Do you want to delete one and replace it with the style from the backup\?</string>
+    <string name="style_import_full">All 5 profiles are taken. Do you want to delete one and replace it with the profile from the backup\?</string>
     <string name="style_import_replace">Replace</string>
     <string name="style_import_skip">Skip</string>
     <string name="style_restore">Restore profile</string>

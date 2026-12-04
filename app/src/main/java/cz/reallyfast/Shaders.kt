@@ -5,6 +5,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RuntimeShader
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Polomer rohu pro tvar klavesy v shaderu: stejny, jaky ma `drawRoundRect` (polomer se oreze na polovinu kratsi strany).
@@ -75,52 +79,134 @@ class GlowFx {
 
 /**
  * Vybuch: kolem klavesy se rozprsknou jiskry (18, kazda ma nahodny smer, rychlost, zpozdeni, dobu letu, zakriveni a velikost)
- * a vetsi kusy vyplne klavesy (7), ktere se otaceji a miznou. Vse jednim pruchodem shaderu pres ctverec kolem klavesy.
+ * a vetsi kusy vyplne klavesy (7), ktere se otaceji a miznou. Polohy castic se spocitaji jednou za snimek tady, shader uz jen
+ * kresli, a to jen obdelnik, ve kterem castice zrovna jsou. Bez alokace.
  */
 @TargetApi(33)
 class PopFx {
     private val shader = RuntimeShader(SRC)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    /** Jiskry: x, y (od stredu klavesy), polomer, pruhlednost. */
+    private val sparks = FloatArray(SPARKS * 4)
+
+    /** Kusy: x, y, kosinus a sinus natoceni. */
+    private val chunks = FloatArray(CHUNKS * 4)
+
+    /** Kusy: pulrozmery a ctverec dosahu od stredu kusu. */
+    private val chunkSize = FloatArray(CHUNKS * 4)
+
+    private var seed = 0f
+    private var minX = 0f
+    private var minY = 0f
+    private var maxX = 0f
+    private var maxY = 0f
+
     init {
         paint.shader = shader
     }
 
+    private fun h(n: Float): Float {
+        val v = sin(n * 12.9898 + seed * 0.731) * 43758.5453
+        return (v - floor(v)).toFloat()
+    }
+
+    private fun cover(x: Float, y: Float, r: Float) {
+        if (x - r < minX) minX = x - r
+        if (y - r < minY) minY = y - r
+        if (x + r > maxX) maxX = x + r
+        if (y + r > maxY) maxY = y + r
+    }
+
     /**
-     * `box` je strana ctverce se stredem v klavese, `ms` cas od zacatku vybuchu, `seed` zrno nahody, `hw`/`hh` pulrozmery klavesy,
+     * `cx`, `cy` je stred klavesy, `ms` cas od zacatku vybuchu, `seed` zrno nahody, `hw`/`hh` pulrozmery klavesy,
      * `dens` hustota displeje, `sparkColor` barva jisker a `chunkColor` barva kusu (barva klavesy).
      */
-    fun draw(canvas: Canvas, left: Float, top: Float, box: Float, ms: Float, seed: Float, hw: Float, hh: Float, dens: Float, radius: Float, sparkColor: Int, chunkColor: Int) {
-        shader.setFloatUniform("size", box, box)
-        shader.setFloatUniform("ms", ms)
-        shader.setFloatUniform("seed", seed)
-        shader.setFloatUniform("hw", hw)
-        shader.setFloatUniform("hh", hh)
+    fun draw(canvas: Canvas, cx: Float, cy: Float, ms: Float, seed: Float, hw: Float, hh: Float, dens: Float, radius: Float, sparkColor: Int, chunkColor: Int) {
+        this.seed = seed
+        minX = Float.MAX_VALUE
+        minY = Float.MAX_VALUE
+        maxX = -Float.MAX_VALUE
+        maxY = -Float.MAX_VALUE
+        for (i in 0 until SPARKS) {
+            val o = i * 4
+            val delay = h(i * 1.7f + 0.1f) * 90f
+            val life = 260f + h(i * 2.3f + 1f) * 480f
+            val q = (ms - delay) / life
+            if (q <= 0f || q >= 1f) {
+                sparks[o + 3] = 0f
+                continue
+            }
+            val ang = h(i * 3.1f + 2f) * TURN + (h(i * 5.3f + 4f) - 0.5f) * 1.6f * q
+            val reach = hh * (0.9f + 2.4f * h(i * 7.9f + 3f))
+            val e = 1f - (1f - q) * (1f - q)
+            val x = cos(ang) * reach * e
+            val y = sin(ang) * reach * e + hh * 0.9f * q * q
+            val r = (1f + 3.2f * h(i * 9.7f + 5f)) * dens * (1f - 0.7f * q)
+            sparks[o] = x
+            sparks[o + 1] = y
+            sparks[o + 2] = r
+            sparks[o + 3] = 1f - q * q
+            cover(x, y, r)
+        }
+        val cq = ms / 460f
+        val chunkAlpha = if (cq < 1f) 1f - cq else 0f
+        if (chunkAlpha > 0f) {
+            val ce = 1f - (1f - cq) * (1f - cq)
+            for (i in 0 until CHUNKS) {
+                val o = i * 4
+                val ang = (i + h(i * 2.9f + 6f)) * (TURN / CHUNKS)
+                val reach = hh * (1.4f + 1.6f * h(i * 4.1f + 7f))
+                val x = cos(ang) * reach * ce
+                val y = sin(ang) * reach * ce + hh * 0.8f * cq * cq
+                val rot = 2f * TURN * (h(i * 6.7f + 9f) - 0.5f) * cq
+                val bw = hw * (0.22f + 0.2f * h(i * 8.3f + 8f))
+                val bh = hh * (0.3f + 0.25f * h(i * 3.3f + 10f))
+                val out = sqrt(bw * bw + bh * bh) + dens
+                chunks[o] = x
+                chunks[o + 1] = y
+                chunks[o + 2] = cos(rot)
+                chunks[o + 3] = sin(rot)
+                chunkSize[o] = bw
+                chunkSize[o + 1] = bh
+                chunkSize[o + 2] = out * out
+                cover(x, y, out)
+            }
+        }
+        // Vse zustava ve ctverci kolem klavesy; mimo nej se nekresli.
+        val side = hh * 4.3f
+        val left = maxOf(minX, -side)
+        val top = maxOf(minY, -side)
+        val right = minOf(maxX, side)
+        val bottom = minOf(maxY, side)
+        if (left >= right || top >= bottom) return
+        shader.setFloatUniform("sp", sparks)
+        shader.setFloatUniform("ch", chunks)
+        shader.setFloatUniform("cb", chunkSize)
+        shader.setFloatUniform("ca", chunkAlpha)
         shader.setFloatUniform("dens", dens)
         shader.setFloatUniform("rad", maxOf(0f, minOf(radius, hw, hh)))
         shader.setRgb("c1", sparkColor)
         shader.setRgb("c2", chunkColor)
         canvas.save()
-        canvas.translate(left, top)
-        canvas.drawRect(0f, 0f, box, box, paint)
+        canvas.translate(cx, cy)
+        canvas.drawRect(left, top, right, bottom, paint)
         canvas.restore()
     }
 
     private companion object {
+        const val SPARKS = 18
+        const val CHUNKS = 7
+        const val TURN = 6.2831855f
         const val SRC = """
-            uniform float2 size;
-            uniform float ms;
-            uniform float seed;
-            uniform float hw;
-            uniform float hh;
+            uniform float4 sp[18];
+            uniform float4 ch[7];
+            uniform float4 cb[7];
+            uniform float ca;
             uniform float dens;
             uniform float rad;
             uniform float3 c1;
             uniform float3 c2;
-
-            float h(float n) {
-                return fract(sin(n * 12.9898 + seed * 0.731) * 43758.5453);
-            }
 
             float sdBox(float2 p, float2 b, float r) {
                 float2 q = abs(p) - b + r;
@@ -128,46 +214,32 @@ class PopFx {
             }
 
             half4 main(float2 p) {
-                float2 d0 = p - size * 0.5;
                 float3 col = float3(0.0);
                 float acc = 0.0;
                 for (int i = 0; i < 18; i++) {
-                    float fi = float(i);
-                    float delay = h(fi * 1.7 + 0.1) * 90.0;
-                    float life = 260.0 + h(fi * 2.3 + 1.0) * 480.0;
-                    float q = (ms - delay) / life;
-                    if (q > 0.0 && q < 1.0) {
-                        float ang = h(fi * 3.1 + 2.0) * 6.2831853 + (h(fi * 5.3 + 4.0) - 0.5) * 1.6 * q;
-                        float reach = hh * (0.9 + 2.4 * h(fi * 7.9 + 3.0));
-                        float e = 1.0 - (1.0 - q) * (1.0 - q);
-                        float2 pos = float2(cos(ang), sin(ang)) * reach * e + float2(0.0, hh * 0.9 * q * q);
-                        float r = (1.0 + 3.2 * h(fi * 9.7 + 5.0)) * dens * (1.0 - 0.7 * q);
-                        float dd = length(d0 - pos);
-                        float al = (1.0 - smoothstep(r * 0.55, r, dd)) * (1.0 - q * q);
+                    float2 v = p - sp[i].xy;
+                    float r = sp[i].z;
+                    float d2 = dot(v, v);
+                    if (sp[i].w > 0.0 && d2 < r * r) {
+                        float al = (1.0 - smoothstep(r * 0.55, r, sqrt(d2))) * sp[i].w;
                         float3 sc = c1;
-                        if (mod(fi, 3.0) < 0.5) sc = mix(c1, float3(1.0), 0.6);
+                        if (mod(float(i), 3.0) < 0.5) sc = mix(c1, float3(1.0), 0.6);
                         col += sc * al;
                         acc += al;
                     }
                 }
-                float cq = ms / 460.0;
-                if (cq < 1.0) {
-                    float ce = 1.0 - (1.0 - cq) * (1.0 - cq);
+                if (ca > 0.0) {
                     for (int i = 0; i < 7; i++) {
-                        float fi = float(i);
-                        float ang = (fi + h(fi * 2.9 + 6.0)) * (6.2831853 / 7.0);
-                        float reach = hh * (1.4 + 1.6 * h(fi * 4.1 + 7.0));
-                        float2 pos = float2(cos(ang), sin(ang)) * reach * ce + float2(0.0, hh * 0.8 * cq * cq);
-                        float rot = 12.566371 * (h(fi * 6.7 + 9.0) - 0.5) * cq;
-                        float cs = cos(rot);
-                        float sn = sin(rot);
-                        float2 lp = d0 - pos;
-                        lp = float2(cs * lp.x + sn * lp.y, -sn * lp.x + cs * lp.y);
-                        float2 b = float2(hw * (0.22 + 0.2 * h(fi * 8.3 + 8.0)), hh * (0.3 + 0.25 * h(fi * 3.3 + 10.0)));
-                        float dist = sdBox(lp, b, rad * 0.4);
-                        float al = (1.0 - smoothstep(-0.5 * dens, 0.5 * dens, dist)) * (1.0 - cq);
-                        col += c2 * al;
-                        acc += al;
+                        float2 lp = p - ch[i].xy;
+                        if (dot(lp, lp) < cb[i].z) {
+                            float cs = ch[i].z;
+                            float sn = ch[i].w;
+                            lp = float2(cs * lp.x + sn * lp.y, -sn * lp.x + cs * lp.y);
+                            float dist = sdBox(lp, cb[i].xy, rad * 0.4);
+                            float al = (1.0 - smoothstep(-0.5 * dens, 0.5 * dens, dist)) * ca;
+                            col += c2 * al;
+                            acc += al;
+                        }
                     }
                 }
                 float aa = clamp(acc, 0.0, 1.0);

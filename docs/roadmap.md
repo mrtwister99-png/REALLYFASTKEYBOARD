@@ -12,7 +12,7 @@ Důsledky pro vývoj:
 - Povolené jsou opravy chyb, ladění hodnot a úklid (duplicity, mrtvý kód), vždy s testem.
 - Počet klíčů `Settings` (dnes 127) by se tím měl zastavit. Nová nastavení, která přijdou (autokorekce, diktování), jsou chování, ne vzhled, a nepatří do `STYLE_KEYS`.
 - Pojistka proti zapomenutému klíči: test, že každé pole `Settings` je buď ve `STYLE_KEYS`, nebo na explicitním seznamu výjimek (audit, bod 3.3).
-- Po dokončení autokorekce je vhodné rozdělit `KeyboardView.kt` (přes 4 000 řádků) na dotyk a efekty; do té doby se nemíchají dva druhy změn.
+- Po dokončení autokorekce je vhodné rozdělit `KeyboardView.kt` (přes 4 000 řádků) na dotyk a efekty; do té doby se nemíchají dva druhy změn. *Ve verzi 1.90 rozděleno mechanicky; kreslení kláves (`drawKeys`) zůstává jedna velká funkce.*
 
 ## 2. Pozdní fáze: hodně slov, velká data
 

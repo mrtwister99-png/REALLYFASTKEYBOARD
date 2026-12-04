@@ -195,7 +195,7 @@ class DictionaryActivity : SubScreen() {
             val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
             i.addCategory(Intent.CATEGORY_OPENABLE)
             i.type = "application/json"
-            i.putExtra(Intent.EXTRA_TITLE, "fazt-slovnik.json")
+            i.putExtra(Intent.EXTRA_TITLE, getString(R.string.file_dictionary))
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_EXPORT)
         }
         buttonRow(box, getString(R.string.dictionary_import), accent) {
@@ -415,8 +415,14 @@ class MacrosActivity : SubScreen() {
             .setNegativeButton(R.string.cancel, null)
         if (existing != null) {
             dialog.setNeutralButton(R.string.delete) { _, _ ->
-                RustBridge.deleteMacro(existing.id)
-                refresh()
+                AlertDialog.Builder(this)
+                    .setMessage(R.string.macro_delete_confirm)
+                    .setPositiveButton(R.string.delete) { _, _ ->
+                        RustBridge.deleteMacro(existing.id)
+                        refresh()
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
             }
         }
         val shown = dialog.show()

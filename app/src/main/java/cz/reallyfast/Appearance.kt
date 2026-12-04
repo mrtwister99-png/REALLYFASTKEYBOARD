@@ -66,48 +66,48 @@ class AppearanceActivity : SettingsScreen() {
         var locked: Boolean = false,
     )
 
-    private lateinit var preview: KeyboardView
-    private lateinit var previewBox: LinearLayout
+    internal lateinit var preview: KeyboardView
+    internal lateinit var previewBox: LinearLayout
     private lateinit var previewHost: LinearLayout
-    private lateinit var backBtn: View
-    private lateinit var backArrow: ChevronView
-    private lateinit var restoreBtn: FrameLayout
-    private lateinit var randomBtn: TextView
-    private lateinit var randomIcon: ImageView
-    private lateinit var shareIcon: ImageView
-    private lateinit var shareBtn: View
-    private lateinit var restoreIcon: RestoreIconView
-    private lateinit var saveBtn: TextView
-    private val slotViews = ArrayList<StyleSlotView>()
+    internal lateinit var backBtn: View
+    internal lateinit var backArrow: ChevronView
+    internal lateinit var restoreBtn: FrameLayout
+    internal lateinit var randomBtn: TextView
+    internal lateinit var randomIcon: ImageView
+    internal lateinit var shareIcon: ImageView
+    internal lateinit var shareBtn: View
+    internal lateinit var restoreIcon: RestoreIconView
+    internal lateinit var saveBtn: TextView
+    internal val slotViews = ArrayList<StyleSlotView>()
     private var previewOpen = false
     private var leaving = false
     private var slideAnim: ValueAnimator? = null
 
     // Zmeny vzhledu od otevreni obrazovky: Ulozit se rozsviti az po zmene.
-    private var lastSnap = ""
-    private var changedSinceSave = false
+    internal var lastSnap = ""
+    internal var changedSinceSave = false
     /** Po obnove profilu se do nej automaticky neuklada, dokud uzivatel neco dalsiho nezmeni. */
-    private var holdAutosave = false
-    private var autosaving = false
-    private val autosaveRun = Runnable { autosaveNow() }
+    internal var holdAutosave = false
+    internal var autosaving = false
+    internal val autosaveRun = Runnable { autosaveNow() }
 
     // Vlastni styly (sloty 1-5).
-    private var chosenSlot = -1
-    private lateinit var rootView: View
+    internal var chosenSlot = -1
+    internal lateinit var rootView: View
     private lateinit var testButton: TextView
     private lateinit var testView: TextView
-    private lateinit var captionRow: LinearLayout
-    private lateinit var editBar: LinearLayout
+    internal lateinit var captionRow: LinearLayout
+    internal lateinit var editBar: LinearLayout
     private lateinit var hintPanel: FrameLayout
     private lateinit var hintPad: HintPad
     private lateinit var hintSave: TextView
-    private var hintAdjustButton: TextView? = null
-    private var labelAdjustButton: TextView? = null
+    internal var hintAdjustButton: TextView? = null
+    internal var labelAdjustButton: TextView? = null
     private lateinit var captionView: TextView
-    private var statusView: TextView? = null
-    private var cancelSwapView: TextView? = null
+    internal var statusView: TextView? = null
+    internal var cancelSwapView: TextView? = null
     private lateinit var tabScroll: ScrollView
-    private var extraOpen = false
+    internal var extraOpen = false
     private var expandedCat = -1
     private val catDefs = ArrayList<CatDef>()
     private val catCards = ArrayList<LinearLayout>()
@@ -116,10 +116,10 @@ class AppearanceActivity : SettingsScreen() {
     private val catLevelBoxes = ArrayList<ArrayList<LinearLayout>>()
     private val catLevelBtns = ArrayList<ArrayList<TextView>>()
     private val catLevel = IntArray(8)
-    private val pills = ArrayList<TextView>()
-    private var shownMode = KeyboardView.MODE_LETTERS
-    private val hintRange = FloatArray(4)
-    private val fontPainters = ArrayList<() -> Unit>()
+    internal val pills = ArrayList<TextView>()
+    internal var shownMode = KeyboardView.MODE_LETTERS
+    internal val hintRange = FloatArray(4)
+    internal val fontPainters = ArrayList<() -> Unit>()
     private val fontFaces = HashMap<String, Typeface>()
 
     /** Klic, jehoz ukazka uz zabliknula pred zapisem (zmizela klavesa), aby po zapisu nezablikla znovu. */
@@ -129,7 +129,7 @@ class AppearanceActivity : SettingsScreen() {
     // Zkusebni rezim zapnuty sam kategoriemi 0-4 (tlacitko Test je jen v kategorii 5).
     private var autoTest = false
     private var lastTouchAt = 0L
-    private val ui = Handler(Looper.getMainLooper())
+    internal val ui = Handler(Looper.getMainLooper())
     private var loopIdx = 0
     private val loopRun = Runnable { runLoopStep() }
     // Waiting: za nazvem postupne naskakuji tecky (po 1 s), po treti zmizi a zacne se znovu.
@@ -147,12 +147,12 @@ class AppearanceActivity : SettingsScreen() {
     }
     private val testTyped = StringBuilder()
     private var imeVisible = false
-    private var adjusting = false
+    internal var adjusting = false
     private var adjLabel = false
     /** Probiha uprava vysky radku (misto polohy znaku / napovedy). */
     private var adjRows = false
     private var adjOffsets = FloatArray(5)
-    private var rowEditButton: TextView? = null
+    internal var rowEditButton: TextView? = null
     private lateinit var rowHint: TextView
     private lateinit var barEdit: BarEditView
     private var sharing = false
@@ -162,20 +162,20 @@ class AppearanceActivity : SettingsScreen() {
     private var adjY = 0f
 
     /** Editor znaku (bublina nad klavesou) a kotva klavesy v okne - nahled se muze schovat za klavesnici. */
-    private var editor: Bubble? = null
-    private var editorKey: KeyboardView.Key? = null
-    private val editorKeyRect = Rect()
-    private val editorLayoutListener = ViewTreeObserver.OnGlobalLayoutListener { repositionEditor() }
+    internal var editor: Bubble? = null
+    internal var editorKey: KeyboardView.Key? = null
+    internal val editorKeyRect = Rect()
+    internal val editorLayoutListener = ViewTreeObserver.OnGlobalLayoutListener { repositionEditor() }
 
     /** Cekajici prohozeni: puvodni kod pozice prvni klavesy a znak, ktery na ni ted je. */
-    private var pendingSrc = -1
-    private var pendingChar = ""
+    internal var pendingSrc = -1
+    internal var pendingChar = ""
 
     // Akce tri tlacitek v radku nahledu (nastavuje editor klavesy).
-    private var editSwap: (() -> Unit)? = null
-    private var editOriginal: (() -> Unit)? = null
-    private var editSave: (() -> Unit)? = null
-    private var editMacro: (() -> Unit)? = null
+    internal var editSwap: (() -> Unit)? = null
+    internal var editOriginal: (() -> Unit)? = null
+    internal var editSave: (() -> Unit)? = null
+    internal var editMacro: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -631,7 +631,7 @@ class AppearanceActivity : SettingsScreen() {
     }
 
     /** Radek nahledu: pri uprave klavesy tri tlacitka, jinak napsany text a TEST. */
-    private fun setEditing(on: Boolean) {
+    internal fun setEditing(on: Boolean) {
         editBar.visibility = if (on) View.VISIBLE else View.GONE
         captionView.visibility = if (on) View.GONE else View.VISIBLE // tlacitka dostanou celou sirku radku
         testView.visibility = if (on) View.GONE else View.VISIBLE
@@ -821,7 +821,7 @@ class AppearanceActivity : SettingsScreen() {
     // ------------------------------------------------------------------ poloha male napovedy a hlavniho znaku
 
     /** Zapne nastavovani polohy napovedy, nebo (`label`) polohy hlavniho znaku na klavese. */
-    private fun startAdjust(label: Boolean) {
+    internal fun startAdjust(label: Boolean) {
         if (adjusting) return
         if (testMode) stopTest()
         currentBubble?.hide(immediate = true)
@@ -872,7 +872,7 @@ class AppearanceActivity : SettingsScreen() {
     }
 
     /** Zapne upravu vysky radku: ztmavena klavesnice bez pismen, u kazde rady sipka, tah posouva celou radu. */
-    private fun startRowEdit() {
+    internal fun startRowEdit() {
         if (adjusting) return
         if (testMode) stopTest()
         currentBubble?.hide(immediate = true)
@@ -931,7 +931,7 @@ class AppearanceActivity : SettingsScreen() {
     }
 
     /** Ukonci rezim nastavovani (pri ulozeni jsou hodnoty zapsane uz predtim). */
-    private fun finishAdjust() {
+    internal fun finishAdjust() {
         if (!adjusting) return
         adjusting = false
         saving = false
@@ -1263,246 +1263,6 @@ repeat(def.levels.size) {
         applyImeLayout()
     }
 
-    /** 0. Rychle: styly, jazyk, rada cislic, oddelovac, jemny stin, obrys specialnich, pisma. */
-    private fun buildFastLevel(box: LinearLayout) {
-        val s = section(box, getString(R.string.sec_fast))
-        presetRow(s)
-        switchRow(s, R.string.autosave_style, "autosave_style", hintRes = R.string.autosave_style_hint)
-        choiceRow(s, R.string.language, "language", listOf("cs", "en", "cs+en"), listOf(getString(R.string.lang_cs), getString(R.string.lang_en), getString(R.string.lang_both)))
-        choiceRow(s, R.string.layout, "layout", listOf("qwertz", "qwerty"), listOf("QWERTZ", "QWERTY"))
-        switchRow(s, R.string.show_number_row, "show_number_row")
-        switchRow(s, R.string.number_divider, "number_divider", hintRes = R.string.number_divider_hint, dependsOn = "show_number_row")
-        switchRow(s, R.string.key_shadow, "key_shadow", hintRes = R.string.key_shadow_hint)
-        switchRow(s, R.string.special_outline, "special_outline", hintRes = R.string.special_outline_hint)
-        fontRow(s, R.string.key_font_label)    }
-
-    /** 1. I. Rozmery. */
-    private fun buildLayoutDims(box: LinearLayout) {
-        val s = section(box, getString(R.string.sec_layout_dims))
-        sliderRow(s, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
-        // Prvni poloha (23) znamena automatickou sirku: Rust ji ulozi jako 0 nebo ji sam prepocte.
-        sliderRow(s, R.string.waiting_key_width, "key_width_dp", 23, 48, 1) { if (it < 24) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
-        sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1) { getString(R.string.unit_dp, it) }
-        sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
-        sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1) { getString(R.string.unit_dp, it) }
-        sliderRow(s, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
-        sliderRow(s, R.string.hint_size, "hint_percent", 60, 180, 1) { getString(R.string.unit_percent, it) }
-    }
-
-    /** 1. II. Poloha a tloustka. */
-    private fun buildLayoutPos(box: LinearLayout) {
-        val s = section(box, getString(R.string.sec_layout_pos))
-        labelAdjustButton = adjustRow(s, R.string.label_pos, R.string.label_adjust, true)
-        hintAdjustButton = adjustRow(s, R.string.layout_hint_pos, R.string.hint_adjust, false)
-        // Tloustka se meni jen u systemoveho pisma; vlastni pismo ma tloustku pevnou, proto se posuvniky zatmi.
-        val systemFont = { RustBridge.settings.json.optString("key_font", "system") == "system" }
-        sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, systemFont) { it.toString() }
-        sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, systemFont) { it.toString() }
-    }
-
-    /** 1. III. Spodni rada. */
-    private fun buildLayoutBottom(box: LinearLayout) {
-        val s = section(box, getString(R.string.sec_bottom_row))
-        val places = listOf("left", "right", "hidden")
-        val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right), getString(R.string.key_place_hidden))
-        choiceRow(s, R.string.macro_key_label, "macro_key", places, placeLabels)
-        hintText(s, getString(R.string.bottom_row_hint))
-        // Uprava vysky radku: klavesnice se ztmavi a u kazde rady je sipka, kterou jde rada posunout nahoru / dolu.
-        rowEditButton = buttonRow(s, getString(R.string.row_edit), accent) { if (adjusting) finishAdjust() else startRowEdit() }
-    }
-
-    /** 2. I. Zakladni barvy. */
-    private fun buildColors1(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_colors_1))
-        colorRow(s, R.string.custom_background, "custom_background")
-        colorRow(s, R.string.custom_key, "custom_key", allowAuto = true)
-        colorRow(s, R.string.custom_text, "custom_text")
-        colorRow(s, R.string.outline_color, "outline_color", allowAuto = true)
-        sliderRow(s, R.string.outline_width, "outline_width_dp", 1, 6, 1) { getString(R.string.unit_dp, it) }
-        colorRow(s, R.string.accent_color, "accent_color")
-        colorRow(s, R.string.popup_color, "popup_color", allowAuto = true)
-        colorRow(s, R.string.alts_color, "alts_color", allowAuto = true)
-    }
-
-    /** 2. II. Vsechny druhe barvy. */
-    private fun buildColors2(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_colors_2))
-        colorRow(s, R.string.background_color2, "background_color2", allowAuto = true, allowRainbow = true)
-        colorRow(s, R.string.key_color2, "key_color2", allowAuto = true, allowRainbow = true)
-        colorRow(s, R.string.text_color2, "text_color2", allowAuto = true, allowRainbow = true)
-        colorRow(s, R.string.outline_color2, "outline_color2", allowAuto = true, allowRainbow = true)
-        colorRow(s, R.string.hint_color, "hint_color", allowAuto = true)
-    }
-
-    /** 2. III. Barvy cislic (a jejich druhe barvy). */
-    private fun buildColors3(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_colors_3))
-        colorRow(s, R.string.digit_key_color, "digit_key_color", allowAuto = true)
-        colorRow(s, R.string.digit_text_color, "digit_text_color", allowAuto = true)
-        colorRow(s, R.string.digit_key_color2, "digit_key_color2", allowAuto = true, allowRainbow = true)
-        colorRow(s, R.string.digit_text_color2, "digit_text_color2", allowAuto = true, allowRainbow = true)
-        colorRow(s, R.string.digit_outline_color, "digit_outline_color", allowAuto = true)
-        colorRow(s, R.string.digit_outline_color2, "digit_outline_color2", allowAuto = true, allowRainbow = true)
-    }
-
-    private fun tapEffects(): Pair<List<String>, List<String>> = Pair(
-        listOf("none", "neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma"),
-        listOf(getString(R.string.effect_none), getString(R.string.tap_effect_neon), getString(R.string.tap_effect_glitch), getString(R.string.tap_effect_paint), getString(R.string.tap_effect_ghost), getString(R.string.tap_effect_orbit), getString(R.string.tap_effect_pop), getString(R.string.glow_style_cut), getString(R.string.tap_effect_plasma)),
-    )
-
-    /** 3. I. Vyber animace + barva (rovnou 3 barvy vybarveni). */
-    private fun buildTap1(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_tap_1))
-        val (values, labels) = tapEffects()
-        dropdownRow(s, R.string.tap_effect_label, values, labels,
-            { val j = RustBridge.settings.json; if (j.optBoolean("key_glow")) j.optString("tap_effect") else "none" },
-            { v -> if (v == "none") update("key_glow", false) else updateAll("key_glow" to true, "tap_effect" to v) }, "tap_effect")
-        colorDotsRow(s, listOf(R.string.paint_color1 to "paint_color1", R.string.paint_color2 to "paint_color2", R.string.paint_color3 to "paint_color3")) {
-            val j = RustBridge.settings.json
-            j.optBoolean("key_glow") && j.optString("tap_effect") == "paint"
-        }
-        // Barva efektu: u efektu Barvy ji nahrazuji tri vzorky nad tim, proto se tam skryje.
-        val neonRow = LinearLayout(this)
-        neonRow.orientation = LinearLayout.VERTICAL
-        s.addView(neonRow, rowParams())
-        colorRow(neonRow, R.string.neon_color, "neon_color")
-        val applyNeonRow = {
-            val j = RustBridge.settings.json
-            neonRow.visibility = if (j.optBoolean("key_glow") && j.optString("tap_effect") == "paint") View.GONE else View.VISIBLE
-        }
-        applyNeonRow()
-        fontPainters.add { applyNeonRow() }
-    }
-
-    /** 3. II. Barva znaku, barva obrysu a druha barva efektu po klepnuti. */
-    private fun buildTap2(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_tap_2))
-        colorRow(s, R.string.tap_text_color, "tap_text_color", allowAuto = true)
-        colorRow(s, R.string.outline_tap_color, "outline_tap_color", allowAuto = true)
-        // Druha barva efektu: Neon a Duch ji strida, Glitch losuje; Barvy maji dalsi tri barvy; Vybuch a Rez ji pouzivaji take.
-        colorRow(s, R.string.tap_key_color2, "neon_color2", allowAuto = true, allowRainbow = true)
-        // Efekt Barvy: prepinac, zda se strida jen tri barvy z I, nebo i dalsi tri odsud.
-        val paintOn = { val j = RustBridge.settings.json; j.optBoolean("key_glow") && j.optString("tap_effect") == "paint" }
-        val moreBox = LinearLayout(this)
-        moreBox.orientation = LinearLayout.VERTICAL
-        s.addView(moreBox, rowParams())
-        switchRow(moreBox, R.string.paint_more, "paint_more", hintRes = R.string.paint_more_hint)
-        val applyMore = { moreBox.visibility = if (paintOn()) View.VISIBLE else View.GONE }
-        applyMore()
-        fontPainters.add { applyMore() }
-        colorDotsRow(s, listOf(R.string.paint_color4 to "paint_color4", R.string.paint_color5 to "paint_color5", R.string.paint_color6 to "paint_color6")) {
-            paintOn() && RustBridge.settings.json.optBoolean("paint_more")
-        }
-    }
-
-    /** 3. III. Druha barva obrysu a druha barva znaku po klepnuti. */
-    private fun buildTap3(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_tap_3))
-        colorRow(s, R.string.outline_tap_color2, "outline_tap_color2", allowAuto = true)
-        colorRow(s, R.string.tap_text_color2, "tap_text_color2", allowAuto = true)
-    }
-
-    /** 4. I. Linka + pruchod + uspesne slovo. */
-    private fun buildSwipe1(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_swipe_1))
-        switchRow(s, R.string.swipe_trail, "swipe_trail")
-        val trailValues = listOf("line", "dashed", "fire", "pixel")
-        val trailLabels = listOf(getString(R.string.trail_style_line), getString(R.string.trail_style_dashed), getString(R.string.trail_style_fire), getString(R.string.trail_style_pixel))
-        dropdownRow(s, R.string.trail_style_label, trailValues, trailLabels, { RustBridge.settings.json.optString("trail_style") }, { update("trail_style", it) }, "trail_style")
-        // Ohen ma vlastni barvy plamene: barvy stopy se u nej skryji, zustane jen sirka.
-        val trailColors = LinearLayout(this)
-        trailColors.orientation = LinearLayout.VERTICAL
-        s.addView(trailColors, rowParams())
-        colorRow(trailColors, R.string.trail_color, "trail_color", allowAuto = true)
-        val applyTrailColors = { trailColors.visibility = if (RustBridge.settings.json.optString("trail_style") == "fire") View.GONE else View.VISIBLE }
-        applyTrailColors()
-        fontPainters.add { applyTrailColors() }
-        sliderRow(s, R.string.trail_width, "trail_width_dp", 1, 12, 1) { getString(R.string.unit_dp, it) }
-        // Barva stopy: klavesy oznacene pri pruchodu prstem (prazdna = barva cary, bez ni akcent).
-        colorRow(s, R.string.trace_key_color, "trace_key_color", allowAuto = true, dependsOn = "swipe_glow")
-        val glowValues = listOf("none", "neon", "paint", "ghost", "flip")
-        val glowLabels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip))
-        dropdownRow(s, R.string.glow_style_label, glowValues, glowLabels,
-            { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
-            { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) }, "glow_style")
-        colorRow(s, R.string.glow_color, "glow_color", allowRainbow = extraOpen)
-        hintText(s, getString(R.string.glow_color_hint))
-    }
-
-  /** 4. II. Druha barva cary a stopa (barva, obrys, znak). */
-    private fun buildSwipe2(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_swipe_2))
-        // Druha barva cary: ohen ma vlastni barvy plamene, takze se u nej skryje.
-        val trailColors2 = LinearLayout(this)
-        trailColors2.orientation = LinearLayout.VERTICAL
-        s.addView(trailColors2, rowParams())
-        colorRow(trailColors2, R.string.trail_color2, "trail_color2", allowAuto = true)
-        val applyTrailColors2 = { trailColors2.visibility = if (RustBridge.settings.json.optString("trail_style") == "fire") View.GONE else View.VISIBLE }
-        applyTrailColors2()
-        fontPainters.add { applyTrailColors2() }
-        colorRow(s, R.string.trace_key_color2, "trace_key_color2", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.trace_outline_color, "trace_outline_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.trace_outline_color2, "trace_outline_color2", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.trace_text_color, "trace_text_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.trace_text_color2, "trace_text_color2", allowAuto = true, dependsOn = "swipe_glow")
-    }
-     /** 4. III. Animace po uspesnem tahu: barva, obrys, znak. */
-    private fun buildSwipe3(box: LinearLayout) {
-        val s = section(box, getString(R.string.cat_swipe_3))
-        colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
-        colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true, dependsOn = "swipe_glow")
-        colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true, dependsOn = "swipe_glow")
-    }
-
-    /** 5. Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
-    private fun buildCatKeys(box: LinearLayout) {
-        section(box, getString(R.string.sec_keys))
-        box.addView(label(getString(R.string.layout_hint), 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(4f)) }, rowParams())
-        val modes = listOf(KeyboardView.MODE_LETTERS to R.string.layout_mode_letters, KeyboardView.MODE_SYMBOLS to R.string.layout_mode_symbols, KeyboardView.MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
-        val row = LinearLayout(this)
-        for ((i, m) in modes.withIndex()) {
-            val p = label(getString(m.second), 14f); p.gravity = Gravity.CENTER; p.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
-            p.setOnClickListener { if (adjusting) return@setOnClickListener; currentBubble?.hide(immediate = true); shownMode = m.first; preview.setMode(m.first); paintPills() }
-            pills.add(p); val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); if (i > 0) lp.leftMargin = dp(6f); row.addView(p, lp)
-        }
-        val rlp = rowParams(); rlp.topMargin = dp(10f); rlp.bottomMargin = dp(6f); box.addView(row, rlp)
-        statusView = label("", 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(6f)); box.addView(it, rowParams()) }
-        cancelSwapView = buttonRow(box, getString(R.string.layout_swap_cancel), accent) { cancelSwap() }
-        cancelSwapView?.visibility = View.GONE
-        buttonRow(box, getString(R.string.layout_reset), danger) { confirmDanger(getString(R.string.layout_reset_confirm), getString(R.string.layout_reset_do)) { cancelSwap(); writeMaps(LinkedHashMap(), LinkedHashMap(), resetSwaps = true, clearMacros = true) } }
-        hintText(box, getString(R.string.cat_keys_hint))
-        updateStatus()
-    }
-
-    /** Waiting jako posledni kategorie (IV), porad zamcena: obrys znaku (ano / ne, barva) a zacatek prechodu druhych barev. */
-    private fun buildCatWaiting(box: LinearLayout) {
-        var s = section(box, getString(R.string.sec_waiting_char))
-        switchRow(s, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)
-        colorRow(s, R.string.waiting_char_outline_color, "char_outline_color", allowAuto = true)
-        s = section(box, getString(R.string.sec_waiting_second))
-        val dirValues = listOf("top", "bottom", "left", "right")
-        val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
-        choiceRow(s, R.string.grad_dir_bg, "bg_grad_dir", dirValues, dirLabels)
-        choiceRow(s, R.string.grad_dir_text, "text_grad_dir", dirValues, dirLabels)
-        choiceRow(s, R.string.grad_dir_key, "key_grad_dir", dirValues, dirLabels)
-    }
-
-    /** Tlacitko s popiskem, ktere zapne nastavovani polohy (znaku nebo napovedy) nad klavesnici. */
-    private fun adjustRow(box: LinearLayout, labelRes: Int, buttonRes: Int, forLabel: Boolean): TextView {
-        val col = LinearLayout(this)
-        col.orientation = LinearLayout.VERTICAL
-        col.addView(label(getString(labelRes), 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(2f)) }, rowParams())
-        val button = buttonView(getString(buttonRes), accent) { if (adjusting) finishAdjust() else startAdjust(forLabel) }
-        val lp = rowParams()
-        lp.topMargin = dp(5f)
-        lp.bottomMargin = dp(5f)
-        col.addView(button, lp)
-        box.addView(col, rowParams())
-        return button
-    }
-
     /** Pismo ze souboru v assets/fonts (nebo systemove); pri chybe systemove. */
     private fun faceOf(name: String): Typeface {
         if (name == "system") return Typeface.DEFAULT
@@ -1515,7 +1275,7 @@ repeat(def.levels.size) {
      * Vyber pisma: radek ukazuje vybrane pismo jeho vlastnim pismem; klepnuti rozvine seznam, kde je
      * kazde pismo vykreslene sebou samym (ukazka textu + nazev). Seznam se sklada az pri prvnim otevreni.
      */
-   private fun fontRow(box: LinearLayout, labelRes: Int) {
+   internal fun fontRow(box: LinearLayout, labelRes: Int) {
         val fonts = ArrayList<String>()
         fonts.add("system")
         try {
@@ -1702,251 +1462,7 @@ repeat(def.levels.size) {
 
     // ------------------------------------------------------------------ vlastni styly (sloty)
 
-    private fun slotJson(i: Int): JSONObject? = RustBridge.settings.json.optJSONArray("style_slots")?.optJSONObject(i)
-
-    /** Soucasny vzhled je ulozeny ve slotu `i` (vsechny klice slotu maji stejnou hodnotu). */
-    private fun slotMatches(i: Int): Boolean {
-        val slot = slotJson(i) ?: return false
-        val cur = RustBridge.settings.json
-        for (k in slot.keys()) if (cur.opt(k)?.toString() != slot.opt(k)?.toString()) return false
-        return true
-    }
-
-    /** Pozna, ze se nastaveni od posledne zmenilo (rozsviti Ulozit). */
-    private fun trackChange() {
-        val cur = RustBridge.settings.json.toString()
-        if (cur == lastSnap) return
-        changedSinceSave = true // i zmena mimo vzhled profilu (jazyk, rozlozeni...) rozsviti Ulozit
-        lastSnap = cur
-    }
-
-    /** Ulozit svici, kdyz se vzhled lisi od vybraneho stylu (bez vybraneho stylu po jakekoli zmene). */
-    private fun saveEnabled() = if (chosenSlot in 0 until STYLE_SLOTS) (!slotMatches(chosenSlot) || changedSinceSave) else changedSinceSave
-
-    /** Duhove konfety z tlacitka `from` do vsech stran (pridaji se na celou obrazovku a po skonceni zmizi). */
-    private fun confetti(from: View) {
-        val decor = window.decorView as? ViewGroup ?: return
-        val loc = IntArray(2)
-        from.getLocationInWindow(loc)
-        val v = ConfettiView(this, loc[0] + from.width / 2f, loc[1] + from.height / 2f)
-        decor.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        v.start { decor.post { decor.removeView(v) } }
-    }
-
-    private fun updateActions() {
-        val a = accent
-        val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-        val canSave = saveEnabled()
-        backArrow.outline = text
-        backBtn.background = rounded(field, dp(14f).toFloat())
-        // Sdilet a Obnovit: jen obrys kolecka a ikona ve vlastni barve, vzdy bila, nebo cerna, kdyz je pozadi svetle.
-        val ringCol = if (Theme.luminance(bg) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-        val ringBg = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(0)
-            setStroke(dp(1.5f), ringCol)
-        }
-        restoreIcon.color = ringCol
-        restoreBtn.background = ringBg
-        shareIcon.setColorFilter(ringCol, PorterDuff.Mode.SRC_IN)
-        shareBtn.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-
-            setColor(0)
-            setStroke(dp(1.5f), ringCol)
-        }
-       randomBtn.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(field)
-            setStroke(dp(1.5f), ringCol)
-        }
-        randomBtn.setTextColor(text)
-        randomIcon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
-        // Obnovit jde vzdy: vrati vychozi vzhled vybraneho profilu.
-        restoreBtn.isEnabled = true
-        restoreBtn.alpha = 1f
-        saveBtn.isEnabled = canSave
-        saveBtn.alpha = if (canSave) 1f else 0.4f
-        saveBtn.setTextColor(if (canSave) onA else text)
-        saveBtn.background = rounded(if (canSave) a else field, dp(21f).toFloat())
-    }
-
-    private fun rememberSlot(i: Int) {
-        getSharedPreferences(UI_PREFS, MODE_PRIVATE).edit().putInt(KEY_CHOSEN_SLOT, i).apply()
-    }
-
-    private fun paintSlots() {
-        for ((i, v) in slotViews.withIndex()) {
-            v.colors = slotJson(i)?.let { Theme.from(Settings(it)) }
-            v.ring = accent
-            v.chosen = i == chosenSlot
-        }
-    }
-
-    /**
-     * Klepnuti na slot: rovnou prepne a nacte styl. Ma-li soucasny styl neulozene zmeny, zepta se, zda
-     * ho opravdu zmenit bez ulozeni (Ano = prepnout, Ne = zustat).
-     */
-    private fun pickSlot(i: Int) {
-        flushAutosave()
-        val unsaved = if (chosenSlot in 0 until STYLE_SLOTS) !slotMatches(chosenSlot) else (0 until STYLE_SLOTS).none { slotMatches(it) }
-        if (unsaved) {
-            confirmDialog(getString(R.string.style_switch_unsaved), getString(R.string.yes), getString(R.string.no), false) { switchTo(i) }
-        } else {
-            switchTo(i)
-        }
-    }
-
-    private fun switchTo(i: Int) {
-        chosenSlot = i
-        rememberSlot(i)
-        paintSlots()
-        if (!slotMatches(i)) loadSlot(i)
-        changedSinceSave = false
-        updateActions()
-    }
-
-    private fun loadSlot(i: Int) {
-        RustBridge.loadStyle(i)
-        Toast.makeText(this, getString(R.string.style_loaded, i + 1), Toast.LENGTH_SHORT).show()
-    }
-
-    /** Obnova vybraneho profilu: po potvrzeni nacte vychozi vzhled; ulozi se az pozdeji. */
-    private fun askRestoreSlot() {
-        val i = chosenSlot
-        if (i !in 0 until STYLE_SLOTS) return
-        confirmDialog(getString(R.string.style_restore_confirm), getString(R.string.yes), getString(R.string.no), false) {
-            RustBridge.loadDefaultStyle(i)
-            Toast.makeText(this, getString(R.string.style_restored_default, i + 1), Toast.LENGTH_SHORT).show()
-            changedSinceSave = true
-            // Ulozeny profil se meni az tlacitkem Ulozit nebo dalsi upravou, jak slibuje dotaz.
-            ui.removeCallbacks(autosaveRun)
-            holdAutosave = true
-            paintSlots()
-            updateActions()
-            restoreIcon.spin()
-        }
-    }
-
-    /**
-     * Automaticke ukladani: po zmene (vzhled i rozlozeni) se po chvilce klidu aktualni vzhled ulozi do vybraneho profilu.
-     * Nepise se, kdyz je vypnute v nastaveni, kdyz se prave nastavuje napoveda (ta se uklada az potvrzenim)
-     * ani kdyz neni co ukladat. Odchod z obrazovky a prepnuti profilu ulozeni dokonci hned.
-     */
-    private fun scheduleAutosave() {
-        ui.removeCallbacks(autosaveRun)
-        if (!RustBridge.settings.autosaveStyle || adjusting || holdAutosave || !changedSinceSave) return
-        ui.postDelayed(autosaveRun, AUTOSAVE_MS)
-    }
-
-    private fun flushAutosave() {
-        ui.removeCallbacks(autosaveRun)
-        if (holdAutosave) return
-        autosaveNow()
-    }
-
-    private fun autosaveNow() {
-        val i = chosenSlot
-        if (i !in 0 until STYLE_SLOTS || adjusting || autosaving || !RustBridge.settings.autosaveStyle) return
-        if (!changedSinceSave && slotMatches(i)) return
-        autosaving = true
-        try {
-            RustBridge.saveStyle(i)
-        } finally {
-            autosaving = false
-        }
-        lastSnap = RustBridge.settings.json.toString()
-        changedSinceSave = false
-        paintSlots()
-        updateActions()
-    }
-
-    /** Ulozi aktualni vzhled do vybraneho profilu; vraci true, kdyz se ulozilo. */
-    private fun saveSlot(): Boolean {
-        val i = chosenSlot
-        if (i !in 0 until STYLE_SLOTS) {
-            Toast.makeText(this, R.string.style_pick_first, Toast.LENGTH_SHORT).show()
-            return false
-        }
-        RustBridge.saveStyle(i)
-        SaveSound.play(this)
-        changedSinceSave = false
-        paintSlots()
-        Toast.makeText(this, getString(R.string.style_saved, i + 1), Toast.LENGTH_SHORT).show()
-        return true
-    }
-
-    /**
-     * Sdileni designu: kod se zkopiruje do schranky a otevre se systemova nabidka sdileni. Do zpravy jde text s kodem a obrazek
-     * nahledu klavesnice (kdyz se povedl vykreslit); kamarad kod zada v Zaloze a obnove.
-     */
-    private fun shareDesign() {
-        val code = ShareCode.encode(RustBridge.shareExport())
-        if (code.isEmpty()) {
-            Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-        cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.share_design), code))
-        val message = getString(R.string.share_message, code)
-        val uri = renderShareImage()
-        val send = Intent(Intent.ACTION_SEND)
-        send.putExtra(Intent.EXTRA_TEXT, message)
-        if (uri != null) {
-            send.type = "image/png"
-            send.putExtra(Intent.EXTRA_STREAM, uri)
-            send.clipData = android.content.ClipData.newRawUri("", uri)
-            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } else {
-            send.type = "text/plain"
-        }
-        try {
-            startActivity(Intent.createChooser(send, getString(R.string.share_design)))
-            Toast.makeText(this, R.string.share_copied, Toast.LENGTH_SHORT).show()
-        } catch (_: Throwable) {
-            Toast.makeText(this, R.string.share_copied, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    /** Vykresli nahled klavesnice s aktualnim vzhledem do PNG v cache a vrati jeho content:// adresu; null = nepovedlo se. */
-    private fun renderShareImage(): android.net.Uri? = try {
-        val s = RustBridge.settings
-        val theme = Theme.from(s)
-        val kw = resources.displayMetrics.widthPixels
-        val kh = keyboardKeysHeight(resources, s, dp(s.barHeightDp.toFloat()))
-        val kv = KeyboardView(this)
-        kv.preview = true
-        kv.swipeAllowed = false
-        kv.voiceAllowed = false
-        kv.theme = theme
-        kv.desiredHeight = kh
-        kv.measure(View.MeasureSpec.makeMeasureSpec(kw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(kh, View.MeasureSpec.EXACTLY))
-        kv.layout(0, 0, kw, kh)
-        kv.reloadLayout()
-        val margin = dp(16f)
-        val captionH = dp(44f)
-        val bmp = android.graphics.Bitmap.createBitmap(kw + 2 * margin, kh + 2 * margin + captionH, android.graphics.Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        canvas.drawColor(theme.background)
-        canvas.save()
-        canvas.translate(margin.toFloat(), margin.toFloat())
-        kv.draw(canvas)
-        canvas.restore()
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.color = theme.text
-        p.typeface = Typeface.DEFAULT_BOLD
-        p.textSize = dp(18f).toFloat()
-        p.textAlign = Paint.Align.CENTER
-        canvas.drawText(getString(R.string.share_caption), bmp.width / 2f, (kh + 2 * margin + captionH * 0.62f), p)
-        val f = java.io.File(ShareProvider.dir(this), "fazt-design.png")
-        java.io.FileOutputStream(f).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-        bmp.recycle()
-        ShareProvider.uriFor(f.name)
-    } catch (_: Throwable) {
-        null
-    }
-
-    private fun paintPills() {
+    internal fun paintPills() {
         val a = accent
         val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         fun paint(p: TextView, on: Boolean) {
@@ -1965,7 +1481,7 @@ repeat(def.levels.size) {
         labelAdjustButton?.setTextColor(a)
     }
 
-    private fun updateStatus() {
+    internal fun updateStatus() {
         val swapping = pendingSrc >= 0
         statusView?.text = if (swapping) {
             getString(R.string.layout_status_swap, pendingChar)
@@ -1976,387 +1492,7 @@ repeat(def.levels.size) {
         cancelSwapView?.visibility = if (swapping) View.VISIBLE else View.GONE
     }
 
-    private fun cancelSwap() {
-        pendingSrc = -1
-        pendingChar = ""
-        preview.markedSrc = Int.MIN_VALUE
-        updateStatus()
-    }
-
-    // ------------------------------------------------------------------ mapa klaves
-
-    private fun readMap(): LinkedHashMap<String, String> {
-        val out = LinkedHashMap<String, String>()
-        val o = RustBridge.settings.json.optJSONObject("key_map") ?: return out
-        for (k in o.keys()) out[k] = o.optString(k)
-        return out
-    }
-
-    private fun readAlts(): LinkedHashMap<String, String> {
-        val out = LinkedHashMap<String, String>()
-        val o = RustBridge.settings.json.optJSONObject("key_alts") ?: return out
-        for (k in o.keys()) out[k] = o.optString(k)
-        return out
-    }
-
-    private fun readMacroKeys(): Set<String> {
-        val j = RustBridge.settings.json
-        val out = HashSet<String>()
-        for (name in arrayOf("key_macros", "key_macros_hold")) j.optJSONObject(name)?.keys()?.forEach { out.add(it) }
-        return out
-    }
-
-    /**
-     * Mapy se zapisuji jednim volanim, aby se rozlozeni prepocitalo jen jednou. Makra na klavesach se pri
-     * zapisu bud vsechna smazou (`clearMacros`), nebo se smaze makro jedne klavesy (`dropMacroFor`).
-     */
-    private fun writeMaps(
-        map: Map<String, String>, alts: Map<String, String>, resetSwaps: Boolean = false,
-        clearMacros: Boolean = false, dropMacroFor: String? = null,
-    ) {
-        val obj = JSONObject()
-        for ((k, v) in map) if (k != v) obj.put(k, v)
-        val altsObj = JSONObject()
-        for ((k, v) in alts) altsObj.put(k, v)
-        val j = RustBridge.settings.edit()
-        j.put("key_map", obj)
-        j.put("key_alts", altsObj)
-        for (name in MACRO_MAPS) {
-            if (clearMacros) j.put(name, JSONObject()) else if (dropMacroFor != null) j.optJSONObject(name)?.remove(dropMacroFor)
-        }
-        if (resetSwaps) {
-            j.put("swap_mode_enter", false)
-            j.put("swap_shift_delete", false)
-        }
-        RustBridge.setSettings(j)
-    }
-
-    private fun srcString(key: KeyboardView.Key): String = String(Character.toChars(key.src))
-
-    // ------------------------------------------------------------------ vyber klavesy
-
-    private fun onPick(key: KeyboardView.Key) {
-        if (key.kind != KeyboardView.KIND_CHAR) {
-            // ?123/ABC (spodni rada) a Enter se prohazuji spolu, Shift (nebo prepinac symbolu v jeho slotu) a smazani take.
-            val swapKey = when (key.kind) {
-                KeyboardView.KIND_ENTER -> "swap_mode_enter"
-                KeyboardView.KIND_MODE -> if (preview.isBottomRow(key)) "swap_mode_enter" else "swap_shift_delete"
-                KeyboardView.KIND_SHIFT, KeyboardView.KIND_BACKSPACE -> "swap_shift_delete"
-                else -> null
-            }
-            if (swapKey == null) {
-                Toast.makeText(this, R.string.layout_not_editable, Toast.LENGTH_SHORT).show()
-                return
-            }
-            val on = !RustBridge.settings.json.optBoolean(swapKey)
-            // Prohozeni specialnich klaves vzdy potvrdi uzivatel (Ano / Ne).
-            val ask = if (swapKey == "swap_mode_enter") {
-                if (on) R.string.swap_confirm_mode_enter_on else R.string.swap_confirm_mode_enter_off
-            } else {
-                if (on) R.string.swap_confirm_shift_delete_on else R.string.swap_confirm_shift_delete_off
-            }
-            confirmDialog(getString(ask), getString(R.string.yes), getString(R.string.no), false) {
-                val j = RustBridge.settings.edit()
-                j.put(swapKey, on)
-                RustBridge.setSettings(j)
-                val msg = if (swapKey == "swap_mode_enter") {
-                    if (on) R.string.swap_mode_enter_on else R.string.swap_mode_enter_off
-                } else {
-                    if (on) R.string.swap_shift_delete_on else R.string.swap_shift_delete_off
-                }
-                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-            }
-            return
-        }
-        if (pendingSrc >= 0) {
-            if (key.src != pendingSrc) {
-                val map = readMap()
-                map[String(Character.toChars(pendingSrc))] = key.label
-                map[srcString(key)] = pendingChar
-                cancelSwap()
-                writeMaps(map, readAlts())
-            } else {
-                cancelSwap() // klepnuti na tu samou klavesu = zrusit
-            }
-            return
-        }
-        askChar(key)
-    }
-
-    // ------------------------------------------------------------------ editor klavesy (bublina)
-
-    private fun outline(color: Int) = GradientDrawable().apply {
-        setColor(0)
-        setStroke(dp(1.5f), color)
-        cornerRadius = dp(10f).toFloat()
-    }
-
-    /** Tlacitko editoru: pruhledne s barevnym obrysem a barevnym textem. */
-    private fun outlinedButton(textRes: Int, color: Int, onClick: () -> Unit): TextView {
-        val b = label(getString(textRes), 12f, color)
-        b.typeface = Typeface.DEFAULT_BOLD
-        b.gravity = Gravity.CENTER
-        b.maxLines = 1
-        b.isSingleLine = true
-        b.setPadding(dp(2f), dp(7f), dp(2f), dp(7f))
-        b.background = outline(color)
-        b.setOnClickListener { onClick() }
-        return b
-    }
-
-    private fun keyRectInWindow(key: KeyboardView.Key): Rect {
-        val loc = IntArray(2)
-        preview.getLocationInWindow(loc)
-        return Rect(
-            loc[0] + key.vx.toInt(), loc[1] + key.y.toInt(),
-            loc[0] + (key.vx + key.vw).toInt(), loc[1] + (key.y + key.h).toInt(),
-        )
-    }
-
-    private fun askChar(key: KeyboardView.Key) {
-        val theme = preview.theme
-        val preAlts = key.alts.take(MAX_ALTS_EDIT)
-
-        // Levy sloupec: "Klik" + pole vypadajici jako klavesa.
-        val keyW = max(dp(44f), (key.vw - dp(5f)).toInt())
-        val keyH = max(dp(44f), (key.h - dp(8f)).toInt())
-        val charEdit = EditText(this)
-        charEdit.background = rounded(theme.key, RustBridge.settings.keyRadiusDp * resources.displayMetrics.density)
-        charEdit.setTextColor(theme.text)
-        charEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-        charEdit.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        charEdit.gravity = Gravity.CENTER
-        charEdit.setPadding(0, 0, 0, 0)
-        charEdit.isSingleLine = true
-        charEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-        charEdit.filters = arrayOf(InputFilter.LengthFilter(1))
-        charEdit.setSelectAllOnFocus(true)
-        charEdit.setText(key.label)
-        val left = LinearLayout(this)
-        left.orientation = LinearLayout.VERTICAL
-        left.addView(label(getString(R.string.key_editor_click), 12f, dim).also { it.setPadding(0, 0, 0, dp(4f)) })
-        left.addView(charEdit, LinearLayout.LayoutParams(keyW, keyH))
-
-        // Pravy sloupec: "Podrz" + pole pro znaky pri podrzeni.
-        val altsEdit = EditText(this)
-        altsEdit.background = rounded(field, dp(10f).toFloat())
-        altsEdit.setTextColor(text)
-        altsEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-        altsEdit.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
-        altsEdit.isSingleLine = true
-        altsEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-        altsEdit.filters = arrayOf(InputFilter.LengthFilter(MAX_ALTS_EDIT))
-        altsEdit.setText(preAlts)
-        val right = LinearLayout(this)
-        right.orientation = LinearLayout.VERTICAL
-        right.addView(label(getString(R.string.key_editor_hold), 12f, dim).also { it.setPadding(0, 0, 0, dp(4f)) })
-        right.addView(altsEdit, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, keyH))
-
-        val top = LinearLayout(this)
-        top.addView(left, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val rlp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        rlp.leftMargin = dp(12f)
-        top.addView(right, rlp)
-
-        // Tlacitka Prohodit / Puvodni / Ulozit jsou v radku nahledu (editBar); tady jen jejich akce.
-        editSwap = {
-            closeEditor()
-            pendingSrc = key.src
-            pendingChar = key.label
-            preview.markedSrc = key.src
-            updateStatus()
-        }
-        editOriginal = {
-            closeEditor()
-            val map = readMap()
-            val altsMap = readAlts()
-            map.remove(srcString(key))
-            altsMap.remove(srcString(key))
-            writeMaps(map, altsMap, dropMacroFor = srcString(key))
-        }
-        editMacro = { pickMacro(key) }
-        editSave = {
-            val typedAlts = altsEdit.text.toString()
-            // Nezmenene pole zustane beze zmeny (vychozi varianty delsi nez 5 se tak neorezou).
-            val outAlts = if (typedAlts == preAlts) key.alts else typedAlts
-            if (saveChar(key, charEdit.text.toString().trim(), outAlts, key.alts)) closeEditor()
-        }
-
-        val form = LinearLayout(this)
-        form.orientation = LinearLayout.VERTICAL
-        form.setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
-        form.addView(top, rowParams())
-        // Prirazena makra klavesy: male tlumene radky pod polem.
-        key.macro?.let { m -> form.addView(macroLine(R.string.key_editor_macro_click, m), rowParams()) }
-        key.holdMacro?.let { m -> form.addView(macroLine(R.string.key_editor_macro_hold, m), rowParams()) }
-        // Fokus drzi nepsaci pohled, aby se skutecna klavesnice neotevrela sama.
-        form.isFocusableInTouchMode = true
-
-        val bubble = Bubble(this, form, passThrough = false, widthDp = 300)
-        bubble.passViews = listOf(editBar) // tlacitka v radku nahledu zustavaji pouzitelna
-        editor = bubble
-        editorKey = key
-        editorKeyRect.set(keyRectInWindow(key))
-        bubble.onHidden = {
-            removeEditorListener()
-            editor = null
-            editorKey = null
-            editSwap = null
-            editOriginal = null
-            editSave = null
-            editMacro = null
-            preview.hideAltsDemo()
-            setEditing(false)
-        }
-        // Nabidka variant jako pri dlouhem stisku, zive podle pole "Podrz".
-        preview.showAltsDemo(key, preAlts)
-        altsEdit.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                if (editor == null) return
-                preview.showAltsDemo(key, s?.toString() ?: "")
-                repositionEditor(animate = true)
-            }
-        })
-        setEditing(true)
-        bubble.show(editorAnchor())
-        form.requestFocus()
-        rootView.viewTreeObserver.addOnGlobalLayoutListener(editorLayoutListener)
-    }
-
-    private fun macroLine(fmtRes: Int, m: RustBridge.Macro): TextView =
-        label(getString(fmtRes, m.name), 12f, dim).also {
-            it.setPadding(0, dp(8f), 0, 0)
-            it.maxLines = 1
-            it.ellipsize = TextUtils.TruncateAt.END
-        }
-
-    /**
-     * Seznam ulozenych maker (nazev + zkratka) a "Bez makra". Zvolene makro se pak priradi na klik nebo na podrzeni
-     * (druhy dialog); pri klepnuti se klavese nahodne vybere jeden z obrazku. Po zapisu se editor zavre.
-     */
-    private fun pickMacro(key: KeyboardView.Key) {
-        val macros = RustBridge.macros()
-        if (macros.isEmpty()) {
-            Toast.makeText(this, R.string.key_macro_empty, Toast.LENGTH_LONG).show()
-            return
-        }
-        val names = ArrayList<String>(macros.size + 1)
-        names.add(getString(R.string.key_macro_none))
-        for (m in macros) names.add(if (m.shortcut.isEmpty()) m.name else "${m.name}  (${m.shortcut})")
-        AlertDialog.Builder(this)
-            .setTitle(R.string.key_macro_title)
-            .setItems(names.toTypedArray()) { _, which ->
-                if (which == 0) writeKeyMacro(key, 0, hold = false) else pickMacroPlace(key, macros[which - 1].id)
-            }
-            .show()
-    }
-
-    /** Kam s makrem: na klik (klavesa ukaze obrazek) nebo na podrzeni (klavesa zustane, jak je). */
-    private fun pickMacroPlace(key: KeyboardView.Key, id: Long) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.key_macro_place_title)
-            .setItems(arrayOf(getString(R.string.key_macro_on_click), getString(R.string.key_macro_on_hold))) { _, which ->
-                writeKeyMacro(key, id, hold = which == 1)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    /** Zapise makro klavese (`id` 0 = smazat obe makra klavesy i s obrazkem) a zavre editor. */
-    private fun writeKeyMacro(key: KeyboardView.Key, id: Long, hold: Boolean) {
-        closeEditor()
-        val src = srcString(key)
-        val j = RustBridge.settings.edit()
-        for (name in MACRO_MAPS) {
-            val o = j.optJSONObject(name) ?: JSONObject().also { j.put(name, it) }
-            if (id == 0L) o.remove(src)
-        }
-        if (id != 0L) {
-            if (hold) {
-                j.getJSONObject("key_macros_hold").put(src, id)
-            } else {
-                j.getJSONObject("key_macros").put(src, id)
-            }
-        }
-        RustBridge.setSettings(j)
-    }
-
-    private fun removeEditorListener() {
-        val vto = rootView.viewTreeObserver
-        if (vto.isAlive) vto.removeOnGlobalLayoutListener(editorLayoutListener)
-    }
-
-    private fun closeEditor() {
-        hideIme()
-        editor?.hide()
-    }
-
-    private fun hideIme() {
-        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.hideSoftInputFromWindow(rootView.windowToken, 0)
-    }
-
-    /** Radek nahledu (kde jsou tlacitka) v souradnicich okna. */
-    private fun captionRectInWindow(): Rect {
-        val loc = IntArray(2)
-        captionRow.getLocationInWindow(loc)
-        return Rect(loc[0], loc[1], loc[0] + captionRow.width, loc[1] + captionRow.height)
-    }
-
-    /**
-     * Kotva editoru: klavesa v dolni rade -> bublina primo nad nabidkou variant (nebo nad klavesou,
-     * kdyz variant neni); klavesa ve vyssi rade -> primo nad radkem nahledu, tedy cela nad klavesnici.
-     * Kdyz je klavesnice nahledu schovana (otevrena skutecna klavesnice), je kotvou radek s tlacitky.
-     * Vzdy v ramci viditelne oblasti okna.
-     */
-    private fun editorAnchor(): Rect {
-        val key = editorKey ?: return Rect(editorKeyRect)
-        val r = Rect()
-        rootView.getWindowVisibleDisplayFrame(r)
-        val l0 = IntArray(2)
-        val l1 = IntArray(2)
-        rootView.getLocationInWindow(l0)
-        rootView.getLocationOnScreen(l1)
-        val visibleBottom = r.bottom - (l1[1] - l0[1])
-        val keyboardShown = previewBox.visibility == View.VISIBLE && preview.visibility == View.VISIBLE && preview.width > 0
-        var top = captionRectInWindow().top
-        if (keyboardShown) {
-            editorKeyRect.set(keyRectInWindow(key))
-            if (preview.isBottomRow(key)) {
-                val loc = IntArray(2)
-                preview.getLocationInWindow(loc)
-                top = loc[1] + preview.stripTopFor(key).toInt()
-            }
-        }
-        top = minOf(top, visibleBottom)
-        return Rect(editorKeyRect.left, top, editorKeyRect.right, top)
-    }
-
-    private fun repositionEditor(animate: Boolean = false) {
-        val b = editor ?: return
-        b.moveTo(editorAnchor(), animate)
-    }
-
-    /** Ulozi znak a znaky pri podrzeni; false = neplatny znak (editor zustane otevreny). */
-    private fun saveChar(key: KeyboardView.Key, typed: String, typedAlts: String, oldAlts: String): Boolean {
-        // Podporuje se jen jeden znak z zakladni roviny (jedna Rust `char` = jeden UTF-16 znak).
-        val cp = if (typed.isEmpty()) -1 else typed.codePointAt(0)
-        if (cp !in 0..0xFFFF || Character.isWhitespace(cp) || Character.isISOControl(cp)) {
-            Toast.makeText(this, R.string.layout_char_invalid, Toast.LENGTH_SHORT).show()
-            return false
-        }
-        val map = readMap()
-        map[srcString(key)] = String(Character.toChars(cp))
-        val altsMap = readAlts()
-        val cleanAlts = typedAlts.filter { !it.isWhitespace() && !Character.isISOControl(it) }
-        if (cleanAlts != oldAlts) altsMap[srcString(key)] = cleanAlts
-        writeMaps(map, altsMap)
-        return true
-    }
-
-    private companion object {
+    internal companion object {
         const val STYLE_SLOTS = 5
         const val AUTOSAVE_MS = 900L
         const val UI_PREFS = "appearance_ui"
@@ -2455,179 +1591,4 @@ repeat(def.levels.size) {
 }
 
 
-/**
- * Ovladac polohy male napovedy (a v linearnim rezimu hlavniho znaku): velky velmi tmavy modry kruh a v nem mensi modra kulicka.
- * Poloha kulicky = poloha napovedy na klavese (x: 0 vlevo .. 1 vpravo, y: 0 nahore .. 1 dole; mimo
- * 0..1 je napoveda za okrajem klavesy, az na obrysu sousedni klavesy). Kruh se premapuje na ctverec
- * [-1, 1]^2; vnitrni cast (+-INNER) pokryva vnitrek klavesy, zbytek az po krajni hodnotu (`setRange`,
- * podle aktualnich mezer). Okraj kruhu = nejdal, kam napoveda smi. Tece se prstem (dotyk kdekoli v
- * kruhu presune kulicku tam); vsechny rozmery se pocitaji mimo onDraw, onDraw nealokuje.
- */
-@SuppressLint("ViewConstructor")
-private class HintPad(context: Context, private val onChange: (Float, Float) -> Unit) : View(context) {
-    private val d = resources.displayMetrics.density
-    private val bigR = 75f * d
-    private val knobR = 16f * d
-    private val reach = bigR - knobR
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var kx = 0f
-    private var ky = 0f
-    private var xMin = -0.5f
-    private var xMax = 1.5f
-    private var yMin = -0.5f
-    private var yMax = 1.5f
 
-    /** Linearni rezim (poloha znaku): cely ovladac je rozsah 0..1, bez vnitrniho kruhu. */
-    var linear = false
-        set(value) {
-            field = value
-            invalidate()
-        }
-
-    /** Rozsah hodnot napovedy (viz KeyboardView.hintRange); zavolat pred setHint. */
-    fun setRange(minX: Float, maxX: Float, minY: Float, maxY: Float) {
-        xMin = minX.coerceAtMost(-0.01f)
-        xMax = maxX.coerceAtLeast(1.01f)
-        yMin = minY.coerceAtMost(-0.01f)
-        yMax = maxY.coerceAtLeast(1.01f)
-    }
-
-    /** Hodnota napovedy -> poloha na ose ctverce [-1, 1]. */
-    private fun toAxis(h: Float, lo: Float, hi: Float): Float = when {
-        linear -> (h - 0.5f) * 2f
-        h < 0f -> -INNER - (h / lo) * (1f - INNER)
-        h > 1f -> INNER + ((h - 1f) / (hi - 1f)) * (1f - INNER)
-        else -> (h - 0.5f) * 2f * INNER
-    }.coerceIn(-1f, 1f)
-
-    /** Poloha na ose ctverce [-1, 1] -> hodnota napovedy. */
-    private fun fromAxis(u: Float, lo: Float, hi: Float): Float = when {
-        linear -> 0.5f + u / 2f
-        u < -INNER -> (-(u + INNER) / (1f - INNER)) * lo
-        u > INNER -> 1f + ((u - INNER) / (1f - INNER)) * (hi - 1f)
-        else -> 0.5f + u / (2f * INNER)
-    }
-
-    /** Nastavi kulicku podle polohy napovedy (bez volani onChange). */
-    fun setHint(x: Float, y: Float) {
-        val u = toAxis(x, xMin, xMax)
-        val v = toAxis(y, yMin, yMax)
-        val n = hypot(u, v)
-        val m = max(abs(u), abs(v))
-        // Ctverec -> kruh: smer zustane, delka = vetsi ze souradnic.
-        val f = if (n > 0f) m / n else 0f
-        kx = u * f * reach
-        ky = v * f * reach
-        invalidate()
-    }
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        val cx = width / 2f
-        val cy = height / 2f
-        paint.style = Paint.Style.FILL
-        paint.color = 0xFF0A1730.toInt()
-        canvas.drawCircle(cx, cy, bigR, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = d
-        paint.color = 0x553B82F6
-        canvas.drawCircle(cx, cy, bigR - d / 2f, paint)
-        // Vnitrek klavesy: stred kruhu (ctverec [-INNER, INNER]^2 se na kruh premapovava na kruh o polomeru INNER).
-        if (!linear) canvas.drawCircle(cx, cy, INNER * reach, paint)
-        paint.style = Paint.Style.FILL
-        paint.color = 0xFF3B82F6.toInt()
-        canvas.drawCircle(cx + kx, cy + ky, knobR, paint)
-    }
-
-    @SuppressLint("ClickableViewAccessibility") // ovladani prstem, pro TalkBack je tlacitko Ulozit
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        val cx = width / 2f
-        val cy = height / 2f
-        when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                if (hypot(e.x - cx, e.y - cy) > bigR) return false
-                parent?.requestDisallowInterceptTouchEvent(true)
-            }
-            MotionEvent.ACTION_MOVE -> {}
-            else -> {
-                parent?.requestDisallowInterceptTouchEvent(false)
-                return true
-            }
-        }
-        kx = e.x - cx
-        ky = e.y - cy
-        val dist = hypot(kx, ky)
-        if (dist > reach) {
-            kx *= reach / dist
-            ky *= reach / dist
-        }
-        invalidate()
-        // Kruh -> ctverec: smer zustane, delka se natahne na vetsi ze souradnic (okraj kruhu = okraj ctverce).
-        val a = kx / reach
-        val b = ky / reach
-        val n = hypot(a, b)
-        val m = max(abs(a), abs(b))
-        val s = if (m > 0f) n / m else 0f
-        onChange(fromAxis(a * s, xMin, xMax), fromAxis(b * s, yMin, yMax))
-        return true
-    }
-
-    private companion object {
-        /** Cast polomeru (na ose), kterou zabira vnitrek klavesy. */
-        const val INNER = 0.6f
-    }
-}
-
-/** Ctvercove tlacitko slotu stylu: pozadi, klavesa a cislo v barvach ulozeneho stylu; vybrany ma obrys v accent barve. */
-@SuppressLint("ViewConstructor")
-private class StyleSlotView(context: Context, private val number: String, private val fixed: Int = 0) : View(context) {
-    var colors: Theme? = null
-        set(value) {
-            field = value
-            invalidate()
-        }
-    var chosen = false
-        set(value) {
-            if (field != value) {
-                field = value
-                invalidate()
-            }
-        }
-    var ring = 0xFF0080FF.toInt()
-    private val d = resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rect = android.graphics.RectF()
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val w = if (fixed > 0) fixed else MeasureSpec.getSize(widthMeasureSpec).takeIf { it > 0 } ?: (56f * d).toInt()
-        setMeasuredDimension(w, w)
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        val c = colors ?: return
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val r = 12f * d
-        paint.style = Paint.Style.FILL
-        paint.color = c.background
-        rect.set(d, d, w - d, h - d)
-        canvas.drawRoundRect(rect, r, r, paint)
-        val inset = w * 0.2f
-        paint.color = c.key
-        rect.set(inset, inset, w - inset, h - inset)
-        canvas.drawRoundRect(rect, 6f * d, 6f * d, paint)
-        paint.color = c.text
-        paint.textAlign = Paint.Align.CENTER
-        paint.textSize = h * 0.32f
-        paint.typeface = Typeface.DEFAULT_BOLD
-        canvas.drawText(number, w / 2f, h / 2f - (paint.ascent() + paint.descent()) / 2f, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = (if (chosen) 3f else 1f) * d
-        paint.color = if (chosen) ring else 0x33FFFFFF
-        rect.set(1.5f * d, 1.5f * d, w - 1.5f * d, h - 1.5f * d)
-        canvas.drawRoundRect(rect, r, r, paint)
-    }
-}

@@ -29,13 +29,13 @@ internal fun dpOf(density: Float, v: Float): Int = (v * density + 0.5f).toInt()
 
 /** Spolecny zaklad obrazovek nastaveni: barvy a male stavebni prvky (bez AndroidX, bez XML layoutu). */
 abstract class BaseScreen : Activity() {
-    protected val bg = 0xFF101012.toInt()
+    internal val bg = 0xFF101012.toInt()
     protected val card = 0xFF1B1B1F.toInt()
-    protected val field = 0xFF26262B.toInt()
-    protected val text = 0xFFF4F4F5.toInt()
-    protected val dim = 0xFF9A9AA3.toInt()
-    protected val danger = 0xFFEF4444.toInt()
-    protected val accent: Int get() = Theme.parse(RustBridge.settings.accentColor, 0xFF0080FF.toInt())
+    internal val field = 0xFF26262B.toInt()
+    internal val text = 0xFFF4F4F5.toInt()
+    internal val dim = 0xFF9A9AA3.toInt()
+    internal val danger = 0xFFEF4444.toInt()
+    internal val accent: Int get() = Theme.parse(RustBridge.settings.accentColor, 0xFF0080FF.toInt())
 
     /** Sipky obrazovky (zpet, dalsi obrazovka): po navratu na obrazovku se vrati do zakladu. */
     private val chevrons = ArrayList<ChevronView>()
@@ -106,9 +106,9 @@ abstract class BaseScreen : Activity() {
     /** Obrazovka muze zpet zachytit (true = zpracovano, napr. potvrzovaci dialog). */
     protected open fun onBackRequested(): Boolean = false
 
-    protected fun dp(v: Float): Int = dpOf(resources.displayMetrics.density, v)
+    internal fun dp(v: Float): Int = dpOf(resources.displayMetrics.density, v)
 
-    protected fun rounded(color: Int, radius: Float) = GradientDrawable().apply {
+    internal fun rounded(color: Int, radius: Float) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = radius
     }
@@ -120,16 +120,16 @@ abstract class BaseScreen : Activity() {
         }
     }
 
-    protected fun label(s: CharSequence, size: Float = 15f, color: Int = text): TextView = TextView(this).apply {
+    internal fun label(s: CharSequence, size: Float = 15f, color: Int = text): TextView = TextView(this).apply {
         this.text = s
         setTextColor(color)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
     }
 
-    protected fun rowParams() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    internal fun rowParams() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
     /** Mensi tlumeny popisek pod radky (vysvetleni volby). */
-    protected fun hintText(box: LinearLayout, s: CharSequence): TextView {
+    internal fun hintText(box: LinearLayout, s: CharSequence): TextView {
         val h = label(s, 12f, dim)
         h.setPadding(0, 0, 0, dp(10f))
         box.addView(h, rowParams())
@@ -160,7 +160,7 @@ abstract class BaseScreen : Activity() {
     }
 
     /** Nadpis sekce + zaoblena karta, do ktere se vkladaji radky. */
-    protected fun section(parent: LinearLayout, titleText: CharSequence): LinearLayout {
+    internal fun section(parent: LinearLayout, titleText: CharSequence): LinearLayout {
         val t = label(titleText.toString().uppercase(), 12f, dim)
         t.letterSpacing = 0.08f
         val lp = rowParams()
@@ -184,7 +184,7 @@ abstract class BaseScreen : Activity() {
      * Tlacitko pres celou sirku karty: normalni = vypln `field` s barevnym textem, nebezpecne
      * (barva `danger`) = jen cerveny obrys. Vraci TextView, aby volajici mohl menit text.
      */
-    protected fun buttonRow(box: LinearLayout, s: CharSequence, color: Int = text, onClick: () -> Unit): TextView {
+    internal fun buttonRow(box: LinearLayout, s: CharSequence, color: Int = text, onClick: () -> Unit): TextView {
         val b = buttonView(s, color, onClick)
         val lp = rowParams()
         lp.topMargin = dp(5f)
@@ -194,7 +194,7 @@ abstract class BaseScreen : Activity() {
     }
 
     /** Samotne tlacitko (vzhled viz `buttonRow`), bez vlozeni do karty. */
-    protected fun buttonView(s: CharSequence, color: Int = text, onClick: () -> Unit): TextView {
+    internal fun buttonView(s: CharSequence, color: Int = text, onClick: () -> Unit): TextView {
         val b = label(s, 15f, color)
         b.gravity = Gravity.CENTER
         b.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -224,7 +224,7 @@ abstract class BaseScreen : Activity() {
      * `tint`), zprava a dve tlacitka (zrusit bez obrysu, potvrdit s obrysem). Bez `cancelLabel` je jen
      * jedno tlacitko a dialog nejde zavrit jinak. Okno je mimo kartu pruhledne.
      */
-    protected fun confirmDialog(
+    internal fun confirmDialog(
         message: CharSequence, confirmLabel: CharSequence, cancelLabel: CharSequence?, red: Boolean, tint: Int = 0,
         onConfirm: () -> Unit,
     ) {
@@ -281,7 +281,7 @@ abstract class BaseScreen : Activity() {
     }
 
     /** Potvrzeni mazani / odchodu: cerveny obrys. */
-    protected fun confirmDanger(message: CharSequence, confirmLabel: CharSequence, onConfirm: () -> Unit) =
+    internal fun confirmDanger(message: CharSequence, confirmLabel: CharSequence, onConfirm: () -> Unit) =
         confirmDialog(message, confirmLabel, getString(R.string.cancel), true, onConfirm = onConfirm)
 
     /** Radek, ktery otevira dalsi obrazovku (text + sipka vpravo). */

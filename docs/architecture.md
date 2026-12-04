@@ -84,6 +84,7 @@ vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobra
 
 - `SettingsActivity` (hlavní: aktivace, rozcestník, schránka, ladění), `BackupActivity` (`Backup.kt`: záloha a obnovení), `AppearanceActivity` (`Appearance.kt`: Vzhled a rozložení), `TypingActivity`, `VoiceActivity`,
   `DictionaryActivity`, `MacrosActivity`, `AboutActivity`. Všechny dědí z `BaseScreen` (`Ui.kt`: barvy, dialogy, zpět); obrazovky s řádky voleb ze `SettingsScreen`, ostatní podobrazovky ze `SubScreen` (`Manage.kt`). Je to jen kód v Kotlinu, žádné layouty.
+- Části `KeyboardView` jsou v rozšiřujících funkcích ve vlastních souborech: `KeyboardTouch.kt`, `KeyboardTrail.kt`, `KeyboardIcons.kt`, `KeyboardVoice.kt`, `KeyboardDemos.kt`. Obrazovka Vzhled má obsah kategorií v `AppearanceBuilders.kt`, profily v `AppearanceSlots.kt` a editor kláves v `AppearanceEditor.kt`.
 - **`Appearance.kt`** je seznam kategorií 0–5 (a zamčená IV), každá s úrovněmi I–III; každou úroveň staví jedna funkce (`buildFastLevel`, `buildLayout*`, `buildColors1–3`, `buildTap1–3`, `buildSwipe1–3`, `buildCatKeys`, `buildCatWaiting`). Nadpis a výběr profilů 1–5 jsou připnuté nahoře. Po „Obnovit profil“ se automaticky neukládá, dokud uživatel něco nezmění.
   Dole je živý náhled (`KeyboardView` v režimu `preview`), který ukazuje každou změnu; `onSettingUpdated` spouští krátké ukázky (`demoNeon`, `demoTrail`, …).
   Součástí je editor klávesy (bublina), nastavování polohy znaku a nápovědy, výběr kláves k prohození a přiřazení maker.
@@ -121,7 +122,7 @@ Příklad: nová barva `foo_color` (volitelná, výchozí prázdná, patří do 
    `STYLE_KEYS.contains(..)`. Spustit `cargo test --lib`. (Existující testy `style_keys_exist_and_default_slots_are_full` a `style_slots_are_normalized` hlídají, že klíče ze `STYLE_KEYS` skutečně existují.)
 3. **`Settings.kt`**: `val fooColor: String get() = json.optString("foo_color", "")`.
 4. **Použití**: pro vzhled `KeyboardView.applyAppearance()` (načíst do pole, případně sestavit shader v `updateMetrics()`) a kreslení v `onDraw` (bez alokací).
-5. **UI řádek** v `Appearance.kt`: `colorRow(box, R.string.foo_color, "foo_color", allowAuto = true)` ve funkci příslušné kategorie a úrovně;
+5. **UI řádek** v `AppearanceBuilders.kt`: `colorRow(box, R.string.foo_color, "foo_color", allowAuto = true)` ve funkci příslušné kategorie a úrovně;
    pro barvy doplnit `autoColor` v `SettingsScreen.kt` (barva, která se v kole ukáže u „Výchozí“); v `onSettingUpdated` přidat klíč k ukázce v náhledu.
 6. **Řetězce** `foo_color` (a případně `foo_color_hint`) do `values/strings.xml` a `values-en/strings.xml`.
 7. **Build** (`./gradlew.bat :app:testDebugUnitTest :app:assembleDebug`) a kontrola, že se `jniLibs/*/libkeyboard_core.so` změnilo.
