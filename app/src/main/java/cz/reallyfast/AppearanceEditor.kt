@@ -35,21 +35,21 @@ internal fun AppearanceActivity.cancelSwap() {
 
 // ------------------------------------------------------------------ mapa klaves
 
-internal fun AppearanceActivity.readMap(): LinkedHashMap<String, String> {
+internal fun readMap(): LinkedHashMap<String, String> {
     val out = LinkedHashMap<String, String>()
     val o = RustBridge.settings.json.optJSONObject("key_map") ?: return out
     for (k in o.keys()) out[k] = o.optString(k)
     return out
 }
 
-internal fun AppearanceActivity.readAlts(): LinkedHashMap<String, String> {
+internal fun readAlts(): LinkedHashMap<String, String> {
     val out = LinkedHashMap<String, String>()
     val o = RustBridge.settings.json.optJSONObject("key_alts") ?: return out
     for (k in o.keys()) out[k] = o.optString(k)
     return out
 }
 
-internal fun AppearanceActivity.readMacroKeys(): Set<String> {
+internal fun readMacroKeys(): Set<String> {
     val j = RustBridge.settings.json
     val out = HashSet<String>()
     for (name in arrayOf("key_macros", "key_macros_hold")) j.optJSONObject(name)?.keys()?.forEach { out.add(it) }
@@ -60,7 +60,7 @@ internal fun AppearanceActivity.readMacroKeys(): Set<String> {
  * Mapy se zapisuji jednim volanim, aby se rozlozeni prepocitalo jen jednou. Makra na klavesach se pri
  * zapisu bud vsechna smazou (`clearMacros`), nebo se smaze makro jedne klavesy (`dropMacroFor`).
  */
-internal fun AppearanceActivity.writeMaps(
+internal fun writeMaps(
     map: Map<String, String>, alts: Map<String, String>, resetSwaps: Boolean = false,
     clearMacros: Boolean = false, dropMacroFor: String? = null,
 ) {
@@ -81,7 +81,7 @@ internal fun AppearanceActivity.writeMaps(
     RustBridge.setSettings(j)
 }
 
-internal fun AppearanceActivity.srcString(key: KeyboardView.Key): String = String(Character.toChars(key.src))
+internal fun srcString(key: KeyboardView.Key): String = String(Character.toChars(key.src))
 
 // ------------------------------------------------------------------ vyber klavesy
 

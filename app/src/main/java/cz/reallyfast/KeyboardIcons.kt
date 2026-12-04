@@ -185,7 +185,7 @@ internal fun KeyboardView.drawBolt(canvas: Canvas, cx: Float, cy: Float, s: Floa
     canvas.drawPath(path, stroke)
 }
 
-internal fun KeyboardView.drawMenuIcon(canvas: Canvas, icon: Int, cx: Float, cy: Float, s: Float, color: Int, selected: Boolean) {
+internal fun KeyboardView.drawMenuIcon(canvas: Canvas, icon: Int, cx: Float, cy: Float, s: Float, color: Int) {
     val mask = if (icon == ICON_CLIPBOARD) clipMask else if (icon == ICON_GEAR) gearMask else null
     if (mask != null) {
         val h = s * 1.4f
@@ -249,7 +249,7 @@ internal fun KeyboardView.drawMenu(canvas: Canvas) {
         val icon = if (i < menuIcons.size) menuIcons[i] else ICON_NONE
         var textX = menuLeft + 18f * density
         if (icon != ICON_NONE) {
-            drawMenuIcon(canvas, icon, menuLeft + 28f * density, cy, min(menuCell, 48f * density) * 0.2f, fg, selected)
+            drawMenuIcon(canvas, icon, menuLeft + 28f * density, cy, min(menuCell, 48f * density) * 0.2f, fg)
             textX = menuLeft + 54f * density
         }
         textPaint.color = fg

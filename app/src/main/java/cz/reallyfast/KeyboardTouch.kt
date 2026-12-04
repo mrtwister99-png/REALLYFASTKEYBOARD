@@ -155,7 +155,7 @@ internal fun KeyboardView.addSample(x: Float, y: Float, t: Long) {
     sampleCount++
 }
 
-internal fun KeyboardView.span(e: MotionEvent): Float =
+internal fun span(e: MotionEvent): Float =
     if (e.pointerCount < 2) 0f else hypot(e.getX(0) - e.getX(1), e.getY(0) - e.getY(1))
 
 internal fun KeyboardView.finishPinch() {

@@ -18,10 +18,10 @@ import org.json.JSONObject
 
 // Profily vzhledu 1-5, ukladani a sdileni.
 
-internal fun AppearanceActivity.slotJson(i: Int): JSONObject? = RustBridge.settings.json.optJSONArray("style_slots")?.optJSONObject(i)
+internal fun slotJson(i: Int): JSONObject? = RustBridge.settings.json.optJSONArray("style_slots")?.optJSONObject(i)
 
 /** Soucasny vzhled je ulozeny ve slotu `i` (vsechny klice slotu maji stejnou hodnotu). */
-internal fun AppearanceActivity.slotMatches(i: Int): Boolean {
+internal fun slotMatches(i: Int): Boolean {
     val slot = slotJson(i) ?: return false
     val cur = RustBridge.settings.json
     for (k in slot.keys()) if (cur.opt(k)?.toString() != slot.opt(k)?.toString()) return false

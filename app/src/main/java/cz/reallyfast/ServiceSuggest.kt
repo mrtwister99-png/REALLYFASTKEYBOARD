@@ -49,7 +49,7 @@ internal fun KeyboardService.refreshSuggestions() {
     }
 }
 
-internal fun KeyboardService.midWordAt(ic: InputConnection): TapWord? {
+internal fun midWordAt(ic: InputConnection): TapWord? {
     val b = ic.getTextBeforeCursor(REATTACH_MAX + 1, 0)?.toString() ?: return null
     val a = ic.getTextAfterCursor(REATTACH_MAX + 1, 0)?.toString() ?: return null
     val wb = b.takeLastWhile { it.isLetter() || it == '\'' }

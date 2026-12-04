@@ -209,7 +209,7 @@ internal fun KeyboardService.expandShortcut(ic: InputConnection): Boolean {
 }
 
 /** {datum} / {date} a {cas} / {time} v textu makra se nahradi aktualnim datem a casem. */
-internal fun KeyboardService.fillPlaceholders(text: String): String {
+internal fun fillPlaceholders(text: String): String {
     if (text.indexOf('{') < 0) return text
     val now = java.util.Date()
     val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(now)
@@ -291,7 +291,7 @@ internal fun KeyboardService.reattachWord(ic: InputConnection) {
     reattachEnd = end
 }
 
-internal fun KeyboardService.isWordCodePoint(cp: Int) = Character.isLetter(cp) || cp == '\''.code
+internal fun isWordCodePoint(cp: Int) = Character.isLetter(cp) || cp == '\''.code
 
 internal fun KeyboardService.enter() {
     if (searchMode) {

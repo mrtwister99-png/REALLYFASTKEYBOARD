@@ -2,9 +2,7 @@
 
 package cz.reallyfast
 
-import android.annotation.SuppressLint
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Rect
@@ -21,11 +19,7 @@ import android.os.VibratorManager
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.widget.Toast
 import android.speech.RecognitionListener
-import android.speech.RecognitionSupport
-import android.speech.RecognitionSupportCallback
-import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.text.InputType
 import android.util.Log
