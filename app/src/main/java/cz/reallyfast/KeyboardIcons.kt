@@ -37,14 +37,14 @@ internal fun KeyboardView.drawIcon(canvas: Canvas, kind: Int, cx: Float, cy: Flo
             val shiftTarget = if (shiftState != SHIFT_OFF) 1.3f else 0.75f
             shiftScale += (shiftTarget - shiftScale) * 0.25f
             if (abs(shiftTarget - shiftScale) > 0.01f) shiftNeedsFrame = true else shiftScale = shiftTarget
-            val s = s * shiftScale
-            path.moveTo(cx, cy - s * 1.1f)
-            path.lineTo(cx + s * 1.1f, cy)
-            path.lineTo(cx + s * 0.5f, cy)
-            path.lineTo(cx + s * 0.5f, cy + s * 0.9f)
-            path.lineTo(cx - s * 0.5f, cy + s * 0.9f)
-            path.lineTo(cx - s * 0.5f, cy)
-            path.lineTo(cx - s * 1.1f, cy)
+            val arrow = s * shiftScale
+            path.moveTo(cx, cy - arrow * 1.1f)
+            path.lineTo(cx + arrow * 1.1f, cy)
+            path.lineTo(cx + arrow * 0.5f, cy)
+            path.lineTo(cx + arrow * 0.5f, cy + arrow * 0.9f)
+            path.lineTo(cx - arrow * 0.5f, cy + arrow * 0.9f)
+            path.lineTo(cx - arrow * 0.5f, cy)
+            path.lineTo(cx - arrow * 1.1f, cy)
             path.close()
             if (shiftState != SHIFT_OFF) {
                 stroke.style = Paint.Style.FILL_AND_STROKE
@@ -54,7 +54,7 @@ internal fun KeyboardView.drawIcon(canvas: Canvas, kind: Int, cx: Float, cy: Flo
             if (shiftState == SHIFT_CAPS) {
                 // Caps Lock: carka pod sipkou.
                 stroke.style = Paint.Style.STROKE
-                canvas.drawLine(cx - s * 0.5f, cy + s * 1.35f, cx + s * 0.5f, cy + s * 1.35f, stroke)
+                canvas.drawLine(cx - arrow * 0.5f, cy + arrow * 1.35f, cx + arrow * 0.5f, cy + arrow * 1.35f, stroke)
             }
         }
         KIND_BACKSPACE -> drawBackspaceIcon(canvas, cx, cy, s)

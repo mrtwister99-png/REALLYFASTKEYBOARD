@@ -445,7 +445,7 @@ abstract class SettingsScreen : BaseScreen() {
     private fun revealList(head: View, list: View) {
         var p = head.parent
         while (p != null && p !is ScrollView) p = p.parent
-        val sv = p as? ScrollView ?: return
+        val sv: ScrollView = p ?: return
         list.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 list.viewTreeObserver.removeOnPreDrawListener(this)
@@ -474,7 +474,7 @@ abstract class SettingsScreen : BaseScreen() {
     protected fun keepInPlace(anchor: View, change: () -> Unit) {
         var p = anchor.parent
         while (p != null && p !is ScrollView) p = p.parent
-        val sv = p as? ScrollView
+        val sv: ScrollView? = p
         if (sv == null) {
             change()
             return

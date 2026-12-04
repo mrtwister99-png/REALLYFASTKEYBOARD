@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.92.2 – 2026-12-04
+Další varování z Android Studia: zbytečná přetypování, anotace pro Android 13, zastíněné názvy a podmínka, která platila vždy; chování se nemění.
+
 ## 1.92.1 – 2026-12-04
 Úklid po rozdělení souborů: nepoužité importy, parametry a příjemci funkcí hlášené Android Studiem; chování se nemění.
 

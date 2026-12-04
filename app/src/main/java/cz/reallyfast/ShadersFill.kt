@@ -1,6 +1,5 @@
 package cz.reallyfast
 
-import android.annotation.TargetApi
 import android.graphics.Canvas
 
 /**
@@ -8,7 +7,6 @@ import android.graphics.Canvas
  * (`p`), predni hrana je mekka a lehce zvlnena, na ni je jemny lesk; `a` je celkova pruhlednost (na konci vybledne).
  * Orezano na zaobleny tvar klavesy.
  */
-@TargetApi(33)
 class FillFx : ShaderFx(SRC) {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, side: Int, color: Int) {

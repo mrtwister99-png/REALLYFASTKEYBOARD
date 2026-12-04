@@ -1,12 +1,10 @@
 package cz.reallyfast
 
-import android.annotation.TargetApi
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 
 /** Spolecny zaklad efektu kreslenych shaderem: shader, stetec a nakresleni jednoho obdelniku. Nic nealokuje pri kresleni. */
-@TargetApi(33)
 abstract class ShaderFx(source: String) {
     protected val shader = RuntimeShader(source)
     protected val paint = Paint(Paint.ANTI_ALIAS_FLAG)

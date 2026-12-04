@@ -1802,7 +1802,6 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Jedna klavesa se vsemi efekty. */
     private fun drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, radius: Float, upper: Boolean) {
-        val k = keys[ki]
         val p = if (k.changedAt == 0L) 0f else pressAmount(k, now)
         if (animate && k.changedAt != 0L && now - k.changedAt < RELEASE_ANIM_MS) frameAnimating = true
         // Zdvih: cela klavesa se kresli posunuta nahoru, na jejim miste zustane stin.
@@ -2071,7 +2070,7 @@ class KeyboardView(context: Context) : View(context) {
             drawCutHalves(canvas, k, cx, cy, k.vw / 2f - padX, k.h / 2f - padY, radius, cutT / CUT_FLY_MS.toFloat(), keyColor, fg, upper)
         }
         drawKeyFace(canvas, ki, k, now, cx, cy, hw, hh, dimKey, accentKey, fg, baseFg, tapF, charOc, popTime, popS, popA, upper)
-        if (k.popAt != 0L && popTime >= 0L && popTime < POP_TOTAL_MS) {
+        if (k.popAt != 0L && popTime >= 0L) {
             // Vybuch: jiskry a vetsi kusy vyplne klavesy, jeden pruchod shaderu pres plochu s casticemi.
             val pfx = popFx
             if (pfx != null) {

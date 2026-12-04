@@ -1,6 +1,5 @@
 package cz.reallyfast
 
-import android.annotation.TargetApi
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.RuntimeShader
@@ -21,7 +20,6 @@ internal fun fitRadius(radius: Float, w: Float, h: Float, pad: Float = 0f): Floa
  */
 
 /** Spolecny helper pro vsechny shadery: nastavi barvu jako tri slozky 0..1. */
-@TargetApi(33)
 internal fun RuntimeShader.setRgb(name: String, c: Int) {
     setFloatUniform(name, Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f)
 }
@@ -30,7 +28,6 @@ internal fun RuntimeShader.setRgb(name: String, c: Int) {
  * Neon: mekka zare kolem klavesy (vzdalenost od zaobleneho obdelniku), uprostred bile jadro, ven barva efektu.
  * `a` (0..1) je sila zare, ktera po klepnuti doznivá.
  */
-@TargetApi(33)
 class GlowFx : ShaderFx(SRC) {
 
     /** Plocha `left`, `top`, `w` x `h` je klavesa zvetsena o `pad` na vsech stranach; `radius` je zaobleni klavesy. */
@@ -72,7 +69,6 @@ class GlowFx : ShaderFx(SRC) {
  * a vetsi kusy vyplne klavesy (7), ktere se otaceji a miznou. Polohy castic se spocitaji jednou za snimek tady, shader uz jen
  * kresli, a to jen obdelnik, ve kterem castice zrovna jsou. Bez alokace.
  */
-@TargetApi(33)
 class PopFx : ShaderFx(SRC) {
 
     /** Jiskry: x, y (od stredu klavesy), polomer, pruhlednost. */
