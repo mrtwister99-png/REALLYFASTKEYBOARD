@@ -94,6 +94,8 @@ class KeyboardView(context: Context) : View(context) {
         var cutAt = 0L
         var cutTilt = 0f
         var flipAt = 0L
+        /** Kazda druha klavesa v rade (pro druhou barvu "dalsi klavesa"). */
+        var odd = false
         /** Nabeh: kdy zacalo drzeni a kdy skoncilo (0 = jeste drzi). */
         var holdAt = 0L
         var holdUpAt = 0L
@@ -476,6 +478,21 @@ class KeyboardView(context: Context) : View(context) {
     private var deleteKey: Key? = null
     private var charOutlineOn = false
     private var holdFill = false
+    /** Druha barva po stavech: stridani klaves, nebo prechod uvnitr klavesy. */
+    private var restNext = false
+    private var tapNext = false
+    private var swipeGrad = false
+    private var doneGrad = false
+    private var tapCount = 0
+    private var traceKeyShader: Shader? = null
+    private var traceOutShader: Shader? = null
+    private var traceTextShader: Shader? = null
+    private var doneKeyShader: Shader? = null
+    private var doneOutShader: Shader? = null
+    private var doneTextShader: Shader? = null
+    /** Sila stopy a uspesneho slova prave kreslene klavesy. */
+    private var keyTraceA = 0f
+    private var keyDoneA = 0f
     internal var trailLift = false
 
     // --- uprava vysky radku (nahled v nastaveni): tmava klavesnice bez pismen a u kazde rady sipka, kterou jde tahnout nahoru a dolu
@@ -824,7 +841,7 @@ class KeyboardView(context: Context) : View(context) {
     /** Barva pismene pri otoceni po uspesnem tahu: barva pismen po tahu (a druha barva se s ni strida po pismenech). */
     private fun flipColor(k: Key): Int = when {
         glowRainbow -> rainbow(k.flipMix)
-        glowCol2 != 0 -> if (k.flipIdx % 2 == 0) glowColor else glowCol2
+        glowCol2 != 0 && !doneGrad -> if (k.flipIdx % 2 == 0) glowColor else glowCol2
         else -> glowColor
     }
 
@@ -894,6 +911,10 @@ class KeyboardView(context: Context) : View(context) {
         outlineDir = gradDirCode(s.outlineGradDir)
         charOutlineOn = s.charOutline
         holdFill = s.holdFill
+        restNext = s.color2Rest == "next"
+        tapNext = s.color2Tap == "next"
+        swipeGrad = s.color2Swipe == "grad"
+        doneGrad = s.color2Done == "grad"
         trailLift = s.trailLift
         charOutlineCol = Theme.parse(s.charOutlineColor, 0)
         keyWidthDp = s.keyWidthDp
@@ -1031,33 +1052,40 @@ class KeyboardView(context: Context) : View(context) {
         val th = max(1f, labelSize * 0.4f)
         keyShader = when {
             keyRainbow -> gradShader(theme.key, 0, true, keyDir, kw, kh)
-            keyCol2 != 0 -> gradShader(theme.key, keyCol2, false, keyDir, kw, kh)
+            keyCol2 != 0 && !restNext -> gradShader(theme.key, keyCol2, false, keyDir, kw, kh)
             else -> null
         }
         outlineShader = when {
             outlineCol == 0 -> null
             outlineRainbow -> gradShader(outlineCol, 0, true, outlineDir, kw, kh)
-            outlineCol2 != 0 -> gradShader(outlineCol, outlineCol2, false, outlineDir, kw, kh)
+            outlineCol2 != 0 && !restNext -> gradShader(outlineCol, outlineCol2, false, outlineDir, kw, kh)
             else -> null
         }
         val digitOutBase = if (digitOutlineCol != 0) digitOutlineCol else outlineCol
         digitOutlineShader = when {
             digitOutBase == 0 -> null
             digitOutlineRainbow -> gradShader(digitOutBase, 0, true, outlineDir, kw, kh)
-            digitOutlineCol2 != 0 -> gradShader(digitOutBase, digitOutlineCol2, false, outlineDir, kw, kh)
+            digitOutlineCol2 != 0 && !restNext -> gradShader(digitOutBase, digitOutlineCol2, false, outlineDir, kw, kh)
             else -> null
         }
         textShader = when {
             labelSize <= 0f -> null
             textRainbow -> gradShader(theme.text, 0, true, textDir, tw, th)
-            textCol2 != 0 -> gradShader(theme.text, textCol2, false, textDir, tw, th)
+            textCol2 != 0 && !restNext -> gradShader(theme.text, textCol2, false, textDir, tw, th)
             else -> null
         }
-        digitKeyShader = if (digitKeyCol2 != 0) gradShader(if (digitKeyCol != 0) digitKeyCol else theme.key, digitKeyCol2, false, digitKeyDir, kw, kh) else null
-        digitTextShader = if (digitTextCol2 != 0 && labelSize > 0f) gradShader(if (digitTextCol != 0) digitTextCol else theme.text, digitTextCol2, false, digitTextDir, tw, th) else null
+        digitKeyShader = if (digitKeyCol2 != 0 && !restNext) gradShader(if (digitKeyCol != 0) digitKeyCol else theme.key, digitKeyCol2, false, digitKeyDir, kw, kh) else null
+        digitTextShader = if (digitTextCol2 != 0 && !restNext && labelSize > 0f) gradShader(if (digitTextCol != 0) digitTextCol else theme.text, digitTextCol2, false, digitTextDir, tw, th) else null
         // Druhe barvy po klepnuti a neonu: prechod uvnitr jedne klavesy (shora dolu).
-        tapTextShader = if (tapTextCol2 != 0 && labelSize > 0f) gradShader(if (tapTextCol != 0) tapTextCol else theme.text, tapTextCol2, false, 0, tw, th) else null
-        tapOutShader = if (outlineTapCol2 != 0) gradShader(if (outlineTapCol != 0) outlineTapCol else theme.accent, outlineTapCol2, false, 0, kw, kh) else null
+        tapTextShader = if (tapTextCol2 != 0 && !tapNext && labelSize > 0f) gradShader(if (tapTextCol != 0) tapTextCol else theme.text, tapTextCol2, false, 0, tw, th) else null
+        tapOutShader = if (outlineTapCol2 != 0 && !tapNext) gradShader(if (outlineTapCol != 0) outlineTapCol else theme.accent, outlineTapCol2, false, 0, kw, kh) else null
+        // Prechod pri tahu a po uspesnem tahu: jen kdyz jsou zadane obe barvy daneho prvku.
+        traceKeyShader = if (swipeGrad && passedKeyCol != 0 && traceKeyCol2 != 0) gradShader(passedKeyCol, traceKeyCol2, false, keyDir, kw, kh) else null
+        traceOutShader = if (swipeGrad && traceOutCol != 0 && traceOutCol2 != 0) gradShader(traceOutCol, traceOutCol2, false, outlineDir, kw, kh) else null
+        traceTextShader = if (swipeGrad && traceTextCol != 0 && traceTextCol2 != 0 && labelSize > 0f) gradShader(traceTextCol, traceTextCol2, false, textDir, tw, th) else null
+        doneKeyShader = if (doneGrad && !glowRainbow && glowCol2 != 0) gradShader(glowColor, glowCol2, false, keyDir, kw, kh) else null
+        doneOutShader = if (doneGrad && outlinePassedCol != 0 && outlinePassedCol2 != 0) gradShader(outlinePassedCol, outlinePassedCol2, false, outlineDir, kw, kh) else null
+        doneTextShader = if (doneGrad && passedTextCol != 0 && passedTextCol2 != 0 && labelSize > 0f) gradShader(passedTextCol, passedTextCol2, false, textDir, tw, th) else null
         // Prechod uvnitr klavesy jen u obvodu; ostatni efekty druhou barvu strida / losuje (nextNeon).
         val bw = width.toFloat()
         val bh = height.toFloat()
@@ -1433,6 +1461,16 @@ class KeyboardView(context: Context) : View(context) {
             onTopGap?.let { cb -> post { cb(gap) } }
         }
         resolveMacros()
+        var inRow = 0
+        var rowY = -1f
+        for (k in keys) {
+            if (k.y != rowY) {
+                rowY = k.y
+                inRow = 0
+            }
+            k.odd = inRow % 2 == 1
+            inRow++
+        }
         if (glowSide.size != parsed.size) glowSide = IntArray(parsed.size) { -1 }
         updateMetrics()
         updateHintInfo()
@@ -1821,8 +1859,8 @@ class KeyboardView(context: Context) : View(context) {
         val digitOwn = k.isDigit && (digitKeyCol != 0 || digitKeyCol2 != 0)
         val base = when {
             accentKey -> theme.accent
-            digitOwn -> if (digitKeyCol != 0) digitKeyCol else theme.key
-            k.kind == KIND_CHAR || k.kind == KIND_SPACE -> theme.key
+            digitOwn -> if (restNext && k.odd && digitKeyCol2 != 0) digitKeyCol2 else if (digitKeyCol != 0) digitKeyCol else theme.key
+            k.kind == KIND_CHAR || k.kind == KIND_SPACE -> if (restNext && k.odd && keyCol2 != 0 && !keyRainbow) keyCol2 else theme.key
             else -> theme.keySpecial
         }
         val shader = if (digitOwn) digitKeyShader else keyShader
@@ -1875,6 +1913,8 @@ class KeyboardView(context: Context) : View(context) {
         val gText = if (glowRainbow || glowCol2 != 0) textOn(gCol) else glowText
         // Uspesne slovo: jak moc je pismeno prave v animaci po tahu (rozsviceni, nebo vybarveni).
         val succAmt = if (glow > 0f) glow else if (fillSide >= 0) (frameFillProgress * frameFillAlpha).coerceIn(0f, 1f) else 0f
+        keyTraceA = if (k.passed) 1f else if (k.passedFadeAt != 0L) (1f - (now - k.passedFadeAt) / PASSED_FADE_MS).coerceIn(0f, 1f) else 0f
+        keyDoneA = succAmt
         if (glow > 0f) keyColor = tint(keyColor, gCol, glow)
         val neonA = if (k.neonAt != 0L) neonAmount(k, now) else 0f
         val nc = if (k.neonCol != 0) k.neonCol else neon
@@ -1923,6 +1963,9 @@ class KeyboardView(context: Context) : View(context) {
             fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt())
         }
 
+        keyOverlay(canvas, traceKeyShader, keyTraceA, cx, cy, hw, hh, radius)
+        keyOverlay(canvas, doneKeyShader, keyDoneA, cx, cy, hw, hh, radius)
+
         // Doznivani barvy po projeti tahem a po klepnuti: spolecne pro znak i obrys (bez alokace).
         var passedFade = 0f
         if (!k.passed && k.passedFadeAt != 0L) {
@@ -1960,6 +2003,9 @@ class KeyboardView(context: Context) : View(context) {
             else -> theme.text
         }
         var fg = baseFg
+        if (restNext && k.odd && !accentKey && k.kind == KIND_CHAR) {
+            if (k.isDigit && digitTextCol2 != 0) fg = digitTextCol2 else if (textCol2 != 0 && !textRainbow && !(k.isDigit && digitTextCol != 0)) fg = textCol2
+        }
         if (paintA > 0f && !accentKey) fg = Theme.blend(fg, textOn(paintCols[pIdx]), paintA)
         if (k.passed) {
             fg = Theme.blend(fg, theme.onAccent, 0.55f)
@@ -2037,6 +2083,35 @@ class KeyboardView(context: Context) : View(context) {
         if (k.liftNow > 0f) canvas.restore()
     }
 
+    /** Prechod druhe barvy pres plochu klavesy (shader je vystredeny na nulu). */
+    private fun keyOverlay(canvas: Canvas, shader: Shader?, a: Float, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float) {
+        if (shader == null || a <= 0f) return
+        canvas.save()
+        canvas.translate(cx, cy)
+        rect.set(-hw, -hh, hw, hh)
+        fill.shader = shader
+        fill.color = (WHITE and 0x00FFFFFF) or ((255f * a).toInt().coerceIn(0, 255) shl 24)
+        canvas.drawRoundRect(rect, radius, radius, fill)
+        fill.shader = null
+        canvas.restore()
+    }
+
+    /** Prechod druhe barvy po obrysu klavesy. */
+    private fun outlineOverlay(canvas: Canvas, shader: Shader?, a: Float, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float) {
+        if (shader == null || a <= 0f) return
+        val ins = outlineW / 2f
+        val r = max(0f, radius - ins)
+        canvas.save()
+        canvas.translate(cx, cy)
+        rect.set(-hw + ins, -hh + ins, hw - ins, hh - ins)
+        outlinePaint.strokeWidth = outlineW
+        outlinePaint.shader = shader
+        outlinePaint.color = (WHITE and 0x00FFFFFF) or ((255f * a).toInt().coerceIn(0, 255) shl 24)
+        canvas.drawRoundRect(rect, r, r, outlinePaint)
+        outlinePaint.shader = null
+        canvas.restore()
+    }
+
     /** Obrys klavesy; vraci barvu obrysu znaku. */
     private fun drawKeyOutline(canvas: Canvas, k: Key, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, tapF: Float, passedFade: Float, succAmt: Float, glow: Float, cutS: Float, dimKey: Boolean): Int {
         // Barva obrysu znaku (Waiting): stejna jako aktualni obrys klavesy, bez nej barva akcentu.
@@ -2047,7 +2122,10 @@ class KeyboardView(context: Context) : View(context) {
             val special = specialOutline && specialKind
             val noOutline = !specialOutline && specialKind // vypnuty obrys specialnich klaves = zadny obrys (ani obecny)
             val digitOutOwn = k.isDigit && (digitOutlineCol != 0 || digitOutlineCol2 != 0)
-            val baseOc = if (k.isDigit && digitOutlineCol != 0) digitOutlineCol else outlineCol
+            var baseOc = if (k.isDigit && digitOutlineCol != 0) digitOutlineCol else outlineCol
+            if (restNext && k.odd && baseOc != 0) {
+                if (k.isDigit && digitOutlineCol2 != 0) baseOc = digitOutlineCol2 else if (outlineCol2 != 0 && !outlineRainbow) baseOc = outlineCol2
+            }
             var oc = if (special) theme.accent else baseOc
             // Obrys stopy: klavesy oznacene pri pruchodu prstem (po tahu doznivaji).
             val toc = passAlt(k, traceOutCol, traceOutCol2)
@@ -2086,6 +2164,10 @@ class KeyboardView(context: Context) : View(context) {
                     rect.set(cx - hw + ins, cy - hh + ins, cx + hw - ins, cy + hh - ins)
                     canvas.drawRoundRect(rect, r, r, outlinePaint)
                 }
+            }
+            if (!special && !noOutline && cutS > 0f) {
+                outlineOverlay(canvas, traceOutShader, keyTraceA, cx, cy, hw, hh, radius)
+                outlineOverlay(canvas, doneOutShader, succAmt, cx, cy, hw, hh, radius)
             }
         }
         return charOc
@@ -2158,6 +2240,20 @@ class KeyboardView(context: Context) : View(context) {
         }
     }
 
+    /** Prechod druhe barvy pres znak v `charBuf` (pres zakladni vykresleni). */
+    private fun textOverlay(canvas: Canvas, shader: Shader?, a: Float, x: Float, y: Float, rot: Float, n: Int) {
+        if (shader == null || a <= 0f) return
+        val dy = -(textPaint.ascent() + textPaint.descent()) / 2f
+        canvas.save()
+        canvas.translate(x, y)
+        if (rot != 0f) canvas.rotate(rot, 0f, dy)
+        textPaint.shader = shader
+        textPaint.color = (WHITE and 0x00FFFFFF) or ((255f * a).toInt().coerceIn(0, 255) shl 24)
+        canvas.drawText(charBuf, 0, n, 0f, dy, textPaint)
+        textPaint.shader = null
+        canvas.restore()
+    }
+
     /** Znak nebo ikona na klavese. */
     private fun drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long, cx: Float, cy: Float, hw: Float, hh: Float, dimKey: Boolean, accentKey: Boolean, fg: Int, baseFg: Int, tapF: Float, charOc: Int, popTime: Long, popS: Float, popA: Float, upper: Boolean) {
         val tapGradA = if (tapF > 0f && tapTextShader != null) tapF else 0f
@@ -2224,6 +2320,9 @@ class KeyboardView(context: Context) : View(context) {
                     textPaint.shader = null
                     canvas.restore()
                 }
+                val ox = cx + offX + deleteDx
+                textOverlay(canvas, traceTextShader, keyTraceA * popA, ox, cy + offY, passRot, n)
+                textOverlay(canvas, doneTextShader, keyDoneA * popA, ox, cy + offY, passRot, n)
                 if (popTime >= 0L) canvas.restore()
                 textPaint.typeface = baseFace
                 textPaint.style = Paint.Style.FILL
@@ -2951,13 +3050,13 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Barva pismene uspesneho slova: sude pismeno prvni barva, liche druha (ve vybarveni podle sloupce klavesy). */
     private fun succPick(c1: Int, c2: Int, glow: Float, cx: Float): Int {
-        if (c2 == 0) return c1
+        if (c2 == 0 || doneGrad) return c1
         val odd = if (glow > 0f) (glowHit and 1) == 1 else (cx / max(1f, width / 10f)).toInt() % 2 == 1
         return if (odd) c2 else c1
     }
 
     /** Barva klavesy `k` pri tahu: sude klavesy prvni barva, liche druha (kdyz je zadana). */
-    private fun passAlt(k: Key, c1: Int, c2: Int): Int = if (c2 != 0 && (k.passSeq and 1) == 1) c2 else c1
+    private fun passAlt(k: Key, c1: Int, c2: Int): Int = if (!swipeGrad && c2 != 0 && (k.passSeq and 1) == 1) c2 else c1
 
     /** Tah misto klepnuti: vrati posledni obarveni. */
     internal fun undoPaint(k: Key) {
@@ -2980,8 +3079,8 @@ class KeyboardView(context: Context) : View(context) {
         glowRainbow && glow > 0f -> rainbow(if (glowCount > 1) glowHit / (glowCount - 1f) else 0f)
         glowRainbow && fillSide >= 0 -> rainbow(cx / max(1f, width.toFloat()))
         glowRainbow -> glowColor
-        glowCol2 != 0 && glow > 0f -> if (glowHit % 2 == 0) glowColor else glowCol2
-        glowCol2 != 0 && fillSide >= 0 -> if ((cx / max(1f, width / 10f)).toInt() % 2 == 0) glowColor else glowCol2
+        glowCol2 != 0 && !doneGrad && glow > 0f -> if (glowHit % 2 == 0) glowColor else glowCol2
+        glowCol2 != 0 && !doneGrad && fillSide >= 0 -> if ((cx / max(1f, width / 10f)).toInt() % 2 == 0) glowColor else glowCol2
         else -> glowColor
     }
 
@@ -3119,9 +3218,10 @@ class KeyboardView(context: Context) : View(context) {
                 }
             }
             if ((tapTextCol != 0 || outlineTapCol != 0 || tapTextCol2 != 0 || outlineTapCol2 != 0) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
-                // Dve barvy po klepnuti se pri kazdem klepnuti stridaji.
-                k.tapTxt = tapTextCol
-                k.tapOut = outlineTapCol
+                // Druha barva jako "dalsi klavesa": kazde druhe klepnuti dostane druhou barvu.
+                val second = tapNext && (tapCount++ and 1) == 1
+                k.tapTxt = if (second && tapTextCol2 != 0) tapTextCol2 else tapTextCol
+                k.tapOut = if (second && outlineTapCol2 != 0) outlineTapCol2 else outlineTapCol
                 k.tapAt = now
             }
         } else if (k.neonAt == -1L) {

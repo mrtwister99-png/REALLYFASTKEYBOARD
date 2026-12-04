@@ -35,7 +35,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
-    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "hold_fill", "trail_lift",
+    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "hold_fill", "trail_lift", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
@@ -253,6 +253,11 @@ pub struct Settings {
     pub char_outline: bool,
     /// Nabeh: drzena klavesa se postupne vybarvuje akcentem.
     pub hold_fill: bool,
+    /// Druha barva po stavech (v klidu, po klepnuti, pri tahu, po uspesnem tahu): "grad" prechod uvnitr klavesy, "next" strida klavesy.
+    pub color2_rest: String,
+    pub color2_tap: String,
+    pub color2_swipe: String,
+    pub color2_done: String,
     /// Zdvih: klavesy projete tahem se nadzvednou a po chvili klesnou.
     pub trail_lift: bool,
     /// Barva obrysu znaku (prazdna = barva obrysu klavesy, jinak akcent).
@@ -404,6 +409,10 @@ impl Settings {
             outline_width_dp: 2,
             char_outline: false,
             hold_fill: false,
+            color2_rest: "grad".into(),
+            color2_tap: "grad".into(),
+            color2_swipe: "next".into(),
+            color2_done: "next".into(),
             trail_lift: false,
             char_outline_color: String::new(),
             trail_width_dp: 4,
@@ -893,6 +902,13 @@ impl Settings {
         fix_optional_color(&mut self.trail_color2);
         fix_optional_color(&mut self.glow_color2);
         fix_optional_color(&mut self.char_outline_color);
+        for (value, def) in [(&mut self.color2_rest, &d.color2_rest), (&mut self.color2_tap, &d.color2_tap),
+            (&mut self.color2_swipe, &d.color2_swipe), (&mut self.color2_done, &d.color2_done)]
+        {
+            if value != "grad" && value != "next" {
+                value.clone_from(def);
+            }
+        }
         fix_optional_color(&mut self.tap_text_color2);
         fix_optional_color(&mut self.outline_tap_color2);
         fix_color_or_rainbow(&mut self.glow_color, &d.glow_color);
@@ -990,6 +1006,18 @@ mod tests {
         assert_eq!(s.char_outline_color, "#ABCDEF");
         assert_eq!(Settings::from_json(r#"{"char_outline_color":"bad"}"#).unwrap().char_outline_color, "");
         assert!(STYLE_KEYS.contains(&"char_outline_color"));
+    }
+
+    #[test]
+    fn second_color_modes_keep_former_look_and_reject_other_values() {
+        let d = Settings::default();
+        assert_eq!((d.color2_rest.as_str(), d.color2_tap.as_str(), d.color2_swipe.as_str(), d.color2_done.as_str()), ("grad", "grad", "next", "next"));
+        let s = Settings::from_json(r#"{"color2_rest":"next","color2_tap":"x","color2_swipe":"grad","color2_done":""}"#).unwrap();
+        assert_eq!((s.color2_rest.as_str(), s.color2_tap.as_str(), s.color2_swipe.as_str(), s.color2_done.as_str()), ("next", "grad", "grad", "next"));
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap().color2_swipe, "grad");
+        for k in ["color2_rest", "color2_tap", "color2_swipe", "color2_done"] {
+            assert!(STYLE_KEYS.contains(&k));
+        }
     }
 
     #[test]

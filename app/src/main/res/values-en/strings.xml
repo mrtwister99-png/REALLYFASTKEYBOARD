@@ -427,6 +427,13 @@
     <string name="hold_fill_hint" formatted="false">A held key gradually fills with the accent color (1 s = 20 %, full after 5 s). After release the color stays just as long and then fades.</string>
     <string name="trail_lift">Lift keys on swipe</string>
     <string name="trail_lift_hint">Keys crossed by the swipe rise, stay up for a moment and then sink back.</string>
+    <string name="sec_waiting_color2">Second color</string>
+    <string name="color2_grad">Gradient</string>
+    <string name="color2_next">Next key</string>
+    <string name="color2_rest">At rest</string>
+    <string name="color2_tap">After a tap</string>
+    <string name="color2_swipe">While swiping</string>
+    <string name="color2_done">After a successful swipe</string>
     <string name="sec_waiting_char">Character</string>
     <string name="waiting_char_outline_color">Character outline color</string>
     <string name="waiting_char_outline">Character outline</string>

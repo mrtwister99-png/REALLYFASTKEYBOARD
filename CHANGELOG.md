@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.92 – 2026-12-04
+Ve Waiting jde pro klid, klepnutí, tah a úspěšný tah zvlášť zvolit, jestli je druhá barva přechod uvnitř klávesy, nebo se střídá po klávesách; klávesnice už nemá propadat pod systémovou lištu na telefonech, které její výšku neohlásí (na Xiaomi neověřeno).
+
 ## 1.91 – 2026-12-04
 Dva nové efekty ve Waiting (Náběh: držená klávesa se vybarvuje akcentem; Zdvih: klávesy projeté swipem se nadzvednou), levnější záblesk po tahu (kruhy místo shaderu, úspora zatím nezměřena) a rozdělení kreslení kláves, služby klávesnice a shaderů na menší části.
 

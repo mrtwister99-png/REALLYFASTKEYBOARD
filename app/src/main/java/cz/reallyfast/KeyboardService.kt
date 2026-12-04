@@ -192,13 +192,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         content.addView(keyboard, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        // Edge-to-edge: kdyz system necha okno klavesnice zasahovat pod gesto lista One UI,
-        // odsadime obsah o vysku navigacni listy (jinak je inset 0 a nic se nemeni).
+        // Edge-to-edge: kdyz okno klavesnice zasahuje pod systemovou listu, obsah se odsadi o jeji vysku (jinak se nic nemeni).
+        navInset = 0
         root.setOnApplyWindowInsetsListener { v, insets ->
-            val bottom = insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
-            v.setPadding(0, 0, 0, bottom)
+            navInset = insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
+            liftAboveNavigation(v)
             insets
         }
+        // Nektere systemy (HyperOS) vysku listy oknu klavesnice neohlasi: prekryv se zmeri i podle polohy na obrazovce.
+        root.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.post { liftAboveNavigation(v) } }
 
         // Pruh nad listou (jinak GONE): pruhledny, bez barvy pozadi; barvu ma jen vnitrni root.
         val outer = LinearLayout(this)
@@ -235,6 +237,32 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         // Novy pohled listy: kdyz bezi hledani / oprava, musi se v nem znovu ukazat pole, jinak by se psalo naslepo.
         syncBarToMode()
         return outer
+    }
+
+    /** Vyska listy ohlasena pres insets (0 = nic neprislo). */
+    private var navInset = 0
+    private val screenAt = IntArray(2)
+
+    /**
+     * Spodni odsazeni klavesnice: vetsi z ohlasene vysky listy a skutecne zmereneho prekryvu spodku pohledu s listou.
+     * Kdyz okno konci nad listou, je prekryv nula a nic se nemeni.
+     */
+    private fun liftAboveNavigation(v: View) {
+        if (!v.isAttachedToWindow || v.height <= 0) return
+        var overlap = 0
+        try {
+            val screen = getSystemService(android.view.WindowManager::class.java).currentWindowMetrics
+            val bar = screen.windowInsets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars()).bottom
+            v.getLocationOnScreen(screenAt)
+            overlap = (screenAt[1] + v.height - (screen.bounds.bottom - bar)).coerceIn(0, bar)
+        } catch (_: Throwable) {
+            // zustane jen ohlasena vyska
+        }
+        val bottom = maxOf(navInset, overlap)
+        if (bottom != v.paddingBottom) {
+            Log.i("fAZT", "spodni lista: ohlaseno=$navInset zmereno=$overlap")
+            v.setPadding(0, 0, 0, bottom)
+        }
     }
 
     /** Okno se zvetsi o pruh, ale aplikace pod nim se nehne; dotyk jen na klavesnici a viditelne casti. */
