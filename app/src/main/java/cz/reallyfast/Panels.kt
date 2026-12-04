@@ -1,5 +1,3 @@
-@file:Suppress("SpellCheckingInspection")
-
 package cz.reallyfast
 
 import android.annotation.SuppressLint

@@ -1,5 +1,3 @@
-@file:Suppress("SpellCheckingInspection")
-
 package cz.reallyfast
 
 import android.annotation.SuppressLint
@@ -40,9 +38,9 @@ abstract class BaseScreen : Activity() {
     /** Sipky obrazovky (zpet, dalsi obrazovka): po navratu na obrazovku se vrati do zakladu. */
     private val chevrons = ArrayList<ChevronView>()
 
-    /** Duta sipka s vyplni; `hole` je barva pozadi za ni (kvuli dute podobe). */
-    protected fun chevron(pointsRight: Boolean, sizeDp: Float, hole: Int, outline: Int = dim, back: Boolean = false): ChevronView {
-        val c = ChevronView(this, pointsRight, outline, hole, back)
+    /** Duta sipka s vyplni. */
+    protected fun chevron(pointsRight: Boolean, sizeDp: Float, outline: Int = dim, back: Boolean = false): ChevronView {
+        val c = ChevronView(this, pointsRight, outline, back)
         c.layoutParams = ViewGroup.LayoutParams(dp(sizeDp), dp(sizeDp))
         chevrons.add(c)
         return c
@@ -147,7 +145,7 @@ abstract class BaseScreen : Activity() {
     protected fun title(parent: LinearLayout, s: CharSequence): TextView {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
-        val arrow = chevron(false, 40f, bg, back = true)
+        val arrow = chevron(false, 40f, back = true)
         arrow.contentDescription = getString(R.string.back)
         arrow.setOnClickListener { playBack(arrow) { if (!onBackRequested()) finish() else arrow.returnHome() } }
         row.addView(arrow, LinearLayout.LayoutParams(dp(40f), dp(40f)))
@@ -301,7 +299,7 @@ abstract class BaseScreen : Activity() {
             row.addView(img, ilp)
         }
         row.addView(label(s, 16f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val arrow = chevron(true, 28f, card)
+        val arrow = chevron(true, 28f)
         row.addView(arrow, LinearLayout.LayoutParams(dp(28f), dp(28f)))
         // Klepnuti: sipka se zleva doprava vyplni zlutou, vyletí jiskry, odjede doprava a pak se obrazovka otevre.
         row.setOnClickListener {

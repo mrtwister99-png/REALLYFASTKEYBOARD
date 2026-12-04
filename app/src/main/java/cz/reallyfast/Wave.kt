@@ -1,5 +1,3 @@
-@file:Suppress("SpellCheckingInspection")
-
 package cz.reallyfast
 
 import android.animation.Animator
@@ -23,9 +21,7 @@ class WaveTextView(context: Context, text: String, private val color: Int, sizeS
 
     // Konstruktory pro nastroje (Preview / layout editor), bez nich hlasi "missing constructor used by tools".
     constructor(context: Context) : this(context, "", 0, 0f)
-    @Suppress("UNUSED_PARAMETER")
     constructor(context: Context, attrs: AttributeSet?) : this(context, "", 0, 0f)
-    @Suppress("UNUSED_PARAMETER")
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : this(context, "", 0, 0f)
 
     private val d = resources.displayMetrics.density

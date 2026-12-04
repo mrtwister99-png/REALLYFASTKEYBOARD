@@ -59,7 +59,7 @@
     <string name="core_info">keyboard-core %1$s | %2$s | personal dictionary: %3$d words | db: %4$s</string>
     <string name="core_info_dict">%1$s: %2$d words</string>
     <string name="core_info_no_dict">dictionary not loaded</string>
-    <string name="core_info_db_ok">ok</string>
+    <string name="core_info_db_ok">OK</string>
     <string name="core_info_db_missing">unavailable</string>
     <string name="file_backup">fazt-backup.json</string>
     <string name="file_dictionary">fazt-dictionary.json</string>

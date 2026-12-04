@@ -1,5 +1,3 @@
-@file:Suppress("SpellCheckingInspection")
-
 package cz.reallyfast
 
 import android.animation.Animator
@@ -24,9 +22,7 @@ class Shoal(context: Context, private val onNet: () -> Unit) : View(context) {
 
     // Konstruktory pro nastroje (Preview / layout editor), bez nich hlasi "missing constructor used by tools".
     constructor(context: Context) : this(context, {})
-    @Suppress("UNUSED_PARAMETER")
     constructor(context: Context, attrs: AttributeSet?) : this(context, {})
-    @Suppress("UNUSED_PARAMETER")
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : this(context, {})
 
     private companion object {

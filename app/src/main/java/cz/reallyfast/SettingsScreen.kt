@@ -1,5 +1,3 @@
-@file:Suppress("SpellCheckingInspection")
-
 package cz.reallyfast
 
 import android.annotation.SuppressLint
@@ -251,8 +249,8 @@ abstract class SettingsScreen : BaseScreen() {
         col.addView(head, rowParams())
         val seekRow = LinearLayout(this)
         seekRow.gravity = Gravity.CENTER_VERTICAL
-        val minus = ChevronView(this, false, dim, card)
-        val plus = ChevronView(this, true, dim, card)
+        val minus = ChevronView(this, false, dim)
+        val plus = ChevronView(this, true, dim)
         seekRow.addView(minus, LinearLayout.LayoutParams(dp(26f), dp(26f)))
         val seek = SeekBar(this)
         // Posuvne tlacitko je ctverecek v barve akcentu (misto kulate vychozi podoby).

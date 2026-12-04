@@ -309,7 +309,7 @@ class AppearanceActivity : SettingsScreen() {
         // Zpetna sipka: tlacitko zustane stat, sipka z nej po klepnuti vystreli doleva.
         val back = FrameLayout(this)
         back.clipChildren = false
-        val arrow = chevron(false, 42f, field, text, back = true)
+        val arrow = chevron(false, 42f, text, back = true)
         arrow.contentDescription = getString(R.string.back)
         back.addView(arrow, FrameLayout.LayoutParams(dp(48f), dp(42f)))
         back.setOnClickListener { if (arrow.isEnabled) playBack(arrow) { if (!onBackRequested()) finish() else arrow.returnHome() } }

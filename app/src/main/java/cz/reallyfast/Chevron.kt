@@ -34,7 +34,6 @@ class ChevronView(
     context: Context,
     private val pointsRight: Boolean,
     outline: Int,
-    @Suppress("UNUSED_PARAMETER") hole: Int = 0,
     /** Tvar sipky zpet (obrys sipky s ohnutym ocasem) misto dute sipky. */
     private val backShape: Boolean = false,
 ) : View(context) {

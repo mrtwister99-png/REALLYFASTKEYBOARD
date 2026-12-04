@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.92.3 – 2026-12-04
+Poslední varování z kontroly Android Studia: zbytečná potlačení a nepoužitý parametr šipky; stav databáze v O aplikaci je „OK“.
+
 ## 1.92.2 – 2026-12-04
 Další varování z Android Studia: zbytečná přetypování, anotace pro Android 13, zastíněné názvy a podmínka, která platila vždy; chování se nemění.
 
