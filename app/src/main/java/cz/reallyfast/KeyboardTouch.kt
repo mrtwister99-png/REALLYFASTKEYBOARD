@@ -247,15 +247,14 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             if (swipeAllowed && k.isLetter && mode == MODE_LETTERS && RustBridge.settings.swipeEnabled) {
                 touchMode = T_SWIPE
                 k.neonAt = 0L // pri tahu se klavesa nerozsveti
-                if (trailLift) {
-                    lift(k)
-                    keyAt(x, y)?.let { if (it.isLetter) lift(it) }
-                }
+                motionStart()
+                motionAt(downX, downY)
+                motionAt(x, y)
                 clearGlitch(k)
                 k.tapAt = 0L
                 undoPaint(k)
                 endPreview()
-                if (glowEnabled) {
+                if (traceColors()) {
                     startRipple(k, downX, downY)
                     markPassed(k)
                     keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
@@ -265,8 +264,8 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             }
         }
         T_SWIPE -> {
-            if (trailLift) keyAt(x, y)?.let { if (it.isLetter) lift(it) }
-            if (glowEnabled) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
+            motionAt(x, y)
+            if (traceColors()) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
             trailCount = sampleCount
             invalidate()
         }
@@ -331,6 +330,7 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
                     l.onKeyTap(k)
                 } else {
                     startBurst(SystemClock.uptimeMillis())
+                    motionEnd()
                     l.onSwipeWords(words)
                 }
             } else if (!longPressFired) {

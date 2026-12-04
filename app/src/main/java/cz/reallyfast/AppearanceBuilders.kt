@@ -180,7 +180,8 @@ internal fun AppearanceActivity.buildSwipe2(box: LinearLayout) {
     val s = section(box, getString(R.string.cat_swipe_2))
     // Stopa: klasicka (jen obarveni), nebo se projete klavesy navic zdvihnou.
     dropdownRow(s, R.string.trail_kind, listOf("classic", "lift"), listOf(getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift)),
-        { if (RustBridge.settings.json.optBoolean("trail_lift")) "lift" else "classic" }, { update("trail_lift", it == "lift") }, "trail_lift")
+        { val j = RustBridge.settings.json; if (j.optString("trail_extra", "none") != "none") "" else if (j.optBoolean("trail_lift")) "lift" else "classic" },
+        { updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) }, "trail_lift")
     hintText(s, getString(R.string.trail_lift_hint))
     // Druha barva cary: ohen ma vlastni barvy plamene, takze se u nej skryje.
     val trailColors2 = LinearLayout(this)
@@ -229,7 +230,14 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
 
 /** Waiting jako posledni kategorie (IV), porad zamcena: obrys znaku (ano / ne, barva) a zacatek prechodu druhych barev. */
 internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
-    var s = section(box, getString(R.string.sec_waiting_color2))
+    var s = section(box, getString(R.string.trail_kind))
+    // Jina stopa nahradi volbu ze Swipe II (plati vzdy jen jedna).
+    dropdownRow(s, R.string.trail_kind, listOf("none", "press", "wave", "domino"),
+        listOf(getString(R.string.anim_none), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino)),
+        { RustBridge.settings.json.optString("trail_extra", "none") },
+        { if (it == "none") update("trail_extra", it) else updateAll("trail_extra" to it, "trail_lift" to false) }, "trail_extra")
+    hintText(s, getString(R.string.trail_extra_hint))
+    s = section(box, getString(R.string.sec_waiting_color2))
     val modeValues = listOf("grad", "next")
     val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))
     choiceRow(s, R.string.color2_rest, "color2_rest", modeValues, modeLabels)

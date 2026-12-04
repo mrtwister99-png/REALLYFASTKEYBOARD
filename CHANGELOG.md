@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.94 – 2026-12-04
+Ve Waiting jsou tři nové stopy (Zamáčknutí, Vlna, Domino); platí vždy jen jedna stopa, takže vybraná ve Waiting nahradí Klasickou i Zdvih ze Swipe → II.
+
 ## 1.93 – 2026-12-04
 Efekt Náběh je odebraný a Zdvih se přesunul z Waiting do Swipe → II jako volba Stopa: Klasická, nebo Zdvih.
 

@@ -28,6 +28,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -95,9 +96,11 @@ class KeyboardView(context: Context) : View(context) {
         var flipAt = 0L
         /** Kazda druha klavesa v rade (pro druhou barvu "dalsi klavesa"). */
         var odd = false
-        /** Zdvih: kdy se klavesa zacala zvedat a o kolik px je zdvizena v tomto snimku. */
+        /** Pohyb pri tahu: kdy zacal, jak je silny (0..1) a posun v px a meritko v tomto snimku. */
         var liftAt = 0L
+        var liftPow = 1f
         var liftNow = 0f
+        var scaleNow = 1f
         var flipTarget = 0f
         var flipMix = 0f
         /** Poradi pismene ve slove pri otoceni po tahu (stridani prvni a druhe barvy). */
@@ -296,11 +299,20 @@ class KeyboardView(context: Context) : View(context) {
         private const val FLY_SETTLE_MS = 650L
         private const val FLY_HOLD_MS = FLY_POP_MS + FLY_SETTLE_MS
         private const val FLY_FADE_MS = 300L
-        /** Zdvih: nahoru, vydrz, zpet dolu; vyska jako cast vysky klavesy. */
-        private const val LIFT_UP_MS = 120L
-        private const val LIFT_STAY_MS = 700L
-        private const val LIFT_DOWN_MS = 450L
+        /** Pohyb klaves pri tahu: druh, vyska jako cast vysky klavesy, zmenseni pri zamacknuti. */
+        internal const val MOTION_NONE = 0
+        internal const val MOTION_LIFT = 1
+        internal const val MOTION_PRESS = 2
+        internal const val MOTION_WAVE = 3
+        internal const val MOTION_DOMINO = 4
         private const val LIFT_PART = 0.3f
+        private const val PRESS_PART = 0.08f
+        private const val PRESS_SHRINK = 0.18f
+        private const val WAVE_PART = 0.38f
+        private const val WAVE_REACH = 2.2f
+        private const val DOMINO_PART = 0.35f
+        private const val DOMINO_STEP_MS = 60L
+        private const val DOMINO_MAX = 32
         private const val FLY_POP_SCALE = 1.5f
         private const val FLY_FLASH = 0xFFFFE600.toInt()
         private const val FLY_FLASH_ALT = 0xFFFF2D55.toInt()
@@ -485,7 +497,14 @@ class KeyboardView(context: Context) : View(context) {
     /** Sila stopy a uspesneho slova prave kreslene klavesy. */
     private var keyTraceA = 0f
     private var keyDoneA = 0f
-    internal var trailLift = false
+    /** Druh pohybu klaves pri tahu (MOTION_*) a jeho prubeh: nahoru, vydrz, zpet. */
+    internal var trailMotion = MOTION_NONE
+    private var motionUp = 120L
+    private var motionStay = 700L
+    private var motionDown = 450L
+    /** Domino: projete klavesy v poradi. */
+    private val dominoKeys = arrayOfNulls<Key>(DOMINO_MAX)
+    private var dominoCount = 0
 
     // --- uprava vysky radku (nahled v nastaveni): tmava klavesnice bez pismen a u kazde rady sipka, kterou jde tahnout nahoru a dolu
     /** Je zapnuta uprava radku. */
@@ -906,7 +925,7 @@ class KeyboardView(context: Context) : View(context) {
         tapNext = s.color2Tap == "next"
         swipeGrad = s.color2Swipe == "grad"
         doneGrad = s.color2Done == "grad"
-        trailLift = s.trailLift
+        applyTrailMotion(s.trailExtra, s.trailLift)
         charOutlineCol = Theme.parse(s.charOutlineColor, 0)
         keyWidthDp = s.keyWidthDp
         dashedTrail = s.trailStyle == "dashed"
@@ -1796,15 +1815,16 @@ class KeyboardView(context: Context) : View(context) {
     private fun drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, radius: Float, upper: Boolean) {
         val p = if (k.changedAt == 0L) 0f else pressAmount(k, now)
         if (animate && k.changedAt != 0L && now - k.changedAt < RELEASE_ANIM_MS) frameAnimating = true
-        // Zdvih: cela klavesa se kresli posunuta nahoru, na jejim miste zustane stin.
-        k.liftNow = if (k.liftAt != 0L) liftAmount(k, now) else 0f
+        // Pohyb pri tahu: cela klavesa se kresli posunuta nebo zmensena, na jejim miste zustane stin.
+        if (k.liftAt != 0L) updateMotion(k, now) else { k.liftNow = 0f; k.scaleNow = 1f }
         if (k.liftAt != 0L) frameAnimating = true
-        if (k.liftNow > 0f) {
+        val moving = k.liftNow != 0f || k.scaleNow != 1f
+        if (moving) {
             fill.color = theme.keyShadow
             rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
             canvas.drawRoundRect(rect, radius, radius, fill)
             canvas.save()
-            canvas.translate(0f, -k.liftNow)
+            applyMotion(canvas, k)
         }
 
         val hintText = if (k === hintSample) "1" else k.hint
@@ -2066,7 +2086,7 @@ class KeyboardView(context: Context) : View(context) {
                 pfx.draw(canvas, cx, cy, popTime.toFloat(), k.popSeed * 1000f, hw, hh, density, radius, nc, baseCol)
             }
         }
-        if (k.liftNow > 0f) canvas.restore()
+        if (moving) canvas.restore()
     }
 
     /** Prechod druhe barvy pres plochu klavesy (shader je vystredeny na nulu). */
@@ -2400,7 +2420,7 @@ class KeyboardView(context: Context) : View(context) {
                 if (hintText.isEmpty()) continue
                 if (drawCutHint(canvas, k, hintText, now, radius)) continue
                 canvas.save()
-                canvas.translate(0f, -k.liftNow)
+                applyMotion(canvas, k)
                 drawHint(canvas, k, hintText, if (k.changedAt == 0L) 0f else pressAmount(k, now), radius)
                 canvas.restore()
             }
@@ -2987,31 +3007,115 @@ class KeyboardView(context: Context) : View(context) {
         paintNext = (paintNext + 1) % paintCount
     }
 
-    /** Klavesa pri tahu prejela: oznaci se jako projeta a dostane poradi (parita urcuje druhou barvu). */
-    /** Zdvihne klavesu; kdyz je prst porad na ni, zustane nahore. */
-    internal fun lift(k: Key) {
+    private fun applyTrailMotion(extra: String, lift: Boolean) {
+        trailMotion = when {
+            extra == "press" -> MOTION_PRESS
+            extra == "wave" -> MOTION_WAVE
+            extra == "domino" -> MOTION_DOMINO
+            lift -> MOTION_LIFT
+            else -> MOTION_NONE
+        }
+        motionUp = when (trailMotion) { MOTION_PRESS -> 90L; MOTION_WAVE -> 0L; MOTION_DOMINO -> 110L; else -> 120L }
+        motionStay = when (trailMotion) { MOTION_PRESS -> 500L; MOTION_WAVE -> 200L; MOTION_DOMINO -> 40L; else -> 700L }
+        motionDown = when (trailMotion) { MOTION_PRESS -> 350L; MOTION_WAVE -> 280L; MOTION_DOMINO -> 220L; else -> 450L }
+        dominoCount = 0
+        for (k in keys) k.liftAt = 0L
+    }
+
+    /** Obarveni projetych klaves plati jen bez jine stopy. */
+    internal fun traceColors(): Boolean = glowEnabled && (trailMotion == MOTION_NONE || trailMotion == MOTION_LIFT)
+
+    /** Zacatek tahu. */
+    internal fun motionStart() {
+        dominoCount = 0
+    }
+
+    /** Prst (nebo hlava ukazkove cary) je v bode x, y. */
+    internal fun motionAt(x: Float, y: Float) {
+        when (trailMotion) {
+            MOTION_LIFT, MOTION_PRESS -> keyAt(x, y)?.let { if (it.isLetter) move(it) }
+            MOTION_WAVE -> wave(x, y)
+            MOTION_DOMINO -> keyAt(x, y)?.let { if (it.isLetter) remember(it) }
+        }
+    }
+
+    /** Konec uspesneho tahu: domino poskoci v poradi, v jakem slo. */
+    internal fun motionEnd() {
+        if (trailMotion != MOTION_DOMINO || dominoCount == 0) return
         val now = SystemClock.uptimeMillis()
-        val t = now - k.liftAt
-        if (k.liftAt == 0L || t >= LIFT_UP_MS + LIFT_STAY_MS + LIFT_DOWN_MS) k.liftAt = now
-        else if (t >= LIFT_UP_MS) k.liftAt = now - LIFT_UP_MS
+        for (i in 0 until dominoCount) {
+            val k = dominoKeys[i] ?: continue
+            k.liftAt = now + i * DOMINO_STEP_MS
+            k.liftPow = 1f
+        }
+        dominoCount = 0
         invalidate()
     }
 
-    /** Vyska zdvihu klavesy v px v case `now`. */
-    private fun liftAmount(k: Key, now: Long): Float {
+    private fun remember(k: Key) {
+        if (dominoCount >= DOMINO_MAX) return
+        for (i in 0 until dominoCount) if (dominoKeys[i] === k) return
+        dominoKeys[dominoCount++] = k
+    }
+
+    /** Zdvih a zamacknuti: kdyz je prst porad na klavese, zustane v krajni poloze. */
+    private fun move(k: Key) {
+        val now = SystemClock.uptimeMillis()
         val t = now - k.liftAt
-        val top = k.h * LIFT_PART
-        if (t < LIFT_UP_MS) {
-            val q = t / LIFT_UP_MS.toFloat()
-            return top * (1f - (1f - q) * (1f - q))
+        k.liftPow = 1f
+        if (k.liftAt == 0L || t >= motionUp + motionStay + motionDown) k.liftAt = now
+        else if (t >= motionUp) k.liftAt = now - motionUp
+        invalidate()
+    }
+
+    /** Vlna: klavesa pod prstem nejvys, sousedni podle vzdalenosti mene. */
+    private fun wave(x: Float, y: Float) {
+        val now = SystemClock.uptimeMillis()
+        val reach = WAVE_REACH * unitW
+        for (k in keys) {
+            if (!k.isLetter) continue
+            val near = 1f - hypot(k.vx + k.vw / 2f - x, k.y + k.h / 2f - y) / reach
+            if (near <= 0f) continue
+            val pow = near * near * (3f - 2f * near)
+            val current = if (k.liftAt == 0L) 0f else k.liftPow * envelope(now - k.liftAt)
+            if (pow >= current) {
+                k.liftPow = pow
+                k.liftAt = now
+            }
         }
-        if (t < LIFT_UP_MS + LIFT_STAY_MS) return top
-        val q = (t - LIFT_UP_MS - LIFT_STAY_MS) / LIFT_DOWN_MS.toFloat()
-        if (q >= 1f) {
-            k.liftAt = 0L
-            return 0f
+        invalidate()
+    }
+
+    /** Prubeh pohybu 0..1 po `t` ms od zacatku. */
+    private fun envelope(t: Long): Float {
+        if (t < 0L) return 0f
+        if (t < motionUp) {
+            val q = t / motionUp.toFloat()
+            return 1f - (1f - q) * (1f - q)
         }
-        return top * (1f - q * q * (3f - 2f * q))
+        if (t < motionUp + motionStay) return 1f
+        val q = (t - motionUp - motionStay) / motionDown.toFloat()
+        if (q >= 1f) return 0f
+        return 1f - q * q * (3f - 2f * q)
+    }
+
+    private fun updateMotion(k: Key, now: Long) {
+        val t = now - k.liftAt
+        if (t >= motionUp + motionStay + motionDown) k.liftAt = 0L
+        val e = if (k.liftAt == 0L) 0f else envelope(t) * k.liftPow
+        k.liftNow = k.h * e * when (trailMotion) {
+            MOTION_PRESS -> -PRESS_PART
+            MOTION_WAVE -> WAVE_PART
+            MOTION_DOMINO -> DOMINO_PART
+            else -> LIFT_PART
+        }
+        k.scaleNow = if (trailMotion == MOTION_PRESS) 1f - PRESS_SHRINK * e else 1f
+    }
+
+    /** Posun (a pri zamacknuti zmenseni) platna pro klavesu `k`. */
+    private fun applyMotion(canvas: Canvas, k: Key) {
+        canvas.translate(0f, -k.liftNow)
+        if (k.scaleNow != 1f) canvas.scale(k.scaleNow, k.scaleNow, k.vx + k.vw / 2f, k.y + k.h / 2f)
     }
 
     internal fun markPassed(k: Key) {

@@ -35,7 +35,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
-    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "trail_lift", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
+    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "trail_lift", "trail_extra", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "macro_key",
@@ -258,6 +258,8 @@ pub struct Settings {
     pub color2_done: String,
     /// Zdvih: klavesy projete tahem se nadzvednou a po chvili klesnou.
     pub trail_lift: bool,
+    /// Jina stopa misto obarveni a zdvihu: "none", "press", "wave", "domino".
+    pub trail_extra: String,
     /// Barva obrysu znaku (prazdna = barva obrysu klavesy, jinak akcent).
     pub char_outline_color: String,
     pub trail_width_dp: u32,
@@ -411,6 +413,7 @@ impl Settings {
             color2_swipe: "next".into(),
             color2_done: "next".into(),
             trail_lift: false,
+            trail_extra: "none".into(),
             char_outline_color: String::new(),
             trail_width_dp: 4,
             key_font: "system".into(),
@@ -899,6 +902,13 @@ impl Settings {
         fix_optional_color(&mut self.trail_color2);
         fix_optional_color(&mut self.glow_color2);
         fix_optional_color(&mut self.char_outline_color);
+        // Vzdy plati jen jedna stopa: jina stopa vypina zdvih.
+        if !["none", "press", "wave", "domino"].contains(&self.trail_extra.as_str()) {
+            self.trail_extra = "none".into();
+        }
+        if self.trail_extra != "none" {
+            self.trail_lift = false;
+        }
         for (value, def) in [(&mut self.color2_rest, &d.color2_rest), (&mut self.color2_tap, &d.color2_tap),
             (&mut self.color2_swipe, &d.color2_swipe), (&mut self.color2_done, &d.color2_done)]
         {
@@ -1015,6 +1025,19 @@ mod tests {
         for k in ["color2_rest", "color2_tap", "color2_swipe", "color2_done"] {
             assert!(STYLE_KEYS.contains(&k));
         }
+    }
+
+    #[test]
+    fn trail_extra_is_validated_and_replaces_lift() {
+        assert_eq!(Settings::default().trail_extra, "none");
+        for v in ["press", "wave", "domino"] {
+            let s = Settings::from_json(&format!(r#"{{"trail_extra":"{v}","trail_lift":true}}"#)).unwrap();
+            let back = Settings::from_json(&s.to_json()).unwrap();
+            assert_eq!((back.trail_extra.as_str(), back.trail_lift), (v, false));
+        }
+        let s = Settings::from_json(r#"{"trail_extra":"x","trail_lift":true}"#).unwrap();
+        assert_eq!((s.trail_extra.as_str(), s.trail_lift), ("none", true));
+        assert!(STYLE_KEYS.contains(&"trail_extra"));
     }
 
     #[test]

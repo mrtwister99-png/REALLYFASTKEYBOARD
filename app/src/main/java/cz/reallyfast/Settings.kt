@@ -140,6 +140,7 @@ class Settings(val json: JSONObject) {
     val color2Swipe: String get() = json.optString("color2_swipe", "next")
     val color2Done: String get() = json.optString("color2_done", "next")
     val trailLift: Boolean get() = json.optBoolean("trail_lift", false)
+    val trailExtra: String get() = json.optString("trail_extra", "none")
     val charOutline: Boolean get() = json.optBoolean("char_outline", false)
     val charOutlineColor: String get() = json.optString("char_outline_color", "")
 

@@ -155,7 +155,8 @@ fun KeyboardView.demoSwipe(word: String = "ahoj") {
 internal fun KeyboardView.runDemoPath(pts: List<Key>) {
     if (pts.size < 2) return
     handler.removeCallbacksAndMessages(demoToken)
-    for (k in keys) { k.passed = false }
+    for (k in keys) { k.passed = false; k.liftAt = 0L }
+    motionStart()
     // Lomena cara pres klavesy slova do bufferu vzorku (stejny jako u skutecneho tahu).
     val segs = pts.size - 1
     for (i in 0 until DEMO_TRAIL_POINTS) {
@@ -179,8 +180,8 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
         val n = max(2, DEMO_TRAIL_POINTS * step / DEMO_SWIPE_STEPS)
         handler.postAtTime({
             trailCount = n
-            if (trailLift) lift(pts[min(pts.size - 1, ((n - 1f) / (DEMO_TRAIL_POINTS - 1f) * (pts.size - 1) + 0.5f).toInt())])
-            if (glowEnabled) {
+            motionAt(samples[(n - 1) * 3], samples[(n - 1) * 3 + 1])
+            if (traceColors()) {
                 // Klavesa pod hlavou cary je pod prstem, vsechny pred ni jsou prejete.
                 val head = min(pts.size - 1, ((n - 1f) / (DEMO_TRAIL_POINTS - 1f) * (pts.size - 1) + 0.5f).toInt())
                 for (i in 0..head) {
@@ -196,6 +197,7 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
         val endAt = SystemClock.uptimeMillis()
         trailEndedAt = endAt
         startBurst(endAt)
+        motionEnd()
         // Po konci tahu prejete klavesy doznivaji, stejne jako po skutecnem tahu.
         for (k in pts) {
             if (k.passed) k.passedFadeAt = endAt
@@ -214,6 +216,7 @@ fun KeyboardView.stopDemos() {
             if (k.pressed) press(k, false)
             k.passed = false
             k.flipAt = 0L
+            k.liftAt = 0L
         }
     }
     trailHeld = false

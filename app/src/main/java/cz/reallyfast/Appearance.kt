@@ -1379,7 +1379,7 @@ repeat(def.levels.size) {
         "key_popup", "popup_color" -> DEMO_POPUP
         "alts_color" -> DEMO_ALTS
         "animations" -> DEMO_PRESS
-        "swipe_trail", "trail_lift", "trail_style", "trail_color", "trail_color2", "trail_width_dp",
+        "swipe_trail", "trail_lift", "trail_extra", "trail_style", "trail_color", "trail_color2", "trail_width_dp",
         "passed_text_color", "outline_passed_color",
         "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
         "glow_style", "glow_color", "glow_color2", "swipe_glow" -> DEMO_GLOW
