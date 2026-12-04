@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.93 – 2026-12-04
+Efekt Náběh je odebraný a Zdvih se přesunul z Waiting do Swipe → II jako volba Stopa: Klasická, nebo Zdvih.
+
 ## 1.92.3 – 2026-12-04
 Poslední varování z kontroly Android Studia: zbytečná potlačení a nepoužitý parametr šipky; stav databáze v O aplikaci je „OK“.
 

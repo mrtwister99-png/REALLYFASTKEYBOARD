@@ -95,9 +95,6 @@ class KeyboardView(context: Context) : View(context) {
         var flipAt = 0L
         /** Kazda druha klavesa v rade (pro druhou barvu "dalsi klavesa"). */
         var odd = false
-        /** Nabeh: kdy zacalo drzeni a kdy skoncilo (0 = jeste drzi). */
-        var holdAt = 0L
-        var holdUpAt = 0L
         /** Zdvih: kdy se klavesa zacala zvedat a o kolik px je zdvizena v tomto snimku. */
         var liftAt = 0L
         var liftNow = 0f
@@ -299,9 +296,6 @@ class KeyboardView(context: Context) : View(context) {
         private const val FLY_SETTLE_MS = 650L
         private const val FLY_HOLD_MS = FLY_POP_MS + FLY_SETTLE_MS
         private const val FLY_FADE_MS = 300L
-        /** Nabeh: plna barva po 5 s drzeni (1 s = 20 %), po pusteni drzi stejne dlouho a pak vybledne. */
-        private const val HOLD_FULL_MS = 5000L
-        private const val HOLD_FADE_MS = 400f
         /** Zdvih: nahoru, vydrz, zpet dolu; vyska jako cast vysky klavesy. */
         private const val LIFT_UP_MS = 120L
         private const val LIFT_STAY_MS = 700L
@@ -476,7 +470,6 @@ class KeyboardView(context: Context) : View(context) {
     private var deleteFillStart = 0L
     private var deleteKey: Key? = null
     private var charOutlineOn = false
-    private var holdFill = false
     /** Druha barva po stavech: stridani klaves, nebo prechod uvnitr klavesy. */
     private var restNext = false
     private var tapNext = false
@@ -909,7 +902,6 @@ class KeyboardView(context: Context) : View(context) {
         digitTextDir = gradDirCode(s.digitTextGradDir)
         outlineDir = gradDirCode(s.outlineGradDir)
         charOutlineOn = s.charOutline
-        holdFill = s.holdFill
         restNext = s.color2Rest == "next"
         tapNext = s.color2Tap == "next"
         swipeGrad = s.color2Swipe == "grad"
@@ -1920,9 +1912,6 @@ class KeyboardView(context: Context) : View(context) {
             if (k.neonAt > 0L) frameAnimating = true
             keyColor = tint(keyColor, nc, neonA)
         }
-        val holdA = if (k.holdAt != 0L) holdAmount(k, now) else 0f
-        if (k.holdAt != 0L) frameAnimating = true
-        if (holdA > 0f) keyColor = tint(keyColor, theme.accent, holdA)
         if (dimKey) keyColor = tint(keyColor, theme.background, 0.7f)
         if (!curFill) {
             // Bez vyplne: nakresli se jen vrstva efektu (stisk, stopa, zare), kdyz nejaka je.
@@ -2024,7 +2013,6 @@ class KeyboardView(context: Context) : View(context) {
             if (stc != 0) fg = Theme.blend(fg, stc, succAmt)
         }
         if (neonA > 0f) fg = Theme.blend(fg, if (k.neonCol != 0) textOn(k.neonCol) else neonText, neonA)
-        if (holdA > 0f) fg = Theme.blend(fg, theme.onAccent, holdA)
         if (k.flipAt != 0L && now >= k.flipAt) fg = Theme.blend(fg, flipColor(k), flipStrength(k, now))
         if (tapF > 0f && tapTextCol != 0) {
             val ttc = if (k.tapTxt != 0) k.tapTxt else tapTextCol
@@ -3000,21 +2988,6 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /** Klavesa pri tahu prejela: oznaci se jako projeta a dostane poradi (parita urcuje druhou barvu). */
-    /** Sila nabehu 0..1: roste s dobou drzeni, po pusteni stejne dlouho vydrzi a pak vybledne. */
-    private fun holdAmount(k: Key, now: Long): Float {
-        val held = min(HOLD_FULL_MS, (if (k.holdUpAt == 0L) now else k.holdUpAt) - k.holdAt)
-        val level = held / HOLD_FULL_MS.toFloat()
-        if (k.holdUpAt == 0L) return level
-        val after = now - k.holdUpAt - held
-        if (after <= 0L) return level
-        val f = 1f - after / HOLD_FADE_MS
-        if (f <= 0f) {
-            k.holdAt = 0L
-            return 0f
-        }
-        return level * f
-    }
-
     /** Zdvihne klavesu; kdyz je prst porad na ni, zustane nahore. */
     internal fun lift(k: Key) {
         val now = SystemClock.uptimeMillis()
@@ -3174,12 +3147,6 @@ class KeyboardView(context: Context) : View(context) {
         k.pressed = down
         val now = SystemClock.uptimeMillis()
         k.changedAt = now
-        if (down && holdFill && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
-            k.holdAt = now
-            k.holdUpAt = 0L
-        } else if (!down && k.holdAt != 0L && k.holdUpAt == 0L) {
-            k.holdUpAt = now
-        }
         if (down) {
             // Neon svici po dobu stisku i bez animaci; doznivani po pusteni jen s animacemi.
             if (k.kind == KIND_BACKSPACE) { deleteFillStart = now; deleteKey = k }

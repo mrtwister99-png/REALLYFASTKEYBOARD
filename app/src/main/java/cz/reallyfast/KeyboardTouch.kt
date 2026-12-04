@@ -247,7 +247,6 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             if (swipeAllowed && k.isLetter && mode == MODE_LETTERS && RustBridge.settings.swipeEnabled) {
                 touchMode = T_SWIPE
                 k.neonAt = 0L // pri tahu se klavesa nerozsveti
-                k.holdAt = 0L
                 if (trailLift) {
                     lift(k)
                     keyAt(x, y)?.let { if (it.isLetter) lift(it) }

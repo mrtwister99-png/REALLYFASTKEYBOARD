@@ -422,10 +422,9 @@
     <string name="font_system">System</string>
     <string name="key_font_label">Font</string>
     <string name="waiting_key_width">Single key width</string>
-    <string name="sec_waiting_effects">Effects</string>
-    <string name="hold_fill">Charge up</string>
-    <string name="hold_fill_hint" formatted="false">A held key gradually fills with the accent color (1 s = 20 %, full after 5 s). After release the color stays just as long and then fades.</string>
-    <string name="trail_lift">Lift keys on swipe</string>
+    <string name="trail_kind">Trail</string>
+    <string name="trail_kind_classic">Classic</string>
+    <string name="trail_kind_lift">Lift keys</string>
     <string name="trail_lift_hint">Keys crossed by the swipe rise, stay up for a moment and then sink back.</string>
     <string name="sec_waiting_color2">Second color</string>
     <string name="color2_grad">Gradient</string>

@@ -178,6 +178,10 @@ internal fun AppearanceActivity.buildSwipe1(box: LinearLayout) {
 
 internal fun AppearanceActivity.buildSwipe2(box: LinearLayout) {
     val s = section(box, getString(R.string.cat_swipe_2))
+    // Stopa: klasicka (jen obarveni), nebo se projete klavesy navic zdvihnou.
+    dropdownRow(s, R.string.trail_kind, listOf("classic", "lift"), listOf(getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift)),
+        { if (RustBridge.settings.json.optBoolean("trail_lift")) "lift" else "classic" }, { update("trail_lift", it == "lift") }, "trail_lift")
+    hintText(s, getString(R.string.trail_lift_hint))
     // Druha barva cary: ohen ma vlastni barvy plamene, takze se u nej skryje.
     val trailColors2 = LinearLayout(this)
     trailColors2.orientation = LinearLayout.VERTICAL
@@ -225,10 +229,7 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
 
 /** Waiting jako posledni kategorie (IV), porad zamcena: obrys znaku (ano / ne, barva) a zacatek prechodu druhych barev. */
 internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
-    var s = section(box, getString(R.string.sec_waiting_effects))
-    switchRow(s, R.string.hold_fill, "hold_fill", hintRes = R.string.hold_fill_hint)
-    switchRow(s, R.string.trail_lift, "trail_lift", hintRes = R.string.trail_lift_hint)
-    s = section(box, getString(R.string.sec_waiting_color2))
+    var s = section(box, getString(R.string.sec_waiting_color2))
     val modeValues = listOf("grad", "next")
     val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))
     choiceRow(s, R.string.color2_rest, "color2_rest", modeValues, modeLabels)
