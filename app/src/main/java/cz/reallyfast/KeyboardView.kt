@@ -261,9 +261,9 @@ class KeyboardView(context: Context) : View(context) {
         private const val GHOST_STEP_MS = 110L
         private const val GHOST_ECHOES = 3
         // Efekt Obvod: obrys o 2 dp tlustsi probehne obvodem od nahodneho bodu (RUN), chvili drzi (HOLD) a zhasne (FADE).
-        private const val ORBIT_RUN_MS = 700L
-        private const val ORBIT_HOLD_MS = 80L
-        private const val ORBIT_FADE_MS = 220L
+        private const val ORBIT_RUN_MS = 1000L
+        private const val ORBIT_HOLD_MS = 200L
+        private const val ORBIT_FADE_MS = 350L
         private const val ORBIT_TOTAL_MS = ORBIT_RUN_MS + ORBIT_HOLD_MS + ORBIT_FADE_MS
         private const val PLASMA_MS = 650L
         private const val RING_MS = 450L
@@ -311,7 +311,7 @@ class KeyboardView(context: Context) : View(context) {
         private const val WAVE_PART = 0.38f
         private const val WAVE_REACH = 2.2f
         private const val DOMINO_PART = 0.35f
-        private const val DOMINO_STEP_MS = 60L
+        private const val DOMINO_STEP_MS = 80L
         private const val DOMINO_MAX = 32
         private const val FLY_POP_SCALE = 1.5f
         private const val FLY_FLASH = 0xFFFFE600.toInt()
@@ -882,8 +882,8 @@ class KeyboardView(context: Context) : View(context) {
         drawShadow = s.keyShadow
         drawHints = s.keyHints
         drawTrailEnabled = s.swipeTrail
-        trailCol = Theme.parse(s.trailColor, 0) and 0x00FFFFFF
-        if (s.trailColor.isEmpty() || trailCol == 0) trailCol = theme.accent and 0x00FFFFFF
+        trailCol = trailRgb(s.trailColor)
+        if (trailCol == 0) trailCol = theme.accent and 0x00FFFFFF
         textCol2 = Theme.parse(s.textColor2, 0)
         textRainbow = s.textColor2 == Theme.RAINBOW
         glowEnabled = s.swipeGlow
@@ -1001,7 +1001,7 @@ class KeyboardView(context: Context) : View(context) {
         specialOutline = s.specialOutline
         keyFill = s.keyFill
         glowCol2 = Theme.parse(s.glowColor2, 0)
-        trailCol2 = Theme.parse(s.trailColor2, 0) and 0x00FFFFFF
+        trailCol2 = trailRgb(s.trailColor2)
         outlinePassedCol = Theme.parse(s.outlinePassedColor, 0)
         outlineW = s.outlineWidthDp * density
         fillMissingFirstColors()
@@ -1053,6 +1053,13 @@ class KeyboardView(context: Context) : View(context) {
         if (traceTextCol == 0 && traceTextCol2 != 0) traceTextCol = theme.text
         if (passedTextCol == 0 && passedTextCol2 != 0) passedTextCol = theme.text
         if (passedKeyCol == 0 && traceKeyCol2 != 0) passedKeyCol = Theme.blend(theme.key, theme.accent, 0.55f)
+    }
+
+    /** Barva cary jako RGB; 0 = nenastavena. Cista cerna se proto vraci jako 1 (okem stejna). */
+    private fun trailRgb(hex: String): Int {
+        val color = Theme.parse(hex, 0)
+        if (color == 0) return 0
+        return max(1, color and 0x00FFFFFF)
     }
 
     /** Vzdalenost dvou barev v RGB (0..441). */
@@ -1692,10 +1699,12 @@ class KeyboardView(context: Context) : View(context) {
         val radius = keyRadius
         val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS
 
-        if (numberRow && showDivider) {
-            // Deliciska uprostred mezery mezi radou cislic a prvnim radkem pismen.
+        if (numberRow && showDivider && rowCount > 1) {
+            // Delici cara mezi znaky cislic a prvni rady pismen: podle skutecne polohy radku i znaku na klavese.
+            val shift = (labelY - 0.5f) * 2f * max(0f, (rowH - 2f * padY) / 2f - labelSize * 0.36f - 2f * density)
+            val line = (rowTops[0] + rowTops[1] + rowH) / 2f + shift
             fill.color = theme.divider
-            canvas.drawRect(0f, rowH - 0.5f * density, width.toFloat(), rowH + 0.5f * density, fill)
+            canvas.drawRect(0f, line - 0.5f * density, width.toFloat(), line + 0.5f * density, fill)
         }
 
         prepareSpot(canvas, now)
@@ -3037,9 +3046,9 @@ class KeyboardView(context: Context) : View(context) {
             lift -> MOTION_LIFT
             else -> MOTION_NONE
         }
-        motionUp = when (trailMotion) { MOTION_PRESS -> 90L; MOTION_WAVE -> 0L; MOTION_DOMINO -> 110L; else -> 120L }
-        motionStay = when (trailMotion) { MOTION_PRESS -> 500L; MOTION_WAVE -> 200L; MOTION_DOMINO -> 40L; else -> 700L }
-        motionDown = when (trailMotion) { MOTION_PRESS -> 350L; MOTION_WAVE -> 280L; MOTION_DOMINO -> 220L; else -> 450L }
+        motionUp = when (trailMotion) { MOTION_PRESS -> 90L; MOTION_WAVE -> 0L; MOTION_DOMINO -> 150L; else -> 120L }
+        motionStay = when (trailMotion) { MOTION_PRESS -> 500L; MOTION_WAVE -> 200L; MOTION_DOMINO -> 90L; else -> 700L }
+        motionDown = when (trailMotion) { MOTION_PRESS -> 350L; MOTION_WAVE -> 280L; MOTION_DOMINO -> 330L; else -> 450L }
         dominoCount = 0
         for (k in keys) k.liftAt = 0L
     }

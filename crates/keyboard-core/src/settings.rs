@@ -44,6 +44,105 @@ pub const STYLE_KEYS: &[&str] = &[
 pub const SHARE_EXTRA_KEYS: &[&str] = &["language", "layout", "show_number_row"];
 /// Jeden slot stylu: klic nastaveni -> hodnota (jen klice ze STYLE_KEYS).
 pub type StyleSlot = serde_json::Map<String, serde_json::Value>;
+/// Vychozi vzhled profilu 1 (a cele klavesnice po prvni instalaci).
+const FIRST_SLOT_LOOK: &str = r##"{
+    "accent_color": "#6E0615",
+    "alts_color": "#7A0B0B",
+    "animations": true,
+    "background_color2": "",
+    "bar_height_dp": 44,
+    "bg_grad_dir": "top",
+    "char_outline": true,
+    "char_outline_color": "#000000",
+    "color2_done": "grad",
+    "color2_rest": "grad",
+    "color2_swipe": "grad",
+    "color2_tap": "grad",
+    "custom_background": "#D3D3D3",
+    "custom_key": "#BBCCD9",
+    "custom_text": "#0094FF",
+    "digit_key_color": "",
+    "digit_key_color2": "",
+    "digit_key_grad_dir": "top",
+    "digit_outline_color": "",
+    "digit_outline_color2": "",
+    "digit_text_color": "",
+    "digit_text_color2": "",
+    "digit_text_grad_dir": "top",
+    "digit_weight": 400,
+    "glow_color": "#71EBFB",
+    "glow_color2": "",
+    "glow_style": "neon",
+    "hint_color": "",
+    "hint_percent": 180,
+    "hover_text_color": "",
+    "hover_text_color2": "",
+    "key_color2": "",
+    "key_font": "vectroid.ttf",
+    "key_gap_dp": 5,
+    "key_glow": true,
+    "key_grad_dir": "top",
+    "key_height_dp": 56,
+    "key_hint_pos": "top_right",
+    "key_hint_x": 0.9890000224113464,
+    "key_hint_y": 0.4950000047683716,
+    "key_hints": true,
+    "key_label_x": 0.41200000047683716,
+    "key_label_y": 0.4099999964237213,
+    "key_popup": true,
+    "key_radius_dp": 4,
+    "key_shadow": true,
+    "key_text_percent": 196,
+    "key_width_dp": 48,
+    "label_weight": 400,
+    "macro_key": "right",
+    "neon_color": "#6D0202",
+    "neon_color2": "",
+    "number_divider": true,
+    "outline_color": "#C0BEBA",
+    "outline_color2": "",
+    "outline_grad_dir": "top",
+    "outline_hover_color": "",
+    "outline_hover_color2": "",
+    "outline_passed_color": "#F5F5F5",
+    "outline_passed_color2": "",
+    "outline_tap_color": "#000000",
+    "outline_tap_color2": "#00FF3F",
+    "outline_width_dp": 1,
+    "paint_color1": "#6B0024",
+    "paint_color2": "#00E5FF",
+    "paint_color3": "#CAFF00",
+    "paint_color4": "#22C55E",
+    "paint_color5": "#FFD60A",
+    "paint_color6": "#EC4899",
+    "paint_more": false,
+    "passed_text_color": "",
+    "passed_text_color2": "",
+    "popup_color": "#000000",
+    "row_gap_dp": 8,
+    "row_offsets": [0.028999999165534973, 0.1289999932050705, 0.2290000021457672, 0.3230000138282776, 0.41600000858306885],
+    "special_outline": true,
+    "swipe_glow": true,
+    "swipe_trail": true,
+    "tap_effect": "neon",
+    "tap_text_color": "#D6D5D5",
+    "tap_text_color2": "#178100",
+    "text_color2": "",
+    "text_grad_dir": "top",
+    "theme": "custom",
+    "trace_key_color": "#DFFF00",
+    "trace_key_color2": "",
+    "trace_outline_color": "#000000",
+    "trace_outline_color2": "",
+    "trace_text_color": "#000000",
+    "trace_text_color2": "",
+    "trail_color": "#000000",
+    "trail_color2": "#000000",
+    "trail_extra": "domino",
+    "trail_lift": false,
+    "trail_style": "pixel",
+    "trail_width_dp": 5
+}"##;
 /// Vychozi sloty 2-5: jen jedna barva (accent; neon a barva pismen po tahu jsou stejne), zbytek jako vychozi vzhled.
 const STYLE_SLOT_ACCENTS: [&str; 4] = ["#60A5FA", "#34D399", "#2563EB", "#FB7185"];
 /// Drivejsi vychozi sloty 2-5 (cele barvy hotovych stylu): nezmenene se pri nacteni nahradi novymi vychozimi.
@@ -439,13 +538,26 @@ impl Default for Settings {
     }
 }
 
-/// Vychozi sloty (spocitaji se jednou): 1 = vychozi vzhled, 2-5 = vychozi vzhled s jednou jinou barvou.
+/// Desetinna cisla zaokrouhlena stejne, jako kdyz projdou polem typu f32 (jinak by se profil po nacteni lisil).
+fn as_f32(v: serde_json::Value) -> serde_json::Value {
+    match v {
+        serde_json::Value::Number(n) if n.is_f64() => serde_json::Value::from(f64::from(n.as_f64().unwrap_or(0.0) as f32)),
+        serde_json::Value::Array(a) => serde_json::Value::Array(a.into_iter().map(as_f32).collect()),
+        other => other,
+    }
+}
+
+/// Vychozi sloty (spocitaji se jednou): 1 = FIRST_SLOT_LOOK, 2-5 = zakladni vzhled s jednou jinou barvou.
 fn default_style_slots() -> &'static [StyleSlot] {
     static SLOTS: OnceLock<Vec<StyleSlot>> = OnceLock::new();
     SLOTS.get_or_init(|| {
+        let look: StyleSlot = serde_json::from_str(FIRST_SLOT_LOOK).unwrap_or_default();
         let mut base = Settings::base_default();
         base.validate_fields();
-        let mut out = vec![base.style_snapshot()];
+        // Jen slouceni klicu: cteni pres serde by volalo default() a tim znovu tuto funkci.
+        let mut first = base.style_snapshot();
+        first.extend(look.into_iter().map(|(k, v)| (k, as_f32(v))));
+        let mut out = vec![first];
         for accent in STYLE_SLOT_ACCENTS {
             let mut s = Settings::base_default();
             s.accent_color = accent.into();
@@ -458,7 +570,7 @@ fn default_style_slots() -> &'static [StyleSlot] {
     })
 }
 
-/// Vychozi vzhled slotu `i` (0..STYLE_SLOTS): 1 = vychozi vzhled, 2-5 = vychozi vzhled s jinou barvou.
+/// Vychozi vzhled slotu `i` (0..STYLE_SLOTS): 1 = FIRST_SLOT_LOOK, 2-5 = zakladni vzhled s jinou barvou.
 pub fn default_style_slot(i: usize) -> Option<StyleSlot> {
     default_style_slots().get(i).cloned()
 }
@@ -675,6 +787,15 @@ impl Settings {
     pub fn validate(&mut self) {
         self.validate_fields();
         self.style_slots = normalize_slots(&self.style_slots);
+    }
+
+    /// Nastaveni po prvni instalaci: vychozi hodnoty se vzhledem profilu 1. `default()` zustava zakladni,
+    /// protoze z nej se doplnuji chybejici klice ulozenych souboru.
+    pub fn first_run() -> Settings {
+        let base = Settings::default();
+        let mut s = base.overlay(&default_style_slots()[0]).unwrap_or(base);
+        s.validate_fields();
+        s
     }
 
     /// Soucasny vzhled jako slot stylu (jen klice STYLE_KEYS).
@@ -1617,13 +1738,13 @@ mod tests {
         for s in slots {
             assert_eq!(s.as_object().unwrap().len(), STYLE_KEYS.len());
         }
-        assert_eq!(slots[0]["theme"], "dark");
+        assert_eq!(slots[0]["theme"], "custom");
         // vychozi sloty 2-5: vychozi vzhled s jednou jinou barvou, bez druhych barev, zakladni efekt
         assert_eq!(slots[1]["accent_color"], "#60A5FA");
         for s in &slots[1..] {
             assert_eq!(s["theme"], "dark");
-            assert_eq!(s["custom_background"], slots[0]["custom_background"]);
-            assert_eq!(s["custom_key"], slots[0]["custom_key"]);
+            assert_eq!(s["custom_background"], "#111113");
+            assert_eq!(s["custom_key"], "");
             assert_eq!(s["key_color2"], "");
             assert_eq!(s["tap_effect"], "neon");
             assert_eq!(s["neon_color"], s["accent_color"]);
@@ -1649,6 +1770,20 @@ mod tests {
         assert_eq!(slots[2]["key_radius_dp"], 21);
         assert_eq!(slots[2]["custom_background"], "#0F1A14");
         assert_eq!(slots[1], Settings::default().style_slots[1]);
+    }
+
+    #[test]
+    fn first_run_uses_the_look_of_profile_one() {
+        let look: StyleSlot = serde_json::from_str(FIRST_SLOT_LOOK).unwrap();
+        for k in look.keys() {
+            assert!(STYLE_KEYS.contains(&k.as_str()), "{k}");
+        }
+        let s = Settings::first_run();
+        assert_eq!(s.style_snapshot(), default_style_slot(0).unwrap());
+        assert_eq!((s.key_font.as_str(), s.trail_color.as_str(), s.trail_extra.as_str()), ("vectroid.ttf", "#000000", "domino"));
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        // chybejici klice ulozeneho souboru se dal doplnuji zakladnimi hodnotami
+        assert_eq!(Settings::from_json("{}").unwrap().trail_extra, "none");
     }
 
     #[test]
@@ -1831,8 +1966,8 @@ mod tests {
         // nova verze: zapnuty obrys v profilu zustane
         let s = load(r##"{"settings_version":4,"style_slots":[{"special_outline":true}]}"##);
         assert_eq!(s.style_slots[0]["special_outline"], true);
-        // vychozi profily 1-5: neon v barve akcentu, bez barvy klaves a bez obrysu
-        for slot in Settings::default().style_slots.as_array().unwrap() {
+        // vychozi profily 2-5: neon v barve akcentu, bez barvy klaves a bez obrysu
+        for slot in Settings::default().style_slots.as_array().unwrap().iter().skip(1) {
             assert_eq!(slot["tap_effect"], "neon");
             assert_eq!(slot["neon_color"], slot["accent_color"]);
             assert_eq!(slot["glow_color"], slot["accent_color"]);

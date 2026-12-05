@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.96 – 2026-12-05
+Profil 1 a čerstvá instalace mají nový vzhled; oddělovač pod čísly sedí i s posunutými řádky a velkými znaky, černá barva čáry funguje a efekty Obvod a Domino trvají déle.
+
 ## 1.95 – 2026-12-05
 Všechny druhé barvy fungují i bez první (jen slaběji, jako u kláves čísel) a barvy stopy platí i pro Zamáčknutí, Vlnu a Domino.
 

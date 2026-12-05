@@ -133,6 +133,10 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 | `paint_color5` | `#FFD60A` | `#RRGGBB` | Efekt Barvy: pátá barva v pořadí. | 3. Animace po kliknutí → II |
 | `paint_color6` | `#EC4899` | `#RRGGBB` | Efekt Barvy: šestá barva v pořadí. | 3. Animace po kliknutí → II |
 
+## Vzhled po instalaci
+
+Po první instalaci (a po „Obnovit“ u profilu 1) platí vzhled profilu 1 (`FIRST_SLOT_LOOK` v `settings.rs`). Sloupec „Výchozí“ v tabulkách uvádí základní hodnoty, kterými se doplňují chybějící klíče a ze kterých vycházejí profily 2–5.
+
 ## Druhé barvy
 
 Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný základ, takže výsledek je o něco slabší.

@@ -121,7 +121,7 @@ impl Storage {
             .and_then(|json| Settings::from_json(&json));
         match loaded {
             Some(s) => (s, true),
-            None => (Settings::default(), false),
+            None => (Settings::first_run(), false),
         }
     }
 
@@ -675,7 +675,7 @@ mod tests {
         let st = Storage::open(&dir);
         let (s, existed) = st.load_settings();
         assert!(!existed);
-        assert_eq!(s, Settings::default());
+        assert_eq!(s, Settings::first_run());
         let mut changed = s.clone();
         changed.theme = "light".into();
         changed.vibration_ms = 25;
@@ -693,7 +693,7 @@ mod tests {
         fs::write(dir.join(SETTINGS_FILE), "{{{").unwrap();
         let (s, existed) = st.load_settings();
         assert!(!existed);
-        assert_eq!(s, Settings::default());
+        assert_eq!(s, Settings::first_run());
         let _ = fs::remove_dir_all(&dir);
     }
 
