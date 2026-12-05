@@ -135,7 +135,7 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 
 ## Vzhled po instalaci
 
-Po první instalaci (a po „Obnovit“ u profilu 1) platí vzhled profilu 1 (`FIRST_SLOT_LOOK` v `settings.rs`). Sloupec „Výchozí“ v tabulkách uvádí základní hodnoty, kterými se doplňují chybějící klíče a ze kterých vycházejí profily 2–5.
+Po první instalaci (a po „Obnovit“ u profilu 1) platí vzhled profilu 1 (`FIRST_SLOT_LOOK` v `settings.rs`). Profil 2 má vlastní hotový vzhled (`SECOND_SLOT_LOOK`), který je i posledním připraveným stylem „Night“. Sloupec „Výchozí“ v tabulkách uvádí základní hodnoty, kterými se doplňují chybějící klíče a ze kterých vycházejí profily 3–5.
 
 ## Druhé barvy
 

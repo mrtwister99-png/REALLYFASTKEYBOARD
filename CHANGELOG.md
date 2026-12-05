@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.97 – 2026-12-05
+Profil 2 má nový výchozí vzhled, který je zároveň posledním připraveným stylem „Night“ (nahradil Mono).
+
 ## 1.96 – 2026-12-05
 Profil 1 a čerstvá instalace mají nový vzhled; oddělovač pod čísly sedí i s posunutými řádky a velkými znaky, černá barva čáry funguje a efekty Obvod a Domino trvají déle.
 

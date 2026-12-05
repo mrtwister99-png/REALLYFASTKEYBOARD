@@ -1164,9 +1164,9 @@ mod tests {
         e.set_settings(s);
         e.save_style(1);
         e.load_default_style(1);
-        // vychozi slot 2 ma jinou accent barvu, ostatni vzhled je vychozi; ulozeny slot zustal
-        assert_eq!(e.settings().theme.as_str(), "dark");
-        assert_eq!(e.settings().accent_color.as_str(), "#60A5FA");
+        // vychozi vzhled slotu 2; ulozeny slot zustal
+        assert_eq!(e.settings().theme.as_str(), "custom");
+        assert_eq!(e.settings().accent_color.as_str(), "#7F4FB2");
         assert_ne!(e.settings().key_radius_dp, 20);
         assert_eq!(e.settings().language, "en");
         assert_eq!(e.settings().style_slots[1]["custom_background"], "#123456");

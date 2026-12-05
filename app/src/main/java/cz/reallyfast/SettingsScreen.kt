@@ -26,8 +26,11 @@ import android.widget.SeekBar
 import android.widget.TextView
 import kotlin.math.roundToInt
 
-/** Hotovy styl: barvy, ktere se nastavi jednim klepnutim (vzdy jako vlastni tema). */
-private class Preset(val name: String, val bg: String, val key: String, val text: String, val accent: String)
+/**
+ * Hotovy styl: barvy, ktere se nastavi jednim klepnutim (vzdy jako vlastni tema). Se `slot` >= 0 se misto barev
+ * nacte cely vychozi vzhled daneho profilu (barvy tady pak slouzi jen miniature a oznaceni).
+ */
+private class Preset(val name: String, val bg: String, val key: String, val text: String, val accent: String, val slot: Int = -1)
 
 /** Miniatura klavesnice v barvach stylu. */
 @SuppressLint("ViewConstructor")
@@ -91,7 +94,7 @@ abstract class SettingsScreen : BaseScreen() {
             Preset("Forest", "#0F1A14", "#1E3328", "#E8F3EC", "#34D399"),
             Preset("Sand", "#EFE7DA", "#FBF7F0", "#2B241B", "#C2410C"),
             Preset("Rose", "#1A1114", "#33202A", "#F8E9EE", "#FB7185"),
-            Preset("Mono", "#18181B", "#2E2E33", "#FAFAFA", "#FAFAFA"),
+            Preset("Night", "#446169", "#4316A1", "#29DCAC", "#7F4FB2", slot = 1),
         )
         /** Klice tri barev motivu: pri zmene se motiv prepne na "custom" (viz writeColor). */
         val THEME_COLOR_KEYS = listOf("custom_background", "custom_key", "custom_text")
@@ -788,7 +791,8 @@ abstract class SettingsScreen : BaseScreen() {
         // Styl je vybrany, kdyz se skutecne barvy (z Theme) shoduji s jeho barvami.
         fun isCurrent(p: Preset): Boolean {
             val t = Theme.from(RustBridge.settings)
-            return t.background == Theme.parse(p.bg, 0) && !RustBridge.settings.keyFill &&
+            val keys = if (p.slot < 0) !RustBridge.settings.keyFill else RustBridge.settings.customKey.equals(p.key, ignoreCase = true)
+            return t.background == Theme.parse(p.bg, 0) && keys &&
                 t.text == Theme.parse(p.text, 0) && t.accent == Theme.parse(p.accent, 0)
         }
         for ((i, p) in PRESETS.withIndex()) {
@@ -805,6 +809,10 @@ abstract class SettingsScreen : BaseScreen() {
                 it.setPadding(0, dp(5f), 0, 0)
             })
             col.setOnClickListener {
+                if (p.slot >= 0) {
+                    RustBridge.loadDefaultStyle(p.slot)
+                    return@setOnClickListener
+                }
                 val j = RustBridge.settings.edit()
                 j.put("theme", "custom")
                 j.put("accent_color", p.accent)
