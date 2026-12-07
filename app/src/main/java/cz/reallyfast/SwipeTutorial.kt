@@ -15,11 +15,14 @@ import kotlin.math.min
 internal class SwipeTutorialTexts(
     val intro: String, val word1: String, val word2: String, val wordLabel: String, val swiping: String, val held: String,
     val written: String, val eraseIntro: String, val erasing: String, val restoring: String, val eraseDone: String, val sample: String,
+    val spaceIntro: String, val spaceHold: String, val spaceSelect: String, val spaceParagraph: String, val spaceBack: String,
+    val spaceDone: String, val selectSample: String,
 )
 
 /**
- * Dve samostatne ukazky: I. psani tahem se zastavenim na pismenu (diakritika, zdvojene pismeno), II. natahovaci
- * mazani a vraceni textu. Stranky: 0 uvod I, 1 a 2 slova, 3 uvod II, 4 mazani. Po dohrani stranka zustane stat,
+ * Tri samostatne ukazky: I. psani tahem se zastavenim na pismenu (diakritika, zdvojene pismeno), II. natahovaci
+ * mazani a vraceni textu, III. oznacovani mezernikem. Stranky: 0 uvod I, 1 a 2 slova, 3 uvod II, 4 mazani,
+ * 5 uvod III, 6 veta, 7 odstavec. Po dohrani stranka zustane stat,
  * dal se jde tlacitkem Pokracovat (v dialogu). Pri kresleni se nealokuje.
  */
 @SuppressLint("ViewConstructor")
@@ -96,6 +99,9 @@ internal class SwipeTutorialView(
     private val title2 = tx.wordLabel + " " + tx.word2
     private val letterStrings = Array(26) { ('A' + it).toString() }
     private val deleteIcon = "⌫"
+    /** Zacatky slov ukazkoveho odstavce a kolik z nich patri do posledni vety. */
+    private val wordStarts = tx.selectSample.indices.filter { it == 0 || tx.selectSample[it - 1] == ' ' }.toIntArray()
+    private val sentenceWords = (tx.selectSample.lastIndexOf(". ", tx.selectSample.length - 2) + 2).let { at -> wordStarts.count { it >= at } }.coerceAtLeast(1)
 
     /** Zalomeny text po radcich (pripraveny pri zmene velikosti). */
     private class Lines(val text: String, paint: Paint, width: Float) {
@@ -145,6 +151,13 @@ internal class SwipeTutorialView(
     private var lRestoring: Lines? = null
     private var lEraseDone: Lines? = null
     private var lSample: Lines? = null
+    private var lSpaceIntro: Lines? = null
+    private var lSpaceHold: Lines? = null
+    private var lSpaceSelect: Lines? = null
+    private var lSpaceParagraph: Lines? = null
+    private var lSpaceBack: Lines? = null
+    private var lSpaceDone: Lines? = null
+    private var lSelect: Lines? = null
 
     fun restart() {
         removeCallbacks(announce)
@@ -169,6 +182,7 @@ internal class SwipeTutorialView(
         paint.textSize = INTRO_SP * d
         lIntro = Lines(tx.intro, paint, inner)
         lErase = Lines(tx.eraseIntro, paint, inner)
+        lSpaceIntro = Lines(tx.spaceIntro, paint, inner)
         paint.textSize = CAPTION_SP * d
         lSwiping = Lines(tx.swiping, paint, inner)
         lHeld = Lines(tx.held, paint, inner)
@@ -176,8 +190,14 @@ internal class SwipeTutorialView(
         lErasing = Lines(tx.erasing, paint, inner)
         lRestoring = Lines(tx.restoring, paint, inner)
         lEraseDone = Lines(tx.eraseDone, paint, inner)
+        lSpaceHold = Lines(tx.spaceHold, paint, inner)
+        lSpaceSelect = Lines(tx.spaceSelect, paint, inner)
+        lSpaceParagraph = Lines(tx.spaceParagraph, paint, inner)
+        lSpaceBack = Lines(tx.spaceBack, paint, inner)
+        lSpaceDone = Lines(tx.spaceDone, paint, inner)
         paint.textSize = BODY_SP * d
         lSample = Lines(tx.sample, paint, inner - 24f * d)
+        lSelect = Lines(tx.selectSample, paint, inner - 24f * d)
         keyW = inner / 10f
         keyH = 40f * d
         keysTop = h - 3f * (keyH + 6f * d) - 10f * d
@@ -192,10 +212,14 @@ internal class SwipeTutorialView(
 
     override fun onDraw(canvas: Canvas) {
         val end = when (page) {
-            0, 3 -> ((if (page == 0) tx.intro else tx.eraseIntro).length * CHAR_MS + 400L)
+            0 -> introEnd(tx.intro)
             1 -> path1.end + 1400L
             2 -> path2.end + 1400L
-            else -> ERASE_END_MS
+            SECOND_PART -> introEnd(tx.eraseIntro)
+            4 -> ERASE_END_MS
+            THIRD_PART -> introEnd(tx.spaceIntro)
+            6 -> SELECT_FROM_MS + sentenceWords * SENTENCE_STEP_MS + 2200L
+            else -> SELECT_FROM_MS + wordStarts.size * PARAGRAPH_STEP_MS + 2200L
         }
         val t = if (finished) end else SystemClock.uptimeMillis() - startAt
         if (t >= end && !finished) {
@@ -211,11 +235,16 @@ internal class SwipeTutorialView(
             0 -> drawIntro(canvas, lIntro, t)
             1 -> drawWord(canvas, path1, title1, tx.word1, t)
             2 -> drawWord(canvas, path2, title2, tx.word2, t)
-            3 -> drawIntro(canvas, lErase, t)
-            else -> drawErase(canvas, t)
+            SECOND_PART -> drawIntro(canvas, lErase, t)
+            4 -> drawErase(canvas, t)
+            THIRD_PART -> drawIntro(canvas, lSpaceIntro, t)
+            6 -> drawSpace(canvas, t, false)
+            else -> drawSpace(canvas, t, true)
         }
         if (!finished) postInvalidateOnAnimation()
     }
+
+    private fun introEnd(text: String): Long = text.length * CHAR_MS + 400L
 
     private fun drawIntro(canvas: Canvas, lines: Lines?, t: Long) {
         paint.textSize = INTRO_SP * d
@@ -336,10 +365,99 @@ internal class SwipeTutorialView(
         }
     }
 
+    /** III. ukazka: drzeny mezernik a oznacovani od kurzoru doleva; `paragraph` = az po zacatek odstavce. */
+    private fun drawSpace(canvas: Canvas, t: Long, paragraph: Boolean) {
+        val pad = PAD * d
+        val lines = lSelect ?: return
+        val words = if (paragraph) wordStarts.size else sentenceWords
+        val stepMs = if (paragraph) PARAGRAPH_STEP_MS else SENTENCE_STEP_MS
+        val lastAt = SELECT_FROM_MS + (words - 1) * stepMs
+        val backAt = lastAt + 400L
+        val releaseAt = backAt + 1000L
+        val n = if (t < SELECT_FROM_MS) 0 else min(words.toLong(), (t - SELECT_FROM_MS) / stepMs + 1L).toInt()
+
+        // Text s kurzorem na konci; oznacena cast ma podklad v barve akcentu.
+        paint.color = col.field
+        rect.set(pad, pad, width - pad, pad + 128f * d)
+        canvas.drawRoundRect(rect, 12f * d, 12f * d, paint)
+        paint.textSize = BODY_SP * d
+        val x = pad + 12f * d
+        val first = pad + 28f * d
+        val lineH = 22f * d
+        val from = if (n > 0) wordStarts[wordStarts.size - n] else tx.selectSample.length
+        paint.color = (col.accent and 0x00FFFFFF) or 0x66000000
+        for (i in 0 until lines.count) {
+            val s = lines.starts[i]
+            val e = lines.ends[i]
+            val a = max(s, from)
+            if (e <= a) continue
+            val y = first + i * lineH
+            rect.set(x + paint.measureText(tx.selectSample, s, a), y - 16f * d, x + paint.measureText(tx.selectSample, s, e), y + 5f * d)
+            canvas.drawRect(rect, paint)
+        }
+        paint.color = col.text
+        lines.draw(canvas, paint, x, first, lineH, tx.selectSample.length)
+        if (n == 0 && lines.count > 0 && (t / 450L) % 2L == 0L) {
+            val last = lines.count - 1
+            val cx = x + paint.measureText(tx.selectSample, lines.starts[last], lines.ends[last]) + 2f * d
+            val y = first + last * lineH
+            canvas.drawRect(cx, y - 15f * d, cx + 1.5f * d, y + 4f * d, paint)
+        }
+
+        val caption = when {
+            t < SELECT_FROM_MS -> lSpaceHold
+            t < backAt -> if (paragraph) lSpaceParagraph else lSpaceSelect
+            t < releaseAt -> lSpaceBack
+            else -> lSpaceDone
+        }
+        drawCaption(canvas, caption, pad + 154f * d)
+
+        // Spodni rada: carka, siroky mezernik, tecka.
+        val keyTop = height - 70f * d
+        val keyBottom = keyTop + keyH
+        val spaceLeft = pad + keyW * 1.6f
+        val spaceRight = width - pad - keyW * 1.6f
+        val down = t >= PRESS_MS && t < releaseAt
+        paint.color = col.card
+        rect.set(pad, keyTop, spaceLeft - 6f * d, keyBottom)
+        canvas.drawRoundRect(rect, 6f * d, 6f * d, paint)
+        rect.set(spaceRight + 6f * d, keyTop, width - pad, keyBottom)
+        canvas.drawRoundRect(rect, 6f * d, 6f * d, paint)
+        paint.color = if (down) col.accent else col.card
+        rect.set(spaceLeft, keyTop, spaceRight, keyBottom)
+        canvas.drawRoundRect(rect, 6f * d, 6f * d, paint)
+
+        if (!down) return
+        // Prst: drzi, odjede doleva (u odstavce dal), a vrati se na misto drzeni.
+        val anchor = spaceLeft + (spaceRight - spaceLeft) * 0.7f
+        val reach = (anchor - spaceLeft) * if (paragraph) 1.05f else 0.5f
+        val out = ((t - HOLD_END_MS).toFloat() / (SELECT_FROM_MS - HOLD_END_MS)).coerceIn(0f, 1f)
+        val back = ((t - backAt).toFloat() / 400f).coerceIn(0f, 1f)
+        val fx = anchor - reach * out * (1f - back)
+        val fy = keyTop + keyH / 2f
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 4f * d
+        paint.color = ORANGE
+        // Znacka mista drzeni a kruh, ktery se pri podrzeni plni.
+        val held = ((t - PRESS_MS).toFloat() / (HOLD_END_MS - PRESS_MS)).coerceIn(0f, 1f)
+        rect.set(anchor - 20f * d, fy - 20f * d, anchor + 20f * d, fy + 20f * d)
+        canvas.drawArc(rect, -90f, 360f * held, false, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = col.text
+        canvas.drawCircle(fx, fy, 10f * d, paint)
+    }
+
     companion object {
-        const val PAGES = 5
+        const val PAGES = 8
         /** Prvni stranka druhe ukazky (mazani). */
         const val SECOND_PART = 3
+        /** Prvni stranka treti ukazky (mezernik). */
+        const val THIRD_PART = 5
+        private const val PRESS_MS = 600L
+        private const val HOLD_END_MS = 1300L
+        private const val SELECT_FROM_MS = 1800L
+        private const val SENTENCE_STEP_MS = 340L
+        private const val PARAGRAPH_STEP_MS = 190L
         private const val PAD = 16f
         private const val INTRO_SP = 17f
         private const val CAPTION_SP = 14f

@@ -545,6 +545,14 @@
     <string name="swipe_count_badge">(%1$d)</string>
     <string name="swipe_help_tab_write">I · Háčky, čárky, dvě písmena</string>
     <string name="swipe_help_tab_erase">II · Mazání tahem</string>
+    <string name="swipe_help_tab_space">III · Mezerník = text</string>
+    <string name="swipe_help_space_intro">Mezerníkem označíš text: podrž ho, dokud nezavibruje, a táhni doleva nebo doprava. Od kurzoru se na tu stranu po slovech označuje, dokud držíš.</string>
+    <string name="swipe_help_space_hold">Podrž mezerník a pak táhni doleva.</string>
+    <string name="swipe_help_space_select">Slovo po slově – takhle označíš celou větu.</string>
+    <string name="swipe_help_space_paragraph">Čím dál prst je, tím rychleji. Takhle vezmeš celý odstavec.</string>
+    <string name="swipe_help_space_back">Zpátky na místo držení: označování se zastaví a čeká.</string>
+    <string name="swipe_help_space_done">Pusť prst a text zůstane označený.</string>
+    <string name="swipe_help_space_sample">Dnes dorazím později. Autobus má zpoždění a venku hustě prší. Večeři ale klidně začněte beze mě.</string>
     <string name="swipe_help_title">Ukázka</string>
     <string name="swipe_help_intro">I. Psaní tahem. Táhni prstem přes písmena slova. Když má písmeno háček nebo čárku, nebo je ve slově dvakrát za sebou, chvilku na něm počkej. Klávesnice pak pozná, co myslíš.</string>
     <string name="swipe_help_word1">mýdlo</string>

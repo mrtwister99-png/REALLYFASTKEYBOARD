@@ -149,6 +149,8 @@ Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se míst
 
 ## Označování textu mezerníkem
 
+Ukázku najdeš v *Nastavení → Swipe → ? → III · Mezerník = text*.
+
 Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni doleva nebo doprava: od kurzoru se na tu stranu po slovech označuje text, dokud prst
 držíš. Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
 výběr nejdřív zmenší. Puštěním prstu výběr zůstane. Podržení a puštění bez tahu přepíná jazyk, rychlý tah bez podržení dál hýbe kurzorem.

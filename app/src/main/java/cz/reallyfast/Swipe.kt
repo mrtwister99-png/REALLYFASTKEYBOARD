@@ -59,21 +59,25 @@ class SwipeActivity : SubScreen() {
             getString(R.string.swipe_help_word_label), getString(R.string.swipe_help_swiping), getString(R.string.swipe_help_held),
             getString(R.string.swipe_help_written), getString(R.string.swipe_help_erase_intro), getString(R.string.swipe_help_erasing),
             getString(R.string.swipe_help_restoring), getString(R.string.swipe_help_erase_done), getString(R.string.swipe_help_sample),
+            getString(R.string.swipe_help_space_intro), getString(R.string.swipe_help_space_hold), getString(R.string.swipe_help_space_select),
+            getString(R.string.swipe_help_space_paragraph), getString(R.string.swipe_help_space_back), getString(R.string.swipe_help_space_done),
+            getString(R.string.swipe_help_space_sample),
         )
         val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
         val view = SwipeTutorialView(this, texts, colors, RustBridge.settings.json.optString("layout") == "qwerty")
         val holder = LinearLayout(this)
         holder.orientation = LinearLayout.VERTICAL
         holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
-        // Nahore prepinac dvou samostatnych ukazek: I. psani tahem, II. mazani tahem.
+        // Nahore prepinac tri samostatnych ukazek: I. psani tahem, II. mazani tahem, III. mezernik a text.
         val tabRow = LinearLayout(this)
-        val tabs = listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase).mapIndexed { i, res ->
-            val tab = label(getString(res), 13f)
+        val starts = intArrayOf(0, SwipeTutorialView.SECOND_PART, SwipeTutorialView.THIRD_PART, SwipeTutorialView.PAGES)
+        val tabs = listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space).mapIndexed { i, res ->
+            val tab = label(getString(res), 12f)
             tab.gravity = Gravity.CENTER
             tab.setPadding(dp(6f), dp(8f), dp(6f), dp(8f))
             tab.minHeight = dp(48f)
             val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-            if (i > 0) lp.leftMargin = dp(8f)
+            if (i > 0) lp.leftMargin = dp(6f)
             tabRow.addView(tab, lp)
             tab
         }
@@ -96,23 +100,22 @@ class SwipeActivity : SubScreen() {
         fun show(page: Int) {
             blink.stop()
             view.page = page
-            val second = page >= SwipeTutorialView.SECOND_PART
-            val first = if (second) SwipeTutorialView.SECOND_PART else 0
-            val last = if (second) SwipeTutorialView.PAGES - 1 else SwipeTutorialView.SECOND_PART - 1
+            val part = if (page >= starts[2]) 2 else if (page >= starts[1]) 1 else 0
+            val first = starts[part]
+            val last = starts[part + 1] - 1
             dialog.setTitle(getString(R.string.swipe_help_title) + " (" + (page - first + 1) + "/" + (last - first + 1) + ")")
             next.setText(if (page < last) R.string.macro_help_next else R.string.macro_help_finish)
             for ((i, tab) in tabs.withIndex()) {
-                val on = (i == 1) == second
+                val on = i == part
                 tab.background = if (on) selectedPill(accent, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
                 tab.setTextColor(if (on) onAccent else text)
                 tab.isSelected = on
             }
         }
-        tabs[0].setOnClickListener { show(0) }
-        tabs[1].setOnClickListener { show(SwipeTutorialView.SECOND_PART) }
+        for ((i, tab) in tabs.withIndex()) tab.setOnClickListener { show(starts[i]) }
         show(0)
         next.setOnClickListener {
-            val end = view.page == SwipeTutorialView.SECOND_PART - 1 || view.page == SwipeTutorialView.PAGES - 1
+            val end = view.page + 1 in starts
             if (end) dialog.dismiss() else show(view.page + 1)
         }
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {

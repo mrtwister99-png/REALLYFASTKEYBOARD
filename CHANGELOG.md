@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.115 – 2026-12-07
+V ukázkách ve Swipe přibyla III · Mezerník = text: úvod, označení celé věty a celého odstavce podrženým mezerníkem.
+
 ## 1.114 – 2026-12-07
 V ukázkách maker a Swipe po dohrání stránky problikává Pokračovat nebo Hotovo, při nahrávání nového povelu je nad pokynem „Přidáváš nový povel!“ a posuvníky mají větší mezeru kolem čtverečku.
 

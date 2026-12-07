@@ -545,6 +545,14 @@
     <string name="swipe_count_badge">(%1$d)</string>
     <string name="swipe_help_tab_write">I · Accents and double letters</string>
     <string name="swipe_help_tab_erase">II · Swipe to delete</string>
+    <string name="swipe_help_tab_space">III · Space = text</string>
+    <string name="swipe_help_space_intro">Select text with the space bar: hold it until it vibrates, then drag left or right. Words get selected from the cursor in that direction while you hold.</string>
+    <string name="swipe_help_space_hold">Hold the space bar, then drag left.</string>
+    <string name="swipe_help_space_select">Word by word – this selects a whole sentence.</string>
+    <string name="swipe_help_space_paragraph">The farther your finger, the faster. This takes the whole paragraph.</string>
+    <string name="swipe_help_space_back">Back to where you held: selecting stops and waits.</string>
+    <string name="swipe_help_space_done">Lift your finger and the text stays selected.</string>
+    <string name="swipe_help_space_sample">I will be late today. The bus is delayed and it is pouring outside. Please start dinner without me.</string>
     <string name="swipe_help_title">Demo</string>
     <string name="swipe_help_intro">I. Swipe typing. Slide your finger across the letters of a word. When a letter appears twice in a row or carries an accent, wait on it for a moment. The keyboard then knows what you mean.</string>
     <string name="swipe_help_word1">hello</string>
