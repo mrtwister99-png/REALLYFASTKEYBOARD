@@ -33,6 +33,7 @@ import cz.reallyfast.KeyboardView.Key
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 
 // Zpracovani dotyku (klepnuti, tah, podrzeni, stisk dvema prsty).
 
@@ -242,7 +243,8 @@ internal fun KeyboardView.eraseGeometry(k: Key, inwardLeft: Boolean, x: Float): 
 
 private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
     if (eraseRefused || mode != MODE_LETTERS) return false
-    if (listener?.onEraseStart(eraseGeometry(k, inwardLeft, downX)) != true) {
+    val geo = eraseGeometry(k, inwardLeft, downX)
+    if (listener?.onEraseStart(geo) != true) {
         eraseRefused = true
         return false
     }
@@ -253,6 +255,7 @@ private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
     moved = true
     eraseKey = k
     eraseInwardLeft = inwardLeft
+    eraseMax = geo[3]
     eraseLook = LOOK_NONE
     endPreview()
     return true
@@ -260,8 +263,10 @@ private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
 
 private fun KeyboardView.moveErase(x: Float) {
     val k = eraseKey ?: return
-    eraseX = x
-    listener?.onEraseMove(if (eraseInwardLeft) k.x - x else x - (k.x + k.w))
+    // Na konci osy se klavesa zastavi: dalsi tah uz nic nemeni a navrat zacne hned, jak se prst vrati k nemu.
+    val u = min(eraseMax, if (eraseInwardLeft) k.x - x else x - (k.x + k.w))
+    eraseX = if (eraseInwardLeft) k.x - u else k.x + k.w + u
+    listener?.onEraseMove(u)
     invalidate()
 }
 

@@ -1417,6 +1417,8 @@ class KeyboardView(context: Context) : View(context) {
     /** Natahovaci mazani: tazena klavesa, poloha prstu a smer dovnitr klavesnice; `eraseRefused` = v tomto dotyku uz nezkouset. */
     internal var eraseKey: Key? = null
     internal var eraseX = 0f
+    /** Nejdal, kam se klavesa natahne (konec osy z nastaveni, px od jeji vnitrni hrany). */
+    internal var eraseMax = 0f
     internal var eraseInwardLeft = true
     internal var eraseRefused = false
     /** Barva a sila linky uvnitr natazene klavesy (LOOK_*). */

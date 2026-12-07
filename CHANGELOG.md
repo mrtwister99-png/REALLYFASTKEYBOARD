@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.105 – 2026-12-07
+Natažená klávesa ⌫ se na konci osy nastavené ve Swipe zastaví a dál se nenatahuje.
+
 ## 1.104 – 2026-12-07
 Odkazy bez https:// se už neberou jako heslo a ukládají se do schránky (a dobírají se i při otevření klávesnice), u telefonního čísla je v liště jen ikona pro vložení a Do kontaktů a v testovacím poli je při psaní víc řádků pořád vidět.
 
