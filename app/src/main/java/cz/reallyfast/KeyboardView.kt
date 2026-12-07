@@ -225,6 +225,9 @@ class KeyboardView(context: Context) : View(context) {
         internal const val T_VOICE = 8
         /** Natahovaci mazani: klavesa smazani se tahne za prstem. */
         internal const val T_ERASE = 9
+        /** Podil vlny gumy: nabihani a vydrz (zbytek je vyblednuti), jako u vyplne po slovu. */
+        private const val ERASE_IN = 0.5f
+        private const val ERASE_HOLD = 0.67f
         private const val ERASE_ORANGE = 0xFFFF9F1C.toInt()
         private const val ERASE_RED = 0xFFFF2D2D.toInt()
         private const val ERASE_BLUE = 0xFF2D8CFF.toInt()
@@ -1641,13 +1644,14 @@ class KeyboardView(context: Context) : View(context) {
 
     private val erasePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val eraseRect = RectF()
-    private var eraseFx: EraseFx? = null
+    private var eraseFx: FillFx? = null
     private var erasePhase = 0f
     private var eraseFrameAt = 0L
 
     /** Pripravi shader gumy na zacatku gesta (ne pri kresleni). */
     internal fun prepareErase() {
-        if (eraseFx == null) eraseFx = try { EraseFx() } catch (_: Throwable) { null }
+        if (eraseFx == null) eraseFx = try { FillFx() } catch (_: Throwable) { null }
+        erasePhase = 0f
         eraseFrameAt = SystemClock.uptimeMillis()
     }
 
@@ -1666,7 +1670,7 @@ class KeyboardView(context: Context) : View(context) {
         erasePaint.style = Paint.Style.FILL
         erasePaint.color = theme.keySpecial or 0xFF000000.toInt()
         canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
-        // Proudici shader: cim dal v 1. stupni oranzovejsi, ve 2. cervenejsi a rychlejsi, pri navratu modrejsi a obracene.
+        // Vlny vyplne jako po uspesnem slovu: 1. stupen oranzovy, 2. cerveny a rychlejsi, navrat modry a opacne.
         val q = eraseStrength.coerceIn(0f, 1f)
         val color = when (eraseLook) {
             LOOK_SLOW -> Theme.blend(theme.accent, ERASE_ORANGE, 0.45f + 0.55f * q)
@@ -1674,28 +1678,34 @@ class KeyboardView(context: Context) : View(context) {
             LOOK_BACK -> Theme.blend(theme.accent, ERASE_BLUE, 0.45f + 0.55f * q)
             else -> theme.accent or 0xFF000000.toInt()
         }
-        val now = SystemClock.uptimeMillis()
-        val step = (now - eraseFrameAt).coerceIn(0L, 50L) / 1000f
-        eraseFrameAt = now
+        val strength = when (eraseLook) {
+            LOOK_NONE -> 0.35f
+            LOOK_FAST -> 1f
+            else -> 0.55f + 0.45f * q
+        }
+        var progress = 1f
+        var fade = 1f
         if (animate) {
-            val speed = when (eraseLook) {
-                LOOK_SLOW -> 1.6f + 1.2f * q
-                LOOK_FAST -> 4f + 3f * q
-                LOOK_BACK -> 2f + 1.5f * q
-                else -> 0.8f
+            val now = SystemClock.uptimeMillis()
+            val period = when (eraseLook) {
+                LOOK_SLOW -> 900f - 250f * q
+                LOOK_FAST -> 480f - 180f * q
+                LOOK_BACK -> 700f - 200f * q
+                else -> 1200f
             }
-            erasePhase = (erasePhase + step * speed) % 1000f
-            // Zije po celou dobu gesta, i kdyz prst stoji.
+            // Faze v poctu vln, aby zmena rychlosti neposkocila.
+            erasePhase = (erasePhase + (now - eraseFrameAt).coerceIn(0L, 50L) / period) % 1f
+            eraseFrameAt = now
+            val f = min(1f, erasePhase / ERASE_IN)
+            progress = 1f - (1f - f) * (1f - f)
+            fade = if (erasePhase < ERASE_HOLD) 1f else 1f - (erasePhase - ERASE_HOLD) / (1f - ERASE_HOLD)
+            // Bezi po celou dobu gesta, i kdyz prst stoji.
             postInvalidateOnAnimation()
         }
-        val strength = when (eraseLook) {
-            LOOK_NONE -> 0.2f
-            LOOK_FAST -> 0.75f + 0.25f * q
-            else -> 0.35f + 0.65f * q
-        }
-        // Komety leti ke klavese smazani, pri navratu od ni.
-        val towardRight = eraseInwardLeft != (eraseLook == LOOK_BACK)
-        eraseFx?.draw(canvas, eraseRect.left, eraseRect.top, eraseRect.width(), eraseRect.height(), keyRadius, erasePhase, strength, if (towardRight) 1f else -1f, color)
+        // Pri mazani vlna nabiha od klavesy smazani dovnitr, pri navratu opacne.
+        val fromRight = eraseInwardLeft != (eraseLook == LOOK_BACK)
+        eraseFx?.draw(canvas, eraseRect.left, eraseRect.top, eraseRect.width(), eraseRect.height(), keyRadius, progress,
+            (fade * strength).coerceIn(0f, 1f), if (fromRight) 1 else 0, color, Theme.blend(color, WHITE, 0.3f), 2)
         erasePaint.style = Paint.Style.STROKE
         erasePaint.strokeWidth = max(outlineW, 1.5f * density)
         erasePaint.color = color

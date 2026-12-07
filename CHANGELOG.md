@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.109 – 2026-12-07
+Natažená klávesa ⌫ se místo komet plní vlnami jako po úspěšném slovu: při mazání zprava doleva, při návratu opačně.
+
 ## 1.108 – 2026-12-07
 Natahovací mazání funguje i na stránkách symbolů (?123), ne jen na písmenech.
 
