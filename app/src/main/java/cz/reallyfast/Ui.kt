@@ -288,7 +288,7 @@ abstract class BaseScreen : Activity() {
         confirmDialog(message, confirmLabel, getString(R.string.cancel), true, onConfirm = onConfirm)
 
     /** Radek, ktery otevira dalsi obrazovku (text + sipka vpravo). */
-    protected fun navRow(box: LinearLayout, s: CharSequence, icon: Int = 0, tint: Boolean = false, onClick: () -> Unit) {
+    protected fun navRow(box: LinearLayout, s: CharSequence, icon: Int = 0, tint: Boolean = false, badge: TextView? = null, onClick: () -> Unit) {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         row.minimumHeight = dp(56f)
@@ -303,7 +303,14 @@ abstract class BaseScreen : Activity() {
             ilp.rightMargin = dp(if (tint) 8f else 12f)
             row.addView(img, ilp)
         }
-        row.addView(label(s, 16f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (badge == null) {
+            row.addView(label(s, 16f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        } else {
+            // Odznak hned vedle popisku; zbytek sirky zustane volny pred sipkou.
+            row.addView(label(s, 16f))
+            row.addView(badge)
+            row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        }
         val arrow = chevron(true, 28f)
         row.addView(arrow, LinearLayout.LayoutParams(dp(28f), dp(28f)))
         // Klepnuti: sipka se zleva doprava vyplni zlutou, vyletí jiskry, odjede doprava a pak se obrazovka otevre.

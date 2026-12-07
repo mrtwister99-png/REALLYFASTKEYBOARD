@@ -121,7 +121,14 @@ class SettingsActivity : SettingsScreen() {
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
     }
 
+    private var swipeCount: android.widget.TextView? = null
+
+    private fun showSwipeCount() {
+        swipeCount?.text = getString(R.string.swipe_count_badge, SwipeStats.count(this))
+    }
+
     override fun onResume() {
+        showSwipeCount()
         super.onResume()
         // Po navratu na obrazovku se stridani loga znovu rozbehne (pokud uz neprobiha vjezd).
         if (logoSlide == null) logoTop?.let {
@@ -351,7 +358,16 @@ class SettingsActivity : SettingsScreen() {
         // Podobrazovky nastaveni
         box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(26f) }
         navRow(box, getString(R.string.appearance_open), R.drawable.ic_nav_vzhled, tint = true) { startActivity(Intent(this, AppearanceActivity::class.java)) }
-        navRow(box, getString(R.string.swipe_open), R.drawable.ic_nav_swipe, tint = true) { startActivity(Intent(this, SwipeActivity::class.java)) }
+        // Vedle "Swipe" pocet slov napsanych tahem; klepnuti na cislo ho na chvili popise.
+        val count = label("", 15f, dim)
+        count.setPadding(dp(8f), dp(10f), dp(12f), dp(10f))
+        count.setOnClickListener {
+            val n = SwipeStats.count(this)
+            android.widget.Toast.makeText(this, resources.getQuantityString(R.plurals.swipe_count_total, n, n), android.widget.Toast.LENGTH_SHORT).show()
+        }
+        swipeCount = count
+        showSwipeCount()
+        navRow(box, getString(R.string.swipe_open), R.drawable.ic_nav_swipe, tint = true, badge = count) { startActivity(Intent(this, SwipeActivity::class.java)) }
         navRow(box, getString(R.string.macros_open), R.drawable.maskot) { startActivity(Intent(this, MacrosActivity::class.java)) }
         navRow(box, getString(R.string.dictionary_open), R.drawable.ic_nav_slovnik, tint = true) { startActivity(Intent(this, DictionaryActivity::class.java)) }
         navRow(box, getString(R.string.voice_open), R.drawable.ic_nav_hlas, tint = true) { startActivity(Intent(this, VoiceActivity::class.java)) }

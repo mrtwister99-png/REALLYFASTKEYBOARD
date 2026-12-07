@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -8,6 +9,8 @@ import android.graphics.RectF
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
 import java.util.Locale
 import kotlin.math.abs
 
@@ -45,6 +48,41 @@ class SwipeActivity : SubScreen() {
             load()
         }
         load()
+        addHelpButton(getString(R.string.swipe_help_title)) { showHelp() }
+    }
+
+    /** Ukazky tahu (se zastavenim na pismenu) a natahovaciho mazani, po strankach jako u maker. */
+    private fun showHelp() {
+        val texts = SwipeTutorialTexts(
+            getString(R.string.swipe_help_intro), getString(R.string.swipe_help_word1), getString(R.string.swipe_help_word2),
+            getString(R.string.swipe_help_word_label), getString(R.string.swipe_help_swiping), getString(R.string.swipe_help_held),
+            getString(R.string.swipe_help_written), getString(R.string.swipe_help_erase_intro), getString(R.string.swipe_help_erasing),
+            getString(R.string.swipe_help_restoring), getString(R.string.swipe_help_erase_done), getString(R.string.swipe_help_sample),
+        )
+        val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+        val view = SwipeTutorialView(this, texts, colors, RustBridge.settings.json.optString("layout") == "qwerty")
+        val holder = LinearLayout(this)
+        holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
+        holder.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.swipe_help_title)
+            .setView(holder)
+            .setPositiveButton(R.string.macro_help_next, null)
+            .setNeutralButton(R.string.macro_help_replay, null)
+            .setNegativeButton(R.string.macro_help_close, null)
+            .show()
+        val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        fun show(page: Int) {
+            view.page = page
+            val part = if (page < 3) "I" else "II"
+            dialog.setTitle(getString(R.string.swipe_help_title) + " " + part + " (" + (page + 1) + "/" + SwipeTutorialView.PAGES + ")")
+            next.setText(if (page < SwipeTutorialView.PAGES - 1) R.string.macro_help_next else R.string.macro_help_finish)
+        }
+        show(0)
+        next.setOnClickListener {
+            if (view.page < SwipeTutorialView.PAGES - 1) show(view.page + 1) else dialog.dismiss()
+        }
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { view.restart() }
     }
 }
 

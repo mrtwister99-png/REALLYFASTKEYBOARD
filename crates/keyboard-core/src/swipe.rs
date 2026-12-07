@@ -231,6 +231,88 @@ fn fnv(h: u64, b: u8) -> u64 {
 }
 const FNV_INIT: u64 = 0xCBF2_9CE4_8422_2325;
 
+/// Zastaveni na pismenu: nejkratsi doba uprostred a na zacatku / konci tahu (tam clovek vaha i bez umyslu).
+pub const DWELL_MS: f32 = 170.0;
+const DWELL_END_MS: f32 = 380.0;
+/// Jak daleko (v sirkach klavesy) se prst smi chvet, aby to porad bylo zastaveni.
+const DWELL_RADIUS: f32 = 0.3;
+/// Vic zastaveni uz neni zamer, ale pomaly tah: pak se neberou vubec.
+const MAX_DWELLS: usize = 4;
+/// O kolik se zvedne skore slova, ktere ma na pismenu zastaveni diakritiku nebo zdvojene pismeno.
+const DWELL_BONUS: f32 = 0.2;
+
+/// Zastaveni v tahu: indexy pismen (0..26), na kterych prst pockal, a celkova doba cekani v ms.
+/// Stojici prst neposila zadne vzorky, proto se doba meri casem mezi body, ktere zustaly pobliz sebe.
+pub fn dwells(raw: &[f32], geom: &KeyGeom) -> (Vec<u8>, f32) {
+    let mut keys = Vec::new();
+    let mut total = 0.0;
+    if geom.unit_w <= 0.0 || geom.row_h <= 0.0 {
+        return (keys, total);
+    }
+    let pts: Vec<(Pt, f32)> = raw
+        .chunks_exact(3)
+        .filter(|s| s.iter().all(|v| v.is_finite()))
+        .map(|s| ((s[0] / geom.unit_w, s[1] / geom.row_h), s[2]))
+        .collect();
+    let r2 = DWELL_RADIUS * DWELL_RADIUS;
+    let mut count = 0;
+    let mut i = 0;
+    while i + 1 < pts.len() {
+        let mut j = i;
+        while j + 1 < pts.len() && dist2(pts[j + 1].0, pts[i].0) < r2 {
+            j += 1;
+        }
+        // Bud se prst chvel na miste, nebo stal tak, ze dlouho neprisel zadny vzorek.
+        let gap = pts.get(j + 1).map_or(0.0, |next| next.1 - pts[j].1);
+        let held = (pts[j].1 - pts[i].1).max(gap);
+        let edge = i == 0 || j + 1 == pts.len();
+        if held < if edge { DWELL_END_MS } else { DWELL_MS } {
+            i += 1;
+            continue;
+        }
+        count += 1;
+        // Misto, kde prst skutecne stal: pred nejdelsi mezerou mezi vzorky.
+        let end = (j + 1).min(pts.len() - 1);
+        let at = (i..end).max_by(|a, b| (pts[a + 1].1 - pts[*a].1).total_cmp(&(pts[b + 1].1 - pts[*b].1))).unwrap_or(i);
+        let nearest = (0..26u8)
+            .filter(|k| geom.present[*k as usize])
+            .min_by(|a, b| dist2(pts[at].0, geom.centers[*a as usize]).total_cmp(&dist2(pts[at].0, geom.centers[*b as usize])));
+        if let Some(k) = nearest {
+            if keys.last() != Some(&k) {
+                keys.push(k);
+            }
+        }
+        total += held;
+        i = j + 1;
+    }
+    if count > MAX_DWELLS {
+        return (Vec::new(), 0.0);
+    }
+    (keys, total)
+}
+
+/// Kolikrat slovo vyhovuje zastavenim (v poradi): na danem pismenu ma diakritiku, nebo je zdvojene.
+fn dwell_matches(word: &str, held: &[u8]) -> usize {
+    if held.is_empty() {
+        return 0;
+    }
+    let lower: Vec<char> = word.to_lowercase().chars().collect();
+    let base: Vec<char> = lower.iter().map(|c| charmap::fold_str(&c.to_string()).chars().next().unwrap_or(*c)).collect();
+    let mut from = 0;
+    let mut found = 0;
+    for key in held {
+        let wanted = (b'a' + key) as char;
+        let hit = (from..base.len()).find(|&i| {
+            base[i] == wanted && (lower[i] != base[i] || base.get(i + 1) == Some(&wanted))
+        });
+        if let Some(i) = hit {
+            found += 1;
+            from = i + if base.get(i + 1) == Some(&wanted) { 2 } else { 1 };
+        }
+    }
+    found
+}
+
 /// Prevede surove vzorky (x, y, t v pixelech / ms) na normalizovane body a odstrani duplicity.
 /// Vraci dobu tahu v ms.
 pub fn clean_points(raw: &[f32], geom: &KeyGeom, out: &mut Vec<Pt>) -> f32 {
@@ -532,7 +614,10 @@ impl SwipeDecoder {
         if self.clean.len() < 2 || length < MIN_PATH_UNITS {
             return Vec::new();
         }
-        if duration_ms > 0.0 && length / (duration_ms / 1000.0) < MIN_SPEED_UNITS_PER_S {
+        // Zamerna zastaveni na pismenu se do rychlosti tahu nepocitaji.
+        let (held, held_ms) = dwells(raw, geom);
+        let moving_ms = (duration_ms - held_ms).max(1.0);
+        if duration_ms > 0.0 && length / (moving_ms / 1000.0) < MIN_SPEED_UNITS_PER_S {
             return Vec::new();
         }
         if !resample(&self.clean, &mut self.pts) {
@@ -581,6 +666,9 @@ impl SwipeDecoder {
             }
         }
 
+        for c in &mut scored {
+            c.score += DWELL_BONUS * dwell_matches(&c.word, &held) as f32;
+        }
         apply_corrections(&mut scored, user);
         scored.sort_by(|a, b| b.score.total_cmp(&a.score));
         let mut out: Vec<SwipeCandidate> = Vec::with_capacity(TOP_N);
@@ -801,6 +889,34 @@ mod tests {
 
     fn top(words: &[SwipeCandidate]) -> Vec<&str> {
         words.iter().map(|c| c.word.as_str()).collect()
+    }
+
+    #[test]
+    fn pause_on_a_letter_prefers_diacritics_and_double_letters() {
+        let g = geom();
+        let d = Dictionary::from_words("cs", &[("mydlo", 170), ("m\u{00FD}dlo", 120), ("pana", 150), ("panna", 90)]);
+        let user = UserDict::new();
+        let mut dec = SwipeDecoder::new();
+        // pozdrzi vsechny vzorky od chvile, kdy prst dorazil na `letter`
+        let paused = |word: &str, letter: u8| {
+            let mut raw = ideal_path(word, &g, 12);
+            let k = (letter - b'a') as usize;
+            let c = (g.centers[k].0 * g.unit_w, g.centers[k].1 * g.row_h);
+            let at = raw.chunks_exact(3).position(|s| (s[0] - c.0).abs() < 1.0 && (s[1] - c.1).abs() < 1.0).unwrap();
+            for s in raw.chunks_exact_mut(3).skip(at + 1) {
+                s[2] += 320.0;
+            }
+            raw
+        };
+        assert_eq!(dwells(&ideal_path("pana", &g, 12), &g).0, Vec::<u8>::new());
+        assert_eq!(dwells(&paused("mydlo", b'y'), &g).0, vec![b'y' - b'a']);
+        let plain = dec.decode(&ideal_path("mydlo", &g, 12), &g, &[&d], &user, 1.0, NOW);
+        assert_eq!(plain[0].word, "mydlo");
+        let held = dec.decode(&paused("mydlo", b'y'), &g, &[&d], &user, 1.0, NOW);
+        assert_eq!(held[0].word, "m\u{00FD}dlo");
+        assert_eq!(dec.decode(&ideal_path("pana", &g, 12), &g, &[&d], &user, 1.0, NOW)[0].word, "pana");
+        assert_eq!(dec.decode(&paused("pana", b'n'), &g, &[&d], &user, 1.0, NOW)[0].word, "panna");
+        assert_eq!(dwell_matches("p\u{0159}eru\u{0161}it", &[b'r' - b'a', b's' - b'a']), 2);
     }
 
     #[test]

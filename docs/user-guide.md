@@ -153,3 +153,7 @@ Polož prst na ⌫ a bez zvednutí táhni dovnitř klávesnice (gesto „mazán�
 - Barva vln jde od akcentu přes oranžovou do červené, při návratu je modrá.
 
 S označeným textem tah smaže jen výběr. Se ⌫ vlevo se gesto zrcadlí. V heslech a citlivých polích zůstává obyčejné mazání. Některé aplikace upravují text samy, tam se vrácení nemusí chovat přesně.
+
+## Psaní tahem: háčky, čárky a zdvojená písmena
+
+Když chceš písmeno s háčkem nebo čárkou, nebo dvě stejná za sebou (`mýdlo`, `panna`), chvilku (asi pětinu vteřiny) na něm počkej. Klávesnice pak takové slovo upřednostní. Kulaté **?** v nastavení **Swipe** ukáže animované příklady. Vedle položky Swipe na hlavní obrazovce je počet slov napsaných tahem.

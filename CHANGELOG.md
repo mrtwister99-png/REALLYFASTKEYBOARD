@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.111 – 2026-12-07
+Když při tahu na písmenu počkáš, upřednostní se slovo s diakritikou nebo zdvojeným písmenem; ve Swipe je kulaté ? s ukázkami psaní tahem a mazání a vedle Swipe v nastavení je počet slov napsaných tahem.
+
 ## 1.110 – 2026-12-07
 Mazání tahem zrychluje plynule od 0 do 100 % (výchozí u písmene C, ve Swipe jeden bod) a po 5 s na maximu mnohem víc, červené vlny jsou pomalejší a u výsledku výpočtu je kopírování v úzké buňce a výsledek v široké.
 

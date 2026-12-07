@@ -540,4 +540,24 @@
     <string name="erase_axis_reset">Výchozí (u písmene C)</string>
     <string name="clip_paste_cd">Vložit %1$s</string>
     <string name="calc_copy_cd">Zkopírovat %1$s</string>
+    <string name="swipe_count_badge">(%1$d)</string>
+    <string name="swipe_help_title">Ukázka</string>
+    <string name="swipe_help_intro">I. Psaní tahem. Táhni prstem přes písmena slova. Když má písmeno háček nebo čárku, nebo je ve slově dvakrát za sebou, chvilku na něm počkej. Klávesnice pak pozná, co myslíš.</string>
+    <string name="swipe_help_word1">mýdlo</string>
+    <string name="swipe_help_word2">přerušit</string>
+    <string name="swipe_help_word_label">Slovo:</string>
+    <string name="swipe_help_swiping">Táhni prstem z písmene na písmeno.</string>
+    <string name="swipe_help_held">Tady chvilku počkej: písmeno má háček nebo čárku.</string>
+    <string name="swipe_help_written">Po zvednutí prstu se slovo napíše i s diakritikou.</string>
+    <string name="swipe_help_erase_intro">II. Mazání tahem. Polož prst na ⌫ a táhni dovnitř klávesnice. Čím dál dojedeš, tím rychleji se maže. Když to přeženeš, táhni zpátky a text se vrátí.</string>
+    <string name="swipe_help_erasing">Klávesa se natahuje a text mizí čím dál rychleji.</string>
+    <string name="swipe_help_restoring">Tah zpátky: smazaný text se vrací.</string>
+    <string name="swipe_help_erase_done">Po puštění zůstane to, co je zrovna vidět.</string>
+    <string name="swipe_help_sample">Ahoj, dneska to asi nestihnu, ozvu se ti zítra ráno.</string>
+    <plurals name="swipe_count_total">
+        <item quantity="one">Celkem %d slovo jsi napsal pomocí swipnutí.</item>
+        <item quantity="few">Celkem %d slova jsi napsal pomocí swipnutí.</item>
+        <item quantity="many">Celkem %d slova jsi napsal pomocí swipnutí.</item>
+        <item quantity="other">Celkem %d slov jsi napsal pomocí swipnutí.</item>
+    </plurals>
 </resources>

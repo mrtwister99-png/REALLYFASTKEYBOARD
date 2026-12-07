@@ -732,6 +732,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         ic.endBatchEdit()
         // Uceni se odklada: uzivatel muze slovo jeste nahradit alternativou nebo smazat.
         lastSwipe = SwipeCommit(text, word, before)
+        SwipeStats.add(this)
         keyboard?.glowWord(word)
         autoSpace = true
         if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)

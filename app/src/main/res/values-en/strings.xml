@@ -540,4 +540,22 @@
     <string name="erase_axis_reset">Default (at the C key)</string>
     <string name="clip_paste_cd">Paste %1$s</string>
     <string name="calc_copy_cd">Copy %1$s</string>
+    <string name="swipe_count_badge">(%1$d)</string>
+    <string name="swipe_help_title">Demo</string>
+    <string name="swipe_help_intro">I. Swipe typing. Slide your finger across the letters of a word. When a letter appears twice in a row or carries an accent, wait on it for a moment. The keyboard then knows what you mean.</string>
+    <string name="swipe_help_word1">hello</string>
+    <string name="swipe_help_word2">coffee</string>
+    <string name="swipe_help_word_label">Word:</string>
+    <string name="swipe_help_swiping">Slide from letter to letter.</string>
+    <string name="swipe_help_held">Wait here for a moment: this letter is doubled.</string>
+    <string name="swipe_help_written">Lift your finger and the word is typed.</string>
+    <string name="swipe_help_erase_intro">II. Swipe delete. Put your finger on ⌫ and drag into the keyboard. The further you go, the faster it deletes. If you overshoot, drag back and the text returns.</string>
+    <string name="swipe_help_erasing">The key stretches and text disappears faster and faster.</string>
+    <string name="swipe_help_restoring">Drag back: the deleted text returns.</string>
+    <string name="swipe_help_erase_done">Release and what you see stays.</string>
+    <string name="swipe_help_sample">Hi, I probably won\'t make it today, I will call you tomorrow.</string>
+    <plurals name="swipe_count_total">
+        <item quantity="one">You have typed %d word by swiping.</item>
+        <item quantity="other">You have typed %d words by swiping.</item>
+    </plurals>
 </resources>

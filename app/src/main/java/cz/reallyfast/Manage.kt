@@ -34,6 +34,36 @@ abstract class SubScreen : BaseScreen() {
         title(container, getString(titleRes))
     }
 
+    /** Kulate "?" vpravo dole nad obsahem obrazovky (volat az po `setUp`). */
+    protected fun addHelpButton(description: CharSequence, onClick: () -> Unit) {
+        val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) ?: return
+        (scroll.parent as? ViewGroup)?.removeView(scroll)
+        val frame = android.widget.FrameLayout(this)
+        frame.addView(scroll, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+        val help = label("?", 24f, onAccent)
+        help.gravity = Gravity.CENTER
+        help.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        help.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(accent)
+        }
+        help.elevation = dp(6f).toFloat()
+        help.contentDescription = description
+        help.setOnClickListener { onClick() }
+        val lp = android.widget.FrameLayout.LayoutParams(dp(54f), dp(54f), Gravity.BOTTOM or Gravity.END)
+        lp.setMargins(0, 0, dp(20f), dp(20f))
+        frame.addView(help, lp)
+        // Tlacitko nesmi lezet pod systemovou listou.
+        frame.setOnApplyWindowInsetsListener { _, insets ->
+            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+            lp.setMargins(0, 0, dp(20f) + bars.right, dp(20f) + bars.bottom)
+            help.layoutParams = lp
+            insets
+        }
+        setContentView(frame)
+    }
+
     protected fun input(hint: String, multiLine: Boolean = false): EditText = EditText(this).apply {
         this.hint = hint
         setHintTextColor(dim)
@@ -317,37 +347,7 @@ class MacrosActivity : SubScreen() {
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
-        addHelpButton()
-    }
-
-    /** Kulate "?" vpravo dole: otevre animovanou ukazku, jak se makro vytvari a pouziva. */
-    private fun addHelpButton() {
-        val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) ?: return
-        (scroll.parent as? ViewGroup)?.removeView(scroll)
-        val frame = android.widget.FrameLayout(this)
-        frame.addView(scroll, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-        val help = label("?", 24f, onAccent)
-        help.gravity = Gravity.CENTER
-        help.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        help.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(accent)
-        }
-        help.elevation = dp(6f).toFloat()
-        help.contentDescription = getString(R.string.macro_help_cd)
-        help.setOnClickListener { showHelp() }
-        val lp = android.widget.FrameLayout.LayoutParams(dp(54f), dp(54f), Gravity.BOTTOM or Gravity.END)
-        lp.setMargins(0, 0, dp(20f), dp(20f))
-        frame.addView(help, lp)
-        // Tlacitko nesmi lezet pod systemovou listou.
-        frame.setOnApplyWindowInsetsListener { _, insets ->
-            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
-            lp.setMargins(0, 0, dp(20f) + bars.right, dp(20f) + bars.bottom)
-            help.layoutParams = lp
-            insets
-        }
-        setContentView(frame)
+        addHelpButton(getString(R.string.macro_help_cd)) { showHelp() }
     }
 
     private fun showHelp() {

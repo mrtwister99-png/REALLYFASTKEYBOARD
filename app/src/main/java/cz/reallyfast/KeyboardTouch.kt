@@ -392,6 +392,8 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
                 l.onGestureAction(g)
             } else if (touchMode == T_SWIPE) {
                 l.onBeforeSwipe()
+                // Stojici prst neposila pohyb: cekani na poslednim pismenu je videt az z casu zvednuti.
+                addSample(e.getX(idx), e.getY(idx), e.eventTime)
                 val words = RustBridge.swipe(samples, sampleCount * 3, shiftState != SHIFT_OFF, preview)
                 // Prazdny vysledek = prilis kratky / pomaly tah -> bereme jako tap.
                 if (words.isEmpty()) {
