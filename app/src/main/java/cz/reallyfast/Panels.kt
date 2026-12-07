@@ -209,6 +209,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         fun onClipboardClicked()
         /** Klepnuti na vlozeni polozky z podrzene schranky. */
         fun onClipPaste(text: String)
+        /** Chytra akce k zkopirovanemu textu (ulozit telefon do kontaktu, sdilet odkaz, napsat e-mail). */
+        fun onClipAction(text: String)
         fun onVoiceClicked()
         /** Podrzeni mikrofonu: rekni povel a vyber, co udela. */
         fun onVoiceLearn()
@@ -261,7 +263,9 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 isClickable = true
                 setOnClickListener {
                     val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: return@setOnClickListener
-                    if (offerShown && i == 1) callbacks.onClipPaste(w) else callbacks.onSuggestionPicked(i, w)
+                    if (offerShown && i == 1) callbacks.onClipPaste(w)
+                    else if (offerActionShown && i == 2) callbacks.onClipAction(words[1])
+                    else callbacks.onSuggestionPicked(i, w)
                 }
                 setOnLongClickListener {
                     if (status != null || words.getOrNull(i) == null) return@setOnLongClickListener false
@@ -428,6 +432,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         slots[2].visibility = GONE
         for (d in dividers) d.visibility = GONE
         offerShown = false
+        offerActionShown = false
         val tv = slots[1]
         tv.ellipsize = TextUtils.TruncateAt.END
         tv.text = text
@@ -438,6 +443,14 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     }
 
     private var offerShown = false
+    private var offerActionShown = false
+
+    /** Cela otazka k chytre akci (pro odečitače obrazovky). */
+    private fun clipQuestion(text: String): String = context.getString(when (ClipOffer.kind(text)) {
+        ClipOffer.Kind.PHONE -> R.string.clip_q_phone
+        ClipOffer.Kind.LINK -> R.string.clip_q_link
+        else -> R.string.clip_q_email
+    })
 
     /** Nabidne zkopirovany text (stitek s popisem); `null` nabidku zrusi. Prekresli se pri dalsim `setSuggestions`. */
     fun setOffer(text: String?) {
@@ -452,7 +465,14 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         val clip = offer
         offer = null
         offerShown = clip != null
-        words = if (clip != null) listOf(list.getOrNull(0) ?: "", clip, list.getOrNull(1) ?: "").map { it } else list
+        val action = if (clip != null) when (ClipOffer.kind(clip)) {
+            ClipOffer.Kind.PHONE -> context.getString(R.string.clip_act_phone)
+            ClipOffer.Kind.LINK -> context.getString(R.string.clip_act_link)
+            ClipOffer.Kind.EMAIL -> context.getString(R.string.clip_act_email)
+            else -> null
+        } else null
+        offerActionShown = action != null
+        words = if (clip != null) listOf(list.getOrNull(0) ?: "", clip, action ?: list.getOrNull(1) ?: "") else list
         highlighted = if (clip != null) 1 else highlight
         for (d in dividers) d.visibility = VISIBLE
         for (i in 0 until 3) {
@@ -471,8 +491,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 tv.alpha = 1f
             }
             tv.isClickable = w != null
-            tv.setTextColor(if (i == highlighted) theme.barAccent else theme.barText)
-            tv.contentDescription = shownText
+            tv.setTextColor(if (i == highlighted || offerActionShown && i == 2) theme.barAccent else theme.barText)
+            tv.contentDescription = if (offerActionShown && i == 2) clipQuestion(words[1]) else shownText
         }
     }
 
@@ -702,6 +722,9 @@ class ClipboardPanel(context: Context, private val theme: Theme, private val cal
 
     private val list = LinearLayout(context)
     private val empty = TextView(context)
+    /** Zalozky nahore: Posledni, Pripnute, Odkazy, E-maily, Telefony, Cisla (bez prazdnych). */
+    private val tabs = LinearLayout(context)
+    private var tab = TAB_RECENT
 
     init {
         orientation = VERTICAL
@@ -718,13 +741,12 @@ class ClipboardPanel(context: Context, private val theme: Theme, private val cal
             setOnClickListener { callbacks.onPanelBack() }
         }
         header.addView(back, LayoutParams(dp(52f), LayoutParams.MATCH_PARENT))
-        val title = TextView(context).apply {
-            text = context.getString(R.string.clipboard)
-            setTextColor(theme.textDim)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        header.addView(title, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+        tabs.orientation = HORIZONTAL
+        tabs.gravity = Gravity.CENTER_VERTICAL
+        val tabScroll = HorizontalScrollView(context)
+        tabScroll.isHorizontalScrollBarEnabled = false
+        tabScroll.addView(tabs, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        header.addView(tabScroll, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
         val clear = TextView(context).apply {
             text = context.getString(R.string.clear_all)
             setTextColor(theme.accent)
@@ -754,8 +776,47 @@ class ClipboardPanel(context: Context, private val theme: Theme, private val cal
         addView(body, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
+    private fun belongs(tabId: Int, item: RustBridge.ClipItem, kind: ClipOffer.Kind): Boolean = when (tabId) {
+        TAB_PINNED -> item.pinned
+        TAB_LINKS -> kind == ClipOffer.Kind.LINK
+        TAB_EMAILS -> kind == ClipOffer.Kind.EMAIL
+        TAB_PHONES -> kind == ClipOffer.Kind.PHONE
+        TAB_NUMBERS -> kind == ClipOffer.Kind.NUMBER
+        else -> true
+    }
+
+    /** Prekresli zalozky: vybrana je zvyraznena, prazdne (krome Posledni) se neukazuji. */
+    private fun buildTabs(all: List<RustBridge.ClipItem>, kinds: List<ClipOffer.Kind>) {
+        tabs.removeAllViews()
+        val names = intArrayOf(R.string.clip_tab_recent, R.string.clip_tab_pinned, R.string.clip_tab_links, R.string.clip_tab_emails, R.string.clip_tab_phones, R.string.clip_tab_numbers)
+        if (tab != TAB_RECENT && all.indices.none { belongs(tab, all[it], kinds[it]) }) tab = TAB_RECENT
+        for (id in names.indices) {
+            val count = all.indices.count { belongs(id, all[it], kinds[it]) }
+            if (id != TAB_RECENT && count == 0) continue
+            val on = id == tab
+            val tv = TextView(context).apply {
+                text = if (id == TAB_RECENT) context.getString(names[id]) else context.getString(names[id]) + " " + count
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                gravity = Gravity.CENTER
+                setPadding(dp(12f), 0, dp(12f), 0)
+                setTextColor(if (on) theme.accent else theme.textDim)
+                background = if (on) rounded(theme.key, dp(14f).toFloat()) else null
+                setOnClickListener {
+                    tab = id
+                    refresh()
+                }
+            }
+            val lp = LayoutParams(LayoutParams.WRAP_CONTENT, dp(32f))
+            lp.rightMargin = dp(4f)
+            tabs.addView(tv, lp)
+        }
+    }
+
     fun refresh() {
-        val items = RustBridge.clipList()
+        val all = RustBridge.clipList()
+        val kinds = all.map { ClipOffer.kind(it.text) }
+        buildTabs(all, kinds)
+        val items = all.filterIndexed { i, it -> belongs(tab, it, kinds[i]) }
         list.removeAllViews()
         empty.visibility = if (items.isEmpty()) VISIBLE else GONE
         for (item in items) {
@@ -798,6 +859,15 @@ class ClipboardPanel(context: Context, private val theme: Theme, private val cal
             lp.topMargin = dp(6f)
             list.addView(row, lp)
         }
+    }
+
+    private companion object {
+        const val TAB_RECENT = 0
+        const val TAB_PINNED = 1
+        const val TAB_LINKS = 2
+        const val TAB_EMAILS = 3
+        const val TAB_PHONES = 4
+        const val TAB_NUMBERS = 5
     }
 }
 

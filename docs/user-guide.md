@@ -133,3 +133,7 @@ Hlavní obrazovka → **Záloha a obnovení**:
 | Chci začít od nuly | V *Vzhled a rozložení* → *Obnovit původní rozložení*; slovník v *Osobní slovník* → *Smazat celý slovník* |
 
 Podrobný technický popis všech voleb je v [settings.md](settings.md).
+
+## Schránka
+
+Zkopírovaný text se nabídne přímo v liště nad klávesnicí (klepnutím se vloží). U telefonního čísla se vedle ptá **Do kontaktů?**, u odkazu **Sdílet?** a u e-mailu **Napsat?**. Panel schránky má nahoře záložky **Poslední**, **Připnuté**, **Odkazy**, **E-maily**, **Telefony** a **Čísla** (prázdné se neukazují), položku vložíš klepnutím.

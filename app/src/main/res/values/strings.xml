@@ -517,4 +517,17 @@
     <string name="macro_help_chat">Pošli mi číslo účtu, tady máš </string>
     <string name="macro_help_replay">Znovu</string>
     <string name="macro_help_close">Zavřít</string>
+    <string name="clip_act_phone">Do kontaktů?</string>
+    <string name="clip_act_link">Sdílet?</string>
+    <string name="clip_act_email">Napsat?</string>
+    <string name="clip_q_phone">Je to telefonní číslo. Chceš ho uložit do kontaktů?</string>
+    <string name="clip_q_link">Je to odkaz. Chceš ho sdílet?</string>
+    <string name="clip_q_email">Je to e-mail. Chceš napsat zprávu?</string>
+    <string name="clip_share_title">Sdílet odkaz</string>
+    <string name="clip_tab_recent">Poslední</string>
+    <string name="clip_tab_pinned">Připnuté</string>
+    <string name="clip_tab_links">Odkazy</string>
+    <string name="clip_tab_emails">E-maily</string>
+    <string name="clip_tab_phones">Telefony</string>
+    <string name="clip_tab_numbers">Čísla</string>
 </resources>

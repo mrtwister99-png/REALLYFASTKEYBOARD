@@ -772,6 +772,43 @@ class SquareThumb(private val sizePx: Int, private val color: Int, private val h
     override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
+/**
+ * Posuvnik s vlastni linkou: kolem ctverecku (`thumbSize` px) je z kazde strany mezera `gap` px, linka ho nedotyka.
+ * Vlevo je linka v barve akcentu, vpravo tlumena. Kresleni nealokuje.
+ */
+class GapSeekBar(context: Context, private val thumbSize: Int, private val gap: Int, private val active: Int, private val inactive: Int) :
+    android.widget.SeekBar(context) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeWidth = 3f * context.resources.displayMetrics.density
+    }
+
+    init {
+        // Vychozi linku nahrazuje ta vlastni (kresli se v onDraw).
+        progressDrawable = android.graphics.drawable.ColorDrawable(0)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val l = paddingLeft.toFloat()
+        val r = (width - paddingRight).toFloat()
+        val y = height / 2f
+        val t = thumb
+        // SeekBar kresli ctverecek posunuty o polovinu jeho sirky doleva: stred je presne v bode postupu na lince.
+        val cx = if (t != null) t.bounds.left + paddingLeft.toFloat() else l
+        val half = thumbSize / 2f + gap
+        if (cx - half > l) {
+            paint.color = active
+            canvas.drawLine(l, y, cx - half, y, paint)
+        }
+        if (cx + half < r) {
+            paint.color = inactive
+            canvas.drawLine(cx + half, y, r, y, paint)
+        }
+        super.onDraw(canvas)
+    }
+}
+
 /** Rozprsknuti castic (kratke cary) od stredu pohledu; pohled by mel lezet nad tlacitkem a nesmi orezavat okoli (clipChildren = false). */
 class BurstView(context: Context) : View(context) {
     private val d = resources.displayMetrics.density

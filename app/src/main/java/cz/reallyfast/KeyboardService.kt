@@ -1267,6 +1267,35 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         RustBridge.emojiUsed(emoji)
     }
 
+    /** Chytra akce k zkopirovanemu textu: telefon do kontaktu, odkaz ke sdileni, e-mail k napsani. */
+    override fun onClipAction(text: String) {
+        val t = text.trim()
+        val intent = when (ClipOffer.kind(text)) {
+            ClipOffer.Kind.PHONE -> android.content.Intent(android.provider.ContactsContract.Intents.Insert.ACTION).apply {
+                type = android.provider.ContactsContract.RawContacts.CONTENT_TYPE
+                putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, t)
+            }
+            ClipOffer.Kind.LINK -> android.content.Intent.createChooser(
+                android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, t)
+                },
+                getString(R.string.clip_share_title),
+            )
+            ClipOffer.Kind.EMAIL -> android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + t))
+            else -> return
+        }
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        clipOffer = null
+        bar?.setOffer(null)
+        scheduleSuggestions()
+        try {
+            startActivity(intent)
+        } catch (_: Throwable) {
+            // aplikace pro tuto akci v telefonu neni
+        }
+    }
+
     override fun onClipPaste(text: String) {
         clipOffer = null
         bar?.setOffer(null)

@@ -517,4 +517,17 @@
     <string name="macro_help_chat">Send me your account number, here you go: </string>
     <string name="macro_help_replay">Replay</string>
     <string name="macro_help_close">Close</string>
+    <string name="clip_act_phone">Add contact?</string>
+    <string name="clip_act_link">Share?</string>
+    <string name="clip_act_email">Write?</string>
+    <string name="clip_q_phone">This is a phone number. Save it to contacts?</string>
+    <string name="clip_q_link">This is a link. Share it?</string>
+    <string name="clip_q_email">This is an email address. Write a message?</string>
+    <string name="clip_share_title">Share link</string>
+    <string name="clip_tab_recent">Recent</string>
+    <string name="clip_tab_pinned">Pinned</string>
+    <string name="clip_tab_links">Links</string>
+    <string name="clip_tab_emails">Emails</string>
+    <string name="clip_tab_phones">Phones</string>
+    <string name="clip_tab_numbers">Numbers</string>
 </resources>

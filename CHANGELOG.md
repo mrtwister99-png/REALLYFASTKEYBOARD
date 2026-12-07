@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.99 – 2026-12-07
+Posuvníky mají mezeru mezi čtverečkem a linkou, zkopírovaný telefon, odkaz a e-mail v liště nabídnou chytrou akci (do kontaktů, sdílet, napsat) a panel schránky má záložky Poslední, Připnuté, Odkazy, E-maily, Telefony a Čísla.
+
 ## 1.98 – 2026-12-07
 Zvuk kláves jde vybrat (Zvuk 1 systémový, Zvuk 2 z tvé nahrávky), Duch střídá obě barvy náhodně po vlnách, Řez nemá barvy, neaktivní profily jsou zhasnuté, zkopírovaný text se nabídne v liště k vložení, v Makrech je kulaté ? s animovaným návodem a zkratka se jmenuje Příkaz; v commitu jsou i dřívější úpravy: obrys vybrané volby, barevný přechod vybarvení a potvrzení náhodného stylu.
 
