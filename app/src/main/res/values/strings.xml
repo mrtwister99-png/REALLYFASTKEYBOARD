@@ -76,6 +76,7 @@
     </string-array>
 
     <string name="settings_subtitle">Soukromá swipe klávesnice</string>
+    <string name="sec_quick">Úroveň nastavení = NECHCI!</string>
     <string name="sec_setup">Aktivace</string>
     <string name="setup_enable">1. Povolit klávesnici v systému</string>
     <string name="setup_select">2. Vybrat fAZT! jako aktivní</string>

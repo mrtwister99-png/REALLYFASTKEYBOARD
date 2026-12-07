@@ -163,9 +163,9 @@ abstract class BaseScreen : Activity() {
     }
 
     /** Nadpis sekce + zaoblena karta, do ktere se vkladaji radky. */
-    internal fun section(parent: LinearLayout, titleText: CharSequence): LinearLayout {
-        val t = label(titleText.toString().uppercase(), 12f, dim)
-        t.letterSpacing = 0.08f
+    internal fun section(parent: LinearLayout, titleText: CharSequence, upper: Boolean = true): LinearLayout {
+        val t = label(if (upper) titleText.toString().uppercase() else titleText, 12f, dim)
+        t.letterSpacing = if (upper) 0.08f else 0.02f
         val lp = rowParams()
         lp.topMargin = dp(26f)
         lp.bottomMargin = dp(8f)

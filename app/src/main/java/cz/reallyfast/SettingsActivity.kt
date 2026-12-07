@@ -27,9 +27,8 @@ import android.widget.TextView
 const val EXTRA_REQUEST_MIC = "request_mic"
 
 /**
- * Hlavni obrazovka: aktivace klavesnice, rozcestnik na podobrazovky nastaveni,
- * schranka, zaloha a informace o aplikaci. Samotne volby jsou v podobrazovkach
- * (Vzhled a rozlozeni, Psani, Hlas, ...), aby tahle zustala prehledna.
+ * Hlavni obrazovka: jazyk a zkusebni pole, par rychlych nastaveni, rozcestnik na podobrazovky a aktivace
+ * klavesnice. Dokud klavesnice neni aktivni, je aktivace hned pod zkusebnim polem; pak se presune uplne dolu.
  */
 class SettingsActivity : SettingsScreen() {
 
@@ -58,6 +57,10 @@ class SettingsActivity : SettingsScreen() {
 
     private var animateTitle = false
     private var statusView: TextView? = null
+    /** Cely blok aktivace (nadpis a karta) a mista, mezi ktera se presouva. */
+    private var activationBlock: LinearLayout? = null
+    private var mainColumn: LinearLayout? = null
+    private var testCard: View? = null
     private var statusCard: LinearLayout? = null
     private var statusBadge: TextView? = null
     private var statusCheck: View? = null
@@ -235,9 +238,11 @@ class SettingsActivity : SettingsScreen() {
             container.addView(warn)
         }
 
-        // Aktivace
-        var box = section(container, getString(R.string.sec_setup))
-        // Prepinac jazyka aplikace CZ / EN (vychozi cesky), hned u aktivace.
+        // Prvni blok: jen jazyk a zkusebni pole. Odsazeni shora drzi kartu pod ozubenymi koly.
+        var box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(50f) }
+        testCard = box
+        mainColumn = container
+        // Prepinac jazyka aplikace CZ / EN (vychozi cesky), hned nahore.
         val langRow = LinearLayout(this)
         langRow.gravity = Gravity.END or Gravity.CENTER_VERTICAL
         val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
@@ -265,64 +270,6 @@ class SettingsActivity : SettingsScreen() {
         val llp = rowParams()
         llp.topMargin = dp(10f)
         box.addView(langRow, llp)
-        // Stav klavesnice: velke barevne policko se symbolem (zelena = aktivni, oranzova = zapnuta, cervena = vypnuta).
-        val card = LinearLayout(this)
-        card.gravity = Gravity.CENTER_VERTICAL
-        card.setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
-        val badge = TextView(this)
-        badge.gravity = Gravity.CENTER
-        badge.setTextColor(0xFF10B981.toInt())
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 39f)
-        badge.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        // Kdyz je klavesnice aktivni, misto znaku je obrazek zatrzitka: vyplneny a obrys, stejne jako u kroku 1 a 2 pres sebe.
-        val badgeBox = FrameLayout(this)
-        badgeBox.addView(badge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val check = FrameLayout(this)
-        val checkFill = ImageView(this)
-        checkFill.setImageResource(R.drawable.ic_check_fill)
-        val checkLine = ImageView(this)
-        checkLine.setImageResource(R.drawable.ic_check_line)
-        checkLine.setColorFilter(dim, android.graphics.PorterDuff.Mode.SRC_IN)
-        check.addView(checkFill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        check.addView(checkLine, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        check.visibility = View.GONE
-        badgeBox.addView(check, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        statusCheck = check
-        card.addView(badgeBox, LinearLayout.LayoutParams(dp(78f), dp(78f)))
-        val st = label("", 17f, text)
-        st.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-        st.setPadding(dp(14f), 0, 0, 0)
-        card.addView(st, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val clp = rowParams()
-        clp.topMargin = dp(12f)
-        clp.bottomMargin = dp(8f)
-        box.addView(card, clp)
-        statusCard = card
-        statusBadge = badge
-        statusView = st
-        // Kazdy krok ma vlevo znacku: obrys je videt vzdy, po splneni kroku pribude zelena vyplnena a znacka se zvetsi.
-        fun stepButton(label: String, mark: (StepMark) -> Unit, onClick: () -> Unit): TextView {
-            val b = buttonView(label, accent, onClick)
-            val holder = FrameLayout(this)
-            holder.clipChildren = false
-            holder.addView(b, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            val m = StepMark(this, dim)
-            mark(m)
-            val mlp = FrameLayout.LayoutParams(dp(17f), dp(17f), Gravity.START or Gravity.CENTER_VERTICAL)
-            mlp.leftMargin = dp(14f)
-            holder.addView(m, mlp)
-            val lp = rowParams()
-            lp.topMargin = dp(5f)
-            lp.bottomMargin = dp(5f)
-            box.addView(holder, lp)
-            return b
-        }
-        enableButton = stepButton(getString(R.string.setup_enable), { enableMark = it }) {
-            startActivity(Intent(SystemSettings.ACTION_INPUT_METHOD_SETTINGS))
-        }
-        selectButton = stepButton(getString(R.string.setup_select), { selectMark = it }) {
-            (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
-        }
         val test = EditText(this)
         test.hint = getString(R.string.test_hint)
         test.setHintTextColor(dim)
@@ -354,6 +301,80 @@ class SettingsActivity : SettingsScreen() {
         tlp.topMargin = dp(6f)
         tlp.bottomMargin = dp(10f)
         box.addView(test, tlp)
+
+        // Par nejcastejsich voleb pro rychle nastaveni; stejne radky zustavaji i ve Vzhledu a rozlozeni.
+        box = section(container, getString(R.string.sec_quick), upper = false)
+        sliderRow(box, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
+        switchRow(box, R.string.show_number_row, "show_number_row")
+        sliderRow(box, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
+        colorRow(box, R.string.custom_key, "custom_key", allowAuto = true)
+        colorRow(box, R.string.custom_background, "custom_background")
+
+        // Aktivace: krok 1, krok 2 a pod nimi stav; misto bloku na obrazovce urcuje updateStatus.
+        val activation = LinearLayout(this)
+        activation.orientation = LinearLayout.VERTICAL
+        activation.clipChildren = false
+        activationBlock = activation
+        val setupBox = section(activation, getString(R.string.sec_setup))
+        setupBox.setPadding(dp(16f), dp(12f), dp(16f), dp(6f))
+        // Kazdy krok ma vlevo znacku: obrys je videt vzdy, po splneni kroku pribude zelena vyplnena a znacka se zvetsi.
+        fun stepButton(label: String, mark: (StepMark) -> Unit, onClick: () -> Unit): TextView {
+            val b = buttonView(label, accent, onClick)
+            val holder = FrameLayout(this)
+            holder.clipChildren = false
+            holder.addView(b, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            val m = StepMark(this, dim)
+            mark(m)
+            val mlp = FrameLayout.LayoutParams(dp(17f), dp(17f), Gravity.START or Gravity.CENTER_VERTICAL)
+            mlp.leftMargin = dp(14f)
+            holder.addView(m, mlp)
+            val lp = rowParams()
+            lp.topMargin = dp(5f)
+            lp.bottomMargin = dp(5f)
+            setupBox.addView(holder, lp)
+            return b
+        }
+        enableButton = stepButton(getString(R.string.setup_enable), { enableMark = it }) {
+            startActivity(Intent(SystemSettings.ACTION_INPUT_METHOD_SETTINGS))
+        }
+        selectButton = stepButton(getString(R.string.setup_select), { selectMark = it }) {
+            (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
+        }
+        // Stav klavesnice: velke barevne policko se symbolem (zelena = aktivni, oranzova = zapnuta, cervena = vypnuta).
+        val card = LinearLayout(this)
+        card.gravity = Gravity.CENTER_VERTICAL
+        card.setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
+        val badge = TextView(this)
+        badge.gravity = Gravity.CENTER
+        badge.setTextColor(0xFF10B981.toInt())
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 39f)
+        badge.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        // Kdyz je klavesnice aktivni, misto znaku je obrazek zatrzitka: vyplneny a obrys, stejne jako u kroku 1 a 2 pres sebe.
+        val badgeBox = FrameLayout(this)
+        badgeBox.addView(badge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val check = FrameLayout(this)
+        val checkFill = ImageView(this)
+        checkFill.setImageResource(R.drawable.ic_check_fill)
+        val checkLine = ImageView(this)
+        checkLine.setImageResource(R.drawable.ic_check_line)
+        checkLine.setColorFilter(dim, android.graphics.PorterDuff.Mode.SRC_IN)
+        check.addView(checkFill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        check.addView(checkLine, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        check.visibility = View.GONE
+        badgeBox.addView(check, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        statusCheck = check
+        card.addView(badgeBox, LinearLayout.LayoutParams(dp(78f), dp(78f)))
+        val st = label("", 17f, text)
+        st.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        st.setPadding(dp(14f), 0, 0, 0)
+        card.addView(st, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val clp = rowParams()
+        clp.topMargin = dp(8f)
+        clp.bottomMargin = dp(10f)
+        setupBox.addView(card, clp)
+        statusCard = card
+        statusBadge = badge
+        statusView = st
 
         // Podobrazovky nastaveni
         box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(26f) }
@@ -417,6 +438,17 @@ class SettingsActivity : SettingsScreen() {
         }
     }
 
+    /** Neaktivni klavesnice: aktivace hned pod zkusebnim polem. Aktivni: uplne dole. */
+    private fun placeActivation(active: Boolean) {
+        val column = mainColumn ?: return
+        val block = activationBlock ?: return
+        val now = column.indexOfChild(block)
+        val top = column.indexOfChild(testCard) + 1
+        if (now >= 0 && (if (active) now == column.childCount - 1 else now == top)) return
+        if (now >= 0) column.removeViewAt(now)
+        column.addView(block, if (active) column.childCount else top, rowParams())
+    }
+
     private fun updateStatus() {
         val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
         val enabled = try {
@@ -426,6 +458,7 @@ class SettingsActivity : SettingsScreen() {
         }
         val current = SystemSettings.Secure.getString(contentResolver, SystemSettings.Secure.DEFAULT_INPUT_METHOD) ?: ""
         val active = current.startsWith("$packageName/")
+        placeActivation(active)
         statusView?.setText(
             when {
                 active -> R.string.setup_status_active

@@ -5,13 +5,17 @@ a opravy a všechno zůstává v telefonu. Internet se může týkat jen diktov�
 
 ## 1. První spuštění
 
-1. Otevři aplikaci **fAZT!**. Nahoře je pole se stavem klávesnice:
+1. Otevři aplikaci **fAZT!**. Nahoře je přepínač jazyka CZ / EN a pole na vyzkoušení psaní, hned pod nimi blok **Aktivace**.
+2. Klepni na **1. Povolit klávesnici v systému** a zapni fAZT!. Android ukáže varování pro klávesnice třetích stran; fAZT! nemá přístup k internetu; jedinou výjimkou, kdy něco opouští telefon, je zvuk při diktování.
+3. Klepni na **2. Vybrat fAZT! jako aktivní** a zvol fAZT!.
+4. Pod tlačítky je pole se stavem klávesnice:
    - **zelená ✓** – fAZT! je aktivní klávesnice, hotovo;
    - **oranžový !** – povolená, ale ještě ji vyber jako aktivní;
    - **červený ✕** – zatím není povolená.
-2. Klepni na **1. Povolit klávesnici v systému** a zapni fAZT!. Android ukáže varování pro klávesnice třetích stran; fAZT! nemá přístup k internetu; jedinou výjimkou, kdy něco opouští telefon, je zvuk při diktování.
-3. Klepni na **2. Vybrat fAZT! jako aktivní** a zvol fAZT!.
-4. Pod tlačítky je pole na vyzkoušení psaní.
+5. Jakmile je fAZT! aktivní, blok Aktivace se přesune úplně dolů pod nabídku nastavení.
+
+Pod zkušebním polem je blok **Úroveň nastavení = NECHCI!** s pěti nejčastějšími volbami: výška klávesy, řada číslic, velikost znaků,
+barva kláves a barva pozadí. Stejné volby najdeš i ve Vzhledu a rozložení.
 
 ## 2. Psaní klepáním
 

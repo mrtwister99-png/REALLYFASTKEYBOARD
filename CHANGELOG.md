@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.112 – 2026-12-07
+Úvodní obrazovka začíná jazykem a zkušebním polem, pod nimi je blok pěti rychlých nastavení „Úroveň nastavení = NECHCI!“ a po aktivaci klávesnice se blok Aktivace přesune úplně dolů.
+
 ## 1.111 – 2026-12-07
 Když při tahu na písmenu počkáš, upřednostní se slovo s diakritikou nebo zdvojeným písmenem; ve Swipe je kulaté ? s ukázkami psaní tahem a mazání a vedle Swipe v nastavení je počet slov napsaných tahem.
 
