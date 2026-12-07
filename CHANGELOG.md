@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.108 – 2026-12-07
+Natahovací mazání funguje i na stránkách symbolů (?123), ne jen na písmenech.
+
 ## 1.107 – 2026-12-07
 Zvuk 2 hraje hned napoprvé (vzorky se načtou předem), výběr druhu zvuku zvuk rovnou zapne a je o něco hlasitější.
 

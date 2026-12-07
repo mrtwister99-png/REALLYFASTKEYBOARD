@@ -242,7 +242,8 @@ internal fun KeyboardView.eraseGeometry(k: Key, inwardLeft: Boolean, x: Float): 
 }
 
 private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
-    if (eraseRefused || mode != MODE_LETTERS) return false
+    // Plati na pismenech i na obou strankach symbolu (pri psani cisel a prikladu).
+    if (eraseRefused) return false
     val geo = eraseGeometry(k, inwardLeft, downX)
     if (listener?.onEraseStart(geo) != true) {
         eraseRefused = true

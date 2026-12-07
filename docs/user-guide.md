@@ -144,7 +144,7 @@ Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se míst
 
 ## Natahovací mazání
 
-Polož prst na ⌫ a bez zvednutí táhni dovnitř klávesnice (gesto „mazání slova“ musí být zapnuté, jen na klávesnici s písmeny). Klávesa se natahuje za prstem (na konci osy se zastaví) a má dva stupně:
+Polož prst na ⌫ a bez zvednutí táhni dovnitř klávesnice (gesto „mazání slova“ musí být zapnuté; funguje na písmenech i na symbolech). Klávesa se natahuje za prstem (na konci osy se zastaví) a má dva stupně:
 
 | Stupeň | Kde začíná (výchozí) | Co dělá | Linka uvnitř klávesy |
 |---|---|---|---|
