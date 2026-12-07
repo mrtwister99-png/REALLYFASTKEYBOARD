@@ -144,13 +144,12 @@ Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a uprostřed lišty 
 
 ## Natahovací mazání
 
-Polož prst na ⌫ a bez zvednutí táhni dovnitř klávesnice (gesto „mazání slova“ musí být zapnuté, jen na klávesnici s písmeny). Klávesa se natahuje za prstem a na výchozím rozložení platí:
+Polož prst na ⌫ a bez zvednutí táhni dovnitř klávesnice (gesto „mazání slova“ musí být zapnuté, jen na klávesnici s písmeny). Klávesa se natahuje za prstem a mají se dva stupně:
 
-| Kam dotáhneš | Co zmizí |
-|---|---|
-| M | jedno slovo před kurzorem |
-| N | totéž, a když tam zůstaneš, další znaky po jednom, stále rychleji |
-| B, V | celá aktuální věta |
-| C (po krátkém zastavení) | celý obsah pole |
+| Stupeň | Kde začíná (výchozí) | Co dělá | Linka uvnitř klávesy |
+|---|---|---|---|
+| 1 | u klávesy N | maže znaky po jednom pomalu | čím dál oranžovější |
+| 2 | u klávesy V | maže po jednom rychle | do červena a čím dál širší |
+| zpět | tah ke ⌫ | mazání hned stojí a text se vrací | čím dál modřejší |
 
-Tah zpět text po znacích vrací; na ⌫ je zase všechno jako na začátku. Po puštění zůstane to, co je vidět. S označeným textem tah smaže jen výběr. Se ⌫ vlevo (prohozené se Shiftem) se gesto zrcadlí. V heslech a citlivých polích zůstává obyčejné mazání. Pole delší než 20 000 znaků nejde smazat celé. Některé aplikace upravují text samy, tam se vrácení nemusí chovat přesně.
+Po puštění zůstane to, co je vidět. Vzdálenosti si nastavíš v **Swipe** (hlavní obrazovka nastavení): uchop bod na ose a posuň ho. S označeným textem tah smaže jen výběr. Se ⌫ vlevo se gesto zrcadlí. V heslech a citlivých polích zůstává obyčejné mazání. Některé aplikace upravují text samy, tam se vrácení nemusí chovat přesně.

@@ -228,22 +228,16 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
 }
 
 /**
- * Geometrie gumy ze skutecne rady klaves: [poloha prstu na zacatku, konce zon 1 az 5 (px od vnitrni hrany klavesy
- * smazani dovnitr klavesnice), 1 = rada ma vsech 5 klaves, takze krajni zona smi platit].
+ * Geometrie gumy: [poloha prstu na zacatku, zacatek 1. stupne, zacatek 2. stupne, konec osy] v px od vnitrni hrany
+ * klavesy smazani dovnitr klavesnice. Body z nastaveni jsou v sirkach sousedni klavesy ze skutecne rady.
  */
 internal fun KeyboardView.eraseGeometry(k: Key, inwardLeft: Boolean, x: Float): FloatArray {
     val edge = if (inwardLeft) k.x else k.x + k.w
-    val row = keys.filter { it !== k && abs(it.y - k.y) < 1f && if (inwardLeft) it.x + it.w <= edge + 1f else it.x >= edge - 1f }
-        .sortedBy { if (inwardLeft) -it.x else it.x }
-    val geo = FloatArray(7)
-    geo[0] = if (inwardLeft) edge - x else x - edge
-    var end = 0f
-    for (zone in 1..5) {
-        end += row.getOrNull(zone - 1)?.w ?: unitW
-        geo[zone] = end
-    }
-    geo[6] = if (row.size >= 5) 1f else 0f
-    return geo
+    val next = keys.filter { it !== k && abs(it.y - k.y) < 1f && if (inwardLeft) it.x + it.w <= edge + 1f else it.x >= edge - 1f }
+        .minByOrNull { abs(it.x + it.w / 2f - edge) }
+    val unit = next?.w ?: unitW
+    val s = RustBridge.settings
+    return floatArrayOf(if (inwardLeft) edge - x else x - edge, s.eraseSlowAt * unit, s.eraseFastAt * unit, s.eraseFullAt * unit)
 }
 
 private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
@@ -259,6 +253,7 @@ private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
     moved = true
     eraseKey = k
     eraseInwardLeft = inwardLeft
+    eraseLook = LOOK_NONE
     endPreview()
     return true
 }

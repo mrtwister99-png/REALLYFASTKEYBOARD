@@ -81,6 +81,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".SwipeActivity"
+            android:exported="false"
+            android:label="@string/swipe_open" />
+
+        <activity
             android:name=".VoiceActivity"
             android:exported="false"
             android:label="@string/voice_open"

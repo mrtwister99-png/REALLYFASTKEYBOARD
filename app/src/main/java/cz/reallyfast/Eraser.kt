@@ -19,6 +19,12 @@ internal interface EraserEditor {
     fun restoreSelection(text: String)
 }
 
+/** Stav pro barvu linky na natazene klavese. */
+internal const val LOOK_NONE = 0
+internal const val LOOK_SLOW = 1
+internal const val LOOK_FAST = 2
+internal const val LOOK_BACK = 3
+
 /** Bezici gesto (s textem pred kurzorem, nebo s vyberem). */
 internal interface EraserGesture {
     /** Prst je `u` px od vnitrni hrany klavesy smazani dovnitr klavesnice. Vraci za kolik ms zavolat `tick` (-1 = netreba). */
@@ -28,12 +34,15 @@ internal interface EraserGesture {
     fun release()
     /** Vrati vychozi stav (preruseni gesta). */
     fun restoreAll()
+    /** Co prave ukazat na klavese (LOOK_*) a jak vyrazne (0..1). */
+    val look: Int
+    fun strength(now: Long): Float
     /** Co ma byt prave ted pred a za kurzorem; podle toho se pozna, zda text nezmenil nekdo jiny. */
     val expectedBefore: String
     val expectedAfter: String
 }
 
-/** Hranice slov, vet a znaku vnimanych uzivatelem (emoji ani znak s diakritikou se nerozrizne). */
+/** Hranice znaku vnimanych uzivatelem (emoji ani znak s diakritikou se nerozrizne). */
 internal class EraserText(private val s: String) {
     private val characters = BreakIterator.getCharacterInstance().also { it.setText(s) }
 
@@ -50,62 +59,13 @@ internal class EraserText(private val s: String) {
         val p = characters.preceding(min(pos, s.length))
         return if (p == BreakIterator.DONE) 0 else p
     }
-
-    private fun floor(pos: Int): Int = if (pos <= 0 || characters.isBoundary(pos)) max(0, pos) else previous(pos)
-
-    private fun isWord(c: Char) = c.isLetterOrDigit() || c == '\'' || c == '’' || c == '_' || Character.getType(c) == Character.NON_SPACING_MARK.toInt()
-
-    /** Kam az se zkrati text konciciho na `end`, kdyz se smaze jedno slovo (i s mezerou za nim). */
-    fun wordCut(end: Int): Int {
-        var i = end
-        while (i > 0 && s[i - 1].isWhitespace()) i--
-        if (i == 0) return 0
-        // Interpunkce na konci patri ke slovu, na kterem visi ("pozdeji." se smaze cele).
-        while (i > 0 && !s[i - 1].isWhitespace() && !isWord(s[i - 1])) i--
-        while (i > 0 && isWord(s[i - 1])) i--
-        return floor(i)
-    }
-
-    /**
-     * Zacatek vety, ktera konci (nebo je rozepsana) na `end`. Prave dopsana tecka a mezera patri k dokoncene vete,
-     * predchozi veta zustava.
-     */
-    fun sentenceCut(end: Int): Int {
-        var i = end
-        while (i > 0 && s[i - 1].isWhitespace()) i--
-        var j = i
-        var terminated = false
-        while (j > 0 && (s[j - 1] in TERMINATORS || s[j - 1] in CLOSERS)) {
-            if (s[j - 1] in TERMINATORS) terminated = true
-            j--
-        }
-        var at = if (terminated) j else i
-        while (at > 0 && !startsSentence(at)) at--
-        return floor(at)
-    }
-
-    private fun startsSentence(at: Int): Boolean {
-        if (s[at - 1] == '\n') return true
-        if (!s[at - 1].isWhitespace() || (at < s.length && s[at].isWhitespace())) return false
-        var k = at - 1
-        while (k > 0 && s[k - 1].isWhitespace()) {
-            if (s[k - 1] == '\n') return true
-            k--
-        }
-        while (k > 0 && s[k - 1] in CLOSERS) k--
-        return k > 0 && s[k - 1] in TERMINATORS
-    }
-
-    private companion object {
-        const val TERMINATORS = ".!?…"
-        const val CLOSERS = "\"')]»“”’"
-    }
 }
 
 /**
- * Guma nad textem pred kurzorem (a v krajni zone nad celym polem).
+ * Guma se dvema stupni: za prvnim bodem se mazou znaky po jednom pomalu, za druhym rychle (porad po jednom).
+ * Tah zpet text plynule vraci.
  *
- * `geo` = [pocatecni poloha prstu (zaporna, na klavese smazani), konec 1. zony, konec 2., konec 3., konec 4., konec 5.]
+ * `geo` = [pocatecni poloha prstu (zaporna, na klavese smazani), zacatek 1. stupne, zacatek 2. stupne, konec osy]
  * v px od vnitrni hrany klavesy dovnitr klavesnice. `startCut` = kolik znaku z `before` je ted v editoru
  * (mene nez cele, kdyz uz drzeni pred tahem neco smazalo).
  */
@@ -115,116 +75,88 @@ internal class EraserSession(
     private val after: String,
     startCut: Int,
     private val geo: FloatArray,
-    private val allowAll: Boolean,
     private val threshold: Float,
 ) : EraserGesture {
     private val text = EraserText(before)
-    private val wordEnd = text.wordCut(startCut)
-    private val sentenceEnd = min(text.sentenceCut(startCut), wordEnd)
 
-    /** Kolik znaku z `before` je ted v editoru a zda je schovany i text za kurzorem. */
+    /** Kolik znaku z `before` je ted v editoru. */
     var cut = startCut
-        private set
-    var afterGone = false
         private set
 
     private var returning = false
     private var extreme = geo[0]
-    private var zone = 0
-    private var autoCut = wordEnd
-    private var autoStart = -1L
-    private var autoNext = -1L
-    private var allAt = -1L
+    private var finger = geo[0]
+    private var stage = LOOK_NONE
+    private var stageSince = 0L
+    private var next = -1L
+    /** Poloha prstu a rozsah textu v okamziku obratky zpet. */
+    private var turnAt = 0f
+    private var turnCut = startCut
 
     override val expectedBefore: String get() = before.substring(0, cut)
-    override val expectedAfter: String get() = if (afterGone) "" else after
+    override val expectedAfter: String get() = after
+    override val look: Int get() = if (returning) LOOK_BACK else stage
 
-    private fun zoneOf(u: Float): Int = when {
-        u < 0f -> 0
-        u < geo[1] -> 1
-        u < geo[2] -> 2
-        u < geo[3] -> 3
-        u < geo[4] -> 4
-        else -> 5
-    }
-
-    /** Kolik textu ma byt videt pri navratu prstu do polohy `u` (plynule mezi zonami). */
-    private fun returnCut(u: Float): Int {
-        fun between(u0: Float, c0: Int, u1: Float, c1: Int): Int =
-            if (u1 <= u0) c1 else (c0 + (c1 - c0) * ((u - u0) / (u1 - u0)).coerceIn(0f, 1f)).toInt()
-        val start = min(geo[0], -1f)
-        return when {
-            u <= start -> before.length
-            u < 0f -> between(start, before.length, 0f, wordEnd)
-            u < geo[1] -> wordEnd
-            u < geo[2] -> between(geo[1], wordEnd, geo[2], sentenceEnd)
-            u < geo[4] -> sentenceEnd
-            else -> if (allowAll) between(geo[4], sentenceEnd, geo[5], 0) else sentenceEnd
+    override fun strength(now: Long): Float {
+        fun part(v: Float, from: Float, to: Float) = if (to <= from) 1f else ((v - from) / (to - from)).coerceIn(0f, 1f)
+        if (returning) return part(turnAt - finger, 0f, turnAt - geo[0])
+        // Linka sili s drahou prstu i s dobou, po kterou ve stupni zustava.
+        return when (stage) {
+            LOOK_SLOW -> max(part(finger, geo[1], geo[2]), part((now - stageSince).toFloat(), 0f, GROW_MS))
+            LOOK_FAST -> max(part(finger, geo[2], geo[3]), part((now - stageSince).toFloat(), 0f, GROW_MS))
+            else -> 0f
         }
     }
 
-    private fun show(newCut: Int, newAfterGone: Boolean) {
-        if (newCut == cut && newAfterGone == afterGone) return
+    private fun show(newCut: Int) {
+        if (newCut == cut) return
         editor.begin()
-        if (newAfterGone != afterGone && after.isNotEmpty()) {
-            if (newAfterGone) editor.deleteAfter(after.length) else editor.insert(after, true)
-        }
-        if (newCut < cut) editor.deleteBefore(cut - newCut)
-        else if (newCut > cut) editor.insert(before.substring(cut, newCut), false)
+        if (newCut < cut) editor.deleteBefore(cut - newCut) else editor.insert(before.substring(cut, newCut), false)
         cut = newCut
-        afterGone = newAfterGone
         editor.end()
     }
 
-    private fun stopTimers() {
-        autoStart = -1L
-        autoNext = -1L
-        allAt = -1L
+    private fun stop() {
+        next = -1L
+        stage = LOOK_NONE
     }
 
     override fun move(u: Float, now: Long): Long {
-        var turned = false
+        finger = u
         if (!returning) {
             if (u > extreme) {
                 extreme = u
             } else if (extreme - u > threshold) {
+                // Obratka: mazani hned stoji a od tohoto mista se text vraci.
                 returning = true
+                turnAt = extreme
+                turnCut = cut
                 extreme = u
+                stop()
             }
         } else if (u < extreme) {
             extreme = u
         } else if (u - extreme > threshold) {
             returning = false
             extreme = u
-            turned = true
         }
-        val z = zoneOf(u)
         if (returning) {
-            // Zpatecka: automaticke mazani hned stoji a text se jen vraci.
-            stopTimers()
-            zone = z
-            val back = max(cut, text.ceil(returnCut(u)))
-            show(back, afterGone && back == 0 && z == 5)
+            val span = turnAt - geo[0]
+            val back = if (span <= 1f) 1f else ((turnAt - u) / span).coerceIn(0f, 1f)
+            show(max(cut, text.ceil(turnCut + ((before.length - turnCut) * back + 0.5f).toInt())))
         } else {
-            val entered = z != zone || turned
-            zone = z
-            if (entered) {
-                stopTimers()
-                // Po obratce zpet dopredu se nic nevraci, jen pripadne domaze; pri prostem postupu plati presne rozsah zony.
-                fun target(c: Int) = if (turned) min(cut, c) else c
-                when (z) {
-                    1 -> show(target(wordEnd), false)
-                    2 -> {
-                        show(target(wordEnd), false)
-                        autoCut = cut
-                        autoStart = now + AUTO_DELAY_MS
-                        autoNext = autoStart
-                    }
-                    3, 4 -> show(target(sentenceEnd), false)
-                    5 -> {
-                        show(target(sentenceEnd), false)
-                        if (allowAll) allAt = now + ALL_DELAY_MS
-                    }
+            val now2 = when {
+                u >= geo[2] -> LOOK_FAST
+                u >= geo[1] -> LOOK_SLOW
+                else -> LOOK_NONE
+            }
+            if (now2 != stage) {
+                stage = now2
+                stageSince = now
+                next = when (now2) {
+                    LOOK_SLOW -> now + SLOW_FIRST_MS
+                    LOOK_FAST -> now + FAST_EVERY_MS
+                    else -> -1L
                 }
             }
         }
@@ -232,38 +164,29 @@ internal class EraserSession(
     }
 
     override fun tick(now: Long): Long {
-        if (!returning && zone == 2 && autoNext >= 0 && now >= autoNext) {
-            autoCut = text.previous(autoCut)
-            show(autoCut, false)
-            // Zacina pomalu a plynule zrychluje.
-            val q = ((now - autoStart) / AUTO_RAMP_MS.toFloat()).coerceIn(0f, 1f)
-            autoNext = if (autoCut > 0) now + (AUTO_SLOW_MS - (AUTO_SLOW_MS - AUTO_FAST_MS) * q).toLong() else -1L
-        }
-        if (!returning && zone == 5 && allAt >= 0 && now >= allAt) {
-            allAt = -1L
-            show(0, true)
+        if (!returning && next >= 0 && now >= next) {
+            show(text.previous(cut))
+            next = if (cut <= 0) -1L else now + if (stage == LOOK_FAST) FAST_EVERY_MS else SLOW_EVERY_MS
         }
         return delay(now)
     }
 
-    private fun delay(now: Long): Long {
-        val next = if (autoNext >= 0) autoNext else allAt
-        return if (next < 0) -1L else max(1L, next - now)
+    private fun delay(now: Long): Long = if (next < 0) -1L else max(1L, next - now)
+
+    override fun release() {
+        next = -1L
     }
 
-    override fun release() = stopTimers()
-
     override fun restoreAll() {
-        stopTimers()
-        show(before.length, false)
+        stop()
+        show(before.length)
     }
 
     companion object {
-        const val AUTO_DELAY_MS = 350L
-        const val AUTO_SLOW_MS = 160L
-        const val AUTO_FAST_MS = 28L
-        const val AUTO_RAMP_MS = 3000L
-        const val ALL_DELAY_MS = 250L
+        const val SLOW_FIRST_MS = 160L
+        const val SLOW_EVERY_MS = 220L
+        const val FAST_EVERY_MS = 45L
+        private const val GROW_MS = 1500f
     }
 }
 
@@ -279,6 +202,8 @@ internal class EraserSelectionSession(
 
     override val expectedBefore: String get() = before
     override val expectedAfter: String get() = after
+    override val look: Int get() = if (gone) LOOK_FAST else LOOK_NONE
+    override fun strength(now: Long): Float = 1f
 
     private fun show(newGone: Boolean) {
         if (newGone == gone) return

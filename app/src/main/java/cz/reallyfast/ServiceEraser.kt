@@ -7,7 +7,7 @@ import android.view.inputmethod.InputConnection
 // Napojeni natahovaciho mazani (Eraser.kt) na editor. Obsah pole se drzi jen v pameti po dobu gesta:
 // nikam se neuklada, neuci se z nej a nejde do schranky ani do zaznamu.
 
-/** Kolik znaku pred a za kurzorem se nejvys bere; delsi pole uz nejde smazat cele (zona C je pak vypnuta). */
+/** Kolik znaku pred a za kurzorem se nejvys bere (dal guma nedosahne). */
 private const val ERASE_LIMIT = 20_000
 
 /** Stav pole zachyceny na zacatku gesta (nebo tesne pred opakovanym mazanim pri drzeni). */
@@ -17,10 +17,7 @@ internal class EraseSnapshot(
     val selected: String,
     val after: String,
     val selStart: Int,
-) {
-    /** Cely obsah pole se vesel do okna, takze ho jde bezpecne vratit. */
-    val complete: Boolean get() = before.length < ERASE_LIMIT && after.length < ERASE_LIMIT
-}
+)
 
 private class ConnectionEditor(private val ic: InputConnection, private val selStart: Int) : EraserEditor {
     override fun begin() {
@@ -104,7 +101,7 @@ internal fun KeyboardService.startEraser(geo: FloatArray): Boolean {
     eraser = if (snapshot.selected.isNotEmpty()) {
         EraserSelectionSession(editor, snapshot.before, snapshot.selected, snapshot.after)
     } else {
-        EraserSession(editor, snapshot.before, snapshot.after, startCut, geo, geo[6] > 0.5f && snapshot.complete, 3f * resources.displayMetrics.density)
+        EraserSession(editor, snapshot.before, snapshot.after, startCut, geo, 3f * resources.displayMetrics.density)
     }
     lastSwipe = null
     autoSpace = false
@@ -119,13 +116,17 @@ private fun KeyboardService.scheduleEraserTick(delay: Long) {
 internal fun KeyboardService.moveEraser(u: Float) {
     val gesture = eraser ?: return
     if (eraseSnapshot?.serial != inputSerial) return
-    scheduleEraserTick(gesture.move(u, SystemClock.uptimeMillis()))
+    val now = SystemClock.uptimeMillis()
+    scheduleEraserTick(gesture.move(u, now))
+    keyboard?.showEraseState(gesture.look, gesture.strength(now))
 }
 
 internal fun KeyboardService.tickEraser() {
     val gesture = eraser ?: return
     if (eraseSnapshot?.serial != inputSerial) return
-    scheduleEraserTick(gesture.tick(SystemClock.uptimeMillis()))
+    val now = SystemClock.uptimeMillis()
+    scheduleEraserTick(gesture.tick(now))
+    keyboard?.showEraseState(gesture.look, gesture.strength(now))
 }
 
 /** Uklid po gestu (pusteni i preruseni): casovac stoji, zachyceny text se zahodi. */

@@ -533,4 +533,9 @@
     <string name="macro_help_result">The macro is saved. It is named IBAN, has the account number as text and the command /iban to call it.</string>
     <string name="macro_help_next">Continue</string>
     <string name="macro_help_finish">Done</string>
+    <string name="swipe_open">Swipe</string>
+    <string name="erase_axis_title">Stretch delete</string>
+    <string name="erase_axis_hint">Drag from ⌫ into the keyboard: from point 1 characters are deleted slowly, from point 2 fast, drag back to restore them. Move the points and the end of the axis as it suits you.</string>
+    <string name="erase_axis_values">Stage 1 from %1$s keys · stage 2 from %2$s keys · axis end %3$s keys</string>
+    <string name="erase_axis_reset">Default distances</string>
 </resources>

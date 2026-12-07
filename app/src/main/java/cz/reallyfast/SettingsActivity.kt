@@ -332,6 +332,7 @@ class SettingsActivity : SettingsScreen() {
         // Podobrazovky nastaveni
         box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(26f) }
         navRow(box, getString(R.string.appearance_open), R.drawable.ic_nav_vzhled, tint = true) { startActivity(Intent(this, AppearanceActivity::class.java)) }
+        navRow(box, getString(R.string.swipe_open), R.drawable.ic_nav_swipe, tint = true) { startActivity(Intent(this, SwipeActivity::class.java)) }
         navRow(box, getString(R.string.macros_open), R.drawable.maskot) { startActivity(Intent(this, MacrosActivity::class.java)) }
         navRow(box, getString(R.string.dictionary_open), R.drawable.ic_nav_slovnik, tint = true) { startActivity(Intent(this, DictionaryActivity::class.java)) }
         navRow(box, getString(R.string.voice_open), R.drawable.ic_nav_hlas, tint = true) { startActivity(Intent(this, VoiceActivity::class.java)) }

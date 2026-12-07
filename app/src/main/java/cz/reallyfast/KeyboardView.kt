@@ -225,6 +225,9 @@ class KeyboardView(context: Context) : View(context) {
         internal const val T_VOICE = 8
         /** Natahovaci mazani: klavesa smazani se tahne za prstem. */
         internal const val T_ERASE = 9
+        private const val ERASE_ORANGE = 0xFFFF9F1C.toInt()
+        private const val ERASE_RED = 0xFFFF2D2D.toInt()
+        private const val ERASE_BLUE = 0xFF2D8CFF.toInt()
 
         const val KIND_MACRO = 8
 
@@ -1416,6 +1419,15 @@ class KeyboardView(context: Context) : View(context) {
     internal var eraseX = 0f
     internal var eraseInwardLeft = true
     internal var eraseRefused = false
+    /** Barva a sila linky uvnitr natazene klavesy (LOOK_*). */
+    internal var eraseLook = LOOK_NONE
+    private var eraseStrength = 0f
+
+    fun showEraseState(look: Int, strength: Float) {
+        eraseLook = look
+        eraseStrength = strength
+        if (touchMode == T_ERASE) invalidate()
+    }
     internal var secondId = -1
     internal var secondKey: Key? = null
     internal var pinching = false
@@ -1647,8 +1659,26 @@ class KeyboardView(context: Context) : View(context) {
         erasePaint.strokeWidth = max(outlineW, 1.5f * density)
         erasePaint.color = theme.accent
         canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
+        if (eraseLook != LOOK_NONE) {
+            // Linka vevnitr vedle obrysu: 1. stupen oranzovi, 2. cervena a siri se, zpatecka modra.
+            val q = eraseStrength.coerceIn(0f, 1f)
+            val color = when (eraseLook) {
+                LOOK_SLOW -> alpha(ERASE_ORANGE, 0.3f + 0.7f * q)
+                LOOK_FAST -> Theme.blend(ERASE_ORANGE, ERASE_RED, q)
+                else -> alpha(ERASE_BLUE, 0.3f + 0.7f * q)
+            }
+            val line = density * when (eraseLook) { LOOK_FAST -> 2.5f + 3f * q; else -> 2.5f }
+            val inset = erasePaint.strokeWidth / 2f + 1.5f * density + line / 2f
+            erasePaint.strokeWidth = line
+            erasePaint.color = color
+            eraseRect.inset(inset, inset)
+            val inner = max(0f, keyRadius - inset)
+            canvas.drawRoundRect(eraseRect, inner, inner, erasePaint)
+        }
         drawIcon(canvas, KIND_BACKSPACE, k.vx + k.vw / 2f, k.y + k.h / 2f, min(k.vw, k.h) * 0.2f, theme.text)
     }
+
+    private fun alpha(color: Int, a: Float): Int = (color and 0x00FFFFFF) or ((255f * a).toInt().coerceIn(0, 255) shl 24)
 
     /** Sirka ovladaci zony se sipkami u leveho okraje. */
     private fun handleZone() = 40f * density

@@ -533,4 +533,9 @@
     <string name="macro_help_result">Makro je uložené. Má název IBAN, text s číslem účtu a příkaz /iban, kterým ho zavoláš.</string>
     <string name="macro_help_next">Pokračovat</string>
     <string name="macro_help_finish">Hotovo</string>
+    <string name="swipe_open">Swipe</string>
+    <string name="erase_axis_title">Natahovací mazání</string>
+    <string name="erase_axis_hint">Táhni z ⌫ dovnitř klávesnice: od bodu 1 se mažou znaky pomalu, od bodu 2 rychle, tahem zpět se vracejí. Body i konec osy si posuň, jak ti to sedne.</string>
+    <string name="erase_axis_values">1. stupeň od %1$s kl. · 2. stupeň od %2$s kl. · konec osy %3$s kl.</string>
+    <string name="erase_axis_reset">Výchozí vzdálenosti</string>
 </resources>

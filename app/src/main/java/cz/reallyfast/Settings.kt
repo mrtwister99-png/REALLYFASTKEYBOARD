@@ -50,6 +50,10 @@ class Settings(val json: JSONObject) {
     val customText: String get() = json.optString("custom_text", "#F4F4F5")
     val gestureSpaceCursor: Boolean get() = json.optBoolean("gesture_space_cursor", true)
     val gestureDeleteWord: Boolean get() = json.optBoolean("gesture_delete_word", true)
+    /** Body natahovaciho mazani v sirkach klavesy od klavesy smazani. */
+    val eraseSlowAt: Float get() = json.optDouble("erase_slow_at", 1.0).toFloat()
+    val eraseFastAt: Float get() = json.optDouble("erase_fast_at", 3.0).toFloat()
+    val eraseFullAt: Float get() = json.optDouble("erase_full_at", 4.5).toFloat()
     val gesturePinchResize: Boolean get() = json.optBoolean("gesture_pinch_resize", true)
     val clipboardEnabled: Boolean get() = json.optBoolean("clipboard_enabled", true)
 

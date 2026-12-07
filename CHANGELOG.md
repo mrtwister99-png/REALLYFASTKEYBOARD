@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.103 – 2026-12-07
+Natahovací mazání je jednodušší (od prvního bodu maže znaky pomalu, od druhého rychle, tah zpět vrací), uvnitř klávesy je barevná linka (oranžová, červená, při návratu modrá) a v nastavení je nová kategorie Swipe, kde si body mazání posuneš na ose.
+
 ## 1.102 – 2026-12-07
 Kalkulačka přímo v liště návrhů (výsledek uprostřed, klepnutím se doplní za výraz) a natahovací ⌫: tahem se maže slovo, znaky, věta nebo celé pole a tahem zpět se text vrací; v ukázce maker doplněná mezera před příkazem.
 
