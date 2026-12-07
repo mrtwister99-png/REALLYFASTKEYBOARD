@@ -370,7 +370,11 @@ class MacrosActivity : SubScreen() {
             .setNegativeButton(R.string.macro_help_close, null)
             .show()
         val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        val blink = TutorialBlink(next, accent)
+        view.onFinished = { blink.start() }
+        dialog.setOnDismissListener { blink.stop() }
         fun show(page: Int) {
+            blink.stop()
             view.page = page
             dialog.setTitle(getString(R.string.macro_help_title) + " " + (page + 1) + "/" + MacroTutorialView.PAGES)
             next.setText(if (page < MacroTutorialView.PAGES - 1) R.string.macro_help_next else R.string.macro_help_finish)
@@ -380,7 +384,10 @@ class MacrosActivity : SubScreen() {
         next.setOnClickListener {
             if (view.page < MacroTutorialView.PAGES - 1) show(view.page + 1) else dialog.dismiss()
         }
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { view.restart() }
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            blink.stop()
+            view.restart()
+        }
     }
 
     private fun refresh() {

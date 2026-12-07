@@ -127,6 +127,7 @@
     <string name="voice_learn_clip">Send from clipboard</string>
     <string name="voice_learn_macro_empty">You have no macros yet.</string>
     <string name="voice_learn_clip_empty">The clipboard is empty.</string>
+    <string name="voice_learn_heading">You\'re adding a new command!</string>
     <string name="voice_learn_tip">Say 4 words at most!</string>
     <string name="voice_learn_classic">Classic commands</string>
     <string name="paint_more">Three more colors</string>

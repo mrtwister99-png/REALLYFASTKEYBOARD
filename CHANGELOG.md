@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.114 – 2026-12-07
+V ukázkách maker a Swipe po dohrání stránky problikává Pokračovat nebo Hotovo, při nahrávání nového povelu je nad pokynem „Přidáváš nový povel!“ a posuvníky mají větší mezeru kolem čtverečku.
+
 ## 1.113 – 2026-12-07
 Podržený mezerník a tah do strany označuje text po slovech (návrat k místu držení označování zastaví, puštění bez tahu dál přepíná jazyk) a ukázky ve Swipe jsou dvě samostatné se záložkami I a II nahoře.
 

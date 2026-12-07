@@ -90,7 +90,11 @@ class SwipeActivity : SubScreen() {
             .show()
         val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
         val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+        val blink = TutorialBlink(next, accent)
+        view.onFinished = { blink.start() }
+        dialog.setOnDismissListener { blink.stop() }
         fun show(page: Int) {
+            blink.stop()
             view.page = page
             val second = page >= SwipeTutorialView.SECOND_PART
             val first = if (second) SwipeTutorialView.SECOND_PART else 0
@@ -111,7 +115,10 @@ class SwipeActivity : SubScreen() {
             val end = view.page == SwipeTutorialView.SECOND_PART - 1 || view.page == SwipeTutorialView.PAGES - 1
             if (end) dialog.dismiss() else show(view.page + 1)
         }
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { view.restart() }
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            blink.stop()
+            view.restart()
+        }
     }
 }
 

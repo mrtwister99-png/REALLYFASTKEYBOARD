@@ -35,6 +35,9 @@ internal class SwipeTutorialView(
     private val rect = RectF()
     private var startAt = 0L
     private var finished = false
+    /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
+    var onFinished: (() -> Unit)? = null
+    private val announce = Runnable { onFinished?.invoke() }
 
     var page = 0
         set(value) {
@@ -144,6 +147,7 @@ internal class SwipeTutorialView(
     private var lSample: Lines? = null
 
     fun restart() {
+        removeCallbacks(announce)
         startAt = SystemClock.uptimeMillis()
         finished = false
         invalidate()
@@ -194,7 +198,10 @@ internal class SwipeTutorialView(
             else -> ERASE_END_MS
         }
         val t = if (finished) end else SystemClock.uptimeMillis() - startAt
-        if (t >= end) finished = true
+        if (t >= end && !finished) {
+            finished = true
+            post(announce)
+        }
         paint.style = Paint.Style.FILL
         paint.color = col.bg
         rect.set(0f, 0f, width.toFloat(), height.toFloat())

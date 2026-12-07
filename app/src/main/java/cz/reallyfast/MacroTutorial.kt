@@ -38,6 +38,9 @@ internal class MacroTutorialView(
     private val rect = RectF()
     private var startAt = 0L
     private var finished = false
+    /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
+    var onFinished: (() -> Unit)? = null
+    private val announce = Runnable { onFinished?.invoke() }
     private val onAccent = if (Theme.luminance(col.accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
 
     /** Aktualni stranka navodu (0 az 2); zmena ji spusti od zacatku. */
@@ -129,6 +132,7 @@ internal class MacroTutorialView(
     private val fieldTo = longArrayOf(S2_MS, S3_MS, S4_MS)
 
     fun restart() {
+        removeCallbacks(announce)
         startAt = SystemClock.uptimeMillis()
         finished = false
         invalidate()
@@ -182,7 +186,10 @@ internal class MacroTutorialView(
         val h = height.toFloat()
         val end = endOf()
         val t = if (finished) end else SystemClock.uptimeMillis() - startAt
-        if (t >= end) finished = true
+        if (t >= end && !finished) {
+            finished = true
+            post(announce)
+        }
         paint.style = Paint.Style.FILL
         paint.color = col.bg
         rect.set(0f, 0f, w, h)

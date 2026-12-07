@@ -221,7 +221,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         shoal.visibility = View.GONE
         outer.addView(shoal, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, shoal.strip))
         val tip = TextView(this)
-        tip.text = getString(R.string.voice_learn_tip)
+        tip.text = getString(R.string.voice_learn_heading) + "\n" + getString(R.string.voice_learn_tip)
         tip.setTextColor(theme.text)
         tip.setBackgroundColor(theme.key)
         tip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
