@@ -535,9 +535,9 @@
     <string name="macro_help_finish">Done</string>
     <string name="swipe_open">Swipe</string>
     <string name="erase_axis_title">Stretch delete</string>
-    <string name="erase_axis_hint">Drag from ⌫ into the keyboard: from point 1 characters are deleted slowly, from point 2 fast, drag back to restore them. Move the points and the end of the axis as it suits you.</string>
-    <string name="erase_axis_values">Stage 1 from %1$s keys · stage 2 from %2$s keys · axis end %3$s keys</string>
-    <string name="erase_axis_reset">Default distances</string>
+    <string name="erase_axis_hint">Drag from ⌫ into the keyboard: the further, the faster it deletes, from 0 to 100 %. After 5 s at the maximum it gets much faster. Drag back to restore the text. Move the point to set where 100 % is.</string>
+    <string name="erase_axis_values">Full speed %1$s keys from ⌫</string>
+    <string name="erase_axis_reset">Default (at the C key)</string>
     <string name="clip_paste_cd">Paste %1$s</string>
     <string name="calc_copy_cd">Copy %1$s</string>
 </resources>

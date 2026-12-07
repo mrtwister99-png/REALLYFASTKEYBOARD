@@ -535,9 +535,9 @@
     <string name="macro_help_finish">Hotovo</string>
     <string name="swipe_open">Swipe</string>
     <string name="erase_axis_title">Natahovací mazání</string>
-    <string name="erase_axis_hint">Táhni z ⌫ dovnitř klávesnice: od bodu 1 se mažou znaky pomalu, od bodu 2 rychle, tahem zpět se vracejí. Body i konec osy si posuň, jak ti to sedne.</string>
-    <string name="erase_axis_values">1. stupeň od %1$s kl. · 2. stupeň od %2$s kl. · konec osy %3$s kl.</string>
-    <string name="erase_axis_reset">Výchozí vzdálenosti</string>
+    <string name="erase_axis_hint">Táhni z ⌫ dovnitř klávesnice: čím dál, tím rychleji se maže, od 0 do 100 %. Na maximu po 5 s ještě mnohem rychleji. Tahem zpět se text vrací. Bodem posuneš, kde je 100 %.</string>
+    <string name="erase_axis_values">Plná rychlost %1$s kl. od ⌫</string>
+    <string name="erase_axis_reset">Výchozí (u písmene C)</string>
     <string name="clip_paste_cd">Vložit %1$s</string>
     <string name="calc_copy_cd">Zkopírovat %1$s</string>
 </resources>

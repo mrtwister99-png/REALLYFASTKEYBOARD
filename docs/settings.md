@@ -41,9 +41,7 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 | `vibration_ms` | `10` | 0 – 50 | Délka vibrace při stisku (ms), 0 = bez vibrace. | Psaní |
 | `sound_enabled` | `false` | zap / vyp | Systémový zvuk kláves; v tichém režimu a na vibrace není slyšet. | Psaní |
 | `sound_style` | `1` | `1` / `2` | Zvuk kláves: 1 = systémový, 2 = vlastní nahrávka kliknutí (16 krátkých vzorků v `res/raw/key2_*.wav`, při stisku se vybere jiný). | Psaní → Odezva |
-| `erase_slow_at` | `1.0` | 0,3–6 | Natahovací mazání: odkud se maže pomalu (v šířkách klávesy od ⌫). | Swipe |
-| `erase_fast_at` | `3.0` | bod 1 + 0,3 až 7 | Odkud se maže rychle. | Swipe |
-| `erase_full_at` | `4.5` | bod 2 + 0,3 až 8 | Konec osy: tam je červená linka nejsilnější. | Swipe |
+| `erase_full_at` | `4.5` | 1–8 | Natahovací mazání: kde je plná rychlost a kde se klávesa přestane natahovat (v šířkách klávesy od ⌫; 4,5 = písmeno C). | Swipe |
 | `voice_input` | `true` | zap / vyp | Diktování podržením Enteru. | Hlas |
 | `voice_silence_ds` | `0` | 0 nebo 5 – 50 | Ticho před koncem promluvy při diktování v desetinách sekundy; 0 = výchozí chování služby rozpoznávání (některé služby hodnotu ignorují). | Hlas |
 | `voice_button` | `true` | zapnuto / vypnuto | Diktování tlačítkem s mikrofonem v liště vedle schránky (nezávisle na podržení Enteru, které řídí `voice_input`). | Hlas |

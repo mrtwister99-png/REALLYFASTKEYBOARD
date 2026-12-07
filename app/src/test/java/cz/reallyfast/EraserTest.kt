@@ -52,14 +52,13 @@ class EraserTest {
         val beforeCursor get() = text.substring(0, start)
     }
 
-    // Prst zacina 40 px uvnitr klavesy smazani; 1. stupen od 100 px, 2. od 300 px, konec osy 450 px.
-    private val geo = floatArrayOf(-40f, 100f, 300f, 450f)
-    private val slow = 150f
-    private val fast = 350f
+    // Prst zacina 40 px uvnitr klavesy smazani; plna rychlost je 400 px od jeji hrany.
+    private val geo = floatArrayOf(-40f, 400f)
 
     private fun session(editor: Editor, before: String, after: String = "") = EraserSession(editor, before, after, before.length, geo, 5f)
 
     private val sentence = "Jsem doma. P\u0159ijdu trochu pozd\u011bji."
+    private val long = "slovo ".repeat(200)
 
     private fun run(s: EraserSession, from: Long, forMs: Long) {
         var now = from
@@ -69,50 +68,60 @@ class EraserTest {
         }
     }
 
+    private fun deletedAt(u: Float, forMs: Long): Int {
+        val e = Editor(long)
+        val s = session(e, long)
+        s.move(u, 0)
+        run(s, 0, forMs)
+        return long.length - e.text.length
+    }
+
     @Test
-    fun nothingIsDeletedBeforeTheFirstPoint() {
+    fun nothingIsDeletedOnTheKeyItself() {
         val e = Editor(sentence)
         val s = session(e, sentence)
-        assertEquals(-1L, s.move(50f, 0))
+        assertEquals(-1L, s.move(-5f, 0))
         run(s, 0, 2000)
         assertEquals(sentence, e.text)
         assertEquals(LOOK_NONE, s.look)
     }
 
     @Test
-    fun firstStageDeletesSlowlySecondFastOneByOne() {
-        val a = Editor(sentence)
-        val first = session(a, sentence)
-        first.move(slow, 0)
-        first.tick(EraserSession.SLOW_FIRST_MS - 1)
-        assertEquals(sentence, a.text)
-        run(first, 0, 1000)
-        val slowCount = sentence.length - a.text.length
-        assertEquals(LOOK_SLOW, first.look)
-        val b = Editor(sentence)
-        val second = session(b, sentence)
-        second.move(fast, 0)
-        run(second, 0, 1000)
-        val fastCount = sentence.length - b.text.length
-        assertEquals(LOOK_FAST, second.look)
-        assertTrue(slowCount in 3..6)
-        assertTrue(fastCount > slowCount * 3)
-        assertTrue(sentence.startsWith(b.text))
-        assertEquals(0, b.depth)
+    fun speedGrowsWithDistanceUpToTheLimit() {
+        val low = deletedAt(40f, 2000)
+        val half = deletedAt(200f, 2000)
+        val full = deletedAt(400f, 2000)
+        assertTrue("$low $half $full", low in 1..5 && half in 15..22 && full in 34..42)
+        assertEquals(full, deletedAt(900f, 2000))
+    }
+
+    @Test
+    fun longHoldAtTheLimitSpeedsUpALot() {
+        val e = Editor(long)
+        val s = session(e, long)
+        s.move(400f, 0)
+        run(s, 0, EraserSession.TURBO_AFTER_MS - 100)
+        val before = e.text.length
+        assertEquals(LOOK_SLOW, s.look)
+        run(s, EraserSession.TURBO_AFTER_MS, 1000)
+        assertEquals(LOOK_FAST, s.look)
+        assertTrue(before - e.text.length > 100)
+        assertTrue(long.startsWith(e.text))
+        assertEquals(0, e.depth)
     }
 
     @Test
     fun returningStopsDeletingAndRestoresGradually() {
         val e = Editor(sentence)
         val s = session(e, sentence)
-        s.move(fast, 0)
+        s.move(400f, 0)
         run(s, 0, 900)
         val deleted = e.text.length
-        assertEquals(-1L, s.move(fast - 20, 1000))
+        assertEquals(-1L, s.move(380f, 1000))
         assertEquals(LOOK_BACK, s.look)
         val seen = HashSet<Int>()
         var last = e.text.length
-        var u = fast - 20
+        var u = 380f
         while (u >= -40f) {
             s.move(u, 1100)
             s.tick(5000)
@@ -127,16 +136,14 @@ class EraserTest {
         assertTrue(seen.size > 6)
         assertEquals(sentence, e.text)
         assertEquals(sentence.length, e.start)
-        assertEquals(1f, s.strength(1200), 0.001f)
     }
 
     @Test
-    fun releaseDuringReturnKeepsWhatIsVisible() {
+    fun releaseKeepsWhatIsVisible() {
         val e = Editor(sentence)
         val s = session(e, sentence)
-        s.move(fast, 0)
+        s.move(400f, 0)
         run(s, 0, 900)
-        s.move(200f, 1000)
         val visible = e.text
         s.release()
         run(s, 2000, 1000)
@@ -147,8 +154,8 @@ class EraserTest {
     fun interruptionRestoresTheStartWithTextAfterCursor() {
         val e = Editor("abc def", after = " ghi")
         val s = session(e, "abc def", " ghi")
-        s.move(fast, 0)
-        run(s, 0, 600)
+        s.move(400f, 0)
+        run(s, 0, 200)
         assertTrue(e.text.endsWith(" ghi") && e.text.length < 11)
         s.restoreAll()
         assertEquals("abc def ghi", e.text)
@@ -164,7 +171,7 @@ class EraserTest {
         assertEquals(before.length, t.ceil(before.length - 1))
         val e = Editor(before)
         val s = session(e, before)
-        s.move(fast, 0)
+        s.move(400f, 0)
         run(s, 0, 60)
         assertEquals("ahoj e\u0301 ", e.text)
         s.move(-40f, 100)
@@ -176,7 +183,7 @@ class EraserTest {
         val full = "jedna dva tri"
         val e = Editor("jedna dva ")
         val s = EraserSession(e, full, "", "jedna dva ".length, geo, 5f)
-        s.move(slow, 0)
+        s.move(100f, 0)
         s.move(-40f, 10)
         assertEquals(full, e.text)
     }
@@ -185,7 +192,7 @@ class EraserTest {
     fun selectionIsDeletedAndRestored() {
         val e = Editor("a ", "vyber", " b")
         val s = EraserSelectionSession(e, "a ", "vyber", " b")
-        s.move(slow, 0)
+        s.move(100f, 0)
         assertEquals("a  b", e.text)
         s.move(-10f, 10)
         assertEquals("a vyber b", e.text)

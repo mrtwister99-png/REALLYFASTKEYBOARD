@@ -273,9 +273,7 @@ pub struct Settings {
     pub learn_from_typing: bool,
     pub vibration_ms: u32,
     pub sound_enabled: bool,
-    /// Natahovaci mazani: kde zacina pomale a rychle mazani a kde konci osa (v sirkach klavesy od smazani).
-    pub erase_slow_at: f32,
-    pub erase_fast_at: f32,
+    /// Natahovaci mazani: hranice plne rychlosti a konec natazeni (v sirkach klavesy od smazani).
     pub erase_full_at: f32,
     /// Zvuk kláves: "1" = systémový, "2" = vlastní nahrávka kliknutí.
     pub sound_style: String,
@@ -512,8 +510,6 @@ impl Settings {
             vibration_ms: 10,
             sound_enabled: false,
             sound_style: "1".into(),
-            erase_slow_at: 1.0,
-            erase_fast_at: 3.0,
             erase_full_at: 4.5,
             key_height_dp: 56,
             bar_height_dp: 44,
@@ -1156,11 +1152,9 @@ impl Settings {
                 value.clone_from(def);
             }
         }
-        // Body gumy: konecna cisla, po sobe a s odstupem aspon 0,3 klavesy.
-        let point = |v: f32, def: f32, min: f32, max: f32| ((if v.is_finite() { v } else { def }).clamp(min, max) * 100.0).round() / 100.0;
-        self.erase_slow_at = point(self.erase_slow_at, d.erase_slow_at, 0.3, 6.0);
-        self.erase_fast_at = point(self.erase_fast_at, d.erase_fast_at, self.erase_slow_at + 0.3, 7.0);
-        self.erase_full_at = point(self.erase_full_at, d.erase_full_at, self.erase_fast_at + 0.3, 8.0);
+        // Hranice gumy: konecne cislo 1 az 8 klaves.
+        let full = if self.erase_full_at.is_finite() { self.erase_full_at } else { d.erase_full_at };
+        self.erase_full_at = (full.clamp(1.0, 8.0) * 100.0).round() / 100.0;
         if self.sound_style != "1" && self.sound_style != "2" {
             self.sound_style = "1".into();
         }
@@ -2124,7 +2118,7 @@ mod tests {
     /// bud ve `STYLE_KEYS` / `SHARE_EXTRA_KEYS`, nebo tady - jinak test selze (zapomenuty klic ve stylu).
     const NON_STYLE_KEYS: &[&str] = &[
         "auto_capitalize", "auto_diacritics", "auto_replace", "autocorrect", "autosave_style", "clipboard_enabled", "clipboard_ttl_minutes",
-        "double_space_to_period", "erase_fast_at", "erase_full_at", "erase_slow_at", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
+        "double_space_to_period", "erase_full_at", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
         "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
         "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
         "settings_version", "show_suggestions", "sound_enabled", "sound_style", "style_slots", "swap_mode_enter",
@@ -2133,11 +2127,11 @@ mod tests {
     ];
 
     #[test]
-    fn erase_points_stay_in_order() {
-        let d = Settings::default();
-        assert_eq!((d.erase_slow_at, d.erase_fast_at, d.erase_full_at), (1.0, 3.0, 4.5));
-        let s = Settings::from_json(r#"{"erase_slow_at":9,"erase_fast_at":0,"erase_full_at":1}"#).unwrap();
-        assert_eq!((s.erase_slow_at, s.erase_fast_at, s.erase_full_at), (6.0, 6.3, 6.6));
+    fn erase_limit_is_clamped() {
+        assert_eq!(Settings::default().erase_full_at, 4.5);
+        assert_eq!(Settings::from_json(r#"{"erase_full_at":0}"#).unwrap().erase_full_at, 1.0);
+        let s = Settings::from_json(r#"{"erase_full_at":99,"erase_slow_at":2}"#).unwrap();
+        assert_eq!(s.erase_full_at, 8.0);
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
     }
 

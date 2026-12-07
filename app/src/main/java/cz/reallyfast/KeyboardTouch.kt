@@ -229,16 +229,15 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
 }
 
 /**
- * Geometrie gumy: [poloha prstu na zacatku, zacatek 1. stupne, zacatek 2. stupne, konec osy] v px od vnitrni hrany
- * klavesy smazani dovnitr klavesnice. Body z nastaveni jsou v sirkach sousedni klavesy ze skutecne rady.
+ * Geometrie gumy: [poloha prstu na zacatku, hranice plne rychlosti] v px od vnitrni hrany klavesy smazani dovnitr
+ * klavesnice. Hranice z nastaveni je v sirkach sousedni klavesy ze skutecne rady.
  */
 internal fun KeyboardView.eraseGeometry(k: Key, inwardLeft: Boolean, x: Float): FloatArray {
     val edge = if (inwardLeft) k.x else k.x + k.w
     val next = keys.filter { it !== k && abs(it.y - k.y) < 1f && if (inwardLeft) it.x + it.w <= edge + 1f else it.x >= edge - 1f }
         .minByOrNull { abs(it.x + it.w / 2f - edge) }
     val unit = next?.w ?: unitW
-    val s = RustBridge.settings
-    return floatArrayOf(if (inwardLeft) edge - x else x - edge, s.eraseSlowAt * unit, s.eraseFastAt * unit, s.eraseFullAt * unit)
+    return floatArrayOf(if (inwardLeft) edge - x else x - edge, RustBridge.settings.eraseFullAt * unit)
 }
 
 private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
@@ -256,7 +255,7 @@ private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
     moved = true
     eraseKey = k
     eraseInwardLeft = inwardLeft
-    eraseMax = geo[3]
+    eraseMax = geo[1]
     eraseLook = LOOK_NONE
     prepareErase()
     endPreview()

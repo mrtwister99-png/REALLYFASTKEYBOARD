@@ -442,6 +442,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         offerActionShown = false
         calcShown = false
         slots[1].setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        slotWidth(slots[1], false)
         val tv = slots[1]
         tv.ellipsize = TextUtils.TruncateAt.END
         tv.text = text
@@ -455,6 +456,17 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private var offerActionShown = false
     private var calc: String? = null
     private var calcShown = false
+
+    /** Uzke policko (jen ikona), nebo obycejne se stejnym dilem sirky. */
+    private fun slotWidth(tv: TextView, narrow: Boolean) {
+        val lp = tv.layoutParams as LinearLayout.LayoutParams
+        val width = if (narrow) dp(52f) else 0
+        val weight = if (narrow) 0f else 1f
+        if (lp.width == width && lp.weight == weight) return
+        lp.width = width
+        lp.weight = weight
+        tv.layoutParams = lp
+    }
 
     /** Ikona kopirovani (dva listy) jako obsah policka, v barve textu listy. */
     private fun copyIcon(): CharSequence {
@@ -514,6 +526,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         for (i in 0 until 3) {
             val tv = slots[i]
             tv.visibility = if (pair && i == 0) GONE else VISIBLE
+            // Pri vypoctu je kopirovani v uzke bunce vlevo a vysledek ma zbytek sirky.
+            slotWidth(tv, sum != null && i == 1)
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (phone && i == 1) 22f else if (sum != null && i == 2) 20f else 16f)
             tv.ellipsize = TextUtils.TruncateAt.MIDDLE
             val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() || offerShown && i == 1 }

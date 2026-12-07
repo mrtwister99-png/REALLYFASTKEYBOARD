@@ -1670,26 +1670,27 @@ class KeyboardView(context: Context) : View(context) {
         erasePaint.style = Paint.Style.FILL
         erasePaint.color = theme.keySpecial or 0xFF000000.toInt()
         canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
-        // Vlny vyplne jako po uspesnem slovu: 1. stupen oranzovy, 2. cerveny a rychlejsi, navrat modry a opacne.
+        // Vlny vyplne jako po uspesnem slovu: tempo i barva sleduji rychlost mazani, pri navratu opacny smer.
         val q = eraseStrength.coerceIn(0f, 1f)
+        // Barva sleduje rychlost: akcent, oranzova, cervena; turbo cervena, navrat modra.
         val color = when (eraseLook) {
-            LOOK_SLOW -> Theme.blend(theme.accent, ERASE_ORANGE, 0.45f + 0.55f * q)
-            LOOK_FAST -> Theme.blend(ERASE_ORANGE, ERASE_RED, q)
+            LOOK_SLOW -> if (q < 0.5f) Theme.blend(theme.accent, ERASE_ORANGE, q * 2f) else Theme.blend(ERASE_ORANGE, ERASE_RED, q * 2f - 1f)
+            LOOK_FAST -> ERASE_RED
             LOOK_BACK -> Theme.blend(theme.accent, ERASE_BLUE, 0.45f + 0.55f * q)
             else -> theme.accent or 0xFF000000.toInt()
         }
         val strength = when (eraseLook) {
             LOOK_NONE -> 0.35f
             LOOK_FAST -> 1f
-            else -> 0.55f + 0.45f * q
+            else -> 0.45f + 0.55f * q
         }
         var progress = 1f
         var fade = 1f
         if (animate) {
             val now = SystemClock.uptimeMillis()
             val period = when (eraseLook) {
-                LOOK_SLOW -> 900f - 250f * q
-                LOOK_FAST -> 480f - 180f * q
+                LOOK_SLOW -> 1200f - 350f * q
+                LOOK_FAST -> 750f
                 LOOK_BACK -> 700f - 200f * q
                 else -> 1200f
             }

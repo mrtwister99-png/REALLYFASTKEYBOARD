@@ -21,7 +21,9 @@ internal interface EraserEditor {
 
 /** Stav pro barvu linky na natazene klavese. */
 internal const val LOOK_NONE = 0
+/** Maze; sila = podil plne rychlosti. */
 internal const val LOOK_SLOW = 1
+/** Turbo po dlouhem drzeni na maximu. */
 internal const val LOOK_FAST = 2
 internal const val LOOK_BACK = 3
 
@@ -62,12 +64,12 @@ internal class EraserText(private val s: String) {
 }
 
 /**
- * Guma se dvema stupni: za prvnim bodem se mazou znaky po jednom pomalu, za druhym rychle (porad po jednom).
- * Tah zpet text plynule vraci.
+ * Guma s plynulou rychlosti: cim dal od klavesy smazani, tim rychleji se mazou znaky po jednom (od nuly do 100 %
+ * na hranici). Kdyz prst zustane na maximu dlouho, zrychli se jeste mnohonasobne. Tah zpet text plynule vraci.
  *
- * `geo` = [pocatecni poloha prstu (zaporna, na klavese smazani), zacatek 1. stupne, zacatek 2. stupne, konec osy]
- * v px od vnitrni hrany klavesy dovnitr klavesnice. `startCut` = kolik znaku z `before` je ted v editoru
- * (mene nez cele, kdyz uz drzeni pred tahem neco smazalo).
+ * `geo` = [pocatecni poloha prstu (zaporna, na klavese smazani), hranice 100 %] v px od vnitrni hrany klavesy
+ * dovnitr klavesnice. `startCut` = kolik znaku z `before` je ted v editoru (mene nez cele, kdyz uz drzeni pred
+ * tahem neco smazalo).
  */
 internal class EraserSession(
     private val editor: EraserEditor,
@@ -86,26 +88,31 @@ internal class EraserSession(
     private var returning = false
     private var extreme = geo[0]
     private var finger = geo[0]
-    private var stage = LOOK_NONE
-    private var stageSince = 0L
-    private var next = -1L
+    /** Kdy se naposled mazalo (nebo mazani zacalo) a odkdy je prst na maximu (-1 = neni). */
+    private var last = -1L
+    private var maxSince = -1L
     /** Poloha prstu a rozsah textu v okamziku obratky zpet. */
     private var turnAt = 0f
     private var turnCut = startCut
+    private var turbo = false
 
     override val expectedBefore: String get() = before.substring(0, cut)
     override val expectedAfter: String get() = after
-    override val look: Int get() = if (returning) LOOK_BACK else stage
+    override val look: Int
+        get() = when {
+            returning -> LOOK_BACK
+            speed() <= 0f -> LOOK_NONE
+            turbo -> LOOK_FAST
+            else -> LOOK_SLOW
+        }
+
+    /** Podil plne rychlosti podle polohy prstu, 0..1. */
+    private fun speed(): Float = if (geo[1] <= 0f) 0f else (finger / geo[1]).coerceIn(0f, 1f)
 
     override fun strength(now: Long): Float {
-        fun part(v: Float, from: Float, to: Float) = if (to <= from) 1f else ((v - from) / (to - from)).coerceIn(0f, 1f)
-        if (returning) return part(turnAt - finger, 0f, turnAt - geo[0])
-        // Linka sili s drahou prstu i s dobou, po kterou ve stupni zustava.
-        return when (stage) {
-            LOOK_SLOW -> max(part(finger, geo[1], geo[2]), part((now - stageSince).toFloat(), 0f, GROW_MS))
-            LOOK_FAST -> max(part(finger, geo[2], geo[3]), part((now - stageSince).toFloat(), 0f, GROW_MS))
-            else -> 0f
-        }
+        if (!returning) return speed()
+        val span = turnAt - geo[0]
+        return if (span <= 1f) 1f else ((turnAt - finger) / span).coerceIn(0f, 1f)
     }
 
     private fun show(newCut: Int) {
@@ -117,9 +124,14 @@ internal class EraserSession(
     }
 
     private fun stop() {
-        next = -1L
-        stage = LOOK_NONE
+        last = -1L
+        maxSince = -1L
+        turbo = false
     }
+
+    /** Za jak dlouho po predchozim smazani prijde dalsi (ms). */
+    private fun interval(): Long =
+        if (turbo) TURBO_EVERY_MS else (1000f / (FULL_PER_SECOND * speed())).toLong().coerceIn(1000L / FULL_PER_SECOND.toLong(), SLOWEST_MS)
 
     override fun move(u: Float, now: Long): Long {
         finger = u
@@ -144,38 +156,37 @@ internal class EraserSession(
             val span = turnAt - geo[0]
             val back = if (span <= 1f) 1f else ((turnAt - u) / span).coerceIn(0f, 1f)
             show(max(cut, text.ceil(turnCut + ((before.length - turnCut) * back + 0.5f).toInt())))
+        } else if (speed() > 0f) {
+            if (last < 0) last = now
+            if (speed() >= 1f) {
+                if (maxSince < 0) maxSince = now
+            } else {
+                maxSince = -1L
+                turbo = false
+            }
         } else {
-            val now2 = when {
-                u >= geo[2] -> LOOK_FAST
-                u >= geo[1] -> LOOK_SLOW
-                else -> LOOK_NONE
-            }
-            if (now2 != stage) {
-                stage = now2
-                stageSince = now
-                next = when (now2) {
-                    LOOK_SLOW -> now + SLOW_FIRST_MS
-                    LOOK_FAST -> now + FAST_EVERY_MS
-                    else -> -1L
-                }
-            }
+            stop()
         }
         return delay(now)
     }
 
     override fun tick(now: Long): Long {
-        if (!returning && next >= 0 && now >= next) {
-            show(text.previous(cut))
-            next = if (cut <= 0) -1L else now + if (stage == LOOK_FAST) FAST_EVERY_MS else SLOW_EVERY_MS
+        if (!returning && last >= 0 && cut > 0) {
+            if (maxSince >= 0 && now - maxSince >= TURBO_AFTER_MS) turbo = true
+            if (now - last >= interval()) {
+                var next = text.previous(cut)
+                // Turbo maze po vice znacich najednou (porad po celych znacich).
+                if (turbo) repeat(TURBO_CHARS - 1) { next = text.previous(next) }
+                show(next)
+                last = now
+            }
         }
         return delay(now)
     }
 
-    private fun delay(now: Long): Long = if (next < 0) -1L else max(1L, next - now)
+    private fun delay(now: Long): Long = if (returning || last < 0 || cut <= 0) -1L else max(1L, last + interval() - now)
 
-    override fun release() {
-        next = -1L
-    }
+    override fun release() = stop()
 
     override fun restoreAll() {
         stop()
@@ -183,10 +194,12 @@ internal class EraserSession(
     }
 
     companion object {
-        const val SLOW_FIRST_MS = 160L
-        const val SLOW_EVERY_MS = 220L
-        const val FAST_EVERY_MS = 45L
-        private const val GROW_MS = 1500f
+        /** Plna rychlost (znaku za sekundu), nejdelsi pauza u zacatku a turbo po dlouhem drzeni na maximu. */
+        const val FULL_PER_SECOND = 20f
+        const val SLOWEST_MS = 700L
+        const val TURBO_AFTER_MS = 5000L
+        const val TURBO_EVERY_MS = 25L
+        const val TURBO_CHARS = 4
     }
 }
 
@@ -202,7 +215,7 @@ internal class EraserSelectionSession(
 
     override val expectedBefore: String get() = before
     override val expectedAfter: String get() = after
-    override val look: Int get() = if (gone) LOOK_FAST else LOOK_NONE
+    override val look: Int get() = if (gone) LOOK_SLOW else LOOK_NONE
     override fun strength(now: Long): Float = 1f
 
     private fun show(newGone: Boolean) {

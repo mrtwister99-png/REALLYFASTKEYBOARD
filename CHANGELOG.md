@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.110 – 2026-12-07
+Mazání tahem zrychluje plynule od 0 do 100 % (výchozí u písmene C, ve Swipe jeden bod) a po 5 s na maximu mnohem víc, červené vlny jsou pomalejší a u výsledku výpočtu je kopírování v úzké buňce a výsledek v široké.
+
 ## 1.109 – 2026-12-07
 Natažená klávesa ⌫ se místo komet plní vlnami jako po úspěšném slovu: při mazání zprava doleva, při návratu opačně.
 
