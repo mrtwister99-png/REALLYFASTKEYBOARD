@@ -502,13 +502,13 @@
     <string name="sound_style_2">Sound 2</string>
     <string name="macro_help_cd">How to create a macro</string>
     <string name="macro_help_title">How macros work</string>
-    <string name="macro_help_intro">A macro is a piece of text the keyboard types for you, like an account number. I\'ll show you how to create one and how to use it.</string>
+    <string name="macro_help_intro">A macro is a piece of text the keyboard types for you: an account number, an address or a greeting. Every macro has a name, a text and an optional command. First I\'ll show you how to create one, then how to use it.</string>
     <string name="macro_help_s1">1. Type what it is into the name.</string>
     <string name="macro_help_s2">2. Type the text to insert.</string>
     <string name="macro_help_s3">3. The command is a short word that calls the macro. Start it with a slash, like /iban.</string>
     <string name="macro_help_s4">4. Confirm with OK.</string>
     <string name="macro_help_use">Now use it: type your command anywhere and press space…</string>
-    <string name="macro_help_done">…and the command turns into the saved text. Done!</string>
+    <string name="macro_help_done">…and the command turned into the saved text. It works like this in every app.</string>
     <string name="macro_help_label_name">Name</string>
     <string name="macro_help_label_text">Text</string>
     <string name="macro_help_label_cmd">Command</string>
@@ -530,4 +530,7 @@
     <string name="clip_tab_emails">Emails</string>
     <string name="clip_tab_phones">Phones</string>
     <string name="clip_tab_numbers">Numbers</string>
+    <string name="macro_help_result">The macro is saved. It is named IBAN, has the account number as text and the command /iban to call it.</string>
+    <string name="macro_help_next">Continue</string>
+    <string name="macro_help_finish">Done</string>
 </resources>

@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.100 – 2026-12-07
+Návod k makrům má tři stránky s tlačítkem Pokračovat (co je makro, jak se vytvoří, jak se použije), plus v liště je tenčí a vybrané volby (CZ / EN, písma, hlasové povely) mají zase obrys.
+
 ## 1.99 – 2026-12-07
 Posuvníky mají mezeru mezi čtverečkem a linkou, zkopírovaný telefon, odkaz a e-mail v liště nabídnou chytrou akci (do kontaktů, sdílet, napsat) a panel schránky má záložky Poslední, Připnuté, Odkazy, E-maily, Telefony a Čísla.
 

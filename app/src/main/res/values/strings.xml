@@ -502,13 +502,13 @@
     <string name="sound_style_2">Zvuk 2</string>
     <string name="macro_help_cd">Jak vytvořit makro</string>
     <string name="macro_help_title">Jak na makra</string>
-    <string name="macro_help_intro">Makro je kousek textu, který klávesnice vloží za tebe, třeba číslo účtu. Ukážu ti, jak ho vytvoříš a jak ho pak používáš.</string>
+    <string name="macro_help_intro">Makro je kousek textu, který klávesnice vloží za tebe: třeba číslo účtu, adresu nebo pozdrav. Každé makro má název, text a volitelný příkaz. Nejdřív ti ukážu, jak ho vytvoříš, a pak, jak ho používáš.</string>
     <string name="macro_help_s1">1. Do názvu napiš, o co jde.</string>
     <string name="macro_help_s2">2. Do textu napiš to, co se má vložit.</string>
     <string name="macro_help_s3">3. Příkaz je krátké slovo, kterým makro zavoláš. Začni ho lomítkem, třeba /iban.</string>
     <string name="macro_help_s4">4. Potvrď tlačítkem OK.</string>
-    <string name="macro_help_use">Teď to použij: kdekoli napiš svůj příkaz a dej mezeru…</string>
-    <string name="macro_help_done">…a příkaz se změní na uložený text. Hotovo!</string>
+    <string name="macro_help_use">Teď ho použij: kdekoli napiš svůj příkaz a dej mezeru…</string>
+    <string name="macro_help_done">…a příkaz se změnil na uložený text. Takhle to funguje ve všech aplikacích.</string>
     <string name="macro_help_label_name">Název</string>
     <string name="macro_help_label_text">Text</string>
     <string name="macro_help_label_cmd">Příkaz</string>
@@ -530,4 +530,7 @@
     <string name="clip_tab_emails">E-maily</string>
     <string name="clip_tab_phones">Telefony</string>
     <string name="clip_tab_numbers">Čísla</string>
+    <string name="macro_help_result">Makro je uložené. Má název IBAN, text s číslem účtu a příkaz /iban, kterým ho zavoláš.</string>
+    <string name="macro_help_next">Pokračovat</string>
+    <string name="macro_help_finish">Hotovo</string>
 </resources>

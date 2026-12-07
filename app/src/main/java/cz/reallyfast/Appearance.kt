@@ -1320,7 +1320,7 @@ repeat(def.levels.size) {
             val onA = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
             for ((i, row) in items.withIndex()) {
                 val on = fonts[i] == cur
-                row.background = rounded(if (on) accent else field, dp(14f).toFloat())
+                row.background = if (on) selectedPill(accent, dp(14f).toFloat()) else rounded(field, dp(14f).toFloat())
                 samples[i].setTextColor(if (on) onA else text)
                 names[i].setTextColor(if (on) onA else dim)
             }
@@ -1473,7 +1473,7 @@ repeat(def.levels.size) {
         val a = accent
         val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         fun paint(p: TextView, on: Boolean) {
-            p.background = rounded(if (on) a else field, dp(12f).toFloat())
+            p.background = if (on) selectedPill(a, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
             p.setTextColor(if (on) onA else text)
         }
         val order = listOf(KeyboardView.MODE_LETTERS, KeyboardView.MODE_SYMBOLS, KeyboardView.MODE_SYMBOLS2)

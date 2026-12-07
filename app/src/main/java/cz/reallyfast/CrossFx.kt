@@ -56,8 +56,9 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         half = minOf(w, h) * 0.34f
         // Plus jako jedna uzavrena kontura: ramena tlusta 0,386 delky, vnejsi rohy zaoblene (tvar podle obrazku), vnitrni ostre.
         val r = half
-        val a = r * 0.193f
-        val q = r * 0.12f
+        // Tenky plus (ramena asi petina delky), aby ladil s ikonami schranky a mikrofonu.
+        val a = r * 0.1f
+        val q = r * 0.05f
         plus.reset()
         plus.moveTo(-a, -r + q)
         plus.quadTo(-a, -r, -a + q, -r)
@@ -92,7 +93,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         canvas.translate(width / 2f, height / 2f)
         canvas.rotate(rot)
         canvas.scale(gs, gs)
-        strokePaint.strokeWidth = 2.0f * d / gs
+        strokePaint.strokeWidth = 1.7f * d / gs
         if (fillP > 0f) {
             // Vypln roste zespoda.
             canvas.save()
@@ -120,7 +121,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         canvas.translate(width / 2f, height / 2f)
         canvas.rotate(rot)
         canvas.scale(gs, gs)
-        strokePaint.strokeWidth = 2.0f * d / gs
+        strokePaint.strokeWidth = 1.7f * d / gs
         // Klidovy obrys pod tim (po dobehnuti zustane jen on).
         strokePaint.color = color
         canvas.drawPath(plus, strokePaint)

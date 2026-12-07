@@ -232,7 +232,7 @@ class SettingsActivity : SettingsScreen() {
             pill.typeface = android.graphics.Typeface.DEFAULT_BOLD
             pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             pill.setTextColor(if (on) onAccent else text)
-            pill.background = rounded(if (on) accent else field, dp(15f).toFloat())
+            pill.background = if (on) selectedPill(accent, dp(15f).toFloat()) else rounded(field, dp(15f).toFloat())
             pill.contentDescription = getString(R.string.ui_language)
             pill.setOnClickListener {
                 if (!on) {

@@ -276,7 +276,7 @@ class VoiceActivity : SubScreen() {
             val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
             for ((i, p) in pills.withIndex()) {
                 val on = ACTIONS[i] == action
-                p.background = rounded(if (on) a else field, dp(12f).toFloat())
+                p.background = if (on) selectedPill(a, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
                 p.setTextColor(if (on) onA else text)
             }
             body.visibility = if (action == "text") View.VISIBLE else View.GONE

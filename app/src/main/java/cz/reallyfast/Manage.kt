@@ -353,10 +353,10 @@ class MacrosActivity : SubScreen() {
     private fun showHelp() {
         val texts = MacroTutorialTexts(
             getString(R.string.macro_help_intro), getString(R.string.macro_help_s1), getString(R.string.macro_help_s2),
-            getString(R.string.macro_help_s3), getString(R.string.macro_help_s4), getString(R.string.macro_help_use),
-            getString(R.string.macro_help_done), getString(R.string.macro_help_label_name), getString(R.string.macro_help_label_text),
-            getString(R.string.macro_help_label_cmd), getString(R.string.macro_help_ok), getString(R.string.macro_help_label_msg),
-            getString(R.string.macro_help_chat),
+            getString(R.string.macro_help_s3), getString(R.string.macro_help_s4), getString(R.string.macro_help_result),
+            getString(R.string.macro_help_use), getString(R.string.macro_help_done), getString(R.string.macro_help_label_name),
+            getString(R.string.macro_help_label_text), getString(R.string.macro_help_label_cmd), getString(R.string.macro_help_ok),
+            getString(R.string.macro_help_label_msg), getString(R.string.macro_help_chat),
         )
         val view = MacroTutorialView(this, texts, MacroTutorialColors(bg, card, field, text, dim, accent))
         val holder = LinearLayout(this)
@@ -365,10 +365,21 @@ class MacrosActivity : SubScreen() {
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.macro_help_title)
             .setView(holder)
-            .setPositiveButton(R.string.macro_help_close, null)
+            .setPositiveButton(R.string.macro_help_next, null)
             .setNeutralButton(R.string.macro_help_replay, null)
+            .setNegativeButton(R.string.macro_help_close, null)
             .show()
-        // Znovu nezavira okno.
+        val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        fun show(page: Int) {
+            view.page = page
+            dialog.setTitle(getString(R.string.macro_help_title) + " " + (page + 1) + "/" + MacroTutorialView.PAGES)
+            next.setText(if (page < MacroTutorialView.PAGES - 1) R.string.macro_help_next else R.string.macro_help_finish)
+        }
+        show(0)
+        // Pokracovat jde na dalsi stranku (na posledni navod zavre), Znovu prehraje aktualni; zadne z nich okno samo nezavre.
+        next.setOnClickListener {
+            if (view.page < MacroTutorialView.PAGES - 1) show(view.page + 1) else dialog.dismiss()
+        }
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { view.restart() }
     }
 
