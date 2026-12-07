@@ -273,6 +273,8 @@ pub struct Settings {
     pub learn_from_typing: bool,
     pub vibration_ms: u32,
     pub sound_enabled: bool,
+    /// Zvuk kláves: "1" = systémový, "2" = vlastní nahrávka kliknutí.
+    pub sound_style: String,
     pub key_height_dp: u32,
     pub bar_height_dp: u32,
     pub key_width_dp: u32,
@@ -503,6 +505,7 @@ impl Settings {
             learn_from_typing: true,
             vibration_ms: 10,
             sound_enabled: false,
+            sound_style: "1".into(),
             key_height_dp: 56,
             bar_height_dp: 44,
             key_width_dp: 0,
@@ -1141,6 +1144,9 @@ impl Settings {
             if value != "grad" && value != "next" {
                 value.clone_from(def);
             }
+        }
+        if self.sound_style != "1" && self.sound_style != "2" {
+            self.sound_style = "1".into();
         }
         fix_optional_color(&mut self.tap_text_color2);
         fix_optional_color(&mut self.outline_tap_color2);
@@ -2097,10 +2103,17 @@ mod tests {
         "double_space_to_period", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
         "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
         "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
-        "settings_version", "show_suggestions", "sound_enabled", "style_slots", "swap_mode_enter",
+        "settings_version", "show_suggestions", "sound_enabled", "sound_style", "style_slots", "swap_mode_enter",
         "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "vibration_ms",
         "voice_button", "voice_input", "voice_silence_ds",
     ];
+
+    #[test]
+    fn sound_style_is_validated() {
+        assert_eq!(Settings::default().sound_style, "1");
+        assert_eq!(Settings::from_json(r#"{"sound_style":"2"}"#).unwrap().sound_style, "2");
+        assert_eq!(Settings::from_json(r#"{"sound_style":"x"}"#).unwrap().sound_style, "1");
+    }
 
     #[test]
     fn every_setting_is_style_or_listed_as_non_style() {

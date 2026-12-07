@@ -40,6 +40,7 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 | `long_press_delay_ms` | `250` | 150 – 500 | Prodleva dlouhého stisku (ms). | Psaní |
 | `vibration_ms` | `10` | 0 – 50 | Délka vibrace při stisku (ms), 0 = bez vibrace. | Psaní |
 | `sound_enabled` | `false` | zap / vyp | Systémový zvuk kláves; v tichém režimu a na vibrace není slyšet. | Psaní |
+| `sound_style` | `1` | `1` / `2` | Zvuk kláves: 1 = systémový, 2 = vlastní nahrávka kliknutí (16 krátkých vzorků v `res/raw/key2_*.wav`, při stisku se vybere jiný). | Psaní → Odezva |
 | `voice_input` | `true` | zap / vyp | Diktování podržením Enteru. | Hlas |
 | `voice_silence_ds` | `0` | 0 nebo 5 – 50 | Ticho před koncem promluvy při diktování v desetinách sekundy; 0 = výchozí chování služby rozpoznávání (některé služby hodnotu ignorují). | Hlas |
 | `voice_button` | `true` | zapnuto / vypnuto | Diktování tlačítkem s mikrofonem v liště vedle schránky (nezávisle na podržení Enteru, které řídí `voice_input`). | Hlas |

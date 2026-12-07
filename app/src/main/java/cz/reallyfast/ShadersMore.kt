@@ -63,13 +63,14 @@ class OrbitFx : ShaderFx(SRC) {
 }
 
 /**
- * Duch: tri dozvuky (obrysy) za klavesou, kazdy o `step` ms pozdeji, rostou a miznou; licha ma barvu `c2`, suda `c1`.
+ * Duch: ctyri dozvuky (obrysy) za klavesou, kazdy o `step` ms pozdeji, rostou a miznou; barvu `c1` nebo `c2` urcuje bit v `mask`.
  * Vse jednim pruchodem shaderu pres plochu kolem klavesy.
  */
 class GhostFx : ShaderFx(SRC) {
 
     /** `gt` je cas od klepnuti v ms, `ms` doba jednoho dozvuku, `step` zpozdeni dalsiho; plocha = klavesa zvetsena o `pad`. */
-    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, gt: Float, ms: Float, step: Float, c1: Int, c2: Int, dens: Float) {
+    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, gt: Float, ms: Float, step: Float, c1: Int, c2: Int, dens: Float, mask: Float) {
+        shader.setFloatUniform("mask", mask)
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("pad", pad)
         shader.setFloatUniform("rad", fitRadius(radius, w, h, pad))
@@ -91,6 +92,7 @@ class GhostFx : ShaderFx(SRC) {
             uniform float ms;
             uniform float stp;
             uniform float dens;
+            uniform float mask;
             uniform float3 c1;
             uniform float3 c2;
 
@@ -99,11 +101,18 @@ class GhostFx : ShaderFx(SRC) {
                 float2 q0 = fc - hs;
                 float3 col = float3(0.0);
                 float acc = 0.0;
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < 4; i++) {
                     float e = float(i);
                     float q = (gt - e * stp) / ms;
                     if (q > 0.0 && q < 1.0) {
-                        float grow = (2.5 + 3.5 * (e + 1.0)) * dens * q;
+                        // Prvni puls roste plynuleji (zpomalene) a plynule se objevi; dalsi se objevuji rychleji.
+                        float qg = q;
+                        float fin = smoothstep(0.0, 0.12, q);
+                        if (i == 0) {
+                            qg = 1.0 - (1.0 - q) * (1.0 - q);
+                            fin = smoothstep(0.0, 0.3, q);
+                        }
+                        float grow = (2.5 + 3.5 * (e + 1.0)) * dens * qg;
                         float2 kh = hs - pad + grow;
                         float r = rad + grow;
                         float2 b = abs(q0) - kh + r;
@@ -111,10 +120,11 @@ class GhostFx : ShaderFx(SRC) {
                         float hw = dens;
                         float line = 1.0 - smoothstep(hw - 0.7, hw + 0.7, abs(d));
                         float glow = exp(-abs(d) / (3.0 * dens)) * 0.3;
-                        float fade = (1.0 - q) * (1.0 - q) * 0.75;
+                        float fade = (1.0 - q) * (1.0 - q) * 0.75 * fin;
                         float al = clamp((line + glow) * fade, 0.0, 1.0);
                         float3 ec = c1;
-                        if (mod(e, 2.0) > 0.5) ec = c2;
+                        // Kazda vlna ma svou nahodne vybranou barvu z obou (bit `e` v masce).
+                        if (mod(floor(mask / exp2(e)), 2.0) > 0.5) ec = c2;
                         col += ec * al;
                         acc += al;
                     }

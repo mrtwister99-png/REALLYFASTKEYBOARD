@@ -317,6 +317,59 @@ class MacrosActivity : SubScreen() {
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
+        addHelpButton()
+    }
+
+    /** Kulate "?" vpravo dole: otevre animovanou ukazku, jak se makro vytvari a pouziva. */
+    private fun addHelpButton() {
+        val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) ?: return
+        (scroll.parent as? ViewGroup)?.removeView(scroll)
+        val frame = android.widget.FrameLayout(this)
+        frame.addView(scroll, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+        val help = label("?", 24f, onAccent)
+        help.gravity = Gravity.CENTER
+        help.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        help.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(accent)
+        }
+        help.elevation = dp(6f).toFloat()
+        help.contentDescription = getString(R.string.macro_help_cd)
+        help.setOnClickListener { showHelp() }
+        val lp = android.widget.FrameLayout.LayoutParams(dp(54f), dp(54f), Gravity.BOTTOM or Gravity.END)
+        lp.setMargins(0, 0, dp(20f), dp(20f))
+        frame.addView(help, lp)
+        // Tlacitko nesmi lezet pod systemovou listou.
+        frame.setOnApplyWindowInsetsListener { _, insets ->
+            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+            lp.setMargins(0, 0, dp(20f) + bars.right, dp(20f) + bars.bottom)
+            help.layoutParams = lp
+            insets
+        }
+        setContentView(frame)
+    }
+
+    private fun showHelp() {
+        val texts = MacroTutorialTexts(
+            getString(R.string.macro_help_intro), getString(R.string.macro_help_s1), getString(R.string.macro_help_s2),
+            getString(R.string.macro_help_s3), getString(R.string.macro_help_s4), getString(R.string.macro_help_use),
+            getString(R.string.macro_help_done), getString(R.string.macro_help_label_name), getString(R.string.macro_help_label_text),
+            getString(R.string.macro_help_label_cmd), getString(R.string.macro_help_ok), getString(R.string.macro_help_label_msg),
+            getString(R.string.macro_help_chat),
+        )
+        val view = MacroTutorialView(this, texts, MacroTutorialColors(bg, card, field, text, dim, accent))
+        val holder = LinearLayout(this)
+        holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
+        holder.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.macro_help_title)
+            .setView(holder)
+            .setPositiveButton(R.string.macro_help_close, null)
+            .setNeutralButton(R.string.macro_help_replay, null)
+            .show()
+        // Znovu nezavira okno.
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { view.restart() }
     }
 
     private fun refresh() {

@@ -69,6 +69,7 @@ class KeyboardView(context: Context) : View(context) {
         /** Cas klepnuti pro efekt Duch (dozvuk), 0 = zadny. */
         var ghostAt = 0L
         var ghostCol2 = 0
+        var ghostMask = 0
         /** Efekt Obvod: cas klepnuti (0 = nic) a nahodny bod startu na obrysu (0..1 delky obvodu). */
         var orbitAt = 0L
         var orbitStart = 0f
@@ -259,7 +260,7 @@ class KeyboardView(context: Context) : View(context) {
         private const val PASSED_FADE_MS = 500f
         private const val GHOST_MS = 800L
         private const val GHOST_STEP_MS = 110L
-        private const val GHOST_ECHOES = 3
+        private const val GHOST_ECHOES = 4
         // Efekt Obvod: obrys o 2 dp tlustsi probehne obvodem od nahodneho bodu (RUN), chvili drzi (HOLD) a zhasne (FADE).
         private const val ORBIT_RUN_MS = 1000L
         private const val ORBIT_HOLD_MS = 200L
@@ -1172,6 +1173,14 @@ class KeyboardView(context: Context) : View(context) {
         null
     }
 
+    /** Duch: kazda ze ctyr vln dostane nahodne jednu ze dvou barev (bez druhe barvy vsechny barvu efektu). */
+    internal fun startGhost(k: Key, at: Long) {
+        k.neonCol = neon
+        k.ghostCol2 = otherNeon(neon)
+        k.ghostMask = if (k.ghostCol2 == neon) 0 else random.nextInt(16)
+        k.ghostAt = at
+    }
+
     internal fun otherNeon(first: Int): Int {
         if (neon2 == 0 && !neon2Rainbow) return first
         return if (first == neon) (if (neon2Rainbow) rainbow(random.nextFloat()) else neon2) else neon
@@ -1998,11 +2007,12 @@ class KeyboardView(context: Context) : View(context) {
         }
         if (fillSide >= 0 && frameFillAlpha > 0f) {
             // Vybarveni (shader): klavesa se zleva / zprava / zdola / shora zaplni barvou z 0 na 100 %, pak vybledne.
-            fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt())
+            val fillC2 = if (doneGrad && !glowRainbow && glowCol2 != 0) glowCol2 else gCol
+            fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt(), (fillC2 and 0x00FFFFFF) or 0xFF000000.toInt(), keyDir)
         }
 
         keyOverlay(canvas, traceKeyShader, keyTraceA, cx, cy, hw, hh, radius)
-        keyOverlay(canvas, doneKeyShader, keyDoneA, cx, cy, hw, hh, radius)
+        if (fillSide < 0) keyOverlay(canvas, doneKeyShader, keyDoneA, cx, cy, hw, hh, radius)
 
         // Doznivani barvy po projeti tahem a po klepnuti: spolecne pro znak i obrys (bez alokace).
         var passedFade = 0f
@@ -2435,7 +2445,7 @@ class KeyboardView(context: Context) : View(context) {
                 val ghh = k.h / 2f - padY
                 val gn = if (k.neonCol != 0) k.neonCol else neon
                 val gc2 = if (k.ghostCol2 != 0) k.ghostCol2 else gn
-                gfx2.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, gt.toFloat(), GHOST_MS.toFloat(), GHOST_STEP_MS.toFloat(), gn, gc2, density)
+                gfx2.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, gt.toFloat(), GHOST_MS.toFloat(), GHOST_STEP_MS.toFloat(), gn, gc2, density, k.ghostMask.toFloat())
             }
         }
     }
@@ -3289,9 +3299,7 @@ class KeyboardView(context: Context) : View(context) {
                 } else if (glitchEffect) {
                     startGlitch(k, now)
                 } else if (ghostEffect) {
-                    k.neonCol = nextNeon()
-                    k.ghostCol2 = otherNeon(k.neonCol)
-                    k.ghostAt = now
+                    startGhost(k, now)
                 } else if (orbitEffect) {
                     k.neonCol = nextNeon()
                     k.orbitStart = random.nextFloat()

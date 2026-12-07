@@ -118,9 +118,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal val suggestionUpdate = Runnable { refreshSuggestions() }
     private val settingsListener: () -> Unit = { applySettings() }
     private var clipboard: ClipboardManager? = null
+    /** Prave zkopirovany text nabizeny v liste a kdy se zkopiroval; zmizi po vlozeni, pri psani a po dvou minutach. */
+    internal var clipOffer: String? = null
+    internal var clipOfferAt = 0L
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { captureClipboard() }
     private var vibrator: Vibrator? = null
     private var audio: AudioManager? = null
+    private var clicks: KeyClicks? = null
 
     internal val settings: Settings get() = RustBridge.settings
 
@@ -154,6 +158,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         recognizer = null
         RustBridge.listeners.remove(settingsListener)
         clipboard?.removePrimaryClipChangedListener(clipListener)
+        clicks?.release()
+        clicks = null
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -507,7 +513,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onPressFeedback(key: KeyboardView.Key) {
         val s = settings
         if (s.vibrationMs > 0) vibrate(s.vibrationMs.toLong())
-        if (s.soundEnabled) {
+        if (s.soundEnabled && s.soundStyle == "2") {
+            try {
+                (clicks ?: KeyClicks(this).also { clicks = it }).play(key.kind)
+            } catch (_: Throwable) {
+                // zvuk neni kriticky
+            }
+        } else if (s.soundEnabled) {
             val fx = when (key.kind) {
                 KeyboardView.KIND_BACKSPACE -> AudioManager.FX_KEYPRESS_DELETE
                 KeyboardView.KIND_SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
@@ -1256,6 +1268,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     override fun onClipPaste(text: String) {
+        clipOffer = null
+        bar?.setOffer(null)
         val ic = currentInputConnection ?: return
         flushSwipeLearning()
         commitComposing(ic)
@@ -1305,7 +1319,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             val extras = clip.description?.extras
             if (extras != null && extras.getBoolean("android.content.extra.IS_SENSITIVE", false)) return
             val text = clip.getItemAt(0)?.text?.toString() ?: return
-            RustBridge.clipAdd(text)
+            // Co jadro nevzalo (heslo, kod), se nenabizi; jinak se text nabidne k vlozeni primo v liste.
+            if (RustBridge.clipAdd(text) && ClipOffer.usable(text)) {
+                clipOffer = text
+                clipOfferAt = SystemClock.uptimeMillis()
+                handler.post { scheduleSuggestions() }
+            }
         } catch (_: Throwable) {
             // Schranka nemusi byt dostupna (klavesnice neni aktivni) - ignorovat.
         }

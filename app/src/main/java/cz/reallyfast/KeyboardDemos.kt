@@ -310,7 +310,7 @@ fun KeyboardView.demoNeon(word: String = "ahoj") {
             for (ch in word) {
                 val k = demoKeyFor(ch)
                 if (k != null && n < 6) {
-                    if (glitchEffect) startGlitch(k, now + n * 140L) else if (ghostEffect) { k.neonCol = nextNeon(); k.ghostCol2 = otherNeon(k.neonCol); k.ghostAt = now + n * 140L } else if (orbitEffect) { k.neonCol = nextNeon(); k.orbitStart = random.nextFloat(); k.orbitAt = now + n * 140L } else if (popEffect) { k.neonCol = nextNeon(); k.popSeed = random.nextFloat() * 2f * PI.toFloat(); k.popAt = now + n * 140L } else if (plasmaEffect) { k.neonCol = nextNeon(); k.plasmaX = 0.5f; k.plasmaY = 0.5f; k.plasmaAt = now + n * 140L } else if (cutEffect) { k.neonCol = nextNeon(); k.cutTilt = (random.nextFloat() - 0.5f) * 50f; k.cutAt = now + n * 140L } else { k.neonCol = nextNeon(); k.neonAt = now }
+                    if (glitchEffect) startGlitch(k, now + n * 140L) else if (ghostEffect) { startGhost(k, now + n * 140L) } else if (orbitEffect) { k.neonCol = nextNeon(); k.orbitStart = random.nextFloat(); k.orbitAt = now + n * 140L } else if (popEffect) { k.neonCol = nextNeon(); k.popSeed = random.nextFloat() * 2f * PI.toFloat(); k.popAt = now + n * 140L } else if (plasmaEffect) { k.neonCol = nextNeon(); k.plasmaX = 0.5f; k.plasmaY = 0.5f; k.plasmaAt = now + n * 140L } else if (cutEffect) { k.neonCol = nextNeon(); k.cutTilt = (random.nextFloat() - 0.5f) * 50f; k.cutAt = now + n * 140L } else { k.neonCol = nextNeon(); k.neonAt = now }
                     n++
                 }
             }

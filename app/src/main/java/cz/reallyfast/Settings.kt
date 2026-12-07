@@ -18,6 +18,7 @@ class Settings(val json: JSONObject) {
     val swipeEnabled: Boolean get() = json.optBoolean("swipe_enabled", true)
     val vibrationMs: Int get() = json.optInt("vibration_ms", 10)
     val soundEnabled: Boolean get() = json.optBoolean("sound_enabled", false)
+    val soundStyle: String get() = json.optString("sound_style", "1")
     val keyHeightDp: Int get() = json.optInt("key_height_dp", 56)
     val barHeightDp: Int get() = json.optInt("bar_height_dp", 44).coerceIn(36, 64)
     val keyWidthDp: Int get() = json.optInt("key_width_dp", 0).let { if (it == 0) 0 else it.coerceIn(24, 48) }

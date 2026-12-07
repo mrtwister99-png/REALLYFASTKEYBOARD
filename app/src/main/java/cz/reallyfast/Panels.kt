@@ -234,6 +234,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private val closeButton = CrossFxView(context, true)
     private var words: List<String> = emptyList()
     private var highlighted = -1
+    /** Prave zkopirovany text nabizeny k vlozeni (null = zadny); ukazuje se uprostred listy. */
+    private var offer: String? = null
     /** Zobrazeny stavovy text (null = normalni navrhy); pri zmene motivu se vykresli znovu. */
     private var status: String? = null
 
@@ -257,7 +259,10 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 setPadding(dp(6f), 0, dp(6f), 0)
                 isClickable = true
-                setOnClickListener { words.getOrNull(i)?.let { w -> callbacks.onSuggestionPicked(i, w) } }
+                setOnClickListener {
+                    val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: return@setOnClickListener
+                    if (offerShown && i == 1) callbacks.onClipPaste(w) else callbacks.onSuggestionPicked(i, w)
+                }
                 setOnLongClickListener {
                     if (status != null || words.getOrNull(i) == null) return@setOnLongClickListener false
                     showMore(this, callbacks.onMoreSuggestions(i))
@@ -422,6 +427,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         slots[0].visibility = GONE
         slots[2].visibility = GONE
         for (d in dividers) d.visibility = GONE
+        offerShown = false
         val tv = slots[1]
         tv.ellipsize = TextUtils.TruncateAt.END
         tv.text = text
@@ -431,20 +437,32 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         tv.contentDescription = text
     }
 
-    /** Zobrazi az 3 navrhy; `highlight` = index zvyrazneneho (accent barva), -1 = zadny. */
+    private var offerShown = false
+
+    /** Nabidne zkopirovany text (stitek s popisem); `null` nabidku zrusi. Prekresli se pri dalsim `setSuggestions`. */
+    fun setOffer(text: String?) {
+        offer = text
+    }
+
+    /** Zobrazi az 3 navrhy; `highlight` = index zvyrazneneho (accent barva), -1 = zadny. S nabidkou schranky je uprostred ona. */
     fun setSuggestions(list: List<String>, highlight: Int = -1) {
         hideMore()
         status = null
-        words = list
-        highlighted = highlight
+        // Nabidka plati jen pro nasledujici zobrazeni navrhu (swipe a dalsi stavy ji nepouziji).
+        val clip = offer
+        offer = null
+        offerShown = clip != null
+        words = if (clip != null) listOf(list.getOrNull(0) ?: "", clip, list.getOrNull(1) ?: "").map { it } else list
+        highlighted = if (clip != null) 1 else highlight
         for (d in dividers) d.visibility = VISIBLE
         for (i in 0 until 3) {
             val tv = slots[i]
             tv.visibility = VISIBLE
             tv.ellipsize = TextUtils.TruncateAt.MIDDLE
-            val w = list.getOrNull(i)
-            val changed = (w ?: "") != tv.text.toString()
-            tv.text = w ?: ""
+            val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() || offerShown && i == 1 }
+            val shownText = if (offerShown && i == 1 && w != null) ClipOffer.label(w) else w
+            val changed = (shownText ?: "") != tv.text.toString()
+            tv.text = shownText ?: ""
             if (changed && w != null && RustBridge.settings.animations) {
                 tv.animate().cancel()
                 tv.alpha = 0.3f
@@ -453,13 +471,13 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 tv.alpha = 1f
             }
             tv.isClickable = w != null
-            tv.setTextColor(if (i == highlight) theme.barAccent else theme.barText)
-            tv.contentDescription = w
+            tv.setTextColor(if (i == highlighted) theme.barAccent else theme.barText)
+            tv.contentDescription = shownText
         }
     }
 
     /** Slova prave zobrazena v liste (bez stavoveho textu). */
-    val shownWords: List<String> get() = if (status == null) words else emptyList()
+    val shownWords: List<String> get() = if (status == null && !offerShown) words else emptyList()
 
     fun setClipboardVisible(visible: Boolean) {
         clipButton.visibility = if (visible) VISIBLE else GONE

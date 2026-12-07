@@ -9,8 +9,28 @@ import java.util.Locale
 
 /** Psani: opravy a navrhy, swipe, odezva (vibrace, zvuk, dlouhy stisk) a gesta. */
 class TypingActivity : SettingsScreen() {
+    private var clickPreview: KeyClicks? = null
+
+    override fun onDestroy() {
+        clickPreview?.release()
+        clickPreview = null
+        super.onDestroy()
+    }
+
 
     override fun onSettingUpdated(key: String, value: Any) {
+        // Vyber zvuku: hned ho ukazat.
+        if (key == "sound_style") {
+            if (value == "2") {
+                try {
+                    (clickPreview ?: KeyClicks(this).also { clickPreview = it }).play(KeyboardView.KIND_CHAR)
+                } catch (_: Throwable) {
+                    // zvuk neni dulezity
+                }
+            } else {
+                (getSystemService(AUDIO_SERVICE) as? AudioManager)?.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, 0.6f)
+            }
+        }
         // Zapnuti zvuku pri ztlumenem telefonu: rict hned, proc nebude slyset.
         if (key == "sound_enabled" && value == true) {
             val am = getSystemService(AUDIO_SERVICE) as? AudioManager
@@ -61,6 +81,7 @@ class TypingActivity : SettingsScreen() {
             if (it == 0) getString(R.string.unit_off) else getString(R.string.unit_ms, it)
         }
         switchRow(box, R.string.sound_enabled, "sound_enabled", hintRes = R.string.sound_enabled_hint)
+        choiceRow(box, R.string.sound_style, "sound_style", listOf("1", "2"), listOf(getString(R.string.sound_style_1), getString(R.string.sound_style_2)))
         sliderRow(box, R.string.long_press_delay, "long_press_delay_ms", 150, 500, 1) { getString(R.string.unit_ms, it) }
 
         // Gesta

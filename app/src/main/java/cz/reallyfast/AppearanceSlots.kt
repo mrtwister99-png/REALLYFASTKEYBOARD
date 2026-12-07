@@ -54,9 +54,9 @@ internal fun AppearanceActivity.updateActions() {
     val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
     val canSave = saveEnabled()
     backArrow.outline = text
-    backBtn.background = rounded(field, dp(14f).toFloat())
     // Sdilet a Obnovit: jen obrys kolecka a ikona ve vlastni barve, vzdy bila, nebo cerna, kdyz je pozadi svetle.
     val ringCol = if (Theme.luminance(bg) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+    backBtn.background = rounded(field, dp(14f).toFloat()).apply { setStroke(dp(1.5f), ringCol) }
     val ringBg = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(0)
@@ -71,20 +71,20 @@ internal fun AppearanceActivity.updateActions() {
         setColor(0)
         setStroke(dp(1.5f), ringCol)
     }
-   randomBtn.background = GradientDrawable().apply {
+    randomBtn.background = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
-        setColor(field)
+        setColor(0)
         setStroke(dp(1.5f), ringCol)
     }
-    randomBtn.setTextColor(text)
-    randomIcon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
+    randomBtn.setTextColor(ringCol)
+    randomIcon.setColorFilter(ringCol, PorterDuff.Mode.SRC_IN)
     // Obnovit jde vzdy: vrati vychozi vzhled vybraneho profilu.
     restoreBtn.isEnabled = true
     restoreBtn.alpha = 1f
     saveBtn.isEnabled = canSave
     saveBtn.alpha = if (canSave) 1f else 0.4f
     saveBtn.setTextColor(if (canSave) onA else text)
-    saveBtn.background = rounded(if (canSave) a else field, dp(21f).toFloat())
+    saveBtn.background = rounded(if (canSave) a else field, dp(21f).toFloat()).apply { setStroke(dp(1.5f), ringCol) }
 }
 
 internal fun AppearanceActivity.rememberSlot(i: Int) {

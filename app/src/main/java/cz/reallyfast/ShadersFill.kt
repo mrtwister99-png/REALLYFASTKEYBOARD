@@ -9,13 +9,15 @@ import android.graphics.Canvas
  */
 class FillFx : ShaderFx(SRC) {
 
-    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, side: Int, color: Int) {
+    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, side: Int, color: Int, color2: Int = color, dir: Int = 0) {
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("rad", fitRadius(radius, w, h))
         shader.setFloatUniform("p", p)
         shader.setFloatUniform("a", a)
         shader.setFloatUniform("side", side.toFloat())
         shader.setRgb("c", color)
+        shader.setRgb("c2", color2)
+        shader.setFloatUniform("dir", dir.toFloat())
         area(canvas, left, top, 0f, 0f, w, h)
     }
 
@@ -27,6 +29,8 @@ class FillFx : ShaderFx(SRC) {
             uniform float a;
             uniform float side;
             uniform float3 c;
+            uniform float3 c2;
+            uniform float dir;
 
             half4 main(float2 fc) {
                 float2 hs = size * 0.5;
@@ -49,7 +53,11 @@ class FillFx : ShaderFx(SRC) {
                 float cover = 1.0 - smoothstep(front - 0.12, front, u);
                 float k = (u - front + 0.06) / 0.05;
                 float sheen = exp(-k * k) * (1.0 - p) * 0.5;
-                float3 col = mix(c, float3(1.0), sheen);
+                float gt = n.y;
+                if (dir > 0.5 && dir < 1.5) gt = 1.0 - n.y;
+                if (dir > 1.5 && dir < 2.5) gt = n.x;
+                if (dir > 2.5) gt = 1.0 - n.x;
+                float3 col = mix(mix(c, c2, clamp(gt, 0.0, 1.0)), float3(1.0), sheen);
                 float al = inside * cover * a;
                 return half4(half3(col * al), half(al));
             }

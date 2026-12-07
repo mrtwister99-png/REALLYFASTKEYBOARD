@@ -19,13 +19,23 @@ internal class StyleSlotView(context: Context, private val number: String, priva
         set(value) {
             if (field != value) {
                 field = value
+                alpha = if (value) 1f else DIM
                 invalidate()
             }
         }
     var ring = 0xFF0080FF.toInt()
     private val d = resources.displayMetrics.density
+
+    init {
+        // Neaktivni profily jsou "zhasle", aby bylo na prvni pohled videt, ve kterem jsme.
+        alpha = DIM
+    }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = android.graphics.RectF()
+
+    private companion object {
+        const val DIM = 0.38f
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = if (fixed > 0) fixed else MeasureSpec.getSize(widthMeasureSpec).takeIf { it > 0 } ?: (56f * d).toInt()

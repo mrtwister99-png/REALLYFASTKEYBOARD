@@ -111,6 +111,11 @@ abstract class BaseScreen : Activity() {
         cornerRadius = radius
     }
 
+    /** Vybrana polozka: stejny tenky obrys jako kulicka prepinace (cerny na svetle, bily na tmave barve). */
+    internal fun selectedPill(color: Int, radius: Float) = rounded(color, radius).apply {
+        setStroke(maxOf(1, dp(0.75f)), if (Theme.luminance(color) > 0.5f) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
+    }
+
     protected fun ensureMicrophone() {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             android.widget.Toast.makeText(this, R.string.voice_permission, android.widget.Toast.LENGTH_SHORT).show()

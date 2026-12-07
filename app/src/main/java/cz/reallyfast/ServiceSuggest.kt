@@ -29,6 +29,9 @@ internal fun KeyboardService.refreshSuggestions() {
         return
     }
     voiceStatus = false
+    // Nabidka zkopirovaneho textu: jen kdyz nic nepisu, neni heslo a zkopirovano bylo nedavno.
+    if (composing.isNotEmpty() || passwordField || !useComposing || android.os.SystemClock.uptimeMillis() - clipOfferAt > CLIP_OFFER_MS) clipOffer = null
+    bar.setOffer(clipOffer)
     if (!settings.showSuggestions || passwordField || !useComposing) {
         bar.setSuggestions(emptyList())
         return
@@ -48,6 +51,9 @@ internal fun KeyboardService.refreshSuggestions() {
         bar.setSuggestions(RustBridge.suggest("", before, shift != KeyboardView.SHIFT_OFF))
     }
 }
+
+/** Jak dlouho se zkopirovany text nabizi v liste. */
+private const val CLIP_OFFER_MS = 120_000L
 
 internal fun midWordAt(ic: InputConnection): TapWord? {
     val b = ic.getTextBeforeCursor(REATTACH_MAX + 1, 0)?.toString() ?: return null

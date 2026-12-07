@@ -113,7 +113,9 @@ internal fun AppearanceActivity.buildTap1(box: LinearLayout) {
     colorRow(neonRow, R.string.neon_color, "neon_color")
     val applyNeonRow = {
         val j = RustBridge.settings.json
-        neonRow.visibility = if (j.optBoolean("key_glow") && j.optString("tap_effect") == "paint") View.GONE else View.VISIBLE
+        val effect = if (j.optBoolean("key_glow")) j.optString("tap_effect") else ""
+        // Barvy: tri vzorky v Barvach; Rez barvu nema.
+        neonRow.visibility = if (effect == "paint" || effect == "cut") View.GONE else View.VISIBLE
     }
     applyNeonRow()
     fontPainters.add { applyNeonRow() }
@@ -124,8 +126,17 @@ internal fun AppearanceActivity.buildTap2(box: LinearLayout) {
     val s = section(box, getString(R.string.cat_tap_2))
     colorRow(s, R.string.tap_text_color, "tap_text_color", allowAuto = true)
     colorRow(s, R.string.outline_tap_color, "outline_tap_color", allowAuto = true)
-    // Druha barva efektu: Neon a Duch ji strida, Glitch losuje; Barvy maji dalsi tri barvy; Vybuch a Rez ji pouzivaji take.
-    colorRow(s, R.string.tap_key_color2, "neon_color2", allowAuto = true, allowRainbow = true)
+    // Druha barva efektu: Neon ji strida, Duch ji losuje po vlnach, Glitch losuje; Barvy maji dalsi tri barvy; Rez zadnou barvu nema.
+    val neon2Row = LinearLayout(this)
+    neon2Row.orientation = LinearLayout.VERTICAL
+    s.addView(neon2Row, rowParams())
+    colorRow(neon2Row, R.string.tap_key_color2, "neon_color2", allowAuto = true, allowRainbow = true)
+    val applyNeon2Row = {
+        val j = RustBridge.settings.json
+        neon2Row.visibility = if (j.optBoolean("key_glow") && j.optString("tap_effect") == "cut") View.GONE else View.VISIBLE
+    }
+    applyNeon2Row()
+    fontPainters.add { applyNeon2Row() }
     // Efekt Barvy: prepinac, zda se strida jen tri barvy z I, nebo i dalsi tri odsud.
     val paintOn = { val j = RustBridge.settings.json; j.optBoolean("key_glow") && j.optString("tap_effect") == "paint" }
     val moreBox = LinearLayout(this)

@@ -336,13 +336,16 @@ class AppearanceActivity : SettingsScreen() {
         rnd.gravity = Gravity.CENTER
         rnd.contentDescription = getString(R.string.style_random)
         rnd.setOnClickListener {
-            // Nejdriv se vse tise vyrandomizuje (bez ztlumeni a bez ukazek), az pak se rozbehne animace.
-            randomStyle()
-            shakeIcon(randomIcon)
-            rnd.postDelayed({
-                confetti(rnd)
-                afterRandomDemo()
-            }, 150L)
+            // Potvrzeni: nahodny styl prepise vsechny barvy aktualniho vzhledu, at to nikdo neudela omylem.
+            confirmDialog(getString(R.string.style_random_confirm), getString(R.string.style_random_do), getString(R.string.cancel), false, accent) {
+                // Nejdriv se vse tise vyrandomizuje (bez ztlumeni a bez ukazek), az pak se rozbehne animace.
+                randomStyle()
+                shakeIcon(randomIcon)
+                rnd.postDelayed({
+                    confetti(rnd)
+                    afterRandomDemo()
+                }, 150L)
+            }
         }
         randomBtn = rnd
         val rndLp = LinearLayout.LayoutParams(dp(42f), dp(42f))
@@ -966,7 +969,7 @@ class AppearanceActivity : SettingsScreen() {
     /** Uplne nahodny styl: barvy, tvary klaves a efekty se vylosuji; citelnost textu se hlida jen minimalne. */
     /**
      * Cisty nahodny styl: vzdy nova zakladni paleta (s citelnym textem), efekty a jejich barvy; k tomu nahodny pocet
-     * (jedna az vsechny) skupin uprav navic: tvary, druhe barvy s nahodnym smerem prechodu, cisla, obrysy, barvy po klepnuti a po tahu.
+     * (jedna az vsechny) skupin uprav navic: vsechny barvy (i z Waiting), druhe barvy s nahodnym smerem prechodu, cisla, obrysy, barvy po klepnuti a po tahu.
      * Co nevyjde, se vrati na vychozi (prazdne / top), aby po predchozim stylu nic nezustalo.
      */
     private fun randomStyle() {
@@ -992,7 +995,16 @@ class AppearanceActivity : SettingsScreen() {
             "key_color2", "text_color2", "background_color2", "digit_key_color2", "digit_text_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2",
             "neon_color2", "trail_color2", "glow_color2", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2",
             "hover_text_color", "passed_text_color", "outline_hover_color", "outline_passed_color",
-     "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",        )) m[k] = ""
+     "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
+            "popup_color", "alts_color", "hint_color", "digit_key_color", "digit_text_color", "char_outline_color",
+        )) m[k] = ""
+        // Waiting: zpusob druhych barev a obrys znaku se vrati na vychozi, pripadne se nize vylosuji znovu.
+        m["color2_rest"] = "grad"
+        m["color2_tap"] = "grad"
+        m["color2_swipe"] = "next"
+        m["color2_done"] = "next"
+        m["char_outline"] = false
+        m["swipe_glow"] = true
         for (k in listOf("bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir")) m[k] = "top"
         m["theme"] = "custom"
         m["accent_color"] = hex()
@@ -1009,15 +1021,21 @@ class AppearanceActivity : SettingsScreen() {
         m["trail_color"] = hex()
         // Kazda uprava zvlast (kazda druha barva i kazdy smer prechodu); sance na zarazeni je nahodna: od jedne po vsechny.
         val items = ArrayList<() -> Unit>()
-        items.add { m["key_radius_dp"] = int(2, 22) }
-        items.add { m["key_gap_dp"] = int(0, 10) }
-        items.add { m["row_gap_dp"] = int(0, 16) }
-        items.add { m["key_text_percent"] = int(90, 130) }
+        // Rozlozeni (velikosti, mezery, zaobleni, cislicova rada, oddelovac) se nenahodi: zustava podle uzivatele.
         items.add { m["key_shadow"] = r.nextBoolean() }
         items.add { m["special_outline"] = r.nextBoolean() }
         items.add { m["paint_more"] = r.nextBoolean() }
-        items.add { m["number_divider"] = r.nextBoolean() }
         items.add { m["outline_width_dp"] = int(1, 6) }
+        items.add { m["popup_color"] = hex() }
+        items.add { m["alts_color"] = hex() }
+        items.add { m["hint_color"] = readable() }
+        items.add { m["digit_key_color"] = hex() }
+        items.add { m["digit_text_color"] = readable() }
+        items.add { m["char_outline"] = true; m["char_outline_color"] = hex() }
+        items.add { m["color2_rest"] = pick("grad", "next") }
+        items.add { m["color2_tap"] = pick("grad", "next") }
+        items.add { m["color2_swipe"] = pick("grad", "next") }
+        items.add { m["color2_done"] = pick("grad", "next") }
         items.add { m["key_color2"] = rb(hex()); m["key_grad_dir"] = dir() }
         items.add { m["text_color2"] = rb(readable()); m["text_grad_dir"] = dir() }
         items.add { m["background_color2"] = rb(hex()); m["bg_grad_dir"] = dir() }
