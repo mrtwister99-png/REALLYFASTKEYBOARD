@@ -136,7 +136,7 @@ Podrobný technický popis všech voleb je v [settings.md](settings.md).
 
 ## Schránka
 
-Zkopírovaný text se nabídne přímo v liště nad klávesnicí (klepnutím se vloží). U telefonního čísla se vedle ptá **Do kontaktů?**, u odkazu **Sdílet?** a u e-mailu **Napsat?**. Panel schránky má nahoře záložky **Poslední**, **Připnuté**, **Odkazy**, **E-maily**, **Telefony** a **Čísla** (prázdné se neukazují), položku vložíš klepnutím.
+Zkopírovaný text se nabídne přímo v liště nad klávesnicí (klepnutím se vloží). U telefonního čísla je jen ikona pro vložení a **Do kontaktů**, u odkazu **Sdílet?** a u e-mailu **Napsat?**. Panel schránky má nahoře záložky **Poslední**, **Připnuté**, **Odkazy**, **E-maily**, **Telefony** a **Čísla** (prázdné se neukazují), položku vložíš klepnutím.
 
 ## Kalkulačka v liště
 

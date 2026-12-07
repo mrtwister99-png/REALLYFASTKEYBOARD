@@ -92,12 +92,23 @@ class SettingsActivity : SettingsScreen() {
 
     // ------------------------------------------------------------------ zivotni cyklus
 
+    /** Posune stranku tak, aby cele testovaci pole bylo videt (po prekresleni, az ma novou vysku). */
+    private fun keepVisible(v: View) {
+        v.post { v.requestRectangleOnScreen(android.graphics.Rect(0, 0, v.width, v.height + dp(12f)), false) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         animateTitle = true
         val scroll = ScrollView(this)
         scroll.setBackgroundColor(bg)
-        scroll.fitsSystemWindows = true
+        // Okraje podle systemovych list i otevrene klavesnice, aby se obsah dal posunout nad ni.
+        scroll.setOnApplyWindowInsetsListener { v, insets ->
+            val i = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.ime())
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            testField?.takeIf { it.isFocused }?.let { keepVisible(it) }
+            android.view.WindowInsets.CONSUMED
+        }
         val container = contentColumn()
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(scroll)
@@ -314,11 +325,19 @@ class SettingsActivity : SettingsScreen() {
         test.background = rounded(field, dp(12f).toFloat())
         test.setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
         testField = test
+        // Nejvyse par radku: dal se posouva obsah pole a cele pole zustava nad klavesnici.
+        test.maxLines = 4
+        test.isVerticalScrollBarEnabled = true
+        test.setOnTouchListener { v, _ ->
+            if (v.canScrollVertically(1) || v.canScrollVertically(-1)) v.parent?.requestDisallowInterceptTouchEvent(true)
+            false
+        }
         // Jakmile se zacne psat, obrys pomalu zhasne a napoveda zmizi jako obvykle.
         test.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
             override fun afterTextChanged(e: android.text.Editable?) {
+                keepVisible(test)
                 if (e.isNullOrEmpty()) return
                 typedOnce = true
                 if (blinkTarget === test) fadeOutBlink()

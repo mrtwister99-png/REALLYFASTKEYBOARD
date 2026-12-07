@@ -121,6 +121,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Prave zkopirovany text nabizeny v liste a kdy se zkopiroval; zmizi po vlozeni, pri psani a po dvou minutach. */
     internal var clipOffer: String? = null
     internal var clipOfferAt = 0L
+    private var lastClipStamp = 0L
     /** Prave nabizeny vysledek vypoctu (samostatna nabidka, ne slovni navrh). */
     internal var calcOffer: RustBridge.CalcHit? = null
     /** Poradi vstupniho pole (zmena = jine nebo znovu spustene pole) a bezici natahovaci mazani. */
@@ -470,6 +471,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         updateBarVisibility()
         applyWindowColors()
         updateShift()
+        // Kopie z doby, kdy klavesnice nebezela nebo ji system neohlasil.
+        captureClipboard(changed = false)
         scheduleSuggestions()
         if (!restarting && !passwordField && !dictating && !isFullscreenMode && Tide.swell(this)) {
             handler.postDelayed(ebbRun, 1200L)
@@ -1280,6 +1283,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             clipPanel = it
             content.addView(it, panelParams())
         }
+        captureClipboard(changed = false)
         panel.layoutParams = panelParams()
         panel.refresh()
         keyboard?.visibility = View.GONE
@@ -1391,16 +1395,24 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
      * Citlive polozky (EXTRA_IS_SENSITIVE) a text, ktery vypada jako heslo, se neukladaji
      * (kontrolu hesla dela Rust). Nic se nikam neodesila.
      */
-    private fun captureClipboard() {
+    /** `changed` = vola system pri zkopirovani; jinak dobirani pri zobrazeni, jen kdyz je ve schrance neco noveho. */
+    private fun captureClipboard(changed: Boolean = true) {
         if (!settings.clipboardEnabled) return
         try {
             val clip = clipboard?.primaryClip ?: return
             if (clip.itemCount == 0) return
             val extras = clip.description?.extras
             if (extras != null && extras.getBoolean("android.content.extra.IS_SENSITIVE", false)) return
-            val text = clip.getItemAt(0)?.text?.toString() ?: return
+            val stamp = clip.description?.timestamp ?: 0L
+            if (!changed && (stamp == 0L || stamp == lastClipStamp)) return
+            lastClipStamp = stamp
+            // Nektere aplikace davaji odkaz do schranky jako adresu, ne jako text.
+            val item = clip.getItemAt(0) ?: return
+            val text = item.text?.toString()
+                ?: item.uri?.takeIf { it.scheme == "http" || it.scheme == "https" }?.toString() ?: return
             // Co jadro nevzalo (heslo, kod), se nenabizi; jinak se text nabidne k vlozeni primo v liste.
-            if (RustBridge.clipAdd(text) && ClipOffer.usable(text)) {
+            val fresh = changed || System.currentTimeMillis() - stamp < 120_000L
+            if (RustBridge.clipAdd(text) && ClipOffer.usable(text) && fresh) {
                 clipOffer = text
                 clipOfferAt = SystemClock.uptimeMillis()
                 handler.post { scheduleSuggestions() }

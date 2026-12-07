@@ -517,7 +517,7 @@
     <string name="macro_help_chat">Pošli mi číslo účtu, tady máš muj iban: </string>
     <string name="macro_help_replay">Znovu</string>
     <string name="macro_help_close">Zavřít</string>
-    <string name="clip_act_phone">Do kontaktů?</string>
+    <string name="clip_act_phone">Do kontaktů</string>
     <string name="clip_act_link">Sdílet?</string>
     <string name="clip_act_email">Napsat?</string>
     <string name="clip_q_phone">Je to telefonní číslo. Chceš ho uložit do kontaktů?</string>
@@ -538,4 +538,5 @@
     <string name="erase_axis_hint">Táhni z ⌫ dovnitř klávesnice: od bodu 1 se mažou znaky pomalu, od bodu 2 rychle, tahem zpět se vracejí. Body i konec osy si posuň, jak ti to sedne.</string>
     <string name="erase_axis_values">1. stupeň od %1$s kl. · 2. stupeň od %2$s kl. · konec osy %3$s kl.</string>
     <string name="erase_axis_reset">Výchozí vzdálenosti</string>
+    <string name="clip_paste_cd">Vložit %1$s</string>
 </resources>

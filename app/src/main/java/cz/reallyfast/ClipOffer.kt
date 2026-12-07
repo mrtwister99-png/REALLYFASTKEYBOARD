@@ -5,6 +5,7 @@ object ClipOffer {
     enum class Kind { LINK, EMAIL, PHONE, NUMBER, TEXT }
 
     private val URL = Regex("^(https?://|www\\.)\\S+$", RegexOption.IGNORE_CASE)
+    private val BARE_URL = Regex("^([a-z0-9-]+\\.)+(cz|sk|com|net|org|eu|io|info|de|uk|app|dev|me|tv|be|ly|gl|co)([/?#]\\S*)?$", RegexOption.IGNORE_CASE)
     private val EMAIL = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
     private val PHONE = Regex("^\\+?[0-9][0-9 ()/-]{6,}$")
     private val IBAN = Regex("^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{10,30}$")
@@ -17,7 +18,7 @@ object ClipOffer {
 
     fun kind(text: String): Kind {
         val t = text.trim().replace(SPACES, " ")
-        if (URL.matches(t)) return Kind.LINK
+        if (URL.matches(t) || BARE_URL.matches(t)) return Kind.LINK
         if (EMAIL.matches(t)) return Kind.EMAIL
         if (PHONE.matches(t) && !t.contains('/')) {
             val digits = t.count { it.isDigit() }
