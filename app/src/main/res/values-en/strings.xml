@@ -177,7 +177,7 @@
 
     <string name="sec_gestures">Gestures</string>
     <string name="gesture_delete_word">Swipe left from ⌫ deletes a word</string>
-    <string name="gesture_space_cursor">Swiping on the space bar moves the cursor</string>
+    <string name="gesture_space_cursor">Swiping on space moves the cursor, holding then swiping selects text</string>
     <string name="gesture_swipe_up_caps">Flick up turns on Caps Lock</string>
     <string name="gesture_swipe_down_hide">Flick down hides the keyboard</string>
     <string name="gesture_pinch_resize">Pinch resizes the keyboard</string>
@@ -542,6 +542,8 @@
     <string name="clip_paste_cd">Paste %1$s</string>
     <string name="calc_copy_cd">Copy %1$s</string>
     <string name="swipe_count_badge">(%1$d)</string>
+    <string name="swipe_help_tab_write">I · Accents and double letters</string>
+    <string name="swipe_help_tab_erase">II · Swipe to delete</string>
     <string name="swipe_help_title">Demo</string>
     <string name="swipe_help_intro">I. Swipe typing. Slide your finger across the letters of a word. When a letter appears twice in a row or carries an accent, wait on it for a moment. The keyboard then knows what you mean.</string>
     <string name="swipe_help_word1">hello</string>

@@ -18,7 +18,7 @@ internal class SwipeTutorialTexts(
 )
 
 /**
- * Ukazky ve dvou castech: I. psani tahem se zastavenim na pismenu (diakritika, zdvojene pismeno), II. natahovaci
+ * Dve samostatne ukazky: I. psani tahem se zastavenim na pismenu (diakritika, zdvojene pismeno), II. natahovaci
  * mazani a vraceni textu. Stranky: 0 uvod I, 1 a 2 slova, 3 uvod II, 4 mazani. Po dohrani stranka zustane stat,
  * dal se jde tlacitkem Pokracovat (v dialogu). Pri kresleni se nealokuje.
  */
@@ -156,7 +156,7 @@ internal class SwipeTutorialView(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec).takeIf { it > 0 } ?: (320f * d).toInt()
-        setMeasuredDimension(w, (360f * d).toInt())
+        setMeasuredDimension(w, (340f * d).toInt())
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -331,6 +331,8 @@ internal class SwipeTutorialView(
 
     companion object {
         const val PAGES = 5
+        /** Prvni stranka druhe ukazky (mazani). */
+        const val SECOND_PART = 3
         private const val PAD = 16f
         private const val INTRO_SP = 17f
         private const val CAPTION_SP = 14f

@@ -23,7 +23,7 @@ barva kláves a barva pozadí. Stejné volby najdeš i ve Vzhledu a rozložení.
 - **Diakritika:** podrž písmeno (např. `a` → á, `e` → é, ě, `u` → ú, ů). Prodleva dlouhého stisku se dá změnit v *Psaní*.
 - **Mazání:** ⌫ maže a při držení zrychluje.
 - **Dvojitá mezera** vloží tečku a mezeru (lze vypnout).
-- **Jazyk:** podrž mezerník – přepíná se Čeština → English → Čeština · English.
+- **Jazyk:** podrž mezerník a pusť ho bez tahu – přepíná se Čeština → English → Čeština · English.
 - **Čísla a symboly:** `?123` přepne na čísla a symboly (dvě stránky), `ABC` zpět na písmena.
 - **Rychlá nabídka:** podrž `?123` – emoji, schránka, nastavení klávesnice.
 
@@ -50,6 +50,7 @@ Backspace hned po opravě vrátí původní slovo a příště se už neopraví,
 |---|---|
 | tah vlevo z ⌫ | smaže slovo |
 | tah po mezerníku | posouvá kurzor (rychlý švih = o slovo) |
+| podržený mezerník + tah do strany | označuje text po slovech |
 | rychlý švih nahoru | Caps |
 | rychlý švih dolů | schová klávesnici |
 | dva prsty od sebe / k sobě (pinch) | změní výšku klávesnice |
@@ -145,6 +146,13 @@ Zkopírovaný text se nabídne přímo v liště nad klávesnicí (klepnutím se
 ## Kalkulačka v liště
 
 Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se místo návrhů slov ukáže ikona pro zkopírování a **= výsledek**. Klepnutím na výsledek se doplní za výraz (`2+2 = 4`), ikona ho zkopíruje; když píšeš dál, nic se nevkládá. Umí + − × ÷ (i `* /`), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
+
+## Označování textu mezerníkem
+
+Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni doleva nebo doprava: od kurzoru se na tu stranu po slovech označuje text, dokud prst
+držíš. Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
+výběr nejdřív zmenší. Puštěním prstu výběr zůstane. Podržení a puštění bez tahu přepíná jazyk, rychlý tah bez podržení dál hýbe kurzorem.
+V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znacích. Vypíná se volbou posunu kurzoru mezerníkem v nastavení Psaní.
 
 ## Natahovací mazání
 

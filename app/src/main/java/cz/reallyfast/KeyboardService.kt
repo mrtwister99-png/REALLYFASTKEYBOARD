@@ -129,6 +129,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var eraser: EraserGesture? = null
     internal var eraseSnapshot: EraseSnapshot? = null
     internal val eraserTick = Runnable { tickEraser() }
+    internal var selecting: SpaceSelecting? = null
+    internal val selectTick = Runnable { tickSpaceSelect() }
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { captureClipboard() }
     private var vibrator: Vibrator? = null
     private var audio: AudioManager? = null
@@ -501,6 +503,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onFinishInputView(finishingInput: Boolean) {
         // Klavesnice mizi uprostred gesta: vratit vychozi stav, dokud je pole jeste nase.
         cancelEraser()
+        endSpaceSelect()
         calmShoal()
         cancelDictation()
         flushSwipeLearning()
@@ -514,7 +517,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         // Behem gumy se kurzor hybe nasimi zmenami: slova se znovu neskladaji a navrhy se neprepocitavaji.
-        if (eraser != null) return
+        if (eraser != null || selecting != null) return
         // Uzivatel presunul kurzor mimo rozepsane slovo (nebo ho aplikace zrusila): ukoncit skladani.
         // Opozdena zprava po mazani (kandidati jeste nejsou nastaveni) nesmi zrusit prave pripojene slovo.
         val staleAfterReattach = candidatesStart == -1 && newSelStart == reattachEnd && newSelEnd == reattachEnd &&
@@ -603,6 +606,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onEraseEnd() = endEraser()
 
     override fun onEraseCancel() = cancelEraser()
+
+    override fun onSelectMove(offset: Float) = moveSpaceSelect(offset)
+
+    override fun onSelectEnd() = endSpaceSelect()
 
     override fun onKeyTap(key: KeyboardView.Key) {
         if (dictating) cancelDictation() // psani behem diktovani poslech ukonci

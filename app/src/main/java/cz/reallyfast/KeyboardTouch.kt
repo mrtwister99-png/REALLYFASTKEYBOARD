@@ -24,6 +24,7 @@ import cz.reallyfast.KeyboardView.Companion.T_ERASE
 import cz.reallyfast.KeyboardView.Companion.T_MENU
 import cz.reallyfast.KeyboardView.Companion.T_NONE
 import cz.reallyfast.KeyboardView.Companion.T_POPUP
+import cz.reallyfast.KeyboardView.Companion.T_SELECT
 import cz.reallyfast.KeyboardView.Companion.T_SPACE
 import cz.reallyfast.KeyboardView.Companion.T_SWIPE
 import cz.reallyfast.KeyboardView.Companion.T_TAP
@@ -125,6 +126,7 @@ internal fun KeyboardView.cancelTouch() {
         eraseKey = null
         invalidate()
     }
+    if (touchMode == T_SELECT) listener?.onSelectEnd()
     // Nabidka drzena prstem po preruseni dotyku nesmi zustat viset.
     if (!menuSticky) closeMenu()
     handler.removeCallbacks(longPress)
@@ -349,6 +351,11 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             }
         }
         T_ERASE -> moveErase(x)
+        T_SELECT -> {
+            val offset = dx / unitW
+            if (abs(offset) >= SELECT_START) cursorMoved = true
+            listener?.onSelectMove(offset)
+        }
     }
 }
 
@@ -382,6 +389,8 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
             eraseKey = null
             invalidate()
         }
+        // Podrzeni bez tahu do strany prepina jazyk az pri pusteni; po oznacovani zustane vyber.
+        T_SELECT -> if (cursorMoved) l.onSelectEnd() else l.onSpaceLongPress()
         T_SPACE -> if (!cursorMoved && !longPressFired) {
             val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE
             if (g != RustBridge.ACTION_NONE) l.onGestureAction(g) else l.onKeyTap(k)
@@ -419,6 +428,13 @@ internal fun KeyboardView.onLongPress() {
         touchMode = T_VOICE
         listener?.onPressFeedback(k)
         listener?.onVoiceStart()
+        return
+    }
+    if (touchMode == T_SPACE && !moved && RustBridge.settings.gestureSpaceCursor) {
+        // Podrzeny mezernik: od ted tah do strany oznacuje text. Vibrace ohlasi, ze je pripraveno.
+        longPressFired = true
+        touchMode = T_SELECT
+        listener?.onPressFeedback(k)
         return
     }
     if (touchMode == T_SPACE && !moved) {

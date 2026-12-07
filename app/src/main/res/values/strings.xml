@@ -173,7 +173,7 @@
 
     <string name="sec_gestures">Gesta</string>
     <string name="gesture_delete_word">Tah vlevo z ⌫ smaže slovo</string>
-    <string name="gesture_space_cursor">Tah po mezerníku posouvá kurzor</string>
+    <string name="gesture_space_cursor">Tah po mezerníku posouvá kurzor, po podržení označuje text</string>
     <string name="gesture_swipe_up_caps">Švih nahoru zapne Caps Lock</string>
     <string name="gesture_swipe_down_hide">Švih dolů schová klávesnici</string>
     <string name="gesture_pinch_resize">Pinch mění výšku klávesnice</string>
@@ -542,6 +542,8 @@
     <string name="clip_paste_cd">Vložit %1$s</string>
     <string name="calc_copy_cd">Zkopírovat %1$s</string>
     <string name="swipe_count_badge">(%1$d)</string>
+    <string name="swipe_help_tab_write">I · Háčky, čárky, dvě písmena</string>
+    <string name="swipe_help_tab_erase">II · Mazání tahem</string>
     <string name="swipe_help_title">Ukázka</string>
     <string name="swipe_help_intro">I. Psaní tahem. Táhni prstem přes písmena slova. Když má písmeno háček nebo čárku, nebo je ve slově dvakrát za sebou, chvilku na něm počkej. Klávesnice pak pozná, co myslíš.</string>
     <string name="swipe_help_word1">mýdlo</string>

@@ -51,7 +51,7 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `gesture_delete_word` | `true` | zap / vyp | Gesto: tah vlevo z ⌫ smaže slovo. | Psaní |
-| `gesture_space_cursor` | `true` | zap / vyp | Gesto: tah po mezerníku posouvá kurzor. | Psaní |
+| `gesture_space_cursor` | `true` | zap / vyp | Gesto: tah po mezerníku posouvá kurzor; po podržení tah do strany označuje text. | Psaní |
 | `gesture_swipe_up_caps` | `true` | zap / vyp | Gesto: švih nahoru přepne Caps. | Psaní |
 | `gesture_swipe_down_hide` | `true` | zap / vyp | Gesto: švih dolů schová klávesnici. | Psaní |
 | `gesture_pinch_resize` | `true` | zap / vyp | Gesto: pinch mění výšku klávesnice. | Psaní |

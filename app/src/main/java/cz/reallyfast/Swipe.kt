@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Bundle
 import android.view.MotionEvent
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -62,7 +63,23 @@ class SwipeActivity : SubScreen() {
         val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
         val view = SwipeTutorialView(this, texts, colors, RustBridge.settings.json.optString("layout") == "qwerty")
         val holder = LinearLayout(this)
+        holder.orientation = LinearLayout.VERTICAL
         holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
+        // Nahore prepinac dvou samostatnych ukazek: I. psani tahem, II. mazani tahem.
+        val tabRow = LinearLayout(this)
+        val tabs = listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase).mapIndexed { i, res ->
+            val tab = label(getString(res), 13f)
+            tab.gravity = Gravity.CENTER
+            tab.setPadding(dp(6f), dp(8f), dp(6f), dp(8f))
+            tab.minHeight = dp(48f)
+            val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+            if (i > 0) lp.leftMargin = dp(8f)
+            tabRow.addView(tab, lp)
+            tab
+        }
+        val tlp = rowParams()
+        tlp.bottomMargin = dp(8f)
+        holder.addView(tabRow, tlp)
         holder.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.swipe_help_title)
@@ -72,15 +89,27 @@ class SwipeActivity : SubScreen() {
             .setNegativeButton(R.string.macro_help_close, null)
             .show()
         val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         fun show(page: Int) {
             view.page = page
-            val part = if (page < 3) "I" else "II"
-            dialog.setTitle(getString(R.string.swipe_help_title) + " " + part + " (" + (page + 1) + "/" + SwipeTutorialView.PAGES + ")")
-            next.setText(if (page < SwipeTutorialView.PAGES - 1) R.string.macro_help_next else R.string.macro_help_finish)
+            val second = page >= SwipeTutorialView.SECOND_PART
+            val first = if (second) SwipeTutorialView.SECOND_PART else 0
+            val last = if (second) SwipeTutorialView.PAGES - 1 else SwipeTutorialView.SECOND_PART - 1
+            dialog.setTitle(getString(R.string.swipe_help_title) + " (" + (page - first + 1) + "/" + (last - first + 1) + ")")
+            next.setText(if (page < last) R.string.macro_help_next else R.string.macro_help_finish)
+            for ((i, tab) in tabs.withIndex()) {
+                val on = (i == 1) == second
+                tab.background = if (on) selectedPill(accent, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
+                tab.setTextColor(if (on) onAccent else text)
+                tab.isSelected = on
+            }
         }
+        tabs[0].setOnClickListener { show(0) }
+        tabs[1].setOnClickListener { show(SwipeTutorialView.SECOND_PART) }
         show(0)
         next.setOnClickListener {
-            if (view.page < SwipeTutorialView.PAGES - 1) show(view.page + 1) else dialog.dismiss()
+            val end = view.page == SwipeTutorialView.SECOND_PART - 1 || view.page == SwipeTutorialView.PAGES - 1
+            if (end) dialog.dismiss() else show(view.page + 1)
         }
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { view.restart() }
     }

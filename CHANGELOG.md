@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.113 – 2026-12-07
+Podržený mezerník a tah do strany označuje text po slovech (návrat k místu držení označování zastaví, puštění bez tahu dál přepíná jazyk) a ukázky ve Swipe jsou dvě samostatné se záložkami I a II nahoře.
+
 ## 1.112 – 2026-12-07
 Úvodní obrazovka začíná jazykem a zkušebním polem, pod nimi je blok pěti rychlých nastavení „Úroveň nastavení = NECHCI!“ a po aktivaci klávesnice se blok Aktivace přesune úplně dolů.
 

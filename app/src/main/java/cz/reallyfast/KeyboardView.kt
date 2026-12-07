@@ -146,6 +146,9 @@ class KeyboardView(context: Context) : View(context) {
         fun onGestureAction(action: Int)
         fun onCursorSteps(steps: Int)
         fun onSpaceLongPress()
+        /** Po podrzeni mezerniku: vychyleni prstu od mista drzeni v sirkach klavesy (oznacovani textu). */
+        fun onSelectMove(offset: Float) {}
+        fun onSelectEnd() {}
         fun onPinchScale(scale: Float)
         /** Polozka nabidky po dlouhem stisku ?123: 0 = schranka, 1 = nastaveni (emoji jsou jen na podrzeni tlacitka maker). */
         fun onMenuAction(kind: Int, index: Int)
@@ -225,6 +228,8 @@ class KeyboardView(context: Context) : View(context) {
         internal const val T_VOICE = 8
         /** Natahovaci mazani: klavesa smazani se tahne za prstem. */
         internal const val T_ERASE = 9
+        /** Podrzeny mezernik: tah do stran oznacuje text. */
+        internal const val T_SELECT = 10
         /** Podil vlny gumy: nabihani a vydrz (zbytek je vyblednuti), jako u vyplne po slovu. */
         private const val ERASE_IN = 0.5f
         private const val ERASE_HOLD = 0.67f
@@ -3577,7 +3582,7 @@ class KeyboardView(context: Context) : View(context) {
             MotionEvent.ACTION_POINTER_DOWN -> {
                 // Druhy prst: bud rychle psani dvema palci, nebo pinch.
                 if (e.pointerCount == 2 && secondId == -1 && activeId != -1 &&
-                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU && touchMode != T_ERASE) {
+                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU && touchMode != T_ERASE && touchMode != T_SELECT) {
                     val i = e.actionIndex
                     handler.removeCallbacks(longPress)
                     handler.removeCallbacks(repeat)

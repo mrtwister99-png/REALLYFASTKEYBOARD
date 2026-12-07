@@ -173,7 +173,7 @@ internal fun KeyboardService.space() {
         // Mezera uz byla vlozena automaticky za slovem ze swipe / navrhu.
     } else {
         val before = ic.textBefore(2)
-        if (settings.doubleSpaceToPeriod && useComposing && RustBridge.doubleSpacePeriod(before)) {
+        if (settings.doubleSpaceToPeriod && useComposing && ic.getSelectedText(0).isNullOrEmpty() && RustBridge.doubleSpacePeriod(before)) {
             ic.deleteSurroundingText(1, 0)
             ic.commitText(". ", 1)
         } else {
