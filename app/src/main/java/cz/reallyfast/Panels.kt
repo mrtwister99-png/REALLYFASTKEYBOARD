@@ -213,6 +213,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         fun onClipAction(text: String)
         /** Klepnuti na vysledek vypoctu uprostred listy (samostatna akce, ne slovni navrh). */
         fun onCalcPicked()
+        /** Ikona vedle vysledku: zkopiruje ho do schranky. */
+        fun onCalcCopy()
         fun onVoiceClicked()
         /** Podrzeni mikrofonu: rekni povel a vyber, co udela. */
         fun onVoiceLearn()
@@ -266,7 +268,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 isClickable = true
                 setOnClickListener {
                     val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: return@setOnClickListener
-                    if (calcShown && i == 1) callbacks.onCalcPicked()
+                    if (calcShown && i == 1) callbacks.onCalcCopy()
+                    else if (calcShown) callbacks.onCalcPicked()
                     else if (offerShown && i == 1) callbacks.onClipPaste(w)
                     else if (offerActionShown && i == 2) callbacks.onClipAction(words[1])
                     else callbacks.onSuggestionPicked(i, w)
@@ -453,6 +456,16 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private var calc: String? = null
     private var calcShown = false
 
+    /** Ikona kopirovani (dva listy) jako obsah policka, v barve textu listy. */
+    private fun copyIcon(): CharSequence {
+        val icon = context.getDrawable(R.drawable.ic_copy)!!.mutate()
+        icon.setTint(theme.barText)
+        icon.setBounds(0, 0, dp(22f), dp(22f))
+        return android.text.SpannableString(" ").apply {
+            setSpan(android.text.style.ImageSpan(icon, android.text.style.ImageSpan.ALIGN_CENTER), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
     /** Vysledek vypoctu pro nasledujici zobrazeni navrhu (uprostred listy); `null` = zadny. */
     fun setCalc(result: String?) {
         calc = result
@@ -490,21 +503,24 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         } else null
         offerActionShown = action != null
         val phone = clip != null && ClipOffer.kind(clip) == ClipOffer.Kind.PHONE
-        words = if (sum != null) listOf(list.getOrNull(0) ?: "", "= $sum", list.getOrNull(1) ?: "")
+        // Pri vypoctu zadne navrhy slov: jen ikona kopirovani a vysledek.
+        words = if (sum != null) listOf("", sum, "= $sum")
         else if (clip != null) listOf(list.getOrNull(0) ?: "", clip, action ?: list.getOrNull(1) ?: "") else list
-        highlighted = if (sum != null || clip != null) 1 else highlight
+        highlighted = if (sum != null) 2 else if (clip != null) 1 else highlight
         for (d in dividers) d.visibility = VISIBLE
-        // U telefonniho cisla zustane jen ikona pro vlozeni a "Do kontaktu".
-        if (phone) dividers.getOrNull(0)?.visibility = GONE
+        // U telefonniho cisla a vypoctu zustanou jen dve policka (ikona a akce).
+        val pair = phone || sum != null
+        if (pair) dividers.getOrNull(0)?.visibility = GONE
         for (i in 0 until 3) {
             val tv = slots[i]
-            tv.visibility = if (phone && i == 0) GONE else VISIBLE
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (phone && i == 1) 22f else 16f)
+            tv.visibility = if (pair && i == 0) GONE else VISIBLE
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (phone && i == 1) 22f else if (sum != null && i == 2) 20f else 16f)
             tv.ellipsize = TextUtils.TruncateAt.MIDDLE
             val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() || offerShown && i == 1 }
             val shownText = if (offerShown && i == 1 && w != null) (if (phone) PASTE_ICON else ClipOffer.label(w)) else w
-            val changed = (shownText ?: "") != tv.text.toString()
-            tv.text = shownText ?: ""
+            val copy = sum != null && i == 1
+            val changed = copy || (shownText ?: "") != tv.text.toString()
+            tv.text = if (copy) copyIcon() else shownText ?: ""
             if (changed && w != null && RustBridge.settings.animations) {
                 tv.animate().cancel()
                 tv.alpha = 0.3f
@@ -514,7 +530,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             }
             tv.isClickable = w != null
             tv.setTextColor(if (i == highlighted || offerActionShown && i == 2) theme.barAccent else theme.barText)
-            tv.contentDescription = if (offerActionShown && i == 2) clipQuestion(words[1])
+            tv.contentDescription = if (copy) context.getString(R.string.calc_copy_cd, sum)
+            else if (offerActionShown && i == 2) clipQuestion(words[1])
             else if (phone && i == 1) context.getString(R.string.clip_paste_cd, w) else shownText
         }
     }

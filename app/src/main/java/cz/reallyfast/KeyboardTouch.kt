@@ -257,6 +257,7 @@ private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
     eraseInwardLeft = inwardLeft
     eraseMax = geo[3]
     eraseLook = LOOK_NONE
+    prepareErase()
     endPreview()
     return true
 }

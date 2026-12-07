@@ -539,4 +539,5 @@
     <string name="erase_axis_values">Stage 1 from %1$s keys · stage 2 from %2$s keys · axis end %3$s keys</string>
     <string name="erase_axis_reset">Default distances</string>
     <string name="clip_paste_cd">Paste %1$s</string>
+    <string name="calc_copy_cd">Copy %1$s</string>
 </resources>

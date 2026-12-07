@@ -539,4 +539,5 @@
     <string name="erase_axis_values">1. stupeň od %1$s kl. · 2. stupeň od %2$s kl. · konec osy %3$s kl.</string>
     <string name="erase_axis_reset">Výchozí vzdálenosti</string>
     <string name="clip_paste_cd">Vložit %1$s</string>
+    <string name="calc_copy_cd">Zkopírovat %1$s</string>
 </resources>

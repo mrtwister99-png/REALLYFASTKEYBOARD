@@ -1641,6 +1641,15 @@ class KeyboardView(context: Context) : View(context) {
 
     private val erasePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val eraseRect = RectF()
+    private var eraseFx: EraseFx? = null
+    private var erasePhase = 0f
+    private var eraseFrameAt = 0L
+
+    /** Pripravi shader gumy na zacatku gesta (ne pri kresleni). */
+    internal fun prepareErase() {
+        if (eraseFx == null) eraseFx = try { EraseFx() } catch (_: Throwable) { null }
+        eraseFrameAt = SystemClock.uptimeMillis()
+    }
 
     /** Natazena klavesa smazani nad pismeny: vnejsi okraj zustava, vnitrni vede prst o 5 dp. Kresli se jen behem gesta. */
     private fun drawErase(canvas: Canvas) {
@@ -1657,30 +1666,42 @@ class KeyboardView(context: Context) : View(context) {
         erasePaint.style = Paint.Style.FILL
         erasePaint.color = theme.keySpecial or 0xFF000000.toInt()
         canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
+        // Proudici shader: cim dal v 1. stupni oranzovejsi, ve 2. cervenejsi a rychlejsi, pri navratu modrejsi a obracene.
+        val q = eraseStrength.coerceIn(0f, 1f)
+        val color = when (eraseLook) {
+            LOOK_SLOW -> Theme.blend(theme.accent, ERASE_ORANGE, 0.45f + 0.55f * q)
+            LOOK_FAST -> Theme.blend(ERASE_ORANGE, ERASE_RED, q)
+            LOOK_BACK -> Theme.blend(theme.accent, ERASE_BLUE, 0.45f + 0.55f * q)
+            else -> theme.accent or 0xFF000000.toInt()
+        }
+        val now = SystemClock.uptimeMillis()
+        val step = (now - eraseFrameAt).coerceIn(0L, 50L) / 1000f
+        eraseFrameAt = now
+        if (animate) {
+            val speed = when (eraseLook) {
+                LOOK_SLOW -> 1.6f + 1.2f * q
+                LOOK_FAST -> 4f + 3f * q
+                LOOK_BACK -> 2f + 1.5f * q
+                else -> 0.8f
+            }
+            erasePhase = (erasePhase + step * speed) % 1000f
+            // Zije po celou dobu gesta, i kdyz prst stoji.
+            postInvalidateOnAnimation()
+        }
+        val strength = when (eraseLook) {
+            LOOK_NONE -> 0.2f
+            LOOK_FAST -> 0.75f + 0.25f * q
+            else -> 0.35f + 0.65f * q
+        }
+        // Komety leti ke klavese smazani, pri navratu od ni.
+        val towardRight = eraseInwardLeft != (eraseLook == LOOK_BACK)
+        eraseFx?.draw(canvas, eraseRect.left, eraseRect.top, eraseRect.width(), eraseRect.height(), keyRadius, erasePhase, strength, if (towardRight) 1f else -1f, color)
         erasePaint.style = Paint.Style.STROKE
         erasePaint.strokeWidth = max(outlineW, 1.5f * density)
-        erasePaint.color = theme.accent
+        erasePaint.color = color
         canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
-        if (eraseLook != LOOK_NONE) {
-            // Linka vevnitr vedle obrysu: 1. stupen oranzovi, 2. cervena a siri se, zpatecka modra.
-            val q = eraseStrength.coerceIn(0f, 1f)
-            val color = when (eraseLook) {
-                LOOK_SLOW -> alpha(ERASE_ORANGE, 0.3f + 0.7f * q)
-                LOOK_FAST -> Theme.blend(ERASE_ORANGE, ERASE_RED, q)
-                else -> alpha(ERASE_BLUE, 0.3f + 0.7f * q)
-            }
-            val line = density * when (eraseLook) { LOOK_FAST -> 2.5f + 3f * q; else -> 2.5f }
-            val inset = erasePaint.strokeWidth / 2f + 1.5f * density + line / 2f
-            erasePaint.strokeWidth = line
-            erasePaint.color = color
-            eraseRect.inset(inset, inset)
-            val inner = max(0f, keyRadius - inset)
-            canvas.drawRoundRect(eraseRect, inner, inner, erasePaint)
-        }
         drawIcon(canvas, KIND_BACKSPACE, k.vx + k.vw / 2f, k.y + k.h / 2f, min(k.vw, k.h) * 0.2f, theme.text)
     }
-
-    private fun alpha(color: Int, a: Float): Int = (color and 0x00FFFFFF) or ((255f * a).toInt().coerceIn(0, 255) shl 24)
 
     /** Sirka ovladaci zony se sipkami u leveho okraje. */
     private fun handleZone() = 40f * density

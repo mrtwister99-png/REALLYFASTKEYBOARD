@@ -81,7 +81,9 @@ class TypingActivity : SettingsScreen() {
             if (it == 0) getString(R.string.unit_off) else getString(R.string.unit_ms, it)
         }
         switchRow(box, R.string.sound_enabled, "sound_enabled", hintRes = R.string.sound_enabled_hint)
-        choiceRow(box, R.string.sound_style, "sound_style", listOf("1", "2"), listOf(getString(R.string.sound_style_1), getString(R.string.sound_style_2)))
+        // Vyber druhu zvuku rovnou zvuk zapne: jinak by ukazka hrala, ale klavesnice mlcela.
+        choiceRow(box, R.string.sound_style, listOf("1", "2"), listOf(getString(R.string.sound_style_1), getString(R.string.sound_style_2)),
+            { RustBridge.settings.json.optString("sound_style", "1") }, { updateAll("sound_enabled" to true, "sound_style" to it) }, "sound_style")
         sliderRow(box, R.string.long_press_delay, "long_press_delay_ms", 150, 500, 1) { getString(R.string.unit_ms, it) }
 
         // Gesta

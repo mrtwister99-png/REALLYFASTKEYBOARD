@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.107 – 2026-12-07
+Zvuk 2 hraje hned napoprvé (vzorky se načtou předem), výběr druhu zvuku zvuk rovnou zapne a je o něco hlasitější.
+
+## 1.106 – 2026-12-07
+Při výpočtu je v liště jen ikona pro zkopírování a výsledek; natažená klávesa ⌫ má místo vnitřní linky živý shader s letícími kometami v barvě stupně.
+
 ## 1.105 – 2026-12-07
 Natažená klávesa ⌫ se na konci osy nastavené ve Swipe zastaví a dál se nenatahuje.
 

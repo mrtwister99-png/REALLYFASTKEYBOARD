@@ -140,7 +140,7 @@ Zkopírovaný text se nabídne přímo v liště nad klávesnicí (klepnutím se
 
 ## Kalkulačka v liště
 
-Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a uprostřed lišty návrhů se ukáže výsledek. Klepnutím se doplní za výraz (`2+2 = 4`); když píšeš dál, nic se nevkládá. Umí + − × ÷ (i `* /`), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
+Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se místo návrhů slov ukáže ikona pro zkopírování a **= výsledek**. Klepnutím na výsledek se doplní za výraz (`2+2 = 4`), ikona ho zkopíruje; když píšeš dál, nic se nevkládá. Umí + − × ÷ (i `* /`), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
 
 ## Natahovací mazání
 

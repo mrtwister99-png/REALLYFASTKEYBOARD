@@ -471,6 +471,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         updateBarVisibility()
         applyWindowColors()
         updateShift()
+        // Zvuk 2: vzorky nacist predem, aby hral uz prvni stisk.
+        if (settings.soundEnabled && settings.soundStyle == "2" && clicks == null) {
+            clicks = try { KeyClicks(this) } catch (_: Throwable) { null }
+        }
         // Kopie z doby, kdy klavesnice nebezela nebo ji system neohlasil.
         captureClipboard(changed = false)
         scheduleSuggestions()
@@ -1349,6 +1353,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         autoSpace = false
         updateShift()
         scheduleSuggestions()
+    }
+
+    /** Zkopiruje nabizeny vysledek do schranky; vypocet v liste zustane. */
+    override fun onCalcCopy() {
+        val result = calcOffer?.result ?: return
+        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("", result))
     }
 
     override fun onClipPaste(text: String) {
