@@ -27,6 +27,7 @@ Vše v privátním úložišti aplikace, ke kterému nemají přístup jiné apl
 
 V polích pro hesla a v polích, která si říkají o „no personalized learning“, se nic neučí, nezaznamenává ani nezapisuje do slovníku a psaní tahem je vypnuté. Ani tlačítko **+** (přidat slovo) tam z textu nic nevezme.
 Mezi opravy se neukládá text vložených maker.
+Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl vrátit; nikam ho neukládá. Kalkulačka v liště čte jen krátký úsek před kurzorem.
 
 ## Oprávnění
 

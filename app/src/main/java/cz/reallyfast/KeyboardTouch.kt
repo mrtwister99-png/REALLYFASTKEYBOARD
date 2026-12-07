@@ -20,6 +20,7 @@ import cz.reallyfast.KeyboardView.Companion.TRAIL_BURST_N
 import cz.reallyfast.KeyboardView.Companion.BURST_POINTS
 import cz.reallyfast.KeyboardView.Companion.T_BACKSPACE
 import cz.reallyfast.KeyboardView.Companion.T_CONSUMED
+import cz.reallyfast.KeyboardView.Companion.T_ERASE
 import cz.reallyfast.KeyboardView.Companion.T_MENU
 import cz.reallyfast.KeyboardView.Companion.T_NONE
 import cz.reallyfast.KeyboardView.Companion.T_POPUP
@@ -118,6 +119,11 @@ internal fun KeyboardView.drawBurst(canvas: Canvas, now: Long): Boolean {
 }
 
 internal fun KeyboardView.cancelTouch() {
+    if (touchMode == T_ERASE) {
+        listener?.onEraseCancel()
+        eraseKey = null
+        invalidate()
+    }
     // Nabidka drzena prstem po preruseni dotyku nesmi zustat viset.
     if (!menuSticky) closeMenu()
     handler.removeCallbacks(longPress)
@@ -170,7 +176,7 @@ internal fun KeyboardView.finishPinch() {
 /** Obycejne potvrzeni klavesy (pri psani dvema prsty). */
 internal fun KeyboardView.commitSimple(k: Key?) {
     if (k == null || touchMode == T_CONSUMED) return
-    if (touchMode == T_BACKSPACE && repeatCount > 0) return
+    if (touchMode == T_BACKSPACE && repeatCount > 0 || touchMode == T_ERASE) return
     listener?.onKeyTap(k)
 }
 
@@ -197,7 +203,12 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
         KIND_SPACE -> T_SPACE
         else -> T_TAP
     }
-    if (k.kind == KIND_BACKSPACE) handler.postDelayed(repeat, 350)
+    eraseKey = null
+    eraseRefused = false
+    if (k.kind == KIND_BACKSPACE) {
+        listener?.onEraseDisarm()
+        handler.postDelayed(repeat, 350)
+    }
     val delay = RustBridge.settings.longPressDelayMs.toLong()
     if (k.kind == KIND_CHAR && k.holdMacro != null) {
         handler.postDelayed(longPress, delay)
@@ -214,6 +225,49 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
         // Mezernik: delsi prodleva, aby pomalejsi tap neprepnul jazyk omylem.
         handler.postDelayed(longPress, maxOf(2 * delay, 500L))
     }
+}
+
+/**
+ * Geometrie gumy ze skutecne rady klaves: [poloha prstu na zacatku, konce zon 1 az 5 (px od vnitrni hrany klavesy
+ * smazani dovnitr klavesnice), 1 = rada ma vsech 5 klaves, takze krajni zona smi platit].
+ */
+internal fun KeyboardView.eraseGeometry(k: Key, inwardLeft: Boolean, x: Float): FloatArray {
+    val edge = if (inwardLeft) k.x else k.x + k.w
+    val row = keys.filter { it !== k && abs(it.y - k.y) < 1f && if (inwardLeft) it.x + it.w <= edge + 1f else it.x >= edge - 1f }
+        .sortedBy { if (inwardLeft) -it.x else it.x }
+    val geo = FloatArray(7)
+    geo[0] = if (inwardLeft) edge - x else x - edge
+    var end = 0f
+    for (zone in 1..5) {
+        end += row.getOrNull(zone - 1)?.w ?: unitW
+        geo[zone] = end
+    }
+    geo[6] = if (row.size >= 5) 1f else 0f
+    return geo
+}
+
+private fun KeyboardView.startErase(k: Key, inwardLeft: Boolean): Boolean {
+    if (eraseRefused || mode != MODE_LETTERS) return false
+    if (listener?.onEraseStart(eraseGeometry(k, inwardLeft, downX)) != true) {
+        eraseRefused = true
+        return false
+    }
+    // Opakovane mazani ani puvodni tah na slovo uz nebezi.
+    handler.removeCallbacks(repeat)
+    handler.removeCallbacks(longPress)
+    touchMode = T_ERASE
+    moved = true
+    eraseKey = k
+    eraseInwardLeft = inwardLeft
+    endPreview()
+    return true
+}
+
+private fun KeyboardView.moveErase(x: Float) {
+    val k = eraseKey ?: return
+    eraseX = x
+    listener?.onEraseMove(if (eraseInwardLeft) k.x - x else x - (k.x + k.w))
+    invalidate()
 }
 
 internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
@@ -283,10 +337,17 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
                 }
             }
         }
-        T_BACKSPACE -> if (dx < -slop) {
-            moved = true
-            handler.removeCallbacks(repeat)
+        T_BACKSPACE -> {
+            // Tah z klavesy smazani dovnitr klavesnice: natahovaci mazani (smazani vlevo se zrcadli).
+            val inwardLeft = k.x + k.w / 2f > width / 2f
+            if ((if (inwardLeft) -dx else dx) > slop && startErase(k, inwardLeft)) {
+                moveErase(x)
+            } else if (dx < -slop) {
+                moved = true
+                handler.removeCallbacks(repeat)
+            }
         }
+        T_ERASE -> moveErase(x)
     }
 }
 
@@ -312,6 +373,13 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
         T_BACKSPACE -> {
             val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE
             if (g != RustBridge.ACTION_NONE) l.onGestureAction(g) else if (repeatCount == 0) l.onKeyTap(k)
+            l.onEraseDisarm()
+        }
+        // Pusteni gumy: zustane to, co je videt; zadne dalsi mazani ani obycejny Backspace.
+        T_ERASE -> {
+            l.onEraseEnd()
+            eraseKey = null
+            invalidate()
         }
         T_SPACE -> if (!cursorMoved && !longPressFired) {
             val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE

@@ -73,6 +73,7 @@ object RustBridge {
     private const val OP_SWIPE_LOG_IMPORT = 58
     private const val OP_SLOTS_USED = 59
     private const val OP_AUTO_REPLACE = 60
+    private const val OP_CALC = 61
     private const val OP_AUTO_ACCENT = 51
     private const val OP_PENDING_STYLES = 52
     private const val OP_PLACE_STYLE = 53
@@ -397,6 +398,14 @@ object RustBridge {
 
     /** Samocinna oprava neznameho slova (preklep s jednoznacnou opravou), nebo prazdny retezec, kdyz se nema menit. */
     fun autoReplace(word: String): String = call(OP_AUTO_REPLACE, word)
+
+    /** Nabidka vysledku vyrazu u kurzoru (viz `calc.rs`): co ukazat, co vlozit a klic pro overeni pri klepnuti. */
+    data class CalcHit(val result: String, val insert: String, val key: String)
+
+    fun calc(before: String, decimalComma: Boolean): CalcHit? {
+        val parts = call(OP_CALC, before, null, if (decimalComma) 1 else 0).split('	')
+        return if (parts.size == 3) CalcHit(parts[0], parts[1], parts[2]) else null
+    }
 
     // ------------------------------------------------------------------ hlasove povely
 

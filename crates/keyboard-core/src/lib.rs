@@ -5,6 +5,7 @@
 //! Zadna sit, zadna telemetrie. `unsafe` je pouze v modulu `jni` (hranice JNI).
 
 pub mod backup;
+pub mod calc;
 pub mod charmap;
 pub mod clipboard;
 pub mod dictionary;
@@ -92,6 +93,7 @@ pub const OP_SHARE_IMPORT: i32 = 57;
 pub const OP_SWIPE_LOG_IMPORT: i32 = 58;
 pub const OP_SLOTS_USED: i32 = 59;
 pub const OP_AUTO_REPLACE: i32 = 60;
+pub const OP_CALC: i32 = 61;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -952,6 +954,7 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
     // Operace bez stavu.
     match op {
         OP_EMOJI_SEARCH => return emoji::search(&sa).join("\n").into_bytes(),
+        OP_CALC => return calc::offer_encoded(&sa, num > 0).into_bytes(),
         OP_DELETE_WORD_LEN => return gestures::delete_word_len(&sa).to_string().into_bytes(),
         OP_WORD_JUMP_LEN => return gestures::word_jump_len(&sa, num > 0).to_string().into_bytes(),
         OP_SHOULD_CAPITALIZE => return bool_bytes(gestures::should_capitalize(&sa)),

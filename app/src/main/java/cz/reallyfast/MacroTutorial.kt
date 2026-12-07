@@ -159,9 +159,11 @@ internal class MacroTutorialView(
         wDone = Wrapped(tx.done, paint, inner)
         paint.textSize = BODY_SP * d
         val msgW = inner - 2f * FIELD_PAD * d
-        wBefore = Wrapped(tx.chat + example.command, paint, msgW)
-        wAfter = Wrapped(tx.chat + example.body, paint, msgW)
-        wBase = Wrapped(tx.chat, paint, msgW)
+        // Zdroje orezavaji mezery na konci retezce: mezera pred prikazem se doplni tady.
+        val chat = tx.chat.trimEnd() + " "
+        wBefore = Wrapped(chat + example.command, paint, msgW)
+        wAfter = Wrapped(chat + example.body, paint, msgW)
+        wBase = Wrapped(chat, paint, msgW)
     }
 
     private fun typed(len: Int, t: Long, from: Long, perChar: Long): Int = ((t - from) / perChar).toInt().coerceIn(0, len)

@@ -129,6 +129,15 @@ class KeyboardView(context: Context) : View(context) {
         /** Okamzita odezva na dotyk (haptika, zvuk). */
         fun onPressFeedback(key: Key)
         fun onKeyTap(key: Key)
+        /** Drzeni smazani zacina opakovane mazat (pred prvnim smazanim). */
+        fun onEraseArm() {}
+        /** Dotyk na smazani skoncil nebo zacal znovu: zachyceny stav se zahodi. */
+        fun onEraseDisarm() {}
+        /** Tah z klavesy smazani dovnitr klavesnice; `true` = natahovaci mazani bezi (geometrie viz `eraseGeometry`). */
+        fun onEraseStart(geo: FloatArray): Boolean = false
+        fun onEraseMove(u: Float) {}
+        fun onEraseEnd() {}
+        fun onEraseCancel() {}
         /** Znak vybrany z nabidky dlouheho stisku. */
         fun onAltText(text: String)
         /** Dlouhy stisk klavesy s makrem na podrzeni (`Key.holdMacro`). */
@@ -214,6 +223,8 @@ class KeyboardView(context: Context) : View(context) {
         internal const val T_CONSUMED = 6
         internal const val T_MENU = 7
         internal const val T_VOICE = 8
+        /** Natahovaci mazani: klavesa smazani se tahne za prstem. */
+        internal const val T_ERASE = 9
 
         const val KIND_MACRO = 8
 
@@ -1400,6 +1411,11 @@ class KeyboardView(context: Context) : View(context) {
     internal var cursorMoved = false
     internal var consumedDx = 0f
     internal var repeatCount = 0
+    /** Natahovaci mazani: tazena klavesa, poloha prstu a smer dovnitr klavesnice; `eraseRefused` = v tomto dotyku uz nezkouset. */
+    internal var eraseKey: Key? = null
+    internal var eraseX = 0f
+    internal var eraseInwardLeft = true
+    internal var eraseRefused = false
     internal var secondId = -1
     internal var secondKey: Key? = null
     internal var pinching = false
@@ -1419,6 +1435,7 @@ class KeyboardView(context: Context) : View(context) {
         override fun run() {
             val k = downKey ?: return
             if (touchMode != T_BACKSPACE) return
+            if (repeatCount == 0) listener?.onEraseArm()
             repeatCount++
             listener?.onKeyTap(k)
             // Zrychlujici se mazani: 110 ms -> 25 ms.
@@ -1603,8 +1620,34 @@ class KeyboardView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         val t0 = Perf.now()
         drawKeys(canvas)
+        if (touchMode == T_ERASE) drawErase(canvas)
         if (rowEditMode) drawRowEdit(canvas)
         Perf.end("onDraw", t0)
+    }
+
+    private val erasePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val eraseRect = RectF()
+
+    /** Natazena klavesa smazani nad pismeny: vnejsi okraj zustava, vnitrni vede prst o 5 dp. Kresli se jen behem gesta. */
+    private fun drawErase(canvas: Canvas) {
+        val k = eraseKey ?: return
+        val lead = 5f * density
+        val l = k.vx + padX
+        val r = k.vx + k.vw - padX
+        eraseRect.set(
+            if (eraseInwardLeft) max(0f, min(l, eraseX - lead)) else l,
+            k.y + padY,
+            if (eraseInwardLeft) r else min(width.toFloat(), max(r, eraseX + lead)),
+            k.y + k.h - padY,
+        )
+        erasePaint.style = Paint.Style.FILL
+        erasePaint.color = theme.keySpecial or 0xFF000000.toInt()
+        canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
+        erasePaint.style = Paint.Style.STROKE
+        erasePaint.strokeWidth = max(outlineW, 1.5f * density)
+        erasePaint.color = theme.accent
+        canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
+        drawIcon(canvas, KIND_BACKSPACE, k.vx + k.vw / 2f, k.y + k.h / 2f, min(k.vw, k.h) * 0.2f, theme.text)
     }
 
     /** Sirka ovladaci zony se sipkami u leveho okraje. */
@@ -3470,7 +3513,7 @@ class KeyboardView(context: Context) : View(context) {
             MotionEvent.ACTION_POINTER_DOWN -> {
                 // Druhy prst: bud rychle psani dvema palci, nebo pinch.
                 if (e.pointerCount == 2 && secondId == -1 && activeId != -1 &&
-                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU) {
+                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU && touchMode != T_ERASE) {
                     val i = e.actionIndex
                     handler.removeCallbacks(longPress)
                     handler.removeCallbacks(repeat)

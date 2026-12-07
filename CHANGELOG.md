@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.102 – 2026-12-07
+Kalkulačka přímo v liště návrhů (výsledek uprostřed, klepnutím se doplní za výraz) a natahovací ⌫: tahem se maže slovo, znaky, věta nebo celé pole a tahem zpět se text vrací; v ukázce maker doplněná mezera před příkazem.
+
 ## 1.101 – 2026-12-07
 V úpravě polohy řad má každá řada vpravo zámek (šedý = volná, oranžový = zamčená): zamčená řada drží polohu a ostatní řady ji netlačí; obrys plusu v liště je o 0,33 dp tenčí.
 

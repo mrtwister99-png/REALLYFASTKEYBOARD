@@ -137,3 +137,20 @@ Podrobný technický popis všech voleb je v [settings.md](settings.md).
 ## Schránka
 
 Zkopírovaný text se nabídne přímo v liště nad klávesnicí (klepnutím se vloží). U telefonního čísla se vedle ptá **Do kontaktů?**, u odkazu **Sdílet?** a u e-mailu **Napsat?**. Panel schránky má nahoře záložky **Poslední**, **Připnuté**, **Odkazy**, **E-maily**, **Telefony** a **Čísla** (prázdné se neukazují), položku vložíš klepnutím.
+
+## Kalkulačka v liště
+
+Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a uprostřed lišty návrhů se ukáže výsledek. Klepnutím se doplní za výraz (`2+2 = 4`); když píšeš dál, nic se nevkládá. Umí + − × ÷ (i `* /`), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
+
+## Natahovací mazání
+
+Polož prst na ⌫ a bez zvednutí táhni dovnitř klávesnice (gesto „mazání slova“ musí být zapnuté, jen na klávesnici s písmeny). Klávesa se natahuje za prstem a na výchozím rozložení platí:
+
+| Kam dotáhneš | Co zmizí |
+|---|---|
+| M | jedno slovo před kurzorem |
+| N | totéž, a když tam zůstaneš, další znaky po jednom, stále rychleji |
+| B, V | celá aktuální věta |
+| C (po krátkém zastavení) | celý obsah pole |
+
+Tah zpět text po znacích vrací; na ⌫ je zase všechno jako na začátku. Po puštění zůstane to, co je vidět. S označeným textem tah smaže jen výběr. Se ⌫ vlevo (prohozené se Shiftem) se gesto zrcadlí. V heslech a citlivých polích zůstává obyčejné mazání. Pole delší než 20 000 znaků nejde smazat celé. Některé aplikace upravují text samy, tam se vrácení nemusí chovat přesně.

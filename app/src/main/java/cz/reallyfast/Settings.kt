@@ -49,6 +49,7 @@ class Settings(val json: JSONObject) {
     val customKey: String get() = json.optString("custom_key", "")
     val customText: String get() = json.optString("custom_text", "#F4F4F5")
     val gestureSpaceCursor: Boolean get() = json.optBoolean("gesture_space_cursor", true)
+    val gestureDeleteWord: Boolean get() = json.optBoolean("gesture_delete_word", true)
     val gesturePinchResize: Boolean get() = json.optBoolean("gesture_pinch_resize", true)
     val clipboardEnabled: Boolean get() = json.optBoolean("clipboard_enabled", true)
 

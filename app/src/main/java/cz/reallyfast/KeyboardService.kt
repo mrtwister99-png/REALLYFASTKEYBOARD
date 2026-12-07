@@ -121,6 +121,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Prave zkopirovany text nabizeny v liste a kdy se zkopiroval; zmizi po vlozeni, pri psani a po dvou minutach. */
     internal var clipOffer: String? = null
     internal var clipOfferAt = 0L
+    /** Prave nabizeny vysledek vypoctu (samostatna nabidka, ne slovni navrh). */
+    internal var calcOffer: RustBridge.CalcHit? = null
+    /** Poradi vstupniho pole (zmena = jine nebo znovu spustene pole) a bezici natahovaci mazani. */
+    internal var inputSerial = 0
+    internal var eraser: EraserGesture? = null
+    internal var eraseSnapshot: EraseSnapshot? = null
+    internal val eraserTick = Runnable { tickEraser() }
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { captureClipboard() }
     private var vibrator: Vibrator? = null
     private var audio: AudioManager? = null
@@ -393,6 +400,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Jazyk rozhrani, na ktery jsou prave prepnuta zdroje sluzby (prazdny = jeste ne). */
     private var appliedUiLang = ""
 
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        // Jine pole: rozdelane mazani se uz nikam nevraci ani nepokracuje.
+        inputSerial++
+        handler.removeCallbacks(eraserTick)
+        eraser = null
+        eraseSnapshot = null
+    }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         // Jazyk rozhrani (CZ / EN z nastaveni): pri zmene se prepnou zdroje a pohled klavesnice se postavi znovu.
@@ -476,6 +492,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        // Klavesnice mizi uprostred gesta: vratit vychozi stav, dokud je pole jeste nase.
+        cancelEraser()
         calmShoal()
         cancelDictation()
         flushSwipeLearning()
@@ -488,6 +506,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        // Behem gumy se kurzor hybe nasimi zmenami: slova se znovu neskladaji a navrhy se neprepocitavaji.
+        if (eraser != null) return
         // Uzivatel presunul kurzor mimo rozepsane slovo (nebo ho aplikace zrusila): ukoncit skladani.
         // Opozdena zprava po mazani (kandidati jeste nejsou nastaveni) nesmi zrusit prave pripojene slovo.
         val staleAfterReattach = candidatesStart == -1 && newSelStart == reattachEnd && newSelEnd == reattachEnd &&
@@ -562,6 +582,20 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     // ------------------------------------------------------------------ klavesy
+
+    override fun onEraseArm() = armEraser()
+
+    override fun onEraseDisarm() {
+        if (eraser == null) eraseSnapshot = null
+    }
+
+    override fun onEraseStart(geo: FloatArray): Boolean = startEraser(geo)
+
+    override fun onEraseMove(u: Float) = moveEraser(u)
+
+    override fun onEraseEnd() = endEraser()
+
+    override fun onEraseCancel() = cancelEraser()
 
     override fun onKeyTap(key: KeyboardView.Key) {
         if (dictating) cancelDictation() // psani behem diktovani poslech ukonci
@@ -1294,6 +1328,23 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         } catch (_: Throwable) {
             // aplikace pro tuto akci v telefonu neni
         }
+    }
+
+    /** Klepnuti na vysledek: vlozi ho za vyraz, jen kdyz u kurzoru porad stoji ten, ke kteremu patri. */
+    override fun onCalcPicked() {
+        val offered = calcOffer ?: return
+        calcOffer = null
+        if (searchMode || dictating || passwordField) return
+        val ic = currentInputConnection ?: return
+        val now = calcAt(ic.getTextBeforeCursor(CALC_WINDOW, 0)?.toString() ?: "")
+        if (now != offered || !ic.getSelectedText(0).isNullOrEmpty()) {
+            scheduleSuggestions()
+            return
+        }
+        ic.commitText(offered.insert, 1)
+        autoSpace = false
+        updateShift()
+        scheduleSuggestions()
     }
 
     override fun onClipPaste(text: String) {

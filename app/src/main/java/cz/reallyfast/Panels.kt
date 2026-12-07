@@ -211,6 +211,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         fun onClipPaste(text: String)
         /** Chytra akce k zkopirovanemu textu (ulozit telefon do kontaktu, sdilet odkaz, napsat e-mail). */
         fun onClipAction(text: String)
+        /** Klepnuti na vysledek vypoctu uprostred listy (samostatna akce, ne slovni navrh). */
+        fun onCalcPicked()
         fun onVoiceClicked()
         /** Podrzeni mikrofonu: rekni povel a vyber, co udela. */
         fun onVoiceLearn()
@@ -263,7 +265,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 isClickable = true
                 setOnClickListener {
                     val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: return@setOnClickListener
-                    if (offerShown && i == 1) callbacks.onClipPaste(w)
+                    if (calcShown && i == 1) callbacks.onCalcPicked()
+                    else if (offerShown && i == 1) callbacks.onClipPaste(w)
                     else if (offerActionShown && i == 2) callbacks.onClipAction(words[1])
                     else callbacks.onSuggestionPicked(i, w)
                 }
@@ -433,6 +436,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         for (d in dividers) d.visibility = GONE
         offerShown = false
         offerActionShown = false
+        calcShown = false
         val tv = slots[1]
         tv.ellipsize = TextUtils.TruncateAt.END
         tv.text = text
@@ -444,6 +448,13 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
 
     private var offerShown = false
     private var offerActionShown = false
+    private var calc: String? = null
+    private var calcShown = false
+
+    /** Vysledek vypoctu pro nasledujici zobrazeni navrhu (uprostred listy); `null` = zadny. */
+    fun setCalc(result: String?) {
+        calc = result
+    }
 
     /** Cela otazka k chytre akci (pro odečitače obrazovky). */
     private fun clipQuestion(text: String): String = context.getString(when (ClipOffer.kind(text)) {
@@ -462,7 +473,11 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         hideMore()
         status = null
         // Nabidka plati jen pro nasledujici zobrazeni navrhu (swipe a dalsi stavy ji nepouziji).
-        val clip = offer
+        val sum = calc
+        calc = null
+        calcShown = sum != null
+        // Vypocet ma prednost pred nabidkou schranky.
+        val clip = if (sum != null) null else offer
         offer = null
         offerShown = clip != null
         val action = if (clip != null) when (ClipOffer.kind(clip)) {
@@ -472,8 +487,9 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             else -> null
         } else null
         offerActionShown = action != null
-        words = if (clip != null) listOf(list.getOrNull(0) ?: "", clip, action ?: list.getOrNull(1) ?: "") else list
-        highlighted = if (clip != null) 1 else highlight
+        words = if (sum != null) listOf(list.getOrNull(0) ?: "", "= $sum", list.getOrNull(1) ?: "")
+        else if (clip != null) listOf(list.getOrNull(0) ?: "", clip, action ?: list.getOrNull(1) ?: "") else list
+        highlighted = if (sum != null || clip != null) 1 else highlight
         for (d in dividers) d.visibility = VISIBLE
         for (i in 0 until 3) {
             val tv = slots[i]
@@ -497,7 +513,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     }
 
     /** Slova prave zobrazena v liste (bez stavoveho textu). */
-    val shownWords: List<String> get() = if (status == null && !offerShown) words else emptyList()
+    val shownWords: List<String> get() = if (status == null && !offerShown && !calcShown) words else emptyList()
 
     fun setClipboardVisible(visible: Boolean) {
         clipButton.visibility = if (visible) VISIBLE else GONE

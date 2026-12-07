@@ -514,7 +514,7 @@
     <string name="macro_help_label_cmd">Příkaz</string>
     <string name="macro_help_ok">OK</string>
     <string name="macro_help_label_msg">Zpráva</string>
-    <string name="macro_help_chat">Pošli mi číslo účtu, tady máš </string>
+    <string name="macro_help_chat">Pošli mi číslo účtu, tady máš muj iban: </string>
     <string name="macro_help_replay">Znovu</string>
     <string name="macro_help_close">Zavřít</string>
     <string name="clip_act_phone">Do kontaktů?</string>

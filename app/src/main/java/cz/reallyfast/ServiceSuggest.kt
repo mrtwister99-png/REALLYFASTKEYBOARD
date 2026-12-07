@@ -32,6 +32,8 @@ internal fun KeyboardService.refreshSuggestions() {
     // Nabidka zkopirovaneho textu: jen kdyz nic nepisu, neni heslo a zkopirovano bylo nedavno.
     if (composing.isNotEmpty() || passwordField || !useComposing || android.os.SystemClock.uptimeMillis() - clipOfferAt > CLIP_OFFER_MS) clipOffer = null
     bar.setOffer(clipOffer)
+    // Nabidka vypoctu plati jen pro prave zobrazeny stav.
+    calcOffer = null
     if (!settings.showSuggestions || passwordField || !useComposing) {
         bar.setSuggestions(emptyList())
         return
@@ -47,13 +49,28 @@ internal fun KeyboardService.refreshSuggestions() {
             bar.setSuggestions(RustBridge.suggest(tw.word, "", false))
             return
         }
-        val before = ic?.getTextBeforeCursor(48, 0)?.toString() ?: ""
-        bar.setSuggestions(RustBridge.suggest("", before, shift != KeyboardView.SHIFT_OFF))
+        // 64 znaku staci pro navrhy i pro vyraz u kurzoru.
+        val window = ic?.getTextBeforeCursor(CALC_WINDOW, 0)?.toString() ?: ""
+        calcOffer = calcAt(window)
+        bar.setCalc(calcOffer?.result)
+        bar.setSuggestions(RustBridge.suggest("", window.takeLast(48), shift != KeyboardView.SHIFT_OFF))
     }
 }
 
 /** Jak dlouho se zkopirovany text nabizi v liste. */
 private const val CLIP_OFFER_MS = 120_000L
+
+/** Kolik znaku pred kurzorem se cte pro vypocet. */
+internal const val CALC_WINDOW = 65
+
+/** Vysledek vyrazu na konci `before`; v heslech se nic nevyhodnocuje. */
+internal fun KeyboardService.calcAt(before: String): RustBridge.CalcHit? {
+    if (passwordField) return null
+    // Rychla zkratka: vyraz konci cislici nebo rovnitkem (pripadne s mezerami).
+    val last = before.trimEnd().lastOrNull() ?: return null
+    if (!last.isDigit() && last != '=') return null
+    return RustBridge.calc(before, UiLang.get(this) == UiLang.CS)
+}
 
 internal fun midWordAt(ic: InputConnection): TapWord? {
     val b = ic.getTextBeforeCursor(REATTACH_MAX + 1, 0)?.toString() ?: return null
