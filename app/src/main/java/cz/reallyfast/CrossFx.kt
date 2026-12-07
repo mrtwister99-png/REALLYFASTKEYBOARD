@@ -93,7 +93,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         canvas.translate(width / 2f, height / 2f)
         canvas.rotate(rot)
         canvas.scale(gs, gs)
-        strokePaint.strokeWidth = 1.7f * d / gs
+        strokePaint.strokeWidth = 1.37f * d / gs
         if (fillP > 0f) {
             // Vypln roste zespoda.
             canvas.save()
@@ -121,7 +121,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         canvas.translate(width / 2f, height / 2f)
         canvas.rotate(rot)
         canvas.scale(gs, gs)
-        strokePaint.strokeWidth = 1.7f * d / gs
+        strokePaint.strokeWidth = 1.37f * d / gs
         // Klidovy obrys pod tim (po dobehnuti zustane jen on).
         strokePaint.color = color
         canvas.drawPath(plus, strokePaint)

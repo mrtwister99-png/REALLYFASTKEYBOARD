@@ -38,7 +38,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "trail_lift", "trail_extra", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
-    "row_offsets", "macro_key",
+    "row_offsets", "row_locks", "macro_key",
 ];
 /// Navic ke STYLE_KEYS: nastaveni "Rychle" (jazyk, rozlozeni pismen, cislicova rada), ktera se sdili spolu s vzhledem.
 pub const SHARE_EXTRA_KEYS: &[&str] = &["language", "layout", "show_number_row"];
@@ -354,6 +354,8 @@ pub struct Settings {
     pub row_gap_dp: i32,
     /// Posun jednotlivych radku nahoru / dolu v radkovych vyskach (od spodni rady, kladne = dolu); presne ROW_OFFSET_SLOTS hodnot.
     pub row_offsets: Vec<f32>,
+    /// Zamcene rady (od spodni rady, presne ROW_OFFSET_SLOTS hodnot): drzi svou polohu a ostatni je netlaci.
+    pub row_locks: Vec<bool>,
     /// Barva bubliny nad stisknutou klavesou ("" = automaticka podle motivu).
     pub popup_color: String,
     /// Barva listy znaku pri podrzeni klavesy ("" = automaticka podle motivu).
@@ -549,6 +551,7 @@ impl Settings {
             key_gap_dp: 5,
             row_gap_dp: 8,
             row_offsets: vec![0.0; crate::layout::ROW_OFFSET_SLOTS],
+            row_locks: vec![false; crate::layout::ROW_OFFSET_SLOTS],
             popup_color: String::new(),
             alts_color: String::new(),
             number_divider: true,
@@ -1017,6 +1020,7 @@ impl Settings {
             self.row_gap_dp = (self.key_gap_dp as f32 * 1.6).round() as i32;
         }
         self.row_gap_dp = self.row_gap_dp.clamp(0, 16);
+        self.row_locks.resize(crate::layout::ROW_OFFSET_SLOTS, false);
         self.row_offsets.resize(crate::layout::ROW_OFFSET_SLOTS, 0.0);
         for v in &mut self.row_offsets {
             *v = if v.is_finite() { (v.clamp(-1.0, 1.0) * 1000.0).round() / 1000.0 } else { 0.0 };
@@ -1222,9 +1226,17 @@ mod tests {
 
     #[test]
     fn layout_keys_belong_to_profiles() {
-        for k in ["row_offsets", "macro_key"] {
+        for k in ["row_offsets", "row_locks", "macro_key"] {
             assert!(STYLE_KEYS.contains(&k), "{k}");
         }
+    }
+
+    #[test]
+    fn row_locks_are_padded_and_round_trip() {
+        assert_eq!(Settings::default().row_locks, vec![false; 5]);
+        let s = Settings::from_json(r#"{"row_locks":[true,false,true]}"#).unwrap();
+        assert_eq!(s.row_locks, vec![true, false, true, false, false]);
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap().row_locks, s.row_locks);
     }
 
     #[test]

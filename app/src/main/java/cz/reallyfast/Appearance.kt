@@ -863,6 +863,27 @@ class AppearanceActivity : SettingsScreen() {
         }
     }
 
+    /** Zamcene rady pri vstupu do editoru (pro Zrusit) a zda se upravy ulozily. */
+    private var origLocks = BooleanArray(5)
+    private var rowsSaved = false
+
+    /** Zamkne / odemkne radu (od spodni rady): zapise se hned, aby rozlozeni v nahledu respektovalo zamek. */
+    private fun setRowLock(row: Int, on: Boolean) {
+        val locks = RustBridge.settings.rowLocks
+        if (row !in locks.indices) return
+        locks[row] = on
+        writeRowLocks(locks)
+        preview.reloadLayout()
+    }
+
+    private fun writeRowLocks(locks: BooleanArray) {
+        val arr = org.json.JSONArray()
+        for (v in locks) arr.put(v)
+        val j = RustBridge.settings.edit()
+        j.put("row_locks", arr)
+        RustBridge.setSettings(j)
+    }
+
     /** Zapne upravu vysky radku: ztmavena klavesnice bez pismen, u kazde rady sipka, tah posouva celou radu. */
     internal fun startRowEdit() {
         if (adjusting) return
@@ -879,8 +900,11 @@ class AppearanceActivity : SettingsScreen() {
             preview.setMode(KeyboardView.MODE_LETTERS)
         }
         adjOffsets = RustBridge.settings.rowOffsets
+        origLocks = RustBridge.settings.rowLocks
+        rowsSaved = false
         preview.editOffsets = adjOffsets.copyOf()
         preview.onRowEdited = { adjOffsets = it }
+        preview.onRowLock = { row, on -> setRowLock(row, on) }
         preview.rowEditMode = true
         testButton.visibility = View.GONE
         testView.visibility = View.INVISIBLE
@@ -932,6 +956,9 @@ class AppearanceActivity : SettingsScreen() {
         hintPanel.visibility = View.GONE
         if (adjRows) {
             adjRows = false
+            // Zrusit: zamky se vrati, jak byly pred upravou.
+            if (!rowsSaved && !RustBridge.settings.rowLocks.contentEquals(origLocks)) writeRowLocks(origLocks)
+            preview.onRowLock = null
             preview.rowEditMode = false
             preview.editOffsets = null
             preview.onRowEdited = null
@@ -1098,6 +1125,7 @@ class AppearanceActivity : SettingsScreen() {
             for (v in adjOffsets) arr.put((v * 1000f).roundToInt() / 1000.0)
             j.put("row_offsets", arr)
             j.put("bar_height_dp", adjBarDp)
+            rowsSaved = true
         } else {
             j.put(if (adjLabel) "key_label_x" else "key_hint_x", (adjX * 1000f).roundToInt() / 1000.0)
             j.put(if (adjLabel) "key_label_y" else "key_hint_y", (adjY * 1000f).roundToInt() / 1000.0)

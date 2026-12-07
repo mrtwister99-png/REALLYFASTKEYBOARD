@@ -303,7 +303,7 @@
     <string name="style_restore_confirm">Vrátit vzhled tohoto profilu na výchozí? Neuložené změny se ztratí (uložený profil se změní až po Uložit).</string>
     <string name="style_restored_default">Profil %1$d: výchozí vzhled</string>
     <string name="row_edit">Upravit polohu řad</string>
-    <string name="row_edit_hint">Táhni šipky nahoru a dolů. Šipka u pruhu nad klávesami mění výšku lišty návrhů. Každá řada má své meze, nejvyšší jde jen kousek nahoru.</string>
+    <string name="row_edit_hint">Táhni šipky nahoru a dolů. Šipka u pruhu nad klávesami mění výšku lišty návrhů. Každá řada má své meze, nejvyšší jde jen kousek nahoru. Zámek vpravo (šedý = volná, oranžový = zamčená) řadu zamkne: nejde s ní hnout a ostatní řady ji netlačí.</string>
     <string name="style_saved">Vzhled uložen do profilu %1$d</string>
     <string name="style_loaded">Načten profil %1$d</string>
     <string name="style_pick_first">Nejdřív nahoře vyber profil 1–5</string>

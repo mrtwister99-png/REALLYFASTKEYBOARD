@@ -312,7 +312,7 @@ impl Engine {
         // Premapovani pred zapamatovanim geometrie, aby swipe sel podle noveho rozlozeni.
         l.apply_key_map(&self.settings.key_map);
         l.apply_key_alts(&self.settings.key_alts);
-        l.apply_row_offsets(offsets.unwrap_or(&self.settings.row_offsets));
+        l.apply_row_offsets_locked(offsets.unwrap_or(&self.settings.row_offsets), &self.settings.row_locks);
         if remember && mode == MODE_LETTERS {
             self.geom = Some(l.geom());
         }

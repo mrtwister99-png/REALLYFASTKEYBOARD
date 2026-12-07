@@ -524,6 +524,10 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Po kazde zmene posunu v editoru: skutecne pouzite (omezene) posuny od spodni rady. */
     var onRowEdited: ((FloatArray) -> Unit)? = null
+    /** Klepnuti na zamek rady `j` (od spodni rady); zapise ho editor do nastaveni. */
+    var onRowLock: ((Int, Boolean) -> Unit)? = null
+    /** Zamcene rady (kopie nastaveni, plni se pri nacteni rozlozeni; kresleni nealokuje). */
+    private val rowLocked = BooleanArray(5)
     private val effOffsets = FloatArray(5)
     private val rowTops = FloatArray(5)
     private var rowCount = 0
@@ -532,6 +536,8 @@ class KeyboardView(context: Context) : View(context) {
     private var dragStartOffset = 0f
     private val handlePath = Path()
     private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val lockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val lockRect = RectF()
     private val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var charOutlineCol = 0
     private var keyWidthDp = 0
@@ -1449,6 +1455,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun reloadLayoutInner() {
         applyAppearance()
+        RustBridge.settings.json.optJSONArray("row_locks").let { a -> for (i in 0 until 5) rowLocked[i] = a?.optBoolean(i, false) ?: false }
         if (width <= 0 || height <= 0) return
         cancelTouch()
         previewKey = null
@@ -1638,9 +1645,40 @@ class KeyboardView(context: Context) : View(context) {
             handlePath.lineTo(x0 + w * 0.60f, y0 + h * 0.70f)
             handlePath.lineTo(x0, y0 + h * 0.70f)
             handlePath.close()
-            handlePaint.color = if (dragRow == j) theme.accent or 0xFF000000.toInt() else 0xFFF4F4F5.toInt()
+            handlePaint.color = if (dragRow == j) theme.accent or 0xFF000000.toInt() else if (rowLocked.getOrElse(j) { false }) 0xFF77777E.toInt() else 0xFFF4F4F5.toInt()
             canvas.drawPath(handlePath, handlePaint)
+            drawRowLock(canvas, width - lockZone() / 2f, cy, h * 0.62f, rowLocked.getOrElse(j) { false })
         }
+    }
+
+    /** Sirka zony se zamky u praveho okraje. */
+    private fun lockZone() = 52f * density
+
+    /** Zamek: seda = rada se da posouvat, oranzova = zamcena (zavrena petlice). Bez alokace. */
+    private fun drawRowLock(canvas: Canvas, cx: Float, cy: Float, size: Float, locked: Boolean) {
+        val color = if (locked) 0xFFFFA726.toInt() else 0xFF8A8A92.toInt()
+        val bw = size * 0.78f
+        val bh = size * 0.56f
+        val top = cy - size * 0.02f
+        lockPaint.style = Paint.Style.FILL
+        lockPaint.color = color
+        lockRect.set(cx - bw / 2f, top, cx + bw / 2f, top + bh)
+        canvas.drawRoundRect(lockRect, 3f * density, 3f * density, lockPaint)
+        lockPaint.style = Paint.Style.STROKE
+        lockPaint.strokeWidth = 2f * density
+        lockPaint.strokeCap = Paint.Cap.ROUND
+        val sw = bw * 0.62f
+        // Petlice: zavrena (zamceno) nebo pootevrena na jedne strane (odemceno).
+        lockRect.set(cx - sw / 2f, top - size * 0.42f, cx + sw / 2f, top + size * 0.30f)
+        if (locked) canvas.drawArc(lockRect, 180f, 180f, false, lockPaint)
+        else canvas.drawArc(lockRect, 180f, 150f, false, lockPaint)
+        if (locked) {
+            canvas.drawLine(cx - sw / 2f, top - size * 0.06f, cx - sw / 2f, top, lockPaint)
+            canvas.drawLine(cx + sw / 2f, top - size * 0.06f, cx + sw / 2f, top, lockPaint)
+        } else {
+            canvas.drawLine(cx - sw / 2f, top - size * 0.06f, cx - sw / 2f, top, lockPaint)
+        }
+        lockPaint.style = Paint.Style.FILL
     }
 
     /** Dotyk v rezimu upravy radku: tah za sipku posouva celou radu; posun omezuje Rust (kazda rada ma sve meze). */
@@ -1649,8 +1687,10 @@ class KeyboardView(context: Context) : View(context) {
             MotionEvent.ACTION_DOWN -> {
                 // Prekryvajici se cast nahore patri liste (pruhu nad klavesami), dotyk se ji preda.
                 if (e.y < skipTopPx) return false
-                if (e.x > handleZone() + 20f * density) return true
                 var best = -1
+                // Klepnuti na zamek u praveho okraje: zamkne / odemkne radu.
+                val onLock = e.x > width - lockZone()
+                if (!onLock && e.x > handleZone() + 20f * density) return true
                 var bestD = Float.MAX_VALUE
                 for (i in 0 until rowCount) {
                     val d = abs(e.y - (rowTops[i] + rowH / 2f))
@@ -1659,7 +1699,15 @@ class KeyboardView(context: Context) : View(context) {
                         best = rowCount - 1 - i
                     }
                 }
-                if (best >= 0) {
+                if (best >= 0 && onLock) {
+                    val on = !rowLocked[best]
+                    rowLocked[best] = on
+                    onRowLock?.invoke(best, on)
+                    invalidate()
+                } else if (best >= 0 && rowLocked[best]) {
+                    // Zamcena rada se tahem nehybe.
+                    invalidate()
+                } else if (best >= 0) {
                     dragRow = best
                     dragStartY = e.y
                     dragStartOffset = effOffsets[best]

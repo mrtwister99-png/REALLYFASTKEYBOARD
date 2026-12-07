@@ -38,6 +38,11 @@ class Settings(val json: JSONObject) {
         val a = json.optJSONArray("row_offsets")
         return FloatArray(5) { a?.optDouble(it, 0.0)?.toFloat() ?: 0f }
     }
+    /** Zamcene rady (od spodni rady): drzi svou polohu v editoru. */
+    val rowLocks: BooleanArray get() {
+        val a = json.optJSONArray("row_locks")
+        return BooleanArray(5) { a?.optBoolean(it, false) ?: false }
+    }
     val longPressDelayMs: Int get() = json.optInt("long_press_delay_ms", 250)
     val customBackground: String get() = json.optString("custom_background", "#111113")
     /** Barva klaves; prazdna = klavesy bez vyplne. */

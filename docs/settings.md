@@ -71,6 +71,7 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 | `key_gap_dp` | `5` | 0 – 10 | Vodorovná mezera mezi klávesami (dp). | 1. Rozložení a písmo → I |
 | `row_gap_dp` | `8` | 0 – 16 | Svislá mezera mezi řadami (dp); menší mezera zmenší i celkovou výšku klávesnice (řada = `key_height_dp` + `row_gap_dp` − 8); u starého souboru se odvodí z `key_gap_dp`. | 1. Rozložení a písmo → I |
 | `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a řady se nesmí překrýt. | 1. Rozložení a písmo → III → Upravit polohu řad (patří do profilu 1–5) |
+| `row_locks` | `[false ×5]` | pole 5 hodnot true / false | Zamčené řady (od spodní řady): drží svou polohu a ostatní řady je netlačí. | Rozložení a písmo → III → Upravit polohu řad |
 | `key_label_x` | `0.5` | 0 – 1 | Vodorovná poloha hlavního znaku na klávese (0,5 = uprostřed). | 1. Rozložení a písmo → II |
 | `key_label_y` | `0.5` | 0 – 1 | Svislá poloha hlavního znaku na klávese (0,5 = uprostřed). | 1. Rozložení a písmo → II |
 | `label_weight` | `400` | 100 – 900 po 100 | Tloušťka písma znaků na písmenech. | 1. Rozložení a písmo → II |

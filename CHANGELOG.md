@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.101 – 2026-12-07
+V úpravě polohy řad má každá řada vpravo zámek (šedý = volná, oranžový = zamčená): zamčená řada drží polohu a ostatní řady ji netlačí; obrys plusu v liště je o 0,33 dp tenčí.
+
 ## 1.100 – 2026-12-07
 Návod k makrům má tři stránky s tlačítkem Pokračovat (co je makro, jak se vytvoří, jak se použije), plus v liště je tenčí a vybrané volby (CZ / EN, písma, hlasové povely) mají zase obrys.
 
