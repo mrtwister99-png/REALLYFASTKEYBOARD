@@ -24,9 +24,9 @@ internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = fals
     val ic = currentInputConnection ?: return
     flushSwipeLearning()
     lastFix = null
+    dropStaleComposing(ic)
     val out = if (!alreadyCased && shift != KeyboardView.SHIFT_OFF) text.uppercase() else text
     if (useComposing && isWordChar(out)) {
-        dropStaleComposing(ic)
         if (composing.isEmpty()) reattached = null
         composing.append(out)
         ic.setComposingText(composing, 1)
@@ -61,10 +61,13 @@ internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = fals
  */
 internal fun KeyboardService.dropStaleComposing(ic: InputConnection) {
     if (composing.isEmpty()) return
-    if (ic.endsWithBefore(composing.toString())) return
+    // Kdyz editor text neprecte (null), nic se nezahazuje.
+    val before = ic.getTextBeforeCursor(composing.length, 0)?.toString() ?: return
+    if (before == composing.toString()) return
     Log.w("fAZT", "rozepsane slovo v poli chybi, zahazuji: ${composing.length} znaku")
     composing.setLength(0)
     reattached = null
+    ic.finishComposingText()
 }
 
 /**
@@ -161,6 +164,7 @@ internal fun KeyboardService.space() {
     val ic = currentInputConnection ?: return
     flushSwipeLearning()
     lastFix = null
+    dropStaleComposing(ic)
     if (expandShortcut(ic)) {
         autoSpace = true
         updateShift()
@@ -319,6 +323,7 @@ internal fun KeyboardService.enter() {
     }
     val ic = currentInputConnection ?: return
     flushSwipeLearning()
+    dropStaleComposing(ic)
     commitComposing(ic)
     val info = currentInputEditorInfo
     val options = info?.imeOptions ?: 0

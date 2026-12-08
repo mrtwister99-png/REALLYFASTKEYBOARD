@@ -171,7 +171,7 @@ Polož prst na ⌫ a bez zvednutí táhni dovnitř klávesnice (gesto „mazán�
 
 - Čím dál od ⌫, tím rychleji se znaky mažou po jednom: od 0 do 100 % (asi 20 znaků za sekundu).
 - Plná rychlost je výchozí u písmene **C**; místo si posuneš v nastavení **Swipe**.
-- Po 5 sekundách na maximu se mazání ještě mnohonásobně zrychlí.
+- Po 3 sekundách na maximu se mazání ještě mnohonásobně zrychlí.
 - Tah zpět mazání hned zastaví a text vrací. Po puštění zůstane to, co je vidět.
 - Barva vln jde od akcentu přes oranžovou do červené, při návratu je modrá.
 

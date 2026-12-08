@@ -20,7 +20,6 @@ import android.view.animation.OvershootInterpolator
 @SuppressLint("ViewConstructor")
 class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
 
-    private val d = resources.displayMetrics.density
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -28,6 +27,8 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
     }
     private val plus = Path()
     private var half = 0f
+    /** Tloustka obrysu: stejna jako linka obrazku schranky a mikrofonu v liste (9 z 500 bodu, obrazek je 0,8 tlacitka). */
+    private var line = 0f
 
     /** Barva obrysu v klidu (podle motivu). */
     var color: Int = 0xFFFFFFFF.toInt()
@@ -54,6 +55,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         half = minOf(w, h) * 0.34f
+        line = maxOf(1f, minOf(w, h) * 0.8f * 9f / 500f)
         // Plus jako jedna uzavrena kontura: ramena tlusta 0,386 delky, vnejsi rohy zaoblene (tvar podle obrazku), vnitrni ostre.
         val r = half
         // Tenky plus (ramena asi petina delky), aby ladil s ikonami schranky a mikrofonu.
@@ -93,7 +95,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         canvas.translate(width / 2f, height / 2f)
         canvas.rotate(rot)
         canvas.scale(gs, gs)
-        strokePaint.strokeWidth = 1.37f * d / gs
+        strokePaint.strokeWidth = line / gs
         if (fillP > 0f) {
             // Vypln roste zespoda.
             canvas.save()
@@ -121,7 +123,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         canvas.translate(width / 2f, height / 2f)
         canvas.rotate(rot)
         canvas.scale(gs, gs)
-        strokePaint.strokeWidth = 1.37f * d / gs
+        strokePaint.strokeWidth = line / gs
         // Klidovy obrys pod tim (po dobehnuti zustane jen on).
         strokePaint.color = color
         canvas.drawPath(plus, strokePaint)

@@ -453,6 +453,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             lastSwipe = null
             autoSpace = false
             shift = KeyboardView.SHIFT_OFF
+        } else {
+            // Aplikace pole vyprazdnila (typicky po odeslani zpravy): rozepsane slovo se nesmi vratit.
+            currentInputConnection?.let { dropStaleComposing(it) }
         }
         closeSearch(false)
         showKeyboard()
@@ -840,6 +843,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             bar?.setSuggestions(swipeWords, index)
             return
         }
+        dropStaleComposing(ic)
         ic.beginBatchEdit()
         // Navrh muze byt text makra: doplni se datum a cas (u slov se nic nemeni).
         val insert = fillPlaceholders(word)

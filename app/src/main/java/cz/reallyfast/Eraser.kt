@@ -197,7 +197,7 @@ internal class EraserSession(
         /** Plna rychlost (znaku za sekundu), nejdelsi pauza u zacatku a turbo po dlouhem drzeni na maximu. */
         const val FULL_PER_SECOND = 20f
         const val SLOWEST_MS = 700L
-        const val TURBO_AFTER_MS = 5000L
+        const val TURBO_AFTER_MS = 3000L
         const val TURBO_EVERY_MS = 25L
         const val TURBO_CHARS = 4
     }

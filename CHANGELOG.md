@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.120 – 2026-12-08
+Náhled v nastavení po posunutí řad už nemá nad klávesami prázdný pruh, po odeslání zprávy se rozepsané slovo nemá vracet do pole (mezerník, interpunkce, Enter, návrh i restart pole ho nejdřív ověří), ikony (lišta, rychlá nabídka, hlavní nabídka, náhodný styl) mají stejně tlustou linku včetně plusu a schránky, která má místo vlasových řádků tři linky, Swipe a Slovník mají v nastavení nové ikony, mazání tahem se na maximu zrychlí už po 3 s a popisy kláves pro TalkBack se řídí jazykem aplikace.
+
 ## 1.119 – 2026-12-08
 Řady se při úpravě polohy už nemohou překrýt, ať jsou jakkoli zamčené a posunuté (i z uloženého profilu nebo zálohy), při malé mezeře mezi řadami se k sobě přiblíží jen o tu mezeru, zamyká se poloha, která je vidět, a zamčená řada má oranžový obrys; k tomu opravené texty v aplikaci (CZ i EN, hlavně otevírání emoji a tlačítko maker) a aktualizovaná dokumentace.
 

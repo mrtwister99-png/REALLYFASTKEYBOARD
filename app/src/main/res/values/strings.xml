@@ -537,7 +537,7 @@
     <string name="macro_help_finish">Hotovo</string>
     <string name="swipe_open">Swipe</string>
     <string name="erase_axis_title">Natahovací mazání</string>
-    <string name="erase_axis_hint">Táhni z ⌫ dovnitř klávesnice: čím dál, tím rychleji se maže, od 0 do 100 %. Na maximu po 5 s ještě mnohem rychleji. Tahem zpět se text vrací. Bodem posuneš, kde je 100 %.</string>
+    <string name="erase_axis_hint">Táhni z ⌫ dovnitř klávesnice: čím dál, tím rychleji se maže, od 0 do 100 %. Na maximu po 3 s ještě mnohem rychleji. Tahem zpět se text vrací. Bodem posuneš, kde je 100 %.</string>
     <string name="erase_axis_values">Plná rychlost %1$s kl. od ⌫</string>
     <string name="erase_axis_reset">Výchozí (u písmene C)</string>
     <string name="clip_paste_cd">Vložit %1$s</string>
@@ -573,4 +573,35 @@
         <item quantity="other">Celkem %d slov jsi napsal pomocí swipnutí.</item>
     </plurals>
     <string name="receipt_undo">Vrátit opravu: %1$s zpět na %2$s</string>
+    <!-- Popisy klaves pro TalkBack; poradi znaku viz PUNCT_CHARS v KeyboardView.kt -->
+    <string name="key_desc_shift">Shift</string>
+    <string name="key_desc_delete">Smazat</string>
+    <string name="key_desc_symbols">Symboly a čísla</string>
+    <string name="key_desc_letters">Písmena</string>
+    <string name="key_desc_more_symbols">Další symboly</string>
+    <string name="key_desc_enter">Enter</string>
+    <string name="key_desc_space">Mezerník</string>
+    <string name="key_desc_macros">Makra</string>
+    <string-array name="key_desc_punct">
+        <item>tečka</item>
+        <item>čárka</item>
+        <item>otazník</item>
+        <item>vykřičník</item>
+        <item>dvojtečka</item>
+        <item>středník</item>
+        <item>pomlčka</item>
+        <item>podtržítko</item>
+        <item>levá závorka</item>
+        <item>pravá závorka</item>
+        <item>lomítko</item>
+        <item>zavináč</item>
+        <item>mřížka</item>
+        <item>ampersand</item>
+        <item>plus</item>
+        <item>hvězdička</item>
+        <item>uvozovky</item>
+        <item>apostrof</item>
+        <item>rovná se</item>
+        <item>procento</item>
+    </string-array>
 </resources>

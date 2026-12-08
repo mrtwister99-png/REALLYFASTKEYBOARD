@@ -180,6 +180,9 @@ class KeyboardView(context: Context) : View(context) {
             return if (c < BASE_LETTER.size) BASE_LETTER[c] else c
         }
 
+        /** Znaky se slovnim popisem pro TalkBack, ve stejnem poradi jako pole key_desc_punct. */
+        private const val PUNCT_CHARS = ".,?!:;-_()/@#&+*\"'=%"
+
         const val KIND_CHAR = 0
         const val KIND_SHIFT = 1
         const val KIND_BACKSPACE = 2
@@ -3534,6 +3537,8 @@ class KeyboardView(context: Context) : View(context) {
     @SuppressLint("ClickableViewAccessibility") // klavesnice ma vlastni virtualni uzly pro TalkBack
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (rowEditMode) return rowEditTouch(e)
+        // Nahled: volne misto nad prvni radou prekryva radek s popiskem, klepnuti tam patri jemu.
+        if (preview && e.actionMasked == MotionEvent.ACTION_DOWN && e.y < skipTopPx) return false
         if (preview && previewTouch && e.actionMasked == MotionEvent.ACTION_DOWN) {
             stopDemos()
             onUserTouch?.invoke()
@@ -3712,13 +3717,33 @@ class KeyboardView(context: Context) : View(context) {
         return true
     }
 
+    /** Popis klavesy pro TalkBack v jazyce aplikace; pismena a ostatni znaky se ctou tak, jak jsou. */
+    private fun spokenName(k: Key): String {
+        val id = when (k.kind) {
+            KIND_SHIFT -> R.string.key_desc_shift
+            KIND_BACKSPACE -> R.string.key_desc_delete
+            KIND_MODE -> when (k.code) {
+                CODE_LETTERS -> R.string.key_desc_letters
+                CODE_SYMBOLS2 -> R.string.key_desc_more_symbols
+                else -> R.string.key_desc_symbols
+            }
+            KIND_ENTER -> R.string.key_desc_enter
+            KIND_SPACE -> R.string.key_desc_space
+            KIND_MACRO -> R.string.key_desc_macros
+            else -> 0
+        }
+        if (id != 0) return context.getString(id)
+        val at = if (k.code in 1..0xFFFF) PUNCT_CHARS.indexOf(k.code.toChar()) else -1
+        return if (at >= 0) context.resources.getStringArray(R.array.key_desc_punct).getOrElse(at) { k.desc } else k.desc
+    }
+
     @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 33
     private fun sendVirtualEvent(index: Int, type: Int) {
         val k = keys.getOrNull(index) ?: return
         val event = AccessibilityEvent.obtain(type)
         event.packageName = context.packageName
         event.className = "android.widget.Button"
-        event.contentDescription = k.desc
+        event.contentDescription = spokenName(k)
         event.setSource(this, index)
         parent?.requestSendAccessibilityEvent(this, event)
     }
@@ -3740,7 +3765,7 @@ class KeyboardView(context: Context) : View(context) {
             info.setParent(this@KeyboardView)
             info.packageName = context.packageName
             info.className = "android.widget.Button"
-            info.contentDescription = k.desc
+            info.contentDescription = spokenName(k)
             val r = Rect(k.x.toInt(), k.y.toInt(), (k.x + k.w).toInt(), (k.y + k.h).toInt())
             @Suppress("DEPRECATION")
             info.setBoundsInParent(r)

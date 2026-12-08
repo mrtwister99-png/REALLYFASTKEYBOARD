@@ -263,10 +263,11 @@ class AppearanceActivity : SettingsScreen() {
         kv.swipeAllowed = false
         kv.voiceAllowed = false
         kv.onUserTouch = { userTouched() }
+        kv.onTopGap = { applyPreviewOverlap() }
         // Pruh lisly navrhu (jen v uprave radku): sipka u leveho okraje meni vysku lisly.
         val be = BarEditView(this) {
             adjBarDp = it
-            applyEditOverlap()
+            applyPreviewOverlap()
         }
         be.accent = accent
         be.visibility = View.GONE
@@ -506,6 +507,7 @@ class AppearanceActivity : SettingsScreen() {
         val real = keyboardKeysHeight(resources, s, dp(s.barHeightDp.toFloat()))
         preview.desiredHeight = minOf(real, (resources.displayMetrics.heightPixels * 0.45f).toInt())
         preview.reloadLayout()
+        applyPreviewOverlap()
         previewBox.setBackgroundColor(theme.background)
     }
 
@@ -850,9 +852,13 @@ class AppearanceActivity : SettingsScreen() {
         paintPills()
     }
 
-    /** Volne misto nad prvni radou se v nahledu prekryje s pruhem lisly (stejne jako na skutecne klavesnici). */
-    private fun applyEditOverlap() {
-        val eff = minOf(preview.topGap(), (adjBarDp * resources.displayMetrics.density).toInt()).coerceAtLeast(0)
+    /**
+     * Volne misto nad prvni radou (rady posunute dolu) se v nahledu prekryje s tim, co je nad nim (stejne jako na skutecne
+     * klavesnici s listou navrhu), aby radek nahledu nebyl zbytecne vysoky. V uprave radku plati prave nastavovana vyska listy.
+     */
+    private fun applyPreviewOverlap() {
+        val barDp = if (adjusting && adjRows) adjBarDp else RustBridge.settings.barHeightDp
+        val eff = minOf(preview.topGap(), (barDp * resources.displayMetrics.density).toInt()).coerceAtLeast(0)
         preview.skipTopPx = eff
         val lp = preview.layoutParams as? LinearLayout.LayoutParams ?: return
         if (lp.topMargin != -eff) {
@@ -918,8 +924,7 @@ class AppearanceActivity : SettingsScreen() {
         adjBarDp = RustBridge.settings.barHeightDp
         barEdit.barDp = adjBarDp
         barEdit.visibility = View.VISIBLE
-        preview.onTopGap = { applyEditOverlap() }
-        applyEditOverlap()
+        applyPreviewOverlap()
         hintPanel.visibility = View.VISIBLE
         hintSave.animate().cancel()
         hintSave.translationX = resources.displayMetrics.widthPixels.toFloat()
@@ -967,14 +972,7 @@ class AppearanceActivity : SettingsScreen() {
             captionView.visibility = View.VISIBLE
             hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(170f) }
             barEdit.visibility = View.GONE
-            preview.onTopGap = null
-            preview.skipTopPx = 0
-            (preview.layoutParams as? LinearLayout.LayoutParams)?.let {
-                if (it.topMargin != 0) {
-                    it.topMargin = 0
-                    preview.layoutParams = it
-                }
-            }
+            applyPreviewOverlap()
             rowEditButton?.text = getString(R.string.row_edit)
         } else if (adjLabel) {
             preview.clearLabelOverride()

@@ -537,7 +537,7 @@
     <string name="macro_help_finish">Done</string>
     <string name="swipe_open">Swipe</string>
     <string name="erase_axis_title">Stretch delete</string>
-    <string name="erase_axis_hint">Drag from ⌫ into the keyboard: the further, the faster it deletes, from 0 to 100 %. After 5 s at the maximum it gets much faster. Drag back to restore the text. Move the point to set where 100 % is.</string>
+    <string name="erase_axis_hint">Drag from ⌫ into the keyboard: the further, the faster it deletes, from 0 to 100 %. After 3 s at the maximum it gets much faster. Drag back to restore the text. Move the point to set where 100 % is.</string>
     <string name="erase_axis_values">Full speed %1$s keys from ⌫</string>
     <string name="erase_axis_reset">Default (at the C key)</string>
     <string name="clip_paste_cd">Paste %1$s</string>
@@ -571,4 +571,35 @@
         <item quantity="other">You have typed %d words by swiping.</item>
     </plurals>
     <string name="receipt_undo">Undo correction: %1$s back to %2$s</string>
+    <!-- Popisy klaves pro TalkBack; poradi znaku viz PUNCT_CHARS v KeyboardView.kt -->
+    <string name="key_desc_shift">Shift</string>
+    <string name="key_desc_delete">Delete</string>
+    <string name="key_desc_symbols">Symbols and numbers</string>
+    <string name="key_desc_letters">Letters</string>
+    <string name="key_desc_more_symbols">More symbols</string>
+    <string name="key_desc_enter">Enter</string>
+    <string name="key_desc_space">Space</string>
+    <string name="key_desc_macros">Macros</string>
+    <string-array name="key_desc_punct">
+        <item>period</item>
+        <item>comma</item>
+        <item>question mark</item>
+        <item>exclamation mark</item>
+        <item>colon</item>
+        <item>semicolon</item>
+        <item>hyphen</item>
+        <item>underscore</item>
+        <item>left parenthesis</item>
+        <item>right parenthesis</item>
+        <item>slash</item>
+        <item>at sign</item>
+        <item>hash</item>
+        <item>ampersand</item>
+        <item>plus</item>
+        <item>asterisk</item>
+        <item>quotation mark</item>
+        <item>apostrophe</item>
+        <item>equals</item>
+        <item>percent</item>
+    </string-array>
 </resources>
