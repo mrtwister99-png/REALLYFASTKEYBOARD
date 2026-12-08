@@ -9,11 +9,15 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.121** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 258 testy Rustu
+**Stav:** verze **1.122** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 258 testy Rustu
 a 46 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
+
+**Offline diktování (větev `vosk`, na zkoušku):** češtinu přepisuje knihovna Vosk přímo v telefonu. Před sestavením ulož model
+[vosk-model-small-cs-0.4-rhasspy.zip](https://alphacephei.com/vosk/models) do složky `models/` (není v gitu); bez něj se APK sestaví
+a diktuje přes služby telefonu. S modelem má APK zhruba 77 MB.
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
 Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstaluj ho – systém ho bere jako jinou aplikaci.

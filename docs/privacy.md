@@ -38,6 +38,9 @@ Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl 
 
 ## Diktování
 
+**Čeština ve verzi s přibaleným modelem (větev `vosk`)** se přepisuje knihovnou Vosk přímo v aplikaci: zvuk telefon neopouští a žádná jiná služba se
+nezkouší. Následující odstavec platí pro angličtinu a pro sestavení bez modelu.
+
 Zvuk nepřepisuje fAZT!, ale **služba rozpoznávání řeči v tvém telefonu**. Aplikace je zkouší v tomto pořadí: rozpoznávání přímo v zařízení, služba aplikace
 Google, výchozí služba systému; příště začne tou, která naposledy fungovala. **Služba Google a výchozí služba systému mohou zvuk posílat na své servery** a řídí se
 vlastními zásadami ochrany soukromí. fAZT! sám přístup k internetu nemá a zvuk neukládá. Kdo nechce, aby zvuk mohl opustit telefon, ať diktování nepoužívá.

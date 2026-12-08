@@ -49,6 +49,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         const val BACKEND_ON_DEVICE = 0
         const val BACKEND_GOOGLE = 1
         const val BACKEND_DEFAULT = 2
+        const val BACKEND_VOSK = 3
         const val GOOGLE_APP = "com.google.android.googlequicksearchbox"
         const val GOOGLE_RECOGNIZER = "com.google.android.voicesearch.serviceapi.GoogleRecognitionService"
         /** Pauza pred prepoctem navrhu behem psani slova (ms). */
@@ -169,6 +170,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             // sluzba rozpoznavani uz nemusi existovat
         }
         recognizer = null
+        vosk?.release()
+        vosk = null
         RustBridge.listeners.remove(settingsListener)
         clipboard?.removePrimaryClipChangedListener(clipListener)
         clicks?.release()
@@ -975,6 +978,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     internal var recognizer: SpeechRecognizer? = null
     internal var recognizerBackend = -1
+    /** Offline diktovani cestiny; vznikne pri prvnim pouziti. */
+    internal var vosk: VoskDictation? = null
     internal var dictating = false
     /** Relace diktovani bezi (od podrzeni Enteru, dokud uzivatel nezavre panel krizkem nebo se diktovani nezrusi). */
     internal var voiceSession = false
@@ -1075,6 +1080,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
         try {
             recognizer?.stopListening()
+            vosk?.stop()
         } catch (_: Throwable) {
             cancelDictation()
             return
@@ -1114,6 +1120,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (dictationText.isNotBlank()) {
             try {
                 recognizer?.cancel()
+                vosk?.cancel()
             } catch (_: Throwable) {
                 // ignorovat
             }

@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.122 – 2026-12-09
+Zkušebně na větvi vosk: čeština se diktuje offline knihovnou Vosk s modelem přibaleným v APK, bez služeb telefonu a bez internetu.
+
 ## 1.121 – 2026-12-09
 Aplikace cílí na Android 16 (API 36), běží na Androidu 8.0 a novějším a i na 32bit telefonech: na Androidu pod 13 kreslí efekty kláves jednodušší náhrada místo shaderů a vibrace, tlačítko zpět, okraje obrazovky, import slovníku a diktování mají starší cestu.
 

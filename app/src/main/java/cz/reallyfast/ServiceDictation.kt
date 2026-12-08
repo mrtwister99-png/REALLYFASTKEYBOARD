@@ -12,6 +12,7 @@ import android.widget.Toast
 import cz.reallyfast.KeyboardService.Companion.BACKEND_DEFAULT
 import cz.reallyfast.KeyboardService.Companion.BACKEND_GOOGLE
 import cz.reallyfast.KeyboardService.Companion.BACKEND_ON_DEVICE
+import cz.reallyfast.KeyboardService.Companion.BACKEND_VOSK
 import cz.reallyfast.KeyboardService.Companion.GOOGLE_APP
 import cz.reallyfast.KeyboardService.Companion.GOOGLE_RECOGNIZER
 
@@ -21,8 +22,10 @@ import cz.reallyfast.KeyboardService.Companion.GOOGLE_RECOGNIZER
  * Dostupne sluzby rozpoznavani reci v poradi, v jakem se zkousi:
  * 1) rozpoznavani primo v zarizeni, 2) sluzba aplikace Google, 3) vychozi sluzba systemu.
  * Kdyz jedna selze (napr. nema stazenou cestinu), zkusi se dalsi. Sluzby 2 a 3 mohou posilat zvuk na server.
+ * Cestina s modelem v APK jde jen pres Vosk (offline), zadna jina sluzba se pro ni nezkousi.
  */
 internal fun KeyboardService.voiceBackends(): List<Int> {
+    if (settings.language.startsWith("cs") && VoskDictation.bundled(this)) return listOf(BACKEND_VOSK)
     val list = ArrayList<Int>(3)
     if (onDeviceAvailable()) list.add(BACKEND_ON_DEVICE)
     try {
@@ -144,6 +147,10 @@ internal fun KeyboardService.startListening(): Boolean {
     if (backendIndex !in backends.indices) backendIndex = 0
     val backend = backends[backendIndex]
     return try {
+        if (backend == BACKEND_VOSK) {
+            (vosk ?: VoskDictation(this, recognitionListener).also { vosk = it }).start()
+            return true
+        }
         val rec = useRecognizer(backend)
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -170,6 +177,7 @@ internal fun KeyboardService.finishLearn(raw: String) {
     voiceSession = false
     try {
         recognizer?.cancel()
+        vosk?.cancel()
     } catch (_: Throwable) {
         // ignorovat
     }
@@ -313,6 +321,7 @@ internal fun KeyboardService.cancelDictation() {
     voiceSession = false
     try {
         recognizer?.cancel()
+        vosk?.cancel()
     } catch (_: Throwable) {
         // ignorovat
     }

@@ -14,8 +14,8 @@ android {
         applicationId = "cz.reallyfast"
         minSdk = 26
         targetSdk = 36
-        versionCode = 145
-        versionName = "1.121"
+        versionCode = 146
+        versionName = "1.122"
         ndk {
             // 64bit (arm64-v8a) i starsi 32bit telefony (armeabi-v7a); emulator x86_64 se nepodporuje.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -77,9 +77,28 @@ android {
 }
 
 dependencies {
+    // Offline diktovani (vetev vosk): knihovna z Maven Central, JNA si pritahne sama.
+    implementation("com.alphacephei:vosk-android:0.3.75")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
+
+// Model reci pro offline diktovani: models/vosk-model-small-cs-0.4-rhasspy.zip (mimo git). Kdyz tam je, pribali se
+// do APK jako assets/vosk/model-cs.zip; bez nej se aplikace sestavi a diktuje pres sluzby telefonu.
+val voskModel: File = rootProject.file("models/vosk-model-small-cs-0.4-rhasspy.zip")
+val voskAssets = layout.buildDirectory.dir("generated/voskAssets")
+val copyVoskModel = tasks.register<Sync>("copyVoskModel") {
+    from(voskModel) {
+        into("vosk")
+        rename { "model-cs.zip" }
+    }
+    into(voskAssets)
+    doFirst {
+        if (!voskModel.isFile) logger.warn("reallyFAST!: model Vosk chybi (${voskModel.path}), APK bude bez offline diktovani")
+    }
+}
+android.sourceSets.getByName("main").assets.srcDir(voskAssets)
+tasks.named("preBuild") { dependsOn(copyVoskModel) }
 
 // ---------------------------------------------------------------------------------------------
 // Rust jadro (crates/keyboard-core)

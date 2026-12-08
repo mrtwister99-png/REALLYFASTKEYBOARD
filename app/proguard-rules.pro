@@ -3,3 +3,8 @@
 -keepclasseswithmembernames class * {
     native <methods>;
 }
+
+# Vosk a JNA se volaji z nativniho kodu podle jmen.
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
+-dontwarn java.awt.**

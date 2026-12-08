@@ -28,3 +28,6 @@ Thumbs.db
 __pycache__/
 
 testdata/
+
+# Stazene modely reci
+models/
