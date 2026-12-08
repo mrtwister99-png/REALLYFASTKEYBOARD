@@ -56,7 +56,7 @@ abstract class SubScreen : BaseScreen() {
         frame.addView(help, lp)
         // Tlacitko nesmi lezet pod systemovou listou.
         frame.setOnApplyWindowInsetsListener { _, insets ->
-            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+            val bars = systemInsets(insets)
             lp.setMargins(0, 0, dp(20f) + bars.right, dp(20f) + bars.bottom)
             help.layoutParams = lp
             insets
@@ -96,7 +96,7 @@ class DictionaryActivity : SubScreen() {
    /** Zabrneni po pridani slova (stejny vzor jako pri pridani slova tlacitkem + v liste). */
     private fun vibrateSaved() {
         try {
-            val v = (getSystemService(VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator ?: return
+            val v = deviceVibrator(this) ?: return
             val pattern = longArrayOf(0, 70, 90, 120)
             v.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
         } catch (_: Throwable) {
@@ -295,7 +295,7 @@ class DictionaryActivity : SubScreen() {
                 REQ_IMPORT -> {
                     // Stejny strop jako u zalohy: omylem vybrany velky soubor nesmi zamrznout obrazovku.
                     val json = contentResolver.openInputStream(uri)?.use { input ->
-                        val bytes = input.readNBytes(MAX_IMPORT_BYTES + 1)
+                        val bytes = input.readUpTo(MAX_IMPORT_BYTES + 1)
                         if (bytes.size > MAX_IMPORT_BYTES) "" else bytes.toString(Charsets.UTF_8)
                     } ?: ""
                     val n = RustBridge.importUserDictionary(json)

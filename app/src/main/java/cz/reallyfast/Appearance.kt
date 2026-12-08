@@ -284,10 +284,9 @@ class AppearanceActivity : SettingsScreen() {
 
         // Kdyz je otevrena skutecna klavesnice, nahled se schova - je videt ta prava. Behem upravy
         // klavesy se schova jen klavesnice nahledu, radek s tlacitky zustane nad skutecnou klavesnici.
-        root.setOnApplyWindowInsetsListener { v, insets ->
-            imeVisible = insets.isVisible(WindowInsets.Type.ime())
+        watchIme(root) {
+            imeVisible = it
             applyImeLayout()
-            v.onApplyWindowInsets(insets)
         }
 
         setContentView(root)

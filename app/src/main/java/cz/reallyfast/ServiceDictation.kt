@@ -45,7 +45,8 @@ internal fun KeyboardService.useRecognizer(backend: Int): SpeechRecognizer {
     }
     recognizer = null
     val r = when (backend) {
-        BACKEND_ON_DEVICE -> SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+        BACKEND_ON_DEVICE -> if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+            else SpeechRecognizer.createSpeechRecognizer(this)
         BACKEND_GOOGLE -> SpeechRecognizer.createSpeechRecognizer(this, ComponentName(GOOGLE_APP, GOOGLE_RECOGNIZER))
         else -> SpeechRecognizer.createSpeechRecognizer(this)
     }
@@ -56,7 +57,7 @@ internal fun KeyboardService.useRecognizer(backend: Int): SpeechRecognizer {
 }
 
 internal fun KeyboardService.onDeviceAvailable(): Boolean = try {
-    SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
+    android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
 } catch (_: Throwable) {
     false // nektere systemy tu vyhazuji vyjimku - povazovat za nedostupne
 }
@@ -95,7 +96,8 @@ internal fun KeyboardService.offerSpeechModel() {
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
     try {
         val rec = if (onDeviceAvailable()) useRecognizer(BACKEND_ON_DEVICE) else null
-        if (rec == null) {
+        // Zjisteni a stazeni jazyka rozpoznavace umi az Android 13.
+        if (rec == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
             openVoiceSettings()
             return
         }

@@ -1,15 +1,33 @@
 package cz.reallyfast
 
+import android.annotation.TargetApi
 import android.graphics.Canvas
+import android.os.Build
 
 /**
  * Vypln po tahu: klavesa se od zvolene strany (`side`: 0 zleva, 1 zprava, 2 zdola, 3 shora) zaplni barvou z 0 na 100 %
  * (`p`), predni hrana je mekka a lehce zvlnena, na ni je jemny lesk; `a` je celkova pruhlednost (na konci vybledne).
  * Orezano na zaobleny tvar klavesy.
  */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 class FillFx : ShaderFx(SRC) {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, side: Int, color: Int, color2: Int = color, dir: Int = 0) {
+        if (!modern) {
+            // Nahrada: klavesa se od zvolene strany zaplni jednou barvou.
+            clipKey(canvas, left, top, w, h, radius)
+            val q = p.coerceIn(0f, 1f)
+            when (side) {
+                0 -> box.set(left, top, left + w * q, top + h)
+                1 -> box.set(left + w * (1f - q), top, left + w, top + h)
+                2 -> box.set(left, top + h * (1f - q), left + w, top + h)
+                else -> box.set(left, top, left + w, top + h * q)
+            }
+            ink(Theme.blend(color, color2, 0.5f), a)
+            canvas.drawRect(box, paint)
+            canvas.restore()
+            return
+        }
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("rad", fitRadius(radius, w, h))
         shader.setFloatUniform("p", p)

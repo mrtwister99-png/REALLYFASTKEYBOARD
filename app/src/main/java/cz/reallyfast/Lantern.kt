@@ -84,7 +84,7 @@ object Lantern {
 
     private fun pulse(c: Context) {
         try {
-            val v = (c.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator ?: return
+            val v = deviceVibrator(c) ?: return
             v.vibrate(VibrationEffect.createWaveform(breath, -1))
         } catch (_: Throwable) {
             // ticho

@@ -152,7 +152,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         RustBridge.listeners.add(settingsListener)
         clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.addPrimaryClipChangedListener(clipListener)
-        vibrator = (getSystemService(VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+        vibrator = deviceVibrator(this)
         audio = getSystemService(AUDIO_SERVICE) as? AudioManager
         // Systemove zvuky dotyku muzou byt vypnute a nenactene; nacist predem, aby klik zaznel hned.
         try {
@@ -209,7 +209,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         // Edge-to-edge: kdyz okno klavesnice zasahuje pod systemovou listu, obsah se odsadi o jeji vysku (jinak se nic nemeni).
         navInset = 0
         root.setOnApplyWindowInsetsListener { v, insets ->
-            navInset = insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
+            navInset = navigationInset(insets)
             liftAboveNavigation(v)
             insets
         }
@@ -263,6 +263,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
      */
     private fun liftAboveNavigation(v: View) {
         if (!v.isAttachedToWindow || v.height <= 0) return
+        // Pred Androidem 11 okno klavesnice pod systemovou listu nezasahuje.
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
         var overlap = 0
         try {
             val screen = getSystemService(android.view.WindowManager::class.java).currentWindowMetrics
@@ -394,8 +396,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             @Suppress("DEPRECATION")
             w.navigationBarColor = theme.backgroundBottom
             // Svetle tema -> tmave ikony v navigacni liste (a naopak).
-            val flag = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            w.insetsController?.setSystemBarsAppearance(if (theme.isLight) flag else 0, flag)
+            lightNavigationBar(w, theme.isLight)
         } catch (_: Throwable) {
             // jen kosmetika
         }
@@ -581,10 +582,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private fun vibrate(ms: Long) {
         val v = vibrator ?: return
         try {
-            v.vibrate(
-                VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE),
-                VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH),
-            )
+            v.vibrateTouch(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
         } catch (_: Throwable) {
             // bez vibrace
         }

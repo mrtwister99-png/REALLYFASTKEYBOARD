@@ -1,7 +1,10 @@
 package cz.reallyfast
 
+import android.annotation.TargetApi
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.os.Build
+import kotlin.math.hypot
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
@@ -12,9 +15,27 @@ import kotlin.math.sin
  * Prstenec pres jednu klavesu: z bodu `cen` (px v klavese) se rozbehne vlna (`pulses` = 1) nebo dve vlny a cervene zablesknuti
  * (`pulses` = 2, spatny tah). `t` 0..1 je pruchod animace. Orezano na zaobleny tvar klavesy.
  */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 class RingFx : ShaderFx(SRC) {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, t: Float, cx: Float, cy: Float, pulses: Float, color: Int) {
+        if (!modern) {
+            // Nahrada: jedna nebo dve vlny jako kruhy, u spatneho tahu i zablesknuti.
+            clipKey(canvas, left, top, w, h, radius)
+            val reach = hypot(w, h) * 0.8f
+            if (pulses > 1.5f) {
+                ink(color, (1f - t) * 0.3f)
+                canvas.drawRect(box, paint)
+            }
+            for (i in 0 until 2) {
+                val tl = (t - i * 0.4f) / 0.6f
+                if (i >= pulses || tl <= 0f || tl >= 1f) continue
+                ink(color, (1f - tl) * (1f - tl), reach * 0.18f)
+                canvas.drawCircle(left + cx, top + cy, tl * reach, paint)
+            }
+            canvas.restore()
+            return
+        }
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("rad", fitRadius(radius, w, h))
         shader.setFloatUniform("t", t)

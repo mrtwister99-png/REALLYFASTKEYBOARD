@@ -41,6 +41,7 @@ Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl 
 Zvuk nepřepisuje fAZT!, ale **služba rozpoznávání řeči v tvém telefonu**. Aplikace je zkouší v tomto pořadí: rozpoznávání přímo v zařízení, služba aplikace
 Google, výchozí služba systému; příště začne tou, která naposledy fungovala. **Služba Google a výchozí služba systému mohou zvuk posílat na své servery** a řídí se
 vlastními zásadami ochrany soukromí. fAZT! sám přístup k internetu nemá a zvuk neukládá. Kdo nechce, aby zvuk mohl opustit telefon, ať diktování nepoužívá.
+Rozpoznávání přímo v zařízení existuje až od Androidu 12; na starším telefonu proto zvuk vždy zpracuje služba, která ho může poslat na své servery.
 Mikrofon se zapíná jen při diktování. Diktování lze v nastavení vypnout a oprávnění k mikrofonu kdykoli odebrat v systému.
 
 ## Zálohy

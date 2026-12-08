@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.121 – 2026-12-09
+Aplikace cílí na Android 16 (API 36), běží na Androidu 8.0 a novějším a i na 32bit telefonech: na Androidu pod 13 kreslí efekty kláves jednodušší náhrada místo shaderů a vibrace, tlačítko zpět, okraje obrazovky, import slovníku a diktování mají starší cestu.
+
 ## 1.120 – 2026-12-08
 Náhled v nastavení po posunutí řad už nemá nad klávesami prázdný pruh, po odeslání zprávy se rozepsané slovo nemá vracet do pole (mezerník, interpunkce, Enter, návrh i restart pole ho nejdřív ověří), ikony (lišta, rychlá nabídka, hlavní nabídka, náhodný styl) mají stejně tlustou linku včetně plusu a schránky, která má místo vlasových řádků tři linky, Swipe a Slovník mají v nastavení nové ikony, mazání tahem se na maximu zrychlí už po 3 s a popisy kláves pro TalkBack se řídí jazykem aplikace.
 

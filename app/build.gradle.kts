@@ -8,17 +8,17 @@ plugins {
 
 android {
     namespace = "cz.reallyfast"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "cz.reallyfast"
-        minSdk = 33
-        targetSdk = 35
-        versionCode = 144
-        versionName = "1.120"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 145
+        versionName = "1.121"
         ndk {
-            // Jen arm64-v8a (Galaxy S25 Ultra a vsechny dnesni telefony); emulator x86_64 se nepodporuje.
-            abiFilters += listOf("arm64-v8a")
+            // 64bit (arm64-v8a) i starsi 32bit telefony (armeabi-v7a); emulator x86_64 se nepodporuje.
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
     }
 
@@ -120,7 +120,7 @@ val canBuildRust = rustEnabled && cargoExe != null && cargoNdkExe != null && ndk
 
 val cargoNdkBuild = tasks.register<Exec>("cargoNdkBuild") {
     group = "rust"
-    description = "Prelozi keyboard-core pro Android (arm64-v8a) do app/src/main/jniLibs."
+    description = "Prelozi keyboard-core pro Android (arm64-v8a a armeabi-v7a) do app/src/main/jniLibs."
     onlyIf { canBuildRust }
     workingDir = cargoDir
     inputs.dir(File(cargoDir, "src"))
@@ -131,6 +131,8 @@ val cargoNdkBuild = tasks.register<Exec>("cargoNdkBuild") {
         commandLine(
             cargoExe!!.absolutePath, "ndk",
             "-t", "arm64-v8a",
+            "-t", "armeabi-v7a",
+            "--platform", "26",
             "-o", jniLibsDir.absolutePath,
             "build", "--release", "--lib"
         )
@@ -148,11 +150,11 @@ val cargoNdkBuild = tasks.register<Exec>("cargoNdkBuild") {
 tasks.named("preBuild") {
     dependsOn(cargoNdkBuild)
     doFirst {
-        if (!File(jniLibsDir, "arm64-v8a/libkeyboard_core.so").isFile) {
+        if (listOf("arm64-v8a", "armeabi-v7a").any { !File(jniLibsDir, "$it/libkeyboard_core.so").isFile }) {
             throw GradleException(
-                "Chybi app/src/main/jniLibs/arm64-v8a/libkeyboard_core.so. " +
+                "Chybi libkeyboard_core.so v app/src/main/jniLibs (arm64-v8a, armeabi-v7a). " +
                     "Nainstaluj Rust (rustup), `cargo install cargo-ndk`, " +
-                    "`rustup target add aarch64-linux-android` a NDK v SDK Manageru."
+                    "`rustup target add aarch64-linux-android armv7-linux-androideabi` a NDK v SDK Manageru."
             )
         }
     }

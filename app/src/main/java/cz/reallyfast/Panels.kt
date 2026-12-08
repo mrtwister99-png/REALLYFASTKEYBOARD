@@ -579,7 +579,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         icon.setTint(theme.barText)
         icon.setBounds(0, 0, dp(22f), dp(22f))
         return android.text.SpannableString(" ").apply {
-            setSpan(android.text.style.ImageSpan(icon, android.text.style.ImageSpan.ALIGN_CENTER), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val align = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) android.text.style.ImageSpan.ALIGN_CENTER else android.text.style.ImageSpan.ALIGN_BASELINE
+            setSpan(android.text.style.ImageSpan(icon, align), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 

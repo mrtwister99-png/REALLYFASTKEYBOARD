@@ -2,7 +2,15 @@
 
 package cz.reallyfast
 
+import android.graphics.Path
+import android.graphics.PathMeasure
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.hypot
+import kotlin.math.sin
+import android.annotation.TargetApi
 import android.graphics.Canvas
+import android.os.Build
 
 /** Dalsi efekty klaves jako shadery (AGSL, Android 13+); stejna pravidla jako v Shaders.kt: vse se vytvori jednou, v onDraw se nealokuje. */
 
@@ -11,10 +19,15 @@ import android.graphics.Canvas
  * Obvod: zarici obrys, ktery z nahodneho bodu (`start`, 0..1 kolem klavesy) nabehne do `prog` (0..1 dokola) a pak zhasne (`a`).
  * Barva se po obrysu plynule meni z `c1` do `c2`, hlava (konec) obrysu je bila; kolem je mekka zare.
  */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 class OrbitFx : ShaderFx(SRC) {
 
     /** Plocha je klavesa zvetsena o `pad`; `sw` je tloustka obrysu v px. */
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, sw: Float, a: Float, start: Float, prog: Float, c1: Int, c2: Int) {
+        if (!modern) {
+            drawPlain(canvas, left + pad, top + pad, w - 2f * pad, h - 2f * pad, radius, sw, a, start, prog, c1, c2)
+            return
+        }
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("pad", pad)
         shader.setFloatUniform("rad", fitRadius(radius, w, h, pad))
@@ -25,6 +38,27 @@ class OrbitFx : ShaderFx(SRC) {
         shader.setRgb("c1", c1)
         shader.setRgb("c2", c2)
         area(canvas, left, top, 0f, 0f, w, h)
+    }
+
+    private val outline = Path()
+    private val part = Path()
+    private val measure = PathMeasure()
+
+    /** Nahrada: cast obrysu od `start` o delce `prog`, bez zare. */
+    private fun drawPlain(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, sw: Float, a: Float, start: Float, prog: Float, c1: Int, c2: Int) {
+        val r = fitRadius(radius, w, h)
+        box.set(left + sw / 2f, top + sw / 2f, left + w - sw / 2f, top + h - sw / 2f)
+        outline.rewind()
+        outline.addRoundRect(box, r, r, Path.Direction.CW)
+        measure.setPath(outline, false)
+        val len = measure.length
+        val from = (start - floor(start)) * len
+        val to = from + prog.coerceIn(0f, 1f) * len
+        part.rewind()
+        measure.getSegment(from, minOf(to, len), part, true)
+        if (to > len) measure.getSegment(0f, to - len, part, true)
+        ink(Theme.blend(c1, c2, 0.5f), a, sw)
+        canvas.drawPath(part, paint)
     }
 
     private companion object {
@@ -66,10 +100,24 @@ class OrbitFx : ShaderFx(SRC) {
  * Duch: ctyri dozvuky (obrysy) za klavesou, kazdy o `step` ms pozdeji, rostou a miznou; barvu `c1` nebo `c2` urcuje bit v `mask`.
  * Vse jednim pruchodem shaderu pres plochu kolem klavesy.
  */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 class GhostFx : ShaderFx(SRC) {
 
     /** `gt` je cas od klepnuti v ms, `ms` doba jednoho dozvuku, `step` zpozdeni dalsiho; plocha = klavesa zvetsena o `pad`. */
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, gt: Float, ms: Float, step: Float, c1: Int, c2: Int, dens: Float, mask: Float) {
+        if (!modern) {
+            // Nahrada: ctyri rostouci a miznouci obrysy.
+            val rad = fitRadius(radius, w, h, pad)
+            for (i in 0 until 4) {
+                val q = (gt - i * step) / ms
+                if (q <= 0f || q >= 1f) continue
+                val grow = (2.5f + 3.5f * (i + 1)) * dens * q
+                box.set(left + pad - grow, top + pad - grow, left + w - pad + grow, top + h - pad + grow)
+                ink(if ((mask.toInt() shr i) and 1 == 1) c2 else c1, (1f - q) * (1f - q) * 0.75f, 2f * dens)
+                canvas.drawRoundRect(box, rad + grow, rad + grow, paint)
+            }
+            return
+        }
         shader.setFloatUniform("mask", mask)
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("pad", pad)
@@ -142,9 +190,19 @@ class GhostFx : ShaderFx(SRC) {
  * do `c2` a na fronte vlny je jemny lesk; `a` je celkova pruhlednost (vybarveni po case zase bledne).
  * Kresli se pres klavesu, orezano na jeji zaobleny tvar.
  */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 class PaintFx : ShaderFx(SRC) {
 
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, p: Float, a: Float, seed: Float, c1: Int, c2: Int) {
+        if (!modern) {
+            // Nahrada: od mista na okraji se rozleje kruh barvy.
+            clipKey(canvas, left, top, w, h, radius)
+            val ang = seed * 6.2831855f
+            ink(Theme.blend(c1, c2, p.coerceIn(0f, 1f)), a)
+            canvas.drawCircle(left + w * (0.5f + 0.45f * cos(ang)), top + h * (0.5f + 0.45f * sin(ang)), p * hypot(w, h) * 1.05f, paint)
+            canvas.restore()
+            return
+        }
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("rad", fitRadius(radius, w, h))
         shader.setFloatUniform("p", p)

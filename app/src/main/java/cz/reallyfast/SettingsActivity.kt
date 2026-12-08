@@ -107,10 +107,10 @@ class SettingsActivity : SettingsScreen() {
         scroll.setBackgroundColor(bg)
         // Okraje podle systemovych list i otevrene klavesnice, aby se obsah dal posunout nad ni.
         scroll.setOnApplyWindowInsetsListener { v, insets ->
-            val i = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.ime())
+            val i = systemInsets(insets, withIme = true)
             v.setPadding(i.left, i.top, i.right, i.bottom)
             testField?.takeIf { it.isFocused }?.let { keepVisible(it) }
-            android.view.WindowInsets.CONSUMED
+            consumed(insets)
         }
         val container = contentColumn()
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

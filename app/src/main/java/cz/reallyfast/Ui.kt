@@ -63,14 +63,17 @@ abstract class BaseScreen : Activity() {
     /** Prave otevrena bublina (napoveda, editor klavesy); nejvyse jedna. */
     var currentBubble: Bubble? = null
 
-    private var backCallback: OnBackInvokedCallback? = null
+    /** OnBackInvokedCallback (Android 13+); typ Any, aby se na starsim systemu trida nehledala. */
+    private var backCallback: Any? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // minSdk je 33, takze kontrola SDK_INT tu byla vzdy pravda.
-        val cb = OnBackInvokedCallback { handleBack() }
-        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
-        backCallback = cb
+        // Starsi Android pouziva onBackPressed nize.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            val cb = OnBackInvokedCallback { handleBack() }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
+            backCallback = cb
+        }
     }
 
     override fun onPause() {
@@ -80,12 +83,14 @@ abstract class BaseScreen : Activity() {
 
     override fun onDestroy() {
         currentBubble?.hide(immediate = true)
-        backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            (backCallback as? OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+        }
         backCallback = null
         super.onDestroy()
     }
 
-    // Bez AndroidX: zpet ridi OnBackInvokedCallback (minSdk 33), tohle je jen pojistka pro deprecated API.
+    // Bez AndroidX: na Androidu 13+ ridi zpet OnBackInvokedCallback, na starsim tahle metoda.
     @SuppressLint("GestureBackNavigation")
     @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
     @Deprecated("Deprecated in Java")

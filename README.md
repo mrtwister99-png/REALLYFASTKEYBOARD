@@ -9,9 +9,11 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.120** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 258 testy Rustu
+**Stav:** verze **1.121** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 258 testy Rustu
 a 46 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
+
+Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
 Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstaluj ho – systém ho bere jako jinou aplikaci.
@@ -131,7 +133,7 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     Shaders*.kt, Plasma.kt, CrossFx.kt, Chevron.kt   efekty a animace
     Bubble.kt, ColorPlaneView.kt, ToggleView.kt   malé vlastní prvky
   src/main/res/                    texty (values = česky, values-en = anglicky), ikony, obrázky
-  src/main/jniLibs/                přeložené libkeyboard_core.so (arm64-v8a)
+  src/main/jniLibs/                přeložené libkeyboard_core.so (arm64-v8a, armeabi-v7a)
   src/main/assets/dictionary.bin   slovník (FST)
   src/test/                        JVM testy (JNI most, kódy operací, sdílení, šifrování a další)
 crates/keyboard-core/              Rust jádro
@@ -249,7 +251,8 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 ## 10. Známé limitace
 
-- **Na telefonu se zkouší ručně** (jeden typ zařízení, Galaxy S25 Ultra): vzhled, animace, gesta a chování v různých aplikacích
+- **Na telefonu se zkouší ručně** (jeden typ zařízení, Galaxy S25 Ultra): vzhled, animace, gesta a chování v různých aplikacích;
+  na Androidu 8 až 12 a na 32bit telefonu aplikace zatím vyzkoušená není, ověřuje ji jen překlad a lint
   automatické testy nepokrývají.
 - Diktování závisí na službě rozpoznávání řeči v telefonu (kvalita češtiny); bez offline modelu potřebuje ta služba internet. V polích pro hesla je vypnuté.
 - Švih nahoru/dolů (Caps / schovat) musí být rychlý, dlouhý a téměř svislý; výjimečně se může splést

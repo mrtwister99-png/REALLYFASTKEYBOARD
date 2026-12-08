@@ -2,18 +2,33 @@
 
 package cz.reallyfast
 
+import android.annotation.TargetApi
 import android.graphics.Canvas
 import android.graphics.Color
+import android.os.Build
+import kotlin.math.hypot
 
 /**
  * Efekt Plazma: shader (AGSL, Android 13+) nakresleny jen pres jednu klavesu po dobu klepnuti.
  * Z nahodneho bodu klavesy se rozbehne zvlnene kruhove svetlo ve dvou barvach a pomalu zhasne.
  * Shader i paint se vytvari jednou (pri zmene nastaveni); pri kresleni se jen meni cisla (uniformy), nic se nealokuje.
  */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 class PlasmaFx : ShaderFx(SRC) {
 
     /** `t` 0..1 je pruchod animace, `sx`/`sy` (0..1) bod, odkud se vlna rozbehne. */
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, t: Float, sx: Float, sy: Float, c1: Int, c2: Int) {
+        if (!modern) {
+            // Nahrada: dva rozbihajici se kruhy z mista klepnuti.
+            clipKey(canvas, left, top, w, h, radius)
+            val reach = hypot(w, h)
+            ink(c1, (1f - t) * 0.8f, h * 0.22f)
+            canvas.drawCircle(left + sx * w, top + sy * h, t * reach, paint)
+            ink(c2, (1f - t) * 0.6f, h * 0.16f)
+            canvas.drawCircle(left + sx * w, top + sy * h, t * reach * 0.7f, paint)
+            canvas.restore()
+            return
+        }
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("t", t)
         shader.setFloatUniform("seed", sx, sy)

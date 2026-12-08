@@ -1,8 +1,11 @@
 package cz.reallyfast
 
+import android.annotation.TargetApi
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.RuntimeShader
+import android.os.Build
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
@@ -20,6 +23,7 @@ internal fun fitRadius(radius: Float, w: Float, h: Float, pad: Float = 0f): Floa
  */
 
 /** Spolecny helper pro vsechny shadery: nastavi barvu jako tri slozky 0..1. */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 internal fun RuntimeShader.setRgb(name: String, c: Int) {
     setFloatUniform(name, Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f)
 }
@@ -28,10 +32,22 @@ internal fun RuntimeShader.setRgb(name: String, c: Int) {
  * Neon: mekka zare kolem klavesy (vzdalenost od zaobleneho obdelniku), uprostred bile jadro, ven barva efektu.
  * `a` (0..1) je sila zare, ktera po klepnuti doznivá.
  */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 class GlowFx : ShaderFx(SRC) {
 
     /** Plocha `left`, `top`, `w` x `h` je klavesa zvetsena o `pad` na vsech stranach; `radius` je zaobleni klavesy. */
     fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, a: Float, color: Int) {
+        if (!modern) {
+            // Nahrada: nekolik obrysu kolem klavesy, smerem ven slabsi.
+            val rad = fitRadius(radius, w, h, pad)
+            for (i in 0 until 4) {
+                val out = pad * (i + 0.5f) / 4.5f
+                box.set(left + pad - out, top + pad - out, left + w - pad + out, top + h - pad + out)
+                ink(color, a * (0.5f - i * 0.11f), pad / 4.2f)
+                canvas.drawRoundRect(box, rad + out, rad + out, paint)
+            }
+            return
+        }
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("pad", pad)
         shader.setFloatUniform("rad", fitRadius(radius, w, h, pad))
@@ -69,6 +85,7 @@ class GlowFx : ShaderFx(SRC) {
  * a vetsi kusy vyplne klavesy (7), ktere se otaceji a miznou. Polohy castic se spocitaji jednou za snimek tady, shader uz jen
  * kresli, a to jen obdelnik, ve kterem castice zrovna jsou. Bez alokace.
  */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
 class PopFx : ShaderFx(SRC) {
 
     /** Jiskry: x, y (od stredu klavesy), polomer, pruhlednost. */
@@ -160,6 +177,10 @@ class PopFx : ShaderFx(SRC) {
         val right = minOf(maxX, side)
         val bottom = minOf(maxY, side)
         if (left >= right || top >= bottom) return
+        if (!modern) {
+            drawPlain(canvas, cx, cy, chunkAlpha, dens, sparkColor, chunkColor)
+            return
+        }
         shader.setFloatUniform("sp", sparks)
         shader.setFloatUniform("ch", chunks)
         shader.setFloatUniform("cb", chunkSize)
@@ -169,6 +190,33 @@ class PopFx : ShaderFx(SRC) {
         shader.setRgb("c1", sparkColor)
         shader.setRgb("c2", chunkColor)
         area(canvas, cx, cy, left, top, right, bottom)
+    }
+
+    /** Nahrada: jiskry jako kolecka a kusy jako natocene obdelniky. */
+    private fun drawPlain(canvas: Canvas, cx: Float, cy: Float, chunkAlpha: Float, dens: Float, sparkColor: Int, chunkColor: Int) {
+        canvas.save()
+        canvas.translate(cx, cy)
+        if (chunkAlpha > 0f) {
+            for (i in 0 until CHUNKS) {
+                val o = i * 4
+                canvas.save()
+                canvas.translate(chunks[o], chunks[o + 1])
+                canvas.rotate(atan2(chunks[o + 3], chunks[o + 2]) * 360f / TURN)
+                box.set(-chunkSize[o], -chunkSize[o + 1], chunkSize[o], chunkSize[o + 1])
+                ink(chunkColor, chunkAlpha)
+                canvas.drawRoundRect(box, 2f * dens, 2f * dens, paint)
+                ink(sparkColor, chunkAlpha, dens)
+                canvas.drawRoundRect(box, 2f * dens, 2f * dens, paint)
+                canvas.restore()
+            }
+        }
+        for (i in 0 until SPARKS) {
+            val o = i * 4
+            if (sparks[o + 3] <= 0f) continue
+            ink(sparkColor, sparks[o + 3])
+            canvas.drawCircle(sparks[o], sparks[o + 1], sparks[o + 2], paint)
+        }
+        canvas.restore()
     }
 
     private companion object {
