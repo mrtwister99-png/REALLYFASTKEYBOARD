@@ -96,6 +96,7 @@ pub const OP_AUTO_REPLACE: i32 = 60;
 pub const OP_CALC: i32 = 61;
 pub const OP_VARIANTS: i32 = 62;
 pub const OP_SWIPE_CONTEXT: i32 = 63;
+pub const OP_LOCATE_WORD: i32 = 64;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -986,6 +987,12 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
         OP_SHOULD_CAPITALIZE => return bool_bytes(gestures::should_capitalize(&sa)),
         OP_DOUBLE_SPACE => return bool_bytes(gestures::double_space_period(&sa)),
         OP_LAST_WORD => return gestures::last_word(&sa).as_bytes().to_vec(),
+        OP_LOCATE_WORD => {
+            // b = text pred slovem + "\n" + slovo (slovo konec radku neobsahuje).
+            let (lead, word) = sb.rsplit_once('\n').unwrap_or(("", &sb));
+            let found = gestures::locate_word(&sa, lead, word, usize::try_from(num).ok());
+            return found.map_or(-1, |n| n as i64).to_string().into_bytes();
+        }
         OP_SHIFT_TAP => {
             let state = sa.trim().parse::<u8>().unwrap_or(0);
             return gestures::shift_tap(state, num).to_string().into_bytes();

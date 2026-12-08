@@ -35,8 +35,10 @@ internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = fals
     } else {
         val punctuation = out.length == 1 && out[0] in ".,!?:;"
         ic.beginBatchEdit()
+        val typed = composing.toString()
         fixAccents(ic)
         if (punctuation) autoReplace(ic)
+        val changed = composing.toString()
         commitComposing(ic)
         // Po automaticke mezere (swipe / navrh) patri interpunkce tesne za slovo.
         if (punctuation && autoSpace && ic.endsWithBefore(" ")) {
@@ -44,6 +46,7 @@ internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = fals
         }
         ic.commitText(out, 1)
         finishFix(out)
+        offerReceipt(ic, typed, changed, out)
         ic.endBatchEdit()
         autoSpace = false
         if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
@@ -71,6 +74,7 @@ internal fun KeyboardService.dropStaleComposing(ic: InputConnection) {
 internal fun KeyboardService.fixAccents(ic: InputConnection) {
     if (composing.isEmpty() || !settings.autoDiacritics) return
     val typed = composing.toString()
+    if (typed == rejectedFix) return
     val fixed = RustBridge.autoAccent(typed)
     if (fixed.isEmpty() || fixed == typed) return
     composing.setLength(0)
@@ -118,6 +122,7 @@ internal fun KeyboardService.revertFix(ic: InputConnection): Boolean {
     composing.append(fx.original)
     ic.setComposingText(composing, 1)
     ic.endBatchEdit()
+    dropReceipt()
     rejectedFix = fx.original
     if (!noLearning) RustBridge.correction(fx.original, "")
     return true
@@ -164,11 +169,14 @@ internal fun KeyboardService.space() {
     }
     ic.beginBatchEdit()
     if (composing.isNotEmpty()) {
+        val typed = composing.toString()
         fixAccents(ic)
         autoReplace(ic)
+        val changed = composing.toString()
         commitComposing(ic)
         ic.commitText(" ", 1)
         finishFix(" ")
+        offerReceipt(ic, typed, changed, " ")
     } else if (autoSpace) {
         // Mezera uz byla vlozena automaticky za slovem ze swipe / navrhu.
     } else {

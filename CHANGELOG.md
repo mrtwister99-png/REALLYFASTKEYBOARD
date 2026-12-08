@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.117 – 2026-12-08
+Když klávesnice sama změní slovo, ukáže nad sebou účtenku (zítra ← Zita) a klepnutí na ni vrátí jen tuhle opravu, i když už je za ní další text.
+
 ## 1.116 – 2026-12-08
 Podržení slova v liště po tahu rozevře vějíř podob s diakritikou (rada · ráda · řada), na kterou stačí sklouznout, a kandidáti tahu se při těsné shodě tvaru řadí i podle předchozích jednoho až dvou slov.
 

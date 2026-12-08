@@ -572,4 +572,5 @@
         <item quantity="many">Celkem %d slova jsi napsal pomocí swipnutí.</item>
         <item quantity="other">Celkem %d slov jsi napsal pomocí swipnutí.</item>
     </plurals>
+    <string name="receipt_undo">Vrátit opravu: %1$s zpět na %2$s</string>
 </resources>

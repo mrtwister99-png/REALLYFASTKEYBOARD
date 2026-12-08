@@ -570,4 +570,5 @@
         <item quantity="one">You have typed %d word by swiping.</item>
         <item quantity="other">You have typed %d words by swiping.</item>
     </plurals>
+    <string name="receipt_undo">Undo correction: %1$s back to %2$s</string>
 </resources>

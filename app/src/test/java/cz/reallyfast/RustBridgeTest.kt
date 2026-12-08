@@ -283,6 +283,8 @@ class RustBridgeTest {
         assertTrue(RustBridge.shouldCapitalize("Ahoj. "))
         assertTrue(RustBridge.doubleSpacePeriod("Ahoj "))
         assertEquals("den", RustBridge.lastWord("dobrý den "))
+        assertEquals(7, RustBridge.locateWord("ahoj\nzítra večer ", "ahoj\n", "zítra", 5))
+        assertEquals(-1, RustBridge.locateWord("ahoj ", "", "zítra", -1))
         assertEquals(1, RustBridge.shiftTap(0, 5000))
         assertEquals(2, RustBridge.shiftTap(1, 100))
         assertTrue(RustBridge.emojiSearch("pes").contains("🐶"))

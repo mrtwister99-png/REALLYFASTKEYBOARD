@@ -76,6 +76,7 @@ object RustBridge {
     private const val OP_CALC = 61
     private const val OP_VARIANTS = 62
     private const val OP_SWIPE_CONTEXT = 63
+    private const val OP_LOCATE_WORD = 64
     private const val OP_AUTO_ACCENT = 51
     private const val OP_PENDING_STYLES = 52
     private const val OP_PLACE_STYLE = 53
@@ -309,6 +310,10 @@ object RustBridge {
     fun swipeContext(textBefore: String) {
         call(OP_SWIPE_CONTEXT, textBefore)
     }
+
+    /** Kolik znaku `text` je za slovem `word`, pred kterym stoji `lead`; -1, kdyz tam uz neni. `expected` = puvodni zacatek slova nebo -1. */
+    fun locateWord(text: String, lead: String, word: String, expected: Int): Int =
+        call(OP_LOCATE_WORD, text, "$lead\n$word", expected.toLong()).toIntOrNull() ?: -1
 
     /** Podoby slova lisici se jen diakritikou (vcetne neho); prazdne, kdyz zadna jina neni. */
     fun variants(word: String): List<String> = lines(call(OP_VARIANTS, word))
