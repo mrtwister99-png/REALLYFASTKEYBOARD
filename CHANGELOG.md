@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.118 – 2026-12-08
+Účtenky oprav vyjíždějí zpoza horního okraje klávesnice, vedle sebe jsou nejvýš dvě, každá drží 5 vteřin a třetí vytlačí tu nejstarší.
+
 ## 1.117 – 2026-12-08
 Když klávesnice sama změní slovo, ukáže nad sebou účtenku (zítra ← Zita) a klepnutí na ni vrátí jen tuhle opravu, i když už je za ní další text.
 

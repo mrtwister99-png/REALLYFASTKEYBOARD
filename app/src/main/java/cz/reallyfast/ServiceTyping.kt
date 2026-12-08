@@ -122,7 +122,7 @@ internal fun KeyboardService.revertFix(ic: InputConnection): Boolean {
     composing.append(fx.original)
     ic.setComposingText(composing, 1)
     ic.endBatchEdit()
-    dropReceipt()
+    receipts.shown.lastOrNull { it.fixed == fx.fixed }?.let { receipts.remove(it) }
     rejectedFix = fx.original
     if (!noLearning) RustBridge.correction(fx.original, "")
     return true

@@ -100,10 +100,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Slovo, jehoz opravu uzivatel vratil: v teto relaci se uz samo neopravuje (i kdyz se uceni vypne). */
     internal var rejectedFix: String? = null
 
-    /** Uctenka posledni samocinne opravy nad klavesnici (viz Receipt.kt). */
-    internal var receipt: Receipt? = null
-    internal var receiptPopup: android.widget.PopupWindow? = null
-    internal val receiptExpire = Runnable { dropReceipt() }
+    /** Uctenky samocinnych oprav nad klavesnici (viz Receipt.kt). */
+    internal val receipts = ReceiptStrip(this)
 
     /** Slovo znovu pripojene k rozepsanemu po smazani zpet do nej (nenauci se podruhe, kdyz se nezmenilo). */
     internal var reattached: String? = null
