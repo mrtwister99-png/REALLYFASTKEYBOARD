@@ -23,7 +23,7 @@
     <string name="macros">Makra</string>
     <string name="macros_edit">Upravit makra…</string>
     <string name="macros_open">Makra a zkratky</string>
-    <string name="macros_hint">Makro vložíš tlačítkem s bleskem na klávesnici. Když vyplníš příkaz, stačí ho napsat a dát mezeru. V textu můžeš použít {datum} a {cas}.</string>
+    <string name="macros_hint">Makro vložíš tlačítkem maker (s maskotem) na klávesnici. Když vyplníš příkaz, stačí ho napsat a dát mezeru. V textu můžeš použít {datum} a {cas}.</string>
     <string name="macros_empty">Zatím žádná makra.</string>
     <string name="macro_new">Nové makro</string>
     <string name="macro_edit">Upravit makro</string>
@@ -136,7 +136,7 @@
     <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: v Záloze a obnovení ho zadá do „Zadat kód“.</string>
     <string name="share_failed">Kód se nepodařilo vytvořit.</string>
     <string name="share_code_title">Zadat kód</string>
-    <string name="share_code_info">Kód designu od kamaráda (tlačítko Sdílet vedle kostky ve Vzhledu a rozložení). Nastaví Rychlé, rozložení a písmo, barvy, animace po kliknutí a swipe. Makra, povely a slovník se nemění.</string>
+    <string name="share_code_info">Kód designu od kamaráda (tlačítko Sdílet vedle kostky ve Vzhledu a rozložení). Nastaví Rychle, rozložení a písmo, barvy, animace po kliknutí a swipe. Makra, povely a slovník se nemění.</string>
     <string name="share_code_hint">Sem vlož kód (FAZT1-…)</string>
     <string name="share_code_apply">Použít kód</string>
     <string name="share_code_invalid">Kód není platný</string>
@@ -271,11 +271,11 @@
     <string name="typing_open">Psaní</string>
     <string name="sec_bottom_row">Spodní řada</string>
     <string name="sec_keys">Úprava kláves</string>
-    <string name="macro_key_label">Tlačítko maker (blesk)</string>
+    <string name="macro_key_label">Tlačítko maker</string>
     <string name="key_place_left">Vlevo</string>
     <string name="key_place_right">Vpravo od mezerníku</string>
     <string name="key_place_hidden">Skrýt</string>
-    <string name="bottom_row_hint">Podržením tlačítka maker se otevřou emoji. Když tlačítko skryješ, mezerník se prodlouží a makra najdeš v nastavení; emoji zůstanou dostupné podržením ?123.</string>
+    <string name="bottom_row_hint">Podržením tlačítka maker se otevřou emoji. Když tlačítko skryješ, mezerník se prodlouží, makra najdeš v nastavení a emoji nepůjdou otevřít.</string>
     <string name="clipboard_help">Historii schránky najdeš, když podržíš klávesu ?123 a zvolíš Schránka.</string>
     <string name="clipboard_clear_confirm">Opravdu smazat celou historii schránky?</string>
     <string name="fix_word_hint">Oprav slovo</string>
@@ -305,7 +305,7 @@
     <string name="style_restore_confirm">Vrátit vzhled tohoto profilu na výchozí? Neuložené změny se ztratí (uložený profil se změní až po Uložit).</string>
     <string name="style_restored_default">Profil %1$d: výchozí vzhled</string>
     <string name="row_edit">Upravit polohu řad</string>
-    <string name="row_edit_hint">Táhni šipky nahoru a dolů. Šipka u pruhu nad klávesami mění výšku lišty návrhů. Každá řada má své meze, nejvyšší jde jen kousek nahoru. Zámek vpravo (šedý = volná, oranžový = zamčená) řadu zamkne: nejde s ní hnout a ostatní řady ji netlačí.</string>
+    <string name="row_edit_hint">Táhni šipky nahoru a dolů. Šipka u pruhu nad klávesami mění výšku lišty návrhů. Každá řada má své meze, nejvyšší jde jen kousek nahoru. Zámek vpravo (šedý = volná, oranžový = zamčená) řadu zamkne: má oranžový obrys, nejde s ní hnout a ostatní řady ji netlačí.</string>
     <string name="style_saved">Vzhled uložen do profilu %1$d</string>
     <string name="style_loaded">Načten profil %1$d</string>
     <string name="style_pick_first">Nejdřív nahoře vyber profil 1–5</string>
@@ -490,7 +490,7 @@
     <string name="glow_style_paint">Výplň</string>
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_second">Začátek přechodu</string>
-    <string name="tip_digit_colors2">Druhá barva čísel: první barva plynule přechází zleva doprava do této.</string>
+    <string name="tip_digit_colors2">Druhá barva čísel: první barva plynule přechází do této.</string>
     <string name="glow_style_flip">Otočení písmen</string>
     <string name="grad_top">Shora</string>
     <string name="grad_bottom">Zdola</string>
@@ -516,7 +516,7 @@
     <string name="macro_help_label_cmd">Příkaz</string>
     <string name="macro_help_ok">OK</string>
     <string name="macro_help_label_msg">Zpráva</string>
-    <string name="macro_help_chat">Pošli mi číslo účtu, tady máš muj iban: </string>
+    <string name="macro_help_chat">Pošli mi číslo účtu, tady máš můj IBAN: </string>
     <string name="macro_help_replay">Znovu</string>
     <string name="macro_help_close">Zavřít</string>
     <string name="clip_act_phone">Do kontaktů</string>

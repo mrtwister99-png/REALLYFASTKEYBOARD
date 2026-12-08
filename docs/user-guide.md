@@ -25,7 +25,8 @@ barva kláves a barva pozadí. Stejné volby najdeš i ve Vzhledu a rozložení.
 - **Dvojitá mezera** vloží tečku a mezeru (lze vypnout).
 - **Jazyk:** podrž mezerník a pusť ho bez tahu – přepíná se Čeština → English → Čeština · English.
 - **Čísla a symboly:** `?123` přepne na čísla a symboly (dvě stránky), `ABC` zpět na písmena.
-- **Rychlá nabídka:** podrž `?123` – emoji, schránka, nastavení klávesnice.
+- **Rychlá nabídka:** podrž `?123` – schránka, nastavení klávesnice.
+- **Emoji:** podrž tlačítko maker ve spodní řadě.
 
 ## 3. Psaní tahem
 
@@ -43,7 +44,13 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 ## 4. Návrhy a oprava
 
 Lišta nad klávesnicí nabízí doplnění slova, doplnění diakritiky, opravu překlepu a další slovo. Překlepy se opravují **automaticky jen u neznámého slova s jasnou opravou** při mezerníku nebo interpunkci (*Psaní → Automatické opravy*, jde vypnout);
-Backspace hned po opravě vrátí původní slovo a příště se už neopraví, slovo lze také nechat klepnutím na první návrh v liště. Ostatní opravy se jen nabídnou v liště. **Účtenka opravy:** kdykoli klávesnice sama změní slovo (překlep i doplněná diakritika), zpoza horního okraje klávesnice vyjede na 5 vteřin štítek *zítra ← Zita*. Vedle sebe jsou nejvýš dva (starší vlevo); třetí vytlačí nejstarší a ten druhý se posune na jeho místo. Klepnutím vrátíš jen tu jednu opravu, i když už píšeš dál; kurzor zůstane na místě a původní slovo se klávesnice naučí. Štítek zmizí i tehdy, když opravené slovo z textu smažeš nebo zprávu odešleš. Dál je tu doplnění diakritiky neznámému slovu při mezerníku (*Psaní → Doplňovat diakritiku mezerníkem*, kdyz → když). Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad, tlačítka emoji a maker ve spodní řadě; tlačítko s kruhovou šipkou nahoře ve Vzhledu vrátí uložený stav profilu. Diktování se dá spouštět podržením Enteru, tlačítkem vedle schránky nebo obojím (*Hlas*). Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → 1 → III → Upravit výšku řádků* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Podržíš-li slovo v liště, nad ním vyjedou další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Správa slov je v nastavení → **Osobní slovník**
+Backspace hned po opravě vrátí původní slovo a příště se už neopraví, slovo lze také nechat klepnutím na první návrh v liště. Ostatní opravy se jen nabídnou v liště. **Účtenka opravy:** kdykoli klávesnice sama změní slovo (překlep i doplněná diakritika), zpoza horního okraje klávesnice vyjede na 5 vteřin štítek *zítra ← Zita*. Vedle sebe jsou nejvýš dva (starší vlevo); třetí vytlačí nejstarší a ten druhý se posune na jeho místo. Klepnutím vrátíš jen tu jednu opravu, i když už píšeš dál; kurzor zůstane na místě a původní slovo se klávesnice naučí. Štítek zmizí i tehdy, když opravené slovo z textu smažeš nebo zprávu odešleš. Dál je tu doplnění diakritiky neznámému slovu při mezerníku (*Psaní → Doplňovat diakritiku mezerníkem*, kdyz → když).
+
+Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad a tlačítko maker ve spodní řadě; tlačítko s kruhovou šipkou nahoře ve Vzhledu vrátí uložený stav profilu. Diktování se dá spouštět podržením Enteru, tlačítkem vedle schránky nebo obojím (*Hlas*). 
+
+Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → 1 → III → Upravit polohu řad* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Zámek vpravo řadu zamkne (dostane oranžový obrys); ostatní řady se o ni zastaví. Klávesy sousedních řad se nikdy nepřekryjí – při malé mezeře mezi řadami jdou k sobě přisunout jen o tuto mezeru.
+
+Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad ním další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Správa slov je v nastavení → **Osobní slovník**
 (přidání, hledání, mazání, export a import).
 
 ## 5. Gesta
@@ -63,8 +70,8 @@ Každé gesto jde vypnout v nastavení *Psaní*.
 
 - **Schránka:** podrž `?123` → *Schránka*. Pamatuje si 30 položek, po nastavené době je maže (výchozí 60 minut), umí **připnout** položku a smazat všechno.
   Hesla a kódy se neukládají. Schránka se plní, jen když je fAZT! aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou na hlavní obrazovce aplikace.
-- **Emoji:** kategorie (nedávné, smajlíci, zvířata, jídlo, aktivity, symboly) a hledání podle názvu česky i anglicky. Tlačítko emoji je ve spodní řadě
-  (jeho místo nebo skrytí se nastavuje ve *Vzhled a rozložení*).
+- **Emoji:** kategorie (nedávné, smajlíci, zvířata, jídlo, aktivity, symboly) a hledání podle názvu česky i anglicky. Otevřou se podržením tlačítka maker ve spodní řadě
+  (místo tlačítka nebo jeho skrytí se nastavuje ve *Vzhled a rozložení*; se skrytým tlačítkem emoji otevřít nejde).
 
 ## 7. Makra a zkratky
 
@@ -79,7 +86,7 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 ## 8. Diktování
 
 1. Poprvé povol mikrofon (aplikace se zeptá).
-2. **Podrž Enter** a mluv. Po každé větě se diktování pozastaví; pokračuješ klepnutím na **▶**.
+2. **Podrž Enter** (nebo klepni na mikrofon v liště) a mluv. Po každé větě se diktování pozastaví; pokračuješ klepnutím na **▶**.
 3. **✕** vpravo nahoře diktování ukončí, **⌫** smaže poslední slovo (nebo zahodí rozpracovaný přepis).
 4. **Hlasové povely:** v nastavení → **Hlas** si nastavíš slova nebo krátké fráze (nejvýše čtyři slova), které místo zapsání něco udělají: smazat slovo, smazat naposledy
    nadiktované, nový řádek, Enter, ukončit diktování nebo vložit text. Povel se provede, jakmile domluvíš.

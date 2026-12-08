@@ -43,59 +43,62 @@ pub fn clamp_row_offsets(requested: &[f32], rows: usize) -> Vec<f32> {
 /// Jako `clamp_row_offsets`, ale zamcene rady (od spodni rady, `locked[j]`) se nehnou: kdyz by je sousedni rada
 /// protlacila, zastavi se ta sousedni. Bez zamku je vysledek stejny jako drive.
 pub fn clamp_row_offsets_locked(requested: &[f32], rows: usize, locked: &[bool]) -> Vec<f32> {
+    clamp_rows(requested, rows, locked, ROW_MAX_SQUEEZE)
+}
+
+/// O kolik radkovych vysek se smi sousedni rady priblizit pri dane vysce klaves a mezere mezi radami (dp):
+/// nejvys o mezeru, kterou je mezi nakreslenymi klavesami videt, takze se klavesy sousednich rad neprekryji.
+pub fn row_squeeze(key_height_dp: u32, row_gap_dp: i32) -> f32 {
+    let gap = row_gap_dp.max(0) as f32;
+    // Vyska radku stejne jako v keyboardKeysHeight (Settings.kt).
+    let row = (key_height_dp as f32 + gap - 8.0).max(1.0);
+    (gap / row).min(ROW_MAX_SQUEEZE)
+}
+
+/// Spolecny vypocet posunu: vysledek vzdy drzi meze (sousedni rady nejvys `squeeze` k sobe, krajni v plose)
+/// pro libovolne posuny i zamky. Zamcene rady, ktere se vylucuji s mezemi nebo mezi sebou, se posunou jen
+/// o nutny kus (prednost ma spodni rada).
+fn clamp_rows(requested: &[f32], rows: usize, locked: &[bool], squeeze: f32) -> Vec<f32> {
     let mut o: Vec<f32> = (0..rows)
         .map(|j| requested.get(j).copied().filter(|v| v.is_finite()).unwrap_or(0.0).clamp(-1.0, 1.0))
         .collect();
     if rows == 0 {
         return o;
     }
-    if locked.iter().take(rows).any(|l| *l) {
-        return settle_locked(o, locked);
+    let lock = |j: usize| locked.get(j).copied().unwrap_or(false);
+    if (0..rows).any(lock) {
+        let low = |j: usize| -ROW_TOP_LEEWAY - squeeze * (rows - 1 - j) as f32;
+        let mut high: Vec<f32> = (0..rows).map(|j| ROW_BOTTOM_LEEWAY + squeeze * j as f32).collect();
+        // Zdola nahoru: zamcena rada zustane, kde je, pokud to meze dovoli, a omezi rady nad sebou.
+        for j in 0..rows {
+            if j > 0 {
+                high[j] = high[j].min(high[j - 1] + squeeze);
+            }
+            if lock(j) {
+                o[j] = o[j].min(high[j]).max(low(j));
+                high[j] = o[j];
+            }
+        }
+        // Shora dolu: volne rady se zastavi o zamcene rady nad sebou i pod sebou.
+        let mut floor = -ROW_TOP_LEEWAY;
+        for j in (0..rows).rev() {
+            if lock(j) {
+                floor = o[j];
+            } else {
+                o[j] = o[j].min(high[j]).max(floor);
+            }
+            floor -= squeeze;
+        }
     }
-    // Shora dolu: nejvyssi rada nahoru jen o kousek, kazda nizsi nejvyse o ROW_MAX_SQUEEZE vic nahoru nez ta nad ni.
+    // Shora dolu: nejvyssi rada nahoru jen o kousek, kazda nizsi nejvyse o `squeeze` vic nahoru nez ta nad ni.
     o[rows - 1] = o[rows - 1].max(-ROW_TOP_LEEWAY);
     for j in (0..rows - 1).rev() {
-        o[j] = o[j].max(o[j + 1] - ROW_MAX_SQUEEZE);
+        o[j] = o[j].max(o[j + 1] - squeeze);
     }
-    // Zdola nahoru: spodni rada dolu jen o kousek, kazda vyssi nejvyse o ROW_MAX_SQUEEZE vic dolu nez ta pod ni.
+    // Zdola nahoru: spodni rada dolu jen o kousek, kazda vyssi nejvyse o `squeeze` vic dolu nez ta pod ni.
     o[0] = o[0].min(ROW_BOTTOM_LEEWAY);
     for j in 1..rows {
-        o[j] = o[j].min(o[j - 1] + ROW_MAX_SQUEEZE);
-    }
-    o
-}
-
-/// Meze pri zamcenych radach: zamcena rada drzi svou polohu, sousedni se zarazi o ni (opakuje se, nez se vse ustali).
-fn settle_locked(mut o: Vec<f32>, locked: &[bool]) -> Vec<f32> {
-    let rows = o.len();
-    let lock = |j: usize| locked.get(j).copied().unwrap_or(false);
-    for _ in 0..=rows {
-        let before = o.clone();
-        o[rows - 1] = o[rows - 1].max(-ROW_TOP_LEEWAY);
-        for j in (0..rows - 1).rev() {
-            let need = o[j + 1] - ROW_MAX_SQUEEZE;
-            if o[j] < need {
-                if !lock(j) {
-                    o[j] = need;
-                } else if !lock(j + 1) {
-                    o[j + 1] = o[j] + ROW_MAX_SQUEEZE;
-                }
-            }
-        }
-        o[0] = o[0].min(ROW_BOTTOM_LEEWAY);
-        for j in 1..rows {
-            let most = o[j - 1] + ROW_MAX_SQUEEZE;
-            if o[j] > most {
-                if !lock(j) {
-                    o[j] = most;
-                } else if !lock(j - 1) {
-                    o[j - 1] = o[j] - ROW_MAX_SQUEEZE;
-                }
-            }
-        }
-        if o == before {
-            break;
-        }
+        o[j] = o[j].min(o[j - 1] + squeeze);
     }
     o
 }
@@ -414,12 +417,13 @@ impl Layout {
 
     /// Posune cele rady nahoru / dolu (viz `clamp_row_offsets`); poradi radku se nemeni, takze swipe geometrie sedi.
     pub fn apply_row_offsets(&mut self, requested: &[f32]) {
-        self.apply_row_offsets_locked(requested, &[]);
+        self.apply_row_offsets_locked(requested, &[], ROW_MAX_SQUEEZE);
     }
 
-    /// Jako `apply_row_offsets`, ale zamcene rady (od spodni rady) drzi svou polohu.
-    pub fn apply_row_offsets_locked(&mut self, requested: &[f32], locked: &[bool]) {
-        let eff = clamp_row_offsets_locked(requested, self.rows, locked);
+    /// Jako `apply_row_offsets`, ale zamcene rady (od spodni rady) drzi svou polohu a rady se k sobe
+    /// priblizi nejvys o `squeeze` (viz `row_squeeze`).
+    pub fn apply_row_offsets_locked(&mut self, requested: &[f32], locked: &[bool], squeeze: f32) {
+        let eff = clamp_rows(requested, self.rows, locked, squeeze);
         for k in &mut self.keys {
             let row = ((k.y / self.row_h) + 0.5) as usize;
             if row < self.rows {
@@ -768,6 +772,65 @@ mod tests {
             }
             assert!(ys[0] >= -ROW_TOP_LEEWAY * l.row_h - 0.5);
             assert!(*ys.last().unwrap() + l.row_h <= l.height + ROW_BOTTOM_LEEWAY * l.row_h + 0.5);
+        }
+    }
+
+    /// Meze rad: sousedi se nepriblizi vic nez o `squeeze`, krajni rady nevyjedou z plochy dal, nez smi.
+    fn assert_rows_apart(eff: &[f32], squeeze: f32, what: &str) {
+        for w in eff.windows(2) {
+            assert!(w[1] - w[0] <= squeeze + 1e-5, "{what}: {eff:?}");
+        }
+        assert!(eff[eff.len() - 1] >= -ROW_TOP_LEEWAY - 1e-5, "{what}: {eff:?}");
+        assert!(eff[0] <= ROW_BOTTOM_LEEWAY + 1e-5, "{what}: {eff:?}");
+    }
+
+    #[test]
+    fn conflicting_locks_never_overlap_rows() {
+        // Dve sousedni zamcene rady s polohami, ktere se vylucuji (drive zustaly pres sebe).
+        let eff = clamp_row_offsets_locked(&[0.0, 0.0, 0.0, 0.6, 0.0], 5, &[false, false, true, true, false]);
+        assert_rows_apart(&eff, ROW_MAX_SQUEEZE, "dva zamky");
+        // Zamcena rada daleko za mezemi (drive se vypocet neustalil).
+        let eff = clamp_row_offsets_locked(&[0.0, 0.0, -1.0, 0.0, 0.0], 5, &[false, false, true, false, false]);
+        assert_rows_apart(&eff, ROW_MAX_SQUEEZE, "zamek za mezi");
+        // Vsechny kombinace zamku, nekolik posunu, 4 i 5 rad.
+        let values = [-1.0f32, -0.3, 0.0, 0.2, 0.6, 1.0];
+        for rows in [4usize, 5] {
+            for code in 0..values.len().pow(rows as u32) {
+                let off: Vec<f32> = (0..rows).map(|j| values[code / values.len().pow(j as u32) % values.len()]).collect();
+                for mask in 0..(1u32 << rows) {
+                    let locked: Vec<bool> = (0..rows).map(|j| mask & (1 << j) != 0).collect();
+                    let eff = clamp_row_offsets_locked(&off, rows, &locked);
+                    assert_rows_apart(&eff, ROW_MAX_SQUEEZE, &format!("{off:?} {locked:?}"));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn small_row_gap_limits_how_close_rows_get() {
+        assert_eq!(row_squeeze(56, 8), ROW_MAX_SQUEEZE);
+        assert_eq!(row_squeeze(56, 0), 0.0);
+        assert!((row_squeeze(56, 2) - 2.0 / 50.0).abs() < 1e-6);
+        for gap in [0, 2, 5, 16] {
+            let squeeze = row_squeeze(48, gap);
+            for locked in [[false; 5], [true, false, true, false, true]] {
+                let mut l = letters(true);
+                l.apply_row_offsets_locked(&[0.0, 0.2, 0.4, 0.6, 0.8], &locked, squeeze);
+                assert_rows_apart(&l.row_offsets, squeeze, &format!("mezera {gap}"));
+            }
+        }
+    }
+
+    #[test]
+    fn free_locked_rows_keep_their_saved_place() {
+        // Poloha, ktera meze splnuje, se zamkem nezmeni.
+        let off = [0.029f32, 0.129, 0.229, 0.323, 0.416];
+        for mask in 0..32u32 {
+            let locked: Vec<bool> = (0..5).map(|j| mask & (1 << j) != 0).collect();
+            let eff = clamp_row_offsets_locked(&off, 5, &locked);
+            for (a, b) in eff.iter().zip(off) {
+                assert!((a - b).abs() < 1e-5, "{locked:?}: {eff:?}");
+            }
         }
     }
 

@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí – fAZT!
 
-*Poslední úprava: 4. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
+*Poslední úprava: 8. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
 
 ## Stručně
 
@@ -33,7 +33,7 @@ Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl 
 ## Oprávnění
 
 - **Vibrace** (`VIBRATE`): odezva při stisku kláves.
-- **Mikrofon** (`RECORD_AUDIO`): pouze pro diktování, které spustíš sám podržením Enteru. Bez udělení oprávnění klávesnice funguje, jen bez diktování.
+- **Mikrofon** (`RECORD_AUDIO`): pouze pro diktování, které spustíš sám (podržením Enteru nebo tlačítkem s mikrofonem v liště). Bez udělení oprávnění klávesnice funguje, jen bez diktování.
 - **Internet aplikace nemá** (oprávnění `INTERNET` v ní není).
 
 ## Diktování

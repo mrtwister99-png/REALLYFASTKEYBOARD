@@ -7,7 +7,7 @@ Přehled všech nastavení fAZT! (`settings.json`). **Jediný zdroj pravdy je st
 - **Kde v aplikaci:** *Vzhled a rozložení* má kategorie **0–5** (a poslední zamčenou IV, „Waiting“), každá až se třemi úrovněmi **I–III**. Ostatní volby jsou na obrazovkách Psaní, Hlas a Makra.
 - **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -71,8 +71,8 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 | `key_font` | `system` | `system` nebo název souboru z `assets/fonts` | Písmo znaků na klávesách i malé nápovědy (bez cesty; neplatný název = systémové). | 0. Rychle |
 | `key_gap_dp` | `5` | 0 – 10 | Vodorovná mezera mezi klávesami (dp). | 1. Rozložení a písmo → I |
 | `row_gap_dp` | `8` | 0 – 16 | Svislá mezera mezi řadami (dp); menší mezera zmenší i celkovou výšku klávesnice (řada = `key_height_dp` + `row_gap_dp` − 8); u starého souboru se odvodí z `key_gap_dp`. | 1. Rozložení a písmo → I |
-| `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a řady se nesmí překrýt. | 1. Rozložení a písmo → III → Upravit polohu řad (patří do profilu 1–5) |
-| `row_locks` | `[false ×5]` | pole 5 hodnot true / false | Zamčené řady (od spodní řady): drží svou polohu a ostatní řady je netlačí. | Rozložení a písmo → III → Upravit polohu řad |
+| `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a sousední řady se k sobě přiblíží nejvýš o desetinu výšky řady a nikdy o víc než o mezeru `row_gap_dp`, takže se klávesy nepřekryjí. | 1. Rozložení a písmo → III → Upravit polohu řad (patří do profilu 1–5) |
+| `row_locks` | `[false ×5]` | pole 5 hodnot true / false | Zamčené řady (od spodní řady): drží svou polohu a ostatní řady je netlačí; v úpravě mají oranžový obrys. Pokud si zamčené polohy odporují (např. z cizího profilu), posune se řada jen o nutný kus a přednost má ta spodní. | Rozložení a písmo → III → Upravit polohu řad |
 | `key_label_x` | `0.5` | 0 – 1 | Vodorovná poloha hlavního znaku na klávese (0,5 = uprostřed). | 1. Rozložení a písmo → II |
 | `key_label_y` | `0.5` | 0 – 1 | Svislá poloha hlavního znaku na klávese (0,5 = uprostřed). | 1. Rozložení a písmo → II |
 | `label_weight` | `400` | 100 – 900 po 100 | Tloušťka písma znaků na písmenech. | 1. Rozložení a písmo → II |
@@ -121,8 +121,8 @@ Ve struktuře `Settings` je **135 klíčů**; v tabulkách níže jsou ta, kter�
 | `alts_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva lišty znaků při podržení klávesy; prázdná = automatická. | 2. Barvy → I |
 | `digit_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků číslicových kláves; prázdná = automatická. | 2. Barvy → III |
 | `digit_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva číslicových kláves; prázdná = automatická. | 2. Barvy → III |
-| `digit_key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves čísel: přechod zleva doprava. | 2. Barvy → III |
-| `digit_text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků čísel (přechod zleva doprava). | 2. Barvy → III |
+| `digit_key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves čísel: přechod od první barvy (směr `digit_key_grad_dir`, výchozí shora dolů). | 2. Barvy → III |
+| `digit_text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků čísel: přechod (směr `digit_text_grad_dir`, výchozí shora dolů). | 2. Barvy → III |
 | `digit_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu kláves čísel; prázdná = jako obrys kláves. | 2. Barvy → III |
 | `digit_outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu čísel (přechod, duha). | 2. Barvy → III |
 | `bg_grad_dir`, `key_grad_dir`, `digit_key_grad_dir`, `text_grad_dir`, `digit_text_grad_dir`, `outline_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Odkud se rozbíhá přechod druhé barvy (pozadí, klávesy, klávesy čísel, znaky, znaky čísel, obrysy). | Waiting (jen pozadí, znaky a klávesy) |

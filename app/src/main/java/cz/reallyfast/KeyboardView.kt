@@ -236,6 +236,8 @@ class KeyboardView(context: Context) : View(context) {
         private const val ERASE_ORANGE = 0xFFFF9F1C.toInt()
         private const val ERASE_RED = 0xFFFF2D2D.toInt()
         private const val ERASE_BLUE = 0xFF2D8CFF.toInt()
+        /** Barva zamceneho zamku a obrysu zamcene rady v uprave radku. */
+        private const val LOCK_ON = 0xFFFFA726.toInt()
 
         const val KIND_MACRO = 8
 
@@ -1512,7 +1514,11 @@ class KeyboardView(context: Context) : View(context) {
             // Zkusebni rezim nahledu registruje geometrii pro swipe (preview = false -> Rust si ji zapamatuje).
             val root = JSONObject(RustBridge.layout(width, height, mode, preview && !previewTouch, if (rowEditMode) editOffsets else null))
             numberRow = root.optBoolean("number_row", false)
-            root.optJSONArray("row_offsets")?.let { a -> for (i in 0 until min(5, a.length())) effOffsets[i] = a.optDouble(i, 0.0).toFloat() }
+            root.optJSONArray("row_offsets")?.let { a ->
+                // Bez rady cislic vraci Rust jen 4 posuny: paty slot si drzi svou hodnotu.
+                val kept = (if (rowEditMode) editOffsets else null) ?: RustBridge.settings.rowOffsets
+                for (i in 0 until 5) effOffsets[i] = if (i < a.length()) a.optDouble(i, 0.0).toFloat() else kept.getOrElse(i) { 0f }
+            }
             val arr = root.getJSONArray("keys")
             val rows = max(1, root.optInt("rows", 5))
             unitW = width / 10f
@@ -1739,6 +1745,18 @@ class KeyboardView(context: Context) : View(context) {
             rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
             canvas.drawRoundRect(rect, keyRadius, keyRadius, dimPaint)
         }
+        // Zamcene rady: obrys kolem cele rady v barve zamceneho zamku.
+        lockPaint.style = Paint.Style.STROKE
+        lockPaint.strokeWidth = 2f * density
+        lockPaint.color = LOCK_ON
+        for (i in 0 until rowCount) {
+            if (!rowLocked.getOrElse(rowCount - 1 - i) { false }) continue
+            val half = lockPaint.strokeWidth / 2f
+            // Pri stlacenych radach obrys konci tam, kde zacina dalsi rada.
+            val bottom = if (i + 1 < rowCount) min(rowTops[i] + rowH, rowTops[i + 1]) else rowTops[i] + rowH
+            lockRect.set(half, rowTops[i] + half, width - half, bottom - half)
+            canvas.drawRoundRect(lockRect, keyRadius, keyRadius, lockPaint)
+        }
         handlePaint.style = Paint.Style.FILL
         for (i in 0 until rowCount) {
             val j = rowCount - 1 - i
@@ -1768,7 +1786,7 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Zamek: seda = rada se da posouvat, oranzova = zamcena (zavrena petlice). Bez alokace. */
     private fun drawRowLock(canvas: Canvas, cx: Float, cy: Float, size: Float, locked: Boolean) {
-        val color = if (locked) 0xFFFFA726.toInt() else 0xFF8A8A92.toInt()
+        val color = if (locked) LOCK_ON else 0xFF8A8A92.toInt()
         val bw = size * 0.78f
         val bh = size * 0.56f
         val top = cy - size * 0.02f
@@ -1812,6 +1830,9 @@ class KeyboardView(context: Context) : View(context) {
                     }
                 }
                 if (best >= 0 && onLock) {
+                    // Zamyka se poloha, ktera je videt (ne ta, o kterou se predtim tahlo).
+                    editOffsets = effOffsets.copyOf()
+                    onRowEdited?.invoke(effOffsets.copyOf())
                     val on = !rowLocked[best]
                     rowLocked[best] = on
                     onRowLock?.invoke(best, on)
@@ -1820,6 +1841,8 @@ class KeyboardView(context: Context) : View(context) {
                     // Zamcena rada se tahem nehybe.
                     invalidate()
                 } else if (best >= 0) {
+                    // Kazdy tah zacina od poloh, ktere jsou videt.
+                    editOffsets = effOffsets.copyOf()
                     dragRow = best
                     dragStartY = e.y
                     dragStartOffset = effOffsets[best]

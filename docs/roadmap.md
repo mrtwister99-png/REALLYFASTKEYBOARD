@@ -10,7 +10,7 @@ Důsledky pro vývoj:
 
 - Nová vzhledová nastavení (nový klíč ve `STYLE_KEYS`, nový efekt, nová barva) se **nepřidávají**; výjimka jen po výslovné dohodě.
 - Povolené jsou opravy chyb, ladění hodnot a úklid (duplicity, mrtvý kód), vždy s testem.
-- Počet klíčů `Settings` (dnes 135) by se tím měl zastavit. Nová nastavení, která přijdou (autokorekce, diktování), jsou chování, ne vzhled, a nepatří do `STYLE_KEYS`.
+- Počet klíčů `Settings` (dnes 138) by se tím měl zastavit. Nová nastavení, která přijdou (autokorekce, diktování), jsou chování, ne vzhled, a nepatří do `STYLE_KEYS`.
 - Pojistka proti zapomenutému klíči: test, že každé pole `Settings` je buď ve `STYLE_KEYS`, nebo na explicitním seznamu výjimek (audit, bod 3.3).
 - Po dokončení autokorekce je vhodné rozdělit `KeyboardView.kt` (přes 4 000 řádků) na dotyk a efekty; do té doby se nemíchají dva druhy změn. *Ve verzi 1.90 rozděleno mechanicky; kreslení kláves (`drawKeys`) zůstává jedna velká funkce.* *Od 1.91 je i `drawKeys` rozdělené na části.*
 
@@ -20,7 +20,7 @@ Cíl: klávesnice po letech používání (tisíce osobních slov, velká záloh
 
 | Co | Stav | Další krok |
 |---|---|---|
-| Velikost nastavení | `settings.json` ≈ 135 klíčů, zápis celého souboru při každé změně, `setSettings` 14–18 ms | Po zmrazení vzhledu už neroste; ověřit na telefonu, že tah posuvníku nezapisuje soubor na každý pixel. |
+| Velikost nastavení | `settings.json` ≈ 138 klíčů, zápis celého souboru při každé změně, `setSettings` 14–18 ms | Po zmrazení vzhledu už neroste; ověřit na telefonu, že tah posuvníku nezapisuje soubor na každý pixel. |
 | Osobní slovník | Čistí se podle stáří (`forget_stale`); dotazy procházejí slova lineárně (`predict.rs`, `swipe.rs`) | Bench s 5 000 a 20 000 slov. Při překročení rozpočtu (návrhy 8 ms, swipe 30 ms) index podle prefixu ([plan-vykon.md](plan-vykon.md), krok 2) + strop počtu slov. |
 | Úložiště | WAL, jedna transakce v `learn()`, `ROLLBACK` při chybě (od 1.81), stav DB v O aplikaci | Beze změny. |
 | Záloha | `BACKUP_VERSION = 2`, import odmítne vyšší verzi (od 1.81) | Při změně formátu zvednout číslo a umět číst starší. |
@@ -31,7 +31,7 @@ Cíl: klávesnice po letech používání (tisíce osobních slov, velká záloh
 
 V záložním souboru jsou **připnuté položky schránky a makra šifrované heslem** (volitelně při ukládání), zbytek zůstává čitelný JSON. Šifruje Kotlin přes `javax.crypto`
 (AES-256-GCM, PBKDF2-SHA256, 200 000 kol), bez nové závislosti; `BACKUP_VERSION` je 2. Zapomenuté heslo znamená ztracená makra a připnuté položky z té zálohy;
-aplikace to řekne před uložením a heslo se žádá dvakrát. Podrobnosti: [architecture.md](architecture.md), sekce Záloha. Testy: `SealedBackupTest` (kulatá cesta, špatné heslo,
+aplikace to řekne před uložením a heslo se žádá dvakrát. Od 1.89 se šifruje i osobní slovník s opravami a záznam tahů. Podrobnosti: [architecture.md](architecture.md), sekce Záloha. Testy: `SealedBackupTest` (kulatá cesta, špatné heslo,
 poškození, zlomyslné parametry, krátké heslo), Rust test importu zálohy s polem `sealed`.
 
 ## 4. Automatická oprava: základ hotový ve verzi 1.82

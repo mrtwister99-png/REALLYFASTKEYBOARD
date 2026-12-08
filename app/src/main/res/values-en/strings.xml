@@ -27,7 +27,7 @@
     <string name="macros">Macros</string>
     <string name="macros_edit">Edit macros…</string>
     <string name="macros_open">Macros and shortcuts</string>
-    <string name="macros_hint">Insert a macro with the bolt key on the keyboard. If you set a command, just type it and press space. You can use {date} and {time} in the text.</string>
+    <string name="macros_hint">Insert a macro with the macro key (with the mascot) on the keyboard. If you set a command, just type it and press space. You can use {date} and {time} in the text.</string>
     <string name="macros_empty">No macros yet.</string>
     <string name="macro_new">New macro</string>
     <string name="macro_edit">Edit macro</string>
@@ -131,7 +131,7 @@
     <string name="voice_learn_tip">Say 4 words at most!</string>
     <string name="voice_learn_classic">Classic commands</string>
     <string name="paint_more">Three more colors</string>
-    <string name="paint_more_hint">Switches the Paint effect between three and six colors.</string>
+    <string name="paint_more_hint">Switches the Colors effect between three and six colors.</string>
     <string name="voice_silence">Silence before dictation ends</string>
     <string name="voice_silence_default">Default</string>
     <string name="voice_silence_hint">How long a pause ends listening. Default = system setting; some recognizer versions ignore this value.</string>
@@ -275,7 +275,7 @@
     <string name="key_place_left">Left</string>
     <string name="key_place_right">Right of space</string>
     <string name="key_place_hidden">Hide</string>
-    <string name="bottom_row_hint">Hold the macro button to open emoji. If you hide it, the space bar gets longer and macros live in settings; emoji stay available by long-pressing ?123.</string>
+    <string name="bottom_row_hint">Hold the macro button to open emoji. If you hide it, the space bar gets longer, macros live in settings and emoji cannot be opened.</string>
     <string name="clipboard_help">You can find the clipboard history by long-pressing the ?123 key and choosing Clipboard.</string>
     <string name="clipboard_clear_confirm">Really delete the whole clipboard history?</string>
     <string name="fix_word_hint">Fix the word</string>
@@ -305,7 +305,7 @@
     <string name="style_restore_confirm">Reset this profile\'s look to the default\? Unsaved changes will be lost (the saved profile only changes after Save).</string>
     <string name="style_restored_default">Profile %1$d: default look</string>
     <string name="row_edit">Edit row positions</string>
-    <string name="row_edit_hint">Drag the arrows up and down. The arrow on the strip above the keys changes the suggestion bar height. Every row has its own limits, the top row can only go up a little. The lock on the right (gray = free, orange = locked) locks a row: it cannot be moved and other rows do not push it.</string>
+    <string name="row_edit_hint">Drag the arrows up and down. The arrow on the strip above the keys changes the suggestion bar height. Every row has its own limits, the top row can only go up a little. The lock on the right (gray = free, orange = locked) locks a row: it gets an orange outline, cannot be moved and other rows do not push it.</string>
     <string name="style_saved">Look saved to profile %1$d</string>
     <string name="style_loaded">Profile %1$d loaded</string>
     <string name="style_pick_first">First select profile 1–5 above</string>
@@ -490,7 +490,7 @@
     <string name="glow_style_paint">Fill</string>
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_second">Gradient start</string>
-    <string name="tip_digit_colors2">Second number color: the first color blends left to right into this one.</string>
+    <string name="tip_digit_colors2">Second number color: the first color blends into this one.</string>
     <string name="glow_style_flip">Letter flip</string>
     <string name="grad_top">Top</string>
     <string name="grad_bottom">Bottom</string>

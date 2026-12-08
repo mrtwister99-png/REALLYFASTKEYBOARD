@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.119 – 2026-12-08
+Řady se při úpravě polohy už nemohou překrýt, ať jsou jakkoli zamčené a posunuté (i z uloženého profilu nebo zálohy), při malé mezeře mezi řadami se k sobě přiblíží jen o tu mezeru, zamyká se poloha, která je vidět, a zamčená řada má oranžový obrys; k tomu opravené texty v aplikaci (CZ i EN, hlavně otevírání emoji a tlačítko maker) a aktualizovaná dokumentace.
+
 ## 1.118 – 2026-12-08
 Účtenky oprav vyjíždějí zpoza horního okraje klávesnice, vedle sebe jsou nejvýš dvě, každá drží 5 vteřin a třetí vytlačí tu nejstarší.
 
