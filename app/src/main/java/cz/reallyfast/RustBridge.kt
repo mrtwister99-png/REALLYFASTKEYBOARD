@@ -74,6 +74,8 @@ object RustBridge {
     private const val OP_SLOTS_USED = 59
     private const val OP_AUTO_REPLACE = 60
     private const val OP_CALC = 61
+    private const val OP_VARIANTS = 62
+    private const val OP_SWIPE_CONTEXT = 63
     private const val OP_AUTO_ACCENT = 51
     private const val OP_PENDING_STYLES = 52
     private const val OP_PLACE_STYLE = 53
@@ -302,6 +304,14 @@ object RustBridge {
             Perf.end("swipe", t0)
         }
     }
+
+    /** Text pred kurzorem pro nasledujici tah: kandidati se radi i podle predchozich dvou slov. */
+    fun swipeContext(textBefore: String) {
+        call(OP_SWIPE_CONTEXT, textBefore)
+    }
+
+    /** Podoby slova lisici se jen diakritikou (vcetne neho); prazdne, kdyz zadna jina neni. */
+    fun variants(word: String): List<String> = lines(call(OP_VARIANTS, word))
 
     /**
      * Navrhy: pro rozepsane slovo doplneni/opravy, pro prazdne `composing` predikce dalsiho slova.

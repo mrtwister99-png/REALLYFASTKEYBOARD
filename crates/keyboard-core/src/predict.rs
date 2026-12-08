@@ -7,6 +7,7 @@ use crate::charmap::{self, fold_byte, variants, APOSTROPHE};
 use crate::dictionary::{Dictionary, Entry, PREFIX_TABLE_LEN};
 use crate::learning::UserDict;
 use fst::raw::{Fst, Node};
+use std::collections::HashMap;
 
 pub const MAX_SUGGESTIONS: usize = 3;
 pub const MAX_EDIT_DISTANCE: u8 = 2;
@@ -516,6 +517,73 @@ pub fn auto_replace(ctx: &Context, typed: &str) -> Option<String> {
     Some(apply_case(best.0.clone(), typed))
 }
 
+/// Jak moc kazde slovo (malymi pismeny) navazuje na predchozi jedno az dve slova, 0..1. Slouzi k razeni
+/// kandidatu tahu. Osobni dvojice a trojice se vazi podle toho, jak casto po stejnem kontextu nasledovaly.
+pub fn context_scores(dicts: &[&Dictionary], user: &UserDict, prev2: &str, prev: &str) -> HashMap<String, f32> {
+    let mut out: HashMap<String, f32> = HashMap::new();
+    if prev.is_empty() {
+        return out;
+    }
+    let mut add = |word: String, score: f32| {
+        let e = out.entry(word.to_lowercase()).or_insert(0.0);
+        *e = e.max(score);
+    };
+    let (prev2, prev) = (prev2.to_lowercase(), prev.to_lowercase());
+    for (list, base) in [(user.next_after(&prev2, &prev), 1.0f32), (user.next_words(&prev), 0.8)] {
+        let top = list.first().map_or(1, |e| e.1.max(1)) as f32;
+        for (word, count) in list {
+            add(word, base * count as f32 / top);
+        }
+    }
+    let Some(e1) = charmap::encode_word(&prev) else { return out };
+    let e2 = charmap::encode_word(&prev2);
+    for dict in dicts {
+        if let Some(e2) = &e2 {
+            for (i, next) in dict.trigrams(e2, &e1).iter().enumerate() {
+                add(dict.render(next), (0.9 - 0.05 * i as f32).max(0.3));
+            }
+        }
+        for (i, next) in dict.bigrams(&e1).iter().enumerate() {
+            add(dict.render(next), (0.7 - 0.05 * i as f32).max(0.2));
+        }
+    }
+    out
+}
+
+/// Nejvic variant diakritiky ve vejiri nad slovem.
+pub const MAX_VARIANTS: usize = 5;
+
+/// Slova lisici se od `word` jen diakritikou, vcetne neho sameho: nejdriv podoba bez diakritiky,
+/// dal podle frekvence. Velikost pismen podle `word`. Mene nez dve podoby = prazdny seznam.
+pub fn diacritic_variants(ctx: &Context, word: &str) -> Vec<String> {
+    let Some(enc) = charmap::encode_word(word) else { return Vec::new() };
+    let folded = charmap::fold_bytes(&enc);
+    // (ma diakritiku, frekvence, slovo)
+    let mut found: Vec<(bool, u8, String)> = Vec::new();
+    let mut add = |accented: bool, freq: u8, w: String| {
+        let lower = w.to_lowercase();
+        if !found.iter().any(|f| f.2.to_lowercase() == lower) {
+            found.push((accented, freq, w));
+        }
+    };
+    for dict in ctx.dicts {
+        for f in accent_variants(dict, &folded) {
+            add(f.enc != folded, f.entry.freq, render(&f.enc, f.entry));
+        }
+    }
+    for (w, _, wenc) in ctx.user.iter_enc() {
+        if charmap::fold_bytes(wenc) == folded {
+            add(wenc != folded.as_slice(), USER_FREQ, w.clone());
+        }
+    }
+    found.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1)).then(a.2.cmp(&b.2)));
+    found.truncate(MAX_VARIANTS);
+    if found.len() < 2 {
+        return Vec::new();
+    }
+    found.into_iter().map(|f| apply_case(f.2, word)).collect()
+}
+
 /// Predikce dalsiho slova po `prev` (prazdne `prev` = zacatek vety). `prev2` je slovo pred nim
 /// (prazdne, kdyz neni): dvojice slov ma prednost (trigramy), pak jedno slovo (bigramy),
 /// nakonec nejcastejsi slova jazyka. Osobni data maji vzdy prednost pred vestavenymi.
@@ -849,6 +917,34 @@ mod tests {
         let dicts = [&d];
         assert_eq!(suggest_composing(&ctx(&dicts, &u), "abc123"), vec!["abc123"]);
         assert!(suggest_composing(&ctx(&dicts, &u), "").is_empty());
+    }
+
+    #[test]
+    fn diacritic_variants_list_plain_form_first() {
+        let d = Dictionary::from_words("cs", &[("ráda", 200), ("rada", 150), ("řada", 180), ("pes", 100)]);
+        let dicts = [&d];
+        let user = UserDict::new();
+        let c = ctx(&dicts, &user);
+        assert_eq!(diacritic_variants(&c, "rada"), vec!["rada", "ráda", "řada"]);
+        // Stejny vejir i z podoby s diakritikou, velke pismeno se drzi.
+        assert_eq!(diacritic_variants(&c, "Řada"), vec!["Rada", "Ráda", "Řada"]);
+        assert!(diacritic_variants(&c, "pes").is_empty());
+        assert!(diacritic_variants(&c, "123").is_empty());
+    }
+
+    #[test]
+    fn context_scores_prefer_frequent_personal_followers() {
+        let d = Dictionary::from_words_bigrams("cs", &[("chci", 200), ("být", 250), ("byt", 150)], &[("chci", "být", 10)]);
+        let dicts = [&d];
+        let mut user = UserDict::new();
+        assert!(context_scores(&dicts, &user, "", "").is_empty());
+        assert!(context_scores(&dicts, &user, "", "Chci")["být"] > 0.5);
+        for _ in 0..4 {
+            user.learn("byt", "můj", 0);
+        }
+        user.learn("být", "můj", 0);
+        let s = context_scores(&dicts, &user, "", "můj");
+        assert!(s["byt"] > s["být"]);
     }
 
     #[test]

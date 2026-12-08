@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.116 – 2026-12-08
+Podržení slova v liště po tahu rozevře vějíř podob s diakritikou (rada · ráda · řada), na kterou stačí sklouznout, a kandidáti tahu se při těsné shodě tvaru řadí i podle předchozích jednoho až dvou slov.
+
 ## 1.115 – 2026-12-07
 V ukázkách ve Swipe přibyla III · Mezerník = text: úvod, označení celé věty a celého odstavce podrženým mezerníkem.
 

@@ -16,6 +16,7 @@ use crate::dictionary::Dictionary;
 use crate::layout::KeyGeom;
 use crate::learning::UserDict;
 use fst::raw::Fst;
+use std::collections::HashMap;
 
 pub const RESAMPLE_N: usize = 64;
 pub const BEAM_WIDTH: usize = 50;
@@ -59,6 +60,12 @@ const USER_ONLY_LM: f32 = 0.3;
 const MIN_PATH_UNITS: f32 = 0.7;
 /// Pomalejsi tah nez tohle (sirky klaves za sekundu) je tap / drzeni.
 const MIN_SPEED_UNITS_PER_S: f32 = 1.0;
+
+/// Nejvic, o kolik navaznost na predchozi slova zvedne skore kandidata.
+const CONTEXT_WEIGHT: f32 = 0.2;
+/// O kolik smi byt prumerna chyba kandidata horsi nez u nejlepe nakresleneho, aby mu kontext jeste pomohl
+/// (priplatek k nule klesa linearne). Jasne nakreslene slovo tak jine, castejsi v kontextu, neprebije.
+const CONTEXT_COST_WINDOW: f32 = 0.02;
 
 type Pt = (f32, f32);
 
@@ -187,6 +194,8 @@ pub struct SwipeDecoder {
     keyseq: Vec<u8>,
     finals: Vec<Final>,
     pub weights: Weights,
+    /// Navaznost slov (malymi pismeny) na predchozi slova, 0..1; prazdne = bez kontextu.
+    pub context: HashMap<String, f32>,
 }
 
 impl Default for SwipeDecoder {
@@ -590,6 +599,7 @@ impl SwipeDecoder {
             keyseq: Vec::with_capacity(RESAMPLE_N),
             finals: Vec::with_capacity(4 * BEAM_WIDTH),
             weights: Weights::default(),
+            context: HashMap::new(),
         }
     }
 
@@ -670,6 +680,16 @@ impl SwipeDecoder {
             c.score += DWELL_BONUS * dwell_matches(&c.word, &held) as f32;
         }
         apply_corrections(&mut scored, user);
+        // Kontext se pocita pred vyberem nejlepsich a jen pri tesne shode tvaru tahu.
+        if !self.context.is_empty() {
+            let best = scored.iter().map(|c| c.cost).fold(f32::INFINITY, f32::min);
+            for c in &mut scored {
+                if let Some(&fit) = self.context.get(&c.word.to_lowercase()) {
+                    let close = (1.0 - (c.cost - best) / CONTEXT_COST_WINDOW).clamp(0.0, 1.0);
+                    c.score += CONTEXT_WEIGHT * fit * close;
+                }
+            }
+        }
         scored.sort_by(|a, b| b.score.total_cmp(&a.score));
         let mut out: Vec<SwipeCandidate> = Vec::with_capacity(TOP_N);
         for c in scored {
@@ -917,6 +937,28 @@ mod tests {
         assert_eq!(dec.decode(&ideal_path("pana", &g, 12), &g, &[&d], &user, 1.0, NOW)[0].word, "pana");
         assert_eq!(dec.decode(&paused("pana", b'n'), &g, &[&d], &user, 1.0, NOW)[0].word, "panna");
         assert_eq!(dwell_matches("p\u{0159}eru\u{0161}it", &[b'r' - b'a', b's' - b'a']), 2);
+    }
+
+    #[test]
+    fn context_decides_between_equally_drawn_words() {
+        let g = geom();
+        let d = Dictionary::from_words("cs", &[("být", 250), ("byt", 150)]);
+        let path = ideal_path("byt", &g, 12);
+        let mut dec = SwipeDecoder::new();
+        let user = UserDict::new();
+        assert_eq!(dec.decode(&path, &g, &[&d], &user, 1.0, 0)[0].word, "být");
+        dec.context.insert("byt".to_string(), 0.7);
+        assert_eq!(dec.decode(&path, &g, &[&d], &user, 1.0, 0)[0].word, "byt");
+    }
+
+    #[test]
+    fn context_does_not_override_a_clearly_drawn_word() {
+        let g = geom();
+        let d = Dictionary::from_words("cs", &[("pes", 100), ("les", 250)]);
+        let path = ideal_path("pes", &g, 12);
+        let mut dec = SwipeDecoder::new();
+        dec.context.insert("les".to_string(), 1.0);
+        assert_eq!(dec.decode(&path, &g, &[&d], &UserDict::new(), 1.0, 0)[0].word, "pes");
     }
 
     #[test]

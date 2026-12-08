@@ -37,6 +37,8 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 - Citlivost se nastavuje v *Psaní*. Tahy lze úplně vypnout. Tamtéž je *Zvuk kláves* (systémový zvuk: v tichém režimu a na vibrace ho neslyšíš).
 - **Dvojklepnutí na napsané slovo** v liště návrhů otevře jeho opravu. Uložení (Enter) se změněným slovem ho opraví a přidá do osobního slovníku; uložení **beze změny** ho jen přidá do osobního slovníku (klávesnice ho pak neopravuje) a krátce zavibruje.
 - Pokud po tahu vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a příště nabídne správné výš.
+- **Háček až napodruhé:** po tahu **podrž slovo** v liště a nad ním vyjede vějíř podob (rada · ráda · řada). Sklouzni na správnou a pusť, nebo pusť hned a klepni.
+- **Předchozí slova:** když jsou dvě slova nakreslená stejným tahem (byt / být), rozhoduje i to, co jsi napsal před nimi. Jasně nakreslené slovo kontext nepřebije.
 
 ## 4. Návrhy a oprava
 

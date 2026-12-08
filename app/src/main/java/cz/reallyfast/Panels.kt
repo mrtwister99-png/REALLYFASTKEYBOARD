@@ -206,6 +206,9 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         fun onSuggestionPicked(index: Int, word: String)
         /** Podrzeni navrhu ve slotu `slot` (0-2): jeho dvojice dalsich slov (nejvyse 2), ktera se ukazou nad nim. */
         fun onMoreSuggestions(slot: Int): List<String>
+        /** Podoby slova ve slotu s diakritikou pro vejir; prazdne = misto vejire se ukazou dalsi slova. */
+        fun onSuggestionVariants(slot: Int): List<String>
+        fun onVariantPicked(slot: Int, word: String)
         fun onClipboardClicked()
         /** Klepnuti na vlozeni polozky z podrzene schranky. */
         fun onClipPaste(text: String)
@@ -276,9 +279,11 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 }
                 setOnLongClickListener {
                     if (status != null || words.getOrNull(i) == null) return@setOnLongClickListener false
-                    showMore(this, callbacks.onMoreSuggestions(i))
+                    val variants = if (offerShown || calcShown) emptyList() else callbacks.onSuggestionVariants(i)
+                    if (variants.isEmpty()) showMore(this, callbacks.onMoreSuggestions(i)) else showFan(this, i, variants)
                     true
                 }
+                setOnTouchListener { v, e -> fanTouch(v, e) }
             }
             slots.add(tv)
             val slp = LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
@@ -350,6 +355,106 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     fun hideMore() {
         morePopup?.dismiss()
         morePopup = null
+        fanSlot = -1
+        fanViews = emptyList()
+        fanWords = emptyList()
+    }
+
+    // Vejir podob slova: vodorovna rada nad listou. Prst, ktery slovo drzi, na podobu sklouzne a pusti;
+    // pusteni bez pohybu necha vejir otevreny na klepnuti.
+    private var fanSlot = -1
+    private var fanViews: List<TextView> = emptyList()
+    private var fanWords: List<String> = emptyList()
+    private var fanLeft = 0
+    private var fanItemWidth = 1
+    private var fanSelected = -1
+    private var fingerX = 0f
+    private var fingerY = 0f
+    private var downX = 0f
+    private var downY = 0f
+    private var slid = false
+
+    private fun showFan(anchor: View, slot: Int, list: List<String>) {
+        hideMore()
+        val row = LinearLayout(context)
+        row.orientation = LinearLayout.HORIZONTAL
+        val itemW = minOf(dp(100f), (this.width - dp(16f)) / list.size)
+        val h = dp(48f)
+        val views = list.map { w ->
+            TextView(context).apply {
+                gravity = Gravity.CENTER
+                isSingleLine = true
+                ellipsize = TextUtils.TruncateAt.MIDDLE
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                setPadding(dp(4f), 0, dp(4f), 0)
+                setTextColor(theme.barText)
+                text = w
+                background = pressable(theme.keyPressed, dp(10f).toFloat())
+                setOnClickListener {
+                    hideMore()
+                    callbacks.onVariantPicked(slot, w)
+                }
+                row.addView(this, LinearLayout.LayoutParams(itemW, h))
+            }
+        }
+        val width = itemW * list.size
+        // Nad drzenym slovem, ale cely v sirce listy.
+        val left = (anchor.left + anchor.width / 2 - width / 2).coerceIn(dp(8f), maxOf(dp(8f), this.width - dp(8f) - width))
+        val pw = android.widget.PopupWindow(row, width, h, false)
+        pw.isOutsideTouchable = true
+        pw.elevation = dp(8f).toFloat()
+        pw.setBackgroundDrawable(GradientDrawable().apply {
+            cornerRadius = dp(12f).toFloat()
+            setColor(theme.background)
+            setStroke(dp(1f), theme.divider)
+        })
+        try {
+            pw.showAsDropDown(anchor, left - anchor.left, -(anchor.height + h + dp(4f)))
+        } catch (_: Throwable) {
+            return // okno nejde zobrazit (napr. klavesnice se zrovna zavira)
+        }
+        morePopup = pw
+        fanSlot = slot
+        fanViews = views
+        fanWords = list
+        fanLeft = left
+        fanItemWidth = itemW
+        fanSelected = -1
+        slid = false
+        downX = fingerX
+        downY = fingerY
+    }
+
+    /** Dotyk na slotu: dokud je vejir otevreny, tah vybira podobu a pusteni ji potvrdi. */
+    private fun fanTouch(slot: View, e: MotionEvent): Boolean {
+        fingerX = e.x
+        fingerY = e.y
+        if (e.actionMasked == MotionEvent.ACTION_DOWN || fanSlot < 0 || slots.getOrNull(fanSlot) !== slot) return false
+        when (e.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                if (abs(e.x - downX) > dp(10f) || abs(e.y - downY) > dp(10f)) slid = true
+                // Stazeni prstu hluboko pod listu vyber zrusi.
+                fanSelected = if (slid && e.y < slot.height + dp(40f)) {
+                    ((slot.left + e.x - fanLeft) / fanItemWidth).toInt().coerceIn(0, fanViews.size - 1)
+                } else -1
+                for ((i, v) in fanViews.withIndex()) {
+                    v.isPressed = i == fanSelected
+                    v.setTextColor(if (i == fanSelected) theme.barAccent else theme.barText)
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                slot.isPressed = false
+                if (e.actionMasked == MotionEvent.ACTION_CANCEL) {
+                    hideMore()
+                } else if (slid) {
+                    val index = fanSlot
+                    val word = fanWords.getOrNull(fanSelected)
+                    hideMore()
+                    if (word != null) callbacks.onVariantPicked(index, word)
+                }
+            }
+        }
+        return true
     }
 
     /** Dalsi navrhy se po podrzeni ukazou svisle nad slotem; klepnuti na slovo ho vybere, klepnuti mimo zavre. */

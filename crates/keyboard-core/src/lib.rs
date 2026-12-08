@@ -94,6 +94,8 @@ pub const OP_SWIPE_LOG_IMPORT: i32 = 58;
 pub const OP_SLOTS_USED: i32 = 59;
 pub const OP_AUTO_REPLACE: i32 = 60;
 pub const OP_CALC: i32 = 61;
+pub const OP_VARIANTS: i32 = 62;
+pub const OP_SWIPE_CONTEXT: i32 = 63;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -127,6 +129,8 @@ pub struct Engine {
     voice: Vec<voice::VoiceCommand>,
     calibration: swipe::Calibration,
     swipe_pending: Option<PendingSwipe>,
+    /// Text pred kurzorem pro pristi tah (kontext dvou slov); tahem se spotrebuje.
+    swipe_before: String,
     /// Styly ze zalohy, pro ktere nebylo misto (vsech 5 slotu obsazeno): ceka se na volbu uzivatele.
     pending_styles: Vec<serde_json::Value>,
 }
@@ -162,6 +166,7 @@ impl Engine {
             decoder: SwipeDecoder::new(),
             geom: None,
             swipe_pending: None,
+            swipe_before: String::new(),
             pending_styles: Vec::new(),
         }
     }
@@ -321,9 +326,28 @@ impl Engine {
         l
     }
 
+    /// Text pred kurzorem pro nasledujici tah; plati jen pro nej.
+    pub fn set_swipe_context(&mut self, before: &str) {
+        self.swipe_before = before.to_string();
+    }
+
+    /// Podoby slova lisici se jen diakritikou (vejir po podrzeni slova v liste).
+    pub fn variants(&self, word: &str, now: i64) -> Vec<String> {
+        let dicts = active(&self.dicts, &self.settings);
+        let ctx = predict::Context {
+            dicts: &dicts,
+            user: &self.user,
+            now,
+            autocorrect: self.settings.autocorrect,
+            predictions: self.settings.predictions,
+        };
+        predict::diacritic_variants(&ctx, word)
+    }
+
     /// Swipe decode. Prazdny vysledek = brat jako tap.
     pub fn swipe(&mut self, raw: &[f32], capitalize: bool, now: i64) -> Vec<String> {
         self.swipe_pending = None;
+        let before = std::mem::take(&mut self.swipe_before);
         if !self.settings.swipe_enabled {
             return Vec::new();
         }
@@ -331,6 +355,8 @@ impl Engine {
         // Prizpusobeni stylu psani: stredy klaves posunute podle potvrzenych tahu.
         let geom = if self.settings.swipe_adapt { self.calibration.apply(&raw_geom) } else { raw_geom };
         let dicts = active(&self.dicts, &self.settings);
+        let (prev2, prev) = gestures::last_two_words(&before);
+        self.decoder.context = predict::context_scores(&dicts, &self.user, prev2, prev);
         let res = self.decoder.decode(raw, &geom, &dicts, &self.user, self.settings.swipe_sensitivity, now);
         if self.settings.swipe_log && raw.iter().all(|v| v.is_finite()) {
             if let Some(first) = res.first() {
@@ -990,6 +1016,11 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
             let limit = if num & FLAG_MORE != 0 { predict::MAX_SUGGESTIONS + 6 } else { predict::MAX_SUGGESTIONS };
             lines(e.suggest_n(&sa, &sb, num & FLAG_CAPITALIZE != 0, now, limit))
         }
+        OP_VARIANTS => lines(e.variants(&sa, now)),
+        OP_SWIPE_CONTEXT => {
+            e.set_swipe_context(&sa);
+            Vec::new()
+        }
         OP_LEARN => bool_bytes(e.learn(&sa, &sb, num & FLAG_FROM_SWIPE != 0, now)),
         OP_USER_ADD => bool_bytes(e.add_user_word(&sa, now)),
         OP_MACRO_LIST => serde_json::to_vec(e.macros()).unwrap_or_default(),
@@ -1310,6 +1341,22 @@ mod tests {
         // nahled v nastaveni (jina velikost) take ne
         e.layout(700.0, 400.0, MODE_LETTERS, false);
         assert_eq!(e.swipe(&path, false, NOW)[0], "ahoj");
+    }
+
+    #[test]
+    fn swipe_context_applies_to_one_swipe_only() {
+        let mut e = Engine::in_memory();
+        e.set_dictionaries(vec![Dictionary::from_words_bigrams(
+            "cs",
+            &[("pronajmout", 90), ("být", 250), ("byt", 150)],
+            &[("pronajmout", "byt", 5)],
+        )]);
+        let g = e.layout(1080.0, 600.0, MODE_LETTERS, true).geom();
+        let path = swipe::ideal_path("byt", &g, 12);
+        assert_eq!(e.swipe(&path, false, NOW)[0], "být");
+        e.set_swipe_context("chci pronajmout ");
+        assert_eq!(e.swipe(&path, false, NOW)[0], "byt");
+        assert_eq!(e.swipe(&path, false, NOW)[0], "být");
     }
 
     #[test]

@@ -678,7 +678,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     /** Pred dekodovanim dalsiho swipe: predchozi slovo je potvrzene (a jeho draha jeste v pameti). */
-    override fun onBeforeSwipe() = flushSwipeLearning()
+    override fun onBeforeSwipe() {
+        flushSwipeLearning()
+        // Predchozi slova pro razeni kandidatu; pri psani do pole v liste kontext aplikace neplati.
+        if (!searchMode && !passwordField) RustBridge.swipeContext(currentInputConnection?.textBefore(48) ?: "")
+    }
 
     private var macroMenu: List<RustBridge.Macro> = emptyList()
 
@@ -770,6 +774,26 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         // Sest dalsich slov (3 sloty po dvou): kazdy slot ukaze svou dvojici; je-li jich min, dvojice se opakuji.
         val pairs = all.filter { it !in shown }.take(6).chunked(2)
         return if (pairs.isEmpty()) emptyList() else pairs[slot % pairs.size]
+    }
+
+    /** Podrzeni slova po tahu: jeho podoby s diakritikou. Jindy prazdne (podrzeni ukaze dalsi slova). */
+    override fun onSuggestionVariants(slot: Int): List<String> {
+        if (searchMode || dictating || voiceStatus || lastSwipe == null) return emptyList()
+        val word = swipeWords.getOrNull(slot) ?: return emptyList()
+        return RustBridge.variants(word)
+    }
+
+    /** Vyber z vejire: podoba nahradi v liste podrzene slovo a vlozi se misto slova z tahu. */
+    override fun onVariantPicked(slot: Int, word: String) {
+        val ls = lastSwipe ?: return
+        if (word == ls.word || currentInputConnection?.endsWithBefore(ls.text) != true) return
+        var index = swipeWords.indexOf(word)
+        if (index < 0) {
+            if (slot !in swipeWords.indices) return
+            index = slot
+            swipeWords = swipeWords.toMutableList().also { it[slot] = word }
+        }
+        onSuggestionPicked(index, word)
     }
 
     override fun onSuggestionPicked(index: Int, word: String) {
