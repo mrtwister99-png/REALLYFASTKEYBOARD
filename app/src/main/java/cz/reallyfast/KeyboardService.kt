@@ -1008,7 +1008,32 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
     }
 
-    override fun onPinchScale(scale: Float) = RustBridge.pinch(scale)
+    /** Vychozi velikost klavesnice na zacatku pinche (vyska v % obrazovky a vyska klavesy v dp), z ni se pocita zive. */
+    private var pinchBase: IntArray? = null
+
+    override fun onPinchStart() {
+        val j = RustBridge.settings.json
+        pinchBase = intArrayOf(j.optInt("keyboard_height_percent", 38), j.optInt("key_height_dp", 56))
+    }
+
+    override fun onPinchScale(scale: Float) {
+        val base = pinchBase ?: return
+        if (!settings.gesturePinchResize || !scale.isFinite() || scale <= 0f) return
+        val k = scale.coerceIn(0.5f, 2f)
+        val percent = Math.round(base[0] * k).coerceIn(30, 50)
+        val keyDp = Math.round(base[1] * k).coerceIn(48, 72)
+        val j = RustBridge.settings.json
+        // Zapisuje se jen skutecna zmena (hodnoty jsou cela cisla), ne kazdy pohyb prstu.
+        if (j.optInt("keyboard_height_percent", -1) == percent && j.optInt("key_height_dp", -1) == keyDp) return
+        val edit = RustBridge.settings.edit()
+        edit.put("keyboard_height_percent", percent)
+        edit.put("key_height_dp", keyDp)
+        RustBridge.setSettings(edit)
+    }
+
+    override fun onPinchEnd() {
+        pinchBase = null
+    }
 
     // ------------------------------------------------------------------ diktovani
 
@@ -1502,6 +1527,16 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
      * (kontrolu hesla dela Rust). Nic se nikam neodesila.
      */
     /** `changed` = vola system pri zkopirovani; jinak dobirani pri zobrazeni, jen kdyz je ve schrance neco noveho. */
+    /** Dvojite silne zabrneni: citliva informace ve schrance (plati i pri vypnute vibraci klaves). */
+    private fun vibrateTwice() {
+        try {
+            val v = vibrator ?: deviceVibrator(this) ?: return
+            v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 90, 110, 90), intArrayOf(0, 255, 0, 255), -1))
+        } catch (_: Throwable) {
+            // bez vibrace
+        }
+    }
+
     private fun captureClipboard(changed: Boolean = true) {
         if (!settings.clipboardEnabled) return
         try {
@@ -1513,7 +1548,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 // Citliva polozka se nikam neuklada; uzivatel se to dozvi z hlasky na klavesnici.
                 if (changed || (stamp != 0L && stamp != lastSensitiveStamp && System.currentTimeMillis() - stamp < 120_000L)) {
                     lastSensitiveStamp = stamp
-                    handler.post { keyboard?.showSensitiveNotice() }
+                    handler.post {
+                        keyboard?.showSensitiveNotice()
+                        vibrateTwice()
+                    }
                 }
                 return
             }
@@ -1535,7 +1573,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 handler.post { scheduleSuggestions() }
             } else if (!stored && fresh && text.isNotBlank()) {
                 // Text vypada jako heslo nebo kod: jadro ho nevzalo, klavesnice to rekne.
-                handler.post { keyboard?.showSensitiveNotice() }
+                handler.post {
+                    keyboard?.showSensitiveNotice()
+                    vibrateTwice()
+                }
             }
         } catch (_: Throwable) {
             // Schranka nemusi byt dostupna (klavesnice neni aktivni) - ignorovat.

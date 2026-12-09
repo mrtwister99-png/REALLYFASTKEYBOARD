@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.139 – 2026-12-09
+Citlivá informace ve schránce dvakrát silně zabzučí a ukáže „Nikam se neukládá!“ se zámkem, oranžová záře leží pod klávesami a plynule se rozsvítí, Enter má vždy výplň v barvě akcentu a velikost klávesnice se při svírání a rozevírání dvou prstů mění živě.
+
 ## 1.138 – 2026-12-09
 Účtenka, která zmizí sama, odjede doprava jako při příchodu další, Barvy jsou přeskupené (I základní, II bublina, obrys, nápověda a číslice, III druhé barvy) s blikáním podle toho, co se mění, a barva bubliny a lišty variant se při tažení ukazuje živě.
 

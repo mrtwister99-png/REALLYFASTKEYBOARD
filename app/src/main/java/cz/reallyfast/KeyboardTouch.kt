@@ -150,6 +150,7 @@ internal fun KeyboardView.cancelTouch() {
     secondId = -1
     downKey = null
     secondKey = null
+    if (pinching) listener?.onPinchEnd()
     pinching = false
     // Svisla nabidka po pusteni prstu plynule zajede zpet; ostatni nabidky mizi hned.
     if (popupVertical && popupKey != null && animate && popupEndAt == 0L) {
@@ -177,6 +178,7 @@ internal fun span(e: MotionEvent): Float =
 
 internal fun KeyboardView.finishPinch() {
     if (span0 > 0f && lastSpan > 0f) listener?.onPinchScale(lastSpan / span0)
+    listener?.onPinchEnd()
     pinching = false
     secondId = -1
     press(downKey, false)

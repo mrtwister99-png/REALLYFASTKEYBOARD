@@ -149,7 +149,12 @@ class KeyboardView(context: Context) : View(context) {
         /** Po podrzeni mezerniku: vychyleni prstu od mista drzeni v sirkach klavesy (oznacovani textu). */
         fun onSelectMove(offset: Float) {}
         fun onSelectEnd() {}
+        /** Pinch zacal: nasleduji prubezne zmeny meritka od vychozi velikosti klavesnice. */
+        fun onPinchStart() {}
+        /** Prubezne meritko pinche (prst dnes / prst na zacatku); vola se pri kazdem pohybu. */
         fun onPinchScale(scale: Float)
+        /** Pinch skoncil. */
+        fun onPinchEnd() {}
         /** Polozka nabidky po dlouhem stisku ?123: 0 = schranka, 1 = nastaveni (emoji jsou jen na podrzeni tlacitka maker). */
         fun onMenuAction(kind: Int, index: Int)
         /** Tesne pred dekodovanim noveho swipe (sluzba uzavre uceni predchoziho slova). */
@@ -1935,6 +1940,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun drawKeys(canvas: Canvas) {
         drawBackdrop(canvas)
+        drawSensitiveGlow(canvas, SystemClock.uptimeMillis())
         val now = SystemClock.uptimeMillis()
         frameAnimating = false
         frameWake = Long.MAX_VALUE
@@ -2154,7 +2160,7 @@ class KeyboardView(context: Context) : View(context) {
         }
         val shader = if (digitOwn) digitKeyShader else keyShader
         // Druha barva klaves (i duha) vyplni pismena a mezernik i bez prvni barvy klaves.
-        curFill = keyFill || digitOwn || secondKeyFill(k)
+        curFill = keyFill || digitOwn || secondKeyFill(k) || k.kind == KIND_ENTER
         gradKey = curFill && shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
         // Rez: klavesa se rozpuli, pulky odletí a po prodleve se klavesa narodi znovu (cutS = meritko klavesy).
         var cutT = -1L
@@ -3096,7 +3102,28 @@ class KeyboardView(context: Context) : View(context) {
         invalidate()
     }
 
-    /** Hlaska o citlive informaci: zare po stranach (do 15 % sirky) a zprava doleva bezici text se zamkem. Bez alokace. */
+    /**
+     * Zare po stranach pro hlasku o citlive informaci: z 0 na 100 % se rozsviti, lezi nad pozadim a pod klavesami a sahne
+     * od spodu nejvys do horni rady (radku cisel); do 15 % sirky. Bez alokace.
+     */
+    private fun drawSensitiveGlow(canvas: Canvas, now: Long) {
+        if (sensitiveStart == 0L) return
+        val dt = now - sensitiveStart
+        if (dt >= SENSITIVE_MS) return
+        val rise = min(1f, dt / 700f)
+        val a = rise * rise * (3f - 2f * rise) * min(1f, (SENSITIVE_MS - dt) / 900f)
+        var top = height.toFloat()
+        for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
+        glowPaint.alpha = (255f * a).toInt().coerceIn(0, 255)
+        glowPaint.shader = glowLeft
+        canvas.drawRect(0f, top, width * 0.15f, height.toFloat(), glowPaint)
+        glowPaint.shader = glowRight
+        canvas.drawRect(width * 0.85f, top, width.toFloat(), height.toFloat(), glowPaint)
+        glowPaint.shader = null
+        frameAnimating = true
+    }
+
+    /** Hlaska o citlive informaci: zprava doleva bezici text se zamkem ve mezerniku. Bez alokace. */
     private fun drawSensitiveNotice(canvas: Canvas, now: Long): Boolean {
         if (sensitiveStart == 0L) return false
         val dt = now - sensitiveStart
@@ -3105,14 +3132,6 @@ class KeyboardView(context: Context) : View(context) {
             sensitiveText = ""
             return true
         }
-        // Zare: rychle nabehne a ke konci vybledne.
-        val a = min(1f, dt / 250f) * min(1f, (SENSITIVE_MS - dt) / 900f)
-        glowPaint.alpha = (200f * a).toInt().coerceIn(0, 255)
-        glowPaint.shader = glowLeft
-        canvas.drawRect(0f, 0f, width * 0.15f, height.toFloat(), glowPaint)
-        glowPaint.shader = glowRight
-        canvas.drawRect(width * 0.85f, 0f, width.toFloat(), height.toFloat(), glowPaint)
-        glowPaint.shader = null
         var space: Key? = null
         for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
         if (space == null) return true
@@ -3806,11 +3825,14 @@ class KeyboardView(context: Context) : View(context) {
                     if (e.pointerCount >= 2) {
                         lastSpan = span(e)
                         if (!pinching && RustBridge.settings.gesturePinchResize && span0 > 0f &&
-                            abs(lastSpan / span0 - 1f) > 0.18f) {
+                            abs(lastSpan / span0 - 1f) > 0.10f) {
                             pinching = true
                             press(downKey, false)
                             press(secondKey, false)
+                            listener?.onPinchStart()
                         }
+                        // Velikost se meni zive, uz behem pohybu prstu.
+                        if (pinching && span0 > 0f) listener?.onPinchScale(lastSpan / span0)
                     }
                 } else {
                     val idx = e.findPointerIndex(activeId)
