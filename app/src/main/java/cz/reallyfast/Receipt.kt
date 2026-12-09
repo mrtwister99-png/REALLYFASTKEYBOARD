@@ -61,11 +61,11 @@ internal class ReceiptStrip(private val service: KeyboardService) {
         box.post { view.animate().translationY(chipHeight * (1f - RECEIPT_RISE)).setDuration(slideMs).start() }
     }
 
-    /** Stitek zajede dolu a okno se pak zavre. */
+    /** Stitek odjede doprava (stejne jako kdyz prijde dalsi) a okno se pak zavre. */
     fun remove(r: Receipt) {
         val c = chip?.takeIf { it.receipt === r } ?: return
         chip = null
-        leave(c, toSide = false)
+        leave(c, toSide = true)
         service.handler.removeCallbacks(settle)
         service.handler.postDelayed(settle, slideMs + 40L)
     }

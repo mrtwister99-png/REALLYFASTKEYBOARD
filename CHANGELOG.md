@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.138 – 2026-12-09
+Účtenka, která zmizí sama, odjede doprava jako při příchodu další, Barvy jsou přeskupené (I základní, II bublina, obrys, nápověda a číslice, III druhé barvy) s blikáním podle toho, co se mění, a barva bubliny a lišty variant se při tažení ukazuje živě.
+
 ## 1.137 – 2026-12-09
 Prodloužené tlačítko u . a , po výběru znaku zajede zpět na klávesu, po tahu se další návrhy ukážou vedle sebe, ikona vložení čísla je stejná jako ikona schránky, plus přidá celé slovo, ve kterém stojí kurzor, a ukázka Slovníku II to předvádí na slově babičku.
 

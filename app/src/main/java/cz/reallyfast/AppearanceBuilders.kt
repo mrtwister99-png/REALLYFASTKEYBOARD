@@ -56,37 +56,37 @@ internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
     rowEditButton = buttonRow(s, getString(R.string.row_edit), accent) { if (adjusting) finishAdjust() else startRowEdit() }
 }
 
-/** 2. I. Zakladni barvy. */
+/** 2. I. Zakladni barvy: pozadi, klavesy, znaky, obrys a akcent. */
 internal fun AppearanceActivity.buildColors1(box: LinearLayout) {
     val s = section(box, getString(R.string.cat_colors_1))
     colorRow(s, R.string.custom_background, "custom_background")
     colorRow(s, R.string.custom_key, "custom_key", allowAuto = true)
     colorRow(s, R.string.custom_text, "custom_text")
     colorRow(s, R.string.outline_color, "outline_color", allowAuto = true)
-    sliderRow(s, R.string.outline_width, "outline_width_dp", 1, 6, 1) { getString(R.string.unit_dp, it) }
     colorRow(s, R.string.accent_color, "accent_color")
-    colorRow(s, R.string.popup_color, "popup_color", allowAuto = true)
-    colorRow(s, R.string.alts_color, "alts_color", allowAuto = true)
 }
 
-/** 2. II. Vsechny druhe barvy. */
+/** 2. II. Bublina, lista variant, tloustka obrysu, napoveda a barvy cislic (klavesa, znak, obrys). */
 internal fun AppearanceActivity.buildColors2(box: LinearLayout) {
     val s = section(box, getString(R.string.cat_colors_2))
+    colorRow(s, R.string.popup_color, "popup_color", allowAuto = true)
+    colorRow(s, R.string.alts_color, "alts_color", allowAuto = true)
+    sliderRow(s, R.string.outline_width, "outline_width_dp", 1, 6, 1) { getString(R.string.unit_dp, it) }
+    colorRow(s, R.string.hint_color, "hint_color", allowAuto = true)
+    colorRow(s, R.string.digit_key_color, "digit_key_color", allowAuto = true)
+    colorRow(s, R.string.digit_text_color, "digit_text_color", allowAuto = true)
+    colorRow(s, R.string.digit_outline_color, "digit_outline_color", allowAuto = true)
+}
+
+/** 2. III. Druhe barvy: pozadi, klavesy, znaky, obrys a cisla (klavesa, znak, obrys). */
+internal fun AppearanceActivity.buildColors3(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_colors_3))
     colorRow(s, R.string.background_color2, "background_color2", allowAuto = true, allowRainbow = true)
     colorRow(s, R.string.key_color2, "key_color2", allowAuto = true, allowRainbow = true)
     colorRow(s, R.string.text_color2, "text_color2", allowAuto = true, allowRainbow = true)
     colorRow(s, R.string.outline_color2, "outline_color2", allowAuto = true, allowRainbow = true)
-    colorRow(s, R.string.hint_color, "hint_color", allowAuto = true)
-}
-
-/** 2. III. Barvy cislic (a jejich druhe barvy). */
-internal fun AppearanceActivity.buildColors3(box: LinearLayout) {
-    val s = section(box, getString(R.string.cat_colors_3))
-    colorRow(s, R.string.digit_key_color, "digit_key_color", allowAuto = true)
-    colorRow(s, R.string.digit_text_color, "digit_text_color", allowAuto = true)
     colorRow(s, R.string.digit_key_color2, "digit_key_color2", allowAuto = true, allowRainbow = true)
     colorRow(s, R.string.digit_text_color2, "digit_text_color2", allowAuto = true, allowRainbow = true)
-    colorRow(s, R.string.digit_outline_color, "digit_outline_color", allowAuto = true)
     colorRow(s, R.string.digit_outline_color2, "digit_outline_color2", allowAuto = true, allowRainbow = true)
 }
 

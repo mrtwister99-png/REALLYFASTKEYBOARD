@@ -119,17 +119,17 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 |---|---|---|---|---|
 | `hint_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků nápovědy; prázdná = automatická. | 2. Barvy → II |
 | `trail_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy za prstem; prázdná = accent. | 4. Swipe → I |
-| `popup_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva bubliny nad klávesou; prázdná = automatická podle klávesy. | 2. Barvy → I |
-| `alts_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva lišty znaků při podržení klávesy; prázdná = automatická. | 2. Barvy → I |
-| `digit_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků číslicových kláves; prázdná = automatická. | 2. Barvy → III |
-| `digit_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva číslicových kláves; prázdná = automatická. | 2. Barvy → III |
+| `popup_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva bubliny nad klávesou; prázdná = automatická podle klávesy. | 2. Barvy → II |
+| `alts_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva lišty znaků při podržení klávesy; prázdná = automatická. | 2. Barvy → II |
+| `digit_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků číslicových kláves; prázdná = automatická. | 2. Barvy → II |
+| `digit_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva číslicových kláves; prázdná = automatická. | 2. Barvy → II |
 | `digit_key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves čísel: přechod od první barvy (směr `digit_key_grad_dir`, výchozí shora dolů). | 2. Barvy → III |
 | `digit_text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků čísel: přechod (směr `digit_text_grad_dir`, výchozí shora dolů). | 2. Barvy → III |
-| `digit_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu kláves čísel; prázdná = jako obrys kláves. | 2. Barvy → III |
+| `digit_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu kláves čísel; prázdná = jako obrys kláves. | 2. Barvy → II |
 | `digit_outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu čísel (přechod, duha). | 2. Barvy → III |
 | `bg_grad_dir`, `key_grad_dir`, `digit_key_grad_dir`, `text_grad_dir`, `digit_text_grad_dir`, `outline_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Odkud se rozbíhá přechod druhé barvy (pozadí, klávesy, klávesy čísel, znaky, znaky čísel, obrysy). | Waiting (jen pozadí, znaky a klávesy) |
 | `outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stálého obrysu kláves; prázdná = bez obrysu. | 2. Barvy → I |
-| `outline_width_dp` | `2` | 1 – 6 | Tloušťka obrysu (dp). | 2. Barvy → I |
+| `outline_width_dp` | `2` | 1 – 6 | Tloušťka obrysu (dp). | 2. Barvy → II |
 | `paint_color1` | `#0080FF` | `#RRGGBB` | Efekt Barvy: první barva v pořadí. | 3. Animace po kliknutí → I |
 | `paint_color2` | `#FF5100` | `#RRGGBB` | Efekt Barvy: druhá barva v pořadí. | 3. Animace po kliknutí → I |
 | `paint_color3` | `#6A02E8` | `#RRGGBB` | Efekt Barvy: třetí barva v pořadí. | 3. Animace po kliknutí → I |
@@ -148,16 +148,16 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves: přechod shora (barva klávesy) dolů. | 2. Barvy → II |
-| `text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků: přechod shora (barva textu) dolů. | 2. Barvy → II |
-| `background_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva pozadí: přechod shora dolů; poslední odstín je i pod klávesnicí a v navigační liště. | 2. Barvy → II |
+| `key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves: přechod shora (barva klávesy) dolů. | 2. Barvy → III |
+| `text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků: přechod shora (barva textu) dolů. | 2. Barvy → III |
+| `background_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva pozadí: přechod shora dolů; poslední odstín je i pod klávesnicí a v navigační liště. | 2. Barvy → III |
 | `neon_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva efektu po klepnutí: Neon, Výbuch a Řez střídají obě barvy, Glitch losuje barvu u každého záblesku, Duch střídá barvu dozvuků; Obvod ji má jako přechod uvnitř klávesy. `rainbow` = náhodný odstín. | 3. Animace po kliknutí → II |
 | `trail_lift` | `false` | zap / vyp | Stopa: Klasická (vyp), nebo Zdvih (zap): klávesy projeté swipem se nadzvednou a po chvíli klesnou. | 4. Swipe → II |
 | `trail_extra` | `none` | `none` / `press` / `wave` / `domino` | Jiná stopa: Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí Klasickou i Zdvih (`trail_lift` se vypne). Barvy stopy ze Swipe platí pro všechny stejně. | 4. Swipe → II |
 | `trail_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva čáry (stopy za prstem): konec čáry přechází do této barvy. | 4. Swipe → II |
 | `glow_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva písmen po tahu: písmena slova se střídají mezi `glow_color` a touto barvou (1., 3. … první barva, 2., 4. … druhá). | 4. Swipe → III |
 | `tap_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku po klepnutí: klepnutí střídají obě barvy. | 3. Animace po kliknutí → III |
-| `outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu: přechod shora (barva obrysu) dolů. | 2. Barvy → II |
+| `outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu: přechod shora (barva obrysu) dolů. | 2. Barvy → III |
 | `outline_tap_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu po klepnutí: klepnutí střídají obě barvy. | 3. Animace po kliknutí → III |
 
 ## Barvy podle prstu

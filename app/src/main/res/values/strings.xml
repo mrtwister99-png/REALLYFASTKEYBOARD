@@ -405,9 +405,9 @@
     <string name="cat_swipe">4. Swipe</string>
     <string name="cat_keys">5. Konfigurace klávesnice</string>
     <string name="cat_waiting">Waiting</string>
-    <string name="cat_colors_1">I. První barvy</string>
-    <string name="cat_colors_2">II. Druhé barvy</string>
-    <string name="cat_colors_3">III. Barvy číslic</string>
+    <string name="cat_colors_1">I. Základní barvy</string>
+    <string name="cat_colors_2">II. Bublina, obrys, nápověda a číslice</string>
+    <string name="cat_colors_3">III. Druhé barvy</string>
     <string name="cat_tap_1">I. Výběr animace</string>
     <string name="cat_tap_2">II. Znak, obrys a druhá barva efektu</string>
     <string name="cat_tap_3">III. Druhá barva obrysu a znaku</string>

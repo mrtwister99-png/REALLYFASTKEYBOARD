@@ -521,11 +521,19 @@ class AppearanceActivity : SettingsScreen() {
         }
         updateActions()
         updatePreview()
+        holdPickerDemo()
         updateStatus()
         paintPills()
         paintSlots()
         for (f in fontPainters) f()
         if (adjusting && !adjLabel && !adjRows) refreshHintRange()
+    }
+
+    /** Prekresleni nahledu zrusi bublinu / listu variant: pri vyberu jejich barvy se po kazde zmene ukazou znovu (zive). */
+    private fun holdPickerDemo() {
+        if (!::previewHost.isInitialized || explicitTest() || adjusting || !previewOpen) return
+        if (pickerKey == "popup_color") preview.holdPopup(true)
+        if (pickerKey == "alts_color") preview.holdAlts(true)
     }
 
     override fun onSettingUpdated(key: String, value: Any) {
@@ -1495,7 +1503,10 @@ repeat(def.levels.size) {
         val kv = preview
         when (key) {
             "number_divider" -> kv.spotDivider()
-            "outline_width_dp", "outline_color" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { true }
+            "outline_width_dp", "outline_color", "outline_color2" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { true }
+            "custom_text", "text_color2" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR }
+            "digit_text_color", "digit_text_color2" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.isDigit }
+            "digit_outline_color", "digit_outline_color2" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { it.isDigit }
             "key_shadow" -> kv.spotShadow()
             "custom_background", "background_color2" -> kv.spotBackground()
             // Vyska klaves: blikaji jen svisle strany klaves.
@@ -1510,14 +1521,22 @@ repeat(def.levels.size) {
             // Bez rady cislic jsou cislice videt jako napoveda u pismen: blikne tam.
             "show_number_row" -> if (RustBridge.settings.showNumberRow) kv.spotKeys { it.isDigit }
                 else kv.spotHints { it.hint.isNotEmpty() && it.hint[0].isDigit() }
-            "digit_text_color", "digit_key_color" -> kv.spotKeys { it.isDigit }
+            "digit_key_color", "digit_key_color2" -> kv.spotKeys { it.isDigit }
             "key_text_percent" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR }
             "layout" -> kv.spotKeys { it.isLetter && (it.code == 'y'.code || it.code == 'z'.code) }
             "language" -> kv.spotKeys { it.kind == KeyboardView.KIND_SPACE }
             "macro_key" -> kv.spotKeys { it.kind == KeyboardView.KIND_MACRO }
             "special_outline" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { it.kind == KeyboardView.KIND_SHIFT || it.kind == KeyboardView.KIND_MODE || it.kind == KeyboardView.KIND_BACKSPACE || it.kind == KeyboardView.KIND_EMOJI || it.kind == KeyboardView.KIND_MACRO || it.kind == KeyboardView.KIND_ENTER }
-            "accent_color" -> kv.spotKeys { it.kind == KeyboardView.KIND_ENTER || it.kind == KeyboardView.KIND_SHIFT }
-            "hint_color", "key_hints" -> kv.spotKeys { it.hint.isNotEmpty() }
+            // Akcent: Enter a (kdyz je ma uzivatel zapnute) obrysy specialnich klaves v barve akcentu.
+            "accent_color" -> {
+                val special = RustBridge.settings.specialOutline
+                kv.spotKeys {
+                    it.kind == KeyboardView.KIND_ENTER || (special && (it.kind == KeyboardView.KIND_SHIFT || it.kind == KeyboardView.KIND_MODE ||
+                        it.kind == KeyboardView.KIND_BACKSPACE || it.kind == KeyboardView.KIND_EMOJI || it.kind == KeyboardView.KIND_MACRO))
+                }
+            }
+            "hint_color" -> kv.spotHints { it.hint.isNotEmpty() }
+            "key_hints" -> kv.spotKeys { it.hint.isNotEmpty() }
             "label_weight" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR && it.isLetter }
             // Pismo neblika.
             "key_font" -> return
