@@ -616,6 +616,9 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     }
 
     private var offerShown = false
+    /** Nabizeny text je citlivy: v liste se ukaze zamek s teckami misto obsahu. */
+    private var offerSensitive = false
+    private var offerMasked = false
     /** Zkopirovane telefonni cislo: vlevo male tlacitko vlozeni, uprostred cele cislo, vpravo Do kontaktu. */
     private var phoneOffer = false
 
@@ -677,8 +680,9 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     })
 
     /** Nabidne zkopirovany text (stitek s popisem); `null` nabidku zrusi. Prekresli se pri dalsim `setSuggestions`. */
-    fun setOffer(text: String?) {
+    fun setOffer(text: String?, sensitive: Boolean = false) {
         offer = text
+        offerSensitive = sensitive && text != null
     }
 
     /** Zobrazi az 3 navrhy; `highlight` = index zvyrazneneho (accent barva), -1 = zadny. S nabidkou schranky je uprostred ona. */
@@ -693,14 +697,16 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         val clip = if (sum != null) null else offer
         offer = null
         offerShown = clip != null
-        val action = if (clip != null) when (ClipOffer.kind(clip)) {
+        offerMasked = clip != null && offerSensitive
+        offerSensitive = false
+        val action = if (clip != null && !offerMasked) when (ClipOffer.kind(clip)) {
             ClipOffer.Kind.PHONE -> context.getString(R.string.clip_act_phone)
             ClipOffer.Kind.LINK -> context.getString(R.string.clip_act_link)
             ClipOffer.Kind.EMAIL -> context.getString(R.string.clip_act_email)
             else -> null
         } else null
         offerActionShown = action != null
-        val phone = clip != null && ClipOffer.kind(clip) == ClipOffer.Kind.PHONE
+        val phone = clip != null && !offerMasked && ClipOffer.kind(clip) == ClipOffer.Kind.PHONE
         phoneOffer = phone
         // Pri vypoctu zadne navrhy slov: jen ikona kopirovani a vysledek.
         words = if (sum != null) listOf("", sum, "= $sum")
@@ -718,7 +724,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (phone && i == 0) 22f else if (phone && i == 1) 18f else if (sum != null && i == 2) 20f else 16f)
             tv.ellipsize = TextUtils.TruncateAt.MIDDLE
             val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() || offerShown && i == 1 }
-            val shownText = if (offerShown && i == 1 && w != null) ClipOffer.label(w) else w
+            val shownText = if (offerShown && i == 1 && w != null) (if (offerMasked) "🔒 " + "•".repeat(minOf(w.length, 10)) else ClipOffer.label(w)) else w
             val copy = sum != null && i == 1
             val changed = copy || (shownText ?: "") != tv.text.toString()
             tv.text = if (copy) copyIcon() else if (phone && i == 0) pasteIcon() else shownText ?: ""

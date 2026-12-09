@@ -69,7 +69,7 @@ Každé gesto jde vypnout v nastavení *Psaní*.
 ## 6. Schránka a emoji
 
 - **Schránka:** podrž `?123` → *Schránka*. Pamatuje si 100 položek, po nastavené době je maže (výchozí 60 minut), umí **připnout** položku a smazat všechno.
-  Hesla a kódy se neukládají; když něco takového zkopíruješ, telefon dvakrát silně zabzučí, ve mezerníku proběhne oranžová hláška „Citlivá data zkopírována. Nikam se neukládají!“ se zámkem a po stranách klávesnice (pod klávesami) se plynule rozsvítí oranžová. Schránka se plní, jen když je fAZT! aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou v nastavení *Psaní → Schránka*.
+  Hesla a kódy se neukládají; když něco takového zkopíruješ, telefon dvakrát silně zabzučí, ve mezerníku proběhne oranžová hláška „Citlivá data zkopírována. Nikam se neukládají!“ se zámkem a po stranách klávesnice (pod klávesami) se plynule rozsvítí oranžová. Zkopírovanou citlivou informaci lze v liště predikce na chvíli vložit (je tam jen zámek s tečkami a nikam se neukládá). Schránka se plní, jen když je fAZT! aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou v nastavení *Psaní → Schránka*.
 - **Emoji:** kategorie (nedávné, smajlíci, zvířata, jídlo, aktivity, symboly) a hledání podle názvu česky i anglicky. Otevřou se podržením tlačítka maker ve spodní řadě
   (místo tlačítka nebo jeho skrytí se nastavuje ve *Vzhled a rozložení*; se skrytým tlačítkem emoji otevřít nejde).
 

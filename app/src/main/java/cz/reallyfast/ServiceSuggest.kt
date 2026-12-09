@@ -31,8 +31,11 @@ internal fun KeyboardService.refreshSuggestions() {
     }
     voiceStatus = false
     // Nabidka zkopirovaneho textu: jen kdyz nic nepisu, neni heslo a zkopirovano bylo nedavno.
-    if (composing.isNotEmpty() || passwordField || !useComposing || android.os.SystemClock.uptimeMillis() - clipOfferAt > CLIP_OFFER_MS) clipOffer = null
-    bar.setOffer(clipOffer)
+    // Citlivou nabidku (heslo, kod) lze vlozit i do pole hesla; ostatni ne.
+    val sens = clipOfferSensitive
+    if (composing.isNotEmpty() || (!sens && (passwordField || !useComposing)) || android.os.SystemClock.uptimeMillis() - clipOfferAt > CLIP_OFFER_MS) clipOffer = null
+    if (clipOffer == null) clipOfferSensitive = false
+    bar.setOffer(clipOffer, clipOfferSensitive)
     // Nabidka vypoctu plati jen pro prave zobrazeny stav.
     calcOffer = null
     if (!settings.showSuggestions || passwordField || !useComposing) {

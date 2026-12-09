@@ -188,7 +188,7 @@ abstract class SettingsScreen : BaseScreen() {
             circle.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(0)
-                setStroke(dp(1.5f), dim)
+                setStroke(dp(1.5f), HELP_YELLOW)
             }
             val hit = FrameLayout(this)
             hit.contentDescription = getString(helpRes)

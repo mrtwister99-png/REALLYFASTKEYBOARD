@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.142 – 2026-12-09
+Kulatá „?“ mají žlutý obrys, okno s ukázkami má žlutý rámeček a zkopírovanou citlivou informaci (heslo, kód) lze vložit z lišty predikce, kde je jen zámek s tečkami a nikam se neukládá.
+
 ## 1.141 – 2026-12-09
 Hláška o zkopírované citlivé informaci začíná větou „Citlivá data zkopírována.“ a pak pokračuje „Nikam se neukládají!“.
 

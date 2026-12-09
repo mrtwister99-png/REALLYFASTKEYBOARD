@@ -125,6 +125,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Prave zkopirovany text nabizeny v liste a kdy se zkopiroval; zmizi po vlozeni, pri psani a po dvou minutach. */
     internal var clipOffer: String? = null
     internal var clipOfferAt = 0L
+    /** Nabidka je citliva (heslo, kod): v liste je jen zamek s teckami, nikam se neuklada a nabizi se i v poli hesla. */
+    internal var clipOfferSensitive = false
     private var lastClipStamp = 0L
     /** Posledni zachyceny text: kdyz telefon neda casove razitko, pozna se podle nej, ze je ve schrance neco noveho. */
     private var lastClipText = ""
@@ -1537,6 +1539,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
     }
 
+    /** Citlivy text se nikam neuklada; jen se na chvili (jen v pameti) nabidne k vlozeni v liste, zakryty teckami. */
+    private fun offerSensitive(text: String?) {
+        if (text == null || !ClipOffer.usable(text)) return
+        clipOffer = text
+        clipOfferSensitive = true
+        clipOfferAt = SystemClock.uptimeMillis()
+        scheduleSuggestions()
+    }
+
     private fun captureClipboard(changed: Boolean = true) {
         if (!settings.clipboardEnabled) return
         try {
@@ -1548,9 +1559,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 // Citliva polozka se nikam neuklada; uzivatel se to dozvi z hlasky na klavesnici.
                 if (changed || (stamp != 0L && stamp != lastSensitiveStamp && System.currentTimeMillis() - stamp < 120_000L)) {
                     lastSensitiveStamp = stamp
+                    val secret = clip.getItemAt(0)?.text?.toString()
                     handler.post {
                         keyboard?.showSensitiveNotice()
                         vibrateTwice()
+                        offerSensitive(secret)
                     }
                 }
                 return
@@ -1569,6 +1582,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             val stored = RustBridge.clipAdd(text)
             if (stored && ClipOffer.usable(text) && fresh) {
                 clipOffer = text
+                clipOfferSensitive = false
                 clipOfferAt = SystemClock.uptimeMillis()
                 handler.post { scheduleSuggestions() }
             } else if (!stored && fresh && text.isNotBlank()) {
@@ -1576,6 +1590,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 handler.post {
                     keyboard?.showSensitiveNotice()
                     vibrateTwice()
+                    offerSensitive(text)
                 }
             }
         } catch (_: Throwable) {

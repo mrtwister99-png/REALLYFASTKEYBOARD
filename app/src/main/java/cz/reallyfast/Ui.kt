@@ -19,6 +19,9 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 
+/** Zluta pro obrysy kulatych otazniku a okna s ukazkami. */
+internal val HELP_YELLOW = 0xFFFFD60A.toInt()
+
 /** Spolecny helper: int barva -> "#RRGGBB". Pouzivaji SettingsScreen i Appearance. */
 internal fun hex(c: Int): String = String.format("#%06X", c and 0xFFFFFF)
 
@@ -134,6 +137,7 @@ abstract class BaseScreen : Activity() {
         help.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(accent)
+            setStroke(dp(2f), HELP_YELLOW)
         }
         help.elevation = dp(6f).toFloat()
         help.contentDescription = description

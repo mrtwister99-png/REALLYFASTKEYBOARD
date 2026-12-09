@@ -574,6 +574,12 @@ internal fun BaseScreen.showDemoDialog(view: DemoStageView, names: List<Int>, ta
         .setNeutralButton(R.string.macro_help_replay, null)
         .setNegativeButton(R.string.macro_help_close, null)
         .show()
+    // Zluty obrys okna s ukazkami (stejny jako u kulatych otazniku).
+    dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
+        setColor(0xFF1B1B1F.toInt())
+        cornerRadius = dp(16f).toFloat()
+        setStroke(dp(2f), HELP_YELLOW)
+    })
     val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
     val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
     val blink = TutorialBlink(next, accent)
