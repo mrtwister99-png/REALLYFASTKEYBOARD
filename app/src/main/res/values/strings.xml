@@ -690,4 +690,5 @@
     <string name="typing_help_bar_done">Klepnutím vybereš slovo.</string>
     <string name="typing_help_bar_fallback1">jablíčko</string>
     <string name="typing_help_bar_fallback2">jablečný</string>
+    <string name="clip_sensitive_notice">Zkopírovaná citlivá informace! Nikam se neuložila.</string>
 </resources>

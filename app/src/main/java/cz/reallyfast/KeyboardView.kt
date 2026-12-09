@@ -356,6 +356,7 @@ class KeyboardView(context: Context) : View(context) {
         internal const val DEMO_SWIPE_MS = 1600L
         /** Jak dlouho banner "slovo ulozeno" projizdi pres mezernik. */
         private const val SAVED_BANNER_MS = 5200L
+        private const val SENSITIVE_MS = 5200L
         internal const val DEMO_SWIPE_STEPS = 32
         internal const val DEMO_ALTS_MS = 900L
         internal const val DEMO_PRESS_STEP_MS = 230L
@@ -595,6 +596,12 @@ class KeyboardView(context: Context) : View(context) {
     private var savedWordTo = 0
     private var savedBannerStart = 0L
     private var savedBannerEndedAt = 0L
+    /** Hlaska o zkopirovane citlive informaci: zacatek (0 = nic), zare po stranach a oranzovy zamek ve mezerniku. */
+    private var sensitiveStart = 0L
+    private var sensitiveText = ""
+    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var glowLeft: LinearGradient? = null
+    private var glowRight: LinearGradient? = null
     internal var drawShadow = true
     private var drawHints = true
     internal var drawTrailEnabled = true
@@ -1638,6 +1645,10 @@ class KeyboardView(context: Context) : View(context) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        // Zare po stranach pro hlasku o citlive informaci: oranzova do 15 % sirky (shadery se pripravi tady, ne pri kresleni).
+        val edge = w * 0.15f
+        glowLeft = LinearGradient(0f, 0f, edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        glowRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
         reloadLayout()
     }
 
@@ -2604,7 +2615,7 @@ class KeyboardView(context: Context) : View(context) {
                     textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
                 }
                 // Behem probihajiciho textu (ulozene slovo) je zakladni popisek mezerniku schovany, potom se kratce objevi.
-                val bannerOn = savedBannerStart != 0L
+                val bannerOn = savedBannerStart != 0L || sensitiveStart != 0L
                 var reveal = 1f
                 if (savedBannerEndedAt != 0L) {
                     reveal = ((now - savedBannerEndedAt) / 350f).coerceIn(0f, 1f)
@@ -2710,6 +2721,7 @@ class KeyboardView(context: Context) : View(context) {
         }
         if (drawEnterSlide(canvas, now)) frameAnimating = true
         if (drawSavedBanner(canvas, now)) frameAnimating = true
+        if (drawSensitiveNotice(canvas, now)) frameAnimating = true
         drawFly(canvas, now)
         if (drawVoice(canvas)) frameAnimating = true
     }
@@ -3063,6 +3075,59 @@ class KeyboardView(context: Context) : View(context) {
         }
         return true
     }
+    /** Zkopirovana citliva informace: ve mezerniku proběhne hlaska se zamkem a po stranach zazari oranzova. */
+    fun showSensitiveNotice() {
+        sensitiveText = context.getString(R.string.clip_sensitive_notice)
+        sensitiveStart = SystemClock.uptimeMillis()
+        invalidate()
+    }
+
+    /** Hlaska o citlive informaci: zare po stranach (do 15 % sirky) a zprava doleva bezici text se zamkem. Bez alokace. */
+    private fun drawSensitiveNotice(canvas: Canvas, now: Long): Boolean {
+        if (sensitiveStart == 0L) return false
+        val dt = now - sensitiveStart
+        if (dt >= SENSITIVE_MS) {
+            sensitiveStart = 0L
+            sensitiveText = ""
+            return true
+        }
+        // Zare: rychle nabehne a ke konci vybledne.
+        val a = min(1f, dt / 250f) * min(1f, (SENSITIVE_MS - dt) / 900f)
+        glowPaint.alpha = (200f * a).toInt().coerceIn(0, 255)
+        glowPaint.shader = glowLeft
+        canvas.drawRect(0f, 0f, width * 0.15f, height.toFloat(), glowPaint)
+        glowPaint.shader = glowRight
+        canvas.drawRect(width * 0.85f, 0f, width.toFloat(), height.toFloat(), glowPaint)
+        glowPaint.shader = null
+        var space: Key? = null
+        for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
+        if (space == null) return true
+        val left = space.vx + padX
+        val right = space.vx + space.vw - padX
+        val cy = space.y + space.h / 2f
+        textPaint.color = LOCK_ON
+        textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale)
+        textPaint.typeface = labelFace
+        val iconW = rowH * 0.42f
+        val tw = textPaint.measureText(sensitiveText) + iconW + 8f * density
+        val total = (right - left) + tw + 40f * density
+        val x = right + 20f * density - total * (dt / SENSITIVE_MS.toFloat())
+        canvas.save()
+        rect.set(left, space.y + padY, right, space.y + space.h - padY)
+        path.reset()
+        path.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
+        canvas.clipPath(path)
+        // Stejny zamek jako pri uprave radku (zavreny, oranzovy), vedle nej bezici text.
+        drawRowLock(canvas, x + iconW / 2f, cy - iconW * 0.1f, iconW, true)
+        val keepAlign = textPaint.textAlign
+        textPaint.textAlign = Paint.Align.LEFT
+        canvas.drawText(sensitiveText, x + iconW + 8f * density, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+        textPaint.textAlign = keepAlign
+        canvas.restore()
+        textPaint.typeface = baseFace
+        return true
+    }
+
     /** Banner ulozeni slova uvnitr mezerniku: 1x zprava doleva, od praveho okraje za levy kraj. */
     private fun drawSavedBanner(canvas: Canvas, now: Long): Boolean {
         if (savedBannerStart == 0L || savedBannerText.isEmpty()) return false

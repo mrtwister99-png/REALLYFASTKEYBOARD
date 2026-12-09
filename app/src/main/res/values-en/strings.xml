@@ -688,4 +688,5 @@
     <string name="typing_help_bar_done">Tap to pick the word.</string>
     <string name="typing_help_bar_fallback1">apple</string>
     <string name="typing_help_bar_fallback2">applause</string>
+    <string name="clip_sensitive_notice">Sensitive information copied! It was not saved anywhere.</string>
 </resources>

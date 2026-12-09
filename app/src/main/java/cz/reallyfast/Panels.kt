@@ -484,7 +484,12 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             val tv = TextView(context).apply {
                 gravity = if (wide) Gravity.CENTER_VERTICAL else Gravity.CENTER
                 isSingleLine = true
-                ellipsize = if (wide) TextUtils.TruncateAt.END else TextUtils.TruncateAt.MIDDLE
+                // Dlouhe slovo se v uzke nabidce posouva, aby bylo videt cele.
+                ellipsize = if (wide) TextUtils.TruncateAt.END else TextUtils.TruncateAt.MARQUEE
+                if (!wide) {
+                    marqueeRepeatLimit = -1
+                    isSelected = true
+                }
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
                 setPadding(dp(14f), 0, dp(14f), 0)
                 setTextColor(theme.barText)

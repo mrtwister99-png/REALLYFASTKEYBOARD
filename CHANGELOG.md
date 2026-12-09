@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.135 – 2026-12-09
+Dlouhé slovo v nabídce dalších návrhů se posouvá, dvojklep na návrh v liště otevře slovo k úpravě přes plus, po tahu podržení návrhu ukáže další dvě slova a zkopírovaná citlivá informace spustí ve mezerníku hlášku se zámkem a oranžovou záři po stranách.
+
 ## 1.134 – 2026-12-09
 Podržení kláves , a . otevře svislou nabídku, která se natáhne nahoru (nejvýš do řady čísel) s pěti znaky oddělenými jemnou čárou, blikání oddělovače sedí na skutečné čáře, při vypnutí řady čísel bliká jen nápověda a v Psaní přibyla ukázka IV. Lišta predikcí.
 

@@ -128,6 +128,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private var lastClipStamp = 0L
     /** Posledni zachyceny text: kdyz telefon neda casove razitko, pozna se podle nej, ze je ve schrance neco noveho. */
     private var lastClipText = ""
+    private var lastSensitiveStamp = 0L
     /** Prave nabizeny vysledek vypoctu (samostatna nabidka, ne slovni navrh). */
     internal var calcOffer: RustBridge.CalcHit? = null
     /** Poradi vstupniho pole (zmena = jine nebo znovu spustene pole) a bezici natahovaci mazani. */
@@ -775,7 +776,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Podrzeni navrhu v liste: dalsi dve slova ke stejnemu slovu / kontextu, ktera v liste nejsou. */
     override fun onMoreSuggestions(slot: Int): List<String> {
         val bar = bar ?: return emptyList()
-        if (searchMode || dictating || voiceStatus || lastSwipe != null) return emptyList()
+        if (searchMode || dictating || voiceStatus) return emptyList()
+        val swiped = lastSwipe
+        if (swiped != null) {
+            // Slovo po tahu se nelibi: dalsi dve podobna slova k podrzenemu navrhu, ktera v liste nejsou.
+            val base = swipeWords.getOrNull(slot) ?: swiped.word
+            val shownNow = bar.shownWords + swiped.word
+            return RustBridge.suggestMore(base, "", false).filter { it !in shownNow }.take(2)
+        }
         val ic = currentInputConnection ?: return emptyList()
         val tw = tapWord
         val all = when {
@@ -809,10 +817,25 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         onSuggestionPicked(index, word)
     }
 
+    /** Posledni slovo vlozene navrhem z listy a kdy / z jakeho policka; dvojklep na stejne policko ho otevre k uprave. */
+    private var lastPick: SwipeCommit? = null
+    private var lastPickAt = 0L
+    private var lastPickIndex = -1
+
     override fun onSuggestionPicked(index: Int, word: String) {
         if (searchMode) return // v liste je pole hledani / opravy, ne navrhy
         if (dictating || voiceStatus) return // v liste je stav diktovani, ne navrh
         val ic = currentInputConnection ?: return
+        // Dvojklep na navrh (normalni psani): slovo se neprepise dalsim navrhem, ale otevre se k uprave a pridani do slovniku.
+        val pick = lastPick
+        if (pick != null && lastSwipe == null && index == lastPickIndex && index != SuggestionBar.MORE_INDEX &&
+            SystemClock.uptimeMillis() - lastPickAt <= 350L && composing.isEmpty() && ic.endsWithBefore(pick.text)
+        ) {
+            lastPick = null
+            startEditWord(pick)
+            return
+        }
+        lastPick = null
         onPressFeedback(keyboardSpaceKey)
         // Slovo z podrzene nabidky: lehke zabrneni i kdyz jsou vibrace klaves vypnute.
         if (index == SuggestionBar.MORE_INDEX && settings.vibrationMs <= 0) vibrate(30)
@@ -852,6 +875,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         val insert = fillPlaceholders(word)
         val before: String
         var midWordPicked = false
+        var insertedText = "$insert "
         if (composing.isNotEmpty()) {
             val typed = composing.toString()
             before = ic.getTextBeforeCursor(64, 0)?.toString()?.removeSuffix(typed) ?: ""
@@ -889,10 +913,16 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 ic.commitText("$insert ", 1)
             } else {
                 before = raw
-                ic.commitText((if (needsSpaceBefore(ic)) " " else "") + insert + " ", 1)
+                insertedText = (if (needsSpaceBefore(ic)) " " else "") + insert + " "
+                ic.commitText(insertedText, 1)
             }
         }
         ic.endBatchEdit()
+        if (!midWordPicked && index != SuggestionBar.MORE_INDEX) {
+            lastPick = SwipeCommit(insertedText, word, before)
+            lastPickAt = SystemClock.uptimeMillis()
+            lastPickIndex = index
+        }
         learn(word, before)
         autoSpace = !midWordPicked
         tapWord = null
@@ -1469,8 +1499,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             val clip = clipboard?.primaryClip ?: return
             if (clip.itemCount == 0) return
             val extras = clip.description?.extras
-            if (extras != null && extras.getBoolean("android.content.extra.IS_SENSITIVE", false)) return
             val stamp = clip.description?.timestamp ?: 0L
+            if (extras != null && extras.getBoolean("android.content.extra.IS_SENSITIVE", false)) {
+                // Citliva polozka se nikam neuklada; uzivatel se to dozvi z hlasky na klavesnici.
+                if (changed || (stamp != 0L && stamp != lastSensitiveStamp && System.currentTimeMillis() - stamp < 120_000L)) {
+                    lastSensitiveStamp = stamp
+                    handler.post { keyboard?.showSensitiveNotice() }
+                }
+                return
+            }
             if (!changed && stamp != 0L && stamp == lastClipStamp) return
             lastClipStamp = stamp
             // Nektere aplikace davaji odkaz do schranky jako adresu, ne jako text.
@@ -1482,10 +1519,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             lastClipText = text
             // Co jadro nevzalo (heslo, kod), se nenabizi; jinak se text nabidne k vlozeni primo v liste.
             val fresh = changed || stamp == 0L || System.currentTimeMillis() - stamp < 120_000L
-            if (RustBridge.clipAdd(text) && ClipOffer.usable(text) && fresh) {
+            val stored = RustBridge.clipAdd(text)
+            if (stored && ClipOffer.usable(text) && fresh) {
                 clipOffer = text
                 clipOfferAt = SystemClock.uptimeMillis()
                 handler.post { scheduleSuggestions() }
+            } else if (!stored && fresh && text.isNotBlank()) {
+                // Text vypada jako heslo nebo kod: jadro ho nevzalo, klavesnice to rekne.
+                handler.post { keyboard?.showSensitiveNotice() }
             }
         } catch (_: Throwable) {
             // Schranka nemusi byt dostupna (klavesnice neni aktivni) - ignorovat.
