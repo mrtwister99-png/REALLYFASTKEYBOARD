@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.135** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 259 testy Rustu
+**Stav:** verze **1.136** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 259 testy Rustu
 a 48 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -107,7 +107,7 @@ takže nic odeslat nemůže.
 |---|---|
 | Rychlé nastavení | připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí; nad ním automatické ukládání |
 | Základní | jazyk, rozložení, oddělovač, stín, obrys speciálních kláves, písmo |
-| 1. Rozložení a písmo | rozměry, polohy a tloušťka znaků, spodní řada a posun řad |
+| 1. Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, tlačítko maker, polohy a posun řad |
 | 2. Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
 | 3. Animace po kliknutí | žádná / Neon / Glitch / Barvy / Duch / Obvod / Výbuch / Řez / Plazma a jejich barvy |
 | 4. Swipe | čára (plná, čárkovaná, oheň, pixely), barvy stopy, animace po úspěšném tahu (Neon / Výplň / Text / Otočení písmen) |

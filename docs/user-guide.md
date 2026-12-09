@@ -108,7 +108,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 
 - Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
 - **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
-- **1. Rozložení a písmo**: I rozměry (šířka kláves „Výchozí“ = roztáhnou se samy), II poloha a tloušťka písma, III spodní řada a posun řad.
+- **1. Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic, tlačítko maker; III poloha znaku, poloha nápovědy a posun řad.
 - **2. Barvy**: I první barvy, II druhé barvy, III barvy číslic.
 - **3. Animace po kliknutí**: I výběr efektu a barvy, II znak, obrys a druhá barva efektu, III druhá barva obrysu a znaku.
 - **4. Swipe**: I čára, stopa a animace, II druh stopy (klasická, zdvih, zamáčknutí, vlna, domino) a druhé barvy čáry i stopy, III animace po úspěšném tahu.

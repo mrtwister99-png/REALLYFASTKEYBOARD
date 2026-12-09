@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
+import android.graphics.Path
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Companion.DEMO_ALTS_MS
 import cz.reallyfast.KeyboardView.Companion.DEMO_FONT_MS
@@ -19,6 +20,10 @@ import cz.reallyfast.KeyboardView.Companion.SPOT_MS
 import cz.reallyfast.KeyboardView.Companion.SPOT_SHADOW
 import cz.reallyfast.KeyboardView.Companion.T_NONE
 import cz.reallyfast.KeyboardView.Companion.baseCode
+import cz.reallyfast.KeyboardView.Companion.SPOT_SIDES_X
+import cz.reallyfast.KeyboardView.Companion.SPOT_CORNERS
+import cz.reallyfast.KeyboardView.Companion.SPOT_GAPS
+import cz.reallyfast.KeyboardView.Companion.SPOT_ROWGAPS
 import cz.reallyfast.KeyboardView.Companion.SPOT_SIDES
 import cz.reallyfast.KeyboardView.Companion.SPOT_TEXT
 import cz.reallyfast.KeyboardView.Key
@@ -57,6 +62,87 @@ internal fun KeyboardView.fillSpotRects(pick: (Key) -> Boolean): Int {
         spotRects[n * 4 + 1] = k.y + padY
         spotRects[n * 4 + 2] = k.vx + k.vw - padX
         spotRects[n * 4 + 3] = k.y + k.h - padY
+        n++
+    }
+    return n
+}
+
+/** Zablikne prazdnymi misty mezi klavesami v radach (mezera mezi klavesami). */
+fun KeyboardView.spotGaps(ms: Long = SPOT_MS) {
+    spotMode = SPOT_GAPS
+    spotPick = null
+    spotCount = fillGapRects()
+    spotAt = SystemClock.uptimeMillis()
+    spotUntil = spotAt + ms
+    invalidate()
+}
+
+/** Zablikne prazdnymi misty mezi radami (mezera mezi radami). */
+fun KeyboardView.spotRowGaps(ms: Long = SPOT_MS) {
+    spotMode = SPOT_ROWGAPS
+    spotPick = null
+    spotCount = fillRowGapRects()
+    spotAt = SystemClock.uptimeMillis()
+    spotUntil = spotAt + ms
+    invalidate()
+}
+
+/** Obdelniky mezi sousednimi klavesami jedne rady (aspon 3 dp siroke, aby byly videt i pri nulove mezere). */
+internal fun KeyboardView.fillGapRects(): Int {
+    var n = 0
+    val min = 3f * density
+    for (i in 0 until keys.size - 1) {
+        val a = keys[i]
+        val b = keys[i + 1]
+        if (n >= SPOT_MAX || b.y != a.y || b.vx < a.vx) continue
+        var l = a.vx + a.vw - padX
+        var r = b.vx + padX
+        if (r - l < min) {
+            val c = (l + r) / 2f
+            l = c - min / 2f
+            r = c + min / 2f
+        }
+        spotRects[n * 4] = l
+        spotRects[n * 4 + 1] = a.y + padY
+        spotRects[n * 4 + 2] = r
+        spotRects[n * 4 + 3] = a.y + a.h - padY
+        n++
+    }
+    return n
+}
+
+/** Vodorovne pruhy mezi radami klaves (aspon 3 dp vysoke) pres celou sirku klavesnice. */
+internal fun KeyboardView.fillRowGapRects(): Int {
+    var rows = 0
+    for (k in keys) {
+        var known = false
+        for (i in 0 until rows) if (spotRowYs[i] == k.y) known = true
+        if (!known && rows < spotRowYs.size) spotRowYs[rows++] = k.y
+    }
+    // Razeni vkladanim shora dolu.
+    for (i in 1 until rows) {
+        val v = spotRowYs[i]
+        var j = i - 1
+        while (j >= 0 && spotRowYs[j] > v) {
+            spotRowYs[j + 1] = spotRowYs[j]
+            j--
+        }
+        spotRowYs[j + 1] = v
+    }
+    var n = 0
+    val min = 3f * density
+    for (i in 0 until rows - 1) {
+        var top = spotRowYs[i] + rowH - padY
+        var bottom = spotRowYs[i + 1] + padY
+        if (bottom - top < min) {
+            val c = (top + bottom) / 2f
+            top = c - min / 2f
+            bottom = c + min / 2f
+        }
+        spotRects[n * 4] = 0f
+        spotRects[n * 4 + 1] = top
+        spotRects[n * 4 + 2] = width.toFloat()
+        spotRects[n * 4 + 3] = bottom
         n++
     }
     return n
@@ -132,6 +218,30 @@ internal fun KeyboardView.drawSpot(canvas: Canvas, now: Long, radius: Float) {
     ghostPaint.strokeWidth = 2.5f * density
     for (i in 0 until spotCount) {
         rect.set(spotRects[i * 4], spotRects[i * 4 + 1], spotRects[i * 4 + 2], spotRects[i * 4 + 3])
+        if (spotMode == SPOT_GAPS || spotMode == SPOT_ROWGAPS) {
+            canvas.drawRect(rect, fill)
+            continue
+        }
+        if (spotMode == SPOT_SIDES_X) {
+            canvas.drawLine(rect.left, rect.top, rect.right, rect.top, ghostPaint)
+            canvas.drawLine(rect.left, rect.bottom, rect.right, rect.bottom, ghostPaint)
+            continue
+        }
+        if (spotMode == SPOT_CORNERS) {
+            // Jen ctyri rohy: zaobleny roh a 10 % hrany od nej (orez okolo rohu).
+            val cw = min(rect.width() / 2f, r + 0.1f * rect.width())
+            val ch = min(rect.height() / 2f, r + 0.1f * rect.height())
+            path.reset()
+            path.addRect(rect.left, rect.top, rect.left + cw, rect.top + ch, Path.Direction.CW)
+            path.addRect(rect.right - cw, rect.top, rect.right, rect.top + ch, Path.Direction.CW)
+            path.addRect(rect.left, rect.bottom - ch, rect.left + cw, rect.bottom, Path.Direction.CW)
+            path.addRect(rect.right - cw, rect.bottom - ch, rect.right, rect.bottom, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(path)
+            canvas.drawRoundRect(rect, r, r, ghostPaint)
+            canvas.restore()
+            continue
+        }
         if (spotMode == SPOT_SIDES) {
             canvas.drawLine(rect.left, rect.top, rect.left, rect.bottom, ghostPaint)
             canvas.drawLine(rect.right, rect.top, rect.right, rect.bottom, ghostPaint)

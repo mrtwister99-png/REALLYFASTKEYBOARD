@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.136 – 2026-12-09
+Kategorie 1 se jmenuje Velikosti a pozice (I výška, šířka, zaoblení, velikost znaků a nápovědy; II mezery, tloušťka znaků a číslic, tlačítko maker; III polohy), každé nastavení bliká to, čeho se týká (strany, rohy, mezery, znaky, nápověda), a dlouhé slovo v liště i v nabídce dalších návrhů se pomalu posouvá, aby bylo vidět celé.
+
 ## 1.135 – 2026-12-09
 Dlouhé slovo v nabídce dalších návrhů se posouvá, dvojklep na návrh v liště otevře slovo k úpravě přes plus, po tahu podržení návrhu ukáže další dvě slova a zkopírovaná citlivá informace spustí ve mezerníku hlášku se zámkem a oranžovou záři po stranách.
 

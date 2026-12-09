@@ -197,6 +197,48 @@ class IconView(context: Context, private val icon: Int) : View(context) {
     }
 }
 
+/** Dlouhe slovo v policku: pomalu se posouva tam a zpet (s pauzami na koncich), aby bylo videt cele. */
+internal class SlowScroll(private val tv: TextView) {
+    private var anim: android.animation.ValueAnimator? = null
+
+    /** Vola se po zmene textu (a po rozmeru): rozhodne, jestli se slovo vejde, a pripadne rozbehne posun. */
+    fun update() {
+        stop()
+        val density = tv.resources.displayMetrics.density
+        val avail = tv.width - tv.paddingLeft - tv.paddingRight
+        val over = tv.paint.measureText(tv.text.toString()) - avail
+        if (avail <= 0 || over <= 1f) {
+            tv.setHorizontallyScrolling(false)
+            tv.ellipsize = TextUtils.TruncateAt.MIDDLE
+            tv.gravity = Gravity.CENTER
+            return
+        }
+        tv.ellipsize = null
+        tv.setHorizontallyScrolling(true)
+        tv.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        val distance = over.toInt() + 1
+        val a = android.animation.ValueAnimator.ofInt(0, distance)
+        // Pomalu (asi 24 dp za vterinu), na obou koncich chvili pocka.
+        a.duration = (distance / (SPEED_DP * density) * 1000f / 0.7f).toLong().coerceAtLeast(1500L)
+        a.repeatMode = android.animation.ValueAnimator.REVERSE
+        a.repeatCount = android.animation.ValueAnimator.INFINITE
+        a.interpolator = android.animation.TimeInterpolator { x -> ((x - 0.15f) / 0.7f).coerceIn(0f, 1f) }
+        a.addUpdateListener { tv.scrollTo(it.animatedValue as Int, 0) }
+        anim = a
+        a.start()
+    }
+
+    fun stop() {
+        anim?.cancel()
+        anim = null
+        tv.scrollTo(0, 0)
+    }
+
+    private companion object {
+        const val SPEED_DP = 24f
+    }
+}
+
 /**
  * Horni lista: 3 navrhy + tlacitko schranky. V rezimu hledani emoji zobrazuje dotaz a vysledky.
  */
@@ -235,6 +277,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private val normalRow = LinearLayout(context)
     private val searchRow = LinearLayout(context)
     private val slots = ArrayList<TextView>(3)
+    private val scrollers = ArrayList<SlowScroll>(3)
+    private val moreScrollers = ArrayList<SlowScroll>()
     private val dividers = ArrayList<View>(2)
     private val clipButton = IconView(context, IconView.CLIPBOARD)
     private val micButton = IconView(context, IconView.MIC)
@@ -286,6 +330,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 setOnTouchListener { v, e -> fanTouch(v, e) }
             }
             slots.add(tv)
+            scrollers.add(SlowScroll(tv))
             val slp = LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
             slp.setMargins(dp(3f), dp(5f), dp(3f), dp(5f))
             normalRow.addView(tv, slp)
@@ -353,6 +398,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private var morePopup: android.widget.PopupWindow? = null
 
     fun hideMore() {
+        for (s in moreScrollers) s.stop()
+        moreScrollers.clear()
         morePopup?.dismiss()
         morePopup = null
         fanSlot = -1
@@ -484,12 +531,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             val tv = TextView(context).apply {
                 gravity = if (wide) Gravity.CENTER_VERTICAL else Gravity.CENTER
                 isSingleLine = true
-                // Dlouhe slovo se v uzke nabidce posouva, aby bylo videt cele.
-                ellipsize = if (wide) TextUtils.TruncateAt.END else TextUtils.TruncateAt.MARQUEE
-                if (!wide) {
-                    marqueeRepeatLimit = -1
-                    isSelected = true
-                }
+                ellipsize = if (wide) TextUtils.TruncateAt.END else TextUtils.TruncateAt.MIDDLE
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
                 setPadding(dp(14f), 0, dp(14f), 0)
                 setTextColor(theme.barText)
@@ -501,6 +543,12 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                 }
             }
             col.addView(tv, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(44f)))
+            // Dlouhe slovo v uzke nabidce se pomalu posouva, aby bylo videt cele.
+            if (!wide) {
+                val scroller = SlowScroll(tv)
+                moreScrollers.add(scroller)
+                tv.post { scroller.update() }
+            }
         }
         val rows = minOf(list.size, maxRows)
         val h = dp(44f) * rows
@@ -559,6 +607,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         tv.alpha = 1f
         tv.isClickable = false
         tv.setTextColor(theme.barAccent)
+        for (i in 0 until 3) slots[i].post { scrollers[i].update() }
         tv.contentDescription = text
     }
 
@@ -671,6 +720,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             else if (offerActionShown && i == 2) clipQuestion(words[1])
             else if (phone && i <= 1) context.getString(R.string.clip_paste_cd, words[1]) else shownText
         }
+        for (i in 0 until 3) slots[i].post { scrollers[i].update() }
     }
 
     /** Slova prave zobrazena v liste (bez stavoveho textu). */

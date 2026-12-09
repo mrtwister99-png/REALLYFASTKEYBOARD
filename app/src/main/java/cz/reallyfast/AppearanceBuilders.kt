@@ -21,37 +21,37 @@ internal fun AppearanceActivity.buildFastLevel(box: LinearLayout) {
     fontRow(s, R.string.key_font_label)
 }
 
-/** 1. I. Rozmery. */
+/** 1. I. Rozmery: vyska, sirka, zaobleni, velikost znaku a napovedy. */
 internal fun AppearanceActivity.buildLayoutDims(box: LinearLayout) {
     val s = section(box, getString(R.string.sec_layout_dims))
     sliderRow(s, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
     // Prvni poloha (23) znamena automatickou sirku: Rust ji ulozi jako 0 nebo ji sam prepocte.
-    sliderRow(s, R.string.waiting_key_width, "key_width_dp", 23, 48, 1) { if (it < 24) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.keyboard_key_width, "key_width_dp", 23, 48, 1) { if (it < 24) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
     sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1) { getString(R.string.unit_dp, it) }
-    sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
-    sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1) { getString(R.string.unit_dp, it) }
     sliderRow(s, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
     sliderRow(s, R.string.hint_size, "hint_percent", 60, 180, 1) { getString(R.string.unit_percent, it) }
 }
 
-/** 1. II. Poloha a tloustka. */
+/** 1. II. Mezery, tloustka pisma a tlacitko maker. */
 internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
-    val s = section(box, getString(R.string.sec_layout_pos))
-    labelAdjustButton = adjustRow(s, R.string.label_pos, R.string.label_adjust, true)
-    hintAdjustButton = adjustRow(s, R.string.layout_hint_pos, R.string.hint_adjust, false)
+    val s = section(box, getString(R.string.sec_layout_gaps))
+    sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1) { getString(R.string.unit_dp, it) }
     // Tloustka se meni jen u systemoveho pisma; vlastni pismo ma tloustku pevnou, proto se posuvniky zatmi.
     val systemFont = { RustBridge.settings.json.optString("key_font", "system") == "system" }
     sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, systemFont) { it.toString() }
     sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, systemFont) { it.toString() }
-}
-
-/** 1. III. Spodni rada. */
-internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
-    val s = section(box, getString(R.string.sec_bottom_row))
     val places = listOf("left", "right", "hidden")
     val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right), getString(R.string.key_place_hidden))
     choiceRow(s, R.string.macro_key_label, "macro_key", places, placeLabels)
     hintText(s, getString(R.string.bottom_row_hint))
+}
+
+/** 1. III. Poloha: znaku, napovedy a radku. */
+internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
+    val s = section(box, getString(R.string.sec_layout_pos))
+    labelAdjustButton = adjustRow(s, R.string.label_pos, R.string.label_adjust, true)
+    hintAdjustButton = adjustRow(s, R.string.layout_hint_pos, R.string.hint_adjust, false)
     // Uprava vysky radku: klavesnice se ztmavi a u kazde rady je sipka, kterou jde rada posunout nahoru / dolu.
     rowEditButton = buttonRow(s, getString(R.string.row_edit), accent) { if (adjusting) finishAdjust() else startRowEdit() }
 }

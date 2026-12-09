@@ -399,7 +399,7 @@
     <string name="key_editor_macro_hold">Podržení: %1$s</string>
     <string name="word_saved_banner">slovo %1$s je uloženo!</string>
     <string name="cat_fast">Základní</string>
-    <string name="cat_layout">1. Rozložení a písmo</string>
+    <string name="cat_layout">1. Velikosti a pozice</string>
     <string name="cat_colors">2. Barvy</string>
     <string name="cat_tap_anim">3. Animace po kliknutí</string>
     <string name="cat_swipe">4. Swipe</string>
@@ -416,7 +416,7 @@
     <string name="cat_swipe_3">III. Animace po úspěšném tahu</string>
     <string name="cat_keys_hint">Klik na klávesu = úprava písmenka, podržení = makro.</string>
     <string name="sec_layout_dims">Rozměry</string>
-    <string name="sec_layout_pos">Poloha a tloušťka</string>
+    <string name="sec_layout_pos">Poloha</string>
     <string name="trail_style_dashed">Čárkovaná</string>
     <string name="trail_style_pixel">Pixelová</string>
     <string name="trail_width">Šířka čáry</string>
@@ -691,4 +691,6 @@
     <string name="typing_help_bar_fallback1">jablíčko</string>
     <string name="typing_help_bar_fallback2">jablečný</string>
     <string name="clip_sensitive_notice">Zkopírovaná citlivá informace! Nikam se neuložila.</string>
+    <string name="sec_layout_gaps">Mezery a tloušťka</string>
+    <string name="keyboard_key_width">Šířka kláves</string>
 </resources>

@@ -1500,18 +1500,25 @@ repeat(def.levels.size) {
             "custom_background", "background_color2" -> kv.spotBackground()
             // Vyska klaves: blikaji jen svisle strany klaves.
             "key_height_dp" -> kv.spotKeys(mode = KeyboardView.SPOT_SIDES) { true }
+            // Sirka kláves: blikaji vodorovne strany; zaobleni: jen rohy; mezery: prazdna mista.
+            "key_width_dp" -> kv.spotKeys(mode = KeyboardView.SPOT_SIDES_X) { true }
+            "key_radius_dp" -> kv.spotKeys(mode = KeyboardView.SPOT_CORNERS) { true }
+            "key_gap_dp" -> kv.spotGaps()
+            "row_gap_dp" -> kv.spotRowGaps()
+            "hint_percent" -> kv.spotHints { it.hint.isNotEmpty() }
+            "digit_weight" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.isDigit }
             // Bez rady cislic jsou cislice videt jako napoveda u pismen: blikne tam.
             "show_number_row" -> if (RustBridge.settings.showNumberRow) kv.spotKeys { it.isDigit }
                 else kv.spotHints { it.hint.isNotEmpty() && it.hint[0].isDigit() }
-            "digit_text_color", "digit_key_color", "digit_weight" -> kv.spotKeys { it.isDigit }
+            "digit_text_color", "digit_key_color" -> kv.spotKeys { it.isDigit }
             "key_text_percent" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR }
             "layout" -> kv.spotKeys { it.isLetter && (it.code == 'y'.code || it.code == 'z'.code) }
             "language" -> kv.spotKeys { it.kind == KeyboardView.KIND_SPACE }
             "macro_key" -> kv.spotKeys { it.kind == KeyboardView.KIND_MACRO }
             "special_outline" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { it.kind == KeyboardView.KIND_SHIFT || it.kind == KeyboardView.KIND_MODE || it.kind == KeyboardView.KIND_BACKSPACE || it.kind == KeyboardView.KIND_EMOJI || it.kind == KeyboardView.KIND_MACRO || it.kind == KeyboardView.KIND_ENTER }
             "accent_color" -> kv.spotKeys { it.kind == KeyboardView.KIND_ENTER || it.kind == KeyboardView.KIND_SHIFT }
-            "hint_color", "hint_percent", "key_hints" -> kv.spotKeys { it.hint.isNotEmpty() }
-            "label_weight" -> kv.spotKeys { it.kind == KeyboardView.KIND_CHAR }
+            "hint_color", "key_hints" -> kv.spotKeys { it.hint.isNotEmpty() }
+            "label_weight" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR && it.isLetter }
             // Pismo neblika.
             "key_font" -> return
             else -> kv.spotKeys { true }
@@ -1587,8 +1594,7 @@ repeat(def.levels.size) {
         /** Doba vysunuti nahledu, nez ma smysl v nem blikat. */
         const val QUICK_OPEN_MS = 360L
         val NO_SPOT: Set<String> = setOf(
-            "preset", "bar_height_dp", "key_width_dp", "hint_percent",
-            "key_radius_dp", "key_gap_dp", "row_gap_dp",
+            "preset", "bar_height_dp",
         )
 
         /** Napoveda k radkum nastaveni: klic -> text. */

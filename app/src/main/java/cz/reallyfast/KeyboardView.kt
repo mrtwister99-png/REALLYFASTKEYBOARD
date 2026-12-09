@@ -375,6 +375,14 @@ class KeyboardView(context: Context) : View(context) {
         const val SPOT_TEXT = 6
         /** Blikaji jen male napovedy na klavesach vybranych `spotPick`. */
         const val SPOT_HINT = 7
+        /** Blikaji vodorovne strany klaves (horni a dolni hrana). */
+        const val SPOT_SIDES_X = 8
+        /** Blikaji jen rohy klaves: zaobleny roh a 10 % hrany od nej. */
+        const val SPOT_CORNERS = 9
+        /** Blikaji prazdna mista mezi klavesami v rade. */
+        const val SPOT_GAPS = 10
+        /** Blikaji prazdna mista (linky) mezi radami. */
+        const val SPOT_ROWGAPS = 11
         internal const val BURST_MS = 450L
         private const val LABEL_BASE_DP = 19f
         private const val HINT_BASE_DP = 8.7f
@@ -2010,7 +2018,10 @@ class KeyboardView(context: Context) : View(context) {
         frameSpotOn = now < spotUntil
         if (!frameSpotOn && spotCount > 0) spotCount = 0
         if (frameSpotOn) frameAnimating = true
-        if (frameSpotOn && (spotMode == SPOT_FILL || spotMode == SPOT_OUTLINE || spotMode == SPOT_SIDES || spotMode == SPOT_TEXT)) {
+        if (frameSpotOn && spotMode == SPOT_GAPS) spotCount = fillGapRects()
+        if (frameSpotOn && spotMode == SPOT_ROWGAPS) spotCount = fillRowGapRects()
+        if (frameSpotOn && (spotMode == SPOT_FILL || spotMode == SPOT_OUTLINE || spotMode == SPOT_SIDES || spotMode == SPOT_TEXT ||
+                spotMode == SPOT_SIDES_X || spotMode == SPOT_CORNERS)) {
             // Pri zmene rozmeru klaves se blikajici obdelniky prepocitaji z aktualnich klaves (zmizela-li klavesa, zustane stara poloha).
             val pk = spotPick
             if (pk != null) {
@@ -2023,7 +2034,8 @@ class KeyboardView(context: Context) : View(context) {
             spotRects[1] = line - 1.5f * density
             spotRects[3] = line + 1.5f * density
         }
-        frameSpotDims = frameSpotOn && spotCount > 0 && spotMode != SPOT_SHADOW && spotMode != SPOT_BG
+        frameSpotDims = frameSpotOn && spotCount > 0 && spotMode != SPOT_SHADOW && spotMode != SPOT_BG &&
+            spotMode != SPOT_GAPS && spotMode != SPOT_ROWGAPS
         // Stin: pri ukazce se na chvili zvetsi az na 200 % a zabarvi se akcentem.
         frameShadowMul = 1f
         frameShadowSpot = 0f
@@ -3274,6 +3286,8 @@ class KeyboardView(context: Context) : View(context) {
 
     // --- ukazka nastaveni: blikajici skupina klaves, ostatni ztlumene
     internal val spotRects = FloatArray(SPOT_MAX * 4)
+    /** Pracovni pole svislych poloh radku (bez alokace pri blikani mezer mezi radami). */
+    internal val spotRowYs = FloatArray(8)
     internal var spotCount = 0
     internal var spotAt = 0L
     internal var spotUntil = 0L
