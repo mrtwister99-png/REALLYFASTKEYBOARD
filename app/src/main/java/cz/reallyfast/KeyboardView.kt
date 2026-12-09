@@ -138,6 +138,8 @@ class KeyboardView(context: Context) : View(context) {
         fun onEraseMove(u: Float) {}
         fun onEraseEnd() {}
         fun onEraseCancel() {}
+        /** Je co vratit po smazani? (Tah z klavesy smazani nahoru pak nabidne Zpet.) */
+        fun onUndoAvailable(): Boolean = false
         /** Znak vybrany z nabidky dlouheho stisku. */
         fun onAltText(text: String)
         /** Dlouhy stisk klavesy s makrem na podrzeni (`Key.holdMacro`). */
@@ -258,6 +260,8 @@ class KeyboardView(context: Context) : View(context) {
         /** Druh nabidky: rychla (drzeni ?123) nebo seznam maker. */
         const val MENU_KIND_QUICK = 0
         const val MENU_KIND_MACRO = 1
+        /** Nabidka Zpet po tahu z klavesy smazani nahoru. */
+        const val MENU_KIND_UNDO = 2
 
         const val ICON_NONE = -1
         const val ICON_CLIPBOARD = 1

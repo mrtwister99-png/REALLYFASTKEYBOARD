@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.143 – 2026-12-09
+Tah z klávesy smazání nahoru nabídne Zpět a vrátí smazaný text (znak, slovo i to, co smazala guma), podržení , a . ukáže znaky přesně tak, jak je uživatel nastaví v Konfiguraci klávesnice (výchozí čárka -_@/"), ukázka IV ve Swipe mění velikost klávesnice od horního okraje a spodek zůstává dole, kategorie Velikosti a pozice a Barvy jsou bez čísla a jádro má opět stejné číslo verze jako aplikace.
+
 ## 1.142 – 2026-12-09
 Kulatá „?“ mají žlutý obrys, okno s ukázkami má žlutý rámeček a zkopírovanou citlivou informaci (heslo, kód) lze vložit z lišty predikce, kde je jen zámek s tečkami a nikam se neukládá.
 

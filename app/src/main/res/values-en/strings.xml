@@ -399,8 +399,8 @@
     <string name="key_editor_macro_hold">Hold: %1$s</string>
     <string name="word_saved_banner">word %1$s saved!</string>
     <string name="cat_fast">Basics</string>
-    <string name="cat_layout">1. Sizes &amp; position</string>
-    <string name="cat_colors">2. Colors</string>
+    <string name="cat_layout">Sizes &amp; position</string>
+    <string name="cat_colors">Colors</string>
     <string name="cat_tap_anim">3. Tap animation</string>
     <string name="cat_swipe">4. Swipe</string>
     <string name="cat_keys">5. Key setup</string>
@@ -414,7 +414,7 @@
     <string name="cat_swipe_1">I. Line, trace and animation</string>
     <string name="cat_swipe_2">II. Second line color and trace</string>
     <string name="cat_swipe_3">III. Animation after a successful swipe</string>
-    <string name="cat_keys_hint">Tap a key = edit letter, hold = macro.</string>
+    <string name="cat_keys_hint">Tap a key = edit letter, hold and drag = character menu or macro.</string>
     <string name="sec_layout_dims">Dimensions</string>
     <string name="sec_layout_pos">Position</string>
     <string name="trail_style_dashed">Dashed</string>
@@ -688,6 +688,7 @@
     <string name="typing_help_bar_done">Tap to pick the word.</string>
     <string name="typing_help_bar_fallback1">apple</string>
     <string name="typing_help_bar_fallback2">applause</string>
+    <string name="menu_undo">Undo</string>
     <string name="clip_sensitive_notice">Sensitive data copied. Not saved anywhere!</string>
     <string name="sec_layout_gaps">Gaps &amp; weight</string>
     <string name="keyboard_key_width">Key width</string>

@@ -12,7 +12,9 @@ import cz.reallyfast.KeyboardView.Companion.KIND_MACRO
 import cz.reallyfast.KeyboardView.Companion.KIND_MODE
 import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
 import cz.reallyfast.KeyboardView.Companion.MAX_SAMPLES
+import cz.reallyfast.KeyboardView.Companion.ICON_NONE
 import cz.reallyfast.KeyboardView.Companion.MENU_KIND_QUICK
+import cz.reallyfast.KeyboardView.Companion.MENU_KIND_UNDO
 import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
 import cz.reallyfast.KeyboardView.Companion.SHIFT_OFF
 import cz.reallyfast.KeyboardView.Companion.TRAIL_BURST_MS
@@ -355,7 +357,17 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
         T_BACKSPACE -> {
             // Tah z klavesy smazani dovnitr klavesnice: natahovaci mazani (smazani vlevo se zrcadli).
             val inwardLeft = k.x + k.w / 2f > width / 2f
-            if ((if (inwardLeft) -dx else dx) > slop && startErase(k, inwardLeft)) {
+            if (-dy > slop * 1.5f && -dy > abs(dx) && listener?.onUndoAvailable() == true) {
+                // Tah nahoru: nad klavesou se objevi Zpet (vrati smazany text), vybere se pustenim prstu nad nim.
+                handler.removeCallbacks(repeat)
+                handler.removeCallbacks(longPress)
+                listener?.onEraseDisarm()
+                openMenu(k, listOf(context.getString(R.string.menu_undo)), intArrayOf(ICON_NONE), MENU_KIND_UNDO, sticky = false)
+                longPressFired = true
+                touchMode = T_MENU
+                previewKey = null
+                invalidate()
+            } else if ((if (inwardLeft) -dx else dx) > slop && startErase(k, inwardLeft)) {
                 moveErase(x)
             } else if (dx < -slop) {
                 moved = true
@@ -494,18 +506,16 @@ internal fun KeyboardView.onLongPress() {
 }
 
 /**
- * Znaky svisle nabidky pro klavesy , a . ve spodni rade pismen (zdola nahoru); vychozi varianty dostanou pet znaku
- * v danem poradi, vlastni varianty uzivatele zustanou. Jine klavesy: null (vodorovna nabidka).
+ * Znaky svisle nabidky pro klavesy , a . ve spodni rade pismen (zdola nahoru) presne podle nastaveni uzivatele.
+ * Jine klavesy: null (vodorovna nabidka).
  */
 internal fun KeyboardView.stackAlts(k: Key): String? {
     if (mode != MODE_LETTERS || k.kind != KIND_CHAR || k.alts.isEmpty()) return null
     if (k.code != ','.code && k.code != '.'.code) return null
     val lowest = keys.maxOfOrNull { it.y } ?: return null
     if (k.y < lowest - 1f) return null
-    return when {
-        k.code == ','.code && k.alts == "'\"-_/@" -> "-_@/\""
-        else -> k.alts
-    }
+    // Znaky a jejich poradi (zdola nahoru) urcuje uzivatel v Konfiguraci klavesnice; vychozi jsou primo v rozlozeni.
+    return k.alts
 }
 
 /** Svisla nabidka nad klavesou: bunky od klavesy nahoru, nejvyse do radku cisel (a pet znaku). */

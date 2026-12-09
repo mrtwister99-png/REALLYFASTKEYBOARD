@@ -289,7 +289,7 @@ fn bottom_row(mode: u8, space_label: &str, bottom: BottomKeys) -> Vec<Def> {
     let hidden = (bottom.macros == KeyPlace::Hidden) as u8;
     let space = special(4.2 + hidden as f32, CODE_SPACE, KIND_SPACE, space_label, "Mezerník");
     let mut row = vec![switch];
-    row.push(ch(',', "'\"-_/@"));
+    row.push(ch(',', "-_@/\""));
     if bottom.macros == KeyPlace::Left {
         row.push(macros());
     }
@@ -942,7 +942,7 @@ mod tests {
         assert_eq!(l.keys.iter().find(|k| k.src == 'e' as i32).unwrap().alts, "3áä");
         // znak -> znak: puvodni alts se nemeni
         let comma = l.keys.iter().find(|k| k.src == ',' as i32).unwrap();
-        assert_eq!((comma.code, comma.alts.as_str()), (';' as i32, "'\"-_/@"));
+        assert_eq!((comma.code, comma.alts.as_str()), (';' as i32, "-_@/\""));
         // pismeno -> ne-pismeno: jen cislice (r je v horni rade s cislici 4)
         assert_eq!(l.keys.iter().find(|k| k.src == 'r' as i32).unwrap().alts, "4");
         // nemapovane klavesy zustavaji

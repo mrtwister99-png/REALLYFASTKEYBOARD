@@ -137,6 +137,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var inputSerial = 0
     internal var eraser: EraserGesture? = null
     internal var eraseSnapshot: EraseSnapshot? = null
+    /** Naposledy smazany text pro Zpet (viz Undo.kt): pred kurzorem, za kurzorem a stav pro navazovani. */
+    internal var undoBefore = ""
+    internal var undoAfter = ""
+    internal var undoPre = ""
+    internal var undoLast = ""
     internal val eraserTick = Runnable { tickEraser() }
     internal var selecting: SpaceSelecting? = null
     internal val selectTick = Runnable { tickSpaceSelect() }
@@ -420,6 +425,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         super.onStartInput(attribute, restarting)
         // Jine pole: rozdelane mazani se uz nikam nevraci ani nepokracuje.
         inputSerial++
+        clearUndo()
         handler.removeCallbacks(eraserTick)
         eraser = null
         eraseSnapshot = null
@@ -942,6 +948,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     // ------------------------------------------------------------------ velka pismena
 
+    override fun onUndoAvailable(): Boolean = undoAvailable()
+
     override fun onGestureAction(action: Int) {
         if (searchMode) {
             // Gesta se v poli hledani / opravy tykaji dotazu, ne textu v aplikaci.
@@ -980,8 +988,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     /** Smaze slovo pred kurzorem (bez rozepsaneho slova). */
     internal fun deleteWordBeforeCursor(ic: InputConnection) {
-        val n = RustBridge.deleteWordLen(ic.textBefore(64))
-        if (n > 0) ic.deleteSurroundingText(n, 0) else sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+        val before = ic.textBefore(64)
+        val n = RustBridge.deleteWordLen(before)
+        if (n > 0) {
+            noteDeletedBefore(ic, before.takeLast(n))
+            ic.deleteSurroundingText(n, 0)
+        } else {
+            noteSingleDeleted(ic)
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+        }
     }
 
     /** Pomaly tah po mezerniku: posun kurzoru po znacich. */
@@ -1340,6 +1355,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             val macroIndex = macroMenu.size + fromEnd
             if (fromEnd == 0) openScreen(MacrosActivity::class.java)
             else macroMenu.getOrNull(macroIndex)?.let { insertMacro(it) }
+            return
+        }
+        if (kind == KeyboardView.MENU_KIND_UNDO) {
+            performUndo()
             return
         }
         when (index) {

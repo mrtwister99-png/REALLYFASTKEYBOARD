@@ -58,6 +58,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | Gesto | Co dělá |
 |---|---|
 | tah vlevo z ⌫ | smaže slovo |
+| tah nahoru z ⌫ | nabídne **Zpět** a vrátí naposledy smazaný text (jen v paměti, v heslech ne) |
 | tah po mezerníku | posouvá kurzor (rychlý švih = o slovo) |
 | podržený mezerník + tah do strany | označuje text po slovech |
 | rychlý švih nahoru | Caps |
@@ -108,8 +109,8 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 
 - Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
 - **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
-- **1. Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic, tlačítko maker; III poloha znaku, poloha nápovědy a posun řad.
-- **2. Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
+- **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic, tlačítko maker; III poloha znaku, poloha nápovědy a posun řad.
+- **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
 - **3. Animace po kliknutí**: I výběr efektu a barvy, II znak, obrys a druhá barva efektu, III druhá barva obrysu a znaku.
 - **4. Swipe**: I čára, stopa a animace, II druh stopy (klasická, zdvih, zamáčknutí, vlna, domino) a druhé barvy čáry i stopy, III animace po úspěšném tahu.
 - **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách.

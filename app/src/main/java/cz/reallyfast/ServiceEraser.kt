@@ -139,7 +139,15 @@ private fun KeyboardService.closeEraser() {
 }
 
 internal fun KeyboardService.endEraser() {
-    eraser?.release() ?: return
+    val gesture = eraser ?: return
+    val snap = eraseSnapshot
+    if (snap != null && snap.selected.isEmpty()) {
+        // Co guma smazala (pred a za kurzorem), si klavesnice pamatuje pro Zpet.
+        val delBefore = if (snap.before.startsWith(gesture.expectedBefore)) snap.before.substring(gesture.expectedBefore.length) else ""
+        val delAfter = if (snap.after.endsWith(gesture.expectedAfter)) snap.after.substring(0, snap.after.length - gesture.expectedAfter.length) else ""
+        currentInputConnection?.let { noteErased(delBefore, delAfter) }
+    }
+    gesture.release()
     closeEraser()
 }
 

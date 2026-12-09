@@ -107,8 +107,8 @@ takže nic odeslat nemůže.
 |---|---|
 | Rychlé nastavení | připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí; nad ním automatické ukládání |
 | Základní | jazyk, rozložení, oddělovač, stín, obrys speciálních kláves, písmo |
-| 1. Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, tlačítko maker, polohy a posun řad |
-| 2. Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
+| Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, tlačítko maker, polohy a posun řad |
+| Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
 | 3. Animace po kliknutí | žádná / Neon / Glitch / Barvy / Duch / Obvod / Výbuch / Řez / Plazma a jejich barvy |
 | 4. Swipe | čára (plná, čárkovaná, oheň, pixely), barvy stopy, animace po úspěšném tahu (Neon / Výplň / Text / Otočení písmen) |
 | 5. Konfigurace klávesnice | vlastní znaky, nabídka při podržení, makra na klávesách, prohození kláves |

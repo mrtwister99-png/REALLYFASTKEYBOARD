@@ -304,7 +304,8 @@ internal class DemoStageView(
         group.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
         group.addView(keyboard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(intro, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        addView(group, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Spodek je pevne dole: pri zmene velikosti klavesnice se meni jen jeji horni okraj (jako na skutecnem telefonu).
+        addView(group, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         form.visibility = GONE
         addView(form, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (190f * d).toInt(), Gravity.TOP).also {
             it.setMargins((18f * d).toInt(), (70f * d).toInt(), (18f * d).toInt(), 0)

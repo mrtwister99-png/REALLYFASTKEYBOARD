@@ -247,19 +247,23 @@ internal fun KeyboardService.backspace() {
         return
     }
     if (composing.isNotEmpty()) {
-        composing.setLength(composing.offsetByCodePoints(composing.length, -1))
+        val cut = composing.offsetByCodePoints(composing.length, -1)
+        noteDeletedBefore(ic, composing.substring(cut))
+        composing.setLength(cut)
         ic.setComposingText(composing, 1)
     } else {
         val ls = lastSwipe
         lastSwipe = null
         if (ls != null && ic.endsWithBefore(ls.text)) {
             wholeWord = true
+            noteDeletedBefore(ic, ls.text)
             // Backspace hned po swipe smaze cele vlozene slovo; klavesnice si zapamatuje,
             // ze tohle slovo nebylo to prave, a priste ho nabidne niz.
             ic.deleteSurroundingText(ls.text.length, 0)
             if (!noLearning) RustBridge.correction(ls.word, "")
         } else {
             if (ls != null && !noLearning) RustBridge.learn(ls.word, ls.before, true)
+            noteSingleDeleted(ic)
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
         }
     }
