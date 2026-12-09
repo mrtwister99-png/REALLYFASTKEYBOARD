@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.141 – 2026-12-09
+Hláška o zkopírované citlivé informaci začíná větou „Citlivá data zkopírována.“ a pak pokračuje „Nikam se neukládají!“.
+
 ## 1.140 – 2026-12-09
 Ve Swipe přibyla ukázka IV. Zvětšit a zmenšit se skutečnou klávesnicí: dva prsty se přisunou k sobě a klávesnice se zmenší, pak se roztáhnou a naroste.
 

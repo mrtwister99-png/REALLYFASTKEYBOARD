@@ -688,7 +688,7 @@
     <string name="typing_help_bar_done">Tap to pick the word.</string>
     <string name="typing_help_bar_fallback1">apple</string>
     <string name="typing_help_bar_fallback2">applause</string>
-    <string name="clip_sensitive_notice">Not saved anywhere!</string>
+    <string name="clip_sensitive_notice">Sensitive data copied. Not saved anywhere!</string>
     <string name="sec_layout_gaps">Gaps &amp; weight</string>
     <string name="keyboard_key_width">Key width</string>
     <string name="dict_help_pick">Or tap inside the word you want to add.</string>
