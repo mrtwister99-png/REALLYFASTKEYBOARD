@@ -162,7 +162,7 @@ Zkopírovaný text se nabídne přímo v liště nad klávesnicí (klepnutím se
 
 ## Kalkulačka v liště
 
-Ukázku najdeš v *Nastavení → Psaní → ? → II. Kalkulačka*; ukázky tam jsou i pro posun kurzoru mezerníkem a přidání kontaktu. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
+Ukázku najdeš v *Nastavení → Psaní → ? → II. Kalkulačka*; ukázky tam jsou i pro posun kurzoru mezerníkem, přidání kontaktu a lištu predikcí (podržení návrhu ukáže další dva). Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
 
 Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se místo návrhů slov ukáže ikona pro zkopírování a **= výsledek**. Klepnutím na výsledek se doplní za výraz (`2+2 = 4`), ikona ho zkopíruje; když píšeš dál, nic se nevkládá. Umí + − × ÷ (násobit jde i `*` nebo písmenem `x`, dělit i `/`) a procenta (`10%250` = deset procent z 250), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
 

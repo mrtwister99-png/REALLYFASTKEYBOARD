@@ -262,6 +262,9 @@ internal class DemoStageView(
     )
     private val dot = DemoDot(context, colors.accent)
 
+    /** Dalsi navrhy, ktere lista ukaze po podrzeni navrhu (ukazka Lista predikci). */
+    var moreWords: List<String> = emptyList()
+
     private var events: List<Event> = emptyList()
     private val pending = ArrayList<Event>()
     private var next = 0
@@ -311,7 +314,7 @@ internal class DemoStageView(
 
     private fun newBar() = SuggestionBar(context, theme, object : SuggestionBar.Callbacks {
         override fun onSuggestionPicked(index: Int, word: String) {}
-        override fun onMoreSuggestions(slot: Int): List<String> = emptyList()
+        override fun onMoreSuggestions(slot: Int): List<String> = moreWords
         override fun onSuggestionVariants(slot: Int): List<String> = emptyList()
         override fun onVariantPicked(slot: Int, word: String) {}
         override fun onClipboardClicked() {}
@@ -489,6 +492,12 @@ internal class DemoStageView(
     }
 
     fun releaseKey(k: KeyboardView.Key?) = keyboard.press(k, false)
+
+    /** Svisla poloha prvni polozky nabidky dalsich navrhu nad listou (priblizne). */
+    fun morePos(slot: Int): Pair<Float, Float> {
+        val p = barPos(slot)
+        return p.first to (p.second - barPx / 2f - 44f * d * 2f + 22f * d + 5f * d)
+    }
 
     fun showForm(on: Boolean) {
         form.visibility = if (on) VISIBLE else GONE

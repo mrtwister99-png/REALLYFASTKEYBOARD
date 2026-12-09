@@ -677,4 +677,15 @@
     <string name="typing_help_percent_write">Below it, type a percentage: 33%650.</string>
     <string name="key_shadow_needs_color">To use the shadow, first choose a key color (Colors I → Key color).</string>
     <string name="swipe_help_erase_intro_short">Put your finger on ⌫.</string>
+    <string name="swipe_help_tab_iv">Demo IV</string>
+    <string name="typing_name_4">IV. Prediction bar</string>
+    <string name="typing_help_intro4">When you type and none of the three suggestions in the bar fits, hold one of them: two more suggestions appear.</string>
+    <string name="typing_help_bar_prefix">For grandma I have</string>
+    <string name="typing_help_bar_partial">appl</string>
+    <string name="typing_help_bar_write">Type as usual, the bar shows suggestions.</string>
+    <string name="typing_help_bar_none">None of them fits? Hold one.</string>
+    <string name="typing_help_bar_more">Two more suggestions appear.</string>
+    <string name="typing_help_bar_done">Tap to pick the word.</string>
+    <string name="typing_help_bar_fallback1">apple</string>
+    <string name="typing_help_bar_fallback2">applause</string>
 </resources>

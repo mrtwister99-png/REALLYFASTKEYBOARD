@@ -152,6 +152,7 @@ internal fun KeyboardView.cancelTouch() {
     secondKey = null
     pinching = false
     popupKey = null
+    popupVertical = false
     sampleCount = 0
 }
 
@@ -292,7 +293,9 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             }
         }
         T_POPUP -> {
-            val sel = ((x - popupLeft) / popupCell).toInt().coerceIn(0, popupAlts.size - 1)
+            val stack = popupKey
+            val sel = if (popupVertical && stack != null) (((stack.y + rowH) - y) / popupCell).toInt().coerceIn(0, popupAlts.size - 1)
+            else ((x - popupLeft) / popupCell).toInt().coerceIn(0, popupAlts.size - 1)
             if (sel != popupSel) {
                 popupSel = sel
                 invalidate()
@@ -471,7 +474,8 @@ internal fun KeyboardView.onLongPress() {
         return
     }
     if (touchMode != T_TAP || k.alts.isEmpty() || k.macro != null) return
-    openPopup(k, k.alts)
+    val stack = stackAlts(k)
+    if (stack != null) openStackPopup(k, stack) else openPopup(k, k.alts)
     popupSel = 0
     previewKey = null
     longPressFired = true
@@ -480,8 +484,39 @@ internal fun KeyboardView.onLongPress() {
     invalidate()
 }
 
+/**
+ * Znaky svisle nabidky pro klavesy , a . ve spodni rade pismen (zdola nahoru); vychozi varianty dostanou pet znaku
+ * v danem poradi, vlastni varianty uzivatele zustanou. Jine klavesy: null (vodorovna nabidka).
+ */
+internal fun KeyboardView.stackAlts(k: Key): String? {
+    if (mode != MODE_LETTERS || k.kind != KIND_CHAR || k.alts.isEmpty()) return null
+    if (k.code != ','.code && k.code != '.'.code) return null
+    val lowest = keys.maxOfOrNull { it.y } ?: return null
+    if (k.y < lowest - 1f) return null
+    return when {
+        k.code == ','.code && k.alts == "'\"-_/@" -> "-_@/\""
+        else -> k.alts
+    }
+}
+
+/** Svisla nabidka nad klavesou: bunky od klavesy nahoru, nejvyse do radku cisel (a pet znaku). */
+internal fun KeyboardView.openStackPopup(k: Key, altsText: String) {
+    openPopup(k, altsText)
+    val first = keys.minOfOrNull { it.y } ?: k.y
+    var n = minOf(popupAlts.size, 5)
+    // Nahoru jen tolik bunek, kolik je radku nad klavesou (a kolik se vejde nad horni okraj).
+    val above = ((k.y - first) / rowH + 0.5f).toInt()
+    n = minOf(n, above + 1)
+    while (n > 1 && k.y - (n - 1) * rowH < -overflowTop.toFloat()) n--
+    popupAlts = popupAlts.take(n)
+    popupVertical = true
+    popupCell = rowH
+    popupStart = SystemClock.uptimeMillis()
+}
+
 /** Pripravi nabidku variant (`alts` = znaky, kazdy jedna varianta) nad klavesou `k`. */
 internal fun KeyboardView.openPopup(k: Key, altsText: String) {
+    popupVertical = false
     val alts = ArrayList<String>(8)
     var i = 0
     val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS

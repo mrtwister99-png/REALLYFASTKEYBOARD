@@ -360,6 +360,8 @@ class KeyboardView(context: Context) : View(context) {
         internal const val DEMO_ALTS_MS = 900L
         internal const val DEMO_PRESS_STEP_MS = 230L
         internal const val SPOT_MAX = 64
+        /** Doba, za kterou se svisla nabidka roztahne. */
+        internal const val STACK_MS = 140f
         internal const val SPOT_MS = 1100L
         const val SPOT_FILL = 0
         const val SPOT_OUTLINE = 1
@@ -370,6 +372,8 @@ class KeyboardView(context: Context) : View(context) {
         const val SPOT_SIDES = 5
         /** Blikaji samotne znaky. */
         const val SPOT_TEXT = 6
+        /** Blikaji jen male napovedy na klavesach vybranych `spotPick`. */
+        const val SPOT_HINT = 7
         internal const val BURST_MS = 450L
         private const val LABEL_BASE_DP = 19f
         private const val HINT_BASE_DP = 8.7f
@@ -1471,6 +1475,9 @@ class KeyboardView(context: Context) : View(context) {
     internal var popupLeft = 0f
     internal var popupTop = 0f
     internal var popupCell = 0f
+    /** Svisla nabidka (klavesy , a .): bunky nad sebou od klavesy nahoru, `popupCell` je vyska bunky. */
+    internal var popupVertical = false
+    internal var popupStart = 0L
 
     internal val longPress = Runnable { onLongPress() }
     internal val repeat = object : Runnable {
@@ -1899,6 +1906,12 @@ class KeyboardView(context: Context) : View(context) {
     private var frameShadowMul = 1f
     private var frameShadowSpot = 0f
 
+    /** Svisla poloha delici cary mezi radou cislic a pismeny (stejna pro kresleni i pro blikani ukazky). */
+    internal fun dividerY(): Float {
+        val shift = (labelY - 0.5f) * 2f * max(0f, (rowH - 2f * padY) / 2f - labelSize * 0.36f - 2f * density)
+        return (rowTops[0] + rowTops[1] + rowH) / 2f + shift
+    }
+
     private fun drawKeys(canvas: Canvas) {
         drawBackdrop(canvas)
         val now = SystemClock.uptimeMillis()
@@ -1911,8 +1924,7 @@ class KeyboardView(context: Context) : View(context) {
 
         if (numberRow && showDivider && rowCount > 1) {
             // Delici cara mezi znaky cislic a prvni rady pismen: podle skutecne polohy radku i znaku na klavese.
-            val shift = (labelY - 0.5f) * 2f * max(0f, (rowH - 2f * padY) / 2f - labelSize * 0.36f - 2f * density)
-            val line = (rowTops[0] + rowTops[1] + rowH) / 2f + shift
+            val line = dividerY()
             fill.color = theme.divider
             canvas.drawRect(0f, line - 0.5f * density, width.toFloat(), line + 0.5f * density, fill)
         }
@@ -1996,8 +2008,9 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
         if (frameSpotOn && spotMode == SPOT_LINE) {
-            spotRects[1] = rowH - 1.5f * density
-            spotRects[3] = rowH + 1.5f * density
+            val line = dividerY()
+            spotRects[1] = line - 1.5f * density
+            spotRects[3] = line + 1.5f * density
         }
         frameSpotDims = frameSpotOn && spotCount > 0 && spotMode != SPOT_SHADOW && spotMode != SPOT_BG
         // Stin: pri ukazce se na chvili zvetsi az na 200 % a zabarvi se akcentem.
@@ -2742,7 +2755,8 @@ class KeyboardView(context: Context) : View(context) {
         val cy = k.y + k.h / 2f
         val hw = (k.vw / 2f - padX) * scale
         val hh = (k.h / 2f - padY) * scale
-        textPaint.color = hintColor
+        val blink = if (frameSpotOn && spotMode == SPOT_HINT && spotPick?.invoke(k) == true) spotAlpha(SystemClock.uptimeMillis()) else 0f
+        textPaint.color = if (blink > 0f) Theme.blend(hintColor, theme.accent, blink) else hintColor
         textPaint.textSize = HINT_BASE_DP * density * hintScale
         // Zaobleny roh ukroji d = r * (1 - 1/sqrt2); posun dovnitr jen blizko rohu.
         val fx = min(1f, abs(2f * hintX - 1f))
@@ -3461,6 +3475,10 @@ class KeyboardView(context: Context) : View(context) {
     internal val voiceAgainBox = RectF()
     private fun drawPopup(canvas: Canvas) {
         if (popupKey == null || popupAlts.isEmpty()) return
+        if (popupVertical) {
+            drawStackPopup(canvas)
+            return
+        }
         val n = popupAlts.size
         val radius = keyRadius * 1.3f
         if (drawShadow) {
@@ -3486,6 +3504,52 @@ class KeyboardView(context: Context) : View(context) {
                 textPaint.color = altsFg
             }
             canvas.drawText(popupAlts[i], cx, baseline, textPaint)
+        }
+        textPaint.typeface = baseFace
+    }
+
+    /** Svisla nabidka: klavesa se z dolni hrany natahne nahoru a ukaze znaky nad sebou, bunky jsou oddelene jemnou carou. */
+    private fun drawStackPopup(canvas: Canvas) {
+        val k = popupKey ?: return
+        val n = popupAlts.size
+        val radius = keyRadius * 1.3f
+        val bottom = k.y + rowH - padY
+        val q = if (animate) ((SystemClock.uptimeMillis() - popupStart) / STACK_MS).coerceIn(0f, 1f) else 1f
+        val e = 1f - (1f - q) * (1f - q)
+        val full = popupCell * n - padY
+        val top = bottom - full * e
+        val left = k.vx + padX
+        val right = k.vx + k.vw - padX
+        if (q < 1f) postInvalidateOnAnimation()
+        if (drawShadow) {
+            fill.color = theme.keyShadow
+            rect.set(left, top + shadowOffset, right, bottom + shadowOffset)
+            canvas.drawRoundRect(rect, radius, radius, fill)
+        }
+        rect.set(left, top, right, bottom)
+        fill.color = altsFill
+        canvas.drawRoundRect(rect, radius, radius, fill)
+        textPaint.textSize = min(rowH * 0.42f, unitW * 0.55f)
+        textPaint.typeface = labelFace
+        for (i in 0 until n) {
+            val cellBottom = bottom - popupCell * i + (if (i == 0) 0f else padY)
+            val cellTop = cellBottom - popupCell + (if (i == 0) padY else 0f)
+            if (cellTop < top - 1f) continue
+            val cy = (cellTop + cellBottom) / 2f
+            if (i == popupSel) {
+                rect.set(left + 3 * density, cellTop + 3 * density, right - 3 * density, cellBottom - 3 * density)
+                fill.color = altsSelFill
+                canvas.drawRoundRect(rect, radius * 0.75f, radius * 0.75f, fill)
+                textPaint.color = altsSelFg
+            } else {
+                textPaint.color = altsFg
+            }
+            canvas.drawText(popupAlts[i], (left + right) / 2f, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+            if (i < n - 1 && i != popupSel && i + 1 != popupSel) {
+                // Jemna cara mezi znaky.
+                fill.color = (altsFg and 0x00FFFFFF) or 0x44000000
+                canvas.drawRect(left + 10 * density, cellTop - density * 0.5f, right - 10 * density, cellTop + density * 0.5f, fill)
+            }
         }
         textPaint.typeface = baseFace
     }

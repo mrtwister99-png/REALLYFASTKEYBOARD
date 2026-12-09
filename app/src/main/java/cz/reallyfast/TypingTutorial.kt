@@ -10,18 +10,22 @@ internal fun TypingActivity.showTypingHelp() {
     val calcText = getString(R.string.typing_help_calc_text) + " "
     val view = DemoStageView(
         this, colors,
-        listOf(getString(R.string.typing_help_intro1), getString(R.string.typing_help_intro2), getString(R.string.typing_help_intro3)),
-        { if (it == 0) sample else if (it == 1) calcText else "" },
+        listOf(
+            getString(R.string.typing_help_intro1), getString(R.string.typing_help_intro2), getString(R.string.typing_help_intro3),
+            getString(R.string.typing_help_intro4),
+        ),
+        { if (it == 0) sample else if (it == 1) calcText else if (it == 3) getString(R.string.typing_help_bar_prefix) + " " else "" },
     ) { s, demo ->
         when (demo) {
             0 -> buildSpace(s, sample)
             1 -> buildCalc(s, calcText)
-            else -> buildContact(s)
+            2 -> buildContact(s)
+            else -> buildBar(s)
         }
     }
     showDemoDialog(
-        view, listOf(R.string.typing_name_1, R.string.typing_name_2, R.string.typing_name_3),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space),
+        view, listOf(R.string.typing_name_1, R.string.typing_name_2, R.string.typing_name_3, R.string.typing_name_4),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv),
     )
 }
 
@@ -176,4 +180,47 @@ private fun TypingActivity.buildContact(s: DemoStageView) {
         s.form.saveDown = true
     }
     s.endAt = saveAt + 1800L
+}
+
+/** IV.: pise se slovo, zadny ze tri navrhu nesedi, podrzenim jednoho se ukazou dalsi dva a vybere se z nich. */
+private fun TypingActivity.buildBar(s: DemoStageView) {
+    val prefix = getString(R.string.typing_help_bar_prefix) + " "
+    val partial = getString(R.string.typing_help_bar_partial)
+    val more = RustBridge.suggestMore(partial, "", false).filter { it !in RustBridge.suggest(partial, "", false) }.take(2)
+    s.moreWords = more.ifEmpty { listOf(getString(R.string.typing_help_bar_fallback1), getString(R.string.typing_help_bar_fallback2)) }
+    s.at(0L) {
+        s.caption.text = getString(R.string.typing_help_bar_write)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    val typeFrom = 1000L
+    for (i in partial.indices) {
+        val t = typeFrom + i * LETTER_MS
+        s.at(t) { s.posOf(s.keyFor(partial[i]))?.let { s.moveDot(it, t, LETTER_MS * 6 / 10) } }
+        s.at(t + LETTER_MS * 6 / 10) {
+            s.pressKey(s.keyFor(partial[i]))
+            val so = partial.substring(0, i + 1)
+            s.field.text = prefix + so
+            s.bar.setSuggestions(RustBridge.suggest(so, "", false))
+        }
+    }
+    val holdAt = typeFrom + partial.length * LETTER_MS + 1700L
+    s.at(holdAt - 1500L) {
+        s.caption.text = getString(R.string.typing_help_bar_none)
+        s.moveDot(s.barPos(2), holdAt - 1500L, 1000L)
+    }
+    s.at(holdAt) {
+        s.tapDot(holdAt)
+        s.caption.text = getString(R.string.typing_help_bar_more)
+        s.bar.longPressSlot(1)
+    }
+    val pickAt = holdAt + 2300L
+    s.at(pickAt - 1000L) { s.moveDot(s.morePos(2), pickAt - 1000L, 800L) }
+    s.at(pickAt) {
+        s.tapDot(pickAt)
+        s.bar.hideMore()
+        s.field.text = prefix + s.moreWords.first() + " "
+        s.bar.setSuggestions(listOf("", "", ""))
+        s.caption.text = getString(R.string.typing_help_bar_done)
+    }
+    s.endAt = pickAt + 2800L
 }

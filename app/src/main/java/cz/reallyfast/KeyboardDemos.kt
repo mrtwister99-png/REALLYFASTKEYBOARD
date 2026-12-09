@@ -12,6 +12,7 @@ import cz.reallyfast.KeyboardView.Companion.DEMO_TRAIL_POINTS
 import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
 import cz.reallyfast.KeyboardView.Companion.SPOT_BG
 import cz.reallyfast.KeyboardView.Companion.SPOT_FILL
+import cz.reallyfast.KeyboardView.Companion.SPOT_HINT
 import cz.reallyfast.KeyboardView.Companion.SPOT_LINE
 import cz.reallyfast.KeyboardView.Companion.SPOT_MAX
 import cz.reallyfast.KeyboardView.Companion.SPOT_MS
@@ -61,14 +62,24 @@ internal fun KeyboardView.fillSpotRects(pick: (Key) -> Boolean): Int {
     return n
 }
 
+/** Zablikne jen malymi napovedami na klavesach vybranych `pick` (klavesy se neztlumi). */
+fun KeyboardView.spotHints(ms: Long = SPOT_MS, pick: (Key) -> Boolean) {
+    spotMode = SPOT_HINT
+    spotPick = pick
+    spotCount = 0
+    spotAt = SystemClock.uptimeMillis()
+    spotUntil = spotAt + ms
+    invalidate()
+}
+
 /** Zablikne oddelovac mezi radou cislic a pismeny (tenky pruh pres celou sirku). */
 fun KeyboardView.spotDivider(ms: Long = SPOT_MS) {
     spotMode = SPOT_LINE
     spotPick = null
     spotRects[0] = 0f
-    spotRects[1] = rowH - 1.5f * density
+    spotRects[1] = dividerY() - 1.5f * density
     spotRects[2] = width.toFloat()
-    spotRects[3] = rowH + 1.5f * density
+    spotRects[3] = dividerY() + 1.5f * density
     spotCount = 1
     spotAt = SystemClock.uptimeMillis()
     spotUntil = spotAt + ms
@@ -111,7 +122,7 @@ internal fun KeyboardView.inSpot(x: Float, y: Float): Boolean {
 }
 
 internal fun KeyboardView.drawSpot(canvas: Canvas, now: Long, radius: Float) {
-    if (spotMode == SPOT_SHADOW || spotMode == SPOT_BG || spotMode == SPOT_TEXT) return
+    if (spotMode == SPOT_SHADOW || spotMode == SPOT_BG || spotMode == SPOT_TEXT || spotMode == SPOT_HINT) return
     val a = spotAlpha(now)
     if (a <= 0f) return
     val col = theme.accent and 0x00FFFFFF

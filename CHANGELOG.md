@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.134 – 2026-12-09
+Podržení kláves , a . otevře svislou nabídku, která se natáhne nahoru (nejvýš do řady čísel) s pěti znaky oddělenými jemnou čárou, blikání oddělovače sedí na skutečné čáře, při vypnutí řady čísel bliká jen nápověda a v Psaní přibyla ukázka IV. Lišta predikcí.
+
 ## 1.133 – 2026-12-09
 Lišta nabídne Sdílet? i u odkazu zapsaného jako [www.x.cz](https://www.x.cz) a Napsat? u e-mailu (i když telefon nedá časové razítko schránky), telefonní číslo je v liště celé s malým tlačítkem pro vložení, kalkulačka umí procenta (10%250), stín kláves se zapne jen s vybranou barvou kláves a při ukázce se opravdu odsune, po vstupu do Vzhledu jde na náhledu psát a ukázky ve Swipe a v Psaní používají skutečnou klávesnici (švih mezerníkem o celé slovo, číslo 777 000 111, procenta).
 

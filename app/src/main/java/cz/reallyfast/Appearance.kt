@@ -1502,7 +1502,7 @@ repeat(def.levels.size) {
             "key_height_dp" -> kv.spotKeys(mode = KeyboardView.SPOT_SIDES) { true }
             // Bez rady cislic jsou cislice videt jako napoveda u pismen: blikne tam.
             "show_number_row" -> if (RustBridge.settings.showNumberRow) kv.spotKeys { it.isDigit }
-                else kv.spotKeys { it.hint.isNotEmpty() && it.hint[0].isDigit() }
+                else kv.spotHints { it.hint.isNotEmpty() && it.hint[0].isDigit() }
             "digit_text_color", "digit_key_color", "digit_weight" -> kv.spotKeys { it.isDigit }
             "key_text_percent" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR }
             "layout" -> kv.spotKeys { it.isLetter && (it.code == 'y'.code || it.code == 'z'.code) }

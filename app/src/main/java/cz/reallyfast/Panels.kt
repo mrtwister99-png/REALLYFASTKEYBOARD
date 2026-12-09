@@ -561,6 +561,11 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     /** Zkopirovane telefonni cislo: vlevo male tlacitko vlozeni, uprostred cele cislo, vpravo Do kontaktu. */
     private var phoneOffer = false
 
+    /** Podrzeni navrhu ve slote `i` (0 az 2), jako kdyby ho uzivatel podrzel; pro ukazky. */
+    fun longPressSlot(i: Int) {
+        slots[i].performLongClick()
+    }
+
     /** Vodorovny stred policka listy (0 az 2) a tlacitka plus, v souradnicich listy; pro ukazky. */
     fun slotCenterX(i: Int): Float = slots[i].let { it.left + it.width / 2f }
     fun plusCenterX(): Float = addButton.left + addButton.width / 2f

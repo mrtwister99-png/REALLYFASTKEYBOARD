@@ -679,4 +679,15 @@
     <string name="typing_help_percent_write">Pod to napiš procenta: 33%650.</string>
     <string name="key_shadow_needs_color">Pro stín nejdřív vyber barvu kláves (Barvy I → Barva kláves).</string>
     <string name="swipe_help_erase_intro_short">Polož prst na ⌫.</string>
+    <string name="swipe_help_tab_iv">Ukázka IV</string>
+    <string name="typing_name_4">IV. Lišta predikcí</string>
+    <string name="typing_help_intro4">Když píšeš a žádný ze tří návrhů v liště ti nesedí, podrž jeden z nich: ukážou se další dva návrhy.</string>
+    <string name="typing_help_bar_prefix">Pro babičku mám</string>
+    <string name="typing_help_bar_partial">jabl</string>
+    <string name="typing_help_bar_write">Piš jako obvykle, v liště jsou návrhy.</string>
+    <string name="typing_help_bar_none">Žádný z návrhů nesedí? Podrž jeden.</string>
+    <string name="typing_help_bar_more">Ukážou se další dva návrhy.</string>
+    <string name="typing_help_bar_done">Klepnutím vybereš slovo.</string>
+    <string name="typing_help_bar_fallback1">jablíčko</string>
+    <string name="typing_help_bar_fallback2">jablečný</string>
 </resources>
