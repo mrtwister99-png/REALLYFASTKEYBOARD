@@ -1178,7 +1178,7 @@ mod tests {
         assert_eq!(slot["key_radius_dp"], 20);
         assert!(slot.get("language").is_none());
         e.load_style(0);
-        assert_eq!(e.settings().custom_background.as_str(), "#D3D3D3");
+        assert_eq!(e.settings().custom_background.as_str(), "#949494");
         assert_eq!(e.settings().language, "en");
         e.load_style(2);
         assert_eq!((e.settings().custom_background.as_str(), e.settings().key_radius_dp), ("#123456", 20));
@@ -1231,6 +1231,10 @@ mod tests {
     #[test]
     fn layout_uses_editor_offsets_first_then_saved_ones() {
         let mut e = Engine::with_storage(Storage::in_memory(), NOW);
+        // Vychozi profil ma rady zamcene; tady se zkousi volne.
+        let mut free = e.settings().clone();
+        free.row_locks = vec![false; 5];
+        e.set_settings(free);
         let edit = e.layout_with_offsets(1440.0, 1000.0, 0, false, Some(&[0.0, 0.0, 0.2, 0.0, -0.1]));
         assert!((edit.row_offsets[2] - 0.2).abs() < 1e-6);
         // ulozene posuny se pouziji, kdyz editor zadne nedodal

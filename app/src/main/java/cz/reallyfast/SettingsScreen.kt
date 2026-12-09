@@ -85,6 +85,8 @@ private class PresetTile(context: Context, private val colors: Theme) : View(con
 abstract class SettingsScreen : BaseScreen() {
 
     private companion object {
+        /** Jak casto se behem tazeni ve vyberu barvy zapisuje. */
+        private const val LIVE_COLOR_MS = 60L
         val PRESETS = listOf(
             Preset("Graphite", "#101012", "#2A2A30", "#F5F5F7", "#0080FF"),
             Preset("Amber", "#101012", "#2A2A30", "#F5F5F7", "#F59E0B"),
@@ -531,7 +533,7 @@ abstract class SettingsScreen : BaseScreen() {
      * Zapis barvy. U barev motivu (pozadi, klavesy, text) se pri jinem motivu nez "custom" zapise jednim
      * volanim motiv "custom" se vsemi tremi aktualnimi (skutecnymi) barvami a upravenou barvou.
      */
-    private fun writeColor(key: String, color: String) {
+    private fun writeColor(key: String, color: String, quiet: Boolean = false) {
         val s = RustBridge.settings
         if (key in THEME_COLOR_KEYS && s.theme != "custom") {
             val t = Theme.from(s)
@@ -543,10 +545,20 @@ abstract class SettingsScreen : BaseScreen() {
             j.put("custom_text", hex(t.text))
             j.put(key, color)
             RustBridge.setSettings(j)
-            onSettingUpdated(key, color)
+            if (!quiet) onSettingUpdated(key, color)
+        } else if (quiet) {
+            // Behem tazeni se jen zapise (nahled se prekresli), ukazka se pusti az po zvednuti prstu.
+            val j = s.edit()
+            j.put(key, color)
+            RustBridge.setSettings(j)
         } else {
             update(key, color)
         }
+    }
+
+    /** Barva vybrana v dialogu: zapise ji; kdyz uz ji zapsal tah, pusti aspon ukazku. */
+    private fun commitColor(key: String, color: String) {
+        if (!color.equals(shownColor(key), ignoreCase = true)) writeColor(key, color) else onSettingUpdated(key, color)
     }
 
     /** Barevny radek: popisek a vpravo kulaty vzorek aktualni barvy; klepnuti otevre vyber barvy nahore. */
@@ -584,7 +596,8 @@ abstract class SettingsScreen : BaseScreen() {
             val initial = if (cur.isEmpty() || cur == Theme.RAINBOW) autoColor(key) else Theme.parse(cur, 0xFFFFFFFF.toInt())
             showColorPicker(getString(labelRes), initial, allowAuto,
                 onRevert = { revertColor(key, cur) },
-                onCommit = { c -> if (!hex(c).equals(shownColor(key), ignoreCase = true)) writeColor(key, hex(c)) },
+                onCommit = { c -> commitColor(key, hex(c)) },
+                onLive = { c -> if (!hex(c).equals(shownColor(key), ignoreCase = true)) writeColor(key, hex(c), quiet = true) },
                 onAuto = { if (shownColor(key).isNotEmpty()) update(key, "") },
                 onRainbow = if (allowRainbow) ({ if (shownColor(key) != Theme.RAINBOW) update(key, Theme.RAINBOW) }) else null,
                 key = key)
@@ -622,7 +635,8 @@ abstract class SettingsScreen : BaseScreen() {
                 val before = shownColor(key)
                 showColorPicker(getString(labelRes), Theme.parse(before, 0xFFFFFFFF.toInt()), false,
                     onRevert = { revertColor(key, before) },
-                    onCommit = { c -> if (!hex(c).equals(shownColor(key), ignoreCase = true)) writeColor(key, hex(c)) },
+                    onCommit = { c -> commitColor(key, hex(c)) },
+                    onLive = { c -> if (!hex(c).equals(shownColor(key), ignoreCase = true)) writeColor(key, hex(c), quiet = true) },
                     onAuto = {})
             }
         }
@@ -646,7 +660,7 @@ abstract class SettingsScreen : BaseScreen() {
      * (sytost a jas) s pruhem odstinu, hex kod a tlacitko OK. Hodnota se zapisuje (`onCommit`) po zvednuti
      * prstu nebo po zadani platneho hex kodu; "Vychozi" (jen s `allowAuto`) zavola `onAuto` a dialog zavre.
      */
-    private fun showColorPicker(titleText: String, initial: Int, allowAuto: Boolean, onCommit: (Int) -> Unit, onAuto: () -> Unit, onRainbow: (() -> Unit)? = null, key: String = "", onRevert: (() -> Unit)? = null) {
+    private fun showColorPicker(titleText: String, initial: Int, allowAuto: Boolean, onCommit: (Int) -> Unit, onAuto: () -> Unit, onRainbow: (() -> Unit)? = null, key: String = "", onRevert: (() -> Unit)? = null, onLive: ((Int) -> Unit)? = null) {
         colorDialog?.dismiss()
         // Zavreni bez OK (zpet, klepnuti mimo) vrati barvu pred otevrenim; OK, Vychozi a Duha zmenu potvrdi.
         var confirmed = false
@@ -749,8 +763,23 @@ abstract class SettingsScreen : BaseScreen() {
                 onCommit(c)
             }
         })
-        plane.onPicking = { c -> showHex(c) }
+        // Pri tazeni se barva prubezne zapisuje, nejvyse jednou za LIVE_COLOR_MS.
+        var livePending = false
+        val live = Runnable {
+            livePending = false
+            changed = true
+            onLive?.invoke(plane.currentColor())
+        }
+        plane.onPicking = { c ->
+            showHex(c)
+            if (onLive != null && !livePending) {
+                livePending = true
+                plane.postDelayed(live, LIVE_COLOR_MS)
+            }
+        }
         plane.onCommit = { c ->
+            plane.removeCallbacks(live)
+            livePending = false
             showHex(c)
             changed = true
             onCommit(c)
@@ -758,6 +787,7 @@ abstract class SettingsScreen : BaseScreen() {
 
         dialog.setContentView(root)
         dialog.setOnDismissListener {
+            plane.removeCallbacks(live)
             if (!confirmed && changed) onRevert?.invoke()
             if (colorDialog === dialog) colorDialog = null
             if (key.isNotEmpty()) onColorPickerState(key, false)

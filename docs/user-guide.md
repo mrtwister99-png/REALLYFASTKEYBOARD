@@ -108,7 +108,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 - **1. Rozložení a písmo**: I rozměry (šířka kláves „Výchozí“ = roztáhnou se samy), II poloha a tloušťka písma, III spodní řada a posun řad.
 - **2. Barvy**: I první barvy, II druhé barvy, III barvy číslic.
 - **3. Animace po kliknutí**: I výběr efektu a barvy, II znak, obrys a druhá barva efektu, III druhá barva obrysu a znaku.
-- **4. Swipe**: I čára, stopa a animace, II druhá barva čáry a stopa, III animace po úspěšném tahu.
+- **4. Swipe**: I čára, stopa a animace, II druh stopy (klasická, zdvih, zamáčknutí, vlna, domino) a druhé barvy čáry i stopy, III animace po úspěšném tahu.
 - **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách.
 - **IV** je poslední, zamčená kategorie.
 

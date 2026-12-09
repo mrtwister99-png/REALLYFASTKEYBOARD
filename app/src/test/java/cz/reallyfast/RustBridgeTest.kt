@@ -45,7 +45,7 @@ class RustBridgeTest {
         assertEquals(5, slots.length())
         assertEquals(19, slots.getJSONObject(3).getInt("key_radius_dp"))
         RustBridge.loadStyle(0)
-        assertEquals(4, RustBridge.settings.keyRadiusDp)
+        assertEquals(22, RustBridge.settings.keyRadiusDp)
         RustBridge.loadStyle(3)
         assertEquals(19, RustBridge.settings.keyRadiusDp)
         RustBridge.loadStyle(0)

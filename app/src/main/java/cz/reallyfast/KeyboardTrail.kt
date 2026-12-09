@@ -8,6 +8,7 @@ import cz.reallyfast.KeyboardView.Companion.FIRE_HOT
 import cz.reallyfast.KeyboardView.Companion.FIRE_MID
 import cz.reallyfast.KeyboardView.Companion.FIRE_OUT_MS
 import cz.reallyfast.KeyboardView.Companion.FIRE_POINTS
+import cz.reallyfast.KeyboardView.Companion.LINE_TRAIL_LENGTH_DP
 import cz.reallyfast.KeyboardView.Companion.TRAIL_FADE_MS
 import cz.reallyfast.KeyboardView.Companion.TRAIL_LENGTH_DP
 import cz.reallyfast.KeyboardView.Companion.TRAIL_POINTS
@@ -19,14 +20,14 @@ import kotlin.math.sqrt
 // Kresleni stopy za prstem (cara, pixely, carkovana, ohen).
 
 /**
- * Prvni vzorek viditelne stopy: od prstu zpet, dokud draha nedosahne TRAIL_LENGTH_DP (nejvys `maxPoints` vzorku).
+ * Prvni vzorek viditelne stopy: od prstu zpet, dokud draha nedosahne `lengthDp` (nejvys `maxPoints` vzorku).
  * Delka se meri po draze, ne poctem vzorku: dotyk hlasi stovky vzorku za sekundu a stopa z par desitek vzorku by
  * zustala schovana pod prstem. Ukazka v nastaveni (trailHeld) se kresli cela. Bez alokace.
  */
-internal fun KeyboardView.trailStart(maxPoints: Int): Int {
+internal fun KeyboardView.trailStart(maxPoints: Int, lengthDp: Float = LINE_TRAIL_LENGTH_DP): Int {
     val lowest = max(0, trailCount - maxPoints)
     if (trailHeld) return lowest
-    val limit = TRAIL_LENGTH_DP * density
+    val limit = lengthDp * density
     var length = 0f
     var i = trailCount - 1
     while (i > lowest && length < limit) {
@@ -132,7 +133,7 @@ internal fun KeyboardView.drawFire(canvas: Canvas, now: Long): Boolean {
             return false
         }
     }
-    val first = trailStart(FIRE_POINTS)
+    val first = trailStart(FIRE_POINTS, TRAIL_LENGTH_DP)
     val span = (trailCount - first).toFloat()
     val bucket = (now / FIRE_FLICKER_MS).toInt()
     val life = 1f - burn

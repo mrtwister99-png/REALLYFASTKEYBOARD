@@ -215,8 +215,11 @@ class KeyboardView(context: Context) : View(context) {
         private const val PREVIEW_OUT_MS = 90f
         internal const val TRAIL_FADE_MS = 180f
         /** Delka viditelne stopy za prstem (asi 5 klaves) a nejvyssi pocet vzorku, ze kterych se kresli. */
+        /** Delka ohnive stopy. */
         internal const val TRAIL_LENGTH_DP = 220f
-        internal const val TRAIL_POINTS = 240
+        /** Cara, carkovana a pixelova stopa jsou o tretinu delsi. */
+        internal const val LINE_TRAIL_LENGTH_DP = 293f
+        internal const val TRAIL_POINTS = 320
         internal const val MAX_SAMPLES = 2000
         internal const val BURST_POINTS = 56
 
@@ -510,6 +513,8 @@ class KeyboardView(context: Context) : View(context) {
     private var deleteFillStart = 0L
     private var deleteKey: Key? = null
     private var charOutlineOn = false
+    private var digitCharOutlineOn = false
+    private var digitCharOutlineCol = 0
     /** Druha barva po stavech: stridani klaves, nebo prechod uvnitr klavesy. */
     private var restNext = false
     private var tapNext = false
@@ -690,6 +695,8 @@ class KeyboardView(context: Context) : View(context) {
     private var digitTextShader: LinearGradient? = null
     private var tapTextShader: LinearGradient? = null
     private var tapOutShader: LinearGradient? = null
+    /** Neon se dvema barvami a volbou "Prechod": prechod pres vyplnenou klavesu. */
+    private var neonShader: LinearGradient? = null
     // Styl stopy "otoceni pismen".
     private var glowFlipStyle = false
     private var labelExtra = 0f
@@ -955,6 +962,8 @@ class KeyboardView(context: Context) : View(context) {
         digitTextDir = gradDirCode(s.digitTextGradDir)
         outlineDir = gradDirCode(s.outlineGradDir)
         charOutlineOn = s.charOutline
+        digitCharOutlineOn = s.digitCharOutline
+        digitCharOutlineCol = Theme.parse(s.digitCharOutlineColor, 0)
         restNext = s.color2Rest == "next"
         tapNext = s.color2Tap == "next"
         swipeGrad = s.color2Swipe == "grad"
@@ -1149,6 +1158,8 @@ class KeyboardView(context: Context) : View(context) {
         // Druhe barvy po klepnuti a neonu: prechod uvnitr jedne klavesy (shora dolu).
         tapTextShader = if (tapTextCol2 != 0 && !tapNext && labelSize > 0f) gradShader(if (tapTextCol != 0) tapTextCol else theme.text, tapTextCol2, false, 0, tw, th) else null
         tapOutShader = if (outlineTapCol2 != 0 && !tapNext) gradShader(if (outlineTapCol != 0) outlineTapCol else theme.accent, outlineTapCol2, false, 0, kw, kh) else null
+        val plainNeon = !(paintEffect || glitchEffect || ghostEffect || orbitEffect || popEffect || plasmaEffect || cutEffect)
+        neonShader = if (plainNeon && neon2 != 0 && !neon2Rainbow && !tapNext) gradShader(neon, neon2, false, 0, kw, kh) else null
         // Prechod pri tahu a po uspesnem tahu: jen kdyz jsou zadane obe barvy daneho prvku.
         traceKeyShader = if (swipeGrad && passedKeyCol != 0 && traceKeyCol2 != 0) gradShader(passedKeyCol, traceKeyCol2, false, keyDir, kw, kh) else null
         traceOutShader = if (swipeGrad && traceOutCol != 0 && traceOutCol2 != 0) gradShader(traceOutCol, traceOutCol2, false, outlineDir, kw, kh) else null
@@ -1190,7 +1201,7 @@ class KeyboardView(context: Context) : View(context) {
     internal fun nextNeon(): Int {
         val has2 = neon2 != 0 || neon2Rainbow
         // Obvod: druha barva tvori prechod po obrysu (shader), barva efektu je jedna.
-        if (!has2 || orbitEffect) return neon
+        if (!has2 || orbitEffect || neonShader != null) return neon
         // Glitch losuje barvu pri kazdem zablesku, ostatni efekty se po klepnuti stridaji.
         val second = if (glitchEffect) random.nextBoolean() else { neonToggle = !neonToggle; neonToggle }
         if (!second) return neon
@@ -2197,6 +2208,7 @@ class KeyboardView(context: Context) : View(context) {
             fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt(), (fillC2 and 0x00FFFFFF) or 0xFF000000.toInt(), keyDir)
         }
 
+        if (!dimKey) keyOverlay(canvas, neonShader, neonA, cx, cy, hw, hh, radius)
         keyOverlay(canvas, traceKeyShader, keyTraceA, cx, cy, hw, hh, radius)
         if (fillSide < 0) keyOverlay(canvas, doneKeyShader, keyDoneA, cx, cy, hw, hh, radius)
 
@@ -2512,6 +2524,10 @@ class KeyboardView(context: Context) : View(context) {
                 val grad = gShader != null && fg == baseFg && !accentKey && (dts || !(k.isDigit && digitTextCol != 0)) &&
                     !(flyCount > 0 && frameFlyLabel < 1f && isFlying(ki))
                 val n = labelChars(k.label, upper)
+                // Cislice mohou mit vlastni obrys (i bez obrysu pismen) a vlastni barvu.
+                val digitOwnOutline = k.isDigit && digitCharOutlineOn
+                val outlined = charOutlineOn || digitOwnOutline
+                val outlineColor = if (digitOwnOutline && digitCharOutlineCol != 0) digitCharOutlineCol else charOc
                 // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.
                 val offX = if (labelX == 0.5f) 0f else (labelX - 0.5f) * 2f * max(0f, hw - labelSize * 0.3f - 2f * density)
                 val offY = if (labelY == 0.5f) 0f else (labelY - 0.5f) * 2f * max(0f, hh - labelSize * 0.36f - 2f * density)
@@ -2530,14 +2546,14 @@ class KeyboardView(context: Context) : View(context) {
                     canvas.translate(cx + offX + deleteDx, cy + offY)
                     textPaint.shader = gShader
                     if (passRot != 0f) canvas.rotate(passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
-                    if (charOutlineOn) drawCharOutline(canvas, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
+                    if (outlined) drawCharOutline(canvas, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, n, outlineColor)
                     canvas.drawText(charBuf, 0, n, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
                     if (passRot != 0f) canvas.rotate(-passRot, 0f, -(textPaint.ascent() + textPaint.descent()) / 2f)
                     textPaint.shader = null
                     canvas.restore()
                 } else {
                     if (passRot != 0f) canvas.save().also { canvas.rotate(passRot, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f) }
-                    if (charOutlineOn) drawCharOutline(canvas, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, n, charOc)
+                    if (outlined) drawCharOutline(canvas, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, n, outlineColor)
                     canvas.drawText(charBuf, 0, n, cx + offX + deleteDx, cy + offY - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
                     if (passRot != 0f) canvas.restore()
                 }

@@ -156,6 +156,8 @@ class Settings(val json: JSONObject) {
     val trailExtra: String get() = json.optString("trail_extra", "none")
     val charOutline: Boolean get() = json.optBoolean("char_outline", false)
     val charOutlineColor: String get() = json.optString("char_outline_color", "")
+    val digitCharOutline: Boolean get() = json.optBoolean("digit_char_outline", false)
+    val digitCharOutlineColor: String get() = json.optString("digit_char_outline_color", "")
 
     /** Obrys specialnich klaves (Shift, ?123, Backspace) v barve akcentu. */
     val specialOutline: Boolean get() = json.optBoolean("special_outline", false)

@@ -37,7 +37,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
-    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "trail_lift", "trail_extra", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
+    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "digit_char_outline", "digit_char_outline_color", "trail_lift", "trail_extra", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "row_locks", "macro_key",
@@ -48,102 +48,103 @@ pub const SHARE_EXTRA_KEYS: &[&str] = &["language", "layout", "show_number_row"]
 pub type StyleSlot = serde_json::Map<String, serde_json::Value>;
 /// Vychozi vzhled profilu 1 (a cele klavesnice po prvni instalaci).
 const FIRST_SLOT_LOOK: &str = r##"{
-    "accent_color": "#6E0615",
-    "alts_color": "#7A0B0B",
+    "accent_color": "#006CFF",
+    "alts_color": "#740000",
     "animations": true,
-    "background_color2": "",
-    "bar_height_dp": 44,
+    "background_color2": "#4C2929",
+    "bar_height_dp": 36,
     "bg_grad_dir": "top",
     "char_outline": true,
-    "char_outline_color": "#000000",
+    "char_outline_color": "#FFFFFF",
     "color2_done": "grad",
     "color2_rest": "grad",
     "color2_swipe": "grad",
     "color2_tap": "grad",
-    "custom_background": "#D3D3D3",
-    "custom_key": "#BBCCD9",
-    "custom_text": "#0094FF",
+    "custom_background": "#949494",
+    "custom_key": "",
+    "custom_text": "#DEDEE4",
     "digit_key_color": "",
     "digit_key_color2": "",
     "digit_key_grad_dir": "top",
     "digit_outline_color": "",
     "digit_outline_color2": "",
-    "digit_text_color": "",
+    "digit_text_color": "#8A0303",
     "digit_text_color2": "",
     "digit_text_grad_dir": "top",
-    "digit_weight": 400,
-    "glow_color": "#71EBFB",
+    "digit_weight": 800,
+    "glow_color": "#020B45",
     "glow_color2": "",
     "glow_style": "neon",
-    "hint_color": "",
-    "hint_percent": 180,
+    "hint_color": "#96FF10",
+    "hint_percent": 131,
     "hover_text_color": "",
     "hover_text_color2": "",
     "key_color2": "",
-    "key_font": "vectroid.ttf",
-    "key_gap_dp": 5,
+    "key_font": "system",
+    "key_gap_dp": 0,
     "key_glow": true,
     "key_grad_dir": "top",
     "key_height_dp": 56,
     "key_hint_pos": "top_right",
-    "key_hint_x": 0.9890000224113464,
-    "key_hint_y": 0.4950000047683716,
+    "key_hint_x": 1.0440000295639038,
+    "key_hint_y": 0.20999999344348907,
     "key_hints": true,
-    "key_label_x": 0.41200000047683716,
-    "key_label_y": 0.4099999964237213,
+    "key_label_x": 0.2759999930858612,
+    "key_label_y": 0.3610000014305115,
     "key_popup": true,
-    "key_radius_dp": 4,
-    "key_shadow": true,
-    "key_text_percent": 196,
+    "key_radius_dp": 22,
+    "key_shadow": false,
+    "key_text_percent": 170,
     "key_width_dp": 48,
-    "label_weight": 400,
+    "label_weight": 500,
     "macro_key": "right",
-    "neon_color": "#6D0202",
+    "neon_color": "#0077FF",
     "neon_color2": "",
     "number_divider": true,
-    "outline_color": "#C0BEBA",
+    "outline_color": "",
     "outline_color2": "",
     "outline_grad_dir": "top",
     "outline_hover_color": "",
     "outline_hover_color2": "",
-    "outline_passed_color": "#F5F5F5",
+    "outline_passed_color": "",
     "outline_passed_color2": "",
-    "outline_tap_color": "#000000",
-    "outline_tap_color2": "#00FF3F",
+    "outline_tap_color": "#FFFFFF",
+    "outline_tap_color2": "",
     "outline_width_dp": 1,
-    "paint_color1": "#6B0024",
-    "paint_color2": "#00E5FF",
-    "paint_color3": "#CAFF00",
+    "paint_color1": "#0080FF",
+    "paint_color2": "#FF5100",
+    "paint_color3": "#6A02E8",
     "paint_color4": "#22C55E",
     "paint_color5": "#FFD60A",
     "paint_color6": "#EC4899",
     "paint_more": false,
-    "passed_text_color": "",
+    "passed_text_color": "#9C9C9C",
     "passed_text_color2": "",
-    "popup_color": "#000000",
-    "row_gap_dp": 8,
-    "row_offsets": [0.028999999165534973, 0.1289999932050705, 0.2290000021457672, 0.3230000138282776, 0.41600000858306885],
+    "popup_color": "#850606",
+    "row_gap_dp": 6,
+    "row_locks": [true, true, true, true, true],
+    "row_offsets": [0.02500000037252903, 0.10199999809265137, 0.17900000512599945, 0.25600001215934753, 0.3330000042915344],
     "special_outline": true,
     "swipe_glow": true,
     "swipe_trail": true,
     "tap_effect": "neon",
-    "tap_text_color": "#D6D5D5",
-    "tap_text_color2": "#178100",
-    "text_color2": "",
+    "tap_text_color": "#000000",
+    "tap_text_color2": "",
+    "text_color2": "#CBE1FF",
     "text_grad_dir": "top",
     "theme": "custom",
-    "trace_key_color": "#DFFF00",
-    "trace_key_color2": "",
-    "trace_outline_color": "#000000",
+    "trace_key_color": "#950202",
+    "trace_key_color2": "#000000",
+    "trace_outline_color": "",
     "trace_outline_color2": "",
-    "trace_text_color": "#000000",
+    "trace_text_color": "#FFFFFF",
     "trace_text_color2": "",
-    "trail_color": "#000000",
-    "trail_color2": "#000000",
-    "trail_extra": "domino",
+    "trail_color": "#FFE400",
+    "trail_color2": "#FF9A00",
+    "trail_extra": "wave",
     "trail_lift": false,
     "trail_style": "pixel",
-    "trail_width_dp": 5
+    "trail_width_dp": 9
 }"##;
 /// Vychozi vzhled profilu 2 (v nabidce pripravenych stylu jako posledni).
 const SECOND_SLOT_LOOK: &str = r##"{
@@ -459,6 +460,9 @@ pub struct Settings {
     /// Tloustka obrysu v dp (1..6).
     pub outline_width_dp: u32,
     pub char_outline: bool,
+    /// Obrys cislic (i bez obrysu pismen) a jeho barva; prazdna = stejna jako u obrysu znaku.
+    pub digit_char_outline: bool,
+    pub digit_char_outline_color: String,
     /// Druha barva po stavech (v klidu, po klepnuti, pri tahu, po uspesnem tahu): "grad" prechod uvnitr klavesy, "next" strida klavesy.
     pub color2_rest: String,
     pub color2_tap: String,
@@ -620,6 +624,8 @@ impl Settings {
             outline_passed_color2: String::new(),
             outline_width_dp: 2,
             char_outline: false,
+            digit_char_outline: false,
+            digit_char_outline_color: String::new(),
             color2_rest: "grad".into(),
             color2_tap: "grad".into(),
             color2_swipe: "next".into(),
@@ -1146,6 +1152,7 @@ impl Settings {
         fix_optional_color(&mut self.trail_color2);
         fix_optional_color(&mut self.glow_color2);
         fix_optional_color(&mut self.char_outline_color);
+        fix_optional_color(&mut self.digit_char_outline_color);
         // Vzdy plati jen jedna stopa: jina stopa vypina zdvih.
         if !["none", "press", "wave", "domino"].contains(&self.trail_extra.as_str()) {
             self.trail_extra = "none".into();
@@ -1925,7 +1932,7 @@ mod tests {
         }
         let s = Settings::first_run();
         assert_eq!(s.style_snapshot(), default_style_slot(0).unwrap());
-        assert_eq!((s.key_font.as_str(), s.trail_color.as_str(), s.trail_extra.as_str()), ("vectroid.ttf", "#000000", "domino"));
+        assert_eq!((s.key_font.as_str(), s.trail_color.as_str(), s.trail_extra.as_str()), ("system", "#FFE400", "wave"));
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
         // chybejici klice ulozeneho souboru se dal doplnuji zakladnimi hodnotami
         assert_eq!(Settings::from_json("{}").unwrap().trail_extra, "none");
@@ -2144,6 +2151,20 @@ mod tests {
             assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
         }
         assert!(!STYLE_KEYS.contains(&"voice_engine"));
+    }
+
+    #[test]
+    fn digit_outline_of_characters_is_validated() {
+        let d = Settings::default();
+        assert!(!d.digit_char_outline && d.digit_char_outline_color.is_empty());
+        let s = Settings::from_json(r##"{"digit_char_outline":true,"digit_char_outline_color":"#00ff00"}"##).unwrap();
+        assert!(s.digit_char_outline);
+        assert_eq!(s.digit_char_outline_color, "#00FF00");
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        assert!(Settings::from_json(r#"{"digit_char_outline_color":"zelena"}"#).unwrap().digit_char_outline_color.is_empty());
+        for key in ["digit_char_outline", "digit_char_outline_color"] {
+            assert!(STYLE_KEYS.contains(&key));
+        }
     }
 
     #[test]
