@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.128 – 2026-12-09
+Ve Slovníku přibylo „?“ se dvěma ukázkami (přidání nového slova a přidání napsaného slova) a ikony plus a mikrofonu v liště mají o 10 % silnější linku.
+
 ## 1.127 – 2026-12-09
 Rychlé volby se z hlavní obrazovky přesunuly úplně nahoru do Vzhledu a rozložení, psaní tahem a gesta z Psaní do Swipe, historie schránky drží 100 položek (bez otazníku u přepínače) a výchozí profil má řady odemčené.
 

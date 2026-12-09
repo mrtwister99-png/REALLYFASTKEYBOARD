@@ -628,4 +628,17 @@
     <string name="waiting_digit_outline">Outline digits</string>
     <string name="waiting_digit_outline_hint">Digits get a thin outline even when the character outline is off.</string>
     <string name="waiting_digit_outline_color">Digit outline color</string>
+    <string name="dict_help_intro1">I. Adding a new word. When the text field is empty, tap the plus in the bar. Type the word and confirm with Enter.</string>
+    <string name="dict_help_intro2">II. Adding a word you typed. Type as usual. Tapping the plus saves the last typed word to the dictionary.</string>
+    <string name="dict_help_word">word</string>
+    <string name="dict_help_prefix">For grandma I have</string>
+    <string name="dict_help_typed">an apple strudel</string>
+    <string name="dict_help_empty">The text field is empty.</string>
+    <string name="dict_help_tap_plus">Tap the plus in the bar.</string>
+    <string name="dict_help_type_word">Type the new word.</string>
+    <string name="dict_help_press_enter">Confirm with Enter.</string>
+    <string name="dict_help_done">The word is saved in the dictionary.</string>
+    <string name="dict_help_writing">You type as usual.</string>
+    <string name="dict_help_tap_plus_written">Now tap the plus.</string>
+    <string name="dict_help_done_written">The last typed word is in the dictionary.</string>
 </resources>

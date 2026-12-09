@@ -83,6 +83,8 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a zvol, zda se vloží **na klik** (klávesa pak ukáže obrázek makra místo znaku),
    nebo **na podržení** (klávesa zůstane, jak je, a v rohu má malý obrázek makra). Na klávesy jde dát nejvýše 16 maker.
 
+**Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nastavení → Slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty.
+
 ## 8. Diktování
 
 Diktování je ve výchozím stavu **vypnuté**. Podržení Enteru nebo mikrofon tě proto nejdřív vezmou do nastavení **Hlas**.

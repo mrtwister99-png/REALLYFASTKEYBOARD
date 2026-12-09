@@ -90,7 +90,7 @@ class IconView(context: Context, private val icon: Int) : View(context) {
     // Schranka a mikrofon jsou obrazky (bile carove ikony); barvi se podle motivu. Nacte se jednou, onDraw nealokuje.
     private val source: android.graphics.Bitmap? = when (icon) {
         CLIPBOARD -> decodeIcon(R.drawable.ic_bar_schranka)
-        MIC -> decodeIcon(R.drawable.ic_nav_hlas)
+        MIC -> decodeIcon(R.drawable.ic_bar_mikrofon)
         else -> null
     }
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)

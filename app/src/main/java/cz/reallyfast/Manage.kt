@@ -134,6 +134,9 @@ class DictionaryActivity : SubScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUp(R.string.sec_dictionary)
+        // Dole misto pro kulate "?", aby neprekryvalo posledni tlacitko.
+        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
+        addHelpButton(getString(R.string.swipe_help_title)) { showDictionaryHelp() }
 
         // Pridani slova
         var box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
