@@ -25,7 +25,7 @@ internal fun SwipeActivity.showSwipeHelp() {
         this, colors,
         listOf(
             getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro), getString(R.string.swipe_help_space_intro),
-            getString(R.string.swipe_help_pinch_intro),
+            getString(R.string.swipe_help_pinch_intro), getString(R.string.swipe_help_fan_intro),
         ),
         { if (it == 1) erase else if (it == 2) select else "" },
     ) { s, demo ->
@@ -33,12 +33,13 @@ internal fun SwipeActivity.showSwipeHelp() {
             0 -> buildWords(s)
             1 -> buildErase(s, erase)
             2 -> buildSelect(s, select)
-            else -> buildPinch(s)
+            3 -> buildPinch(s)
+            else -> buildFan(s)
         }
     }
     showDemoDialog(
-        view, listOf(R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3, R.string.swipe_name_4),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv),
+        view, listOf(R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3, R.string.swipe_name_4, R.string.swipe_name_5),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv, R.string.swipe_help_tab_v),
     )
 }
 
@@ -204,4 +205,52 @@ private fun SwipeActivity.buildPinch(s: DemoStageView) {
     val endMoveAt = growAt + steps * stepMs
     s.at(endMoveAt + 300L) { s.caption.text = getString(R.string.swipe_help_pinch_done) }
     s.endAt = endMoveAt + 2800L
+}
+
+/** Jeden vejir: tah z okraje horni rady dovnitr, vejir se rozvine, prst dojede ke znaku `pick` a po pusteni se znak napise. */
+private fun SwipeActivity.fanRound(s: DemoStageView, t0: Long, left: Boolean, pick: Int): Long {
+    val d = resources.displayMetrics.density
+    val chosen = arrayOf("")
+    s.at(t0) {
+        s.caption.text = getString(if (left) R.string.swipe_help_fan_left else R.string.swipe_help_fan_right)
+        s.posOf(s.edgeKey(left))?.let { s.moveDot(it, t0, 800L) }
+    }
+    val down = t0 + 1100L
+    s.at(down) {
+        val k = s.edgeKey(left)
+        s.tapDot(down)
+        s.pressKey(k, hold = true)
+        s.posOf(k)?.let { s.moveDot((it.first + (if (left) 80f else -80f) * d) to it.second, down, 550L) }
+    }
+    s.at(down + 650L) {
+        s.keyboard.demoFanOpen(left)
+        s.caption.text = getString(R.string.swipe_help_fan_open)
+    }
+    val steps = pick + 1
+    for (i in 0 until steps) {
+        val t = down + 900L + i * 260L
+        s.at(t) {
+            chosen[0] = s.keyboard.demoFanSelect(i)
+            s.fanItemPos(i)?.let { s.moveDot(it, t, 240L) }
+        }
+    }
+    val releaseAt = down + 900L + steps * 260L + 700L
+    s.at(releaseAt - 500L) { s.caption.text = getString(R.string.swipe_help_fan_release) }
+    s.at(releaseAt) {
+        s.releaseKey(s.edgeKey(left))
+        s.field.text = s.field.text + chosen[0]
+        s.keyboard.demoFanClose()
+    }
+    return releaseAt
+}
+
+/** V.: vejir z leveho okraje (znak se vybere a napise), pak z praveho; nakonec poznamka, ze znaky jdou zvolit. */
+private fun SwipeActivity.buildFan(s: DemoStageView) {
+    s.at(0L) { s.moveDot(s.centerPos(), 0L, 1L, jump = true) }
+    val leftEnd = fanRound(s, 300L, true, 2)
+    val rightStart = leftEnd + 1500L
+    s.at(rightStart - 100L) { s.field.text = s.field.text + " " }
+    val rightEnd = fanRound(s, rightStart, false, 1)
+    s.at(rightEnd + 600L) { s.caption.text = getString(R.string.swipe_help_fan_done) }
+    s.endAt = rightEnd + 3600L
 }

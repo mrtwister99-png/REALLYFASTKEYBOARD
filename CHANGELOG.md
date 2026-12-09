@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.144 – 2026-12-09
+Tah z krajní klávesy horní řady (1 a 0, bez řady čísel q a p) po klávesách dovnitř rozvine vějíř pěti znaků (vlevo + × ÷ = %, vpravo ( ) [ ] &), který jde nastavit ve Swipe a vyzkoušet v nové Ukázce V, podržení , a . funguje i po přemapování kláves a na obou stránkách symbolů a Slovník má Ukázku III o přidání předchozího slova.
+
 ## 1.143 – 2026-12-09
 Tah z klávesy smazání nahoru nabídne Zpět a vrátí smazaný text (znak, slovo i to, co smazala guma), podržení , a . ukáže znaky přesně tak, jak je uživatel nastaví v Konfiguraci klávesnice (výchozí čárka -_@/"), ukázka IV ve Swipe mění velikost klávesnice od horního okraje a spodek zůstává dole, kategorie Velikosti a pozice a Barvy jsou bez čísla a jádro má opět stejné číslo verze jako aplikace.
 

@@ -243,6 +243,8 @@ class KeyboardView(context: Context) : View(context) {
         internal const val T_ERASE = 9
         /** Podrzeny mezernik: tah do stran oznacuje text. */
         internal const val T_SELECT = 10
+        /** Vejir znaku z okraje horni rady. */
+        internal const val T_FAN = 11
         /** Podil vlny gumy: nabihani a vydrz (zbytek je vyblednuti), jako u vyplne po slovu. */
         private const val ERASE_IN = 0.5f
         private const val ERASE_HOLD = 0.67f
@@ -1387,6 +1389,12 @@ class KeyboardView(context: Context) : View(context) {
     internal fun clearGlitch(k: Key? = null) {
         for (i in 0 until GLITCH_SLOTS) if (k == null || glitchKeys[i] === k) glitchKeys[i] = null
     }
+    /** Vejir znaku z okraje horni rady: klavesa, strana (levy / pravy), znaky, vybrany a zacatek otevirani. */
+    internal var fanKey: Key? = null
+    internal var fanLeft = true
+    internal var fanChars = ""
+    internal var fanSel = -1
+    internal var fanStart = 0L
     internal var menuKey: Key? = null
     internal var menuSel = -1
     /** Nabidka zustala otevrena po zvednuti prstu - polozka se vybere dalsim klepnutim. */
@@ -2739,6 +2747,7 @@ class KeyboardView(context: Context) : View(context) {
         if (drawPreview(canvas, now)) frameAnimating = true
         drawPopup(canvas)
         drawMenu(canvas)
+        drawFan(canvas)
         if (shiftNeedsFrame) {
             frameAnimating = true
             shiftNeedsFrame = false
@@ -3810,7 +3819,7 @@ class KeyboardView(context: Context) : View(context) {
             MotionEvent.ACTION_POINTER_DOWN -> {
                 // Druhy prst: bud rychle psani dvema palci, nebo pinch.
                 if (e.pointerCount == 2 && secondId == -1 && activeId != -1 &&
-                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU && touchMode != T_ERASE && touchMode != T_SELECT) {
+                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU && touchMode != T_ERASE && touchMode != T_SELECT && touchMode != T_FAN) {
                     val i = e.actionIndex
                     handler.removeCallbacks(longPress)
                     handler.removeCallbacks(repeat)

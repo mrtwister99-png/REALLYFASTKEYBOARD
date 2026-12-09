@@ -700,4 +700,23 @@
     <string name="swipe_help_pinch_shrink">Two fingers apart: bring them together and the keyboard shrinks.</string>
     <string name="swipe_help_pinch_grow">And the other way: spread them apart and the keyboard grows.</string>
     <string name="swipe_help_pinch_done">Lift your fingers and the size stays.</string>
+    <string name="sec_fan">Character fan</string>
+    <string name="fan_hint">Drag inwards from the far-left (far-right) key of the top row to open a fan of characters; lift your finger over one. Works on the basic letters keyboard only. An empty field turns that side off.</string>
+    <string name="fan_left">Left fan (5 characters)</string>
+    <string name="fan_right">Right fan (5 characters)</string>
+    <string name="swipe_name_5">V. Character fan</string>
+    <string name="swipe_help_tab_v">Demo V</string>
+    <string name="swipe_help_fan_intro">Character fan: put a finger on the far-left key of the top row (1, or q if you have no number row) and drag right along the keys. A fan of characters opens: lift your finger over one and it is typed. The same from the right, starting at 0 (or p). The fan opens on the basic letters keyboard only.</string>
+    <string name="swipe_help_fan_left">Drag right from the left edge.</string>
+    <string name="swipe_help_fan_right">And from the right: drag left from the right edge.</string>
+    <string name="swipe_help_fan_open">The fan opens. Move your finger to a character.</string>
+    <string name="swipe_help_fan_release">Lift your finger over a character and it is typed.</string>
+    <string name="swipe_help_fan_done">You can pick any characters you like: in Swipe, in the Character fan section.</string>
+    <string name="dict_name_3">III. Adding the previous word</string>
+    <string name="dict_help_intro3">Did you want to add a word you typed a moment ago? Just tap anywhere in it, or at its end. The word gets underlined, then tap plus as usual. That is it ;)</string>
+    <string name="dict_help_prev_text">I brought a delicious strudel and tea</string>
+    <string name="dict_help_prev_word">strudel</string>
+    <string name="dict_help_prev_tap">Tap anywhere in the word you want to add, or at its end.</string>
+    <string name="dict_help_prev_under">The word is underlined.</string>
+    <string name="dict_help_prev_done">The word is in the dictionary.</string>
 </resources>

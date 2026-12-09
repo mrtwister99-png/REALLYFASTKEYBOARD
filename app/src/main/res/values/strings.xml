@@ -702,4 +702,23 @@
     <string name="swipe_help_pinch_shrink">Dva prsty dál od sebe: přisuň je k sobě, klávesnice se zmenšuje.</string>
     <string name="swipe_help_pinch_grow">A naopak: roztáhni je od sebe, klávesnice se zvětšuje.</string>
     <string name="swipe_help_pinch_done">Pusť prsty a velikost zůstane.</string>
+    <string name="sec_fan">Vějíř znaků</string>
+    <string name="fan_hint">Tah z klávesy úplně vlevo (vpravo) v horní řadě po klávesách dovnitř rozvine vějíř znaků; pusť prst nad znakem. Funguje jen na základní klávesnici s písmeny. Prázdné pole vějíř z té strany vypne.</string>
+    <string name="fan_left">Vějíř zleva (5 znaků)</string>
+    <string name="fan_right">Vějíř zprava (5 znaků)</string>
+    <string name="swipe_name_5">V. Vějíř znaků</string>
+    <string name="swipe_help_tab_v">Ukázka V</string>
+    <string name="swipe_help_fan_intro">Vějíř znaků: polož prst na klávesu úplně vlevo v horní řadě (1, nebo q, když nemáš řadu čísel) a táhni doprava po klávesách. Rozvine se vějíř znaků: pusť prst nad znakem a napíše se. Stejně zprava, od 0 (nebo p). Vějíř jde rozvinout jen na základní klávesnici s písmeny.</string>
+    <string name="swipe_help_fan_left">Z levého okraje táhni doprava.</string>
+    <string name="swipe_help_fan_right">A zprava: z pravého okraje táhni doleva.</string>
+    <string name="swipe_help_fan_open">Rozvine se vějíř znaků. Jeď prstem ke znaku.</string>
+    <string name="swipe_help_fan_release">Pusť prst nad znakem a napíše se.</string>
+    <string name="swipe_help_fan_done">Znaky si můžeš zvolit, jaké chceš: ve Swipe v části Vějíř znaků.</string>
+    <string name="dict_name_3">III. Přidání předchozího slova</string>
+    <string name="dict_help_intro3">Stalo se ti, že sis chtěl přidat slovo, které jsi napsal před chvílí? Jednoduše klikni kamkoliv do něj, nebo na jeho konec. Slovo se podtrhne a pak klasicky klepni na plus. A je to ;)</string>
+    <string name="dict_help_prev_text">Pro tetu mám výborný makovec a čaj</string>
+    <string name="dict_help_prev_word">makovec</string>
+    <string name="dict_help_prev_tap">Klepni kamkoliv do slova, které chceš přidat, nebo na jeho konec.</string>
+    <string name="dict_help_prev_under">Slovo se podtrhne.</string>
+    <string name="dict_help_prev_done">Slovo je ve slovníku.</string>
 </resources>

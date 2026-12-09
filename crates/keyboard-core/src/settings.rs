@@ -385,6 +385,9 @@ pub struct Settings {
     pub gesture_swipe_up_caps: bool,
     pub gesture_swipe_down_hide: bool,
     pub gesture_pinch_resize: bool,
+    /// Znaky vejire z leveho a praveho okraje horni rady (tah po klavesach dovnitr); prazdne = vejir vypnuty.
+    pub fan_left: String,
+    pub fan_right: String,
     // --- schranka ---
     pub clipboard_enabled: bool,
     pub clipboard_ttl_minutes: u32,
@@ -579,6 +582,8 @@ impl Settings {
             gesture_swipe_up_caps: true,
             gesture_swipe_down_hide: true,
             gesture_pinch_resize: true,
+            fan_left: "+×÷=%".into(),
+            fan_right: "()[]&".into(),
             clipboard_enabled: true,
             clipboard_ttl_minutes: 60,
             trail_color: String::new(),
@@ -817,6 +822,8 @@ pub const MAX_KEY_MAP: usize = 64;
 pub const MAX_KEY_ALTS: usize = 64;
 /// Nejvyse tolik variant na klavesu.
 pub const MAX_ALTS_LEN: usize = 12;
+/// Nejvyse tolik znaku ma vejir (z kazde strany).
+pub const MAX_FAN_LEN: usize = 8;
 /// Nejvyse tolik klaves s prirazenym makrem.
 pub const MAX_KEY_MACROS: usize = 16;
 /// Pocet obrazku makra (trol, chocho, dollo, maskot); musi sedet s MacroFaces.COUNT v Kotlinu.
@@ -1019,6 +1026,8 @@ impl Settings {
         if self.voice_silence_ds != 0 {
             self.voice_silence_ds = self.voice_silence_ds.clamp(5, 50);
         }
+        self.fan_left = self.fan_left.chars().filter(|c| !c.is_whitespace() && !c.is_control()).take(MAX_FAN_LEN).collect();
+        self.fan_right = self.fan_right.chars().filter(|c| !c.is_whitespace() && !c.is_control()).take(MAX_FAN_LEN).collect();
         self.key_height_dp = self.key_height_dp.clamp(48, 72);
         self.bar_height_dp = self.bar_height_dp.clamp(36, 64);
         self.keyboard_height_percent = self.keyboard_height_percent.clamp(30, 50);
@@ -2136,13 +2145,24 @@ mod tests {
     /// bud ve `STYLE_KEYS` / `SHARE_EXTRA_KEYS`, nebo tady - jinak test selze (zapomenuty klic ve stylu).
     const NON_STYLE_KEYS: &[&str] = &[
         "auto_capitalize", "auto_diacritics", "auto_replace", "autocorrect", "autosave_style", "clipboard_enabled", "clipboard_ttl_minutes", "correction_receipts",
-        "double_space_to_period", "erase_full_at", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
+        "double_space_to_period", "erase_full_at", "fan_left", "fan_right", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
         "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
         "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
         "settings_version", "show_suggestions", "sound_enabled", "sound_style", "style_slots", "swap_mode_enter",
         "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "vibration_ms",
         "voice_button", "voice_engine", "voice_input", "voice_silence_ds",
     ];
+
+    #[test]
+    fn fan_characters_are_validated() {
+        let d = Settings::default();
+        assert_eq!((d.fan_left.as_str(), d.fan_right.as_str()), ("+×÷=%", "()[]&"));
+        let s = Settings::from_json(r#"{"fan_left":" a b  c123456789 ","fan_right":""}"#).unwrap();
+        assert_eq!(s.fan_left, "abc12345");
+        assert_eq!(s.fan_right, "");
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        assert!(!STYLE_KEYS.contains(&"fan_left"));
+    }
 
     #[test]
     fn voice_engine_is_off_by_default_and_validated() {

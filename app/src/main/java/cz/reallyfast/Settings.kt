@@ -52,6 +52,9 @@ class Settings(val json: JSONObject) {
     val gestureDeleteWord: Boolean get() = json.optBoolean("gesture_delete_word", true)
     /** Hranice plne rychlosti natahovaciho mazani v sirkach klavesy od klavesy smazani. */
     val eraseFullAt: Float get() = json.optDouble("erase_full_at", 4.5).toFloat()
+    /** Znaky vejire z leveho a praveho okraje horni rady (prazdne = vejir vypnuty). */
+    val fanLeft: String get() = json.optString("fan_left", "+×÷=%")
+    val fanRight: String get() = json.optString("fan_right", "()[]&")
     val gesturePinchResize: Boolean get() = json.optBoolean("gesture_pinch_resize", true)
     val clipboardEnabled: Boolean get() = json.optBoolean("clipboard_enabled", true)
 

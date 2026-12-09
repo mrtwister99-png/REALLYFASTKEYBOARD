@@ -23,6 +23,7 @@ import cz.reallyfast.KeyboardView.Companion.BURST_POINTS
 import cz.reallyfast.KeyboardView.Companion.T_BACKSPACE
 import cz.reallyfast.KeyboardView.Companion.T_CONSUMED
 import cz.reallyfast.KeyboardView.Companion.T_ERASE
+import cz.reallyfast.KeyboardView.Companion.T_FAN
 import cz.reallyfast.KeyboardView.Companion.T_MENU
 import cz.reallyfast.KeyboardView.Companion.T_NONE
 import cz.reallyfast.KeyboardView.Companion.T_POPUP
@@ -129,6 +130,7 @@ internal fun KeyboardView.cancelTouch() {
         invalidate()
     }
     if (touchMode == T_SELECT) listener?.onSelectEnd()
+    closeFan()
     // Nabidka drzena prstem po preruseni dotyku nesmi zustat viset.
     if (!menuSticky) closeMenu()
     handler.removeCallbacks(longPress)
@@ -312,10 +314,16 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
                 invalidate()
             }
         }
+        T_FAN -> moveFan(x, y)
         T_TAP -> if (hypot(dx, dy) > slop) {
             moved = true
             handler.removeCallbacks(longPress)
-            if (swipeAllowed && k.isLetter && mode == MODE_LETTERS && RustBridge.settings.swipeEnabled) {
+            if (tryStartFan(k, dx, dy)) {
+                touchMode = T_FAN
+                k.neonAt = 0L
+                endPreview()
+                moveFan(x, y)
+            } else if (swipeAllowed && k.isLetter && mode == MODE_LETTERS && RustBridge.settings.swipeEnabled) {
                 touchMode = T_SWIPE
                 k.neonAt = 0L // pri tahu se klavesa nerozsveti
                 motionStart()
@@ -415,6 +423,7 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
         }
         // Podrzeni bez tahu do strany prepina jazyk az pri pusteni; po oznacovani zustane vyber.
         T_SELECT -> if (cursorMoved) l.onSelectEnd() else l.onSpaceLongPress()
+        T_FAN -> finishFan()
         T_SPACE -> if (!cursorMoved && !longPressFired) {
             val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE
             if (g != RustBridge.ACTION_NONE) l.onGestureAction(g) else l.onKeyTap(k)
@@ -510,8 +519,9 @@ internal fun KeyboardView.onLongPress() {
  * Jine klavesy: null (vodorovna nabidka).
  */
 internal fun KeyboardView.stackAlts(k: Key): String? {
-    if (mode != MODE_LETTERS || k.kind != KIND_CHAR || k.alts.isEmpty()) return null
-    if (k.code != ','.code && k.code != '.'.code) return null
+    // Podle pozice (src), ne podle znaku: plati i po premapovani klaves a na obou strankach symbolu.
+    if (k.kind != KIND_CHAR || k.alts.isEmpty()) return null
+    if (k.src != ','.code && k.src != '.'.code) return null
     val lowest = keys.maxOfOrNull { it.y } ?: return null
     if (k.y < lowest - 1f) return null
     // Znaky a jejich poradi (zdola nahoru) urcuje uzivatel v Konfiguraci klavesnice; vychozi jsou primo v rozlozeni.

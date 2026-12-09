@@ -13,12 +13,19 @@ internal fun DictionaryActivity.showDictionaryHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val view = DemoStageView(
         this, colors,
-        listOf(getString(R.string.dict_help_intro1), getString(R.string.dict_help_intro2)),
-        { if (it == 1) prefix else "" },
+        listOf(getString(R.string.dict_help_intro1), getString(R.string.dict_help_intro2), getString(R.string.dict_help_intro3)),
+        { if (it == 1) prefix else if (it == 2) getString(R.string.dict_help_prev_text) else "" },
     ) { s, demo ->
-        if (demo == 0) buildNewWord(s, word, hint) else buildWrittenWord(s, prefix, typed)
+        when (demo) {
+            0 -> buildNewWord(s, word, hint)
+            1 -> buildWrittenWord(s, prefix, typed)
+            else -> buildPrevWord(s)
+        }
     }
-    showDemoDialog(view, listOf(R.string.dict_name_1, R.string.dict_name_2), listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase))
+    showDemoDialog(
+        view, listOf(R.string.dict_name_1, R.string.dict_name_2, R.string.dict_name_3),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space),
+    )
 }
 
 /** I.: prazdne pole; bod ze stredu pojede na plus, slovo se pise do listy, Enter. */
@@ -119,4 +126,39 @@ private fun DictionaryActivity.buildWrittenWord(s: DemoStageView, prefix: String
         s.caption.text = getString(R.string.dict_help_done_pick)
     }
     s.endAt = plus2 + 3200L
+}
+
+/** III.: veta je napsana, kurzor stoji na jejim konci; klepnuti do drive napsaneho slova ho podtrhne a plus ho prida. */
+private fun DictionaryActivity.buildPrevWord(s: DemoStageView) {
+    val sentence = getString(R.string.dict_help_prev_text)
+    val picked = getString(R.string.dict_help_prev_word)
+    val at = sentence.indexOf(picked).coerceAtLeast(0)
+    val end = at + picked.length
+    s.at(0L) {
+        s.caption.text = getString(R.string.dict_help_prev_tap)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    s.at(300L) { s.moveDot(s.fieldPos(s.field.spanCenterX(at, end)), 300L, 1100L) }
+    val tapAt = 1700L
+    s.at(tapAt) {
+        s.tapDot(tapAt)
+        s.field.cursor = end
+        s.field.underStart = at
+        s.field.underEnd = end
+        s.caption.text = getString(R.string.dict_help_prev_under)
+    }
+    val plusAt = tapAt + 2400L
+    s.at(plusAt - 1100L) {
+        s.caption.text = getString(R.string.dict_help_tap_plus_written)
+        s.moveDot(s.barPos(0), plusAt - 1100L, 1000L)
+    }
+    s.at(plusAt) {
+        s.tapDot(plusAt)
+        s.bar.spinPlus()
+        s.bar.setStatus(getString(R.string.word_added, picked))
+        s.field.underStart = 0
+        s.field.underEnd = 0
+        s.caption.text = getString(R.string.dict_help_prev_done)
+    }
+    s.endAt = plusAt + 3200L
 }

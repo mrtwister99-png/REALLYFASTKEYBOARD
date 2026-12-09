@@ -54,6 +54,11 @@ class SwipeActivity : SettingsScreen() {
         switchRow(box, R.string.gesture_swipe_down_hide, "gesture_swipe_down_hide")
         switchRow(box, R.string.gesture_pinch_resize, "gesture_pinch_resize")
 
+        box = section(container, getString(R.string.sec_fan))
+        hintText(box, getString(R.string.fan_hint))
+        fanRow(box, R.string.fan_left, "fan_left")
+        fanRow(box, R.string.fan_right, "fan_right")
+
         box = section(container, getString(R.string.erase_axis_title))
         hintText(box, getString(R.string.erase_axis_hint))
         val axis = EraseAxisView(this, accentText = text, dim = dim, key = field)
@@ -84,6 +89,37 @@ class SwipeActivity : SettingsScreen() {
         load()
         addHelpButton(getString(R.string.swipe_help_title)) { showSwipeHelp() }
     }
+}
+
+/** Radek se znaky vejiru: popisek a pole (nejvyse 8 znaku, mezery se zahodi, prazdne = vejir z teto strany vypnuty). */
+private fun SwipeActivity.fanRow(box: LinearLayout, labelRes: Int, key: String) {
+    val row = LinearLayout(this)
+    row.gravity = Gravity.CENTER_VERTICAL
+    row.minimumHeight = dp(52f)
+    row.addView(label(getString(labelRes)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    val edit = android.widget.EditText(this)
+    edit.setTextColor(text)
+    edit.setHintTextColor(dim)
+    edit.setSingleLine()
+    edit.filters = arrayOf(android.text.InputFilter.LengthFilter(8))
+    edit.background = rounded(field, dp(10f).toFloat())
+    edit.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+    edit.setText(RustBridge.settings.json.optString(key))
+    var saved = edit.text.toString()
+    edit.addTextChangedListener(object : android.text.TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        override fun afterTextChanged(s: android.text.Editable?) {
+            val v = s?.toString()?.filter { !it.isWhitespace() } ?: ""
+            if (v == saved) return
+            saved = v
+            val j = RustBridge.settings.edit()
+            j.put(key, v)
+            RustBridge.setSettings(j)
+        }
+    })
+    row.addView(edit, LinearLayout.LayoutParams(dp(150f), ViewGroup.LayoutParams.WRAP_CONTENT))
+    box.addView(row, rowParams())
 }
 
 /**

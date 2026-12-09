@@ -227,6 +227,7 @@ Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](road
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `key_map` | `{}` | mapa, nejvýše 64 záznamů | Přemapování kláves: původní znak pozice → znak, který tam je. | 5. Konfigurace klávesnice |
+| `fan_left`, `fan_right` | `+×÷=%`, `()[]&` | až 8 znaků, mezery se zahodí; prázdné = vějíř z dané strany vypnutý | Znaky vějíře: tah z krajní klávesy horní řady po klávesách dovnitř (jen na základní klávesnici s písmeny). | Swipe → Vějíř znaků |
 | `key_alts` | `{}` | mapa, nejvýše 64 záznamů, 12 variant | Znaky pro dlouhý stisk: původní znak pozice → řetězec variant (prázdný = žádné). | 5. Konfigurace klávesnice |
 | `swap_mode_enter` | `false` | zap / vyp | Prohozené pozice ?123/ABC a Enter. | 5. Konfigurace klávesnice (s potvrzením) |
 | `swap_shift_delete` | `false` | zap / vyp | Prohozené pozice Shift (nebo přepínače symbolů) a ⌫. | 5. Konfigurace klávesnice (s potvrzením) |

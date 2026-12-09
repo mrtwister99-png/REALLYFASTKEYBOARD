@@ -58,6 +58,17 @@ internal class DemoField(context: Context, private val colors: MacroTutorialColo
             field = value
             invalidate()
         }
+    /** Podtrzene slovo [underStart, underEnd) (slovo, ke kteremu se pridava ze slovniku); 0..0 = nic. */
+    var underStart = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
+    var underEnd = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
     var bubble: String? = null
         set(value) {
             field = value
@@ -99,6 +110,12 @@ internal class DemoField(context: Context, private val colors: MacroTutorialColo
             canvas.drawPath(selPath, paint)
         }
         l.draw(canvas)
+        if (underEnd > underStart && underEnd <= text.length) {
+            val line = l.getLineForOffset(underStart)
+            val y = l.getLineBottom(line) - 1f * d
+            paint.color = colors.accent
+            canvas.drawRect(l.getPrimaryHorizontal(underStart), y - 2f * d, l.getPrimaryHorizontal(underEnd), y, paint)
+        }
         if ((SystemClock.uptimeMillis() / 450L) % 2L == 0L) {
             val c = cursorIndex()
             val line = l.getLineForOffset(c)
@@ -410,6 +427,8 @@ internal class DemoStageView(
         field.selEnd = 0
         field.bubble = null
         field.cursor = -1
+        field.underStart = 0
+        field.underEnd = 0
         field.text = initial(demo)
         caption.text = ""
     }
@@ -458,6 +477,18 @@ internal class DemoStageView(
         val base = KeyboardView.baseCode(c).toChar().lowercaseChar()
         return keyboard.keys.firstOrNull { it.code == base.code && it.kind == KeyboardView.KIND_CHAR }
     }
+
+    /** Klavesa na levem / pravem okraji horni rady (pro ukazku vejiru). */
+    fun edgeKey(left: Boolean): KeyboardView.Key? {
+        val chars = keyboard.keys.filter { it.kind == KeyboardView.KIND_CHAR }
+        val top = chars.minOfOrNull { it.y } ?: return null
+        val row = chars.filter { kotlin.math.abs(it.y - top) <= 1f }
+        return if (left) row.minByOrNull { it.x } else row.maxByOrNull { it.x }
+    }
+
+    /** Stred znaku `i` v otevrenem vejiri (souradnice sceny). */
+    fun fanItemPos(i: Int): Pair<Float, Float>? =
+        keyboard.demoFanPos(i)?.let { (keyboard.left + it.first) to (group.top + keyboard.top + it.second) }
 
     fun keyOfKind(kind: Int): KeyboardView.Key? = keyboard.keys.firstOrNull { it.kind == kind }
 
