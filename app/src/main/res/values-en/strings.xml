@@ -516,7 +516,7 @@
     <string name="macro_help_label_cmd">Command</string>
     <string name="macro_help_ok">OK</string>
     <string name="macro_help_label_msg">Message</string>
-    <string name="macro_help_chat">Where should I send it? To my e-mail: </string>
+    <string name="macro_help_chat">Hi, please send it to my e-mail. My e-mail is: </string>
     <string name="macro_help_replay">Replay</string>
     <string name="macro_help_close">Close</string>
     <string name="clip_act_phone">Add contact</string>

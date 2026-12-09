@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.125.1 – 2026-12-09
+Nový text zprávy v ukázce makra s e-mailem (česky i anglicky).
+
 ## 1.125 – 2026-12-09
 Ukázky ve Swipe (mýdlo, přerušit, mazání tahem, označování mezerníkem) se stále opakují a přepínače nahoře se jmenují jen Ukázka I, II a III; návod k makrům místo IBANu předvádí makro s e-mailem (/email).
 
