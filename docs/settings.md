@@ -14,10 +14,10 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `language` | `cs+en` | `cs`, `en`, `cs+en` | Jazyk psaní a slovníku. | 0. Rychle; dlouhý stisk mezerníku |
-| `layout` | `qwertz` | `qwertz`, `qwerty` | Rozložení písmen. | 0. Rychle |
-| `show_number_row` | `true` | zap / vyp | Řada čísel nad písmeny. | 0. Rychle |
-| `number_divider` | `true` | zap / vyp | Čára mezi řadou čísel a písmeny (jen když je řada čísel zapnutá). | 0. Rychle |
+| `language` | `cs+en` | `cs`, `en`, `cs+en` | Jazyk psaní a slovníku. | Vzhled → Základní; dlouhý stisk mezerníku |
+| `layout` | `qwertz` | `qwertz`, `qwerty` | Rozložení písmen. | Vzhled → Základní |
+| `show_number_row` | `true` | zap / vyp | Řada čísel nad písmeny. | Vzhled → Rychlé nastavení |
+| `number_divider` | `true` | zap / vyp | Čára mezi řadou čísel a písmeny (jen když je řada čísel zapnutá). | Vzhled → Základní |
 | `macro_key` | `right` | `left`, `right`, `hidden` | Kde je ve spodní řadě tlačítko maker (výchozí vpravo vedle mezerníku); podržením otevře emoji (emoji jsou jen tady; podržení ?123 nabízí schránku a nastavení). Skryté: makra jsou v nastavení a emoji nejdou otevřít. | 1. Rozložení a písmo → III |
 
 ## Psaní a tah
@@ -33,7 +33,7 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `auto_diacritics` | `true` | zap / vyp | Mezerník (nebo interpunkce) za neznámým slovem bez diakritiky ho opraví na jedinou podobu s diakritikou (kdyz → když). Známá a osobní slova se nemění. | Psaní |
 | `correction_receipts` | `true` | zap / vyp | Štítek se samočinnou opravou vpravo nad klávesnicí (5 s), klepnutím se oprava vrátí. | Psaní |
 | `predictions` | `true` | zap / vyp | Predikce dalšího slova. | Psaní |
-| `autosave_style` | `true` | zap / vyp | Automatické ukládání (od 1.82): po změně vzhledu nebo rozložení se po 0,9 s klidu aktuální vzhled sám uloží do vybraného profilu 1–5; při odchodu z obrazovky a při přepnutí profilu se uloží hned. Při nastavování nápovědy (bez uložení) se nic neukládá. Vypnuté: ukládá tlačítko Uložit. Mimo styl. | Vzhled → Rychle |
+| `autosave_style` | `true` | zap / vyp | Automatické ukládání (od 1.82): po změně vzhledu nebo rozložení se po 0,9 s klidu aktuální vzhled sám uloží do vybraného profilu 1–5; při odchodu z obrazovky a při přepnutí profilu se uloží hned. Při nastavování nápovědy (bez uložení) se nic neukládá. Vypnuté: ukládá tlačítko Uložit. Mimo styl. | Vzhled, úplně nahoře |
 | `learn_from_typing` | `true` | zap / vyp | Učení nových slov z psaní. | Psaní |
 | `show_suggestions` | `true` | zap / vyp | Lišta s návrhy nad klávesnicí. | Psaní |
 | `auto_capitalize` | `true` | zap / vyp | Automatická velká písmena podle pole. | Psaní |
@@ -70,7 +70,7 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `keyboard_height_percent` | `38` | 30 – 50 | Celková výška klávesnice v % výšky obrazovky; mění se gestem pinch. | gesto pinch |
 | `key_radius_dp` | `10` | 2 – 22 | Zaoblení kláves (dp). | 1. Rozložení a písmo → I |
 | `key_text_percent` | `100` | 70 – 200 | Velikost znaků na klávesách (%). | 1. Rozložení a písmo → I |
-| `key_font` | `system` | `system` nebo název souboru z `assets/fonts` | Písmo znaků na klávesách i malé nápovědy (bez cesty; neplatný název = systémové). | 0. Rychle |
+| `key_font` | `system` | `system` nebo název souboru z `assets/fonts` | Písmo znaků na klávesách i malé nápovědy (bez cesty; neplatný název = systémové). | Vzhled → Základní |
 | `key_gap_dp` | `5` | 0 – 10 | Vodorovná mezera mezi klávesami (dp). | 1. Rozložení a písmo → I |
 | `row_gap_dp` | `8` | 0 – 16 | Svislá mezera mezi řadami (dp); menší mezera zmenší i celkovou výšku klávesnice (řada = `key_height_dp` + `row_gap_dp` − 8); u starého souboru se odvodí z `key_gap_dp`. | 1. Rozložení a písmo → I |
 | `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a sousední řady se k sobě přiblíží nejvýš o desetinu výšky řady a nikdy o víc než o mezeru `row_gap_dp`, takže se klávesy nepřekryjí. | 1. Rozložení a písmo → III → Upravit polohu řad (patří do profilu 1–5) |
@@ -88,7 +88,7 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `theme` | `dark` | `dark`, `light`, `oled_black`, `custom` | Téma: tmavé, světlé, OLED černé nebo vlastní barvy. | 0. Rychle (hotové styly) |
+| `theme` | `dark` | `dark`, `light`, `oled_black`, `custom` | Téma: tmavé, světlé, OLED černé nebo vlastní barvy. | Vzhled → Rychlé nastavení (připravené styly) |
 | `accent_color` | `#0080FF` | `#RRGGBB` | Accent barva (zvýraznění, Enter, přepínače). | 2. Barvy → I |
 | `custom_background` | `#111113` | `#RRGGBB` | Barva pozadí ve vlastním tématu. | 2. Barvy → I |
 | `custom_key` | prázdné | `#RRGGBB` / prázdné | Barva kláves. Prázdné (Výchozí) = klávesy bez výplně a stínu: kreslí se jen znaky a vrstvy efektů, Enter a Caps Lock mají znak v barvě akcentu. Zvolená barva klávesy vyplní a motiv přepne na vlastní. Číslice vyplní i samotná `digit_key_color`. | 2. Barvy → I |
@@ -101,9 +101,9 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 |---|---|---|---|---|
 | `key_popup` | `true` | zap / vyp | Bublina s písmenem nad stisknutou klávesou. | bez ovládání (jen v profilech a sdíleném designu) |
 | `key_hints` | `true` | zap / vyp | Malé nápovědy znaků pro dlouhý stisk v rozích kláves. | bez ovládání (jen v profilech a sdíleném designu) |
-| `key_shadow` | `true` | zap / vyp | Jemný stín pod klávesami. | 0. Rychle |
+| `key_shadow` | `true` | zap / vyp | Jemný stín pod klávesami. | Vzhled → Základní |
 | `animations` | `true` | zap / vyp | Plynulé animace (stisk, přechody panelů, návrhy). | bez ovládání (jen v profilech a sdíleném designu) |
-| `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫, Enter, tlačítko maker) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | 0. Rychle |
+| `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫, Enter, tlačítko maker) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | Vzhled → Základní |
 | `swipe_trail` | `true` | zap / vyp | Stopa za prstem při tahu. | 4. Swipe → I |
 | `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel` | Vzhled stopy za prstem: čára, čárkovaná, hořící čára nebo pixely. | 4. Swipe → I |
 | `swipe_glow` | `true` | zap / vyp | Rozsvícení kláves při tahu a animace po úspěšném tahu (zapíná se výběrem animace, „Žádná“ ji vypne). | 4. Swipe → I (Žádná = vypnuto) |

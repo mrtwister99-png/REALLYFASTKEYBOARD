@@ -366,6 +366,10 @@ class KeyboardView(context: Context) : View(context) {
         const val SPOT_LINE = 2
         const val SPOT_SHADOW = 3
         const val SPOT_BG = 4
+        /** Blikaji jen svisle strany klaves. */
+        const val SPOT_SIDES = 5
+        /** Blikaji samotne znaky. */
+        const val SPOT_TEXT = 6
         internal const val BURST_MS = 450L
         private const val LABEL_BASE_DP = 19f
         private const val HINT_BASE_DP = 8.7f
@@ -1983,7 +1987,7 @@ class KeyboardView(context: Context) : View(context) {
         frameSpotOn = now < spotUntil
         if (!frameSpotOn && spotCount > 0) spotCount = 0
         if (frameSpotOn) frameAnimating = true
-        if (frameSpotOn && (spotMode == SPOT_FILL || spotMode == SPOT_OUTLINE)) {
+        if (frameSpotOn && (spotMode == SPOT_FILL || spotMode == SPOT_OUTLINE || spotMode == SPOT_SIDES || spotMode == SPOT_TEXT)) {
             // Pri zmene rozmeru klaves se blikajici obdelniky prepocitaji z aktualnich klaves (zmizela-li klavesa, zustane stara poloha).
             val pk = spotPick
             if (pk != null) {
@@ -2277,6 +2281,7 @@ class KeyboardView(context: Context) : View(context) {
             val ttc = if (k.tapTxt != 0) k.tapTxt else tapTextCol
             fg = if (tapF >= 1f) ttc else Theme.blend(fg, ttc, tapF)
         }
+        if (frameSpotOn && spotMode == SPOT_TEXT && !dimKey) fg = Theme.blend(fg, theme.accent, spotAlpha(now))
         if (dimKey) fg = Theme.blend(fg, theme.background, 0.7f)
         // Vybuch: pismeno se zvetsi a zmizi, rozprsknou se jiskry, pak se pismeno znovu narodi (s malym presahem).
         var popTime = -1L

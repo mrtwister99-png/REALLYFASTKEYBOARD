@@ -10,16 +10,14 @@ import android.widget.TextView
 
 /** 0. Rychle: styly, jazyk, rada cislic, oddelovac, jemny stin, obrys specialnich, pisma. */
 internal fun AppearanceActivity.buildFastLevel(box: LinearLayout) {
-    val s = section(box, getString(R.string.sec_fast))
-    presetRow(s)
-    switchRow(s, R.string.autosave_style, "autosave_style", hintRes = R.string.autosave_style_hint)
+    val s = cardBox(box)
     choiceRow(s, R.string.language, "language", listOf("cs", "en", "cs+en"), listOf(getString(R.string.lang_cs), getString(R.string.lang_en), getString(R.string.lang_both)))
     choiceRow(s, R.string.layout, "layout", listOf("qwertz", "qwerty"), listOf("QWERTZ", "QWERTY"))
-    switchRow(s, R.string.show_number_row, "show_number_row")
     switchRow(s, R.string.number_divider, "number_divider", hintRes = R.string.number_divider_hint, dependsOn = "show_number_row")
     switchRow(s, R.string.key_shadow, "key_shadow", hintRes = R.string.key_shadow_hint)
     switchRow(s, R.string.special_outline, "special_outline", hintRes = R.string.special_outline_hint)
-    fontRow(s, R.string.key_font_label)    }
+    fontRow(s, R.string.key_font_label)
+}
 
 /** 1. I. Rozmery. */
 internal fun AppearanceActivity.buildLayoutDims(box: LinearLayout) {

@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.130 – 2026-12-09
+Ve Vzhledu je nahoře samostatně automatické ukládání, pod ním Rychlé nastavení s pěti připravenými styly (fAZT!, Night, Amber, Paper, Sand) a kategorie Základní místo 0. Rychle; náhled bliká i při úpravách v Rychlém nastavení a blikání odpovídá tomu, co se mění.
+
 ## 1.129 – 2026-12-09
 Účtenka opravy je vidět jen jedna a vpravo: nová vyjede zespodu a ta předchozí odjede doprava; v Psaní přibyl vypínač Účtenky oprav.
 

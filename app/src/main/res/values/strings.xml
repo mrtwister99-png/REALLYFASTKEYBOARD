@@ -398,7 +398,7 @@
     <string name="key_editor_macro_click">Klik: %1$s</string>
     <string name="key_editor_macro_hold">Podržení: %1$s</string>
     <string name="word_saved_banner">slovo %1$s je uloženo!</string>
-    <string name="cat_fast">0. Rychle</string>
+    <string name="cat_fast">Základní</string>
     <string name="cat_layout">1. Rozložení a písmo</string>
     <string name="cat_colors">2. Barvy</string>
     <string name="cat_tap_anim">3. Animace po kliknutí</string>
@@ -415,7 +415,6 @@
     <string name="cat_swipe_2">II. Druhá barva čáry a stopa</string>
     <string name="cat_swipe_3">III. Animace po úspěšném tahu</string>
     <string name="cat_keys_hint">Klik na klávesu = úprava písmenka, podržení = makro.</string>
-    <string name="sec_fast">Rychle</string>
     <string name="sec_layout_dims">Rozměry</string>
     <string name="sec_layout_pos">Poloha a tloušťka</string>
     <string name="trail_style_dashed">Čárkovaná</string>
@@ -645,4 +644,5 @@
     <string name="dict_help_done_written">Poslední napsané slovo je ve slovníku.</string>
     <string name="correction_receipts">Účtenky oprav</string>
     <string name="correction_receipts_hint">Po samočinné opravě slova se vpravo nad klávesnicí na 5 s ukáže štítek; klepnutím opravu vrátíš.</string>
+    <string name="sec_quick_setup">Rychlé nastavení</string>
 </resources>

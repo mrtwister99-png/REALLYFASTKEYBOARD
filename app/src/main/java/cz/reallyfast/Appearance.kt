@@ -93,6 +93,9 @@ class AppearanceActivity : SettingsScreen() {
     private lateinit var tabScroll: ScrollView
     internal var extraOpen = false
     private var expandedCat = -1
+    /** Blok Rychle nastaveni: dotyk jeho radku ukaze nahled i bez otevrene kategorie. */
+    private var quickBox: View? = null
+    private var quickPreview = false
     private val catDefs = ArrayList<CatDef>()
     private val catCards = ArrayList<LinearLayout>()
     private val catBodies = ArrayList<LinearLayout>()
@@ -532,8 +535,7 @@ class AppearanceActivity : SettingsScreen() {
 
     override fun onSettingWillUpdate(key: String, value: Any) {
         // Zmizi-li kvuli zmene klavesy (rada cislic, tlacitko), zablikne jejich misto jeste pred zapisem.
-        val removed = (key == "show_number_row" && value == false) ||
-            (key == "macro_key" && value == "hidden")
+        val removed = key == "macro_key" && value == "hidden"
         if (removed) {
             spotFor(key)
             spotDone = key
@@ -553,18 +555,33 @@ class AppearanceActivity : SettingsScreen() {
 
     override fun onSettingTouched(key: String, anchor: View) {
         showTip(key, anchor)
+        // Rychle nastaveni lezi mimo kategorie: nahled se musi nejdriv vysunout, blikne se az potom.
+        val opening = expandedCat < 0 && !quickPreview && inQuick(anchor)
+        if (opening) {
+            quickPreview = true
+            applyImeLayout()
+        }
         if (spotDone == key) {
             spotDone = ""
         } else if (demoKind(key) == DEMO_NONE && key !in NO_SPOT) {
-            spotFor(key)
+            if (opening) preview.postDelayed({ spotFor(key) }, QUICK_OPEN_MS) else spotFor(key)
         }
+    }
+
+    private fun inQuick(v: View): Boolean {
+        var p: Any? = v
+        while (p is View) {
+            if (p === quickBox) return true
+            p = p.parent
+        }
+        return false
     }
 
     /** Skutecna klavesnice otevrena = nahled schovany; jinak je nahled videt, kdyz je rozbalena kategorie, pri testu a pri uprave klavesy. */
     private fun applyImeLayout() {
         if (leaving) return
         val editing = editor != null
-        val want = (testMode || expandedCat >= 0 || editing) && !(imeVisible && !editing)
+        val want = (testMode || expandedCat >= 0 || quickPreview || editing) && !(imeVisible && !editing)
         preview.visibility = if (imeVisible && editing) View.GONE else View.VISIBLE
         slidePreview(want)
     }
@@ -1149,8 +1166,11 @@ class AppearanceActivity : SettingsScreen() {
         catDefs.add(CatDef(R.string.cat_swipe, listOf({ buildSwipe1(it) }, { buildSwipe2(it) }, { buildSwipe3(it) }), roman, showBar = true))
         catDefs.add(CatDef(R.string.cat_keys, listOf { buildCatKeys(it) }, roman, showBar = false))
         catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }, listOf("IV"), showBar = true, locked = !extraOpen))
-        // Uplne nahore par nejcastejsich voleb, pod nimi kategorie; stejne radky jsou i uvnitr kategorii.
-        val quick = cardBox(container)
+        // Uplne nahore samostatne automaticke ukladani, pod nim Rychle nastaveni a az pak kategorie.
+        switchRow(cardBox(container), R.string.autosave_style, "autosave_style", hintRes = R.string.autosave_style_hint)
+        val quick = section(container, getString(R.string.sec_quick_setup), upper = false)
+        quickBox = quick
+        presetRow(quick)
         sliderRow(quick, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
         switchRow(quick, R.string.show_number_row, "show_number_row")
         sliderRow(quick, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
@@ -1255,6 +1275,7 @@ repeat(def.levels.size) {
 
     private fun expandCat(index: Int) {
         for (i in catBodies.indices) { if (i != index) collapseCat(i) }
+        quickPreview = false
         expandedCat = index
         animateArrow(index, true)
         paintCatCard(index)
@@ -1296,6 +1317,7 @@ repeat(def.levels.size) {
         catBodies[index].visibility = View.GONE
         animateArrow(index, false)
         if (expandedCat == index) {
+            quickPreview = false
             expandedCat = -1
             autoTestIfNeeded()
         }
@@ -1426,7 +1448,6 @@ repeat(def.levels.size) {
     private fun demoKind(key: String): Int = when (key) {
         "neon_color", "neon_color2", "tap_effect", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2" -> DEMO_TAP
         "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6" -> DEMO_PAINT
-        "key_font" -> DEMO_FONT
         "key_popup", "popup_color" -> DEMO_POPUP
         "alts_color" -> DEMO_ALTS
         "animations" -> DEMO_PRESS
@@ -1478,14 +1499,22 @@ repeat(def.levels.size) {
             "outline_width_dp", "outline_color" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { true }
             "key_shadow" -> kv.spotShadow()
             "custom_background", "background_color2" -> kv.spotBackground()
-            "show_number_row", "digit_text_color", "digit_key_color", "digit_weight" -> kv.spotKeys { it.isDigit }
+            // Vyska klaves: blikaji jen svisle strany klaves.
+            "key_height_dp" -> kv.spotKeys(mode = KeyboardView.SPOT_SIDES) { true }
+            // Bez rady cislic jsou cislice videt jako napoveda u pismen: blikne tam.
+            "show_number_row" -> if (RustBridge.settings.showNumberRow) kv.spotKeys { it.isDigit }
+                else kv.spotKeys { it.hint.isNotEmpty() && it.hint[0].isDigit() }
+            "digit_text_color", "digit_key_color", "digit_weight" -> kv.spotKeys { it.isDigit }
+            "key_text_percent" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR }
             "layout" -> kv.spotKeys { it.isLetter && (it.code == 'y'.code || it.code == 'z'.code) }
             "language" -> kv.spotKeys { it.kind == KeyboardView.KIND_SPACE }
             "macro_key" -> kv.spotKeys { it.kind == KeyboardView.KIND_MACRO }
             "special_outline" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { it.kind == KeyboardView.KIND_SHIFT || it.kind == KeyboardView.KIND_MODE || it.kind == KeyboardView.KIND_BACKSPACE || it.kind == KeyboardView.KIND_EMOJI || it.kind == KeyboardView.KIND_MACRO || it.kind == KeyboardView.KIND_ENTER }
             "accent_color" -> kv.spotKeys { it.kind == KeyboardView.KIND_ENTER || it.kind == KeyboardView.KIND_SHIFT }
             "hint_color", "hint_percent", "key_hints" -> kv.spotKeys { it.hint.isNotEmpty() }
-            "key_font", "key_text_percent", "label_weight" -> kv.spotKeys { it.kind == KeyboardView.KIND_CHAR }
+            "label_weight" -> kv.spotKeys { it.kind == KeyboardView.KIND_CHAR }
+            // Pismo neblika.
+            "key_font" -> return
             else -> kv.spotKeys { true }
         }
     }
@@ -1556,8 +1585,10 @@ repeat(def.levels.size) {
         const val DEMO_FONT = 9
 
         /** Plynule meneny rozmer: pri tazeni posuvniku klavesy neblikaji (zmena je videt sama). */
+        /** Doba vysunuti nahledu, nez ma smysl v nem blikat. */
+        const val QUICK_OPEN_MS = 360L
         val NO_SPOT: Set<String> = setOf(
-            "key_height_dp", "bar_height_dp", "key_width_dp", "key_text_percent", "hint_percent",
+            "preset", "bar_height_dp", "key_width_dp", "hint_percent",
             "key_radius_dp", "key_gap_dp", "row_gap_dp",
         )
 

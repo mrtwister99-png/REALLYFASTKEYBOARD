@@ -88,15 +88,12 @@ abstract class SettingsScreen : BaseScreen() {
         /** Jak casto se behem tazeni ve vyberu barvy zapisuje. */
         private const val LIVE_COLOR_MS = 60L
         val PRESETS = listOf(
-            Preset("Graphite", "#101012", "#2A2A30", "#F5F5F7", "#0080FF"),
+            // Prvni dva nacitaji cely vychozi vzhled profilu 1 a 2, ostatni jen barvy.
+            Preset("fAZT!", "#949494", "", "#DEDEE4", "#006CFF", slot = 0),
+            Preset("Night", "#446169", "#4316A1", "#29DCAC", "#7F4FB2", slot = 1),
             Preset("Amber", "#101012", "#2A2A30", "#F5F5F7", "#F59E0B"),
             Preset("Paper", "#E6E8EC", "#FFFFFF", "#15151A", "#2563EB"),
-            Preset("OLED", "#000000", "#17171A", "#F5F5F7", "#22D3EE"),
-            Preset("Midnight", "#0B1220", "#1B2740", "#E6EDF7", "#60A5FA"),
-            Preset("Forest", "#0F1A14", "#1E3328", "#E8F3EC", "#34D399"),
             Preset("Sand", "#EFE7DA", "#FBF7F0", "#2B241B", "#C2410C"),
-            Preset("Rose", "#1A1114", "#33202A", "#F8E9EE", "#FB7185"),
-            Preset("Night", "#446169", "#4316A1", "#29DCAC", "#7F4FB2", slot = 1),
         )
         /** Klice tri barev motivu: pri zmene se motiv prepne na "custom" (viz writeColor). */
         val THEME_COLOR_KEYS = listOf("custom_background", "custom_key", "custom_text")
@@ -830,7 +827,8 @@ abstract class SettingsScreen : BaseScreen() {
             val col = LinearLayout(this)
             col.orientation = LinearLayout.VERTICAL
             col.gravity = Gravity.CENTER_HORIZONTAL
-            val colors = Theme.of(Theme.parse(p.bg, 0), Theme.parse(p.key, 0), Theme.parse(p.text, 0), Theme.parse(p.accent, 0))
+            // Styl bez vyplne klaves ma v miniature jen naznacene klavesy.
+            val colors = Theme.of(Theme.parse(p.bg, 0), Theme.parse(p.key.ifEmpty { "#A8A8AE" }, 0), Theme.parse(p.text, 0), Theme.parse(p.accent, 0))
             val tile = PresetTile(this, colors)
             tile.contentDescription = p.name
             tiles.add(tile)
@@ -840,8 +838,10 @@ abstract class SettingsScreen : BaseScreen() {
                 it.setPadding(0, dp(5f), 0, 0)
             })
             col.setOnClickListener {
+                // Obrazovka muze po vyberu stylu ukazat nahled.
                 if (p.slot >= 0) {
                     RustBridge.loadDefaultStyle(p.slot)
+                    onSettingTouched("preset", col)
                     return@setOnClickListener
                 }
                 val j = RustBridge.settings.edit()
@@ -858,6 +858,7 @@ abstract class SettingsScreen : BaseScreen() {
                 j.put("glow_color", p.accent)
                 for (k in arrayOf("neon_color2", "glow_color2", "trail_color", "trail_color2")) j.put(k, "")
                 RustBridge.setSettings(j)
+                onSettingTouched("preset", col)
             }
             val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             if (i > 0) lp.leftMargin = dp(10f)

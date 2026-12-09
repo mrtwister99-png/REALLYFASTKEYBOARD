@@ -106,7 +106,8 @@ posílat na internet. Odchází jen zvuk, nic z napsaného textu ani uložených
 Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod ní jezdí seznam kategorií. Po rozbalení kategorie **plynule vyjede dole živý náhled** klávesnice,
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
-- **0. Rychle**: hotové styly (vždy s neonem v barvě akcentu), automatické ukládání, jazyk, rozložení, řada čísel, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
+- Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
+- **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
 - **1. Rozložení a písmo**: I rozměry (šířka kláves „Výchozí“ = roztáhnou se samy), II poloha a tloušťka písma, III spodní řada a posun řad.
 - **2. Barvy**: I první barvy, II druhé barvy, III barvy číslic.
 - **3. Animace po kliknutí**: I výběr efektu a barvy, II znak, obrys a druhá barva efektu, III druhá barva obrysu a znaku.
@@ -114,7 +115,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 - **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách.
 - **IV** je poslední, zamčená kategorie.
 
-**Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *0. Rychle*.
+**Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *Základní*.
 
 **Živé ukázky:** klepneš-li na libovolný řádek nastavení, vyskočí krátká **nápověda** a v náhledu **zabliká v barvě akcentu** to, čeho se nastavení týká (řada čísel, Y a Z, mezerník,
 spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. U animací po klepnutí a po tahu se v náhledu napíše slovo (většinou FAZT nebo ahoj).
@@ -126,7 +127,7 @@ Pod nimi jsou čtvercová tlačítka s profily **1 2 3 4 5**. V kategoriích 0�
 Dokud je neupravíš, má profil 1 výchozí vzhled a profily 2–5 stejný vzhled s jednou jinou barvou a základními efekty. Vybraný profil se pamatuje i po zavření obrazovky.
 
 - **Výběr profilu** ho rovnou načte. Má-li aktuální profil neuložené změny, aplikace se zeptá, zda ho opravdu změnit bez uložení.
-- **Automatické ukládání** (*0. Rychle*, ve výchozím stavu zapnuté) ukládá změny vzhledu i rozložení samo do vybraného profilu po chvíli klidu; vypnuté: ukládáš tlačítkem **Uložit**.
+- **Automatické ukládání** (úplně nahoře, ve výchozím stavu zapnuté) ukládá změny vzhledu i rozložení samo do vybraného profilu po chvíli klidu; vypnuté: ukládáš tlačítkem **Uložit**.
 - **Obnovit profil** načte po potvrzení výchozí vzhled. Uložený profil se změní až tlačítkem Uložit nebo další úpravou.
 - Profily ukládají vzhled a rozměry, ne jazyk, makra ani přemapování kláves. Jsou i v záloze.
 

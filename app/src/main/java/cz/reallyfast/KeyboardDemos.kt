@@ -18,6 +18,8 @@ import cz.reallyfast.KeyboardView.Companion.SPOT_MS
 import cz.reallyfast.KeyboardView.Companion.SPOT_SHADOW
 import cz.reallyfast.KeyboardView.Companion.T_NONE
 import cz.reallyfast.KeyboardView.Companion.baseCode
+import cz.reallyfast.KeyboardView.Companion.SPOT_SIDES
+import cz.reallyfast.KeyboardView.Companion.SPOT_TEXT
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.PI
 import kotlin.math.cos
@@ -109,7 +111,7 @@ internal fun KeyboardView.inSpot(x: Float, y: Float): Boolean {
 }
 
 internal fun KeyboardView.drawSpot(canvas: Canvas, now: Long, radius: Float) {
-    if (spotMode == SPOT_SHADOW || spotMode == SPOT_BG) return
+    if (spotMode == SPOT_SHADOW || spotMode == SPOT_BG || spotMode == SPOT_TEXT) return
     val a = spotAlpha(now)
     if (a <= 0f) return
     val col = theme.accent and 0x00FFFFFF
@@ -119,6 +121,11 @@ internal fun KeyboardView.drawSpot(canvas: Canvas, now: Long, radius: Float) {
     ghostPaint.strokeWidth = 2.5f * density
     for (i in 0 until spotCount) {
         rect.set(spotRects[i * 4], spotRects[i * 4 + 1], spotRects[i * 4 + 2], spotRects[i * 4 + 3])
+        if (spotMode == SPOT_SIDES) {
+            canvas.drawLine(rect.left, rect.top, rect.left, rect.bottom, ghostPaint)
+            canvas.drawLine(rect.right, rect.top, rect.right, rect.bottom, ghostPaint)
+            continue
+        }
         if (spotMode == SPOT_FILL || spotMode == SPOT_LINE) canvas.drawRoundRect(rect, r, r, fill)
         if (spotMode != SPOT_LINE) canvas.drawRoundRect(rect, r, r, ghostPaint)
     }

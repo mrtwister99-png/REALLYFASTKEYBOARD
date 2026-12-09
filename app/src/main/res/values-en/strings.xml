@@ -398,7 +398,7 @@
     <string name="key_editor_macro_click">Tap: %1$s</string>
     <string name="key_editor_macro_hold">Hold: %1$s</string>
     <string name="word_saved_banner">word %1$s saved!</string>
-    <string name="cat_fast">0. Quick</string>
+    <string name="cat_fast">Basics</string>
     <string name="cat_layout">1. Layout &amp; font</string>
     <string name="cat_colors">2. Colors</string>
     <string name="cat_tap_anim">3. Tap animation</string>
@@ -415,7 +415,6 @@
     <string name="cat_swipe_2">II. Second line color and trace</string>
     <string name="cat_swipe_3">III. Animation after a successful swipe</string>
     <string name="cat_keys_hint">Tap a key = edit letter, hold = macro.</string>
-    <string name="sec_fast">Quick</string>
     <string name="sec_layout_dims">Dimensions</string>
     <string name="sec_layout_pos">Position &amp; weight</string>
     <string name="trail_style_dashed">Dashed</string>
@@ -643,4 +642,5 @@
     <string name="dict_help_done_written">The last typed word is in the dictionary.</string>
     <string name="correction_receipts">Correction receipts</string>
     <string name="correction_receipts_hint">After a word is corrected automatically, a label appears on the right above the keyboard for 5 s; tap it to undo.</string>
+    <string name="sec_quick_setup">Quick settings</string>
 </resources>

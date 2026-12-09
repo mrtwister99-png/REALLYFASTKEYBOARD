@@ -209,7 +209,7 @@ abstract class BaseScreen : Activity() {
         return cardBox(parent)
     }
 
-    protected fun cardBox(parent: LinearLayout): LinearLayout {
+    internal fun cardBox(parent: LinearLayout): LinearLayout {
         val box = LinearLayout(this)
         box.orientation = LinearLayout.VERTICAL
         box.background = rounded(card, dp(16f).toFloat())
