@@ -9,13 +9,13 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.124** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 259 testy Rustu
+**Stav:** verze **1.125** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 259 testy Rustu
 a 48 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
 
-**Diktování (větev `whisper`, na zkoušku):** ve výchozím stavu je vypnuté. V nastavení Hlas se vybírá offline model Whisper nebo služba telefonu.
+**Diktování:** ve výchozím stavu je vypnuté. V nastavení Hlas se vybírá offline model Whisper nebo služba telefonu.
 Model není v APK: uživatel si ho stáhne prohlížečem (base asi 60 MB, small asi 190 MB) a načte ze souboru. Nativní knihovna se překládá
 z `app/src/main/cpp` (whisper.cpp v1.9.6), k sestavení je potřeba NDK 27.1 a CMake 3.22.1 z Android SDK.
 

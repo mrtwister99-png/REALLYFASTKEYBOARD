@@ -22,7 +22,7 @@ internal class SwipeTutorialTexts(
 /**
  * Tri samostatne ukazky: I. psani tahem se zastavenim na pismenu (diakritika, zdvojene pismeno), II. natahovaci
  * mazani a vraceni textu, III. oznacovani mezernikem. Stranky: 0 uvod I, 1 a 2 slova, 3 uvod II, 4 mazani,
- * 5 uvod III, 6 veta, 7 odstavec. Po dohrani stranka zustane stat,
+ * 5 uvod III, 6 veta, 7 odstavec. Ukazky (slova, mazani, mezernik) se stale opakuji, uvody po dopsani zustanou stat;
  * dal se jde tlacitkem Pokracovat (v dialogu). Pri kresleni se nealokuje.
  */
 @SuppressLint("ViewConstructor")
@@ -38,6 +38,8 @@ internal class SwipeTutorialView(
     private val rect = RectF()
     private var startAt = 0L
     private var finished = false
+    /** Dohrani stranky uz bylo ohlaseno (opakovana ukazka ho hlasi jen poprve). */
+    private var announced = false
     /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
     var onFinished: (() -> Unit)? = null
     private val announce = Runnable { onFinished?.invoke() }
@@ -163,6 +165,7 @@ internal class SwipeTutorialView(
         removeCallbacks(announce)
         startAt = SystemClock.uptimeMillis()
         finished = false
+        announced = false
         invalidate()
     }
 
@@ -221,10 +224,18 @@ internal class SwipeTutorialView(
             6 -> SELECT_FROM_MS + sentenceWords * SENTENCE_STEP_MS + 2200L
             else -> SELECT_FROM_MS + wordStarts.size * PARAGRAPH_STEP_MS + 2200L
         }
-        val t = if (finished) end else SystemClock.uptimeMillis() - startAt
-        if (t >= end && !finished) {
-            finished = true
+        // Uvody (psany text) se neopakuji.
+        val loops = page != 0 && page != SECOND_PART && page != THIRD_PART
+        var t = if (finished) end else SystemClock.uptimeMillis() - startAt
+        if (t >= end && !announced) {
+            announced = true
             post(announce)
+        }
+        if (!loops) {
+            if (t >= end) finished = true
+        } else if (t >= end + LOOP_PAUSE_MS) {
+            startAt = SystemClock.uptimeMillis()
+            t = 0L
         }
         paint.style = Paint.Style.FILL
         paint.color = col.bg
@@ -453,6 +464,8 @@ internal class SwipeTutorialView(
         const val SECOND_PART = 3
         /** Prvni stranka treti ukazky (mezernik). */
         const val THIRD_PART = 5
+        /** Jak dlouho zustane videt vysledek, nez se ukazka rozehraje znovu. */
+        private const val LOOP_PAUSE_MS = 600L
         private const val PRESS_MS = 600L
         private const val HOLD_END_MS = 1300L
         private const val SELECT_FROM_MS = 1800L

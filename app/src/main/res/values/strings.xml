@@ -29,7 +29,7 @@
     <string name="macro_edit">Upravit makro</string>
     <string name="macro_name">Název (zobrazí se v nabídce)</string>
     <string name="macro_text">Text, který se vloží</string>
-    <string name="macro_shortcut">Příkaz (volitelné, např. /iban)</string>
+    <string name="macro_shortcut">Příkaz (volitelné, např. /email)</string>
     <string name="macro_save_failed">Makro se nepodařilo uložit (prázdný text nebo příliš mnoho maker)</string>
     <string name="save">Uložit</string>
     <string name="dictionary_open">Osobní slovník</string>
@@ -504,10 +504,10 @@
     <string name="sound_style_2">Zvuk 2</string>
     <string name="macro_help_cd">Jak vytvořit makro</string>
     <string name="macro_help_title">Jak na makra</string>
-    <string name="macro_help_intro">Makro je kousek textu, který klávesnice vloží za tebe: třeba číslo účtu, adresu nebo pozdrav. Každé makro má název, text a volitelný příkaz. Nejdřív ti ukážu, jak ho vytvoříš, a pak, jak ho používáš.</string>
+    <string name="macro_help_intro">Makro je kousek textu, který klávesnice vloží za tebe: třeba e-mail, adresu nebo pozdrav. Každé makro má název, text a volitelný příkaz. Nejdřív ti ukážu, jak ho vytvoříš, a pak, jak ho používáš.</string>
     <string name="macro_help_s1">1. Do názvu napiš, o co jde.</string>
     <string name="macro_help_s2">2. Do textu napiš to, co se má vložit.</string>
-    <string name="macro_help_s3">3. Příkaz je krátké slovo, kterým makro zavoláš. Začni ho lomítkem, třeba /iban.</string>
+    <string name="macro_help_s3">3. Příkaz je krátké slovo, kterým makro zavoláš. Začni ho lomítkem, třeba /email.</string>
     <string name="macro_help_s4">4. Potvrď tlačítkem OK.</string>
     <string name="macro_help_use">Teď ho použij: kdekoli napiš svůj příkaz a dej mezeru…</string>
     <string name="macro_help_done">…a příkaz se změnil na uložený text. Takhle to funguje ve všech aplikacích.</string>
@@ -516,7 +516,7 @@
     <string name="macro_help_label_cmd">Příkaz</string>
     <string name="macro_help_ok">OK</string>
     <string name="macro_help_label_msg">Zpráva</string>
-    <string name="macro_help_chat">Pošli mi číslo účtu, tady máš můj IBAN: </string>
+    <string name="macro_help_chat">Kam ti to mám poslat? Na můj e-mail: </string>
     <string name="macro_help_replay">Znovu</string>
     <string name="macro_help_close">Zavřít</string>
     <string name="clip_act_phone">Do kontaktů</string>
@@ -532,7 +532,7 @@
     <string name="clip_tab_emails">E-maily</string>
     <string name="clip_tab_phones">Telefony</string>
     <string name="clip_tab_numbers">Čísla</string>
-    <string name="macro_help_result">Makro je uložené. Má název IBAN, text s číslem účtu a příkaz /iban, kterým ho zavoláš.</string>
+    <string name="macro_help_result">Makro je uložené. Má název E-mail, text s adresou a příkaz /email, kterým ho zavoláš.</string>
     <string name="macro_help_next">Pokračovat</string>
     <string name="macro_help_finish">Hotovo</string>
     <string name="swipe_open">Swipe</string>
@@ -543,9 +543,9 @@
     <string name="clip_paste_cd">Vložit %1$s</string>
     <string name="calc_copy_cd">Zkopírovat %1$s</string>
     <string name="swipe_count_badge">(%1$d)</string>
-    <string name="swipe_help_tab_write">I · Háčky, čárky, dvě písmena</string>
-    <string name="swipe_help_tab_erase">II · Mazání tahem</string>
-    <string name="swipe_help_tab_space">III · Mezerník = text</string>
+    <string name="swipe_help_tab_write">Ukázka I</string>
+    <string name="swipe_help_tab_erase">Ukázka II</string>
+    <string name="swipe_help_tab_space">Ukázka III</string>
     <string name="swipe_help_space_intro">Mezerníkem označíš text: podrž ho, dokud nezavibruje, a táhni doleva nebo doprava. Od kurzoru se na tu stranu po slovech označuje, dokud držíš.</string>
     <string name="swipe_help_space_hold">Podrž mezerník a pak táhni doleva.</string>
     <string name="swipe_help_space_select">Slovo po slově – takhle označíš celou větu.</string>

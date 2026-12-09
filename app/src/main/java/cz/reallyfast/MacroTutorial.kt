@@ -11,7 +11,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/** Texty ukazky (preklad se bere ze strings.xml); priklad IBAN, text a prikaz jsou zamerne vymyslene. */
+/** Texty ukazky (preklad se bere ze strings.xml); priklad s e-mailem, text i prikaz jsou zamerne vymyslene. */
 internal class MacroTutorialTexts(
     val intro: String, val step1: String, val step2: String, val step3: String, val step4: String, val result: String,
     val use: String, val done: String, val labelName: String, val labelText: String, val labelCmd: String,
@@ -22,8 +22,8 @@ internal class MacroTutorialTexts(
 internal class MacroTutorialColors(val bg: Int, val card: Int, val field: Int, val text: Int, val dim: Int, val accent: Int)
 
 /**
- * Navod k makrum ve trech strankach: 0 = co makro je, 1 = jak se vytvori (napodobeny formular: Nazev IBAN,
- * Text s cislem uctu, Prikaz /iban, OK), 2 = jak se pouzije (v napodobene zprave se /iban po mezere promeni v text).
+ * Navod k makrum ve trech strankach: 0 = co makro je, 1 = jak se vytvori (napodobeny formular: Nazev E-mail,
+ * Text s adresou, Prikaz /email, OK), 2 = jak se pouzije (v napodobene zprave se /email po mezere promeni v text).
  * Kazda stranka se napise a po dohrani zustane stat; dal se jde tlacitkem Pokracovat (v dialogu). Bez alokace pri kresleni.
  */
 @SuppressLint("ViewConstructor")
@@ -119,9 +119,9 @@ internal class MacroTutorialView(
 
     /** Vymyslena data ukazky (nejsou to zadne skutecne udaje). */
     private class Example {
-        val name = "IBAN"
-        val body = "CZ00 0123 4567 8901 2345 6789"
-        val command = "/iban"
+        val name = "E-mail"
+        val body = "tomovnice@klavesnice.cz"
+        val command = "/email"
     }
 
     private val labels = arrayOf(tx.labelName, tx.labelText, tx.labelCmd)

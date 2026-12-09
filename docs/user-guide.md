@@ -77,8 +77,8 @@ Každé gesto jde vypnout v nastavení *Psaní*.
 
 Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 
-1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/iban`) a **obrázek** makra (jeden ze čtyř). Kulaté **?** vpravo dole ukáže animovaný návod.
-2. **Vložení:** klepni na tlačítko maker (s maskotem) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/iban` + mezera → číslo účtu, `mfg` + mezera → „S pozdravem“).
+1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`) a **obrázek** makra (jeden ze čtyř). Kulaté **?** vpravo dole ukáže animovaný návod.
+2. **Vložení:** klepni na tlačítko maker (s maskotem) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
 3. V textu můžeš použít `{datum}` a `{cas}`, které se při vložení nahradí aktuálním datem a časem.
 4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a zvol, zda se vloží **na klik** (klávesa pak ukáže obrázek makra místo znaku),
    nebo **na podržení** (klávesa zůstane, jak je, a v rohu má malý obrázek makra). Na klávesy jde dát nejvýše 16 maker.
@@ -163,7 +163,7 @@ Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se míst
 
 ## Označování textu mezerníkem
 
-Ukázku najdeš v *Nastavení → Swipe → ? → III · Mezerník = text*.
+Ukázku najdeš v *Nastavení → Swipe → ? → Ukázka III*.
 
 Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni doleva nebo doprava: od kurzoru se na tu stranu po slovech označuje text, dokud prst
 držíš. Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu

@@ -2,8 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.125 – 2026-12-09
+Ukázky ve Swipe (mýdlo, přerušit, mazání tahem, označování mezerníkem) se stále opakují a přepínače nahoře se jmenují jen Ukázka I, II a III; návod k makrům místo IBANu předvádí makro s e-mailem (/email).
+
 ## 1.124 – 2026-12-09
-Zkušebně na větvi whisper: diktování je ve výchozím stavu vypnuté a v nastavení Hlas se vybírá offline model Whisper (uživatel si ho sám stáhne a načte ze souboru) nebo služba telefonu; Vosk a přibalený model jsou pryč.
+Diktování je ve výchozím stavu vypnuté a v nastavení Hlas se vybírá offline model Whisper (uživatel si ho sám stáhne a načte ze souboru) nebo služba telefonu; Vosk a přibalený model jsou pryč.
 
 ## 1.123 – 2026-12-09
 Offline diktování už neskončí po první krátké pauze, řídí se nastaveným tichem před koncem a výchozí ticho se prodloužilo na 3 s.

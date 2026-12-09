@@ -33,7 +33,7 @@
     <string name="macro_edit">Edit macro</string>
     <string name="macro_name">Name (shown in the menu)</string>
     <string name="macro_text">Text to insert</string>
-    <string name="macro_shortcut">Command (optional, e.g. /iban)</string>
+    <string name="macro_shortcut">Command (optional, e.g. /email)</string>
     <string name="macro_save_failed">Could not save the macro (empty text or too many macros)</string>
     <string name="save">Save</string>
     <string name="dictionary_open">Personal dictionary</string>
@@ -504,10 +504,10 @@
     <string name="sound_style_2">Sound 2</string>
     <string name="macro_help_cd">How to create a macro</string>
     <string name="macro_help_title">How macros work</string>
-    <string name="macro_help_intro">A macro is a piece of text the keyboard types for you: an account number, an address or a greeting. Every macro has a name, a text and an optional command. First I\'ll show you how to create one, then how to use it.</string>
+    <string name="macro_help_intro">A macro is a piece of text the keyboard types for you: an e-mail, an address or a greeting. Every macro has a name, a text and an optional command. First I\'ll show you how to create one, then how to use it.</string>
     <string name="macro_help_s1">1. Type what it is into the name.</string>
     <string name="macro_help_s2">2. Type the text to insert.</string>
-    <string name="macro_help_s3">3. The command is a short word that calls the macro. Start it with a slash, like /iban.</string>
+    <string name="macro_help_s3">3. The command is a short word that calls the macro. Start it with a slash, like /email.</string>
     <string name="macro_help_s4">4. Confirm with OK.</string>
     <string name="macro_help_use">Now use it: type your command anywhere and press space…</string>
     <string name="macro_help_done">…and the command turned into the saved text. It works like this in every app.</string>
@@ -516,7 +516,7 @@
     <string name="macro_help_label_cmd">Command</string>
     <string name="macro_help_ok">OK</string>
     <string name="macro_help_label_msg">Message</string>
-    <string name="macro_help_chat">Send me your account number, here you go: </string>
+    <string name="macro_help_chat">Where should I send it? To my e-mail: </string>
     <string name="macro_help_replay">Replay</string>
     <string name="macro_help_close">Close</string>
     <string name="clip_act_phone">Add contact</string>
@@ -532,7 +532,7 @@
     <string name="clip_tab_emails">Emails</string>
     <string name="clip_tab_phones">Phones</string>
     <string name="clip_tab_numbers">Numbers</string>
-    <string name="macro_help_result">The macro is saved. It is named IBAN, has the account number as text and the command /iban to call it.</string>
+    <string name="macro_help_result">The macro is saved. It is named E-mail, has the address as text and the command /email to call it.</string>
     <string name="macro_help_next">Continue</string>
     <string name="macro_help_finish">Done</string>
     <string name="swipe_open">Swipe</string>
@@ -543,9 +543,9 @@
     <string name="clip_paste_cd">Paste %1$s</string>
     <string name="calc_copy_cd">Copy %1$s</string>
     <string name="swipe_count_badge">(%1$d)</string>
-    <string name="swipe_help_tab_write">I · Accents and double letters</string>
-    <string name="swipe_help_tab_erase">II · Swipe to delete</string>
-    <string name="swipe_help_tab_space">III · Space = text</string>
+    <string name="swipe_help_tab_write">Demo I</string>
+    <string name="swipe_help_tab_erase">Demo II</string>
+    <string name="swipe_help_tab_space">Demo III</string>
     <string name="swipe_help_space_intro">Select text with the space bar: hold it until it vibrates, then drag left or right. Words get selected from the cursor in that direction while you hold.</string>
     <string name="swipe_help_space_hold">Hold the space bar, then drag left.</string>
     <string name="swipe_help_space_select">Word by word – this selects a whole sentence.</string>
