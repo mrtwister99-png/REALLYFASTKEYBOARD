@@ -59,7 +59,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 |---|---|
 | tah vlevo z ⌫ | smaže slovo |
 | tah z krajní klávesy horní řady (1/q vlevo, 0/p vpravo) po klávesách dovnitř | rozvine vějíř znaků, pusť prst nad znakem (znaky nastavíš ve Swipe) |
-| tah nahoru z ⌫ | nabídne **Zpět** a vrátí naposledy smazaný text (jen v paměti, v heslech ne) |
+| podržet Shift + klepnout na ⌫ druhým prstem | **Zpět**: vrátí naposledy smazaný text (jen v paměti, v heslech ne) |
 | tah po mezerníku | posouvá kurzor (rychlý švih = o slovo) |
 | podržený mezerník + tah do strany | označuje text po slovech |
 | rychlý švih nahoru | Caps |

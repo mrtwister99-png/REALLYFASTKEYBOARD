@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
 import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
@@ -17,8 +18,8 @@ import kotlin.math.sin
 // pusteni nad znakem ho napise. Jen na vychozich pismenech (v symbolech se nerozvinuje). Kresleni nealokuje.
 
 private const val FAN_OPEN_MS = 170f
-private const val FAN_A0 = 8f
-private const val FAN_A1 = 82f
+private const val FAN_A0 = -6f
+private const val FAN_A1 = 78f
 private const val FAN_DEG = 0.017453292f
 
 /** +1 = klavesa na levem okraji horni rady, -1 = na pravem, 0 = jina. */
@@ -77,7 +78,7 @@ private fun KeyboardView.fanChar(i: Int): String {
     return fanChars.substring(from, fanChars.offsetByCodePoints(from, 1))
 }
 
-private fun KeyboardView.fanRadius() = 2.5f * unitW
+private fun KeyboardView.fanRadius() = 2.7f * unitW
 
 /** Vybere znak podle uhlu prstu od stredu okrajove klavesy (blizko stredu = nic). */
 internal fun KeyboardView.moveFan(x: Float, y: Float) {
@@ -121,8 +122,11 @@ internal fun KeyboardView.drawFan(canvas: Canvas) {
     val px = k.vx + k.vw / 2f
     val py = k.y + k.h / 2f
     val r = fanRadius() * e
-    val ir = min(0.42f * unitW, 26f * density)
-    textPaint.textSize = min(ir * 1.1f, 22f * density * fontScale)
+    val ir = min(0.504f * unitW, 31.2f * density)
+    textPaint.textSize = min(ir * 1.1f, 26f * density * fontScale)
+    stroke.style = Paint.Style.STROKE
+    stroke.strokeWidth = 2f * density
+    stroke.color = theme.accent
     for (i in 0 until n) {
         val a = (if (n == 1) (FAN_A0 + FAN_A1) / 2f else FAN_A0 + (FAN_A1 - FAN_A0) * i / (n - 1)) * FAN_DEG
         val cx = if (fanLeft) px + r * cos(a) else px - r * cos(a)
@@ -133,7 +137,9 @@ internal fun KeyboardView.drawFan(canvas: Canvas) {
             canvas.drawCircle(cx, cy + shadowOffset, ir, fill)
         }
         fill.color = if (selected) theme.accent else theme.popup
-        canvas.drawCircle(cx, cy, if (selected) ir * 1.12f else ir, fill)
+        val rr = if (selected) ir * 1.12f else ir
+        canvas.drawCircle(cx, cy, rr, fill)
+        if (!selected) canvas.drawCircle(cx, cy, rr, stroke)
         textPaint.color = if (selected) theme.onAccent else theme.text
         canvas.drawText(fanChar(i), cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
     }

@@ -3857,6 +3857,13 @@ class KeyboardView(context: Context) : View(context) {
                 if (secondId != -1 && (id == activeId || id == secondId)) {
                     if (pinching) {
                         finishPinch()
+                    } else if (undoCombo(downKey, secondKey)) {
+                        // Shift + smazani: krok zpet, zadna z klaves se jinak nepotvrdi.
+                        press(downKey, false)
+                        press(secondKey, false)
+                        touchMode = T_CONSUMED
+                        secondId = -1
+                        secondKey = null
                     } else if (id == activeId) {
                         // Prvni prst nahoru driv: potvrdit jeho klavesu, druhy prst pokracuje jako tap.
                         commitSimple(downKey)

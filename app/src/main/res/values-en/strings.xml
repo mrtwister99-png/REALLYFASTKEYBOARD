@@ -686,9 +686,15 @@
     <string name="typing_help_bar_none">None of them fits? Hold one.</string>
     <string name="typing_help_bar_more">Two more suggestions appear.</string>
     <string name="typing_help_bar_done">Tap to pick the word.</string>
+    <string name="typing_name_5">V. Step back</string>
+    <string name="typing_help_intro5">Need to bring back what you deleted? No problem: hold Shift and tap Delete. That is all, really. 🙂</string>
+    <string name="typing_help_undo_text">I will bring this back with undo.</string>
+    <string name="typing_help_undo_select">Double-tap selects a word, dragging the handles selects the whole text.</string>
+    <string name="typing_help_undo_delete">Delete the selected text.</string>
+    <string name="typing_help_undo_combo">Hold Shift and tap Delete with a second finger.</string>
+    <string name="typing_help_undo_done">Done, the text is back.</string>
     <string name="typing_help_bar_fallback1">apple</string>
     <string name="typing_help_bar_fallback2">applause</string>
-    <string name="menu_undo">Undo</string>
     <string name="clip_sensitive_notice">Sensitive data copied. Not saved anywhere!</string>
     <string name="sec_layout_gaps">Gaps &amp; weight</string>
     <string name="keyboard_key_width">Key width</string>

@@ -10,9 +10,9 @@ import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
 import cz.reallyfast.KeyboardView.Companion.KIND_ENTER
 import cz.reallyfast.KeyboardView.Companion.KIND_MACRO
 import cz.reallyfast.KeyboardView.Companion.KIND_MODE
+import cz.reallyfast.KeyboardView.Companion.KIND_SHIFT
 import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
 import cz.reallyfast.KeyboardView.Companion.MAX_SAMPLES
-import cz.reallyfast.KeyboardView.Companion.ICON_NONE
 import cz.reallyfast.KeyboardView.Companion.MENU_KIND_QUICK
 import cz.reallyfast.KeyboardView.Companion.MENU_KIND_UNDO
 import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
@@ -190,6 +190,16 @@ internal fun KeyboardView.finishPinch() {
     touchMode = T_CONSUMED
 }
 
+/** Shift drzeny jednim prstem + klepnuti na smazani druhym = jeden krok Zpet (vrati smazany text); vraci, zda se provedl. */
+internal fun KeyboardView.undoCombo(a: Key?, b: Key?): Boolean {
+    if (a == null || b == null) return false
+    val pair = (a.kind == KIND_SHIFT && b.kind == KIND_BACKSPACE) || (a.kind == KIND_BACKSPACE && b.kind == KIND_SHIFT)
+    val l = listener ?: return false
+    if (!pair || !l.onUndoAvailable()) return false
+    l.onMenuAction(MENU_KIND_UNDO, 0)
+    return true
+}
+
 /** Obycejne potvrzeni klavesy (pri psani dvema prsty). */
 internal fun KeyboardView.commitSimple(k: Key?) {
     if (k == null || touchMode == T_CONSUMED) return
@@ -365,17 +375,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
         T_BACKSPACE -> {
             // Tah z klavesy smazani dovnitr klavesnice: natahovaci mazani (smazani vlevo se zrcadli).
             val inwardLeft = k.x + k.w / 2f > width / 2f
-            if (-dy > slop * 1.5f && -dy > abs(dx) && listener?.onUndoAvailable() == true) {
-                // Tah nahoru: nad klavesou se objevi Zpet (vrati smazany text), vybere se pustenim prstu nad nim.
-                handler.removeCallbacks(repeat)
-                handler.removeCallbacks(longPress)
-                listener?.onEraseDisarm()
-                openMenu(k, listOf(context.getString(R.string.menu_undo)), intArrayOf(ICON_NONE), MENU_KIND_UNDO, sticky = false)
-                longPressFired = true
-                touchMode = T_MENU
-                previewKey = null
-                invalidate()
-            } else if ((if (inwardLeft) -dx else dx) > slop && startErase(k, inwardLeft)) {
+            if ((if (inwardLeft) -dx else dx) > slop && startErase(k, inwardLeft)) {
                 moveErase(x)
             } else if (dx < -slop) {
                 moved = true

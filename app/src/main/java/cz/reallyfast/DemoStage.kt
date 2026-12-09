@@ -303,6 +303,7 @@ internal class DemoStageView(
     private var moveT0 = 0L
     private var moveT1 = 0L
     private var tapAt = -1L
+    private var tap2At = -1L
 
     /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
     var onFinished: (() -> Unit)? = null
@@ -384,6 +385,7 @@ internal class DemoStageView(
         announced = false
         next = 0
         tapAt = -1L
+        tap2At = -1L
         dot.shown = false
         dot.tap = 0f
         dot2.shown = false
@@ -454,6 +456,10 @@ internal class DemoStageView(
             dot.tap = if (tapAt >= 0L && t - tapAt < TAP_MS) (t - tapAt).toFloat() / TAP_MS else 0f
             dot.invalidate()
         }
+        if (dot2.shown) {
+            dot2.tap = if (tap2At >= 0L && t - tap2At < TAP_MS) (t - tap2At).toFloat() / TAP_MS else 0f
+            dot2.invalidate()
+        }
         if (t >= endAt && !announced) {
             announced = true
             onFinished?.invoke()
@@ -523,6 +529,22 @@ internal class DemoStageView(
 
     fun tapDot(at: Long) {
         tapAt = at
+    }
+
+    /** Druhy prst ukazky: objevi se na miste `to` (bez pohybu) a muze klepnout (`tapDot2`); `null` ho schova. */
+    fun showDot2(to: Pair<Float, Float>?) {
+        if (to == null) {
+            dot2.shown = false
+        } else {
+            dot2.px = to.first
+            dot2.py = to.second
+            dot2.shown = true
+        }
+        dot2.invalidate()
+    }
+
+    fun tapDot2(at: Long) {
+        tap2At = at
     }
 
     /** Klavesa se krátce stiskne; `hold` = zustane drzena (uvolni se `release`). */

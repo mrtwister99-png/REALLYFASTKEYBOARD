@@ -1,6 +1,6 @@
 package cz.reallyfast
 
-// Ukazky v Psani ("?"): I. mezernik (posun kurzoru), II. kalkulacka, III. pridani kontaktu ze schranky.
+// Ukazky v Psani ("?"): I. mezernik (posun kurzoru), II. kalkulacka, III. pridani kontaktu ze schranky, IV. lista predikci, V. krok zpet.
 
 private const val LETTER_MS = 480L
 
@@ -12,20 +12,21 @@ internal fun TypingActivity.showTypingHelp() {
         this, colors,
         listOf(
             getString(R.string.typing_help_intro1), getString(R.string.typing_help_intro2), getString(R.string.typing_help_intro3),
-            getString(R.string.typing_help_intro4),
+            getString(R.string.typing_help_intro4), getString(R.string.typing_help_intro5),
         ),
-        { if (it == 0) sample else if (it == 1) calcText else if (it == 3) getString(R.string.typing_help_bar_prefix) + " " else "" },
+        { if (it == 0) sample else if (it == 1) calcText else if (it == 3) getString(R.string.typing_help_bar_prefix) + " " else if (it == 4) getString(R.string.typing_help_undo_text) else "" },
     ) { s, demo ->
         when (demo) {
             0 -> buildSpace(s, sample)
             1 -> buildCalc(s, calcText)
             2 -> buildContact(s)
-            else -> buildBar(s)
+            3 -> buildBar(s)
+            else -> buildUndo(s)
         }
     }
     showDemoDialog(
-        view, listOf(R.string.typing_name_1, R.string.typing_name_2, R.string.typing_name_3, R.string.typing_name_4),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv),
+        view, listOf(R.string.typing_name_1, R.string.typing_name_2, R.string.typing_name_3, R.string.typing_name_4, R.string.typing_name_5),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv, R.string.swipe_help_tab_v),
     )
 }
 
@@ -223,4 +224,70 @@ private fun TypingActivity.buildBar(s: DemoStageView) {
         s.caption.text = getString(R.string.typing_help_bar_done)
     }
     s.endAt = pickAt + 2800L
+}
+
+/** V.: text se dvojitym klepnutim a tahem uchytu oznaci a smaze; Shift drzeny jednim prstem + Smazat druhym ho vrati. */
+private fun TypingActivity.buildUndo(s: DemoStageView) {
+    val text = getString(R.string.typing_help_undo_text)
+    val shift = { s.keyOfKind(KeyboardView.KIND_SHIFT) }
+    val del = { s.keyOfKind(KeyboardView.KIND_BACKSPACE) }
+    val word = text.indexOf(' ') + 1
+    val wordEnd = text.indexOf(' ', word).let { if (it < 0) text.length else it }
+    s.at(0L) {
+        s.caption.text = getString(R.string.typing_help_undo_select)
+        s.moveDot(s.fieldPos(s.field.spanCenterX(word, wordEnd)), 0L, 1L, jump = true)
+    }
+    // Dvojite klepnuti oznaci slovo.
+    s.at(900L) { s.tapDot(900L) }
+    s.at(1300L) {
+        s.tapDot(1300L)
+        s.field.selStart = word
+        s.field.selEnd = wordEnd
+    }
+    // Tah uchytu: oznaceni se rozsiri doprava na konec a doleva na zacatek.
+    val dragAt = 2200L
+    s.at(dragAt) { s.moveDot(s.fieldPos(s.field.spanCenterX(wordEnd, wordEnd)), dragAt, 300L) }
+    val steps = 8
+    s.at(dragAt + 400L) { s.moveDot(s.fieldPos(s.field.spanCenterX(text.length, text.length)), dragAt + 400L, 900L) }
+    for (i in 1..steps) s.at(dragAt + 400L + i * 900L / steps) { s.field.selEnd = wordEnd + (text.length - wordEnd) * i / steps }
+    val leftAt = dragAt + 1700L
+    s.at(leftAt) { s.moveDot(s.fieldPos(s.field.spanCenterX(word, word)), leftAt, 300L) }
+    s.at(leftAt + 400L) { s.moveDot(s.fieldPos(s.field.spanCenterX(0, 0)), leftAt + 400L, 900L) }
+    for (i in 1..steps) s.at(leftAt + 400L + i * 900L / steps) { s.field.selStart = word - word * i / steps }
+    // Smazani oznaceneho textu.
+    val delAt = leftAt + 2700L
+    s.at(delAt - 1000L) {
+        s.caption.text = getString(R.string.typing_help_undo_delete)
+        s.posOf(del())?.let { s.moveDot(it, delAt - 1000L, 900L) }
+    }
+    s.at(delAt) {
+        s.tapDot(delAt)
+        s.pressKey(del())
+        s.field.selStart = 0
+        s.field.selEnd = 0
+        s.field.text = ""
+    }
+    // Shift drzeny + Smazat druhym prstem = krok zpet.
+    val holdAt = delAt + 2200L
+    s.at(holdAt - 1000L) {
+        s.caption.text = getString(R.string.typing_help_undo_combo)
+        s.posOf(shift())?.let { s.moveDot(it, holdAt - 1000L, 900L) }
+    }
+    s.at(holdAt) {
+        s.tapDot(holdAt)
+        s.pressKey(shift(), hold = true)
+        s.showDot2(s.posOf(del()))
+    }
+    val undoAt = holdAt + 1300L
+    s.at(undoAt) {
+        s.tapDot2(undoAt)
+        s.pressKey(del())
+        s.field.text = text
+        s.caption.text = getString(R.string.typing_help_undo_done)
+    }
+    s.at(undoAt + 500L) {
+        s.releaseKey(shift())
+        s.showDot2(null)
+    }
+    s.endAt = undoAt + 3000L
 }

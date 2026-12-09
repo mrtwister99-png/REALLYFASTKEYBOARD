@@ -688,9 +688,15 @@
     <string name="typing_help_bar_none">Žádný z návrhů nesedí? Podrž jeden.</string>
     <string name="typing_help_bar_more">Ukážou se další dva návrhy.</string>
     <string name="typing_help_bar_done">Klepnutím vybereš slovo.</string>
+    <string name="typing_name_5">V. Krok zpět</string>
+    <string name="typing_help_intro5">Potřebuješ vrátit, co jsi smazal? Není problém: drž Shift a klikni na Smazat. Jo, to je všechno, no fakt. 🙂</string>
+    <string name="typing_help_undo_text">Toto vrátím krokem zpět.</string>
+    <string name="typing_help_undo_select">Dvojklik označí slovo, tažením úchytů celý text.</string>
+    <string name="typing_help_undo_delete">Označený text smažeš.</string>
+    <string name="typing_help_undo_combo">Drž Shift a druhým prstem klepni na Smazat.</string>
+    <string name="typing_help_undo_done">Hotovo, text je zpátky.</string>
     <string name="typing_help_bar_fallback1">jablíčko</string>
     <string name="typing_help_bar_fallback2">jablečný</string>
-    <string name="menu_undo">Zpět</string>
     <string name="clip_sensitive_notice">Citlivá data zkopírována. Nikam se neukládají!</string>
     <string name="sec_layout_gaps">Mezery a tloušťka</string>
     <string name="keyboard_key_width">Šířka kláves</string>

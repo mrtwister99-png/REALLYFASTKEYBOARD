@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.145 – 2026-12-09
+Zpět se nově spouští podržením Shiftu a klepnutím druhým prstem na Smazat (tah nahoru z Smazat zrušen), znaky ve vějíři jsou o pětinu větší, mají obrys v barvě akcentu a horní znak je výš, v Psaní přibyla Ukázka V Krok zpět.
+
 ## 1.144 – 2026-12-09
 Tah z krajní klávesy horní řady (1 a 0, bez řady čísel q a p) po klávesách dovnitř rozvine vějíř pěti znaků (vlevo + × ÷ = %, vpravo ( ) [ ] &), který jde nastavit ve Swipe a vyzkoušet v nové Ukázce V, podržení , a . funguje i po přemapování kláves a na obou stránkách symbolů a Slovník má Ukázku III o přidání předchozího slova.
 
