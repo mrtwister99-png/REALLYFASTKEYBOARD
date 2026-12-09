@@ -3,7 +3,10 @@ package cz.reallyfast
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
+import android.net.Uri
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.TextUtils
@@ -22,11 +25,15 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * Diktovani: zapnuti, napoveda k ovladani a vlastni hlasove povely
+ * Diktovani: vyber, cim se diktuje, model pro offline rozpoznavani, spoustece a vlastni hlasove povely
  * (slovo nebo fraze, ktera pri diktovani misto zapsani neco udela).
  */
 class VoiceActivity : SubScreen() {
     private companion object {
+        const val REQ_MODEL = 41
+        val ENGINES = listOf("off", "offline", "system")
+        val ENGINE_LABELS = listOf(R.string.voice_engine_off, R.string.voice_engine_offline, R.string.voice_engine_system)
+        val ENGINE_HINTS = listOf(R.string.voice_engine_off_hint, R.string.voice_engine_offline_hint, R.string.voice_engine_system_hint)
         val ACTIONS = listOf("delete_word", "delete_last", "newline", "enter", "stop", "text")
         val ACTION_LABELS = listOf(
             R.string.voice_action_delete_word,
@@ -39,13 +46,24 @@ class VoiceActivity : SubScreen() {
     }
 
     private lateinit var list: LinearLayout
+    private lateinit var modelSection: LinearLayout
+    private val engineRows = ArrayList<TextView>()
+    private var modelStatus: TextView? = null
+    private var modelDelete: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUp(R.string.voice_open)
 
-        // Zapnuti diktovani + napoveda
-        val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
+        val offline = label(getString(R.string.voice_offline_note), 14f, dim)
+        offline.setPadding(dp(6f), dp(14f), dp(6f), 0)
+        container.addView(offline, rowParams())
+        addEngineChoice(section(container, getString(R.string.sec_voice_engine)))
+        addModelSection()
+        paintEngine()
+
+        // Cim se diktovani spousti
+        val box = section(container, getString(R.string.sec_voice_controls))
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         row.minimumHeight = dp(52f)
@@ -97,6 +115,120 @@ class VoiceActivity : SubScreen() {
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
+    }
+
+    /** Tri volby, vybrana je zvyraznena; pod kazdou je vysvetleni vcetne toho, kam jde zvuk. */
+    private fun addEngineChoice(box: LinearLayout) {
+        for (i in ENGINES.indices) {
+            val p = label(getString(ENGINE_LABELS[i]), 15f)
+            p.setPadding(dp(14f), dp(11f), dp(14f), dp(11f))
+            p.setOnClickListener {
+                if (RustBridge.settings.voiceEngine == ENGINES[i]) return@setOnClickListener
+                val j = RustBridge.settings.edit()
+                j.put("voice_engine", ENGINES[i])
+                RustBridge.setSettings(j)
+                paintEngine()
+                if (ENGINES[i] != "off") ensureMicrophone()
+            }
+            engineRows.add(p)
+            val lp = rowParams()
+            lp.topMargin = dp(8f)
+            lp.bottomMargin = dp(4f)
+            box.addView(p, lp)
+            hintText(box, getString(ENGINE_HINTS[i]))
+        }
+    }
+
+    private fun paintEngine() {
+        val a = accent
+        val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+        val engine = RustBridge.settings.voiceEngine
+        for ((i, p) in engineRows.withIndex()) {
+            val on = ENGINES[i] == engine
+            p.background = if (on) selectedPill(a, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
+            p.setTextColor(if (on) onA else text)
+            p.isSelected = on
+        }
+        modelSection.visibility = if (engine == "offline") View.VISIBLE else View.GONE
+    }
+
+    /** Model pro offline diktovani: stazeni prohlizecem, nacteni ze souboru, smazani. */
+    private fun addModelSection() {
+        modelSection = LinearLayout(this)
+        modelSection.orientation = LinearLayout.VERTICAL
+        container.addView(modelSection, rowParams())
+        val box = section(modelSection, getString(R.string.sec_voice_model))
+        val status = label("", 15f)
+        status.setPadding(0, dp(10f), 0, dp(6f))
+        box.addView(status, rowParams())
+        modelStatus = status
+        hintText(box, getString(R.string.voice_model_steps))
+        buttonRow(box, getString(R.string.voice_model_get_base), accent) { browse(SpeechModel.URL_BASE) }
+        buttonRow(box, getString(R.string.voice_model_get_small), accent) { browse(SpeechModel.URL_SMALL) }
+        buttonRow(box, getString(R.string.voice_model_load), accent) { pickModel() }
+        modelDelete = buttonRow(box, getString(R.string.voice_model_delete), danger) {
+            AlertDialog.Builder(this)
+                .setMessage(R.string.voice_model_delete_confirm)
+                .setPositiveButton(R.string.delete) { _, _ ->
+                    SpeechModel.delete(this)
+                    showModel()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+        showModel()
+    }
+
+    private fun showModel() {
+        val installed = SpeechModel.installed(this)
+        modelStatus?.text = if (installed) {
+            getString(R.string.voice_model_ready, SpeechModel.name(this), (SpeechModel.file(this).length() / 1_000_000L).toInt())
+        } else {
+            getString(R.string.voice_model_none)
+        }
+        modelDelete?.visibility = if (installed) View.VISIBLE else View.GONE
+    }
+
+    /** Stahuje prohlizec, aplikace sama internet nema. */
+    private fun browse(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Throwable) {
+            Toast.makeText(this, R.string.voice_model_no_browser, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun pickModel() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        try {
+            @Suppress("DEPRECATION") startActivityForResult(i, REQ_MODEL)
+        } catch (_: Throwable) {
+            Toast.makeText(this, R.string.voice_model_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @Deprecated("bez AndroidX zustava starsi zpusob")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_MODEL || resultCode != Activity.RESULT_OK) return
+        val uri = data?.data ?: return
+        val wait = AlertDialog.Builder(this).setMessage(R.string.voice_model_loading).setCancelable(false).show()
+        val app = applicationContext
+        Thread {
+            val result = SpeechModel.import(app, uri)
+            runOnUiThread {
+                val message = when (result) {
+                    SpeechModel.Result.OK -> R.string.voice_model_loaded
+                    SpeechModel.Result.NOT_A_MODEL -> R.string.voice_model_wrong
+                    SpeechModel.Result.NO_SPACE -> R.string.voice_model_space
+                    SpeechModel.Result.FAILED -> R.string.voice_model_failed
+                }
+                Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+                if (isDestroyed) return@runOnUiThread
+                wait.dismiss()
+                showModel()
+            }
+        }.start()
     }
 
     /** Ticho pred koncem promluvy: 0 = vychozi 3 s, jinak 0,5 az 5 s po 0,5 s (tlacitka - a +). */
@@ -225,7 +357,11 @@ class VoiceActivity : SubScreen() {
     override fun onResume() {
         super.onResume()
         // Povel pridany z klavesnice (podrzeni mikrofonu) se musi objevit i v uz otevrene obrazovce.
-        if (::list.isInitialized) refresh()
+        if (::list.isInitialized) {
+            refresh()
+            paintEngine()
+            showModel()
+        }
     }
 
     private fun refresh() {

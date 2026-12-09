@@ -79,7 +79,7 @@
         <item>Symbols</item>
     </string-array>
 
-    <string name="settings_subtitle">Private swipe keyboard</string>
+    <string name="settings_subtitle">Offline fast swipe keyboard</string>
     <string name="sec_quick">Setup level = NOPE!</string>
     <string name="sec_setup">Setup</string>
     <string name="setup_enable">1. Enable the keyboard in system settings</string>
@@ -234,7 +234,7 @@
     <string name="swipe_log_cleared">Swipe log deleted</string>
 
     <string name="sec_about">About</string>
-    <string name="about_privacy">No ads, no telemetry. Your data stays on the phone and is deleted on uninstall. The internet can only be involved in dictation: only the audio goes out, to the phone\'s speech recognition service.</string>
+    <string name="about_privacy">No ads and no telemetry. Data stays on the phone and is deleted on uninstall. Offline dictation processes audio on the phone; the internet can matter only for dictation through the phone\'s service (Google), which receives audio only.</string>
 
     <string name="unit_off">off</string>
     <string name="layout_hint">Tap a letter in the preview below and choose which character it should have, or swap it with another letter. Tap ?123 or Enter, or Shift or ⌫, to swap their positions. The Macro button puts a macro on a key: on tap (the key then shows a picture instead of the character) or on hold (the key stays as it is).</string>
@@ -346,10 +346,10 @@
     <string name="key_popup_hint">A bubble with the character above the pressed key</string>
     <string name="key_shadow_hint">A subtle dark edge under every key</string>
     <string name="about_title">fAZT!</string>
-    <string name="about_tagline">A fast, private keyboard</string>
+    <string name="about_tagline">Offline fast swipe keyboard</string>
     <string name="about_p1">A fast Czech and English keyboard with swipe typing across the letters. It learns your words and corrections.</string>
-    <string name="about_p2">Start dictation by holding Enter, with your own voice commands. Plus macros with shortcuts and a clipboard history.</string>
-    <string name="about_p3">Customize both the look and the key layout. The keyboard has no internet access, no ads and no telemetry; dictation is handled by the phone\'s speech recognition service, which may use the internet.</string>
+    <string name="about_p2">Dictation is off by default. Turn it on in the Voice settings, then start it by holding Enter or with the microphone, including your own voice commands. Plus macros with shortcuts and a clipboard history.</string>
+    <string name="about_p3">Customize both the look and the key layout. An offline keyboard: no internet access, no ads and no telemetry. The internet can be used only if you choose the phone\'s service (Google) for dictation.</string>
     <string name="about_p4">Your data stays on the phone and can be backed up to a file.</string>
     <string name="voice_paused">Paused – tap ▶ to continue</string>
     <string name="tab_locked">Locked</string>
@@ -602,4 +602,30 @@
         <item>equals</item>
         <item>percent</item>
     </string-array>
+    <string name="voice_offline_note">Offline keyboard: it never connects to the internet itself and has no permission to. The internet can be used only if you choose dictation through the phone\'s service (Google) here.</string>
+    <string name="sec_voice_engine">Dictation engine</string>
+    <string name="voice_engine_off">Off</string>
+    <string name="voice_engine_off_hint">Nothing is recorded.</string>
+    <string name="voice_engine_offline">Offline model on the phone</string>
+    <string name="voice_engine_offline_hint">Audio stays on the phone. You download the model yourself; text appears after you stop speaking.</string>
+    <string name="voice_engine_system">Phone service (Google)</string>
+    <string name="voice_engine_system_hint">Note: audio is processed by a service on the phone, which may send it over the internet.</string>
+    <string name="sec_voice_controls">Controls</string>
+    <string name="sec_voice_model">Offline model</string>
+    <string name="voice_model_none">No model loaded yet.</string>
+    <string name="voice_model_ready">Loaded model: %1$s (%2$d MB)</string>
+    <string name="voice_model_steps">1. Download the file (the browser opens). 2. Come back and tap Load model. 3. You can then delete the downloaded original. Base is smaller and faster, small is more accurate and slower.</string>
+    <string name="voice_model_get_base">Download base (60 MB)</string>
+    <string name="voice_model_get_small">Download small (190 MB)</string>
+    <string name="voice_model_load">Load model from file</string>
+    <string name="voice_model_delete">Delete model</string>
+    <string name="voice_model_delete_confirm">Really delete the model from the app?</string>
+    <string name="voice_model_loading">Loading model…</string>
+    <string name="voice_model_loaded">Model loaded</string>
+    <string name="voice_model_wrong">This is not a usable multilingual Whisper model, or the download is incomplete</string>
+    <string name="voice_model_space">Not enough free space on the phone</string>
+    <string name="voice_model_failed">The file could not be loaded</string>
+    <string name="voice_model_no_browser">No browser found</string>
+    <string name="voice_choose">Dictation is off. Choose how you want to dictate.</string>
+    <string name="voice_model_missing">The offline model is missing. Download and load it.</string>
 </resources>

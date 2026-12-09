@@ -4,7 +4,5 @@
     native <methods>;
 }
 
-# Vosk a JNA se volaji z nativniho kodu podle jmen.
--keep class org.vosk.** { *; }
--keep class com.sun.jna.** { *; }
--dontwarn java.awt.**
+# Nativni knihovna diktovani hleda metody podle jmena tridy.
+-keep class cz.reallyfast.WhisperNative { *; }

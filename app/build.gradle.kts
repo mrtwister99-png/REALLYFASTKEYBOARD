@@ -9,16 +9,30 @@ plugins {
 android {
     namespace = "cz.reallyfast"
     compileSdk = 36
+    ndkVersion = "27.1.12297006"
 
     defaultConfig {
         applicationId = "cz.reallyfast"
         minSdk = 26
         targetSdk = 36
-        versionCode = 147
-        versionName = "1.123"
+        versionCode = 148
+        versionName = "1.124"
         ndk {
             // 64bit (arm64-v8a) i starsi 32bit telefony (armeabi-v7a); emulator x86_64 se nepodporuje.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
+        externalNativeBuild {
+            cmake {
+                arguments += "-DANDROID_STL=c++_static"
+            }
+        }
+    }
+
+    // Offline diktovani: whisper.cpp a JNI (app/src/main/cpp).
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
         }
     }
 
@@ -77,28 +91,9 @@ android {
 }
 
 dependencies {
-    // Offline diktovani (vetev vosk): knihovna z Maven Central, JNA si pritahne sama.
-    implementation("com.alphacephei:vosk-android:0.3.75")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
-
-// Model reci pro offline diktovani: models/vosk-model-small-cs-0.4-rhasspy.zip (mimo git). Kdyz tam je, pribali se
-// do APK jako assets/vosk/model-cs.zip; bez nej se aplikace sestavi a diktuje pres sluzby telefonu.
-val voskModel: File = rootProject.file("models/vosk-model-small-cs-0.4-rhasspy.zip")
-val voskAssets = layout.buildDirectory.dir("generated/voskAssets")
-val copyVoskModel = tasks.register<Sync>("copyVoskModel") {
-    from(voskModel) {
-        into("vosk")
-        rename { "model-cs.zip" }
-    }
-    into(voskAssets)
-    doFirst {
-        if (!voskModel.isFile) logger.warn("reallyFAST!: model Vosk chybi (${voskModel.path}), APK bude bez offline diktovani")
-    }
-}
-android.sourceSets.getByName("main").assets.srcDir(voskAssets)
-tasks.named("preBuild") { dependsOn(copyVoskModel) }
 
 // ---------------------------------------------------------------------------------------------
 // Rust jadro (crates/keyboard-core)

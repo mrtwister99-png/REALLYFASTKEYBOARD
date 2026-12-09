@@ -1,23 +1,23 @@
-# fAZT! – rychlá soukromá swipe klávesnice
+# fAZT! – offline rychlá swipe klávesnice
 
 Klávesnice pro Android s psaním tahem prstu přes písmena, česko-anglickým slovníkem, makry, diktováním
 a velmi podrobným přizpůsobením vzhledu. Logika je v Rustu (`crates/keyboard-core`), Kotlin je tenká slupka
 (`InputMethodService`, Canvas, haptika). Žádná reklama, žádná telemetrie; aplikace nemá přístup k internetu.
-Internet se může týkat **jen diktování**: odchází při něm pouze zvuk, a to do služby rozpoznávání řeči v telefonu. Nic dalšího z toho, co píšeš nebo máš
+Internet se může týkat **jen diktování přes službu telefonu (Google), a jen když si ho uživatel sám zapne**: odchází při něm pouze zvuk. Nic dalšího z toho, co píšeš nebo máš
 v klávesnici uložené, se nikam neposílá.
 Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.122** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 258 testy Rustu
-a 46 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
+**Stav:** verze **1.124** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 259 testy Rustu
+a 48 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
 
-**Offline diktování (větev `vosk`, na zkoušku):** češtinu přepisuje knihovna Vosk přímo v telefonu. Před sestavením ulož model
-[vosk-model-small-cs-0.4-rhasspy.zip](https://alphacephei.com/vosk/models) do složky `models/` (není v gitu); bez něj se APK sestaví
-a diktuje přes služby telefonu. S modelem má APK zhruba 77 MB.
+**Diktování (větev `whisper`, na zkoušku):** ve výchozím stavu je vypnuté. V nastavení Hlas se vybírá offline model Whisper nebo služba telefonu.
+Model není v APK: uživatel si ho stáhne prohlížečem (base asi 60 MB, small asi 190 MB) a načte ze souboru. Nativní knihovna se překládá
+z `app/src/main/cpp` (whisper.cpp v1.9.6), k sestavení je potřeba NDK 27.1 a CMake 3.22.1 z Android SDK.
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
 Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstaluj ho – systém ho bere jako jinou aplikaci.
@@ -90,7 +90,7 @@ takže nic odeslat nemůže.
 | Jazyk | dlouhý stisk mezerníku: Čeština → English → Čeština · English |
 | Rychlé přidání slova | tlačítko + vlevo v liště návrhů přidá rozepsané nebo poslední slovo do osobního slovníku |
 | Makra a zkratky | tlačítko makra (maskot) otevře seznam vlastních textových bloků; makro se zkratkou se vloží i napsáním zkratky a mezery (`mfg` → „S pozdravem“); v textu lze použít `{datum}` a `{cas}`; makro lze přiřadit i přímo klávese (na klik nebo na podržení) a každé má vlastní obrázek |
-| Diktování | podržení Enteru nebo tlačítko s mikrofonem v liště spustí diktování; po každé větě se pozastaví a pokračuje se ▶; křížek ho ukončí; vlastní hlasové povely (smazat slovo, nový řádek, vložit text …); přepisuje služba rozpoznávání řeči v telefonu |
+| Diktování | ve výchozím stavu vypnuté, zapíná se v nastavení Hlas (offline model Whisper, nebo služba telefonu); spouští ho podržení Enteru nebo tlačítko s mikrofonem; po každé promluvě se pozastaví a pokračuje se ▶; křížek ho ukončí; vlastní hlasové povely (smazat slovo, nový řádek, vložit text …) |
 | Rychlá nabídka | podržení `?123`: schránka, nastavení klávesnice |
 | Schránka | historie 30 položek, automatické mazání (výchozí 60 min), připnutí, smazání všeho, hesla a kódy se neukládají |
 | Emoji | podržením tlačítka maker; nedávné, smajlíci, zvířata, jídlo, aktivity, symboly + hledání podle názvu (česky i anglicky) |
@@ -242,8 +242,8 @@ cargo run --release --bin tune -- ../../app/src/main/assets/dictionary.bin <soub
 Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 - Manifest obsahuje `VIBRATE` a `RECORD_AUDIO`, **ne** `INTERNET`; žádná síťová knihovna v projektu není.
-- Diktování zpracovává **služba rozpoznávání řeči v telefonu**: nejdřív rozpoznávání v zařízení, pak služba Google a výchozí služba
-  systému. **Poslední dvě mohou zvuk posílat na své servery**; fAZT! sám internet nemá. Mikrofon se zapíná jen při diktování; diktování jde vypnout v nastavení.
+- Diktování je ve výchozím stavu vypnuté. **Offline model** zpracuje zvuk v telefonu. **Služba telefonu** (rozpoznávání v zařízení, služba Google,
+  výchozí služba systému) **může zvuk posílat na své servery**; fAZT! sám internet nemá. Mikrofon se zapíná jen při diktování.
 - Záloha do souboru je čitelný JSON; **slovník s opravami, makra, připnuté položky schránky a záznam tahů jde při ukládání zašifrovat heslem** (AES-256-GCM, klíč z hesla přes
   PBKDF2-SHA256, jen platformní `javax.crypto`). Heslo se neukládá; zapomenuté heslo znamená, že zašifrované části nejdou obnovit.
 - Data jsou v privátním adresáři aplikace (`settings.json`, `reallyfast.db`), zálohy a přenos do jiného
@@ -258,7 +258,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - **Na telefonu se zkouší ručně** (jeden typ zařízení, Galaxy S25 Ultra): vzhled, animace, gesta a chování v různých aplikacích;
   na Androidu 8 až 12 a na 32bit telefonu aplikace zatím vyzkoušená není, ověřuje ji jen překlad a lint
   automatické testy nepokrývají.
-- Diktování závisí na službě rozpoznávání řeči v telefonu (kvalita češtiny); bez offline modelu potřebuje ta služba internet. V polích pro hesla je vypnuté.
+- Offline diktování píše text až po domluvení, jedna promluva má nejvýše 60 s a rychlost závisí na telefonu. Diktování přes službu telefonu závisí na jejím umu češtiny. V polích pro hesla je vypnuté.
 - Švih nahoru/dolů (Caps / schovat) musí být rychlý, dlouhý a téměř svislý; výjimečně se může splést
   se swipe psaním svislého slova. Lze vypnout.
 - Dlouhý stisk mezerníku přepíná jazyk až po delší prodlevě (min. 500 ms), aby nekolidoval s tahem kurzoru.

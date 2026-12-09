@@ -1,12 +1,12 @@
 # Návod k použití – fAZT!
 
 fAZT! je rychlá česko-anglická klávesnice bez přístupu k internetu. Píšeš klepáním, nebo **tahem prstu přes písmena**; učí se tvoje slova
-a opravy a všechno zůstává v telefonu. Internet se může týkat jen diktování: odchází při něm pouze zvuk (viz [Diktování](#8-diktování)).
+a opravy a všechno zůstává v telefonu. Internet se může týkat jen diktování přes službu telefonu, když si ho zapneš: odchází při něm pouze zvuk (viz [Diktování](#8-diktování)).
 
 ## 1. První spuštění
 
 1. Otevři aplikaci **fAZT!**. Nahoře je přepínač jazyka CZ / EN a pole na vyzkoušení psaní, hned pod nimi blok **Aktivace**.
-2. Klepni na **1. Povolit klávesnici v systému** a zapni fAZT!. Android ukáže varování pro klávesnice třetích stran; fAZT! nemá přístup k internetu; jedinou výjimkou, kdy něco opouští telefon, je zvuk při diktování.
+2. Klepni na **1. Povolit klávesnici v systému** a zapni fAZT!. Android ukáže varování pro klávesnice třetích stran; fAZT! nemá přístup k internetu; jedinou výjimkou, kdy může něco opustit telefon, je zvuk při diktování přes službu telefonu.
 3. Klepni na **2. Vybrat fAZT! jako aktivní** a zvol fAZT!.
 4. Pod tlačítky je pole se stavem klávesnice:
    - **zelená ✓** – fAZT! je aktivní klávesnice, hotovo;
@@ -85,14 +85,19 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 
 ## 8. Diktování
 
-1. Poprvé povol mikrofon (aplikace se zeptá).
-2. **Podrž Enter** (nebo klepni na mikrofon v liště) a mluv. Po každé větě se diktování pozastaví; pokračuješ klepnutím na **▶**.
+Diktování je ve výchozím stavu **vypnuté**. Podržení Enteru nebo mikrofon tě proto nejdřív vezmou do nastavení **Hlas**.
+
+1. V *Hlas* vyber, čím diktovat, a povol mikrofon:
+   - **Offline model v telefonu:** klepni na *Stáhnout base* (60 MB, rychlejší) nebo *Stáhnout small* (190 MB, přesnější), soubor stáhne prohlížeč.
+     Pak klepni na *Načíst model ze souboru* a vyber ho. Stažený originál potom můžeš smazat. Text se objeví až po domluvení.
+   - **Služba telefonu (Google):** funguje hned, ale zvuk může odcházet na internet.
+2. **Podrž Enter** (nebo klepni na mikrofon v liště) a mluv. Po každé promluvě se diktování pozastaví; pokračuješ klepnutím na **▶**.
 3. **✕** vpravo nahoře diktování ukončí, **⌫** smaže poslední slovo (nebo zahodí rozpracovaný přepis).
 4. **Hlasové povely:** v nastavení → **Hlas** si nastavíš slova nebo krátké fráze (nejvýše čtyři slova), které místo zapsání něco udělají: smazat slovo, smazat naposledy
    nadiktované, nový řádek, Enter, ukončit diktování nebo vložit text. Povel se provede, jakmile domluvíš.
 
-Řeč přepisuje služba rozpoznávání v telefonu: nejdřív se zkusí přímo zařízení, pak služba Google a výchozí služba systému. Poslední dvě mohou zvuk
-posílat na internet. Odchází jen zvuk, nic z napsaného textu ani uložených dat (viz [zásady ochrany soukromí](privacy.md)). Diktování lze v nastavení vypnout.
+Offline model zpracuje zvuk přímo v telefonu. Služba telefonu zkouší nejdřív zařízení, pak službu Google a výchozí službu systému; ta může zvuk
+posílat na internet. Odchází jen zvuk, nic z napsaného textu ani uložených dat (viz [zásady ochrany soukromí](privacy.md)).
 
 ## 9. Vzhled
 
@@ -142,7 +147,7 @@ Hlavní obrazovka → **Záloha a obnovení**:
 | Klávesnice se nenabízí | Zkontroluj pole se stavem na hlavní obrazovce; musí být zelená ✓ |
 | Tah nic nenapíše | Zapni *Psaní tažením prstu* v *Psaní*; slovník se po startu načítá chvíli, klepání funguje hned |
 | Chybí návrhy | Zapni *Zobrazit lištu návrhů* v *Psaní*; v polích pro hesla se nenabízí nic |
-| Diktování nejde | Povol mikrofon; bez staženého českého modelu v telefonu je potřeba aplikace Google a připojení k internetu |
+| Diktování nejde | Zkontroluj v *Hlas*, že není vypnuté, a povol mikrofon; offline volba potřebuje načtený model, služba telefonu může potřebovat internet |
 | Schránka je prázdná | Plní se jen při aktivní klávesnici fAZT!; zkontroluj, že je zapnutá |
 | Chci začít od nuly | V *Vzhled a rozložení* → *Obnovit původní rozložení*; slovník v *Osobní slovník* → *Smazat celý slovník* |
 

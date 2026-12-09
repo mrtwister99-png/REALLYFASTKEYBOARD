@@ -75,7 +75,7 @@
         <item>Symboly</item>
     </string-array>
 
-    <string name="settings_subtitle">Soukromá swipe klávesnice</string>
+    <string name="settings_subtitle">Offline rychlá swipe klávesnice</string>
     <string name="sec_quick">Úroveň nastavení = NECHCI!</string>
     <string name="sec_setup">Aktivace</string>
     <string name="setup_enable">1. Povolit klávesnici v systému</string>
@@ -230,7 +230,7 @@
     <string name="swipe_log_cleared">Záznam tahů smazán</string>
 
     <string name="sec_about">O aplikaci</string>
-    <string name="about_privacy">Bez reklam a telemetrie. Data zůstávají v telefonu a při odinstalaci se smažou. Internet se může týkat jen diktování: tam odchází pouze zvuk, a to do služby rozpoznávání řeči v telefonu.</string>
+    <string name="about_privacy">Bez reklam a telemetrie. Data zůstávají v telefonu a při odinstalaci se smažou. Offline diktování zpracuje zvuk v telefonu; internet se může týkat jen diktování přes službu telefonu (Google), tam odchází pouze zvuk.</string>
 
     <string name="unit_ms">%1$d ms</string>
     <string name="unit_dp">%1$d dp</string>
@@ -346,10 +346,10 @@
     <string name="key_popup_hint">Bublina se znakem nad stisknutou klávesou</string>
     <string name="key_shadow_hint">Jemný tmavý okraj pod každou klávesou</string>
     <string name="about_title">fAZT!</string>
-    <string name="about_tagline">Rychlá soukromá klávesnice</string>
+    <string name="about_tagline">Offline rychlá swipe klávesnice</string>
     <string name="about_p1">Rychlá česko-anglická klávesnice s psaním tahem prstu přes písmena. Učí se tvoje slova a opravy.</string>
-    <string name="about_p2">Diktování spustíš podržením Enteru, včetně vlastních hlasových povelů. K tomu makra se zkratkami a historie schránky.</string>
-    <string name="about_p3">Vzhled i rozložení kláves si přizpůsobíš podle sebe. Klávesnice nemá přístup k internetu, žádné reklamy ani telemetrii; diktování zpracovává služba rozpoznávání řeči v telefonu, ta internet použít může.</string>
+    <string name="about_p2">Diktování je ve výchozím stavu vypnuté. V nastavení Hlas ho zapneš a pak spustíš podržením Enteru nebo mikrofonem, i s vlastními hlasovými povely. K tomu makra se zkratkami a historie schránky.</string>
+    <string name="about_p3">Vzhled i rozložení kláves si přizpůsobíš podle sebe. Offline klávesnice: nemá přístup k internetu, žádné reklamy ani telemetrii. Internet se může použít jen tehdy, když si pro diktování vybereš službu telefonu (Google).</string>
     <string name="about_p4">Data zůstávají v telefonu a můžeš je zálohovat do souboru.</string>
     <string name="voice_paused">Pozastaveno – klepni na ▶ a mluv dál</string>
     <string name="tab_locked">Zamčeno</string>
@@ -604,4 +604,30 @@
         <item>rovná se</item>
         <item>procento</item>
     </string-array>
+    <string name="voice_offline_note">Offline klávesnice: sama se k internetu nikdy nepřipojí, nemá k tomu ani oprávnění. Internet se může použít jen tehdy, když si tady vybereš diktování přes službu telefonu (Google).</string>
+    <string name="sec_voice_engine">Čím diktovat</string>
+    <string name="voice_engine_off">Vypnuto</string>
+    <string name="voice_engine_off_hint">Nic se nenahrává.</string>
+    <string name="voice_engine_offline">Offline model v telefonu</string>
+    <string name="voice_engine_offline_hint">Zvuk zůstává v telefonu. Model si stáhneš sám; text se objeví až po domluvení.</string>
+    <string name="voice_engine_system">Služba telefonu (Google)</string>
+    <string name="voice_engine_system_hint">Pozor: zvuk zpracovává služba v telefonu a může ho posílat na internet.</string>
+    <string name="sec_voice_controls">Ovládání</string>
+    <string name="sec_voice_model">Offline model</string>
+    <string name="voice_model_none">Model zatím není načtený.</string>
+    <string name="voice_model_ready">Načtený model: %1$s (%2$d MB)</string>
+    <string name="voice_model_steps">1. Stáhni soubor (otevře se prohlížeč). 2. Vrať se sem a klepni na Načíst model. 3. Stažený originál pak můžeš smazat. Base je menší a rychlejší, small přesnější a pomalejší.</string>
+    <string name="voice_model_get_base">Stáhnout base (60 MB)</string>
+    <string name="voice_model_get_small">Stáhnout small (190 MB)</string>
+    <string name="voice_model_load">Načíst model ze souboru</string>
+    <string name="voice_model_delete">Smazat model</string>
+    <string name="voice_model_delete_confirm">Opravdu smazat model z aplikace?</string>
+    <string name="voice_model_loading">Načítám model…</string>
+    <string name="voice_model_loaded">Model je načtený</string>
+    <string name="voice_model_wrong">Tohle není použitelný vícejazyčný model Whisper, nebo se nestáhl celý</string>
+    <string name="voice_model_space">V telefonu není dost místa</string>
+    <string name="voice_model_failed">Soubor se nepodařilo načíst</string>
+    <string name="voice_model_no_browser">Nenašel se prohlížeč</string>
+    <string name="voice_choose">Diktování je vypnuté. Vyber, čím chceš diktovat.</string>
+    <string name="voice_model_missing">Chybí offline model. Stáhni ho a načti.</string>
 </resources>

@@ -12,20 +12,21 @@ import android.widget.Toast
 import cz.reallyfast.KeyboardService.Companion.BACKEND_DEFAULT
 import cz.reallyfast.KeyboardService.Companion.BACKEND_GOOGLE
 import cz.reallyfast.KeyboardService.Companion.BACKEND_ON_DEVICE
-import cz.reallyfast.KeyboardService.Companion.BACKEND_VOSK
+import cz.reallyfast.KeyboardService.Companion.BACKEND_OFFLINE
 import cz.reallyfast.KeyboardService.Companion.GOOGLE_APP
 import cz.reallyfast.KeyboardService.Companion.GOOGLE_RECOGNIZER
 
 // Diktovani: sluzby rozpoznavani, relace a vkladani textu.
 
 /**
- * Dostupne sluzby rozpoznavani reci v poradi, v jakem se zkousi:
+ * Podle volby v nastaveni Hlas: "offline" jen model v telefonu, "off" nic, "system" sluzby telefonu v poradi:
  * 1) rozpoznavani primo v zarizeni, 2) sluzba aplikace Google, 3) vychozi sluzba systemu.
  * Kdyz jedna selze (napr. nema stazenou cestinu), zkusi se dalsi. Sluzby 2 a 3 mohou posilat zvuk na server.
- * Cestina s modelem v APK jde jen pres Vosk (offline), zadna jina sluzba se pro ni nezkousi.
+ * Z offline volby se nikdy neprechazi na sluzbu, ktera by mohla pouzit internet.
  */
 internal fun KeyboardService.voiceBackends(): List<Int> {
-    if (settings.language.startsWith("cs") && VoskDictation.bundled(this)) return listOf(BACKEND_VOSK)
+    if (settings.voiceEngine == "offline") return listOf(BACKEND_OFFLINE)
+    if (settings.voiceEngine != "system") return emptyList()
     val list = ArrayList<Int>(3)
     if (onDeviceAvailable()) list.add(BACKEND_ON_DEVICE)
     try {
@@ -63,6 +64,17 @@ internal fun KeyboardService.onDeviceAvailable(): Boolean = try {
     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
 } catch (_: Throwable) {
     false // nektere systemy tu vyhazuji vyjimku - povazovat za nedostupne
+}
+
+/** Otevre nastaveni Hlas v aplikaci a kratce rekne proc. */
+internal fun KeyboardService.openVoiceScreen(message: Int) {
+    try {
+        startActivity(Intent(this, VoiceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        requestHideSelf(0)
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    } catch (_: Throwable) {
+        showVoiceStatus(getString(message), 3000)
+    }
 }
 
 /** Otevre nastaveni hlasoveho zadavani v telefonu (kde se stahuje offline rec); nejde-li, aspon hlavni nastaveni. */
@@ -147,8 +159,12 @@ internal fun KeyboardService.startListening(): Boolean {
     if (backendIndex !in backends.indices) backendIndex = 0
     val backend = backends[backendIndex]
     return try {
-        if (backend == BACKEND_VOSK) {
-            (vosk ?: VoskDictation(this, recognitionListener).also { vosk = it }).start(settings.voiceSilenceMs)
+        if (backend == BACKEND_OFFLINE) {
+            val offline = offlineVoice ?: WhisperDictation(this, recognitionListener) {
+                keyboard?.voiceLevel = 0f
+                showVoiceStatus(getString(R.string.voice_processing))
+            }.also { offlineVoice = it }
+            offline.start(settings.voiceSilenceMs, if (settings.language.startsWith("cs")) "cs" else "en")
             return true
         }
         val rec = useRecognizer(backend)
@@ -175,7 +191,7 @@ internal fun KeyboardService.finishLearn(raw: String) {
     voiceSession = false
     try {
         recognizer?.cancel()
-        vosk?.cancel()
+        offlineVoice?.cancel()
     } catch (_: Throwable) {
         // ignorovat
     }
@@ -319,7 +335,7 @@ internal fun KeyboardService.cancelDictation() {
     voiceSession = false
     try {
         recognizer?.cancel()
-        vosk?.cancel()
+        offlineVoice?.cancel()
     } catch (_: Throwable) {
         // ignorovat
     }

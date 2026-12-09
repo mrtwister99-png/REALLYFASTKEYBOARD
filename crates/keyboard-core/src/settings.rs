@@ -13,6 +13,8 @@ pub const GLOW_STYLES: [&str; 4] = ["neon", "paint", "ghost", "flip"];
 pub const TAP_EFFECTS: [&str; 8] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma"];
 /// Vzhled stopy za prstem pri tahu: cara, nebo horici cara (ohen a dohorivajici stopy).
 pub const TRAIL_STYLES: [&str; 4] = ["line", "dashed", "fire", "pixel"];
+/// Cim se diktuje: vypnuto, model v telefonu, sluzba rozpoznavani v telefonu.
+pub const VOICE_ENGINES: [&str; 3] = ["off", "offline", "system"];
 /// Zacatek prechodu druhych barev: odkud (shora, zdola, zleva, zprava) se prechod rozbiha.
 pub const GRAD_DIRS: [&str; 4] = ["top", "bottom", "left", "right"];
 /// Zvlastni hodnota barvy "duha": povolena jen u druhych barev prechodu (klavesy, pozadi, znaky, obrys),
@@ -292,11 +294,13 @@ pub struct Settings {
     pub custom_background: String,
     pub custom_key: String,
     pub custom_text: String,
-    /// Diktovani: podrzeni Enteru prepise rec na text (systemove rozpoznavani reci).
+    /// Cim se diktuje: "off" (vychozi), "offline" (model v telefonu) nebo "system" (sluzba telefonu, muze pouzit internet).
+    pub voice_engine: String,
+    /// Diktovani: podrzeni Enteru prepise rec na text.
     pub voice_input: bool,
     /// Diktovani tlacitkem s mikrofonem v liste vedle schranky (nezavisle na podrzeni Enteru).
     pub voice_button: bool,
-    /// Ticho pred koncem promluvy pri diktovani v desetinach sekundy (0 = vychozi chovani systemu, jinak 5-50).
+    /// Ticho pred koncem promluvy pri diktovani v desetinach sekundy (0 = vychozi 3 s, jinak 5-50).
     pub voice_silence_ds: u32,
     // --- vzhled (Faze 2) ---
     /// Bublina s pismenem nad stisknutou klavesou.
@@ -525,6 +529,7 @@ impl Settings {
             custom_background: "#111113".into(),
             custom_key: String::new(),
             custom_text: "#F4F4F5".into(),
+            voice_engine: "off".into(),
             voice_input: true,
             voice_button: true,
             voice_silence_ds: 0,
@@ -999,6 +1004,9 @@ impl Settings {
         }
         self.swipe_sensitivity = self.swipe_sensitivity.clamp(0.5, 1.5);
         self.vibration_ms = self.vibration_ms.min(50);
+        if !VOICE_ENGINES.contains(&self.voice_engine.as_str()) {
+            self.voice_engine = d.voice_engine.clone();
+        }
         if self.voice_silence_ds != 0 {
             self.voice_silence_ds = self.voice_silence_ds.clamp(5, 50);
         }
@@ -2123,8 +2131,20 @@ mod tests {
         "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
         "settings_version", "show_suggestions", "sound_enabled", "sound_style", "style_slots", "swap_mode_enter",
         "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "vibration_ms",
-        "voice_button", "voice_input", "voice_silence_ds",
+        "voice_button", "voice_engine", "voice_input", "voice_silence_ds",
     ];
+
+    #[test]
+    fn voice_engine_is_off_by_default_and_validated() {
+        assert_eq!(Settings::default().voice_engine, "off");
+        assert_eq!(Settings::from_json(r#"{"voice_engine":"cloud"}"#).unwrap().voice_engine, "off");
+        for engine in VOICE_ENGINES {
+            let s = Settings::from_json(&format!(r#"{{"voice_engine":"{engine}"}}"#)).unwrap();
+            assert_eq!(s.voice_engine, engine);
+            assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        }
+        assert!(!STYLE_KEYS.contains(&"voice_engine"));
+    }
 
     #[test]
     fn erase_limit_is_clamped() {

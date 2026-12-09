@@ -55,6 +55,8 @@ class Settings(val json: JSONObject) {
     val gesturePinchResize: Boolean get() = json.optBoolean("gesture_pinch_resize", true)
     val clipboardEnabled: Boolean get() = json.optBoolean("clipboard_enabled", true)
 
+    /** "off", "offline" nebo "system"; jine hodnoty Rust nepropusti. */
+    val voiceEngine: String get() = json.optString("voice_engine", "off")
     val voiceInput: Boolean get() = json.optBoolean("voice_input", true)
     /** Diktovani podrzenim Enteru ridi voice_input, tlacitkem v liste vedle schranky voice_button. */
     val voiceByEnter: Boolean get() = voiceInput

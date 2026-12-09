@@ -8,7 +8,6 @@ Pouzite zdroje dat:
 - Frekvencni seznam lemmat CNK, dictionaries/czech_freq_15k.txt - CC BY 4.0
 - Leipzig Corpora ces_news_2020_300K a eng_news_2020_300K (Universitaet Leipzig) - CC BY 4.0
 
-Offline diktovani (vetev vosk):
-- Vosk (vosk-android), Alpha Cephei - Apache License 2.0
-- JNA (Java Native Access) - Apache License 2.0 nebo LGPL 2.1
-- Model vosk-model-small-cs-0.4-rhasspy (projekt Rhasspy) - MIT
+Offline diktovani:
+- whisper.cpp a ggml v1.9.6 (app/src/main/cpp/whisper.cpp) - MIT, viz tamni LICENSE
+- Modely Whisper (OpenAI, MIT) nejsou soucasti aplikace; uzivatel si je stahuje sam

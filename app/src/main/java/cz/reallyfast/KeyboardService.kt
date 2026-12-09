@@ -49,7 +49,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         const val BACKEND_ON_DEVICE = 0
         const val BACKEND_GOOGLE = 1
         const val BACKEND_DEFAULT = 2
-        const val BACKEND_VOSK = 3
+        const val BACKEND_OFFLINE = 3
         const val GOOGLE_APP = "com.google.android.googlequicksearchbox"
         const val GOOGLE_RECOGNIZER = "com.google.android.voicesearch.serviceapi.GoogleRecognitionService"
         /** Pauza pred prepoctem navrhu behem psani slova (ms). */
@@ -170,8 +170,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             // sluzba rozpoznavani uz nemusi existovat
         }
         recognizer = null
-        vosk?.release()
-        vosk = null
+        offlineVoice?.release()
+        offlineVoice = null
         RustBridge.listeners.remove(settingsListener)
         clipboard?.removePrimaryClipChangedListener(clipListener)
         clicks?.release()
@@ -978,8 +978,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     internal var recognizer: SpeechRecognizer? = null
     internal var recognizerBackend = -1
-    /** Offline diktovani cestiny; vznikne pri prvnim pouziti. */
-    internal var vosk: VoskDictation? = null
+    /** Offline diktovani modelem v telefonu; vznikne pri prvnim pouziti. */
+    internal var offlineVoice: WhisperDictation? = null
     internal var dictating = false
     /** Relace diktovani bezi (od podrzeni Enteru, dokud uzivatel nezavre panel krizkem nebo se diktovani nezrusi). */
     internal var voiceSession = false
@@ -1009,6 +1009,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
      */
     override fun onVoiceStart() {
         if (dictating || searchMode || passwordField || !settings.voiceInput) return
+        // Vypnute diktovani nebo chybejici model: otevre se nastaveni Hlas, kde se vse vybere.
+        val engine = settings.voiceEngine
+        if (engine == "off" || (engine == "offline" && !SpeechModel.installed(this))) {
+            openVoiceScreen(if (engine == "off") R.string.voice_choose else R.string.voice_model_missing)
+            return
+        }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             // Sluzba klavesnice o opravneni pozadat nemuze - otevre nastaveni, ktere se zepta.
             try {
@@ -1080,15 +1086,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
         try {
             recognizer?.stopListening()
-            vosk?.stop()
+            offlineVoice?.stop()
         } catch (_: Throwable) {
             cancelDictation()
             return
         }
         showVoiceStatus(getString(R.string.voice_processing))
-        // Kdyby sluzba neodpovedela, nenechat klavesnici viset v rezimu diktovani.
+        // Kdyby sluzba neodpovedela, nenechat klavesnici viset v rezimu diktovani. Prepis modelem v telefonu trva dele.
         handler.removeCallbacks(voiceTimeout)
-        handler.postDelayed(voiceTimeout, 7000)
+        handler.postDelayed(voiceTimeout, if (settings.voiceEngine == "offline") 180_000L else 7000L)
     }
 
     /** Po dokonceni diktovani se stiskne Enter (tlacitko Odeslat). */
@@ -1120,7 +1126,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (dictationText.isNotBlank()) {
             try {
                 recognizer?.cancel()
-                vosk?.cancel()
+                offlineVoice?.cancel()
             } catch (_: Throwable) {
                 // ignorovat
             }

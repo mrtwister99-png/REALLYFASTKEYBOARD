@@ -1,12 +1,13 @@
 # Zásady ochrany soukromí – fAZT!
 
-*Poslední úprava: 8. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
+*Poslední úprava: 9. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
 
 ## Stručně
 
 fAZT! **nemá přístup k internetu**. Nesbírá žádná data o tobě, nemá reklamy, analytiku ani telemetrii. Všechno, co si klávesnice pamatuje, zůstává v tvém telefonu.
 
-**Jediné místo, kde se může uplatnit internet, je diktování.** Odchází při něm **pouze zvuk** z mikrofonu, a to do služby rozpoznávání řeči v telefonu, která ho
+**Jediné místo, kde se může uplatnit internet, je diktování přes službu telefonu (Google), a jen když si ho sám zapneš.** Diktování je ve výchozím stavu vypnuté.
+Odchází při něm **pouze zvuk** z mikrofonu, a to do služby rozpoznávání řeči v telefonu, která ho
 může poslat na své servery (podrobně v části [Diktování](#diktování)). Napsaný text, slovník, opravy, makra, schránka, záznam tahů ani nastavení se nikam
 neposílají. Soubor zálohy nebo kód stylu opustí telefon jen tehdy, když ho sám někam uložíš nebo pošleš.
 
@@ -38,14 +39,16 @@ Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl 
 
 ## Diktování
 
-**Čeština ve verzi s přibaleným modelem (větev `vosk`)** se přepisuje knihovnou Vosk přímo v aplikaci: zvuk telefon neopouští a žádná jiná služba se
-nezkouší. Následující odstavec platí pro angličtinu a pro sestavení bez modelu.
+Diktování je **ve výchozím stavu vypnuté**. V nastavení Hlas si vybereš, čím diktovat.
 
-Zvuk nepřepisuje fAZT!, ale **služba rozpoznávání řeči v tvém telefonu**. Aplikace je zkouší v tomto pořadí: rozpoznávání přímo v zařízení, služba aplikace
-Google, výchozí služba systému; příště začne tou, která naposledy fungovala. **Služba Google a výchozí služba systému mohou zvuk posílat na své servery** a řídí se
-vlastními zásadami ochrany soukromí. fAZT! sám přístup k internetu nemá a zvuk neukládá. Kdo nechce, aby zvuk mohl opustit telefon, ať diktování nepoužívá.
-Rozpoznávání přímo v zařízení existuje až od Androidu 12; na starším telefonu proto zvuk vždy zpracuje služba, která ho může poslat na své servery.
-Mikrofon se zapíná jen při diktování. Diktování lze v nastavení vypnout a oprávnění k mikrofonu kdykoli odebrat v systému.
+**Offline model.** Zvuk přepisuje model Whisper přímo v aplikaci a telefon neopouští; žádná jiná služba se nezkouší. Model aplikace nestahuje:
+stáhneš si ho sám prohlížečem a vybereš soubor, aplikace si ho zkopíruje do svého úložiště. Smazat ho jde tamtéž.
+
+**Služba telefonu (Google).** Zvuk nepřepisuje fAZT!, ale služba rozpoznávání řeči v telefonu. Aplikace je zkouší v tomto pořadí: rozpoznávání přímo
+v zařízení, služba aplikace Google, výchozí služba systému; příště začne tou, která naposledy fungovala. **Tyto služby mohou zvuk posílat na své
+servery** a řídí se vlastními zásadami ochrany soukromí.
+
+fAZT! sám přístup k internetu nemá a zvuk neukládá. Mikrofon se zapíná jen při diktování; oprávnění k němu jde kdykoli odebrat v systému.
 
 ## Zálohy
 
