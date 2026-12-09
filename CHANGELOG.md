@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.140 – 2026-12-09
+Ve Swipe přibyla ukázka IV. Zvětšit a zmenšit se skutečnou klávesnicí: dva prsty se přisunou k sobě a klávesnice se zmenší, pak se roztáhnou a naroste.
+
 ## 1.139 – 2026-12-09
 Citlivá informace ve schránce dvakrát silně zabzučí a ukáže „Nikam se neukládá!“ se zámkem, oranžová záře leží pod klávesami a plynule se rozsvítí, Enter má vždy výplň v barvě akcentu a velikost klávesnice se při svírání a rozevírání dvou prstů mění živě.
 

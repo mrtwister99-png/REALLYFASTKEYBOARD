@@ -696,4 +696,9 @@
     <string name="dict_help_pick">Nebo klepni doprostřed slova, které chceš přidat.</string>
     <string name="dict_help_pick_word">babičku</string>
     <string name="dict_help_done_pick">Přidá se celé slovo, ve kterém je kurzor.</string>
+    <string name="swipe_name_4">IV. Zvětšit a zmenšit</string>
+    <string name="swipe_help_pinch_intro">Dva prsty na klávesnici: když je přisuneš k sobě, klávesnice se zmenší, když je roztáhneš od sebe, zvětší se. Velikost se mění živě, takže ji upravíš o kousek i o hodně. Jde vypnout volbou Pinch v gestech.</string>
+    <string name="swipe_help_pinch_shrink">Dva prsty dál od sebe: přisuň je k sobě, klávesnice se zmenšuje.</string>
+    <string name="swipe_help_pinch_grow">A naopak: roztáhni je od sebe, klávesnice se zvětšuje.</string>
+    <string name="swipe_help_pinch_done">Pusť prsty a velikost zůstane.</string>
 </resources>

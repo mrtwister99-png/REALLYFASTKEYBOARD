@@ -62,7 +62,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | podržený mezerník + tah do strany | označuje text po slovech |
 | rychlý švih nahoru | Caps |
 | rychlý švih dolů | schová klávesnici |
-| dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů |
+| dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Swipe → ? → IV*) |
 
 Každé gesto jde vypnout v nastavení *Psaní*.
 

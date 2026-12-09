@@ -23,18 +23,22 @@ internal fun SwipeActivity.showSwipeHelp() {
     val select = getString(R.string.swipe_help_space_sample)
     val view = DemoStageView(
         this, colors,
-        listOf(getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro), getString(R.string.swipe_help_space_intro)),
+        listOf(
+            getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro), getString(R.string.swipe_help_space_intro),
+            getString(R.string.swipe_help_pinch_intro),
+        ),
         { if (it == 1) erase else if (it == 2) select else "" },
     ) { s, demo ->
         when (demo) {
             0 -> buildWords(s)
             1 -> buildErase(s, erase)
-            else -> buildSelect(s, select)
+            2 -> buildSelect(s, select)
+            else -> buildPinch(s)
         }
     }
     showDemoDialog(
-        view, listOf(R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space),
+        view, listOf(R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3, R.string.swipe_name_4),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv),
     )
 }
 
@@ -172,4 +176,32 @@ private fun SwipeActivity.buildSelect(s: DemoStageView, sample: String) {
         s.caption.text = getString(R.string.swipe_help_space_done)
     }
     s.endAt = paragraphEnd + 2800L
+}
+
+/** IV.: dva prsty dal od sebe se pritahnou a klavesnice se zmensi; pak naopak roztahnou a klavesnice naroste (zive). */
+private fun SwipeActivity.buildPinch(s: DemoStageView) {
+    val steps = 48
+    val stepMs = 50L
+    val smallScale = 0.72f
+    val shrinkAt = 1100L
+    s.at(0L) {
+        s.caption.text = getString(R.string.swipe_help_pinch_shrink)
+        s.pinchStep(1f, 1f, 0L)
+    }
+    for (k in 0..steps) {
+        val u = k.toFloat() / steps
+        val e = u * u * (3f - 2f * u)
+        s.at(shrinkAt + k * stepMs) { s.pinchStep(1f - 0.65f * e, 1f - (1f - smallScale) * e, shrinkAt + k * stepMs) }
+    }
+    val holdAt = shrinkAt + steps * stepMs + 200L
+    val growAt = holdAt + 1500L
+    s.at(holdAt + 200L) { s.caption.text = getString(R.string.swipe_help_pinch_grow) }
+    for (k in 0..steps) {
+        val u = k.toFloat() / steps
+        val e = u * u * (3f - 2f * u)
+        s.at(growAt + k * stepMs) { s.pinchStep(0.35f + 0.65f * e, smallScale + (1f - smallScale) * e, growAt + k * stepMs) }
+    }
+    val endMoveAt = growAt + steps * stepMs
+    s.at(endMoveAt + 300L) { s.caption.text = getString(R.string.swipe_help_pinch_done) }
+    s.endAt = endMoveAt + 2800L
 }

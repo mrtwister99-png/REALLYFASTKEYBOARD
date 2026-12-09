@@ -261,6 +261,10 @@ internal class DemoStageView(
         context.getString(R.string.demo_contact_number), context.getString(R.string.save),
     )
     private val dot = DemoDot(context, colors.accent)
+    /** Druhy prst (ukazka pinche). */
+    private val dot2 = DemoDot(context, colors.accent)
+    /** Vychozi (plna) vyska klavesnice ukazky; pinch ji zive meni. */
+    private val keyboardBase = keyboard.desiredHeight
 
     /** Dalsi navrhy, ktere lista ukaze po podrzeni navrhu (ukazka Lista predikci). */
     var moreWords: List<String> = emptyList()
@@ -305,6 +309,7 @@ internal class DemoStageView(
         addView(form, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (190f * d).toInt(), Gravity.TOP).also {
             it.setMargins((18f * d).toInt(), (70f * d).toInt(), (18f * d).toInt(), 0)
         })
+        addView(dot2, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         addView(dot, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         background = GradientDrawable().apply {
             setColor(this@DemoStageView.colors.bg)
@@ -351,7 +356,7 @@ internal class DemoStageView(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         // Vsechny stranky maji stejnou vysku (podle skutecne klavesnice), aby se okno nehybalo.
-        setMeasuredDimension(measuredWidth, ((FIELD_DP + CAPTION_DP) * d).toInt() + barPx + keyboard.desiredHeight)
+        setMeasuredDimension(measuredWidth, ((FIELD_DP + CAPTION_DP) * d).toInt() + barPx + keyboardBase)
     }
 
     fun restart() {
@@ -363,12 +368,15 @@ internal class DemoStageView(
         tapAt = -1L
         dot.shown = false
         dot.tap = 0f
+        dot2.shown = false
+        setKeyboardScale(1f)
         form.visibility = GONE
         val demo = page / 2
         val animated = page % 2 == 1
         intro.visibility = if (animated) GONE else VISIBLE
         group.visibility = if (animated) VISIBLE else GONE
         dot.visibility = if (animated) VISIBLE else GONE
+        dot2.visibility = if (animated) VISIBLE else GONE
         if (!animated) {
             intro.text = ""
             events = emptyList()
@@ -497,6 +505,26 @@ internal class DemoStageView(
     fun morePos(slot: Int): Pair<Float, Float> {
         val p = barPos(slot)
         return p.first to (p.second - barPx / 2f - 44f * d * 2f + 22f * d + 5f * d)
+    }
+
+    /** Zmeni vysku klavesnice ukazky na `f`-nasobek (skutecne prepocitani klaves); okno ukazky zustava stejne velke. */
+    fun setKeyboardScale(f: Float) {
+        val h = (keyboardBase * f).toInt().coerceAtLeast(1)
+        if (keyboard.desiredHeight == h) return
+        keyboard.desiredHeight = h
+        keyboard.requestLayout()
+    }
+
+    /** Jeden krok pinche: dva prsty ve vzdalenosti `span` (0..1 z pul sirky) a klavesnice v meritku `scale`. */
+    fun pinchStep(span: Float, scale: Float, at: Long) {
+        setKeyboardScale(scale)
+        val y = group.top + keyboard.top + keyboardBase * scale / 2f
+        val half = width * 0.40f * span
+        moveDot(((width / 2f) - half) to y, at, 1L, jump = true)
+        dot2.px = (width / 2f) + half
+        dot2.py = y
+        dot2.shown = true
+        dot2.invalidate()
     }
 
     fun showForm(on: Boolean) {

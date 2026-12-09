@@ -694,4 +694,9 @@
     <string name="dict_help_pick">Or tap inside the word you want to add.</string>
     <string name="dict_help_pick_word">grandma</string>
     <string name="dict_help_done_pick">The whole word the cursor is in is added.</string>
+    <string name="swipe_name_4">IV. Enlarge and shrink</string>
+    <string name="swipe_help_pinch_intro">Two fingers on the keyboard: bring them together and the keyboard shrinks, spread them apart and it grows. The size changes live, so you can adjust it a little or a lot. It can be turned off with the pinch option in gestures.</string>
+    <string name="swipe_help_pinch_shrink">Two fingers apart: bring them together and the keyboard shrinks.</string>
+    <string name="swipe_help_pinch_grow">And the other way: spread them apart and the keyboard grows.</string>
+    <string name="swipe_help_pinch_done">Lift your fingers and the size stays.</string>
 </resources>
