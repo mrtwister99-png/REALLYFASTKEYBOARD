@@ -121,6 +121,36 @@ abstract class BaseScreen : Activity() {
         setStroke(maxOf(1, dp(0.75f)), if (Theme.luminance(color) > 0.5f) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
     }
 
+    /** Kulate "?" vpravo dole nad obsahem obrazovky (volat az po nastaveni obsahu). */
+    protected fun addHelpButton(description: CharSequence, onClick: () -> Unit) {
+        val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) ?: return
+        (scroll.parent as? ViewGroup)?.removeView(scroll)
+        val frame = android.widget.FrameLayout(this)
+        frame.addView(scroll, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+        val help = label("?", 24f, onAccent)
+        help.gravity = Gravity.CENTER
+        help.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        help.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(accent)
+        }
+        help.elevation = dp(6f).toFloat()
+        help.contentDescription = description
+        help.setOnClickListener { onClick() }
+        val lp = android.widget.FrameLayout.LayoutParams(dp(54f), dp(54f), Gravity.BOTTOM or Gravity.END)
+        lp.setMargins(0, 0, dp(20f), dp(20f))
+        frame.addView(help, lp)
+        // Tlacitko nesmi lezet pod systemovou listou.
+        frame.setOnApplyWindowInsetsListener { _, insets ->
+            val bars = systemInsets(insets)
+            lp.setMargins(0, 0, dp(20f) + bars.right, dp(20f) + bars.bottom)
+            help.layoutParams = lp
+            insets
+        }
+        setContentView(frame)
+    }
+
     protected fun ensureMicrophone() {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             android.widget.Toast.makeText(this, R.string.voice_permission, android.widget.Toast.LENGTH_SHORT).show()

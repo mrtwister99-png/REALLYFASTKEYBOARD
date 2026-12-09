@@ -80,7 +80,6 @@
     </string-array>
 
     <string name="settings_subtitle">Offline fast swipe keyboard</string>
-    <string name="sec_quick">Setup level = NOPE!</string>
     <string name="sec_setup">Setup</string>
     <string name="setup_enable">1. Enable the keyboard in system settings</string>
     <string name="setup_select">2. Select fAZT! as active</string>
@@ -184,7 +183,7 @@
     <string name="gesture_pinch_resize">Pinch resizes the keyboard</string>
 
     <string name="sec_clipboard">Clipboard</string>
-    <string name="clipboard_enabled">Clipboard history (30 items)</string>
+    <string name="clipboard_enabled">Clipboard history (100 items)</string>
     <string name="clipboard_ttl">Auto-delete after</string>
     <string name="clipboard_clear">Clear clipboard history</string>
     <string name="clipboard_cleared">Clipboard history cleared</string>
@@ -276,7 +275,6 @@
     <string name="key_place_right">Right of space</string>
     <string name="key_place_hidden">Hide</string>
     <string name="bottom_row_hint">Hold the macro button to open emoji. If you hide it, the space bar gets longer, macros live in settings and emoji cannot be opened.</string>
-    <string name="clipboard_help">You can find the clipboard history by long-pressing the ?123 key and choosing Clipboard.</string>
     <string name="clipboard_clear_confirm">Really delete the whole clipboard history?</string>
     <string name="fix_word_hint">Fix the word</string>
     <string name="word_corrected">Fixed: %1$s</string>

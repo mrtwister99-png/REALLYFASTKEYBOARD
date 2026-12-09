@@ -76,7 +76,6 @@
     </string-array>
 
     <string name="settings_subtitle">Offline rychlá swipe klávesnice</string>
-    <string name="sec_quick">Úroveň nastavení = NECHCI!</string>
     <string name="sec_setup">Aktivace</string>
     <string name="setup_enable">1. Povolit klávesnici v systému</string>
     <string name="setup_select">2. Vybrat fAZT! jako aktivní</string>
@@ -180,7 +179,7 @@
     <string name="gesture_pinch_resize">Pinch mění výšku klávesnice</string>
 
     <string name="sec_clipboard">Schránka</string>
-    <string name="clipboard_enabled">Historie schránky (30 položek)</string>
+    <string name="clipboard_enabled">Historie schránky (100 položek)</string>
     <string name="clipboard_ttl">Automaticky mazat po</string>
     <string name="clipboard_clear">Smazat historii schránky</string>
     <string name="clipboard_cleared">Historie schránky smazána</string>
@@ -276,7 +275,6 @@
     <string name="key_place_right">Vpravo od mezerníku</string>
     <string name="key_place_hidden">Skrýt</string>
     <string name="bottom_row_hint">Podržením tlačítka maker se otevřou emoji. Když tlačítko skryješ, mezerník se prodlouží, makra najdeš v nastavení a emoji nepůjdou otevřít.</string>
-    <string name="clipboard_help">Historii schránky najdeš, když podržíš klávesu ?123 a zvolíš Schránka.</string>
     <string name="clipboard_clear_confirm">Opravdu smazat celou historii schránky?</string>
     <string name="fix_word_hint">Oprav slovo</string>
     <string name="word_corrected">Opraveno: %1$s</string>

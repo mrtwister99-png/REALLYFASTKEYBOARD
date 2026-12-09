@@ -1149,6 +1149,13 @@ class AppearanceActivity : SettingsScreen() {
         catDefs.add(CatDef(R.string.cat_swipe, listOf({ buildSwipe1(it) }, { buildSwipe2(it) }, { buildSwipe3(it) }), roman, showBar = true))
         catDefs.add(CatDef(R.string.cat_keys, listOf { buildCatKeys(it) }, roman, showBar = false))
         catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }, listOf("IV"), showBar = true, locked = !extraOpen))
+        // Uplne nahore par nejcastejsich voleb, pod nimi kategorie; stejne radky jsou i uvnitr kategorii.
+        val quick = cardBox(container)
+        sliderRow(quick, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
+        switchRow(quick, R.string.show_number_row, "show_number_row")
+        sliderRow(quick, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
+        colorRow(quick, R.string.custom_key, "custom_key", allowAuto = true)
+        colorRow(quick, R.string.custom_background, "custom_background")
         for ((i, d) in catDefs.withIndex()) buildCategory(container, i, d)
         for (i in catDefs.indices) paintCatCard(i)
         updateActions()

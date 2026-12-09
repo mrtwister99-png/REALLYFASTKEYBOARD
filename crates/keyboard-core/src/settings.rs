@@ -122,7 +122,7 @@ const FIRST_SLOT_LOOK: &str = r##"{
     "passed_text_color2": "",
     "popup_color": "#850606",
     "row_gap_dp": 6,
-    "row_locks": [true, true, true, true, true],
+    "row_locks": [false, false, false, false, false],
     "row_offsets": [0.02500000037252903, 0.10199999809265137, 0.17900000512599945, 0.25600001215934753, 0.3330000042915344],
     "special_outline": true,
     "swipe_glow": true,

@@ -872,7 +872,7 @@ class EmojiPanel(context: Context, private val theme: Theme, private val callbac
     }
 }
 
-/** Panel schranky: historie az 30 polozek, pripnuti, smazani polozky, smazani vseho. */
+/** Panel schranky: historie az 100 polozek, pripnuti, smazani polozky, smazani vseho. */
 @SuppressLint("ViewConstructor", "SetTextI18n") // ABC je popisek tlacitka, ne prekladany text
 class ClipboardPanel(context: Context, private val theme: Theme, private val callbacks: Callbacks) : LinearLayout(context) {
     interface Callbacks {

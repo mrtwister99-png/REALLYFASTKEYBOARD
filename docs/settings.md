@@ -24,10 +24,10 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `swipe_enabled` | `true` | zap / vyp | Psaní tahem přes písmena. | Psaní |
-| `swipe_sensitivity` | `1.0` | 0,5 – 1,5 | Citlivost psaní tahem. | Psaní |
-| `swipe_adapt` | `true` | zap / vyp | Přizpůsobení tahů tvému stylu: posouvá středy kláves podle potvrzených tahů. | Psaní |
-| `swipe_log` | `false` | zap / vyp | Záznam tahů pro ladění vah (jen v zařízení, drží se posledních 1000 tahů). | Psaní → Swipe (export a smazání záznamu: Záloha a obnova) |
+| `swipe_enabled` | `true` | zap / vyp | Psaní tahem přes písmena. | Swipe |
+| `swipe_sensitivity` | `1.0` | 0,5 – 1,5 | Citlivost psaní tahem. | Swipe |
+| `swipe_adapt` | `true` | zap / vyp | Přizpůsobení tahů tvému stylu: posouvá středy kláves podle potvrzených tahů. | Swipe |
+| `swipe_log` | `false` | zap / vyp | Záznam tahů pro ladění vah (jen v zařízení, drží se posledních 1000 tahů). | Swipe (export a smazání záznamu: Záloha a obnova) |
 | `autocorrect` | `true` | zap / vyp | Nabízení oprav překlepů v liště. Vypnuté vypíná i automatické opravy (`auto_replace`). | Psaní |
 | `auto_replace` | `true` | zap / vyp | Automatické opravy (od 1.82): mezerník nebo interpunkce `. , ! ? : ;` za **neznámým** slovem ho samy opraví, když je oprava jasná (jediný kandidát ve vzdálenosti 1 nebo aspoň 1,5× lepší než druhý; slovo má aspoň 4 písmena, jen písmena, žádné velké písmeno uprostřed, není v žádném slovníku). Nikdy v polích pro hesla, URL, e-mail, jména, „bez návrhů“ a inkognito, ani uprostřed adresy (`@ # / . _ - :` před slovem). Backspace do 15 s po opravě vrátí původní slovo (jako rozepsané) a slovo se už neopraví. Slovo lze nechat i klepnutím na první návrh v liště. Mimo styl. | Psaní |
 | `auto_diacritics` | `true` | zap / vyp | Mezerník (nebo interpunkce) za neznámým slovem bez diakritiky ho opraví na jedinou podobu s diakritikou (kdyz → když). Známá a osobní slova se nemění. | Psaní |
@@ -51,11 +51,11 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `gesture_delete_word` | `true` | zap / vyp | Gesto: tah vlevo z ⌫ smaže slovo. | Psaní |
-| `gesture_space_cursor` | `true` | zap / vyp | Gesto: tah po mezerníku posouvá kurzor; po podržení tah do strany označuje text. | Psaní |
-| `gesture_swipe_up_caps` | `true` | zap / vyp | Gesto: švih nahoru přepne Caps. | Psaní |
-| `gesture_swipe_down_hide` | `true` | zap / vyp | Gesto: švih dolů schová klávesnici. | Psaní |
-| `gesture_pinch_resize` | `true` | zap / vyp | Gesto: pinch mění výšku klávesnice. | Psaní |
+| `gesture_delete_word` | `true` | zap / vyp | Gesto: tah vlevo z ⌫ smaže slovo. | Swipe |
+| `gesture_space_cursor` | `true` | zap / vyp | Gesto: tah po mezerníku posouvá kurzor; po podržení tah do strany označuje text. | Swipe |
+| `gesture_swipe_up_caps` | `true` | zap / vyp | Gesto: švih nahoru přepne Caps. | Swipe |
+| `gesture_swipe_down_hide` | `true` | zap / vyp | Gesto: švih dolů schová klávesnici. | Swipe |
+| `gesture_pinch_resize` | `true` | zap / vyp | Gesto: pinch mění výšku klávesnice. | Swipe |
 | `clipboard_enabled` | `true` | zap / vyp | Historie schránky. | Psaní → Schránka |
 | `clipboard_ttl_minutes` | `60` | 1 – 1440 | Za jak dlouho se položky schránky automaticky mažou (min). | Psaní → Schránka |
 

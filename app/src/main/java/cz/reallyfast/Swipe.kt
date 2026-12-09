@@ -12,16 +12,49 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Toast
 import java.util.Locale
 import kotlin.math.abs
 
-/** Kategorie Swipe: zatim jen natahovaci mazani (kde je plna rychlost). */
-class SwipeActivity : SubScreen() {
+/** Kategorie Swipe: psani tahem, gesta a natahovaci mazani (kde je plna rychlost). */
+class SwipeActivity : SettingsScreen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setUp(R.string.swipe_open)
-        val box = section(container, getString(R.string.erase_axis_title))
+        val scroll = ScrollView(this)
+        scroll.setBackgroundColor(bg)
+        scroll.fitsSystemWindows = true
+        val container = contentColumn()
+        // Dole misto pro kulate "?", aby neprekryvalo posledni tlacitko.
+        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
+        scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(scroll)
+        title(container, getString(R.string.swipe_open))
+
+        // Psani tahem
+        var box = section(container, getString(R.string.sec_swipe))
+        switchRow(box, R.string.swipe_enabled, "swipe_enabled")
+        sliderRow(box, R.string.swipe_sensitivity, "swipe_sensitivity", 50, 150, 100) { String.format(Locale.getDefault(), "%.2f", it / 100f) }
+        switchRow(box, R.string.swipe_adapt, "swipe_adapt")
+        // Ladeni: jen prepinac, export a smazani zaznamu jsou v Zaloze a obnove.
+        switchRow(box, R.string.swipe_log, "swipe_log", R.string.swipe_log_hint, 10000)
+        buttonRow(box, getString(R.string.swipe_adapt_reset), danger) {
+            confirmDanger(getString(R.string.swipe_adapt_reset_confirm), getString(R.string.swipe_adapt_reset_do)) {
+                RustBridge.resetCalibration()
+                Toast.makeText(this, R.string.swipe_adapt_reset_done, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Gesta
+        box = section(container, getString(R.string.sec_gestures))
+        switchRow(box, R.string.gesture_delete_word, "gesture_delete_word")
+        switchRow(box, R.string.gesture_space_cursor, "gesture_space_cursor")
+        switchRow(box, R.string.gesture_swipe_up_caps, "gesture_swipe_up_caps")
+        switchRow(box, R.string.gesture_swipe_down_hide, "gesture_swipe_down_hide")
+        switchRow(box, R.string.gesture_pinch_resize, "gesture_pinch_resize")
+
+        box = section(container, getString(R.string.erase_axis_title))
         hintText(box, getString(R.string.erase_axis_hint))
         val axis = EraseAxisView(this, accentText = text, dim = dim, key = field)
         val lp = rowParams()

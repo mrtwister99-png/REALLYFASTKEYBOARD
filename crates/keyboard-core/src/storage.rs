@@ -317,7 +317,7 @@ impl Storage {
                 params![text, now],
             )
             .is_ok();
-        // Limit 30 nepripnutych polozek: nejstarsi nepripnute pryc (pripnute se nepocitaji).
+        // Limit MAX_ITEMS nepripnutych polozek: nejstarsi nepripnute pryc (pripnute se nepocitaji).
         let _ = conn.execute(
             "DELETE FROM clipboard WHERE pinned = 0 AND id NOT IN (
                  SELECT id FROM clipboard WHERE pinned = 0 ORDER BY created DESC, id DESC LIMIT ?1)",
@@ -717,15 +717,15 @@ mod tests {
     }
 
     #[test]
-    fn clipboard_keeps_30_newest() {
+    fn clipboard_keeps_100_newest() {
         let st = Storage::in_memory();
-        for i in 0..40 {
+        for i in 0..110 {
             assert!(st.clip_add(&format!("položka číslo {i}"), NOW + i));
         }
         let list = st.clip_list();
-        assert_eq!(list.len(), 30);
-        assert_eq!(list[0].text, "položka číslo 39");
-        assert_eq!(list[29].text, "položka číslo 10");
+        assert_eq!(list.len(), 100);
+        assert_eq!(list[0].text, "položka číslo 109");
+        assert_eq!(list[99].text, "položka číslo 10");
     }
 
     #[test]
@@ -768,15 +768,15 @@ mod tests {
                 pinned += 1;
             }
         }
-        // Nepripnutych je po pridani max. 30, takze ids ma nejvyse 30 + drive pripnute; pripnout jde 100 celkem.
-        assert!(pinned <= 30);
+        // Nepripnutych je po pridani max. MAX_ITEMS; pripnout jde 100 celkem.
+        assert!(pinned <= 100);
         // Dalsi polozky nesmi smazat pripnute.
-        for i in 0..40 {
+        for i in 0..110 {
             assert!(st.clip_add(&format!("nova polozka {i}"), NOW + 1000 + i));
         }
         let list = st.clip_list();
         assert_eq!(list.iter().filter(|c| c.pinned).count(), pinned);
-        assert_eq!(list.iter().filter(|c| !c.pinned).count(), 30);
+        assert_eq!(list.iter().filter(|c| !c.pinned).count(), 100);
         // Import zalohy: stovka pripnutych se nepretaci.
         for i in 0..150 {
             st.clip_add_pinned(&format!("zalozni polozka {i}"), NOW + 5000 + i);

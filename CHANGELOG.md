@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.127 – 2026-12-09
+Rychlé volby se z hlavní obrazovky přesunuly úplně nahoru do Vzhledu a rozložení, psaní tahem a gesta z Psaní do Swipe, historie schránky drží 100 položek (bez otazníku u přepínače) a výchozí profil má řady odemčené.
+
 ## 1.126 – 2026-12-09
 Barva se na klávesnici mění už během tažení ve výběru, druhá barva po klepnutí s volbou Přechod dělá přechod i přes klávesu u efektu Neon, ve Waiting přibyl obrys čísel s barvou, čára, čárkovaná a pixelová stopa jsou o třetinu delší, všechny druhy stopy jsou ve Swipe II a nový výchozí vzhled (profil 1) vychází z autorova třetího profilu.
 

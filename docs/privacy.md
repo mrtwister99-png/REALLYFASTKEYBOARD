@@ -22,7 +22,7 @@ Vše v privátním úložišti aplikace, ke kterému nemají přístup jiné apl
 | Opravy (co sis zvolil místo návrhu) | chybné slovo se příště nabídne níž |
 | Makra, zkratky, hlasové povely | tvoje vlastní textové bloky a povely |
 | Přizpůsobení tahů | průměrný posun středů kláves podle tvých tahů |
-| Historie schránky | zkopírované texty (30 položek, ve výchozím stavu se po 60 minutách mažou; hesla a kódy se neukládají) |
+| Historie schránky | zkopírované texty (100 položek, ve výchozím stavu se po 60 minutách mažou; hesla a kódy se neukládají) |
 | Nedávná emoji | seznam naposledy použitých |
 | Záznam tahů | **jen když ho sám zapneš** (výchozí je vypnuto): dráhy tahů a potvrzená slova, nejvýše 1000 posledních, pro ladění přesnosti |
 

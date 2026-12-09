@@ -35,7 +35,7 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 - Nahoře se ukážou **3 návrhy** (nejlepší je napsané); klepnutím vybereš jiný.
 - Diakritika se doplní sama, takže tahem píšeš „prilis“ a vyjde „příliš“.
 - Slova, která klávesnice nezná, ji naučíš jednou klepáním; pak je rozpozná i tahem.
-- Citlivost se nastavuje v *Psaní*. Tahy lze úplně vypnout. Tamtéž je *Zvuk kláves* (systémový zvuk: v tichém režimu a na vibrace ho neslyšíš).
+- Citlivost se nastavuje ve *Swipe*; tamtéž lze tahy úplně vypnout a nastavit gesta. *Zvuk kláves* je v *Psaní* (systémový zvuk: v tichém režimu a na vibrace ho neslyšíš).
 - **Dvojklepnutí na napsané slovo** v liště návrhů otevře jeho opravu. Uložení (Enter) se změněným slovem ho opraví a přidá do osobního slovníku; uložení **beze změny** ho jen přidá do osobního slovníku (klávesnice ho pak neopravuje) a krátce zavibruje.
 - Pokud po tahu vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a příště nabídne správné výš.
 - **Háček až napodruhé:** po tahu **podrž slovo** v liště a nad ním vyjede vějíř podob (rada · ráda · řada). Sklouzni na správnou a pusť, nebo pusť hned a klepni.
@@ -68,8 +68,8 @@ Každé gesto jde vypnout v nastavení *Psaní*.
 
 ## 6. Schránka a emoji
 
-- **Schránka:** podrž `?123` → *Schránka*. Pamatuje si 30 položek, po nastavené době je maže (výchozí 60 minut), umí **připnout** položku a smazat všechno.
-  Hesla a kódy se neukládají. Schránka se plní, jen když je fAZT! aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou na hlavní obrazovce aplikace.
+- **Schránka:** podrž `?123` → *Schránka*. Pamatuje si 100 položek, po nastavené době je maže (výchozí 60 minut), umí **připnout** položku a smazat všechno.
+  Hesla a kódy se neukládají. Schránka se plní, jen když je fAZT! aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou v nastavení *Psaní → Schránka*.
 - **Emoji:** kategorie (nedávné, smajlíci, zvířata, jídlo, aktivity, symboly) a hledání podle názvu česky i anglicky. Otevřou se podržením tlačítka maker ve spodní řadě
   (místo tlačítka nebo jeho skrytí se nastavuje ve *Vzhled a rozložení*; se skrytým tlačítkem emoji otevřít nejde).
 
@@ -145,7 +145,7 @@ Hlavní obrazovka → **Záloha a obnovení**:
 | Problém | Řešení |
 |---|---|
 | Klávesnice se nenabízí | Zkontroluj pole se stavem na hlavní obrazovce; musí být zelená ✓ |
-| Tah nic nenapíše | Zapni *Psaní tažením prstu* v *Psaní*; slovník se po startu načítá chvíli, klepání funguje hned |
+| Tah nic nenapíše | Zapni *Psaní tažením prstu* ve *Swipe*; slovník se po startu načítá chvíli, klepání funguje hned |
 | Chybí návrhy | Zapni *Zobrazit lištu návrhů* v *Psaní*; v polích pro hesla se nenabízí nic |
 | Diktování nejde | Zkontroluj v *Hlas*, že není vypnuté, a povol mikrofon; offline volba potřebuje načtený model, služba telefonu může potřebovat internet |
 | Schránka je prázdná | Plní se jen při aktivní klávesnici fAZT!; zkontroluj, že je zapnutá |

@@ -302,14 +302,6 @@ class SettingsActivity : SettingsScreen() {
         tlp.bottomMargin = dp(10f)
         box.addView(test, tlp)
 
-        // Par nejcastejsich voleb pro rychle nastaveni; stejne radky zustavaji i ve Vzhledu a rozlozeni.
-        box = section(container, getString(R.string.sec_quick), upper = false)
-        sliderRow(box, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
-        switchRow(box, R.string.show_number_row, "show_number_row")
-        sliderRow(box, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
-        colorRow(box, R.string.custom_key, "custom_key", allowAuto = true)
-        colorRow(box, R.string.custom_background, "custom_background")
-
         // Aktivace: krok 1, krok 2 a pod nimi stav; misto bloku na obrazovce urcuje updateStatus.
         val activation = LinearLayout(this)
         activation.orientation = LinearLayout.VERTICAL
