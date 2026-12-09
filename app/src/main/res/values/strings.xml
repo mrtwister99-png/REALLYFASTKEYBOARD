@@ -130,8 +130,8 @@
     <string name="paint_more">Další tři barvy</string>
     <string name="paint_more_hint">Přepíná mezi třemi a šesti barvami efektu Barvy.</string>
     <string name="voice_silence">Ticho před koncem diktování</string>
-    <string name="voice_silence_default">Výchozí</string>
-    <string name="voice_silence_hint">Jak dlouhé ticho ukončí poslech. Výchozí = nastavení systému; některé verze rozpoznávání hodnotu ignorují.</string>
+    <string name="voice_silence_default">Výchozí (3 s)</string>
+    <string name="voice_silence_hint">Jak dlouhé ticho ukončí poslech. Výchozí = 3 sekundy; některé služby rozpoznávání v telefonu hodnotu ignorují.</string>
     <string name="share_design">Sdílet design</string>
     <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: v Záloze a obnovení ho zadá do „Zadat kód“.</string>
     <string name="share_failed">Kód se nepodařilo vytvořit.</string>

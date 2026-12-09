@@ -29,12 +29,22 @@ class VoskDictation(context: Context, private val listener: RecognitionListener)
     private var recognizer: Recognizer? = null
     private var closed = false
 
+    /** Uz dokoncene useky promluvy; Vosk je deli i na kratkych pauzach. */
+    private val heard = StringBuilder()
+    private var lastPartial = ""
+    private var silenceMs = 0L
+    private var waiting = false
+
+    /** Dost dlouhe ticho: konec poslechu, zbytek doda onFinalResult. */
+    private val silent = Runnable { stop() }
+
     /** Poradi poslechu: vysledky zruseneho poslechu se zahazuji. */
     private var round = 0
 
     /** Zacne poslouchat; model se pripadne nejdriv nacte na pozadi. */
-    fun start() {
+    fun start(silenceMillis: Long) {
         cancel()
+        silenceMs = silenceMillis
         wanted = true
         if (model != null) {
             listen()
@@ -77,6 +87,10 @@ class VoskDictation(context: Context, private val listener: RecognitionListener)
     fun cancel() {
         wanted = false
         round++
+        main.removeCallbacks(silent)
+        waiting = false
+        heard.setLength(0)
+        lastPartial = ""
         try {
             service?.cancel()
             service?.shutdown()
@@ -107,18 +121,27 @@ class VoskDictation(context: Context, private val listener: RecognitionListener)
                 override fun onPartialResult(hypothesis: String?) {
                     if (mine != round) return
                     val text = text(hypothesis, "partial")
-                    if (text.isNotEmpty()) listener.onPartialResults(bundle(text))
+                    // Stejny prubezny text chodi i behem ticha; odpocet obnovi jen zmena.
+                    if (text.isEmpty() || text == lastPartial) return
+                    lastPartial = text
+                    waitForSilence()
+                    listener.onPartialResults(bundle(joined(text)))
                 }
 
-                // Pauza v reci: jedna promluva je hotova, stejne jako u systemoveho rozpoznavani.
+                // Kratka pauza v reci: usek se schova a posloucha se dal, dokud neubehne nastavene ticho.
                 override fun onResult(hypothesis: String?) {
                     if (mine != round) return
                     val text = text(hypothesis, "text")
-                    if (text.isNotEmpty()) finish(text)
+                    if (text.isEmpty()) return
+                    append(text)
+                    lastPartial = ""
+                    // Bezici odpocet pocita ticho od posledni zmeny, proto se tu neobnovuje.
+                    if (!waiting) waitForSilence()
+                    listener.onPartialResults(bundle(heard.toString()))
                 }
 
                 override fun onFinalResult(hypothesis: String?) {
-                    if (mine == round) finish(text(hypothesis, "text"))
+                    if (mine == round) finish(joined(text(hypothesis, "text")))
                 }
 
                 override fun onError(exception: Exception?) {
@@ -128,7 +151,7 @@ class VoskDictation(context: Context, private val listener: RecognitionListener)
                 }
 
                 override fun onTimeout() {
-                    if (mine == round) finish("")
+                    if (mine == round) finish(heard.toString())
                 }
             })
             listener.onReadyForSpeech(null)
@@ -137,6 +160,24 @@ class VoskDictation(context: Context, private val listener: RecognitionListener)
             cancel()
             listener.onError(SpeechRecognizer.ERROR_CLIENT)
         }
+    }
+
+    private fun waitForSilence() {
+        main.removeCallbacks(silent)
+        waiting = true
+        main.postDelayed(silent, silenceMs)
+    }
+
+    private fun append(text: String) {
+        if (text.isEmpty()) return
+        if (heard.isNotEmpty()) heard.append(' ')
+        heard.append(text)
+    }
+
+    private fun joined(tail: String): String = when {
+        heard.isEmpty() -> tail
+        tail.isEmpty() -> heard.toString()
+        else -> "$heard $tail"
     }
 
     private fun finish(text: String) {

@@ -43,7 +43,7 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `sound_style` | `1` | `1` / `2` | Zvuk kláves: 1 = systémový, 2 = vlastní nahrávka kliknutí (16 krátkých vzorků v `res/raw/key2_*.wav`, při stisku se vybere jiný). | Psaní → Odezva |
 | `erase_full_at` | `4.5` | 1–8 | Natahovací mazání: kde je plná rychlost a kde se klávesa přestane natahovat (v šířkách klávesy od ⌫; 4,5 = písmeno C). | Swipe |
 | `voice_input` | `true` | zap / vyp | Diktování podržením Enteru. | Hlas |
-| `voice_silence_ds` | `0` | 0 nebo 5 – 50 | Ticho před koncem promluvy při diktování v desetinách sekundy; 0 = výchozí chování služby rozpoznávání (některé služby hodnotu ignorují). | Hlas |
+| `voice_silence_ds` | `0` | 0 nebo 5 – 50 | Ticho před koncem promluvy při diktování v desetinách sekundy; 0 = výchozí 3 s. Offline diktování (Vosk) hodnotu dodržuje, služby rozpoznávání v telefonu ji mohou ignorovat. | Hlas |
 | `voice_button` | `true` | zapnuto / vypnuto | Diktování tlačítkem s mikrofonem v liště vedle schránky (nezávisle na podržení Enteru, které řídí `voice_input`). | Hlas |
 
 ## Gesta a schránka

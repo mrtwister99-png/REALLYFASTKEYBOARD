@@ -99,7 +99,7 @@ class VoiceActivity : SubScreen() {
         refresh()
     }
 
-    /** Ticho pred koncem promluvy: 0 = vychozi chovani systemu, jinak 0,5 az 5 s po 0,5 s (tlacitka - a +). */
+    /** Ticho pred koncem promluvy: 0 = vychozi 3 s, jinak 0,5 az 5 s po 0,5 s (tlacitka - a +). */
     private fun addSilenceRow(box: LinearLayout) {
         val steps = intArrayOf(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50)
         var idx = steps.indices.minByOrNull { abs(steps[it] - RustBridge.settings.voiceSilenceDs) } ?: 0

@@ -60,6 +60,8 @@ class Settings(val json: JSONObject) {
     val voiceByEnter: Boolean get() = voiceInput
     val voiceByButton: Boolean get() = json.optBoolean("voice_button", true)
     val voiceSilenceDs: Int get() = json.optInt("voice_silence_ds", 0)
+    /** Ticho, po kterem skonci poslech; 0 v nastaveni = vychozi 3 s. */
+    val voiceSilenceMs: Long get() = if (voiceSilenceDs > 0) voiceSilenceDs * 100L else 3000L
 
     // Vzhled
     val keyPopup: Boolean get() = json.optBoolean("key_popup", true)

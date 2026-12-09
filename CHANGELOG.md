@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.123 – 2026-12-09
+Offline diktování už neskončí po první krátké pauze, řídí se nastaveným tichem před koncem a výchozí ticho se prodloužilo na 3 s.
+
 ## 1.122 – 2026-12-09
 Zkušebně na větvi vosk: čeština se diktuje offline knihovnou Vosk s modelem přibaleným v APK, bez služeb telefonu a bez internetu.
 

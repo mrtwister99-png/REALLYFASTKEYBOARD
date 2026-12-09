@@ -148,7 +148,7 @@ internal fun KeyboardService.startListening(): Boolean {
     val backend = backends[backendIndex]
     return try {
         if (backend == BACKEND_VOSK) {
-            (vosk ?: VoskDictation(this, recognitionListener).also { vosk = it }).start()
+            (vosk ?: VoskDictation(this, recognitionListener).also { vosk = it }).start(settings.voiceSilenceMs)
             return true
         }
         val rec = useRecognizer(backend)
@@ -158,12 +158,10 @@ internal fun KeyboardService.startListening(): Boolean {
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
         if (backend == BACKEND_ON_DEVICE) intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-        // Ticho pred koncem promluvy: 0 = vychozi chovani sluzby, jinak hodnota z nastaveni (desetiny sekundy).
-        val silenceMs = settings.voiceSilenceDs * 100L
-        if (silenceMs > 0L) {
-            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
-            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
-        }
+        // Ticho pred koncem promluvy; nektere sluzby tyhle hodnoty ignoruji.
+        val silenceMs = settings.voiceSilenceMs
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
         rec.startListening(intent)
         true
     } catch (_: Throwable) {

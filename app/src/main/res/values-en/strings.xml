@@ -133,8 +133,8 @@
     <string name="paint_more">Three more colors</string>
     <string name="paint_more_hint">Switches the Colors effect between three and six colors.</string>
     <string name="voice_silence">Silence before dictation ends</string>
-    <string name="voice_silence_default">Default</string>
-    <string name="voice_silence_hint">How long a pause ends listening. Default = system setting; some recognizer versions ignore this value.</string>
+    <string name="voice_silence_default">Default (3 s)</string>
+    <string name="voice_silence_hint">How long a pause ends listening. Default = 3 seconds; some phone recognition services ignore this value.</string>
     <string name="share_design">Share design</string>
     <string name="share_copied">Design code copied. Send it to a friend: they enter it under Backup and restore → Enter code.</string>
     <string name="share_failed">Couldn\'t create the code.</string>
