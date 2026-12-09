@@ -651,4 +651,27 @@
     <string name="swipe_name_3">III. Mezerník = text</string>
     <string name="dict_name_1">I. Přidání nového slova</string>
     <string name="dict_name_2">II. Přidání napsaného slova</string>
+    <string name="typing_name_1">I. Mezerník: posun kurzoru</string>
+    <string name="typing_name_2">II. Kalkulačka</string>
+    <string name="typing_name_3">III. Přidání kontaktu</string>
+    <string name="typing_help_intro1">Když táhneš prstem po mezerníku doleva nebo doprava, posouvá se kurzor. Rychlý švih ho posune o slovo.</string>
+    <string name="typing_help_intro2">Klávesnice má vestavěnou kalkulačku: sčítání, odčítání, násobení a dělení. Násobit jde hvězdičkou, písmenem x i znakem ×, dělit lomítkem. Výsledek se ukáže v liště: můžeš ho zkopírovat, nebo rovnou vložit.</string>
+    <string name="typing_help_intro3">Když zkopíruješ telefonní číslo, lišta nabídne Do kontaktů a číslo rovnou uložíš.</string>
+    <string name="typing_help_sample">Dnes dorazím později, zavolám ti.</string>
+    <string name="typing_help_calc_text">Ukázka násobení =</string>
+    <string name="typing_help_space_hold">Podrž mezerník.</string>
+    <string name="typing_help_space_left">Táhni doleva: kurzor se posouvá.</string>
+    <string name="typing_help_space_right">Podrž znovu a táhni doprava.</string>
+    <string name="typing_help_space_done">Pusť prst, kurzor zůstane.</string>
+    <string name="typing_help_calc_write">Napiš příklad, klidně s x místo hvězdičky.</string>
+    <string name="typing_help_calc_pick">Klepni na výsledek v liště.</string>
+    <string name="typing_help_calc_done">Výsledek je vložený.</string>
+    <string name="typing_help_contact_write">Napiš nebo zkopíruj telefonní číslo.</string>
+    <string name="typing_help_contact_hold">Podrž číslo a zvol Kopírovat.</string>
+    <string name="typing_help_contact_offer">Lišta nabídne Do kontaktů.</string>
+    <string name="typing_help_contact_form">Vyplň jméno a ulož.</string>
+    <string name="typing_help_copy">Kopírovat</string>
+    <string name="demo_contact_name">Jméno</string>
+    <string name="demo_contact_mobile">Mobil</string>
+    <string name="demo_contact_number">123456789</string>
 </resources>

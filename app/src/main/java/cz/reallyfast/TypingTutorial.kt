@@ -1,0 +1,155 @@
+package cz.reallyfast
+
+// Ukazky v Psani ("?"): I. mezernik (posun kurzoru), II. kalkulacka, III. pridani kontaktu ze schranky.
+
+private const val LETTER_MS = 480L
+
+internal fun TypingActivity.showTypingHelp() {
+    val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+    val sample = getString(R.string.typing_help_sample)
+    val calcText = getString(R.string.typing_help_calc_text) + " "
+    val view = DemoStageView(
+        this, colors,
+        listOf(getString(R.string.typing_help_intro1), getString(R.string.typing_help_intro2), getString(R.string.typing_help_intro3)),
+        { if (it == 0) sample else if (it == 1) calcText else "" },
+    ) { s, demo ->
+        when (demo) {
+            0 -> buildSpace(s, sample)
+            1 -> buildCalc(s, calcText)
+            else -> buildContact(s)
+        }
+    }
+    showDemoDialog(
+        view, listOf(R.string.typing_name_1, R.string.typing_name_2, R.string.typing_name_3),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space),
+    )
+}
+
+/** I.: bod ze stredu pojede na mezernik, podrzi ho a tahne doleva, pusti; pak znovu a tahne doprava. */
+private fun TypingActivity.buildSpace(s: DemoStageView, sample: String) {
+    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
+    val d = resources.displayMetrics.density
+    val steps = 14
+    s.at(0L) {
+        s.caption.text = getString(R.string.typing_help_space_hold)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    s.at(1200L) { s.posOf(space())?.let { s.moveDot(it, 1200L, 800L) } }
+    // Doleva
+    val leftAt = 2300L
+    s.at(leftAt) {
+        s.tapDot(leftAt)
+        s.pressKey(space(), hold = true)
+        s.caption.text = getString(R.string.typing_help_space_left)
+        s.posOf(space())?.let { s.moveDot((it.first - 120f * d) to it.second, leftAt + 400L, 1300L) }
+    }
+    for (i in 1..steps) s.at(leftAt + 400L + i * 1300L / steps) { s.field.cursor = sample.length - i }
+    val leftRelease = leftAt + 2000L
+    s.at(leftRelease) { s.releaseKey(space()) }
+    // Doprava
+    val rightAt = leftRelease + 900L
+    s.at(rightAt - 600L) { s.posOf(space())?.let { s.moveDot(it, rightAt - 600L, 500L) } }
+    s.at(rightAt) {
+        s.tapDot(rightAt)
+        s.pressKey(space(), hold = true)
+        s.caption.text = getString(R.string.typing_help_space_right)
+        s.posOf(space())?.let { s.moveDot((it.first + 120f * d) to it.second, rightAt + 400L, 1300L) }
+    }
+    for (i in 1..steps) s.at(rightAt + 400L + i * 1300L / steps) { s.field.cursor = sample.length - steps + i }
+    val rightRelease = rightAt + 2000L
+    s.at(rightRelease) {
+        s.releaseKey(space())
+        s.caption.text = getString(R.string.typing_help_space_done)
+    }
+    s.endAt = rightRelease + 1800L
+}
+
+/** II.: v poli je "Ukazka nasobeni =", bod pise 66,6x10 a pak klepne na vysledek v liste. */
+private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
+    val expr = "66,6x10"
+    s.at(0L) {
+        s.caption.text = getString(R.string.typing_help_calc_write)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    val typeFrom = 1200L
+    for (i in expr.indices) {
+        val t = typeFrom + i * LETTER_MS
+        s.at(t) { s.posOf(s.keyFor(expr[i]))?.let { s.moveDot(it, t, LETTER_MS * 6 / 10) } }
+        s.at(t + LETTER_MS * 6 / 10) {
+            s.pressKey(s.keyFor(expr[i]))
+            s.field.text = start + expr.substring(0, i + 1)
+            // Vysledek pocita skutecne jadro klavesnice, stejne jako pri psani.
+            val hit = RustBridge.calc(s.field.text, UiLang.get(this) == UiLang.CS)
+            s.bar.setCalc(hit?.result)
+            s.bar.setSuggestions(listOf("", "", ""))
+        }
+    }
+    val pickAt = typeFrom + expr.length * LETTER_MS + 1500L
+    s.at(pickAt - 1300L) {
+        s.caption.text = getString(R.string.typing_help_calc_pick)
+        s.moveDot(s.barPos(3), pickAt - 1300L, 1100L)
+    }
+    s.at(pickAt) {
+        s.tapDot(pickAt)
+        val hit = RustBridge.calc(s.field.text, UiLang.get(this) == UiLang.CS)
+        if (hit != null) s.field.text = s.field.text + hit.insert
+        s.bar.setSuggestions(listOf("", "", ""))
+        s.caption.text = getString(R.string.typing_help_calc_done)
+    }
+    s.endAt = pickAt + 3000L
+}
+
+/** III.: napsane cislo se podrzi a zkopiruje, lista nabidne Do kontaktu, objevi se formular. */
+private fun TypingActivity.buildContact(s: DemoStageView) {
+    val number = getString(R.string.demo_contact_number)
+    s.at(0L) {
+        s.caption.text = getString(R.string.typing_help_contact_write)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    val typeFrom = 1000L
+    for (i in number.indices) {
+        val t = typeFrom + i * 300L
+        s.at(t) { s.posOf(s.keyFor(number[i]))?.let { s.moveDot(it, t, 180L) } }
+        s.at(t + 190L) {
+            s.pressKey(s.keyFor(number[i]))
+            s.field.text = number.substring(0, i + 1)
+        }
+    }
+    val holdAt = typeFrom + number.length * 300L + 900L
+    s.at(holdAt - 800L) {
+        s.caption.text = getString(R.string.typing_help_contact_hold)
+        s.moveDot(s.fieldPos(s.field.spanCenterX(0, number.length)), holdAt - 800L, 700L)
+    }
+    s.at(holdAt) { s.tapDot(holdAt) }
+    s.at(holdAt + 700L) {
+        s.field.selStart = 0
+        s.field.selEnd = number.length
+        s.field.bubble = getString(R.string.typing_help_copy)
+        s.field.invalidate()
+    }
+    val copyAt = holdAt + 1900L
+    s.at(copyAt - 900L) { s.moveDot(s.fieldPos(s.field.bubbleCenterX()), copyAt - 900L, 800L) }
+    s.at(copyAt) {
+        s.tapDot(copyAt)
+        s.field.bubble = null
+        s.field.selStart = 0
+        s.field.selEnd = 0
+        s.bar.setOffer(number)
+        s.bar.setSuggestions(listOf("", "", ""))
+        s.caption.text = getString(R.string.typing_help_contact_offer)
+    }
+    val actAt = copyAt + 2300L
+    s.at(actAt - 1000L) { s.moveDot(s.barPos(3), actAt - 1000L, 900L) }
+    s.at(actAt) {
+        s.tapDot(actAt)
+        s.showForm(true)
+        s.caption.text = getString(R.string.typing_help_contact_form)
+    }
+    val saveAt = actAt + 2400L
+    s.at(saveAt - 1100L) { s.moveDot(s.formSavePos(), saveAt - 1100L, 1000L) }
+    s.at(saveAt) {
+        s.tapDot(saveAt)
+        s.form.saveDown = true
+    }
+    s.endAt = saveAt + 1800L
+}

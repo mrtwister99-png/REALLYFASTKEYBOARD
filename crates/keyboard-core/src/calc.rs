@@ -1,4 +1,4 @@
-//! Maly vypocet vyrazu u kurzoru pro listu navrhu: + - * / (a znaky - x :), prednost operaci, zaporna cisla,
+//! Maly vypocet vyrazu u kurzoru pro listu navrhu: + - * / (a znaky - x X :), prednost operaci, zaporna cisla,
 //! desetinna carka i tecka. Zadne eval: vlastni maly parser s omezenou delkou. Neplatny nebo neuplny vyraz,
 //! samotne cislo, deleni nulou, datum, adresa nebo identifikator = zadna nabidka.
 
@@ -25,7 +25,7 @@ enum Token {
 }
 
 fn is_operator(c: char) -> bool {
-    matches!(c, '+' | '-' | '\u{2212}' | '\u{2013}' | '*' | '\u{00D7}' | '/' | '\u{00F7}')
+    matches!(c, '+' | '-' | '\u{2212}' | '\u{2013}' | '*' | 'x' | 'X' | '\u{00D7}' | '/' | '\u{00F7}')
 }
 
 fn in_expression(c: char) -> bool {
@@ -73,7 +73,7 @@ fn tokens(expr: &[char]) -> Option<Vec<Token>> {
         out.push(match c {
             '+' => Token::Plus,
             '-' | '\u{2212}' | '\u{2013}' => Token::Minus,
-            '*' | '\u{00D7}' => Token::Times,
+            '*' | 'x' | 'X' | '\u{00D7}' => Token::Times,
             '/' | '\u{00F7}' => Token::Divide,
             _ => return None,
         });
@@ -133,6 +133,13 @@ impl Parser<'_> {
             _ => None,
         }
     }
+}
+
+/// Zapis jako sestnactkove cislo (0x1F): "0x" na zacatku cisla, kde x neni nasobeni.
+fn looks_like_hex(expr: &[char]) -> bool {
+    expr.windows(2).enumerate().any(|(i, w)| {
+        w[0] == '0' && matches!(w[1], 'x' | 'X') && (i == 0 || !(expr[i - 1].is_ascii_digit() || matches!(expr[i - 1], '.' | ',')))
+    })
 }
 
 /// Zapis jako datum (5-3-2024, 10/3/2024, 2024.1.5): tri cela cisla se stejnym oddelovacem bez mezer.
@@ -201,7 +208,7 @@ pub fn offer(before: &str, decimal_comma: bool) -> Option<Offer> {
         return None;
     }
     let expr: String = chars[start..end].iter().collect();
-    if looks_like_date(&expr) {
+    if looks_like_date(&expr) || looks_like_hex(&chars[start..end]) {
         return None;
     }
     let list = tokens(&chars[start..end])?;
@@ -257,6 +264,20 @@ mod tests {
         assert_eq!(result("0,1+0,2").as_deref(), Some("0,3"));
         assert_eq!(offer("0.1+0.2", false).unwrap().result, "0.3");
         assert_eq!(result("Ka\u{017E}d\u{00FD} zaplat\u{00ED} 360 / 3").as_deref(), Some("120"));
+    }
+
+    #[test]
+    fn letter_x_multiplies_like_the_asterisk() {
+        assert_eq!(result("66,6x10").as_deref(), Some("666"));
+        assert_eq!(result("66,6 x 10").as_deref(), Some("666"));
+        assert_eq!(result("3 X 4").as_deref(), Some("12"));
+        assert_eq!(result("2+3x4").as_deref(), Some("14"));
+        assert_eq!(result("10x5").as_deref(), Some("50"));
+        assert_eq!(applied("Ukázka násobení = 66,6x10"), "Ukázka násobení = 66,6x10 = 666");
+        // x uvnitr slov, sestnactkova cisla a neuplne priklady nic nenabidnou
+        for text in ["max 3", "0x10", "0X1F", "x 5", "10 x", "verze2x3", "Ahoj x3"] {
+            assert_eq!(result(text), None, "{text}");
+        }
     }
 
     #[test]

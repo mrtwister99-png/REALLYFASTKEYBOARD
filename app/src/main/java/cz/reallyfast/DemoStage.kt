@@ -1,0 +1,530 @@
+package cz.reallyfast
+
+import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import kotlin.math.min
+
+// Spolecny zaklad animovanych ukazek (Slovnik, Psani): skutecna klavesnice a lista, textove pole, bod, ktery klepe.
+
+/** Textove pole ukazky: napsany text, kurzor, oznaceni a bublina Kopirovat. */
+@SuppressLint("ViewConstructor")
+internal class DemoField(context: Context, private val colors: MacroTutorialColors, private val selectColor: Int) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = RectF()
+    var text = ""
+        set(value) {
+            field = value
+            if (cursor > value.length) cursor = value.length
+            invalidate()
+        }
+    /** Poloha kurzoru; -1 = na konci textu. */
+    var cursor = -1
+        set(value) {
+            field = value
+            invalidate()
+        }
+    var selStart = 0
+    var selEnd = 0
+    var bubble: String? = null
+
+    fun cursorIndex(): Int = if (cursor < 0 || cursor > text.length) text.length else cursor
+
+    /** Vodorovny stred casti textu [from, to) v souradnicich pole. */
+    fun spanCenterX(from: Int, to: Int): Float {
+        paint.textSize = TEXT_SP * d
+        return PAD * d + paint.measureText(text, 0, from) + paint.measureText(text, from, to) / 2f
+    }
+
+    fun bubbleCenterX(): Float = width - 8f * d - 48f * d
+
+    override fun onDraw(canvas: Canvas) {
+        paint.style = Paint.Style.FILL
+        paint.color = colors.field
+        rect.set(0f, 0f, width.toFloat(), height.toFloat())
+        canvas.drawRoundRect(rect, 12f * d, 12f * d, paint)
+        paint.textSize = TEXT_SP * d
+        val x = PAD * d
+        val y = height / 2f + 6f * d
+        if (selEnd > selStart && selEnd <= text.length) {
+            val a = x + paint.measureText(text, 0, selStart)
+            val b = x + paint.measureText(text, 0, selEnd)
+            paint.color = selectColor
+            rect.set(a, y - 18f * d, b, y + 6f * d)
+            canvas.drawRoundRect(rect, 3f * d, 3f * d, paint)
+        }
+        paint.color = colors.text
+        canvas.drawText(text, 0, text.length, x, y, paint)
+        if ((SystemClock.uptimeMillis() / 450L) % 2L == 0L) {
+            val cx = x + paint.measureText(text, 0, cursorIndex()) + 1f * d
+            canvas.drawRect(cx, y - 17f * d, cx + 1.5f * d, y + 5f * d, paint)
+        }
+        bubble?.let {
+            paint.color = 0xFF2F2F36.toInt()
+            rect.set(width - 8f * d - 96f * d, height / 2f - 15f * d, width - 8f * d, height / 2f + 15f * d)
+            canvas.drawRoundRect(rect, 15f * d, 15f * d, paint)
+            paint.color = colors.text
+            paint.textAlign = Paint.Align.CENTER
+            paint.textSize = 13f * d
+            canvas.drawText(it, rect.centerX(), rect.centerY() + 5f * d, paint)
+            paint.textAlign = Paint.Align.LEFT
+        }
+        postInvalidateDelayed(225L)
+    }
+
+    private companion object {
+        const val TEXT_SP = 15f
+        const val PAD = 12f
+    }
+}
+
+/** Jednoduchy formular kontaktu: Jmeno, Mobil, Ulozit. */
+@SuppressLint("ViewConstructor")
+internal class DemoForm(
+    context: Context, private val colors: MacroTutorialColors,
+    private val nameLabel: String, private val mobileLabel: String, private val number: String, private val saveLabel: String,
+) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = RectF()
+    var saveDown = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    fun saveCenterX() = width - 18f * d - 48f * d
+    fun saveCenterY() = height - 14f * d - 20f * d
+
+    override fun onDraw(canvas: Canvas) {
+        paint.style = Paint.Style.FILL
+        paint.color = colors.card
+        rect.set(0f, 0f, width.toFloat(), height.toFloat())
+        canvas.drawRoundRect(rect, 16f * d, 16f * d, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 1f * d
+        paint.color = colors.dim
+        canvas.drawRoundRect(rect, 16f * d, 16f * d, paint)
+        paint.style = Paint.Style.FILL
+        for (i in 0..1) {
+            val y = 14f * d + i * 62f * d
+            paint.textSize = 12f * d
+            paint.color = colors.dim
+            canvas.drawText(if (i == 0) nameLabel else mobileLabel, 18f * d, y + 12f * d, paint)
+            paint.color = colors.field
+            rect.set(14f * d, y + 18f * d, width - 14f * d, y + 52f * d)
+            canvas.drawRoundRect(rect, 10f * d, 10f * d, paint)
+            paint.textSize = 15f * d
+            paint.color = colors.text
+            if (i == 1) canvas.drawText(number, 24f * d, rect.centerY() + 5f * d, paint)
+            else if ((SystemClock.uptimeMillis() / 450L) % 2L == 0L) canvas.drawRect(24f * d, rect.centerY() - 9f * d, 25.5f * d, rect.centerY() + 9f * d, paint)
+        }
+        val bw = 96f * d
+        val bh = 40f * d
+        rect.set(width - 18f * d - bw, height - 14f * d - bh, width - 18f * d, height - 14f * d)
+        paint.color = if (saveDown) colors.accent else (colors.accent and 0x00FFFFFF) or 0x55000000
+        canvas.drawRoundRect(rect, 12f * d, 12f * d, paint)
+        paint.color = if (Theme.luminance(colors.accent) > 0.55f && saveDown) 0xFF111113.toInt() else colors.text
+        paint.textAlign = Paint.Align.CENTER
+        paint.textSize = 15f * d
+        canvas.drawText(saveLabel, rect.centerX(), rect.centerY() + 5f * d, paint)
+        paint.textAlign = Paint.Align.LEFT
+        postInvalidateDelayed(225L)
+    }
+}
+
+/** Bod, kterym ukazka "klepe": jede po obrazovce a pri klepnuti zapulzuje. */
+@SuppressLint("ViewConstructor")
+private class DemoDot(context: Context, private val accent: Int) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    var px = 0f
+    var py = 0f
+    var shown = false
+    /** Pulz klepnuti 0..1 (0 = zadny). */
+    var tap = 0f
+
+    override fun onDraw(canvas: Canvas) {
+        if (!shown) return
+        paint.style = Paint.Style.FILL
+        if (tap > 0f) {
+            paint.color = (accent and 0x00FFFFFF) or ((140f * (1f - tap)).toInt().coerceIn(0, 255) shl 24)
+            canvas.drawCircle(px, py, (11f + 20f * tap) * d, paint)
+        }
+        paint.color = 0xCCFFFFFF.toInt()
+        canvas.drawCircle(px, py, 10f * d, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f * d
+        paint.color = accent
+        canvas.drawCircle(px, py, 10f * d, paint)
+    }
+}
+
+/**
+ * Scena ukazek: pro kazdou ukazku uvodni text (stranka 2n) a animovany prubeh (stranka 2n+1). Prubeh se stale opakuje,
+ * uvod po dopsani zustane stat. Prubeh sklada `build` z udalosti (`at`) a pohybu bodu.
+ */
+@SuppressLint("ViewConstructor")
+internal class DemoStageView(
+    context: Context,
+    private val colors: MacroTutorialColors,
+    private val intros: List<String>,
+    private val initial: (Int) -> String,
+    private val build: (DemoStageView, Int) -> Unit,
+) : FrameLayout(context) {
+
+    private class Event(val at: Long, val run: () -> Unit)
+
+    private val d = resources.displayMetrics.density
+    private val main = Handler(Looper.getMainLooper())
+    private val settings = RustBridge.settings
+    val theme = Theme.from(settings)
+    private val barPx = (settings.barHeightDp * d).toInt()
+
+    private val intro = TextView(context).apply {
+        setTextColor(colors.text)
+        textSize = 17f
+        setLineSpacing(0f, 1.15f)
+        setPadding((14f * d).toInt(), (14f * d).toInt(), (14f * d).toInt(), 0)
+    }
+    private val group = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    val field = DemoField(context, colors, (colors.accent and 0x00FFFFFF) or 0x66000000)
+    val caption = TextView(context).apply {
+        setTextColor(colors.dim)
+        textSize = 14f
+        setPadding((4f * d).toInt(), (6f * d).toInt(), (4f * d).toInt(), (6f * d).toInt())
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    var bar = newBar()
+        private set
+    val keyboard = KeyboardView(context).apply {
+        preview = true
+        swipeAllowed = false
+        voiceAllowed = false
+        this.theme = this@DemoStageView.theme
+        desiredHeight = minOf(
+            keyboardKeysHeight(resources, settings, barPx),
+            (resources.displayMetrics.heightPixels * 0.34f).toInt(),
+        )
+    }
+    val form = DemoForm(
+        context, colors, context.getString(R.string.demo_contact_name), context.getString(R.string.demo_contact_mobile),
+        context.getString(R.string.demo_contact_number), context.getString(R.string.save),
+    )
+    private val dot = DemoDot(context, colors.accent)
+
+    private var events: List<Event> = emptyList()
+    private val pending = ArrayList<Event>()
+    private var next = 0
+    private var startAt = 0L
+    /** Konec prubehu (ms); nastavuje `build`. */
+    var endAt = 0L
+    private var announced = false
+    private var running = false
+    private var ready = false
+
+    private var fromX = 0f
+    private var fromY = 0f
+    private var toX = 0f
+    private var toY = 0f
+    private var moveT0 = 0L
+    private var moveT1 = 0L
+    private var tapAt = -1L
+
+    /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
+    var onFinished: (() -> Unit)? = null
+
+    val pages: Int get() = intros.size * 2
+
+    var page = 0
+        set(value) {
+            field = value.coerceIn(0, pages - 1)
+            restart()
+        }
+
+    init {
+        group.addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (46f * d).toInt()))
+        group.addView(caption, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (46f * d).toInt()))
+        group.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
+        group.addView(keyboard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(intro, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(group, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        form.visibility = GONE
+        addView(form, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (190f * d).toInt(), Gravity.TOP).also {
+            it.setMargins((18f * d).toInt(), (70f * d).toInt(), (18f * d).toInt(), 0)
+        })
+        addView(dot, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        background = GradientDrawable().apply {
+            setColor(this@DemoStageView.colors.bg)
+            cornerRadius = 14f * d
+        }
+    }
+
+    private fun newBar() = SuggestionBar(context, theme, object : SuggestionBar.Callbacks {
+        override fun onSuggestionPicked(index: Int, word: String) {}
+        override fun onMoreSuggestions(slot: Int): List<String> = emptyList()
+        override fun onSuggestionVariants(slot: Int): List<String> = emptyList()
+        override fun onVariantPicked(slot: Int, word: String) {}
+        override fun onClipboardClicked() {}
+        override fun onClipPaste(text: String) {}
+        override fun onClipAction(text: String) {}
+        override fun onCalcPicked() {}
+        override fun onCalcCopy() {}
+        override fun onVoiceClicked() {}
+        override fun onVoiceLearn() {}
+        override fun onAddWordClicked() {}
+        override fun onSearchResultPicked(emoji: String) {}
+        override fun onSearchClosed() {}
+    })
+
+    private val tick = object : Runnable {
+        override fun run() {
+            if (!running) return
+            frame(SystemClock.uptimeMillis() - startAt)
+            main.postDelayed(this, 16L)
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        restart()
+    }
+
+    override fun onDetachedFromWindow() {
+        running = false
+        main.removeCallbacksAndMessages(null)
+        super.onDetachedFromWindow()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        // Vsechny stranky maji stejnou vysku (podle skutecne klavesnice), aby se okno nehybalo.
+        setMeasuredDimension(measuredWidth, (46f * d * 2f).toInt() + barPx + keyboard.desiredHeight)
+    }
+
+    fun restart() {
+        main.removeCallbacksAndMessages(null)
+        running = false
+        ready = false
+        announced = false
+        next = 0
+        tapAt = -1L
+        dot.shown = false
+        dot.tap = 0f
+        form.visibility = GONE
+        val demo = page / 2
+        val animated = page % 2 == 1
+        intro.visibility = if (animated) GONE else VISIBLE
+        group.visibility = if (animated) VISIBLE else GONE
+        dot.visibility = if (animated) VISIBLE else GONE
+        if (!animated) {
+            intro.text = ""
+            events = emptyList()
+            endAt = intros[demo].length * CHAR_MS + 400L
+            ready = true
+        } else {
+            resetStage(demo)
+            post {
+                pending.clear()
+                build(this, demo)
+                events = pending.sortedBy { it.at }
+                next = 0
+                startAt = SystemClock.uptimeMillis()
+                ready = true
+            }
+        }
+        startAt = SystemClock.uptimeMillis()
+        running = true
+        main.post(tick)
+    }
+
+    /** Cista scena: nova lista (stary stav se zahodi), puvodni text pole, zadne oznaceni. */
+    private fun resetStage(demo: Int) {
+        group.removeView(bar)
+        bar = newBar()
+        group.addView(bar, 2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
+        bar.setSuggestions(listOf("", "", ""))
+        field.selStart = 0
+        field.selEnd = 0
+        field.bubble = null
+        field.cursor = -1
+        field.text = initial(demo)
+        caption.text = ""
+    }
+
+    private fun frame(t: Long) {
+        if (!ready) return
+        if (page % 2 == 0) {
+            val full = intros[page / 2]
+            val n = min(full.length.toLong(), t / CHAR_MS).toInt()
+            if (intro.text.length != n) intro.text = full.substring(0, n)
+            if (t >= endAt && !announced) {
+                announced = true
+                onFinished?.invoke()
+            }
+            return
+        }
+        while (next < events.size && events[next].at <= t) events[next++].run()
+        if (dot.shown) {
+            val q = if (t >= moveT1) 1f else if (t <= moveT0) 0f else (t - moveT0).toFloat() / (moveT1 - moveT0)
+            val e = q * q * (3f - 2f * q)
+            dot.px = fromX + (toX - fromX) * e
+            dot.py = fromY + (toY - fromY) * e
+            dot.tap = if (tapAt >= 0L && t - tapAt < TAP_MS) (t - tapAt).toFloat() / TAP_MS else 0f
+            dot.invalidate()
+        }
+        if (t >= endAt && !announced) {
+            announced = true
+            onFinished?.invoke()
+        }
+        if (t >= endAt + LOOP_PAUSE_MS) restart()
+    }
+
+    // ------------------------------------------------------------------ nastroje pro skladani ukazek
+
+    /** Udalost v case `t` (ms od zacatku prubehu). */
+    fun at(t: Long, run: () -> Unit) {
+        pending.add(Event(t, run))
+    }
+
+    private fun centerOf(k: KeyboardView.Key): Pair<Float, Float> =
+        (keyboard.left + k.vx + k.vw / 2f) to (group.top + keyboard.top + k.y + k.h / 2f)
+
+    /** Klavesa se znakem `c` (pismeno, cislice i carka); null, kdyz na rozlozeni neni. */
+    fun keyFor(c: Char): KeyboardView.Key? {
+        val base = KeyboardView.baseCode(c).toChar().lowercaseChar()
+        return keyboard.keys.firstOrNull { it.code == base.code && it.kind == KeyboardView.KIND_CHAR }
+    }
+
+    fun keyOfKind(kind: Int): KeyboardView.Key? = keyboard.keys.firstOrNull { it.kind == kind }
+
+    fun posOf(k: KeyboardView.Key?): Pair<Float, Float>? = k?.let { centerOf(it) }
+
+    /** Polozka v liste: 0 = plus, 1 az 3 = tri navrhy (priblizne), podle skutecne listy. */
+    fun barPos(slot: Int): Pair<Float, Float> {
+        val y = group.top + bar.top + barPx / 2f
+        if (slot == 0) return (bar.left + 22f * d) to y
+        val usable = bar.width - 44f * d - 84f * d
+        return (bar.left + 44f * d + usable * (2 * (slot - 1) + 1) / 6f) to y
+    }
+
+    fun fieldPos(centerX: Float): Pair<Float, Float> = (field.left + centerX) to (group.top + field.top + field.height / 2f)
+
+    fun centerPos(): Pair<Float, Float> = (width / 2f) to (group.top + keyboard.top + keyboard.desiredHeight / 2f)
+
+    fun formSavePos(): Pair<Float, Float> = (form.left + form.saveCenterX()) to (form.top + form.saveCenterY())
+
+    fun moveDot(to: Pair<Float, Float>, from: Long, ms: Long, jump: Boolean = false) {
+        dot.shown = true
+        if (jump) {
+            dot.px = to.first
+            dot.py = to.second
+        }
+        fromX = dot.px
+        fromY = dot.py
+        toX = to.first
+        toY = to.second
+        moveT0 = from
+        moveT1 = from + ms
+    }
+
+    fun tapDot(at: Long) {
+        tapAt = at
+    }
+
+    /** Klavesa se krátce stiskne; `hold` = zustane drzena (uvolni se `release`). */
+    fun pressKey(k: KeyboardView.Key?, hold: Boolean = false) {
+        keyboard.press(k, true)
+        if (!hold) main.postDelayed({ keyboard.press(k, false) }, KEY_MS)
+    }
+
+    fun releaseKey(k: KeyboardView.Key?) = keyboard.press(k, false)
+
+    fun showForm(on: Boolean) {
+        form.visibility = if (on) VISIBLE else GONE
+    }
+
+    companion object {
+        private const val CHAR_MS = 22L
+        private const val LOOP_PAUSE_MS = 700L
+        private const val KEY_MS = 160L
+        private const val TAP_MS = 450L
+    }
+}
+
+/**
+ * Dialog s ukazkami: nahore nazev aktualni ukazky, pod nim prepinac (Ukazka I, II, III), dole Zavrit, Znovu a Pokracovat / Hotovo.
+ * `names` a `tabs` maji tolik polozek, kolik ukazek scena obsahuje.
+ */
+internal fun BaseScreen.showDemoDialog(view: DemoStageView, names: List<Int>, tabs: List<Int>) {
+    val holder = LinearLayout(this)
+    holder.orientation = LinearLayout.VERTICAL
+    holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
+    val tabRow = LinearLayout(this)
+    val starts = IntArray(names.size + 1) { it * 2 }
+    val tabViews = tabs.mapIndexed { i, res ->
+        val tab = label(getString(res), 12f)
+        tab.gravity = Gravity.CENTER
+        tab.setPadding(dp(6f), dp(8f), dp(6f), dp(8f))
+        tab.minHeight = dp(48f)
+        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        if (i > 0) lp.leftMargin = dp(6f)
+        tabRow.addView(tab, lp)
+        tab
+    }
+    val tlp = rowParams()
+    tlp.bottomMargin = dp(8f)
+    holder.addView(tabRow, tlp)
+    holder.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    val scroll = ScrollView(this)
+    scroll.addView(holder)
+    val dialog = AlertDialog.Builder(this)
+        .setTitle(names[0])
+        .setView(scroll)
+        .setPositiveButton(R.string.macro_help_next, null)
+        .setNeutralButton(R.string.macro_help_replay, null)
+        .setNegativeButton(R.string.macro_help_close, null)
+        .show()
+    val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+    val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+    val blink = TutorialBlink(next, accent)
+    view.onFinished = { blink.start() }
+    dialog.setOnDismissListener { blink.stop() }
+    fun show(page: Int) {
+        blink.stop()
+        view.page = page
+        val part = page / 2
+        dialog.setTitle(names[part])
+        next.setText(if (page % 2 == 0) R.string.macro_help_next else R.string.macro_help_finish)
+        for ((i, tab) in tabViews.withIndex()) {
+            val on = i == part
+            tab.background = if (on) selectedPill(accent, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
+            tab.setTextColor(if (on) onAccent else text)
+            tab.isSelected = on
+        }
+    }
+    for ((i, tab) in tabViews.withIndex()) tab.setOnClickListener { show(starts[i]) }
+    show(0)
+    next.setOnClickListener {
+        if (view.page % 2 == 1) dialog.dismiss() else show(view.page + 1)
+    }
+    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+        blink.stop()
+        view.restart()
+    }
+}

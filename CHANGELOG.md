@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.132 – 2026-12-09
+Kalkulačka v liště násobí i písmenem x (a X), v Psaní přibylo „?“ se třemi animovanými ukázkami (mezerník a posun kurzoru, kalkulačka, přidání kontaktu ze schránky) a ukázky Slovníku používají společný základ.
+
 ## 1.131 – 2026-12-09
 Náhled klávesnice se ve Vzhledu a rozložení ukáže hned po vstupu, účtenka vyjede jen na tři čtvrtiny, drží 3 s, nové slovo má zeleně a původní červeně na poloprůhledném pozadí, ikony plus a mikrofonu mají silnější linku, ukázky ve Slovníku používají skutečnou klávesnici, lištu a plus a názvy ukázek jsou nahoře v nadpisu okna (Slovník i Swipe); návod k makrům ukazuje, že příkaz může začínat jakkoli.
 

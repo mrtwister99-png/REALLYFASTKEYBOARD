@@ -48,6 +48,9 @@ class TypingActivity : SettingsScreen() {
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(scroll)
         title(container, getString(R.string.typing_open))
+        // Dole misto pro kulate "?", aby neprekryvalo posledni tlacitko.
+        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
+        addHelpButton(getString(R.string.swipe_help_title)) { showTypingHelp() }
 
         // Psani
         var box = section(container, getString(R.string.sec_typing))

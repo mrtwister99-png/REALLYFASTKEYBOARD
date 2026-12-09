@@ -649,4 +649,27 @@
     <string name="swipe_name_3">III. Space = text</string>
     <string name="dict_name_1">I. Adding a new word</string>
     <string name="dict_name_2">II. Adding a typed word</string>
+    <string name="typing_name_1">I. Space bar: moving the cursor</string>
+    <string name="typing_name_2">II. Calculator</string>
+    <string name="typing_name_3">III. Adding a contact</string>
+    <string name="typing_help_intro1">When you drag your finger along the space bar to the left or right, the cursor moves. A quick flick moves it by a word.</string>
+    <string name="typing_help_intro2">The keyboard has a built-in calculator: addition, subtraction, multiplication and division. Multiply with an asterisk, the letter x or the × sign, divide with a slash. The result shows in the bar: you can copy it or insert it right away.</string>
+    <string name="typing_help_intro3">When you copy a phone number, the bar offers To contacts and you can save the number right away.</string>
+    <string name="typing_help_sample">I will be late today, I will call you.</string>
+    <string name="typing_help_calc_text">Multiplication example =</string>
+    <string name="typing_help_space_hold">Hold the space bar.</string>
+    <string name="typing_help_space_left">Drag left: the cursor moves.</string>
+    <string name="typing_help_space_right">Hold again and drag right.</string>
+    <string name="typing_help_space_done">Lift your finger, the cursor stays.</string>
+    <string name="typing_help_calc_write">Type a sum, even with x instead of an asterisk.</string>
+    <string name="typing_help_calc_pick">Tap the result in the bar.</string>
+    <string name="typing_help_calc_done">The result is inserted.</string>
+    <string name="typing_help_contact_write">Type or copy a phone number.</string>
+    <string name="typing_help_contact_hold">Hold the number and choose Copy.</string>
+    <string name="typing_help_contact_offer">The bar offers To contacts.</string>
+    <string name="typing_help_contact_form">Fill in the name and save.</string>
+    <string name="typing_help_copy">Copy</string>
+    <string name="demo_contact_name">Name</string>
+    <string name="demo_contact_mobile">Mobile</string>
+    <string name="demo_contact_number">123456789</string>
 </resources>
