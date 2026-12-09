@@ -25,66 +25,68 @@ internal fun TypingActivity.showTypingHelp() {
     )
 }
 
-/** I.: bod ze stredu pojede na mezernik, podrzi ho a tahne doleva, pusti; pak znovu a tahne doprava. */
+/** Index konce slova, ve kterem nebo za kterym stoji kurzor `from` (kurzor skoci o cele slovo doprava). */
+private fun nextWordEnd(text: String, from: Int): Int {
+    var i = from
+    while (i < text.length && !text[i].isLetterOrDigit()) i++
+    while (i < text.length && text[i].isLetterOrDigit()) i++
+    return i
+}
+
+/** I.: bod ze stredu pojede na mezernik, podrzi ho a tahne doleva (kurzor po znacich); pak rychly svih doprava (o cele slovo). */
 private fun TypingActivity.buildSpace(s: DemoStageView, sample: String) {
     val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
     val d = resources.displayMetrics.density
-    val steps = 14
+    val steps = 17
     s.at(0L) {
         s.caption.text = getString(R.string.typing_help_space_hold)
         s.moveDot(s.centerPos(), 0L, 1L, jump = true)
     }
     s.at(1200L) { s.posOf(space())?.let { s.moveDot(it, 1200L, 800L) } }
-    // Doleva
     val leftAt = 2300L
     s.at(leftAt) {
         s.tapDot(leftAt)
         s.pressKey(space(), hold = true)
         s.caption.text = getString(R.string.typing_help_space_left)
-        s.posOf(space())?.let { s.moveDot((it.first - 120f * d) to it.second, leftAt + 400L, 1300L) }
+        s.posOf(space())?.let { s.moveDot((it.first - 120f * d) to it.second, leftAt + 400L, 1500L) }
     }
-    for (i in 1..steps) s.at(leftAt + 400L + i * 1300L / steps) { s.field.cursor = sample.length - i }
-    val leftRelease = leftAt + 2000L
+    for (i in 1..steps) s.at(leftAt + 400L + i * 1500L / steps) { s.field.cursor = sample.length - i }
+    val leftRelease = leftAt + 2200L
     s.at(leftRelease) { s.releaseKey(space()) }
-    // Doprava
-    val rightAt = leftRelease + 900L
-    s.at(rightAt - 600L) { s.posOf(space())?.let { s.moveDot(it, rightAt - 600L, 500L) } }
-    s.at(rightAt) {
-        s.tapDot(rightAt)
-        s.pressKey(space(), hold = true)
-        s.caption.text = getString(R.string.typing_help_space_right)
-        s.posOf(space())?.let { s.moveDot((it.first + 120f * d) to it.second, rightAt + 400L, 1300L) }
+    // Rychly svih doprava: kurzor skoci rovnou o cele slovo.
+    val flickAt = leftRelease + 1300L
+    s.at(flickAt - 700L) {
+        s.caption.text = getString(R.string.typing_help_space_flick)
+        s.posOf(space())?.let { s.moveDot((it.first - 40f * d) to it.second, flickAt - 700L, 500L) }
     }
-    for (i in 1..steps) s.at(rightAt + 400L + i * 1300L / steps) { s.field.cursor = sample.length - steps + i }
-    val rightRelease = rightAt + 2000L
-    s.at(rightRelease) {
-        s.releaseKey(space())
-        s.caption.text = getString(R.string.typing_help_space_done)
+    s.at(flickAt) {
+        s.tapDot(flickAt)
+        s.pressKey(space())
+        s.posOf(space())?.let { s.moveDot((it.first + 110f * d) to it.second, flickAt, 220L) }
     }
-    s.endAt = rightRelease + 1800L
+    s.at(flickAt + 150L) { s.field.cursor = nextWordEnd(sample, sample.length - steps) }
+    s.at(flickAt + 900L) { s.caption.text = getString(R.string.typing_help_space_done) }
+    s.endAt = flickAt + 2600L
 }
 
-/** II.: v poli je "Ukazka nasobeni =", bod pise 66,6x10 a pak klepne na vysledek v liste. */
-private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
-    val expr = "66,6x10"
-    s.at(0L) {
-        s.caption.text = getString(R.string.typing_help_calc_write)
-        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
-    }
-    val typeFrom = 1200L
+/** Jedno pocitani: bod napise vyraz po klavesach a v liste ukaze vysledek (pocita skutecne jadro klavesnice). */
+private fun TypingActivity.typeExpression(s: DemoStageView, startAt: Long, base: String, expr: String): Long {
     for (i in expr.indices) {
-        val t = typeFrom + i * LETTER_MS
+        val t = startAt + i * LETTER_MS
         s.at(t) { s.posOf(s.keyFor(expr[i]))?.let { s.moveDot(it, t, LETTER_MS * 6 / 10) } }
         s.at(t + LETTER_MS * 6 / 10) {
             s.pressKey(s.keyFor(expr[i]))
-            s.field.text = start + expr.substring(0, i + 1)
-            // Vysledek pocita skutecne jadro klavesnice, stejne jako pri psani.
+            s.field.text = base + expr.substring(0, i + 1)
             val hit = RustBridge.calc(s.field.text, UiLang.get(this) == UiLang.CS)
             s.bar.setCalc(hit?.result)
             s.bar.setSuggestions(listOf("", "", ""))
         }
     }
-    val pickAt = typeFrom + expr.length * LETTER_MS + 1500L
+    return startAt + expr.length * LETTER_MS
+}
+
+/** Klepnuti na vysledek v liste: vlozi se za priklad. */
+private fun TypingActivity.pickResult(s: DemoStageView, pickAt: Long) {
     s.at(pickAt - 1300L) {
         s.caption.text = getString(R.string.typing_help_calc_pick)
         s.moveDot(s.barPos(3), pickAt - 1300L, 1100L)
@@ -94,9 +96,31 @@ private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
         val hit = RustBridge.calc(s.field.text, UiLang.get(this) == UiLang.CS)
         if (hit != null) s.field.text = s.field.text + hit.insert
         s.bar.setSuggestions(listOf("", "", ""))
-        s.caption.text = getString(R.string.typing_help_calc_done)
     }
-    s.endAt = pickAt + 3000L
+}
+
+/** II.: nasobeni 66,6x10 a pod nim procenta 33%650; po kazdem se klepne na vysledek. */
+private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
+    val percentText = "\n" + getString(R.string.typing_help_percent_text) + " "
+    s.at(0L) {
+        s.caption.text = getString(R.string.typing_help_calc_write)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    val firstEnd = typeExpression(s, 1200L, start, "66,6x10")
+    val firstPick = firstEnd + 1500L
+    pickResult(s, firstPick)
+    // Pod prvni priklad se pripravi druhy radek a pise se dal.
+    val secondAt = firstPick + 1200L
+    s.at(secondAt - 100L) {
+        s.field.text = s.field.text + percentText
+        s.caption.text = getString(R.string.typing_help_percent_write)
+    }
+    val base2 = start + "66,6x10 = 666" + percentText
+    val secondEnd = typeExpression(s, secondAt + 300L, base2, "33%650")
+    val secondPick = secondEnd + 1500L
+    pickResult(s, secondPick)
+    s.at(secondPick + 300L) { s.caption.text = getString(R.string.typing_help_calc_done) }
+    s.endAt = secondPick + 3000L
 }
 
 /** III.: napsane cislo se podrzi a zkopiruje, lista nabidne Do kontaktu, objevi se formular. */

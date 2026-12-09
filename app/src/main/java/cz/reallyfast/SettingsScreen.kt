@@ -24,6 +24,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
 import kotlin.math.roundToInt
 
 /**
@@ -171,7 +172,7 @@ abstract class SettingsScreen : BaseScreen() {
      */
     internal fun switchRow(
         box: LinearLayout, labelRes: Int, key: String, helpRes: Int = 0, helpMs: Long = 5000, hintRes: Int = 0,
-        dependsOn: String = "",
+        dependsOn: String = "", blockedMessage: (() -> Int)? = null,
     ) {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
@@ -210,7 +211,12 @@ abstract class SettingsScreen : BaseScreen() {
         sw.contentDescription = getString(labelRes)
         sw.setChecked(RustBridge.settings.json.optBoolean(key), false)
         sw.onChange = { checked ->
-            if (RustBridge.settings.json.optBoolean(key) != checked) {
+            val blocked = if (checked) blockedMessage?.invoke() ?: 0 else 0
+            if (blocked != 0) {
+                // Zapnout nejde: prepinac se vrati a ukaze se proc.
+                sw.setChecked(false, false)
+                Toast.makeText(this, blocked, Toast.LENGTH_LONG).show()
+            } else if (RustBridge.settings.json.optBoolean(key) != checked) {
                 update(key, checked)
                 onSettingTouched(key, row)
             }
@@ -225,7 +231,8 @@ abstract class SettingsScreen : BaseScreen() {
             row.isEnabled = on
             sw.isEnabled = on
             val a = if (on) 1f else 0.4f
-            row.alpha = a
+            // Radek, ktery jde zapnout az po splneni podminky, je zasedly, ale klepnuti vysvetli proc.
+            row.alpha = if (on && blockedMessage != null && blockedMessage() != 0) 0.55f else a
             hint?.alpha = a
         }
         applyEnabled()

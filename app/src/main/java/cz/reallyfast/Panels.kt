@@ -273,7 +273,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                     val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: return@setOnClickListener
                     if (calcShown && i == 1) callbacks.onCalcCopy()
                     else if (calcShown) callbacks.onCalcPicked()
-                    else if (offerShown && i == 1) callbacks.onClipPaste(w)
+                    else if (offerShown && (i == 1 || (i == 0 && phoneOffer))) callbacks.onClipPaste(words[1])
                     else if (offerActionShown && i == 2) callbacks.onClipAction(words[1])
                     else callbacks.onSuggestionPicked(i, w)
                 }
@@ -558,6 +558,12 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     }
 
     private var offerShown = false
+    /** Zkopirovane telefonni cislo: vlevo male tlacitko vlozeni, uprostred cele cislo, vpravo Do kontaktu. */
+    private var phoneOffer = false
+
+    /** Vodorovny stred policka listy (0 az 2) a tlacitka plus, v souradnicich listy; pro ukazky. */
+    fun slotCenterX(i: Int): Float = slots[i].let { it.left + it.width / 2f }
+    fun plusCenterX(): Float = addButton.left + addButton.width / 2f
     private var offerActionShown = false
     private var calc: String? = null
     private var calcShown = false
@@ -621,23 +627,24 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         } else null
         offerActionShown = action != null
         val phone = clip != null && ClipOffer.kind(clip) == ClipOffer.Kind.PHONE
+        phoneOffer = phone
         // Pri vypoctu zadne navrhy slov: jen ikona kopirovani a vysledek.
         words = if (sum != null) listOf("", sum, "= $sum")
-        else if (clip != null) listOf(list.getOrNull(0) ?: "", clip, action ?: list.getOrNull(1) ?: "") else list
+        else if (clip != null) listOf(if (phone) PASTE_ICON else list.getOrNull(0) ?: "", clip, action ?: list.getOrNull(1) ?: "") else list
         highlighted = if (sum != null) 2 else if (clip != null) 1 else highlight
         for (d in dividers) d.visibility = VISIBLE
-        // U telefonniho cisla a vypoctu zustanou jen dve policka (ikona a akce).
-        val pair = phone || sum != null
+        // U vypoctu zustanou jen dve policka (ikona a vysledek).
+        val pair = sum != null
         if (pair) dividers.getOrNull(0)?.visibility = GONE
         for (i in 0 until 3) {
             val tv = slots[i]
             tv.visibility = if (pair && i == 0) GONE else VISIBLE
-            // Pri vypoctu je kopirovani v uzke bunce vlevo a vysledek ma zbytek sirky.
-            slotWidth(tv, sum != null && i == 1)
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (phone && i == 1) 22f else if (sum != null && i == 2) 20f else 16f)
+            // Pri vypoctu je kopirovani v uzke bunce vlevo a vysledek ma zbytek sirky; u cisla je v uzke bunci vlozeni.
+            slotWidth(tv, (sum != null && i == 1) || (phone && i == 0))
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (phone && i == 0) 22f else if (phone && i == 1) 18f else if (sum != null && i == 2) 20f else 16f)
             tv.ellipsize = TextUtils.TruncateAt.MIDDLE
             val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() || offerShown && i == 1 }
-            val shownText = if (offerShown && i == 1 && w != null) (if (phone) PASTE_ICON else ClipOffer.label(w)) else w
+            val shownText = if (offerShown && i == 1 && w != null) ClipOffer.label(w) else w
             val copy = sum != null && i == 1
             val changed = copy || (shownText ?: "") != tv.text.toString()
             tv.text = if (copy) copyIcon() else shownText ?: ""
@@ -652,7 +659,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             tv.setTextColor(if (i == highlighted || offerActionShown && i == 2) theme.barAccent else theme.barText)
             tv.contentDescription = if (copy) context.getString(R.string.calc_copy_cd, sum)
             else if (offerActionShown && i == 2) clipQuestion(words[1])
-            else if (phone && i == 1) context.getString(R.string.clip_paste_cd, w) else shownText
+            else if (phone && i <= 1) context.getString(R.string.clip_paste_cd, words[1]) else shownText
         }
     }
 

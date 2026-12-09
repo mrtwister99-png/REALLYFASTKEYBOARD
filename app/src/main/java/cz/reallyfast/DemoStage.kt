@@ -5,8 +5,11 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -21,17 +24,23 @@ import kotlin.math.min
 
 // Spolecny zaklad animovanych ukazek (Slovnik, Psani): skutecna klavesnice a lista, textove pole, bod, ktery klepe.
 
-/** Textove pole ukazky: napsany text, kurzor, oznaceni a bublina Kopirovat. */
+/** Textove pole ukazky: zalomeny text, kurzor, oznaceni a bublina Kopirovat. */
 @SuppressLint("ViewConstructor")
 internal class DemoField(context: Context, private val colors: MacroTutorialColors, private val selectColor: Int) : View(context) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = TEXT_SP * d
+        color = colors.text
+    }
     private val rect = RectF()
+    private val selPath = Path()
+    private var layout: StaticLayout? = null
     var text = ""
         set(value) {
             field = value
             if (cursor > value.length) cursor = value.length
-            invalidate()
+            rebuild()
         }
     /** Poloha kurzoru; -1 = na konci textu. */
     var cursor = -1
@@ -40,15 +49,38 @@ internal class DemoField(context: Context, private val colors: MacroTutorialColo
             invalidate()
         }
     var selStart = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
     var selEnd = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
     var bubble: String? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    private fun rebuild() {
+        val w = width - (2f * PAD * d).toInt()
+        layout = if (w > 0) StaticLayout.Builder.obtain(text, 0, text.length, textPaint, w).setLineSpacing(0f, 1.05f).build() else null
+        invalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        rebuild()
+    }
 
     fun cursorIndex(): Int = if (cursor < 0 || cursor > text.length) text.length else cursor
 
-    /** Vodorovny stred casti textu [from, to) v souradnicich pole. */
+    /** Vodorovny stred casti textu [from, to) na prvnim radku v souradnicich pole. */
     fun spanCenterX(from: Int, to: Int): Float {
-        paint.textSize = TEXT_SP * d
-        return PAD * d + paint.measureText(text, 0, from) + paint.measureText(text, from, to) / 2f
+        val l = layout ?: return width / 2f
+        return PAD * d + (l.getPrimaryHorizontal(from) + l.getPrimaryHorizontal(to)) / 2f
     }
 
     fun bubbleCenterX(): Float = width - 8f * d - 48f * d
@@ -58,22 +90,23 @@ internal class DemoField(context: Context, private val colors: MacroTutorialColo
         paint.color = colors.field
         rect.set(0f, 0f, width.toFloat(), height.toFloat())
         canvas.drawRoundRect(rect, 12f * d, 12f * d, paint)
-        paint.textSize = TEXT_SP * d
-        val x = PAD * d
-        val y = height / 2f + 6f * d
+        val l = layout ?: return
+        canvas.save()
+        canvas.translate(PAD * d, 8f * d)
         if (selEnd > selStart && selEnd <= text.length) {
-            val a = x + paint.measureText(text, 0, selStart)
-            val b = x + paint.measureText(text, 0, selEnd)
+            l.getSelectionPath(selStart, selEnd, selPath)
             paint.color = selectColor
-            rect.set(a, y - 18f * d, b, y + 6f * d)
-            canvas.drawRoundRect(rect, 3f * d, 3f * d, paint)
+            canvas.drawPath(selPath, paint)
         }
-        paint.color = colors.text
-        canvas.drawText(text, 0, text.length, x, y, paint)
+        l.draw(canvas)
         if ((SystemClock.uptimeMillis() / 450L) % 2L == 0L) {
-            val cx = x + paint.measureText(text, 0, cursorIndex()) + 1f * d
-            canvas.drawRect(cx, y - 17f * d, cx + 1.5f * d, y + 5f * d, paint)
+            val c = cursorIndex()
+            val line = l.getLineForOffset(c)
+            val x = l.getPrimaryHorizontal(c) + 1f * d
+            paint.color = colors.text
+            canvas.drawRect(x, l.getLineTop(line).toFloat(), x + 1.5f * d, l.getLineBottom(line).toFloat(), paint)
         }
+        canvas.restore()
         bubble?.let {
             paint.color = 0xFF2F2F36.toInt()
             rect.set(width - 8f * d - 96f * d, height / 2f - 15f * d, width - 8f * d, height / 2f + 15f * d)
@@ -206,8 +239,9 @@ internal class DemoStageView(
     val field = DemoField(context, colors, (colors.accent and 0x00FFFFFF) or 0x66000000)
     val caption = TextView(context).apply {
         setTextColor(colors.dim)
-        textSize = 14f
-        setPadding((4f * d).toInt(), (6f * d).toInt(), (4f * d).toInt(), (6f * d).toInt())
+        textSize = 13f
+        maxLines = 2
+        setPadding((4f * d).toInt(), (4f * d).toInt(), (4f * d).toInt(), (4f * d).toInt())
         gravity = Gravity.CENTER_VERTICAL
     }
     var bar = newBar()
@@ -258,8 +292,8 @@ internal class DemoStageView(
         }
 
     init {
-        group.addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (46f * d).toInt()))
-        group.addView(caption, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (46f * d).toInt()))
+        group.addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (FIELD_DP * d).toInt()))
+        group.addView(caption, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (CAPTION_DP * d).toInt()))
         group.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
         group.addView(keyboard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(intro, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -314,7 +348,7 @@ internal class DemoStageView(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         // Vsechny stranky maji stejnou vysku (podle skutecne klavesnice), aby se okno nehybalo.
-        setMeasuredDimension(measuredWidth, (46f * d * 2f).toInt() + barPx + keyboard.desiredHeight)
+        setMeasuredDimension(measuredWidth, ((FIELD_DP + CAPTION_DP) * d).toInt() + barPx + keyboard.desiredHeight)
     }
 
     fun restart() {
@@ -359,6 +393,7 @@ internal class DemoStageView(
         bar = newBar()
         group.addView(bar, 2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
         bar.setSuggestions(listOf("", "", ""))
+        keyboard.stopDemos()
         field.selStart = 0
         field.selEnd = 0
         field.bubble = null
@@ -407,6 +442,7 @@ internal class DemoStageView(
 
     /** Klavesa se znakem `c` (pismeno, cislice i carka); null, kdyz na rozlozeni neni. */
     fun keyFor(c: Char): KeyboardView.Key? {
+        if (c == ' ') return keyOfKind(KeyboardView.KIND_SPACE)
         val base = KeyboardView.baseCode(c).toChar().lowercaseChar()
         return keyboard.keys.firstOrNull { it.code == base.code && it.kind == KeyboardView.KIND_CHAR }
     }
@@ -415,12 +451,11 @@ internal class DemoStageView(
 
     fun posOf(k: KeyboardView.Key?): Pair<Float, Float>? = k?.let { centerOf(it) }
 
-    /** Polozka v liste: 0 = plus, 1 az 3 = tri navrhy (priblizne), podle skutecne listy. */
+    /** Polozka v liste: 0 = plus, 1 az 3 = policka navrhu zleva (podle skutecne listy). */
     fun barPos(slot: Int): Pair<Float, Float> {
         val y = group.top + bar.top + barPx / 2f
-        if (slot == 0) return (bar.left + 22f * d) to y
-        val usable = bar.width - 44f * d - 84f * d
-        return (bar.left + 44f * d + usable * (2 * (slot - 1) + 1) / 6f) to y
+        val x = if (slot == 0) bar.plusCenterX() else bar.slotCenterX(slot - 1)
+        return (bar.left + x) to y
     }
 
     fun fieldPos(centerX: Float): Pair<Float, Float> = (field.left + centerX) to (group.top + field.top + field.height / 2f)
@@ -460,6 +495,8 @@ internal class DemoStageView(
     }
 
     companion object {
+        private const val FIELD_DP = 70f
+        private const val CAPTION_DP = 38f
         private const val CHAR_MS = 22L
         private const val LOOP_PAUSE_MS = 700L
         private const val KEY_MS = 160L

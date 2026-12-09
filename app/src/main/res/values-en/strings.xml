@@ -652,9 +652,9 @@
     <string name="typing_name_1">I. Space bar: moving the cursor</string>
     <string name="typing_name_2">II. Calculator</string>
     <string name="typing_name_3">III. Adding a contact</string>
-    <string name="typing_help_intro1">When you drag your finger along the space bar to the left or right, the cursor moves. A quick flick moves it by a word.</string>
-    <string name="typing_help_intro2">The keyboard has a built-in calculator: addition, subtraction, multiplication and division. Multiply with an asterisk, the letter x or the × sign, divide with a slash. The result shows in the bar: you can copy it or insert it right away.</string>
-    <string name="typing_help_intro3">When you copy a phone number, the bar offers To contacts and you can save the number right away.</string>
+    <string name="typing_help_intro1">When you drag your finger along the space bar to the left or right, the cursor moves letter by letter. A quick flick without holding it moves the cursor by a whole word.</string>
+    <string name="typing_help_intro2">The keyboard has a built-in calculator: addition, subtraction, multiplication, division and percentages. Multiply with an asterisk, the letter x or the × sign, divide with a slash. Writing 10%250 means ten percent of 250. The result shows in the bar: you can copy it or insert it right away.</string>
+    <string name="typing_help_intro3">When you copy a phone number, the bar shows all of it and offers To contacts; the small button on the left pastes the number.</string>
     <string name="typing_help_sample">I will be late today, I will call you.</string>
     <string name="typing_help_calc_text">Multiplication example =</string>
     <string name="typing_help_space_hold">Hold the space bar.</string>
@@ -671,5 +671,10 @@
     <string name="typing_help_copy">Copy</string>
     <string name="demo_contact_name">Name</string>
     <string name="demo_contact_mobile">Mobile</string>
-    <string name="demo_contact_number">123456789</string>
+    <string name="demo_contact_number">777 000 111</string>
+    <string name="typing_help_space_flick">A quick flick to the right: the cursor jumps a whole word.</string>
+    <string name="typing_help_percent_text">Percentage example =</string>
+    <string name="typing_help_percent_write">Below it, type a percentage: 33%650.</string>
+    <string name="key_shadow_needs_color">To use the shadow, first choose a key color (Colors I → Key color).</string>
+    <string name="swipe_help_erase_intro_short">Put your finger on ⌫.</string>
 </resources>

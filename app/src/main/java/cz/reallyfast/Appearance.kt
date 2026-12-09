@@ -660,10 +660,11 @@ class AppearanceActivity : SettingsScreen() {
         testButton.visibility = if (expandedCat == CAT_KEYS && !adjusting) View.VISIBLE else View.GONE
     }
 
-    /** Kategorie 0-4: nahled je trvale v zkusebnim rezimu (jde psat); kategorie 5 a zavrene: bez nej. */
+    /** Mimo kategorii Klavesy (a mimo prave upravovane polozky) je nahled v zkusebnim rezimu: jde na nem psat. */
     private fun autoTestIfNeeded() {
         if (leaving || adjusting || editor != null) return
-        if (expandedCat in 0 until CAT_KEYS || expandedCat == CAT_EXTRA) {
+        // Bez otevrene kategorie (hned po vstupu) i v kategoriich 0-4 jde na nahledu psat.
+        if (expandedCat < CAT_KEYS || expandedCat == CAT_EXTRA) {
             if (!testMode) {
                 startTest()
                 autoTest = testMode

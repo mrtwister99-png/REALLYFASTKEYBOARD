@@ -2005,7 +2005,8 @@ class KeyboardView(context: Context) : View(context) {
         frameShadowSpot = 0f
         if (frameSpotOn && spotMode == SPOT_SHADOW) {
             frameShadowSpot = spotAlpha(now)
-            frameShadowMul = 1f + frameShadowSpot
+            // Pri ukazce se stin odsune az na 4x dal, aby byl dobre videt.
+            frameShadowMul = 1f + 3f * frameShadowSpot
         }
         if (frameSpotOn && spotMode == SPOT_BG) {
             val a = spotAlpha(now)
@@ -2142,7 +2143,7 @@ class KeyboardView(context: Context) : View(context) {
 
         if (((drawShadow && curFill) || frameShadowSpot > 0f) && p < 1f) {
             // Plochy "stin" = tmavsi obrys posunuty o 1.5 dp dolu (zadny blur -> zadna cena navic).
-            fill.color = if (frameShadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, frameShadowSpot * 0.8f) else theme.keyShadow
+            fill.color = if (frameShadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, frameShadowSpot) else theme.keyShadow
             rect.set(cx - hw, cy - hh + shadowOffset * frameShadowMul * (1f - p), cx + hw, cy + hh + shadowOffset * frameShadowMul * (1f - p))
             canvas.drawRoundRect(rect, radius, radius, fill)
         }

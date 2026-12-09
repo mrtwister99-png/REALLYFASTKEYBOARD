@@ -126,6 +126,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var clipOffer: String? = null
     internal var clipOfferAt = 0L
     private var lastClipStamp = 0L
+    /** Posledni zachyceny text: kdyz telefon neda casove razitko, pozna se podle nej, ze je ve schrance neco noveho. */
+    private var lastClipText = ""
     /** Prave nabizeny vysledek vypoctu (samostatna nabidka, ne slovni navrh). */
     internal var calcOffer: RustBridge.CalcHit? = null
     /** Poradi vstupniho pole (zmena = jine nebo znovu spustene pole) a bezici natahovaci mazani. */
@@ -1366,7 +1368,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     /** Chytra akce k zkopirovanemu textu: telefon do kontaktu, odkaz ke sdileni, e-mail k napsani. */
     override fun onClipAction(text: String) {
-        val t = text.trim()
+        val t = ClipOffer.clean(text)
         val intent = when (ClipOffer.kind(text)) {
             ClipOffer.Kind.PHONE -> android.content.Intent(android.provider.ContactsContract.Intents.Insert.ACTION).apply {
                 type = android.provider.ContactsContract.RawContacts.CONTENT_TYPE
@@ -1469,14 +1471,17 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             val extras = clip.description?.extras
             if (extras != null && extras.getBoolean("android.content.extra.IS_SENSITIVE", false)) return
             val stamp = clip.description?.timestamp ?: 0L
-            if (!changed && (stamp == 0L || stamp == lastClipStamp)) return
+            if (!changed && stamp != 0L && stamp == lastClipStamp) return
             lastClipStamp = stamp
             // Nektere aplikace davaji odkaz do schranky jako adresu, ne jako text.
             val item = clip.getItemAt(0) ?: return
             val text = item.text?.toString()
                 ?: item.uri?.takeIf { it.scheme == "http" || it.scheme == "https" }?.toString() ?: return
+            // Bez casoveho razitka se zdrojem noveho textu stava jiny text nez posledne zachyceny.
+            if (!changed && stamp == 0L && text == lastClipText) return
+            lastClipText = text
             // Co jadro nevzalo (heslo, kod), se nenabizi; jinak se text nabidne k vlozeni primo v liste.
-            val fresh = changed || System.currentTimeMillis() - stamp < 120_000L
+            val fresh = changed || stamp == 0L || System.currentTimeMillis() - stamp < 120_000L
             if (RustBridge.clipAdd(text) && ClipOffer.usable(text) && fresh) {
                 clipOffer = text
                 clipOfferAt = SystemClock.uptimeMillis()

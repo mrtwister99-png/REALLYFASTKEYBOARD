@@ -654,9 +654,9 @@
     <string name="typing_name_1">I. Mezerník: posun kurzoru</string>
     <string name="typing_name_2">II. Kalkulačka</string>
     <string name="typing_name_3">III. Přidání kontaktu</string>
-    <string name="typing_help_intro1">Když táhneš prstem po mezerníku doleva nebo doprava, posouvá se kurzor. Rychlý švih ho posune o slovo.</string>
-    <string name="typing_help_intro2">Klávesnice má vestavěnou kalkulačku: sčítání, odčítání, násobení a dělení. Násobit jde hvězdičkou, písmenem x i znakem ×, dělit lomítkem. Výsledek se ukáže v liště: můžeš ho zkopírovat, nebo rovnou vložit.</string>
-    <string name="typing_help_intro3">Když zkopíruješ telefonní číslo, lišta nabídne Do kontaktů a číslo rovnou uložíš.</string>
+    <string name="typing_help_intro1">Když táhneš prstem po mezerníku doleva nebo doprava, posouvá se kurzor po znacích. Rychlý švih bez podržení ho posune o celé slovo.</string>
+    <string name="typing_help_intro2">Klávesnice má vestavěnou kalkulačku: sčítání, odčítání, násobení, dělení a procenta. Násobit jde hvězdičkou, písmenem x i znakem ×, dělit lomítkem. Zápis 10%250 znamená deset procent z 250. Výsledek se ukáže v liště: můžeš ho zkopírovat, nebo rovnou vložit.</string>
+    <string name="typing_help_intro3">Když zkopíruješ telefonní číslo, lišta ho ukáže celé a nabídne Do kontaktů; malé tlačítko vlevo číslo vloží.</string>
     <string name="typing_help_sample">Dnes dorazím později, zavolám ti.</string>
     <string name="typing_help_calc_text">Ukázka násobení =</string>
     <string name="typing_help_space_hold">Podrž mezerník.</string>
@@ -673,5 +673,10 @@
     <string name="typing_help_copy">Kopírovat</string>
     <string name="demo_contact_name">Jméno</string>
     <string name="demo_contact_mobile">Mobil</string>
-    <string name="demo_contact_number">123456789</string>
+    <string name="demo_contact_number">777 000 111</string>
+    <string name="typing_help_space_flick">Rychlý švih doprava: kurzor skočí o celé slovo.</string>
+    <string name="typing_help_percent_text">Ukázka procent =</string>
+    <string name="typing_help_percent_write">Pod to napiš procenta: 33%650.</string>
+    <string name="key_shadow_needs_color">Pro stín nejdřív vyber barvu kláves (Barvy I → Barva kláves).</string>
+    <string name="swipe_help_erase_intro_short">Polož prst na ⌫.</string>
 </resources>

@@ -13,11 +13,27 @@ object ClipOffer {
     private val SPACES = Regex("\\s+")
     private val SCHEME = Regex("^(https?://)?(www\\.)?", RegexOption.IGNORE_CASE)
 
+    private val MARKDOWN_LINK = Regex("^\\[[^\\]]*]\\((\\S+?)\\)$")
+    private val WRAPPERS = charArrayOf('<', '>', '"', '\'', '\u201C', '\u201D', '\u201E', '(', ')', '[', ']')
+
+    /**
+     * Text bez obalu, ve kterem se druh pozna: odkaz z Markdownu `[www.x.cz](https://www.x.cz)`, odkaz v ostrych zavorkach
+     * nebo uvozovkach, adresa `mailto:` a interpunkce za odkazem.
+     */
+    fun clean(text: String): String {
+        var t = text.trim().replace(SPACES, " ")
+        MARKDOWN_LINK.matchEntire(t)?.let { t = it.groupValues[1] }
+        t = t.trim(*WRAPPERS)
+        if (t.startsWith("mailto:", ignoreCase = true)) t = t.substring(7)
+        if (!t.contains(' ')) t = t.trimEnd('.', ',', ';', ':', '!', '?')
+        return t
+    }
+
     /** Nabidka ma smysl jen pro kratky text bez dlouheho zalomeni. */
     fun usable(text: String): Boolean = text.isNotBlank() && text.length <= 300 && text.count { it == '\n' } < 3
 
     fun kind(text: String): Kind {
-        val t = text.trim().replace(SPACES, " ")
+        val t = clean(text)
         if (URL.matches(t) || BARE_URL.matches(t)) return Kind.LINK
         if (EMAIL.matches(t)) return Kind.EMAIL
         if (PHONE.matches(t) && !t.contains('/')) {
@@ -30,7 +46,7 @@ object ClipOffer {
     }
 
     fun label(text: String): String {
-        val t = text.trim().replace(SPACES, " ")
+        val t = clean(text)
         return when (kind(text)) {
             Kind.LINK -> "🔗 " + t.replaceFirst(SCHEME, "").trimEnd('/')
             Kind.EMAIL -> "✉ $t"

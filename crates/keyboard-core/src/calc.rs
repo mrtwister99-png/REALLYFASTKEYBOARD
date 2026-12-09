@@ -1,4 +1,4 @@
-//! Maly vypocet vyrazu u kurzoru pro listu navrhu: + - * / (a znaky - x X :), prednost operaci, zaporna cisla,
+//! Maly vypocet vyrazu u kurzoru pro listu navrhu: + - * / (a znaky - x X :) a procenta (10%250 = 25), prednost operaci, zaporna cisla,
 //! desetinna carka i tecka. Zadne eval: vlastni maly parser s omezenou delkou. Neplatny nebo neuplny vyraz,
 //! samotne cislo, deleni nulou, datum, adresa nebo identifikator = zadna nabidka.
 
@@ -22,10 +22,12 @@ enum Token {
     Minus,
     Times,
     Divide,
+    /// `a % b` = a procent z b.
+    Percent,
 }
 
 fn is_operator(c: char) -> bool {
-    matches!(c, '+' | '-' | '\u{2212}' | '\u{2013}' | '*' | 'x' | 'X' | '\u{00D7}' | '/' | '\u{00F7}')
+    matches!(c, '+' | '-' | '\u{2212}' | '\u{2013}' | '*' | 'x' | 'X' | '\u{00D7}' | '/' | '\u{00F7}' | '%')
 }
 
 fn in_expression(c: char) -> bool {
@@ -75,6 +77,7 @@ fn tokens(expr: &[char]) -> Option<Vec<Token>> {
             '-' | '\u{2212}' | '\u{2013}' => Token::Minus,
             '*' | 'x' | 'X' | '\u{00D7}' => Token::Times,
             '/' | '\u{00F7}' => Token::Divide,
+            '%' => Token::Percent,
             _ => return None,
         });
         i += 1;
@@ -107,11 +110,13 @@ impl Parser<'_> {
 
     fn product(&mut self) -> Option<f64> {
         let mut value = self.signed(0)?;
-        while let Some(op @ (Token::Times | Token::Divide)) = self.peek() {
+        while let Some(op @ (Token::Times | Token::Divide | Token::Percent)) = self.peek() {
             self.pos += 1;
             let right = self.signed(0)?;
             self.binary += 1;
-            if op == Token::Divide {
+            if op == Token::Percent {
+                value = value / 100.0 * right;
+            } else if op == Token::Divide {
                 if right == 0.0 {
                     return None;
                 }
@@ -264,6 +269,18 @@ mod tests {
         assert_eq!(result("0,1+0,2").as_deref(), Some("0,3"));
         assert_eq!(offer("0.1+0.2", false).unwrap().result, "0.3");
         assert_eq!(result("Ka\u{017E}d\u{00FD} zaplat\u{00ED} 360 / 3").as_deref(), Some("120"));
+    }
+
+    #[test]
+    fn percent_of_a_number() {
+        assert_eq!(result("10%250").as_deref(), Some("25"));
+        assert_eq!(result("33%650").as_deref(), Some("214,5"));
+        assert_eq!(result("10 % 250").as_deref(), Some("25"));
+        assert_eq!(result("200 + 10%50").as_deref(), Some("205"));
+        assert_eq!(applied("Ukázka procent = 33%650"), "Ukázka procent = 33%650 = 214,5");
+        for text in ["50%", "%5", "10%%5", "sleva 20%", "100% jistota"] {
+            assert_eq!(result(text), None, "{text}");
+        }
     }
 
     #[test]

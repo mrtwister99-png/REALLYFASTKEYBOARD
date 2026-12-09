@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.133 – 2026-12-09
+Lišta nabídne Sdílet? i u odkazu zapsaného jako [www.x.cz](https://www.x.cz) a Napsat? u e-mailu (i když telefon nedá časové razítko schránky), telefonní číslo je v liště celé s malým tlačítkem pro vložení, kalkulačka umí procenta (10%250), stín kláves se zapne jen s vybranou barvou kláves a při ukázce se opravdu odsune, po vstupu do Vzhledu jde na náhledu psát a ukázky ve Swipe a v Psaní používají skutečnou klávesnici (švih mezerníkem o celé slovo, číslo 777 000 111, procenta).
+
 ## 1.132 – 2026-12-09
 Kalkulačka v liště násobí i písmenem x (a X), v Psaní přibylo „?“ se třemi animovanými ukázkami (mezerník a posun kurzoru, kalkulačka, přidání kontaktu ze schránky) a ukázky Slovníku používají společný základ.
 
