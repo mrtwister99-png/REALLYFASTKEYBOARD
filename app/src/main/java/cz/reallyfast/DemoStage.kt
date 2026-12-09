@@ -200,7 +200,7 @@ internal class DemoForm(
 
 /** Bod, kterym ukazka "klepe": jede po obrazovce a pri klepnuti zapulzuje. */
 @SuppressLint("ViewConstructor")
-private class DemoDot(context: Context, private val accent: Int) : View(context) {
+internal class DemoDot(context: Context, var accent: Int) : View(context) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     var px = 0f

@@ -434,6 +434,10 @@ class KeyboardView(context: Context) : View(context) {
                 invalidate()
             }
         }
+    /** Ukazka jedne klavesy: nacte se jen klavesa s timto puvodnim kodem (0 = cela klavesnice). */
+    var soloSrc = 0
+    /** Ukazka po klepnuti: ktera vlastnost se ukazuje samostatne (TAP_SHOW_*; 0 = vsechno). */
+    var tapShow = 0
     var swipeAllowed = true
     var desiredHeight = 0
         set(value) {
@@ -1111,7 +1115,42 @@ class KeyboardView(context: Context) : View(context) {
             altsSelFill = theme.accent
             altsSelFg = theme.onAccent
         }
+        if (tapShow != 0) applyTapShow()
         updateMetrics()
+    }
+
+    /** Vypne vsechno kolem klepnuti krome vlastnosti `tapShow`; druha barva se ukazuje sama, jako by byla prvni. */
+    private fun applyTapShow() {
+        val s = RustBridge.settings
+        val effect = tapShow == TAP_SHOW_EFFECT || tapShow == TAP_SHOW_EFFECT2
+        val text = Theme.parse(if (tapShow == TAP_SHOW_TEXT2) s.tapTextColor2 else s.tapTextColor, 0)
+        val out = Theme.parse(if (tapShow == TAP_SHOW_OUTLINE2) s.outlineTapColor2 else s.outlineTapColor, 0)
+        tapTextCol = if (tapShow == TAP_SHOW_TEXT || tapShow == TAP_SHOW_TEXT2) text else 0
+        outlineTapCol = if (tapShow == TAP_SHOW_OUTLINE || tapShow == TAP_SHOW_OUTLINE2) out else 0
+        tapTextCol2 = 0
+        outlineTapCol2 = 0
+        if (outlineTapCol != 0) outlineOn = true
+        if (tapShow == TAP_SHOW_EFFECT2) {
+            // Bez vybrane druhe barvy neni co ukazat.
+            val paintSecond = paintEffect && paintCount == 6
+            if (paintSecond) for (i in 0 until 3) paintCols[i] = paintCols[i + 3]
+            else if (neon2 != 0 && !neon2Rainbow) {
+                neon = neon2
+                neonText = textOn(neon)
+                neon2 = 0
+            } else if (!neon2Rainbow) {
+                neonEnabled = false
+                paintEffect = false
+            }
+        } else {
+            neon2 = 0
+            neon2Rainbow = false
+        }
+        paintCount = 3
+        if (!effect) {
+            neonEnabled = false
+            paintEffect = false
+        }
     }
 
     /**
@@ -1605,7 +1644,7 @@ class KeyboardView(context: Context) : View(context) {
             val unit = width / 10f; val fixed = min(keyWidthDp * density, unit)
             parsed.map { k -> val units = if (unit > 0f) k.vw / unit else 1f; val newVw = fixed * units.coerceIn(1f, 5f); val centre = k.vx + k.vw / 2f; val newVx = (centre - newVw / 2f).coerceIn(k.x, maxOf(k.x, k.x + k.w - newVw)); Key(k.x, k.y, k.w, k.h, newVx, newVw, k.code, k.kind, k.label, k.alts, k.desc, k.src) }
         } else parsed
-        keys = adjusted
+        keys = if (soloSrc != 0) adjusted.filter { it.kind == KIND_CHAR && it.src == soloSrc } else adjusted
         // Horni okraje radku (od nejvyssiho) pro ovladaci sipky upravy radku.
         rowCount = 0
         for (k in adjusted) {
@@ -1964,7 +2003,7 @@ class KeyboardView(context: Context) : View(context) {
         val radius = keyRadius
         val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS
 
-        if (numberRow && showDivider && rowCount > 1) {
+        if (numberRow && showDivider && rowCount > 1 && soloSrc == 0) {
             // Delici cara mezi znaky cislic a prvni rady pismen: podle skutecne polohy radku i znaku na klavese.
             val line = dividerY()
             fill.color = theme.divider

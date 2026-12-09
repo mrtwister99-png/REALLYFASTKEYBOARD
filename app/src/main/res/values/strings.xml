@@ -323,7 +323,7 @@
     <string name="outline_width">Tloušťka obrysu</string>
     <string name="outline_tap_color">Barva obrysu po klepnutí</string>
     <string name="outline_passed_color">Barva obrysu úspěšného slova</string>
-    <string name="tap_key_color2">Druhá barva efektu</string>
+    <string name="tap_key_color2">Druhá barva klávesy</string>
     <string name="number_divider">Oddělovač</string>
     <string name="number_divider_hint">Čára mezi číslicemi a písmeny</string>
     <string name="swipe_adapt_reset_confirm">Smazat přizpůsobení swipe tvému stylu psaní? Klávesnice se začne učit od začátku.</string>
@@ -401,7 +401,7 @@
     <string name="cat_fast">Základní</string>
     <string name="cat_layout">Velikosti a pozice</string>
     <string name="cat_colors">Barvy</string>
-    <string name="cat_tap_anim">3. Animace po kliknutí</string>
+    <string name="cat_tap_anim">Po klepnutí</string>
     <string name="cat_swipe">4. Swipe</string>
     <string name="cat_keys">5. Konfigurace klávesnice</string>
     <string name="cat_waiting">Waiting</string>
@@ -409,8 +409,8 @@
     <string name="cat_colors_2">II. Bublina, obrys, nápověda a číslice</string>
     <string name="cat_colors_3">III. Druhé barvy</string>
     <string name="cat_tap_1">I. Výběr animace</string>
-    <string name="cat_tap_2">II. Znak, obrys a druhá barva efektu</string>
-    <string name="cat_tap_3">III. Druhá barva obrysu a znaku</string>
+    <string name="cat_tap_2">II. Barva znaku a obrysu</string>
+    <string name="cat_tap_3">III. Druhé barvy</string>
     <string name="cat_swipe_1">I. Čára, stopa a animace</string>
     <string name="cat_swipe_2">II. Druhá barva čáry a stopa</string>
     <string name="cat_swipe_3">III. Animace po úspěšném tahu</string>

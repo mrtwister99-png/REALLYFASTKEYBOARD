@@ -107,9 +107,9 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `swipe_trail` | `true` | zap / vyp | Stopa za prstem při tahu. | 4. Swipe → I |
 | `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel` | Vzhled stopy za prstem: čára, čárkovaná, hořící čára nebo pixely. | 4. Swipe → I |
 | `swipe_glow` | `true` | zap / vyp | Rozsvícení kláves při tahu a animace po úspěšném tahu (zapíná se výběrem animace, „Žádná“ ji vypne). | 4. Swipe → I (Žádná = vypnuto) |
-| `key_glow` | `true` | zap / vyp | Efekt po klepnutí (zapíná se výběrem efektu). | 3. Animace po kliknutí → I (Žádný = vypnuto) |
-| `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (obrys proběhne kolem klávesy) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (ozvěny), Barvy (vlna barvy) i Plazma jsou od Androidu 13 shadery (AGSL); na Androidu 8 až 12 je kreslí jednodušší náhrada z obyčejných tvarů. | 3. Animace po kliknutí → I |
-| `neon_color` | `#0080FF` | `#RRGGBB` | Barva efektu po klepnutí (Neon, Glitch, Duch). | 3. Animace po kliknutí → I |
+| `key_glow` | `true` | zap / vyp | Efekt po klepnutí (zapíná se výběrem efektu). | Po klepnutí → I (Žádný = vypnuto) |
+| `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (obrys proběhne kolem klávesy) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (ozvěny), Barvy (vlna barvy) i Plazma jsou od Androidu 13 shadery (AGSL); na Androidu 8 až 12 je kreslí jednodušší náhrada z obyčejných tvarů. | Po klepnutí → I |
+| `neon_color` | `#0080FF` | `#RRGGBB` | Barva efektu po klepnutí (Neon, Glitch, Duch). | Po klepnutí → I |
 | `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | 4. Swipe → I |
 | `glow_color` | `#0080FF` | `#RRGGBB` nebo `rainbow` | Barva písmen po úspěšném tahu. Smí být `rainbow`. | 4. Swipe → I |
 
@@ -130,13 +130,13 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `bg_grad_dir`, `key_grad_dir`, `digit_key_grad_dir`, `text_grad_dir`, `digit_text_grad_dir`, `outline_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Odkud se rozbíhá přechod druhé barvy (pozadí, klávesy, klávesy čísel, znaky, znaky čísel, obrysy). | Waiting (jen pozadí, znaky a klávesy) |
 | `outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stálého obrysu kláves; prázdná = bez obrysu. | Barvy → I |
 | `outline_width_dp` | `2` | 1 – 6 | Tloušťka obrysu (dp). | Barvy → II |
-| `paint_color1` | `#0080FF` | `#RRGGBB` | Efekt Barvy: první barva v pořadí. | 3. Animace po kliknutí → I |
-| `paint_color2` | `#FF5100` | `#RRGGBB` | Efekt Barvy: druhá barva v pořadí. | 3. Animace po kliknutí → I |
-| `paint_color3` | `#6A02E8` | `#RRGGBB` | Efekt Barvy: třetí barva v pořadí. | 3. Animace po kliknutí → I |
-| `paint_more` | `false` | zap / vyp | Efekt Barvy: střídají se jen tři barvy (I), nebo i další tři (II). | 3. Animace po kliknutí → II |
-| `paint_color4` | `#22C55E` | `#RRGGBB` | Efekt Barvy: čtvrtá barva v pořadí. | 3. Animace po kliknutí → II |
-| `paint_color5` | `#FFD60A` | `#RRGGBB` | Efekt Barvy: pátá barva v pořadí. | 3. Animace po kliknutí → II |
-| `paint_color6` | `#EC4899` | `#RRGGBB` | Efekt Barvy: šestá barva v pořadí. | 3. Animace po kliknutí → II |
+| `paint_color1` | `#0080FF` | `#RRGGBB` | Efekt Barvy: první barva v pořadí. | Po klepnutí → I |
+| `paint_color2` | `#FF5100` | `#RRGGBB` | Efekt Barvy: druhá barva v pořadí. | Po klepnutí → I |
+| `paint_color3` | `#6A02E8` | `#RRGGBB` | Efekt Barvy: třetí barva v pořadí. | Po klepnutí → I |
+| `paint_more` | `false` | zap / vyp | Efekt Barvy: střídají se jen tři barvy (I), nebo i další tři (III). | Po klepnutí → III |
+| `paint_color4` | `#22C55E` | `#RRGGBB` | Efekt Barvy: čtvrtá barva v pořadí. | Po klepnutí → III |
+| `paint_color5` | `#FFD60A` | `#RRGGBB` | Efekt Barvy: pátá barva v pořadí. | Po klepnutí → III |
+| `paint_color6` | `#EC4899` | `#RRGGBB` | Efekt Barvy: šestá barva v pořadí. | Po klepnutí → III |
 
 ## Vzhled po instalaci
 
@@ -151,20 +151,20 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves: přechod shora (barva klávesy) dolů. | Barvy → III |
 | `text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků: přechod shora (barva textu) dolů. | Barvy → III |
 | `background_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva pozadí: přechod shora dolů; poslední odstín je i pod klávesnicí a v navigační liště. | Barvy → III |
-| `neon_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva efektu po klepnutí: Neon, Výbuch a Řez střídají obě barvy, Glitch losuje barvu u každého záblesku, Duch střídá barvu dozvuků; Obvod ji má jako přechod uvnitř klávesy. `rainbow` = náhodný odstín. | 3. Animace po kliknutí → II |
+| `neon_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva efektu po klepnutí: Neon, Výbuch a Řez střídají obě barvy, Glitch losuje barvu u každého záblesku, Duch střídá barvu dozvuků; Obvod ji má jako přechod uvnitř klávesy. `rainbow` = náhodný odstín. | Po klepnutí → III |
 | `trail_lift` | `false` | zap / vyp | Stopa: Klasická (vyp), nebo Zdvih (zap): klávesy projeté swipem se nadzvednou a po chvíli klesnou. | 4. Swipe → II |
 | `trail_extra` | `none` | `none` / `press` / `wave` / `domino` | Jiná stopa: Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí Klasickou i Zdvih (`trail_lift` se vypne). Barvy stopy ze Swipe platí pro všechny stejně. | 4. Swipe → II |
 | `trail_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva čáry (stopy za prstem): konec čáry přechází do této barvy. | 4. Swipe → II |
 | `glow_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva písmen po tahu: písmena slova se střídají mezi `glow_color` a touto barvou (1., 3. … první barva, 2., 4. … druhá). | 4. Swipe → III |
-| `tap_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku po klepnutí: klepnutí střídají obě barvy. | 3. Animace po kliknutí → III |
+| `tap_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku po klepnutí: klepnutí střídají obě barvy. | Po klepnutí → III |
 | `outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu: přechod shora (barva obrysu) dolů. | Barvy → III |
-| `outline_tap_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu po klepnutí: klepnutí střídají obě barvy. | 3. Animace po kliknutí → III |
+| `outline_tap_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu po klepnutí: klepnutí střídají obě barvy. | Po klepnutí → III |
 
 ## Barvy podle prstu
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `tap_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku po klepnutí (drží asi 2,5 s, pak 0,4 s bledne); prázdná = vypnuto. | 3. Animace po kliknutí → II |
+| `tap_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku po klepnutí (drží asi 2,5 s, pak 0,4 s bledne); prázdná = vypnuto. | Po klepnutí → II |
 | `trace_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy: klávesy označené při průjezdu prstem (barva čáry je samostatná); prázdná = akcent. Funguje jen se zapnutým `swipe_glow`. | 4. Swipe → I |
 | `trace_key_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva stopy: klávesy se při průjezdu střídají (sudé první, liché druhá barva). | 4. Swipe → II |
 | `trace_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys stopy: obrys kláves označených při průjezdu prstem (po tahu bledne). | 4. Swipe → II |
@@ -178,7 +178,7 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `outline_passed_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu úspěšného slova (střídá se po písmenech slova). | 4. Swipe → III |
 | `hover_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku klávesy pod prstem při tahu; prázdná = automatická. Funguje jen se zapnutým `swipe_glow`. | bez ovládání (starý klíč) |
 | `passed_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | 4. Swipe → III |
-| `outline_tap_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu po klepnutí (drží asi 2,5 s, pak 0,4 s bledne). | 3. Animace po kliknutí → II |
+| `outline_tap_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu po klepnutí (drží asi 2,5 s, pak 0,4 s bledne). | Po klepnutí → II |
 | `outline_hover_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu klávesy pod prstem. Funguje jen se zapnutým `swipe_glow`. | bez ovládání (starý klíč) |
 | `outline_passed_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | 4. Swipe → III |
 

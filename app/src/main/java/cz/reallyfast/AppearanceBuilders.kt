@@ -121,15 +121,28 @@ internal fun AppearanceActivity.buildTap1(box: LinearLayout) {
     fontPainters.add { applyNeonRow() }
 }
 
-/** 3. II. Barva znaku, barva obrysu a druha barva efektu po klepnuti. */
+/** Radky jedne vlastnosti: dotyk na nich prepne ukazkovou klavesu T na tuto vlastnost. */
+private fun AppearanceActivity.tapBox(parent: LinearLayout, show: Int): LinearLayout {
+    val box = TapFocusBox(this) { tapSample?.show = show }
+    parent.addView(box, rowParams())
+    return box
+}
+
+/** Po klepnuti II.: barva znaku a barva obrysu. */
 internal fun AppearanceActivity.buildTap2(box: LinearLayout) {
     val s = section(box, getString(R.string.cat_tap_2))
-    colorRow(s, R.string.tap_text_color, "tap_text_color", allowAuto = true)
-    colorRow(s, R.string.outline_tap_color, "outline_tap_color", allowAuto = true)
+    colorRow(tapBox(s, TAP_SHOW_TEXT), R.string.tap_text_color, "tap_text_color", allowAuto = true)
+    colorRow(tapBox(s, TAP_SHOW_OUTLINE), R.string.outline_tap_color, "outline_tap_color", allowAuto = true)
+}
+
+/** Po klepnuti III.: druha barva klavesy (efektu), znaku a obrysu. */
+internal fun AppearanceActivity.buildTap3(box: LinearLayout) {
+    val s = section(box, getString(R.string.cat_tap_3))
+    val effect = tapBox(s, TAP_SHOW_EFFECT2)
     // Druha barva efektu: Neon ji strida, Duch ji losuje po vlnach, Glitch losuje; Barvy maji dalsi tri barvy; Rez zadnou barvu nema.
     val neon2Row = LinearLayout(this)
     neon2Row.orientation = LinearLayout.VERTICAL
-    s.addView(neon2Row, rowParams())
+    effect.addView(neon2Row, rowParams())
     colorRow(neon2Row, R.string.tap_key_color2, "neon_color2", allowAuto = true, allowRainbow = true)
     val applyNeon2Row = {
         val j = RustBridge.settings.json
@@ -141,21 +154,16 @@ internal fun AppearanceActivity.buildTap2(box: LinearLayout) {
     val paintOn = { val j = RustBridge.settings.json; j.optBoolean("key_glow") && j.optString("tap_effect") == "paint" }
     val moreBox = LinearLayout(this)
     moreBox.orientation = LinearLayout.VERTICAL
-    s.addView(moreBox, rowParams())
+    effect.addView(moreBox, rowParams())
     switchRow(moreBox, R.string.paint_more, "paint_more", hintRes = R.string.paint_more_hint)
     val applyMore = { moreBox.visibility = if (paintOn()) View.VISIBLE else View.GONE }
     applyMore()
     fontPainters.add { applyMore() }
-    colorDotsRow(s, listOf(R.string.paint_color4 to "paint_color4", R.string.paint_color5 to "paint_color5", R.string.paint_color6 to "paint_color6")) {
+    colorDotsRow(effect, listOf(R.string.paint_color4 to "paint_color4", R.string.paint_color5 to "paint_color5", R.string.paint_color6 to "paint_color6")) {
         paintOn() && RustBridge.settings.json.optBoolean("paint_more")
     }
-}
-
-/** 3. III. Druha barva obrysu a druha barva znaku po klepnuti. */
-internal fun AppearanceActivity.buildTap3(box: LinearLayout) {
-    val s = section(box, getString(R.string.cat_tap_3))
-    colorRow(s, R.string.outline_tap_color2, "outline_tap_color2", allowAuto = true)
-    colorRow(s, R.string.tap_text_color2, "tap_text_color2", allowAuto = true)
+    colorRow(tapBox(s, TAP_SHOW_TEXT2), R.string.tap_text_color2, "tap_text_color2", allowAuto = true)
+    colorRow(tapBox(s, TAP_SHOW_OUTLINE2), R.string.outline_tap_color2, "outline_tap_color2", allowAuto = true)
 }
 
 /** 4. I. Linka + pruchod + uspesne slovo. */

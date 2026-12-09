@@ -323,7 +323,7 @@
     <string name="outline_width">Outline width</string>
     <string name="outline_tap_color">Outline color after tap</string>
     <string name="outline_passed_color">Outline color of a successful word</string>
-    <string name="tap_key_color2">Second effect color</string>
+    <string name="tap_key_color2">Second key colour</string>
     <string name="number_divider">Divider</string>
     <string name="number_divider_hint">A line between the digits and the letters</string>
     <string name="swipe_adapt_reset_confirm">Clear the swipe adaptation to your typing style? The keyboard will start learning from scratch.</string>
@@ -401,7 +401,7 @@
     <string name="cat_fast">Basics</string>
     <string name="cat_layout">Sizes &amp; position</string>
     <string name="cat_colors">Colors</string>
-    <string name="cat_tap_anim">3. Tap animation</string>
+    <string name="cat_tap_anim">After tap</string>
     <string name="cat_swipe">4. Swipe</string>
     <string name="cat_keys">5. Key setup</string>
     <string name="cat_waiting">Waiting</string>
@@ -409,8 +409,8 @@
     <string name="cat_colors_2">II. Bubble, outline, hint and digits</string>
     <string name="cat_colors_3">III. Second colors</string>
     <string name="cat_tap_1">I. Pick animation</string>
-    <string name="cat_tap_2">II. Character, outline and second effect color</string>
-    <string name="cat_tap_3">III. Second outline and character color</string>
+    <string name="cat_tap_2">II. Character and outline colour</string>
+    <string name="cat_tap_3">III. Second colours</string>
     <string name="cat_swipe_1">I. Line, trace and animation</string>
     <string name="cat_swipe_2">II. Second line color and trace</string>
     <string name="cat_swipe_3">III. Animation after a successful swipe</string>

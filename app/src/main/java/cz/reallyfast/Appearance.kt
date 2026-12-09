@@ -51,6 +51,7 @@ class AppearanceActivity : SettingsScreen() {
     )
 
     internal lateinit var preview: KeyboardView
+    internal var tapSample: TapSampleView? = null
     internal lateinit var previewBox: LinearLayout
     private lateinit var previewHost: LinearLayout
     internal lateinit var backBtn: View
@@ -539,6 +540,11 @@ class AppearanceActivity : SettingsScreen() {
     override fun onSettingUpdated(key: String, value: Any) {
         // Zmena, kterou neni na staticke klavesnici videt, se ukaze kratkou ukazkou slova v nahledu.
         demoFor(key)
+        val shown = tapShowFor(key)
+        if (shown != 0) tapSample?.let {
+            it.show = shown
+            it.refresh()
+        }
     }
 
     override fun onSettingWillUpdate(key: String, value: Any) {
@@ -1229,6 +1235,15 @@ class AppearanceActivity : SettingsScreen() {
                 lp.rightMargin = dp(8f)
                 bar.addView(b, lp)
             }
+            if (def.titleRes == R.string.cat_tap_anim) {
+                // Vpravo od urovni samostatna klavesa T, ktera ukazuje prave upravovanou vlastnost.
+                bar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+                val sample = TapSampleView(this)
+                tapSample = sample
+                val slp = LinearLayout.LayoutParams(dp(92f), dp(108f))
+                slp.rightMargin = dp(16f)
+                bar.addView(sample, slp)
+            }
             body.addView(bar, rowParams())
         }
         val boxes = ArrayList<LinearLayout>()
@@ -1258,6 +1273,12 @@ repeat(def.levels.size) {
         for ((j, b) in catLevelBoxes[index].withIndex()) {
             b.visibility = if (j == lv) View.VISIBLE else View.GONE
             if (j == lv && b.childCount == 0) catDefs[index].levels[j](b)
+        }
+        // Po prepnuti urovne ukazuje klavesa T prvni polozku te urovne.
+        if (catDefs[index].titleRes == R.string.cat_tap_anim) tapSample?.show = when (lv) {
+            0 -> TAP_SHOW_EFFECT
+            1 -> TAP_SHOW_TEXT
+            else -> if (RustBridge.settings.tapEffect == "cut") TAP_SHOW_TEXT2 else TAP_SHOW_EFFECT2
         }
         paintCatCard(index)
         paintPills()

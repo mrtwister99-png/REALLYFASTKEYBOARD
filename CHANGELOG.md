@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.147 – 2026-12-09
+Kategorie Po klepnutí (dřív Animace po kliknutí) má samostatnou klávesu T, na kterou stále klepá bod a ukazuje jen právě upravovanou vlastnost; II je barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu.
+
 ## 1.146 – 2026-12-09
 Při drženém Shiftu lze na Smazat klepat opakovaně a každé klepnutí vrátí další krok mazání (po slovech nebo po smazaných úsecích), v ukázce V druhý prst dojede na Smazat ze středu klávesnice.
 
