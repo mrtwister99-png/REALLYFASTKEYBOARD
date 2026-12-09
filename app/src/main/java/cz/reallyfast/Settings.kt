@@ -57,6 +57,8 @@ class Settings(val json: JSONObject) {
 
     /** "off", "offline" nebo "system"; jine hodnoty Rust nepropusti. */
     val voiceEngine: String get() = json.optString("voice_engine", "off")
+    /** Stitek se samocinnou opravou nad klavesnici. */
+    val correctionReceipts: Boolean get() = json.optBoolean("correction_receipts", true)
     val voiceInput: Boolean get() = json.optBoolean("voice_input", true)
     /** Diktovani podrzenim Enteru ridi voice_input, tlacitkem v liste vedle schranky voice_button. */
     val voiceByEnter: Boolean get() = voiceInput

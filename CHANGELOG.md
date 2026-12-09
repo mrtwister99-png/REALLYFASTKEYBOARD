@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.129 – 2026-12-09
+Účtenka opravy je vidět jen jedna a vpravo: nová vyjede zespodu a ta předchozí odjede doprava; v Psaní přibyl vypínač Účtenky oprav.
+
 ## 1.128 – 2026-12-09
 Ve Slovníku přibylo „?“ se dvěma ukázkami (přidání nového slova a přidání napsaného slova) a ikony plus a mikrofonu v liště mají o 10 % silnější linku.
 

@@ -641,4 +641,6 @@
     <string name="dict_help_writing">You type as usual.</string>
     <string name="dict_help_tap_plus_written">Now tap the plus.</string>
     <string name="dict_help_done_written">The last typed word is in the dictionary.</string>
+    <string name="correction_receipts">Correction receipts</string>
+    <string name="correction_receipts_hint">After a word is corrected automatically, a label appears on the right above the keyboard for 5 s; tap it to undo.</string>
 </resources>

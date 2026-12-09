@@ -274,6 +274,8 @@ pub struct Settings {
     pub autosave_style: bool,
     pub predictions: bool,
     pub learn_from_typing: bool,
+    /// Stitek se samocinnou opravou nad klavesnici (klepnutim se oprava vrati).
+    pub correction_receipts: bool,
     pub vibration_ms: u32,
     pub sound_enabled: bool,
     /// Natahovaci mazani: hranice plne rychlosti a konec natazeni (v sirkach klavesy od smazani).
@@ -515,6 +517,7 @@ impl Settings {
             autosave_style: true,
             predictions: true,
             learn_from_typing: true,
+            correction_receipts: true,
             vibration_ms: 10,
             sound_enabled: false,
             sound_style: "1".into(),
@@ -2132,7 +2135,7 @@ mod tests {
     /// Chovani a vnitrni stav: tyto klice zamerne nepatri do stylu. Kazdy novy klic `Settings` musi byt
     /// bud ve `STYLE_KEYS` / `SHARE_EXTRA_KEYS`, nebo tady - jinak test selze (zapomenuty klic ve stylu).
     const NON_STYLE_KEYS: &[&str] = &[
-        "auto_capitalize", "auto_diacritics", "auto_replace", "autocorrect", "autosave_style", "clipboard_enabled", "clipboard_ttl_minutes",
+        "auto_capitalize", "auto_diacritics", "auto_replace", "autocorrect", "autosave_style", "clipboard_enabled", "clipboard_ttl_minutes", "correction_receipts",
         "double_space_to_period", "erase_full_at", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
         "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
         "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
@@ -2165,6 +2168,15 @@ mod tests {
         for key in ["digit_char_outline", "digit_char_outline_color"] {
             assert!(STYLE_KEYS.contains(&key));
         }
+    }
+
+    #[test]
+    fn correction_receipts_are_on_by_default_and_can_be_off() {
+        assert!(Settings::default().correction_receipts);
+        let s = Settings::from_json(r#"{"correction_receipts":false}"#).unwrap();
+        assert!(!s.correction_receipts);
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        assert!(!STYLE_KEYS.contains(&"correction_receipts"));
     }
 
     #[test]

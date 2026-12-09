@@ -643,4 +643,6 @@
     <string name="dict_help_writing">Píšeš jako obvykle.</string>
     <string name="dict_help_tap_plus_written">Teď klepni na plus.</string>
     <string name="dict_help_done_written">Poslední napsané slovo je ve slovníku.</string>
+    <string name="correction_receipts">Účtenky oprav</string>
+    <string name="correction_receipts_hint">Po samočinné opravě slova se vpravo nad klávesnicí na 5 s ukáže štítek; klepnutím opravu vrátíš.</string>
 </resources>

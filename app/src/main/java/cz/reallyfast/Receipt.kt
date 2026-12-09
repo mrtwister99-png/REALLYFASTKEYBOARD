@@ -14,62 +14,62 @@ import android.widget.FrameLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 
-// Uctenky samocinnych oprav: stitky "opravene <- puvodni" vyjizdeji zpoza horniho okraje klavesnice, nejvyse
-// dva vedle sebe (starsi vlevo). Kazdy drzi par vterin; treti vytlaci nejstarsi dolu a druhy se posune na jeho
-// misto. Klepnuti vrati jen tu jednu opravu, i kdyz uz je za slovem dalsi text.
+// Uctenky samocinnych oprav: stitek "opravene <- puvodni" vyjede vpravo zpoza horniho okraje klavesnice a drzi
+// par vterin. Je videt vzdy jen jeden: kdyz prijde dalsi, ten predchozi odjede doprava pryc a novy vyjede zespodu.
+// Klepnuti vrati tu jednu opravu, i kdyz uz je za slovem dalsi text.
 
 /** Samocinna oprava. `lead` je kus textu pred slovem, `start` jeho zacatek v poli (-1 = nezname). */
 internal class Receipt(val original: String, val fixed: String, var lead: String, var start: Int)
 
 private const val RECEIPT_MS = 5_000L
 private const val RECEIPT_SLIDE_MS = 220L
-private const val RECEIPT_MAX = 2
 /** Jak daleko pred kurzorem se opravene slovo jeste hleda. */
 private const val RECEIPT_WINDOW = 1000
 private const val RECEIPT_LEAD = 24
 
-/** Pruh nad klavesnici se stitky. Okno je siroke jen jako obsazena mista, aby jinde neblokovalo dotyk. */
+/** Misto pro stitek vpravo nad klavesnici. Okno je siroke jen jako stitek, aby jinde neblokovalo dotyk. */
 internal class ReceiptStrip(private val service: KeyboardService) {
     private class Chip(val receipt: Receipt, val view: TextView, val expire: Runnable)
 
-    /** Zleva doprava, nejstarsi prvni. */
-    private val chips = ArrayList<Chip>(RECEIPT_MAX)
+    private var chip: Chip? = null
     private var popup: PopupWindow? = null
     private var row: FrameLayout? = null
     private var slot = 0
-    private var gap = 0
+    private var margin = 0
     private var chipHeight = 0
     private var height = 0
-    private val settle = Runnable { settleNow() }
+    private val settle = Runnable { if (chip == null) close() }
 
-    val shown: List<Receipt> get() = chips.map { it.receipt }
+    val shown: List<Receipt> get() = listOfNotNull(chip?.receipt)
 
     fun add(r: Receipt) {
         if (popup == null && !open()) return
-        val row = row ?: return
-        if (chips.size == RECEIPT_MAX) leave(chips.removeAt(0))
+        val box = row ?: return
+        // Predchozi stitek odjede doprava za okraj.
+        chip?.let { leave(it, toSide = true) }
+        service.handler.removeCallbacks(settle)
         val view = chipView(r)
-        view.translationX = (chips.size * (slot + gap)).toFloat()
         view.translationY = height.toFloat() // zacina schovany pod hranou klavesnice
-        row.addView(view, FrameLayout.LayoutParams(slot, chipHeight))
-        val chip = Chip(r, view, Runnable { remove(r) })
-        chips.add(chip)
-        service.handler.postDelayed(chip.expire, RECEIPT_MS)
-        arrange()
+        box.addView(view, FrameLayout.LayoutParams(slot, chipHeight))
+        val next = Chip(r, view, Runnable { remove(r) })
+        chip = next
+        service.handler.postDelayed(next.expire, RECEIPT_MS)
+        box.post { view.animate().translationY(0f).setDuration(slideMs).start() }
     }
 
-    /** Stitek zajede dolu, zbyvajici se posune doleva. */
+    /** Stitek zajede dolu a okno se pak zavre. */
     fun remove(r: Receipt) {
-        val i = chips.indexOfFirst { it.receipt === r }
-        if (i < 0) return
-        leave(chips.removeAt(i))
-        arrange()
+        val c = chip?.takeIf { it.receipt === r } ?: return
+        chip = null
+        leave(c, toSide = false)
+        service.handler.removeCallbacks(settle)
+        service.handler.postDelayed(settle, slideMs + 40L)
     }
 
     /** Vsechno hned pryc (jine pole, schovana klavesnice). */
     fun close() {
-        for (c in chips) service.handler.removeCallbacks(c.expire)
-        chips.clear()
+        chip?.let { service.handler.removeCallbacks(it.expire) }
+        chip = null
         service.handler.removeCallbacks(settle)
         try {
             popup?.dismiss()
@@ -84,22 +84,20 @@ internal class ReceiptStrip(private val service: KeyboardService) {
 
     private fun dp(v: Float): Int = (v * service.resources.displayMetrics.density + 0.5f).toInt()
 
-    private fun widthFor(count: Int): Int = if (count > 1) count * slot + (count - 1) * gap else slot
-
     private fun open(): Boolean {
         val anchor: View = service.bar?.takeIf { it.visibility == View.VISIBLE } ?: service.keyboard ?: return false
         if (!anchor.isAttachedToWindow || anchor.width <= 0) return false
-        val margin = dp(8f)
-        gap = dp(6f)
-        slot = minOf(dp(200f), (anchor.width - 2 * margin - gap) / RECEIPT_MAX)
+        margin = dp(8f)
+        slot = minOf(dp(220f), anchor.width - 2 * margin)
         chipHeight = dp(36f)
         height = chipHeight + dp(4f)
         val box = FrameLayout(service)
-        val pw = PopupWindow(box, widthFor(1), height, false)
+        // Okno saha az k pravemu okraji, aby stitek mel kam odjet.
+        val pw = PopupWindow(box, slot + margin, height, false)
         pw.animationStyle = 0
         try {
             // Spodni hrana okna lezi na horni hrane klavesnice: co je pod ni, neni videt.
-            pw.showAsDropDown(anchor, margin, -(anchor.height + height))
+            pw.showAsDropDown(anchor, anchor.width - slot - margin, -(anchor.height + height))
         } catch (_: Throwable) {
             return false // okno nejde zobrazit (napr. klavesnice se zrovna zavira)
         }
@@ -108,32 +106,14 @@ internal class ReceiptStrip(private val service: KeyboardService) {
         return true
     }
 
-    private fun leave(c: Chip) {
+    private fun leave(c: Chip, toSide: Boolean) {
         service.handler.removeCallbacks(c.expire)
         c.view.setOnClickListener(null)
         c.view.isClickable = false
         val box = row ?: return
-        c.view.animate().translationY(height.toFloat()).setDuration(slideMs).withEndAction { box.removeView(c.view) }.start()
-    }
-
-    private fun arrange() {
-        val box = row ?: return
-        // Rozsirit hned, zuzit az po dojeti animace.
-        val width = widthFor(chips.size)
-        popup?.let { if (width > it.width) it.update(width, height) }
-        service.handler.removeCallbacks(settle)
-        service.handler.postDelayed(settle, slideMs + 40L)
-        box.post {
-            for ((i, c) in chips.withIndex()) {
-                c.view.animate().translationX((i * (slot + gap)).toFloat()).translationY(0f).setDuration(slideMs).start()
-            }
-        }
-    }
-
-    private fun settleNow() {
-        if (chips.isEmpty()) return close()
-        val width = widthFor(chips.size)
-        popup?.let { if (width != it.width) it.update(width, height) }
+        val a = c.view.animate().setDuration(slideMs)
+        if (toSide) a.translationX((slot + margin).toFloat()) else a.translationY(height.toFloat())
+        a.withEndAction { box.removeView(c.view) }.start()
     }
 
     private fun chipView(r: Receipt): TextView {
@@ -161,7 +141,7 @@ internal class ReceiptStrip(private val service: KeyboardService) {
 
 /** Po vlozeni `tail` za slovo: kdyz se slovo `original` samo zmenilo na `fixed`, ukaze uctenku. */
 internal fun KeyboardService.offerReceipt(ic: InputConnection, original: String, fixed: String, tail: String) {
-    if (original.isEmpty() || original == fixed) return
+    if (!settings.correctionReceipts || original.isEmpty() || original == fixed) return
     val before = ic.textBefore(RECEIPT_WINDOW)
     if (!before.endsWith(fixed + tail)) return
     val r = Receipt(original, fixed, "", -1)
