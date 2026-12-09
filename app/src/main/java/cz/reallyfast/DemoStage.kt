@@ -304,6 +304,12 @@ internal class DemoStageView(
     private var moveT1 = 0L
     private var tapAt = -1L
     private var tap2At = -1L
+    private var from2X = 0f
+    private var from2Y = 0f
+    private var to2X = 0f
+    private var to2Y = 0f
+    private var move2T0 = 0L
+    private var move2T1 = 0L
 
     /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
     var onFinished: (() -> Unit)? = null
@@ -386,6 +392,7 @@ internal class DemoStageView(
         next = 0
         tapAt = -1L
         tap2At = -1L
+        move2T1 = 0L
         dot.shown = false
         dot.tap = 0f
         dot2.shown = false
@@ -457,6 +464,12 @@ internal class DemoStageView(
             dot.invalidate()
         }
         if (dot2.shown) {
+            if (move2T1 > 0L) {
+                val q = if (t >= move2T1) 1f else if (t <= move2T0) 0f else (t - move2T0).toFloat() / (move2T1 - move2T0)
+                val e = q * q * (3f - 2f * q)
+                dot2.px = from2X + (to2X - from2X) * e
+                dot2.py = from2Y + (to2Y - from2Y) * e
+            }
             dot2.tap = if (tap2At >= 0L && t - tap2At < TAP_MS) (t - tap2At).toFloat() / TAP_MS else 0f
             dot2.invalidate()
         }
@@ -531,15 +544,23 @@ internal class DemoStageView(
         tapAt = at
     }
 
-    /** Druhy prst ukazky: objevi se na miste `to` (bez pohybu) a muze klepnout (`tapDot2`); `null` ho schova. */
-    fun showDot2(to: Pair<Float, Float>?) {
-        if (to == null) {
-            dot2.shown = false
-        } else {
-            dot2.px = to.first
-            dot2.py = to.second
-            dot2.shown = true
-        }
+    /** Druhy prst ukazky: objevi se v bode `start` a od casu `from` dojede za `ms` do `to`. */
+    fun moveDot2(start: Pair<Float, Float>, to: Pair<Float, Float>, from: Long, ms: Long) {
+        dot2.px = start.first
+        dot2.py = start.second
+        dot2.shown = true
+        from2X = start.first
+        from2Y = start.second
+        to2X = to.first
+        to2Y = to.second
+        move2T0 = from
+        move2T1 = from + ms
+        dot2.invalidate()
+    }
+
+    fun hideDot2() {
+        dot2.shown = false
+        move2T1 = 0L
         dot2.invalidate()
     }
 

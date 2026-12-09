@@ -694,7 +694,7 @@
     <string name="typing_help_undo_select">Dvojklik označí slovo, tažením úchytů celý text.</string>
     <string name="typing_help_undo_delete">Označený text smažeš.</string>
     <string name="typing_help_undo_combo">Drž Shift a druhým prstem klepni na Smazat.</string>
-    <string name="typing_help_undo_done">Hotovo, text je zpátky.</string>
+    <string name="typing_help_undo_done">Hotovo. Drž Shift a klikej dál, vrátíš víc kroků.</string>
     <string name="typing_help_bar_fallback1">jablíčko</string>
     <string name="typing_help_bar_fallback2">jablečný</string>
     <string name="clip_sensitive_notice">Citlivá data zkopírována. Nikam se neukládají!</string>

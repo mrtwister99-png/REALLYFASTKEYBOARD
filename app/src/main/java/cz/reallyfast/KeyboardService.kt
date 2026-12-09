@@ -138,10 +138,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var eraser: EraserGesture? = null
     internal var eraseSnapshot: EraseSnapshot? = null
     /** Naposledy smazany text pro Zpet (viz Undo.kt): pred kurzorem, za kurzorem a stav pro navazovani. */
-    internal var undoBefore = ""
-    internal var undoAfter = ""
-    internal var undoPre = ""
-    internal var undoLast = ""
+    internal val undoSteps = ArrayList<UndoStep>()
     internal val eraserTick = Runnable { tickEraser() }
     internal var selecting: SpaceSelecting? = null
     internal val selectTick = Runnable { tickSpaceSelect() }

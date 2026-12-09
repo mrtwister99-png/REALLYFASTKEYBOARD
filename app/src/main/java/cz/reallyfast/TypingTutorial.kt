@@ -276,18 +276,20 @@ private fun TypingActivity.buildUndo(s: DemoStageView) {
     s.at(holdAt) {
         s.tapDot(holdAt)
         s.pressKey(shift(), hold = true)
-        s.showDot2(s.posOf(del()))
     }
-    val undoAt = holdAt + 1300L
+    // Druhy prst se objevi uprostred klavesnice a dojede na smazani.
+    val secondAt = holdAt + 500L
+    s.at(secondAt) { s.posOf(del())?.let { s.moveDot2(s.centerPos(), it, secondAt, 900L) } }
+    val undoAt = secondAt + 1300L
     s.at(undoAt) {
         s.tapDot2(undoAt)
         s.pressKey(del())
         s.field.text = text
         s.caption.text = getString(R.string.typing_help_undo_done)
     }
-    s.at(undoAt + 500L) {
+    s.at(undoAt + 900L) {
         s.releaseKey(shift())
-        s.showDot2(null)
+        s.hideDot2()
     }
     s.endAt = undoAt + 3000L
 }

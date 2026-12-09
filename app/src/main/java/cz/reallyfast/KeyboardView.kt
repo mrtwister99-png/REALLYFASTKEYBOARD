@@ -1496,6 +1496,9 @@ class KeyboardView(context: Context) : View(context) {
     }
     internal var secondId = -1
     internal var secondKey: Key? = null
+    /** Drzeny Shift uz vracel kroky; `undoId` = prst prave stisknuty na smazani. */
+    internal var undoHeld = false
+    internal var undoId = -1
     internal var pinching = false
     internal var span0 = 0f
     internal var lastSpan = 0f
@@ -3817,8 +3820,8 @@ class KeyboardView(context: Context) : View(context) {
                 startPrimary(e.getPointerId(0), e.x, e.y, e.eventTime)
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
-                // Druhy prst: bud rychle psani dvema palci, nebo pinch.
-                if (e.pointerCount == 2 && secondId == -1 && activeId != -1 &&
+                // Druhy prst: bud krok Zpet (drzeny Shift), rychle psani dvema palci, nebo pinch.
+                if (!undoTap(e) && e.pointerCount == 2 && secondId == -1 && activeId != -1 &&
                     touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU && touchMode != T_ERASE && touchMode != T_SELECT && touchMode != T_FAN) {
                     val i = e.actionIndex
                     handler.removeCallbacks(longPress)
@@ -3854,16 +3857,18 @@ class KeyboardView(context: Context) : View(context) {
             }
             MotionEvent.ACTION_POINTER_UP -> {
                 val id = e.getPointerId(e.actionIndex)
-                if (secondId != -1 && (id == activeId || id == secondId)) {
+                if (undoHeld && (id == undoId || id == activeId)) {
+                    // Zvednuti prstu ze smazani nechava Shift drzeny pro dalsi krok.
+                    if (id == undoId) {
+                        press(secondKey, false)
+                        secondKey = null
+                        undoId = -1
+                    } else {
+                        press(downKey, false)
+                    }
+                } else if (secondId != -1 && (id == activeId || id == secondId)) {
                     if (pinching) {
                         finishPinch()
-                    } else if (undoCombo(downKey, secondKey)) {
-                        // Shift + smazani: krok zpet, zadna z klaves se jinak nepotvrdi.
-                        press(downKey, false)
-                        press(secondKey, false)
-                        touchMode = T_CONSUMED
-                        secondId = -1
-                        secondKey = null
                     } else if (id == activeId) {
                         // Prvni prst nahoru driv: potvrdit jeho klavesu, druhy prst pokracuje jako tap.
                         commitSimple(downKey)

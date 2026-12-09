@@ -152,6 +152,8 @@ internal fun KeyboardView.cancelTouch() {
     touchMode = T_NONE
     activeId = -1
     secondId = -1
+    undoId = -1
+    undoHeld = false
     downKey = null
     secondKey = null
     if (pinching) listener?.onPinchEnd()
@@ -190,12 +192,28 @@ internal fun KeyboardView.finishPinch() {
     touchMode = T_CONSUMED
 }
 
-/** Shift drzeny jednim prstem + klepnuti na smazani druhym = jeden krok Zpet (vrati smazany text); vraci, zda se provedl. */
-internal fun KeyboardView.undoCombo(a: Key?, b: Key?): Boolean {
-    if (a == null || b == null) return false
-    val pair = (a.kind == KIND_SHIFT && b.kind == KIND_BACKSPACE) || (a.kind == KIND_BACKSPACE && b.kind == KIND_SHIFT)
+/**
+ * Shift drzeny prvnim prstem + klepnuti na smazani dalsim = jeden krok Zpet; Shift se drzi dal a kazde dalsi klepnuti
+ * vrati dalsi krok. Vraci, zda dotyk patril kroku Zpet.
+ */
+internal fun KeyboardView.undoTap(e: MotionEvent): Boolean {
+    val first = downKey ?: return false
+    if (first.kind != KIND_SHIFT || e.findPointerIndex(activeId) < 0) return false
+    if (!undoHeld && (touchMode != T_TAP || secondId != -1)) return false
+    val i = e.actionIndex
+    val k = keyAt(e.getX(i), e.getY(i)) ?: return false
+    if (k.kind != KIND_BACKSPACE) return false
     val l = listener ?: return false
-    if (!pair || !l.onUndoAvailable()) return false
+    // Prvni klepnuti bez ceho vracet se chova jako obycejne psani dvema prsty.
+    if (!undoHeld && !l.onUndoAvailable()) return false
+    handler.removeCallbacks(longPress)
+    undoHeld = true
+    touchMode = T_CONSUMED
+    undoId = e.getPointerId(i)
+    press(secondKey, false)
+    secondKey = k
+    press(k, true)
+    l.onPressFeedback(k)
     l.onMenuAction(MENU_KIND_UNDO, 0)
     return true
 }

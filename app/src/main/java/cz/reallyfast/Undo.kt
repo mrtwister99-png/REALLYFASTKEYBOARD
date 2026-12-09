@@ -2,51 +2,65 @@ package cz.reallyfast
 
 import android.view.inputmethod.InputConnection
 
-// Zpet po smazani: klavesnice si v pameti drzi naposledy smazany text (jen tento jeden usek, nikam se neuklada a v heslech
-// se nezaznamenava). Tah z klavesy smazani nahoru nabidne "Zpet", ktere ho vrati na misto.
+// Zpet po smazani: klavesnice si v pameti drzi kroky smazaneho textu (nikam se neukladaji a v heslech se nezaznamenavaji).
+// Drzeny Shift + klepnuti na smazani vrati posledni krok, dalsi klepnuti ten pred nim.
 
-/** Zapamatuje smazany text pred kurzorem; navazujici mazani doleva se pripoji pred drive smazane. */
+private const val MAX_UNDO_STEPS = 50
+
+/** Jeden krok mazani; `pre` a `last` slouzi k navazani dalsiho mazani po znacich do stejneho kroku. */
+internal class UndoStep(var before: String, val after: String, var pre: String, var last: String)
+
+/**
+ * Zapamatuje smazany text pred kurzorem (vola se pred smazanim). Mazani po znacich se sklada do jednoho kroku po slovech;
+ * smazani celeho useku najednou je vlastni krok.
+ */
 internal fun KeyboardService.noteDeletedBefore(ic: InputConnection, deleted: String) {
     if (deleted.isEmpty() || passwordField || noLearning) return
     val pre = ic.textBefore(64)
-    val chained = undoPre.isNotEmpty() && undoAfter.isEmpty() && pre == undoPre.dropLast(undoLast.length)
-    undoBefore = if (chained) deleted + undoBefore else deleted
-    if (!chained) undoAfter = ""
-    undoPre = pre
-    undoLast = deleted
+    val single = deleted.codePointCount(0, deleted.length) == 1
+    val top = undoSteps.lastOrNull()
+    val chained = single && top != null && top.last.isNotEmpty() && pre.endsWith(top.pre.dropLast(top.last.length)) &&
+        // Po smazane mezere zacina dalsim znakem novy krok (predchozi slovo).
+        !(top.before.first().isWhitespace() && !deleted.last().isWhitespace())
+    if (chained && top != null) {
+        top.before = deleted + top.before
+        top.pre = pre
+        top.last = deleted
+    } else {
+        pushUndo(UndoStep(deleted, "", pre, if (single) deleted else ""))
+    }
 }
 
-/** Zapamatuje, co smazalo natahovaci mazani (text pred a za kurzorem); nahrazuje drive zapamatovane. */
+/** Zapamatuje, co smazalo natahovaci mazani nebo smazani vyberu (text pred a za kurzorem) jako samostatny krok. */
 internal fun KeyboardService.noteErased(before: String, after: String) {
     if ((before.isEmpty() && after.isEmpty()) || passwordField || noLearning) return
-    undoBefore = before
-    undoAfter = after
-    undoPre = ""
-    undoLast = ""
+    pushUndo(UndoStep(before, after, "", ""))
+}
+
+private fun KeyboardService.pushUndo(step: UndoStep) {
+    if (undoSteps.size >= MAX_UNDO_STEPS) undoSteps.removeAt(0)
+    undoSteps.add(step)
 }
 
 internal fun KeyboardService.clearUndo() {
-    undoBefore = ""
-    undoAfter = ""
-    undoPre = ""
-    undoLast = ""
+    undoSteps.clear()
 }
 
 internal fun KeyboardService.undoAvailable(): Boolean =
-    (undoBefore.isNotEmpty() || undoAfter.isNotEmpty()) && !searchMode && !dictating && !passwordField && currentInputConnection != null
+    undoSteps.isNotEmpty() && !searchMode && !dictating && !passwordField && currentInputConnection != null
 
-/** Vrati naposledy smazany text na misto (kurzor zustane tam, kde byl pri mazani). */
+/** Vrati posledni krok mazani na misto (kurzor zustane tam, kde byl pri mazani). */
 internal fun KeyboardService.performUndo() {
     if (!undoAvailable()) return
     val ic = currentInputConnection ?: return
     flushSwipeLearning()
     commitComposing(ic)
-    val before = undoBefore
-    val after = undoAfter
-    clearUndo()
+    val step = undoSteps.removeAt(undoSteps.lastIndex)
+    // Na vraceny text se uz dalsi mazani nenavazuje do starsiho kroku.
+    undoSteps.lastOrNull()?.last = ""
     ic.beginBatchEdit()
-    if (after.isNotEmpty()) ic.commitText(after, 0)
-    if (before.isNotEmpty()) ic.commitText(before, 1)
+    if (step.after.isNotEmpty()) ic.commitText(step.after, 0)
+    if (step.before.isNotEmpty()) ic.commitText(step.before, 1)
     ic.endBatchEdit()
     lastSwipe = null
     autoSpace = false

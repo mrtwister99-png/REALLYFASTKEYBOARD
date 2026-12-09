@@ -692,7 +692,7 @@
     <string name="typing_help_undo_select">Double-tap selects a word, dragging the handles selects the whole text.</string>
     <string name="typing_help_undo_delete">Delete the selected text.</string>
     <string name="typing_help_undo_combo">Hold Shift and tap Delete with a second finger.</string>
-    <string name="typing_help_undo_done">Done, the text is back.</string>
+    <string name="typing_help_undo_done">Done. Keep holding Shift and tap again for more steps.</string>
     <string name="typing_help_bar_fallback1">apple</string>
     <string name="typing_help_bar_fallback2">applause</string>
     <string name="clip_sensitive_notice">Sensitive data copied. Not saved anywhere!</string>

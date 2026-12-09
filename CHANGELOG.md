@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.146 – 2026-12-09
+Při drženém Shiftu lze na Smazat klepat opakovaně a každé klepnutí vrátí další krok mazání (po slovech nebo po smazaných úsecích), v ukázce V druhý prst dojede na Smazat ze středu klávesnice.
+
 ## 1.145 – 2026-12-09
 Zpět se nově spouští podržením Shiftu a klepnutím druhým prstem na Smazat (tah nahoru z Smazat zrušen), znaky ve vějíři jsou o pětinu větší, mají obrys v barvě akcentu a horní znak je výš, v Psaní přibyla Ukázka V Krok zpět.
 
