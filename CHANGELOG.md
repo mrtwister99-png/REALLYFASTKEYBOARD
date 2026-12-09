@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.137 – 2026-12-09
+Prodloužené tlačítko u . a , po výběru znaku zajede zpět na klávesu, po tahu se další návrhy ukážou vedle sebe, ikona vložení čísla je stejná jako ikona schránky, plus přidá celé slovo, ve kterém stojí kurzor, a ukázka Slovníku II to předvádí na slově babičku.
+
 ## 1.136 – 2026-12-09
 Kategorie 1 se jmenuje Velikosti a pozice (I výška, šířka, zaoblení, velikost znaků a nápovědy; II mezery, tloušťka znaků a číslic, tlačítko maker; III polohy), každé nastavení bliká to, čeho se týká (strany, rohy, mezery, znaky, nápověda), a dlouhé slovo v liště i v nabídce dalších návrhů se pomalu posouvá, aby bylo vidět celé.
 

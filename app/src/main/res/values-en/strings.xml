@@ -628,7 +628,7 @@
     <string name="waiting_digit_outline_hint">Digits get a thin outline even when the character outline is off.</string>
     <string name="waiting_digit_outline_color">Digit outline color</string>
     <string name="dict_help_intro1">When the text field is empty, tap the plus in the bar. Type the word and confirm with Enter.</string>
-    <string name="dict_help_intro2">Type as usual. Tapping the plus saves the last typed word to the dictionary.</string>
+    <string name="dict_help_intro2">Type as usual. Tapping the plus saves the last typed word to the dictionary. Or a word you pick by moving the cursor into it.</string>
     <string name="dict_help_word">word</string>
     <string name="dict_help_prefix">For grandma I have an apple</string>
     <string name="dict_help_typed">strudel</string>
@@ -691,4 +691,7 @@
     <string name="clip_sensitive_notice">Sensitive information copied! It was not saved anywhere.</string>
     <string name="sec_layout_gaps">Gaps &amp; weight</string>
     <string name="keyboard_key_width">Key width</string>
+    <string name="dict_help_pick">Or tap inside the word you want to add.</string>
+    <string name="dict_help_pick_word">grandma</string>
+    <string name="dict_help_done_pick">The whole word the cursor is in is added.</string>
 </resources>

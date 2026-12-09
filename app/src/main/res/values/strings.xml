@@ -630,7 +630,7 @@
     <string name="waiting_digit_outline_hint">Číslice mají tenký obrys, i když je obrys znaků vypnutý.</string>
     <string name="waiting_digit_outline_color">Barva obrysu čísel</string>
     <string name="dict_help_intro1">Když je textové pole prázdné, klepni v liště na plus. Slovo napiš a potvrď Enterem.</string>
-    <string name="dict_help_intro2">Piš jako obvykle. Klepnutím na plus uložíš do slovníku poslední napsané slovo.</string>
+    <string name="dict_help_intro2">Piš jako obvykle. Klepnutím na plus uložíš do slovníku poslední napsané slovo. Nebo slovo, které vybereš tak, že do něj přesuneš kurzor.</string>
     <string name="dict_help_word">slovo</string>
     <string name="dict_help_prefix">Pro babičku mám jablkový</string>
     <string name="dict_help_typed">závin</string>
@@ -693,4 +693,7 @@
     <string name="clip_sensitive_notice">Zkopírovaná citlivá informace! Nikam se neuložila.</string>
     <string name="sec_layout_gaps">Mezery a tloušťka</string>
     <string name="keyboard_key_width">Šířka kláves</string>
+    <string name="dict_help_pick">Nebo klepni doprostřed slova, které chceš přidat.</string>
+    <string name="dict_help_pick_word">babičku</string>
+    <string name="dict_help_done_pick">Přidá se celé slovo, ve kterém je kurzor.</string>
 </resources>

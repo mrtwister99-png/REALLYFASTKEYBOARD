@@ -90,5 +90,33 @@ private fun DictionaryActivity.buildWrittenWord(s: DemoStageView, prefix: String
         s.bar.setStatus(getString(R.string.word_added, word))
         s.caption.text = getString(R.string.dict_help_done_written)
     }
-    s.endAt = plusAt + 3200L
+    // Druha cast: stejna veta, bod ze stredu pojede na slovo, klepne do nej a plusem se prida cele slovo.
+    val picked = getString(R.string.dict_help_pick_word)
+    val sentence = prefix + word
+    val at = sentence.indexOf(picked).coerceAtLeast(0)
+    val second = plusAt + 3200L
+    s.at(second) {
+        s.bar.setSuggestions(listOf("", "", ""))
+        s.field.cursor = -1
+        s.caption.text = getString(R.string.dict_help_pick)
+        s.moveDot(s.centerPos(), second, 1L, jump = true)
+    }
+    val wordAt = second + 1300L
+    s.at(second + 200L) { s.moveDot(s.fieldPos(s.field.spanCenterX(at, at + picked.length)), second + 200L, 1000L) }
+    s.at(wordAt) {
+        s.tapDot(wordAt)
+        s.field.cursor = at + picked.length * 5 / 7
+    }
+    val plus2 = wordAt + 2300L
+    s.at(plus2 - 1100L) {
+        s.caption.text = getString(R.string.dict_help_tap_plus_written)
+        s.moveDot(s.barPos(0), plus2 - 1100L, 1000L)
+    }
+    s.at(plus2) {
+        s.tapDot(plus2)
+        s.bar.spinPlus()
+        s.bar.setStatus(getString(R.string.word_added, picked))
+        s.caption.text = getString(R.string.dict_help_done_pick)
+    }
+    s.endAt = plus2 + 3200L
 }

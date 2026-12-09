@@ -151,8 +151,15 @@ internal fun KeyboardView.cancelTouch() {
     downKey = null
     secondKey = null
     pinching = false
-    popupKey = null
-    popupVertical = false
+    // Svisla nabidka po pusteni prstu plynule zajede zpet; ostatni nabidky mizi hned.
+    if (popupVertical && popupKey != null && animate && popupEndAt == 0L) {
+        popupEndAt = SystemClock.uptimeMillis()
+        invalidate()
+    } else {
+        popupKey = null
+        popupVertical = false
+        popupEndAt = 0L
+    }
     sampleCount = 0
 }
 
@@ -517,6 +524,7 @@ internal fun KeyboardView.openStackPopup(k: Key, altsText: String) {
 /** Pripravi nabidku variant (`alts` = znaky, kazdy jedna varianta) nad klavesou `k`. */
 internal fun KeyboardView.openPopup(k: Key, altsText: String) {
     popupVertical = false
+    popupEndAt = 0L
     val alts = ArrayList<String>(8)
     var i = 0
     val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS

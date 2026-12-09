@@ -1493,6 +1493,8 @@ class KeyboardView(context: Context) : View(context) {
     /** Svisla nabidka (klavesy , a .): bunky nad sebou od klavesy nahoru, `popupCell` je vyska bunky. */
     internal var popupVertical = false
     internal var popupStart = 0L
+    /** Kdy se svisla nabidka zacala zavirat (po pusteni prstu zajede zpet na klavesu); 0 = neni zavirana. */
+    internal var popupEndAt = 0L
 
     internal val longPress = Runnable { onLongPress() }
     internal val repeat = object : Runnable {
@@ -3593,13 +3595,23 @@ class KeyboardView(context: Context) : View(context) {
         val n = popupAlts.size
         val radius = keyRadius * 1.3f
         val bottom = k.y + rowH - padY
-        val q = if (animate) ((SystemClock.uptimeMillis() - popupStart) / STACK_MS).coerceIn(0f, 1f) else 1f
+        val nowMs = SystemClock.uptimeMillis()
+        val closing = popupEndAt != 0L
+        val q = if (closing) (1f - (nowMs - popupEndAt) / STACK_MS).coerceIn(0f, 1f)
+        else if (animate) ((nowMs - popupStart) / STACK_MS).coerceIn(0f, 1f) else 1f
+        if (closing && q <= 0f) {
+            // Natazena klavesa je zpet na vychozi poloze: nabidka zmizi.
+            popupKey = null
+            popupVertical = false
+            popupEndAt = 0L
+            return
+        }
         val e = 1f - (1f - q) * (1f - q)
         val full = popupCell * n - padY
         val top = bottom - full * e
         val left = k.vx + padX
         val right = k.vx + k.vw - padX
-        if (q < 1f) postInvalidateOnAnimation()
+        if (q < 1f || closing) postInvalidateOnAnimation()
         if (drawShadow) {
             fill.color = theme.keyShadow
             rect.set(left, top + shadowOffset, right, bottom + shadowOffset)

@@ -801,7 +801,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onSuggestionVariants(slot: Int): List<String> {
         if (searchMode || dictating || voiceStatus || lastSwipe == null) return emptyList()
         val word = swipeWords.getOrNull(slot) ?: return emptyList()
-        return RustBridge.variants(word)
+        val variants = RustBridge.variants(word)
+        if (variants.isNotEmpty()) return variants
+        // Bez podob s diakritikou se podrzenim ukazou dalsi dve slova vedle sebe (vejir), ne nad sebou.
+        val shownNow = bar?.shownWords.orEmpty() + (lastSwipe?.word ?: "")
+        return RustBridge.suggestMore(word, "", false).filter { it !in shownNow }.take(2)
     }
 
     /** Vyber z vejire: podoba nahradi v liste podrzene slovo a vlozi se misto slova z tahu. */
@@ -1474,8 +1478,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (noLearning) return
         onPressFeedback(keyboardSpaceKey)
         bar?.spinPlus()
-        val word = if (composing.isNotEmpty()) composing.toString()
-        else RustBridge.lastWord(currentInputConnection?.getTextBeforeCursor(48, 0)?.toString() ?: "")
+        val beforeText = currentInputConnection?.getTextBeforeCursor(48, 0)?.toString() ?: ""
+        var word = if (composing.isNotEmpty()) composing.toString() else RustBridge.lastWord(beforeText)
+        // Kurzor uprostred slova: pridava se cele slovo (i cast za kurzorem).
+        if (composing.isEmpty() && word.isNotBlank() && beforeText.isNotEmpty() && beforeText.last().let { it.isLetter() || it == '\'' }) {
+            val after = currentInputConnection?.getTextAfterCursor(48, 0)?.toString() ?: ""
+            word += after.takeWhile { it.isLetter() || it == '\'' }
+        }
         if (word.isNotBlank()) {
             showAddWordResult(RustBridge.addUserWord(word), word)
         } else {

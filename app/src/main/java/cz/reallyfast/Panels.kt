@@ -442,6 +442,10 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
                     callbacks.onVariantPicked(slot, w)
                 }
                 row.addView(this, LinearLayout.LayoutParams(itemW, h))
+                // Dlouhe slovo se v uzke bunce vejiru pomalu posouva, aby bylo videt cele.
+                val scroller = SlowScroll(this)
+                moreScrollers.add(scroller)
+                post { scroller.update() }
             }
         }
         val width = itemW * list.size
@@ -639,6 +643,17 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     }
 
     /** Ikona kopirovani (dva listy) jako obsah policka, v barve textu listy. */
+    /** Ikona vlozeni: stejny obrazek jako tlacitko schranky v liste, v barve textu listy. */
+    private fun pasteIcon(): CharSequence {
+        val icon = context.getDrawable(R.drawable.ic_bar_schranka)!!.mutate()
+        icon.setTint(theme.barText)
+        icon.setBounds(0, 0, dp(24f), dp(24f))
+        return android.text.SpannableString(" ").apply {
+            val align = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) android.text.style.ImageSpan.ALIGN_CENTER else android.text.style.ImageSpan.ALIGN_BASELINE
+            setSpan(android.text.style.ImageSpan(icon, align), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
     private fun copyIcon(): CharSequence {
         val icon = context.getDrawable(R.drawable.ic_copy)!!.mutate()
         icon.setTint(theme.barText)
@@ -706,7 +721,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             val shownText = if (offerShown && i == 1 && w != null) ClipOffer.label(w) else w
             val copy = sum != null && i == 1
             val changed = copy || (shownText ?: "") != tv.text.toString()
-            tv.text = if (copy) copyIcon() else shownText ?: ""
+            tv.text = if (copy) copyIcon() else if (phone && i == 0) pasteIcon() else shownText ?: ""
             if (changed && w != null && RustBridge.settings.animations) {
                 tv.animate().cancel()
                 tv.alpha = 0.3f
