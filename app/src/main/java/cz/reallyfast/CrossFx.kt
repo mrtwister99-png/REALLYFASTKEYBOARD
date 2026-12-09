@@ -27,7 +27,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
     }
     private val plus = Path()
     private var half = 0f
-    /** Tloustka obrysu: stejna jako linka mikrofonu v liste (o 10 % silnejsi nez 9 z 500 bodu, obrazek je 0,8 tlacitka). */
+    /** Tloustka obrysu: stejna jako linka mikrofonu v liste (o 32 % silnejsi nez 9 z 500 bodu, obrazek je 0,8 tlacitka). */
     private var line = 0f
 
     /** Barva obrysu v klidu (podle motivu). */
@@ -55,7 +55,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         half = minOf(w, h) * 0.34f
-        line = maxOf(1f, minOf(w, h) * 0.8f * 9.9f / 500f)
+        line = maxOf(1f, minOf(w, h) * 0.8f * 11.9f / 500f)
         // Plus jako jedna uzavrena kontura: ramena tlusta 0,386 delky, vnejsi rohy zaoblene (tvar podle obrazku), vnitrni ostre.
         val r = half
         // Tenky plus (ramena asi petina delky), aby ladil s ikonami schranky a mikrofonu.

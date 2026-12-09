@@ -549,14 +549,14 @@
     <string name="swipe_help_space_done">Lift your finger and the text stays selected.</string>
     <string name="swipe_help_space_sample">I will be late today. The bus is delayed and it is pouring outside. Please start dinner without me.</string>
     <string name="swipe_help_title">Demo</string>
-    <string name="swipe_help_intro">I. Swipe typing. Slide your finger across the letters of a word. When a letter appears twice in a row or carries an accent, wait on it for a moment. The keyboard then knows what you mean.</string>
+    <string name="swipe_help_intro">Slide your finger across the letters of a word. When a letter appears twice in a row or carries an accent, wait on it for a moment. The keyboard then knows what you mean.</string>
     <string name="swipe_help_word1">hello</string>
     <string name="swipe_help_word2">coffee</string>
     <string name="swipe_help_word_label">Word:</string>
     <string name="swipe_help_swiping">Slide from letter to letter.</string>
     <string name="swipe_help_held">Wait here for a moment: this letter is doubled.</string>
     <string name="swipe_help_written">Lift your finger and the word is typed.</string>
-    <string name="swipe_help_erase_intro">II. Swipe delete. Put your finger on ⌫ and drag into the keyboard. The further you go, the faster it deletes. If you overshoot, drag back and the text returns.</string>
+    <string name="swipe_help_erase_intro">Put your finger on ⌫ and drag into the keyboard. The further you go, the faster it deletes. If you overshoot, drag back and the text returns.</string>
     <string name="swipe_help_erasing">The key stretches and text disappears faster and faster.</string>
     <string name="swipe_help_restoring">Drag back: the deleted text returns.</string>
     <string name="swipe_help_erase_done">Release and what you see stays.</string>
@@ -627,11 +627,11 @@
     <string name="waiting_digit_outline">Outline digits</string>
     <string name="waiting_digit_outline_hint">Digits get a thin outline even when the character outline is off.</string>
     <string name="waiting_digit_outline_color">Digit outline color</string>
-    <string name="dict_help_intro1">I. Adding a new word. When the text field is empty, tap the plus in the bar. Type the word and confirm with Enter.</string>
-    <string name="dict_help_intro2">II. Adding a word you typed. Type as usual. Tapping the plus saves the last typed word to the dictionary.</string>
+    <string name="dict_help_intro1">When the text field is empty, tap the plus in the bar. Type the word and confirm with Enter.</string>
+    <string name="dict_help_intro2">Type as usual. Tapping the plus saves the last typed word to the dictionary.</string>
     <string name="dict_help_word">word</string>
-    <string name="dict_help_prefix">For grandma I have</string>
-    <string name="dict_help_typed">an apple strudel</string>
+    <string name="dict_help_prefix">For grandma I have an apple</string>
+    <string name="dict_help_typed">strudel</string>
     <string name="dict_help_empty">The text field is empty.</string>
     <string name="dict_help_tap_plus">Tap the plus in the bar.</string>
     <string name="dict_help_type_word">Type the new word.</string>
@@ -641,6 +641,12 @@
     <string name="dict_help_tap_plus_written">Now tap the plus.</string>
     <string name="dict_help_done_written">The last typed word is in the dictionary.</string>
     <string name="correction_receipts">Correction receipts</string>
-    <string name="correction_receipts_hint">After a word is corrected automatically, a label appears on the right above the keyboard for 5 s; tap it to undo.</string>
+    <string name="correction_receipts_hint">After a word is corrected automatically, a label appears on the right above the keyboard for 3 s (new word in green, original in red); tap it to undo.</string>
     <string name="sec_quick_setup">Quick settings</string>
+    <string name="macro_help_cmd_hint">A command can start with anything you like. For example: !iban or -signature</string>
+    <string name="swipe_name_1">I. Swipe typing</string>
+    <string name="swipe_name_2">II. Swipe delete</string>
+    <string name="swipe_name_3">III. Space = text</string>
+    <string name="dict_name_1">I. Adding a new word</string>
+    <string name="dict_name_2">II. Adding a typed word</string>
 </resources>

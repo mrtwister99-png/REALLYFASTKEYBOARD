@@ -15,7 +15,7 @@ import kotlin.math.min
 internal class MacroTutorialTexts(
     val intro: String, val step1: String, val step2: String, val step3: String, val step4: String, val result: String,
     val use: String, val done: String, val labelName: String, val labelText: String, val labelCmd: String,
-    val ok: String, val labelMsg: String, val chat: String,
+    val ok: String, val labelMsg: String, val chat: String, val cmdHint: String,
 )
 
 /** Barvy obrazovky maker (stejne jako ostatni obrazovky nastaveni). */
@@ -114,6 +114,7 @@ internal class MacroTutorialView(
     private var wBefore: Wrapped? = null
     private var wAfter: Wrapped? = null
     private var wBase: Wrapped? = null
+    private var wHint: Wrapped? = null
 
     private val example = Example()
 
@@ -161,6 +162,7 @@ internal class MacroTutorialView(
         wResult = Wrapped(tx.result, paint, inner)
         wUse = Wrapped(tx.use, paint, inner)
         wDone = Wrapped(tx.done, paint, inner)
+        wHint = Wrapped(tx.cmdHint, paint, inner)
         paint.textSize = BODY_SP * d
         val msgW = inner - 2f * FIELD_PAD * d
         // Zdroje orezavaji mezery na konci retezce: mezera pred prikazem se doplni tady.
@@ -178,7 +180,7 @@ internal class MacroTutorialView(
     private fun endOf(): Long = when (page) {
         0 -> (wIntro?.text?.length ?: 0) * CAPTION_CHAR_MS + 500L
         1 -> RES_MS + (wResult?.text?.length ?: 0) * CAPTION_CHAR_MS + 400L
-        else -> DONE_MS + (wDone?.text?.length ?: 0) * CAPTION_CHAR_MS + 400L
+        else -> DONE_MS + ((wDone?.text?.length ?: 0) + (wHint?.text?.length ?: 0)) * CAPTION_CHAR_MS + 900L
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -295,6 +297,20 @@ internal class MacroTutorialView(
 
     private fun drawChat(canvas: Canvas, t: Long, top: Float, w: Float, pad: Float, alpha: Float) {
         if (alpha <= 0f) return
+        drawChatBox(canvas, t, top, w, pad, alpha)
+        // Pod zpravou poznamka, ze prikaz muze zacinat jakkoli.
+        val hint = wHint
+        if (hint != null && t >= DONE_MS) {
+            paint.style = Paint.Style.FILL
+            paint.textAlign = Paint.Align.LEFT
+            paint.textSize = CAPTION_SP * d
+            paint.color = col.dim
+            val from = DONE_MS + (wDone?.text?.length ?: 0) * CAPTION_CHAR_MS + 300L
+            hint.draw(canvas, paint, pad, top + 18f * d + 116f * d + 30f * d, CAPTION_LINE * d, typed(hint.text.length, t, from, CAPTION_CHAR_MS), -1, col.dim, col.dim)
+        }
+    }
+
+    private fun drawChatBox(canvas: Canvas, t: Long, top: Float, w: Float, pad: Float, alpha: Float) {
         val fp = FIELD_PAD * d
         paint.style = Paint.Style.FILL
         paint.textSize = LABEL_SP * d

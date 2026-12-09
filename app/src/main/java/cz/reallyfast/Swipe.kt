@@ -136,7 +136,7 @@ class SwipeActivity : SettingsScreen() {
             val part = if (page >= starts[2]) 2 else if (page >= starts[1]) 1 else 0
             val first = starts[part]
             val last = starts[part + 1] - 1
-            dialog.setTitle(getString(R.string.swipe_help_title) + " (" + (page - first + 1) + "/" + (last - first + 1) + ")")
+            dialog.setTitle(getString(if (part == 0) R.string.swipe_name_1 else if (part == 1) R.string.swipe_name_2 else R.string.swipe_name_3))
             next.setText(if (page < last) R.string.macro_help_next else R.string.macro_help_finish)
             for ((i, tab) in tabs.withIndex()) {
                 val on = i == part

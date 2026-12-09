@@ -6,12 +6,16 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
-import java.text.Normalizer
+import android.widget.ScrollView
+import android.widget.TextView
 import kotlin.math.min
 
 /** Texty ukazek slovniku (preklad ze strings.xml). */
@@ -19,31 +23,132 @@ internal class DictionaryTutorialTexts(
     val intro1: String, val intro2: String, val word: String, val prefix: String, val typed: String,
     val empty: String, val tapPlus: String, val typeWord: String, val pressEnter: String, val done: String,
     val writing: String, val tapPlusWritten: String, val doneWritten: String,
-    val barHint: String, val added1: String, val added2: String, val enter: String,
+    val barHint: String, val added1: String, val added2: String,
 )
 
+/** Textove pole ukazky: napsany text a blikajici kurzor. */
+@SuppressLint("ViewConstructor")
+private class FieldView(context: Context, private val colors: MacroTutorialColors) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = RectF()
+    var text = ""
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    override fun onDraw(canvas: Canvas) {
+        paint.style = Paint.Style.FILL
+        paint.color = colors.field
+        rect.set(0f, 0f, width.toFloat(), height.toFloat())
+        canvas.drawRoundRect(rect, 12f * d, 12f * d, paint)
+        paint.textSize = 15f * d
+        paint.color = colors.text
+        val x = 12f * d
+        val y = 28f * d
+        canvas.drawText(text, 0, text.length, x, y, paint)
+        if ((SystemClock.uptimeMillis() / 450L) % 2L == 0L) {
+            val cx = x + paint.measureText(text, 0, text.length) + 1f * d
+            canvas.drawRect(cx, y - 15f * d, cx + 1.5f * d, y + 4f * d, paint)
+        }
+        postInvalidateDelayed(225L)
+    }
+}
+
+/** Bod, kterym ukazka "klepe": jede po obrazovce a pri klepnuti zapulzuje. */
+@SuppressLint("ViewConstructor")
+private class DotView(context: Context, private val accent: Int) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    var px = 0f
+    var py = 0f
+    var shown = false
+    /** Pulz klepnuti 0..1 (0 = zadny). */
+    var tap = 0f
+
+    override fun onDraw(canvas: Canvas) {
+        if (!shown) return
+        paint.style = Paint.Style.FILL
+        if (tap > 0f) {
+            paint.color = (accent and 0x00FFFFFF) or ((140f * (1f - tap)).toInt().coerceIn(0, 255) shl 24)
+            canvas.drawCircle(px, py, (11f + 20f * tap) * d, paint)
+        }
+        paint.color = 0xCCFFFFFF.toInt()
+        canvas.drawCircle(px, py, 10f * d, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f * d
+        paint.color = accent
+        canvas.drawCircle(px, py, 10f * d, paint)
+    }
+}
+
 /**
- * Dve ukazky pridani slova do slovniku: I. nove slovo (+ v prazdnem poli, napsat, Enter), II. prave napsane slovo
- * (dopsat vetu a klepnout na +). Stranky: 0 uvod I, 1 prubeh I, 2 uvod II, 3 prubeh II. Prubeh se stale opakuje,
- * uvod po dopsani zustane stat. Pri kresleni se nealokuje.
+ * Dve ukazky pridani slova do slovniku se skutecnou klavesnici a listou: I. nove slovo (+ v prazdnem poli, napsat,
+ * Enter), II. prave napsane slovo (dopsat a klepnout na +). Stranky: 0 uvod I, 1 prubeh I, 2 uvod II, 3 prubeh II.
+ * Prubeh se stale opakuje, uvod po dopsani zustane stat.
  */
 @SuppressLint("ViewConstructor")
 internal class DictionaryTutorialView(
     context: Context,
     private val tx: DictionaryTutorialTexts,
-    private val col: MacroTutorialColors,
-    qwerty: Boolean,
-) : View(context) {
+    private val colors: MacroTutorialColors,
+) : FrameLayout(context) {
+
+    private class Event(val at: Long, val run: () -> Unit)
 
     private val d = resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rect = RectF()
+    private val main = Handler(Looper.getMainLooper())
+    private val settings = RustBridge.settings
+    private val theme = Theme.from(settings)
+    private val barPx = (settings.barHeightDp * d).toInt()
+
+    private val intro = TextView(context).apply {
+        setTextColor(colors.text)
+        textSize = 17f
+        setLineSpacing(0f, 1.15f)
+        setPadding((14f * d).toInt(), (14f * d).toInt(), (14f * d).toInt(), 0)
+    }
+    private val group = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val field = FieldView(context, colors)
+    private val caption = TextView(context).apply {
+        setTextColor(colors.dim)
+        textSize = 14f
+        setPadding((4f * d).toInt(), (6f * d).toInt(), (4f * d).toInt(), (6f * d).toInt())
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    private var bar = newBar()
+    private val keyboard = KeyboardView(context).apply {
+        preview = true
+        swipeAllowed = false
+        voiceAllowed = false
+        this.theme = this@DictionaryTutorialView.theme
+        desiredHeight = minOf(
+            keyboardKeysHeight(resources, settings, barPx),
+            (resources.displayMetrics.heightPixels * 0.34f).toInt(),
+        )
+    }
+    private val dot = DotView(context, colors.accent)
+
+    private var events: List<Event> = emptyList()
+    private var next = 0
     private var startAt = 0L
-    private var finished = false
+    private var endAt = 0L
     private var announced = false
+    private var running = false
+    private var typedText: String = ""
+
+    // Pohyb bodu: z (fromX, fromY) do (toX, toY) mezi casy t0 a t1.
+    private var fromX = 0f
+    private var fromY = 0f
+    private var toX = 0f
+    private var toY = 0f
+    private var moveT0 = 0L
+    private var moveT1 = 0L
+    private var tapAt = -1L
+
     /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
     var onFinished: (() -> Unit)? = null
-    private val announce = Runnable { onFinished?.invoke() }
 
     var page = 0
         set(value) {
@@ -51,81 +156,43 @@ internal class DictionaryTutorialView(
             restart()
         }
 
-    private val rows = if (qwerty) arrayOf("qwertyuiop", "asdfghjkl", "zxcvbnm") else arrayOf("qwertzuiop", "asdfghjkl", "yxcvbnm")
-    private val letters = Array(26) { ('A' + it).toString() }
-    private val keyX = FloatArray(26)
-    private val keyY = FloatArray(26)
-    private var keyW = 0f
-    private var keyH = 0f
-    private var spaceY = 0f
-    private val sentence = tx.prefix.trimEnd() + " " + tx.typed
-    private val prefixLength = sentence.length - tx.typed.length
-    /** Index klavesy (0..25) pro kazdy znak psaneho textu; -1 = mezernik. */
-    private val sentenceKeys = IntArray(sentence.length) { keyIndex(sentence[it]) }
-    private val wordKeys = IntArray(tx.word.length) { keyIndex(tx.word[it]) }
-
-    private var lIntro1: Lines? = null
-    private var lIntro2: Lines? = null
-    private var lEmpty: Lines? = null
-    private var lTapPlus: Lines? = null
-    private var lType: Lines? = null
-    private var lEnter: Lines? = null
-    private var lDone: Lines? = null
-    private var lWriting: Lines? = null
-    private var lTapWritten: Lines? = null
-    private var lDoneWritten: Lines? = null
-    private var lSentence: Lines? = null
-
-    private fun keyIndex(c: Char): Int {
-        val base = Normalizer.normalize(c.lowercase(), Normalizer.Form.NFD)[0]
-        return if (base in 'a'..'z') base - 'a' else -1
-    }
-
-    /** Zalomeny text po radcich (pripraveny pri zmene velikosti). */
-    private class Lines(val text: String, paint: Paint, width: Float) {
-        val starts = IntArray(MAX_LINES)
-        val ends = IntArray(MAX_LINES)
-        var count = 0
-
-        init {
-            var lineStart = 0
-            var pos = 0
-            while (pos < text.length && count < MAX_LINES) {
-                var next = text.indexOf(' ', pos)
-                next = if (next < 0) text.length else next + 1
-                if (pos > lineStart && paint.measureText(text, lineStart, next) > width) {
-                    starts[count] = lineStart
-                    ends[count] = pos
-                    count++
-                    lineStart = pos
-                }
-                pos = next
-            }
-            if (lineStart < text.length && count < MAX_LINES) {
-                starts[count] = lineStart
-                ends[count] = text.length
-                count++
-            }
-        }
-
-        fun draw(canvas: Canvas, p: Paint, x: Float, y: Float, lineH: Float, reveal: Int) {
-            for (i in 0 until count) {
-                val e = min(ends[i], reveal)
-                if (e > starts[i]) canvas.drawText(text, starts[i], e, x, y + i * lineH, p)
-            }
-        }
-
-        private companion object {
-            const val MAX_LINES = 10
+    init {
+        group.addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (46f * d).toInt()))
+        group.addView(caption, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (46f * d).toInt()))
+        group.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
+        group.addView(keyboard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(intro, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(group, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(dot, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(this@DictionaryTutorialView.colors.bg)
+            cornerRadius = 14f * d
         }
     }
 
-    fun restart() {
-        removeCallbacks(announce)
-        startAt = SystemClock.uptimeMillis()
-        finished = false
-        announced = false
-        invalidate()
+    private fun newBar() = SuggestionBar(context, theme, object : SuggestionBar.Callbacks {
+        override fun onSuggestionPicked(index: Int, word: String) {}
+        override fun onMoreSuggestions(slot: Int): List<String> = emptyList()
+        override fun onSuggestionVariants(slot: Int): List<String> = emptyList()
+        override fun onVariantPicked(slot: Int, word: String) {}
+        override fun onClipboardClicked() {}
+        override fun onClipPaste(text: String) {}
+        override fun onClipAction(text: String) {}
+        override fun onCalcPicked() {}
+        override fun onCalcCopy() {}
+        override fun onVoiceClicked() {}
+        override fun onVoiceLearn() {}
+        override fun onAddWordClicked() {}
+        override fun onSearchResultPicked(emoji: String) {}
+        override fun onSearchClosed() {}
+    })
+
+    private val tick = object : Runnable {
+        override fun run() {
+            if (!running) return
+            frame(SystemClock.uptimeMillis() - startAt)
+            main.postDelayed(this, 16L)
+        }
     }
 
     override fun onAttachedToWindow() {
@@ -133,222 +200,219 @@ internal class DictionaryTutorialView(
         restart()
     }
 
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val w = MeasureSpec.getSize(widthMeasureSpec).takeIf { it > 0 } ?: (320f * d).toInt()
-        setMeasuredDimension(w, (360f * d).toInt())
+    override fun onDetachedFromWindow() {
+        running = false
+        main.removeCallbacksAndMessages(null)
+        super.onDetachedFromWindow()
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        val inner = w - 2f * PAD * d
-        paint.textSize = INTRO_SP * d
-        lIntro1 = Lines(tx.intro1, paint, inner)
-        lIntro2 = Lines(tx.intro2, paint, inner)
-        paint.textSize = CAPTION_SP * d
-        lEmpty = Lines(tx.empty, paint, inner)
-        lTapPlus = Lines(tx.tapPlus, paint, inner)
-        lType = Lines(tx.typeWord, paint, inner)
-        lEnter = Lines(tx.pressEnter, paint, inner)
-        lDone = Lines(tx.done, paint, inner)
-        lWriting = Lines(tx.writing, paint, inner)
-        lTapWritten = Lines(tx.tapPlusWritten, paint, inner)
-        lDoneWritten = Lines(tx.doneWritten, paint, inner)
-        paint.textSize = BODY_SP * d
-        lSentence = Lines(sentence, paint, inner - 24f * d)
-        keyW = inner / 10f
-        keyH = 36f * d
-        val keysTop = h - 4f * (keyH + 5f * d) - 8f * d
-        for ((r, row) in rows.withIndex()) {
-            val left = PAD * d + (10 - row.length) * keyW / 2f - if (r == 2) keyW * 0.5f else 0f
-            for ((i, c) in row.withIndex()) {
-                keyX[c - 'a'] = left + i * keyW + keyW / 2f
-                keyY[c - 'a'] = keysTop + r * (keyH + 5f * d) + keyH / 2f
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        // Obe stranky maji stejnou vysku (podle skutecne klavesnice), aby se okno nehybalo.
+        val h = (46f * d * 2f).toInt() + barPx + keyboard.desiredHeight
+        setMeasuredDimension(measuredWidth, h)
+    }
+
+    fun restart() {
+        main.removeCallbacksAndMessages(null)
+        running = false
+        announced = false
+        next = 0
+        tapAt = -1L
+        dot.shown = false
+        dot.tap = 0f
+        val animated = page == 1 || page == 3
+        intro.visibility = if (animated) GONE else VISIBLE
+        group.visibility = if (animated) VISIBLE else GONE
+        dot.visibility = if (animated) VISIBLE else GONE
+        if (!animated) {
+            intro.text = ""
+            events = emptyList()
+            endAt = (if (page == 0) tx.intro1 else tx.intro2).length * CHAR_MS + 400L
+        } else {
+            resetBar()
+            post { buildEvents() }
+        }
+        startAt = SystemClock.uptimeMillis()
+        running = true
+        main.post(tick)
+    }
+
+    /** Cista lista: stary stav (hlaska, pole hledani) se zahodi novou listou. */
+    private fun resetBar() {
+        group.removeView(bar)
+        bar = newBar()
+        group.addView(bar, 2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
+        bar.setSuggestions(listOf("", "", ""))
+        typedText = ""
+        field.text = if (page == 3) tx.prefix + " " else ""
+        caption.text = ""
+    }
+
+    private fun frame(t: Long) {
+        if (page == 0 || page == 2) {
+            val full = if (page == 0) tx.intro1 else tx.intro2
+            val n = min(full.length.toLong(), t / CHAR_MS).toInt()
+            if (intro.text.length != n) intro.text = full.substring(0, n)
+            if (t >= endAt && !announced) {
+                announced = true
+                onFinished?.invoke()
+            }
+            return
+        }
+        while (next < events.size && events[next].at <= t) events[next++].run()
+        // Pohyb a pulz bodu.
+        if (dot.shown) {
+            val q = if (t >= moveT1) 1f else if (t <= moveT0) 0f else (t - moveT0).toFloat() / (moveT1 - moveT0)
+            val e = q * q * (3f - 2f * q)
+            dot.px = fromX + (toX - fromX) * e
+            dot.py = fromY + (toY - fromY) * e
+            dot.tap = if (tapAt >= 0L && t - tapAt < TAP_MS) (t - tapAt).toFloat() / TAP_MS else 0f
+            dot.invalidate()
+        }
+        if (t >= endAt && !announced) {
+            announced = true
+            onFinished?.invoke()
+        }
+        if (t >= endAt + LOOP_PAUSE_MS) restart()
+    }
+
+    // ------------------------------------------------------------------ pomocne polohy a akce
+
+    private fun centerOf(k: KeyboardView.Key): Pair<Float, Float> =
+        (keyboard.left + k.vx + k.vw / 2f) to (group.top + keyboard.top + k.y + k.h / 2f)
+
+    private fun keyPos(c: Char): Pair<Float, Float>? = keyboard.demoKeyFor(c)?.let { centerOf(it) }
+
+    private fun enterPos(): Pair<Float, Float>? = keyboard.keys.firstOrNull { it.kind == KeyboardView.KIND_ENTER }?.let { centerOf(it) }
+
+    private fun plusPos(): Pair<Float, Float> = (bar.left + 22f * d) to (group.top + bar.top + barPx / 2f)
+
+    private fun centerPos(): Pair<Float, Float> = (width / 2f) to (group.top + keyboard.top + keyboard.desiredHeight / 2f)
+
+    private fun moveDot(to: Pair<Float, Float>, from: Long, ms: Long, jump: Boolean = false) {
+        dot.shown = true
+        if (jump) {
+            dot.px = to.first
+            dot.py = to.second
+        }
+        fromX = dot.px
+        fromY = dot.py
+        toX = to.first
+        toY = to.second
+        moveT0 = from
+        moveT1 = from + ms
+    }
+
+    private fun tapDot(at: Long) {
+        tapAt = at
+    }
+
+    private fun pressKey(k: KeyboardView.Key?) {
+        keyboard.press(k, true)
+        main.postDelayed({ keyboard.press(k, false) }, KEY_MS)
+    }
+
+    private fun buildEvents() {
+        val list = ArrayList<Event>()
+        fun at(t: Long, run: () -> Unit) = list.add(Event(t, run))
+        if (page == 1) buildNewWord(::at) else buildWritten(::at)
+        events = list.sortedBy { it.at }
+        next = 0
+        startAt = SystemClock.uptimeMillis()
+    }
+
+    /** I.: prazdne pole; bod ze stredu pojede na plus, slovo se pise do listy, Enter. */
+    private fun buildNewWord(at: (Long, () -> Unit) -> Any) {
+        val word = tx.word
+        at(0L) {
+            caption.text = tx.empty
+            moveDot(centerPos(), 0L, 1L, jump = true)
+        }
+        at(1300L) {
+            caption.text = tx.tapPlus
+            moveDot(plusPos(), 1300L, 900L)
+        }
+        val plusAt = 2400L
+        at(plusAt) {
+            tapDot(plusAt)
+            bar.spinPlus()
+            bar.showSearch("", emptyList(), tx.barHint)
+        }
+        val typeFrom = 3300L
+        at(typeFrom - 100L) { caption.text = tx.typeWord }
+        for (i in word.indices) {
+            val t = typeFrom + i * LETTER_MS
+            at(t) {
+                keyPos(word[i])?.let { moveDot(it, t, LETTER_MS * 6 / 10) }
+            }
+            at(t + LETTER_MS * 6 / 10) {
+                pressKey(keyboard.demoKeyFor(word[i]))
+                bar.showSearch(word.substring(0, i + 1), emptyList(), tx.barHint)
             }
         }
-        spaceY = keysTop + 3f * (keyH + 5f * d) + keyH / 2f
+        val enterAt = typeFrom + word.length * LETTER_MS + 500L
+        at(enterAt - 700L) {
+            caption.text = tx.pressEnter
+            enterPos()?.let { moveDot(it, enterAt - 700L, 600L) }
+        }
+        at(enterAt) {
+            tapDot(enterAt)
+            pressKey(keyboard.keys.firstOrNull { it.kind == KeyboardView.KIND_ENTER })
+            bar.markConfirmed()
+            bar.hideSearch()
+        }
+        at(enterAt + 1700L) {
+            caption.text = tx.done
+            bar.setStatus(tx.added1)
+        }
+        endAt = enterAt + 4200L
     }
 
-    override fun onDraw(canvas: Canvas) {
-        val intro = page == 0 || page == 2
-        val end = when (page) {
-            0 -> tx.intro1.length * CHAR_MS + 400L
-            2 -> tx.intro2.length * CHAR_MS + 400L
-            1 -> wordEnterAt() + 2000L
-            else -> sentencePlusAt() + 2000L
+    /** II.: v poli je rozepsana veta, dopise se posledni slovo a bod pojede z posledniho pismene na plus. */
+    private fun buildWritten(at: (Long, () -> Unit) -> Any) {
+        val word = tx.typed
+        at(0L) { caption.text = tx.writing }
+        val typeFrom = 900L
+        for (i in word.indices) {
+            val t = typeFrom + i * LETTER_MS
+            at(t) {
+                keyPos(word[i])?.let { moveDot(it, t, if (i == 0) 1L else LETTER_MS * 6 / 10, jump = i == 0) }
+            }
+            at(t + LETTER_MS * 6 / 10) {
+                pressKey(keyboard.demoKeyFor(word[i]))
+                typedText = word.substring(0, i + 1)
+                field.text = tx.prefix + " " + typedText
+                bar.setSuggestions(listOf("", typedText, ""))
+            }
         }
-        var t = if (finished) end else SystemClock.uptimeMillis() - startAt
-        if (t >= end && !announced) {
-            announced = true
-            post(announce)
+        val plusAt = typeFrom + word.length * LETTER_MS + 1400L
+        at(plusAt - 1200L) {
+            caption.text = tx.tapPlusWritten
+            moveDot(plusPos(), plusAt - 1200L, 1000L)
         }
-        if (intro) {
-            if (t >= end) finished = true
-        } else if (t >= end + LOOP_PAUSE_MS) {
-            startAt = SystemClock.uptimeMillis()
-            t = 0L
+        at(plusAt) {
+            tapDot(plusAt)
+            bar.spinPlus()
+            bar.setStatus(tx.added2)
+            caption.text = tx.doneWritten
         }
-        paint.style = Paint.Style.FILL
-        paint.textAlign = Paint.Align.LEFT
-        paint.color = col.bg
-        rect.set(0f, 0f, width.toFloat(), height.toFloat())
-        canvas.drawRoundRect(rect, 14f * d, 14f * d, paint)
-        if (intro) {
-            paint.textSize = INTRO_SP * d
-            paint.color = col.text
-            val lines = if (page == 0) lIntro1 else lIntro2
-            lines?.draw(canvas, paint, PAD * d, PAD * d + INTRO_SP * d, 26f * d, (t / CHAR_MS).toInt())
-        } else if (page == 1) {
-            drawNewWord(canvas, t)
-        } else {
-            drawWritten(canvas, t)
-        }
-        if (!finished) postInvalidateOnAnimation()
-    }
-
-    private fun wordEnterAt(): Long = TYPE_AT_MS + tx.word.length * LETTER_MS + 700L
-
-    private fun sentencePlusAt(): Long = WRITE_AT_MS + tx.typed.length * WRITE_MS + 900L
-
-    /** I.: prazdne pole, klepnuti na plus, slovo se pise do listy, Enter. */
-    private fun drawNewWord(canvas: Canvas, t: Long) {
-        val enterAt = wordEnterAt()
-        val typed = if (t < TYPE_AT_MS) 0 else min(tx.word.length.toLong(), (t - TYPE_AT_MS) / LETTER_MS + 1L).toInt()
-        val adding = t >= PLUS_AT_MS && t < enterAt
-        val added = t >= enterAt
-        drawField(canvas, 0, t)
-        drawCaption(canvas, when {
-            added -> lDone
-            t >= TYPE_AT_MS + tx.word.length * LETTER_MS -> lEnter
-            t >= TYPE_AT_MS -> lType
-            t >= PLUS_AT_MS - 600L -> lTapPlus
-            else -> lEmpty
-        })
-        val barText = when {
-            added -> tx.added1
-            adding && typed == 0 -> tx.barHint
-            adding -> tx.word
-            else -> ""
-        }
-        drawBar(canvas, barText, if (adding && typed > 0) typed else barText.length, adding && typed == 0, added, t in PLUS_AT_MS - 300L until PLUS_AT_MS + 300L)
-        val key = if (adding && typed > 0 && t < TYPE_AT_MS + tx.word.length * LETTER_MS) wordKeys[typed - 1] else NO_KEY
-        drawKeyboard(canvas, key, t in enterAt - 150L until enterAt + 300L)
-    }
-
-    /** II.: rozepsana veta se dopise a plus ulozi posledni slovo. */
-    private fun drawWritten(canvas: Canvas, t: Long) {
-        val plusAt = sentencePlusAt()
-        val writtenEnd = WRITE_AT_MS + tx.typed.length * WRITE_MS
-        val n = if (t < WRITE_AT_MS) 0 else min(tx.typed.length.toLong(), (t - WRITE_AT_MS) / WRITE_MS + 1L).toInt()
-        val added = t >= plusAt
-        drawField(canvas, prefixLength + n, t)
-        drawCaption(canvas, if (added) lDoneWritten else if (t >= writtenEnd) lTapWritten else lWriting)
-        drawBar(canvas, if (added) tx.added2 else "", tx.added2.length, false, added, t in plusAt - 300L until plusAt + 300L)
-        val key = if (n > 0 && t < writtenEnd) sentenceKeys[prefixLength + n - 1] else NO_KEY
-        drawKeyboard(canvas, key, false)
-    }
-
-    private fun drawField(canvas: Canvas, reveal: Int, t: Long) {
-        val pad = PAD * d
-        paint.color = col.field
-        rect.set(pad, pad, width - pad, pad + 70f * d)
-        canvas.drawRoundRect(rect, 12f * d, 12f * d, paint)
-        paint.textSize = BODY_SP * d
-        paint.color = col.text
-        val lines = lSentence ?: return
-        val x = pad + 12f * d
-        val first = pad + 28f * d
-        lines.draw(canvas, paint, x, first, 22f * d, reveal)
-        if ((t / 450L) % 2L != 0L) return
-        var line = 0
-        for (i in 0 until lines.count) if (reveal > lines.starts[i]) line = i
-        val cx = x + (if (reveal > 0) paint.measureText(sentence, lines.starts[line], min(reveal, lines.ends[line])) else 0f) + 1f * d
-        val y = first + line * 22f * d
-        canvas.drawRect(cx, y - 15f * d, cx + 1.5f * d, y + 4f * d, paint)
-    }
-
-    private fun drawCaption(canvas: Canvas, lines: Lines?) {
-        paint.textSize = CAPTION_SP * d
-        paint.color = col.dim
-        lines?.draw(canvas, paint, PAD * d, PAD * d + 94f * d, 20f * d, Int.MAX_VALUE)
-    }
-
-    /** Lista nad klavesnici: vlevo plus, vedle nej napoveda, psane slovo nebo hlaska o pridani. */
-    private fun drawBar(canvas: Canvas, text: String, length: Int, hint: Boolean, added: Boolean, pressed: Boolean) {
-        val pad = PAD * d
-        val top = pad + 140f * d
-        val cy = top + 22f * d
-        paint.color = col.card
-        rect.set(pad, top, width - pad, top + 44f * d)
-        canvas.drawRoundRect(rect, 10f * d, 10f * d, paint)
-        val px = pad + 22f * d
-        if (pressed) {
-            paint.color = (col.accent and 0x00FFFFFF) or 0x66000000
-            canvas.drawCircle(px, cy, 18f * d, paint)
-        }
-        paint.color = if (added) GREEN else col.text
-        canvas.drawRect(px - 9f * d, cy - 1.3f * d, px + 9f * d, cy + 1.3f * d, paint)
-        canvas.drawRect(px - 1.3f * d, cy - 9f * d, px + 1.3f * d, cy + 9f * d, paint)
-        if (pressed) {
-            paint.color = col.text
-            canvas.drawCircle(px + 7f * d, cy + 8f * d, 9f * d, paint)
-        }
-        if (text.isEmpty()) return
-        paint.textSize = (if (added || hint) 13f else 18f) * d
-        paint.color = if (added) GREEN else if (hint) col.dim else col.text
-        canvas.drawText(text, 0, min(length, text.length), pad + 48f * d, cy + 6f * d, paint)
-    }
-
-    private fun drawKeyboard(canvas: Canvas, pressedKey: Int, enterDown: Boolean) {
-        paint.textAlign = Paint.Align.CENTER
-        paint.textSize = 14f * d
-        for (i in 0 until 26) {
-            val down = i == pressedKey
-            paint.color = if (down) col.accent else col.card
-            rect.set(keyX[i] - keyW / 2f + 2f * d, keyY[i] - keyH / 2f, keyX[i] + keyW / 2f - 2f * d, keyY[i] + keyH / 2f)
-            canvas.drawRoundRect(rect, 6f * d, 6f * d, paint)
-            paint.color = col.text
-            canvas.drawText(letters[i], keyX[i], keyY[i] + 5f * d, paint)
-        }
-        val pad = PAD * d
-        val spaceLeft = pad + keyW * 2f
-        val spaceRight = width - pad - keyW * 2.4f
-        paint.color = if (pressedKey == SPACE_KEY) col.accent else col.card
-        rect.set(spaceLeft, spaceY - keyH / 2f, spaceRight, spaceY + keyH / 2f)
-        canvas.drawRoundRect(rect, 6f * d, 6f * d, paint)
-        paint.color = if (enterDown) col.accent else col.card
-        rect.set(spaceRight + 5f * d, spaceY - keyH / 2f, width - pad, spaceY + keyH / 2f)
-        canvas.drawRoundRect(rect, 6f * d, 6f * d, paint)
-        paint.color = col.text
-        canvas.drawText(tx.enter, (spaceRight + 5f * d + width - pad) / 2f, spaceY + 5f * d, paint)
-        // Prst na prave stisknute klavese.
-        if (pressedKey >= 0) canvas.drawCircle(keyX[pressedKey] + 7f * d, keyY[pressedKey] + 9f * d, 9f * d, paint)
-        else if (pressedKey == SPACE_KEY) canvas.drawCircle((spaceLeft + spaceRight) / 2f, spaceY + 6f * d, 9f * d, paint)
-        if (enterDown) canvas.drawCircle(width - pad - keyW, spaceY + 10f * d, 9f * d, paint)
-        paint.textAlign = Paint.Align.LEFT
+        endAt = plusAt + 3200L
     }
 
     companion object {
         const val PAGES = 4
         /** Prvni stranka druhe ukazky. */
         const val SECOND_PART = 2
-        private const val SPACE_KEY = -1
-        private const val NO_KEY = -2
-        private const val PAD = 14f
-        private const val INTRO_SP = 17f
-        private const val CAPTION_SP = 14f
-        private const val BODY_SP = 15f
         private const val CHAR_MS = 22L
         private const val LOOP_PAUSE_MS = 600L
-        private const val PLUS_AT_MS = 1500L
-        private const val TYPE_AT_MS = 2600L
-        private const val LETTER_MS = 380L
-        private const val WRITE_AT_MS = 900L
-        private const val WRITE_MS = 220L
-        private const val GREEN = 0xFF22C55E.toInt()
+        private const val LETTER_MS = 520L
+        private const val KEY_MS = 160L
+        private const val TAP_MS = 450L
     }
 }
 
-/** Dialog s ukazkami slovniku: nahore Ukazka I a II, dole Zavrit, Znovu a Pokracovat / Hotovo (stejne jako ve Swipe). */
+/** Dialog s ukazkami slovniku: nahore nazev ukazky, pod nim prepinac, dole Zavrit, Znovu a Pokracovat / Hotovo. */
 internal fun DictionaryActivity.showDictionaryHelp() {
     val word = getString(R.string.dict_help_word)
     val typed = getString(R.string.dict_help_typed)
@@ -357,11 +421,10 @@ internal fun DictionaryActivity.showDictionaryHelp() {
         getString(R.string.dict_help_empty), getString(R.string.dict_help_tap_plus), getString(R.string.dict_help_type_word),
         getString(R.string.dict_help_press_enter), getString(R.string.dict_help_done), getString(R.string.dict_help_writing),
         getString(R.string.dict_help_tap_plus_written), getString(R.string.dict_help_done_written),
-        getString(R.string.add_word_hint), getString(R.string.word_added, word),
-        getString(R.string.word_added, typed.substringAfterLast(' ')), "\u21B5",
+        getString(R.string.add_word_hint), getString(R.string.word_added, word), getString(R.string.word_added, typed),
     )
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
-    val view = DictionaryTutorialView(this, texts, colors, RustBridge.settings.json.optString("layout") == "qwerty")
+    val view = DictionaryTutorialView(this, texts, colors)
     val holder = LinearLayout(this)
     holder.orientation = LinearLayout.VERTICAL
     holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
@@ -381,9 +444,11 @@ internal fun DictionaryActivity.showDictionaryHelp() {
     tlp.bottomMargin = dp(8f)
     holder.addView(tabRow, tlp)
     holder.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    val scroll = ScrollView(this)
+    scroll.addView(holder)
     val dialog = AlertDialog.Builder(this)
-        .setTitle(R.string.swipe_help_title)
-        .setView(holder)
+        .setTitle(R.string.dict_name_1)
+        .setView(scroll)
         .setPositiveButton(R.string.macro_help_next, null)
         .setNeutralButton(R.string.macro_help_replay, null)
         .setNegativeButton(R.string.macro_help_close, null)
@@ -398,6 +463,7 @@ internal fun DictionaryActivity.showDictionaryHelp() {
         view.page = page
         val part = if (page >= starts[1]) 1 else 0
         val last = starts[part + 1] - 1
+        dialog.setTitle(if (part == 0) R.string.dict_name_1 else R.string.dict_name_2)
         next.setText(if (page < last) R.string.macro_help_next else R.string.macro_help_finish)
         for ((i, tab) in tabs.withIndex()) {
             val on = i == part

@@ -95,7 +95,7 @@ class AppearanceActivity : SettingsScreen() {
     private var expandedCat = -1
     /** Blok Rychle nastaveni: dotyk jeho radku ukaze nahled i bez otevrene kategorie. */
     private var quickBox: View? = null
-    private var quickPreview = false
+    private var quickPreview = true
     private val catDefs = ArrayList<CatDef>()
     private val catCards = ArrayList<LinearLayout>()
     private val catBodies = ArrayList<LinearLayout>()
@@ -1275,7 +1275,6 @@ repeat(def.levels.size) {
 
     private fun expandCat(index: Int) {
         for (i in catBodies.indices) { if (i != index) collapseCat(i) }
-        quickPreview = false
         expandedCat = index
         animateArrow(index, true)
         paintCatCard(index)
@@ -1317,7 +1316,6 @@ repeat(def.levels.size) {
         catBodies[index].visibility = View.GONE
         animateArrow(index, false)
         if (expandedCat == index) {
-            quickPreview = false
             expandedCat = -1
             autoTestIfNeeded()
         }

@@ -329,7 +329,7 @@ class MacrosActivity : SubScreen() {
             getString(R.string.macro_help_s3), getString(R.string.macro_help_s4), getString(R.string.macro_help_result),
             getString(R.string.macro_help_use), getString(R.string.macro_help_done), getString(R.string.macro_help_label_name),
             getString(R.string.macro_help_label_text), getString(R.string.macro_help_label_cmd), getString(R.string.macro_help_ok),
-            getString(R.string.macro_help_label_msg), getString(R.string.macro_help_chat),
+            getString(R.string.macro_help_label_msg), getString(R.string.macro_help_chat), getString(R.string.macro_help_cmd_hint),
         )
         val view = MacroTutorialView(this, texts, MacroTutorialColors(bg, card, field, text, dim, accent))
         val holder = LinearLayout(this)

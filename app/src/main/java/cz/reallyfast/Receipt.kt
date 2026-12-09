@@ -21,7 +21,11 @@ import android.widget.TextView
 /** Samocinna oprava. `lead` je kus textu pred slovem, `start` jeho zacatek v poli (-1 = nezname). */
 internal class Receipt(val original: String, val fixed: String, var lead: String, var start: Int)
 
-private const val RECEIPT_MS = 5_000L
+private const val RECEIPT_MS = 3_000L
+/** Kolik z vysky stitku vyjede nad hranu klavesnice. */
+private const val RECEIPT_RISE = 0.75f
+private const val RECEIPT_GREEN = 0xFF22C55E.toInt()
+private const val RECEIPT_RED = 0xFFEF4444.toInt()
 private const val RECEIPT_SLIDE_MS = 220L
 /** Jak daleko pred kurzorem se opravene slovo jeste hleda. */
 private const val RECEIPT_WINDOW = 1000
@@ -54,7 +58,7 @@ internal class ReceiptStrip(private val service: KeyboardService) {
         val next = Chip(r, view, Runnable { remove(r) })
         chip = next
         service.handler.postDelayed(next.expire, RECEIPT_MS)
-        box.post { view.animate().translationY(0f).setDuration(slideMs).start() }
+        box.post { view.animate().translationY(chipHeight * (1f - RECEIPT_RISE)).setDuration(slideMs).start() }
     }
 
     /** Stitek zajede dolu a okno se pak zavre. */
@@ -118,8 +122,11 @@ internal class ReceiptStrip(private val service: KeyboardService) {
 
     private fun chipView(r: Receipt): TextView {
         val theme = service.theme
-        val label = SpannableString("${r.fixed} \u2190 ${r.original}")
-        label.setSpan(ForegroundColorSpan(theme.barDim), r.fixed.length, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // Nove slovo zelene, puvodni cervene; pozadi je z poloviny pruhledne, text je vzdy plne videt.
+        val label = SpannableString("${r.fixed} ← ${r.original}")
+        label.setSpan(ForegroundColorSpan(RECEIPT_GREEN), 0, r.fixed.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        label.setSpan(ForegroundColorSpan(theme.barDim), r.fixed.length, r.fixed.length + 3, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        label.setSpan(ForegroundColorSpan(RECEIPT_RED), r.fixed.length + 3, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         val chip = TextView(service)
         chip.text = label
         chip.contentDescription = service.getString(R.string.receipt_undo, r.fixed, r.original)
@@ -131,8 +138,8 @@ internal class ReceiptStrip(private val service: KeyboardService) {
         chip.setPadding(dp(10f), 0, dp(10f), 0)
         chip.background = GradientDrawable().apply {
             cornerRadius = chipHeight / 2f
-            setColor(theme.background)
-            setStroke(dp(1f), theme.divider)
+            setColor((theme.background and 0x00FFFFFF) or 0x80000000.toInt())
+            setStroke(dp(1f), (theme.divider and 0x00FFFFFF) or 0x80000000.toInt())
         }
         chip.setOnClickListener { service.revertReceipt(r) }
         return chip

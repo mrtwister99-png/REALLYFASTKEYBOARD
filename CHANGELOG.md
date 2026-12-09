@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.131 – 2026-12-09
+Náhled klávesnice se ve Vzhledu a rozložení ukáže hned po vstupu, účtenka vyjede jen na tři čtvrtiny, drží 3 s, nové slovo má zeleně a původní červeně na poloprůhledném pozadí, ikony plus a mikrofonu mají silnější linku, ukázky ve Slovníku používají skutečnou klávesnici, lištu a plus a názvy ukázek jsou nahoře v nadpisu okna (Slovník i Swipe); návod k makrům ukazuje, že příkaz může začínat jakkoli.
+
 ## 1.130 – 2026-12-09
 Ve Vzhledu je nahoře samostatně automatické ukládání, pod ním Rychlé nastavení s pěti připravenými styly (fAZT!, Night, Amber, Paper, Sand) a kategorie Základní místo 0. Rychle; náhled bliká i při úpravách v Rychlém nastavení a blikání odpovídá tomu, co se mění.
 
