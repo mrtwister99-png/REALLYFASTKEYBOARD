@@ -20,6 +20,15 @@ import kotlin.math.sin
 private const val FAN_OPEN_MS = 170f
 /** O kolik je vetsi kolecko vybraneho znaku (i se znakem). */
 private const val FAN_SELECTED = 1.5f
+/** Zatazeni vejire; vybrany znak chvili pocka a zatahne se az po ostatnich. */
+private const val FAN_CLOSE_MS = 300f
+private const val FAN_PICKED_WAIT_MS = 330f
+
+/** Pomaly rozjezd i dojezd (hladsi nez smoothstep). */
+private fun fanEase(q: Float): Float {
+    val t = q.coerceIn(0f, 1f)
+    return t * t * t * (t * (t * 6f - 15f) + 10f)
+}
 private const val FAN_A0 = -6f
 private const val FAN_A1 = 78f
 private const val FAN_DEG = 0.017453292f
@@ -62,15 +71,21 @@ internal fun KeyboardView.openFan(k: Key, left: Boolean, chars: String) {
     fanChars = chars
     fanSel = -1
     fanStart = SystemClock.uptimeMillis()
+    fanCloseAt = 0L
     invalidate()
 }
 
-internal fun KeyboardView.closeFan() {
-    if (fanKey != null) {
+/** Zacne zatahovat; `picked` = vybrany znak (-1 = zadny). Kdyz uz se zatahuje, nic nemeni. */
+internal fun KeyboardView.closeFan(picked: Int = -1) {
+    if (fanKey == null || fanCloseAt != 0L) return
+    if (animate) {
+        fanSel = picked
+        fanCloseAt = SystemClock.uptimeMillis()
+    } else {
         fanKey = null
         fanSel = -1
-        invalidate()
     }
+    invalidate()
 }
 
 private fun KeyboardView.fanCount(): Int = fanChars.codePointCount(0, fanChars.length)
@@ -109,49 +124,74 @@ internal fun KeyboardView.finishFan() {
     val sel = fanSel
     val k = fanKey
     if (k != null && sel >= 0 && sel < fanCount()) {
+        // Zatahovani zacit driv, nez napsany znak pripadne prekresli klavesnici.
+        closeFan(sel)
         listener?.onPressFeedback(k)
         listener?.onAltText(fanChar(sel))
+    } else {
+        closeFan()
     }
-    closeFan()
 }
 
 internal fun KeyboardView.drawFan(canvas: Canvas) {
     val k = fanKey ?: return
     val n = fanCount()
     if (n == 0) return
-    val t = ((SystemClock.uptimeMillis() - fanStart) / FAN_OPEN_MS).coerceIn(0f, 1f)
-    val e = t * t * (3f - 2f * t)
+    val now = SystemClock.uptimeMillis()
+    val t = ((now - fanStart) / FAN_OPEN_MS).coerceIn(0f, 1f)
+    val open = t * t * (3f - 2f * t)
+    val closing = fanCloseAt != 0L
+    val since = if (closing) (now - fanCloseAt).toFloat() else 0f
+    val sel = if (fanSel in 0 until n) fanSel else -1
+    if (closing && since >= (if (sel >= 0) FAN_PICKED_WAIT_MS else 0f) + FAN_CLOSE_MS) {
+        fanKey = null
+        fanSel = -1
+        fanCloseAt = 0L
+        return
+    }
     val px = k.vx + k.vw / 2f
     val py = k.y + k.h / 2f
-    val r = fanRadius() * e
     val ir = min(0.504f * unitW, 31.2f * density)
     val textSize = min(ir * 1.1f, 26f * density * fontScale)
     stroke.style = Paint.Style.STROKE
     stroke.strokeWidth = 2f * density
-    stroke.color = theme.accent
     // Vybrany znak se kresli az nakonec, aby jeho zvetsene kolecko lezelo nad sousedy.
-    val sel = if (fanSel in 0 until n) fanSel else -1
     for (j in 0..n) {
         val i = if (j < n) j else sel
         if (i < 0 || (j < n && i == sel)) continue
+        val selected = i == sel
+        // Jak moc uz je tahle polozka zatazena (0 = venku, 1 = pryc).
+        val back = if (closing) fanEase((since - if (selected) FAN_PICKED_WAIT_MS else 0f) / FAN_CLOSE_MS) else 0f
+        if (back >= 1f) continue
+        val out = open * (1f - back)
+        val alpha = (255f * (1f - back * back)).toInt().coerceIn(0, 255)
         val a = (if (n == 1) (FAN_A0 + FAN_A1) / 2f else FAN_A0 + (FAN_A1 - FAN_A0) * i / (n - 1)) * FAN_DEG
+        val r = fanRadius() * out
         val cx = if (fanLeft) px + r * cos(a) else px - r * cos(a)
         val cy = py + r * sin(a)
-        val selected = i == sel
-        val grow = if (selected) FAN_SELECTED else 1f
+        val grow = (if (selected) FAN_SELECTED else 1f) * (1f - 0.45f * back)
         val rr = ir * grow
         if (drawShadow) {
             fill.color = theme.keyShadow
+            fill.alpha = fill.alpha * alpha / 255
             canvas.drawCircle(cx, cy + shadowOffset, rr, fill)
         }
         fill.color = if (selected) theme.accent else theme.popup
+        fill.alpha = alpha
         canvas.drawCircle(cx, cy, rr, fill)
-        if (!selected) canvas.drawCircle(cx, cy, rr, stroke)
+        if (!selected) {
+            stroke.color = theme.accent
+            stroke.alpha = alpha
+            canvas.drawCircle(cx, cy, rr, stroke)
+        }
         textPaint.textSize = textSize * grow
         textPaint.color = if (selected) theme.onAccent else theme.text
+        textPaint.alpha = alpha
         canvas.drawText(fanChar(i), cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
     }
-    if (t < 1f) postInvalidateOnAnimation()
+    fill.alpha = 255
+    textPaint.alpha = 255
+    if (t < 1f || closing) postInvalidateOnAnimation()
 }
 
 // ------------------------------------------------------------------ ukazky (Swipe -> ?)
@@ -185,4 +225,4 @@ fun KeyboardView.demoFanPos(i: Int): Pair<Float, Float>? {
     return (if (fanLeft) px + r * cos(a) else px - r * cos(a)) to (py + r * sin(a))
 }
 
-fun KeyboardView.demoFanClose() = closeFan()
+fun KeyboardView.demoFanClose() = closeFan(fanSel)

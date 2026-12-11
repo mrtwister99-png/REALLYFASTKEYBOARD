@@ -1437,6 +1437,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var fanChars = ""
     internal var fanSel = -1
     internal var fanStart = 0L
+    /** Kdy se vejir zacal zatahovat (0 = je otevreny nebo zavreny). */
+    internal var fanCloseAt = 0L
     internal var menuKey: Key? = null
     internal var menuSel = -1
     /** Nabidka zustala otevrena po zvednuti prstu - polozka se vybere dalsim klepnutim. */

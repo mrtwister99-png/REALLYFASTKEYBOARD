@@ -8,7 +8,7 @@ import android.widget.TextView
 
 // Obsah kategorii a urovni obrazovky Vzhled a rozlozeni.
 
-/** 0. Rychle: styly, jazyk, rada cislic, oddelovac, jemny stin, obrys specialnich, pisma. */
+/** 0. Rychle: styly, jazyk, rada cislic, oddelovac, jemny stin, obrys specialnich, tlacitko maker, pisma. */
 internal fun AppearanceActivity.buildFastLevel(box: LinearLayout) {
     val s = cardBox(box)
     choiceRow(s, R.string.language, "language", listOf("cs", "en", "cs+en"), listOf(getString(R.string.lang_cs), getString(R.string.lang_en), getString(R.string.lang_both)))
@@ -18,6 +18,10 @@ internal fun AppearanceActivity.buildFastLevel(box: LinearLayout) {
     switchRow(s, R.string.key_shadow, "key_shadow", hintRes = R.string.key_shadow_hint,
         blockedMessage = { if (RustBridge.settings.customKey.isEmpty()) R.string.key_shadow_needs_color else 0 })
     switchRow(s, R.string.special_outline, "special_outline", hintRes = R.string.special_outline_hint)
+    val places = listOf("left", "right", "hidden")
+    val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right), getString(R.string.key_place_hidden))
+    choiceRow(s, R.string.macro_key_label, "macro_key", places, placeLabels)
+    hintText(s, getString(R.string.bottom_row_hint))
     fontRow(s, R.string.key_font_label)
 }
 
@@ -32,7 +36,7 @@ internal fun AppearanceActivity.buildLayoutDims(box: LinearLayout) {
     sliderRow(s, R.string.hint_size, "hint_percent", 60, 180, 1) { getString(R.string.unit_percent, it) }
 }
 
-/** 1. II. Mezery, tloustka pisma a tlacitko maker. */
+/** 1. II. Mezery a tloustka pisma. */
 internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
     val s = section(box, getString(R.string.sec_layout_gaps))
     sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
@@ -42,10 +46,6 @@ internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
     sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, weights) { it.toString() }
     sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, weights) { it.toString() }
     hintText(s, getString(R.string.weight_fonts_hint))
-    val places = listOf("left", "right", "hidden")
-    val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right), getString(R.string.key_place_hidden))
-    choiceRow(s, R.string.macro_key_label, "macro_key", places, placeLabels)
-    hintText(s, getString(R.string.bottom_row_hint))
 }
 
 /** 1. III. Poloha: znaku, napovedy a radku. */

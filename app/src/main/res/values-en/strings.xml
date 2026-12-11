@@ -269,7 +269,7 @@
     <string name="appearance_open">Appearance and layout</string>
     <string name="typing_open">Typing</string>
     <string name="sec_keys">Key editing</string>
-    <string name="macro_key_label">Macro key</string>
+    <string name="macro_key_label">Macro key + emoji</string>
     <string name="key_place_left">Left</string>
     <string name="key_place_right">Right of space</string>
     <string name="key_place_hidden">Hide</string>

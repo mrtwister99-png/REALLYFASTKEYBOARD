@@ -269,7 +269,7 @@
     <string name="appearance_open">Vzhled a rozložení</string>
     <string name="typing_open">Psaní</string>
     <string name="sec_keys">Úprava kláves</string>
-    <string name="macro_key_label">Tlačítko maker</string>
+    <string name="macro_key_label">Tlačítko maker + smajlíci</string>
     <string name="key_place_left">Vlevo</string>
     <string name="key_place_right">Vpravo od mezerníku</string>
     <string name="key_place_hidden">Skrýt</string>

@@ -216,7 +216,6 @@ internal fun KeyboardService.expandShortcut(ic: InputConnection): Boolean {
     ic.deleteSurroundingText(token.length, 0)
     ic.commitText(fillPlaceholders(text) + " ", 1)
     ic.endBatchEdit()
-    if (Lantern.echoed(this, ic.getTextBeforeCursor(16, 0)?.toString() ?: "")) openScreen(AppearanceActivity::class.java)
     return true
 }
 

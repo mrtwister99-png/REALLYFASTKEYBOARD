@@ -66,7 +66,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | rychlý švih dolů | schová klávesnici |
 | dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Swipe → ? → IV*) |
 
-Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše.
+Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše; po puštění se vějíř plynule zatáhne a vybraný znak zmizí jako poslední.
 
 ## 6. Schránka a emoji
 
@@ -109,8 +109,8 @@ Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod n�
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
 - Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
-- **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů.
-- **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic, tlačítko maker; III poloha znaku, poloha nápovědy a posun řad.
+- **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo, vpravo, skryté) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů.
+- **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic; III poloha znaku, poloha nápovědy a posun řad.
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
 - **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu. *Efekt při klepnutí* otevře okno se seznamem efektů vlevo a ukázkou vybraného na třech klávesách vpravo.
 - **Swipe**: nahoře vybereš **Ocas**, **Stopu** nebo **Úspěšné slovo** a pod výběrem běží ukázka právě té části. Každá má tři úrovně:

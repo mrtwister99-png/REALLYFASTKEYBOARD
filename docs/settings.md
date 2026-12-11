@@ -18,7 +18,7 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `layout` | `qwertz` | `qwertz`, `qwerty` | Rozložení písmen. | Vzhled → Základní |
 | `show_number_row` | `true` | zap / vyp | Řada čísel nad písmeny. | Vzhled → Rychlé nastavení |
 | `number_divider` | `true` | zap / vyp | Čára mezi řadou čísel a písmeny (jen když je řada čísel zapnutá). | Vzhled → Základní |
-| `macro_key` | `right` | `left`, `right`, `hidden` | Kde je ve spodní řadě tlačítko maker (výchozí vpravo vedle mezerníku); podržením otevře emoji (emoji jsou jen tady; podržení ?123 nabízí schránku a nastavení). Skryté: makra jsou v nastavení a emoji nejdou otevřít. | Velikosti a pozice → IIII |
+| `macro_key` | `right` | `left`, `right`, `hidden` | Kde je ve spodní řadě tlačítko maker (výchozí vpravo vedle mezerníku); podržením otevře emoji (emoji jsou jen tady; podržení ?123 nabízí schránku a nastavení). Skryté: makra jsou v nastavení a emoji nejdou otevřít. | Vzhled → Základní |
 
 ## Psaní a tah
 

@@ -851,6 +851,7 @@ abstract class SettingsScreen : BaseScreen() {
                     onSettingTouched("preset", col)
                     return@setOnClickListener
                 }
+                val before = RustBridge.settings.json
                 val j = RustBridge.settings.edit()
                 j.put("theme", "custom")
                 j.put("accent_color", p.accent)
@@ -865,6 +866,7 @@ abstract class SettingsScreen : BaseScreen() {
                 j.put("glow_color", p.accent)
                 for (k in arrayOf("neon_color2", "glow_color2", "trail_color", "trail_color2")) j.put(k, "")
                 RustBridge.setSettings(j)
+                Lantern.chose(this, p.name, before, RustBridge.settings.json)
                 onSettingTouched("preset", col)
             }
             val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)

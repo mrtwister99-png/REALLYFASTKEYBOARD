@@ -152,6 +152,7 @@ class DictionaryActivity : SubScreen() {
             val w = word.text.toString().trim()
             if (w.isNotEmpty()) {
                 if (RustBridge.addUserWord(w)) {
+                    Lantern.jotted(this, w)
                     word.setText("")
                     refresh()
                     vibrateSaved()

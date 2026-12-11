@@ -12,6 +12,7 @@ class LanternTest {
         override var rank = 0
         override var lit = false
         override var ash = ""
+        override var note = ""
     }
 
     private var finishedCount = 0
@@ -19,7 +20,8 @@ class LanternTest {
     private val walk = Lantern.Walk(store) { finishedCount++ }
 
     private fun base() = JSONObject()
-        .put("key_map", JSONObject()).put("trail_width_dp", 4).put("tap_text_color2", "").put("digit_text_color", "")
+        .put("accent_color", "#006CFF").put("passed_text_color2", "").put("gesture_swipe_up_caps", true)
+        .put("voice_input", false).put("style_slots", "puvodni")
 
     private var cur = base()
 
@@ -29,73 +31,77 @@ class LanternTest {
         cur = to
     }
 
+    private fun preset(name: String) {
+        val to = JSONObject(cur.toString()).put("accent_color", "#F59E0B")
+        walk.moved(cur, to)
+        walk.chose(name, cur, to)
+        cur = to
+    }
+
     private fun steps(n: Int) {
         val all = listOf<() -> Unit>(
-            { change("key_map", JSONObject().put("%", "?").put("?", "%")) },
-            { change("trail_width_dp", 10) },
+            { preset("Amber") },
+            { change("passed_text_color2", "#000000") },
             { walk.face() },
-            { change("tap_text_color2", "#0E009A") },
-            { change("digit_text_color", "#010000") },
-            { walk.jotted("Downgrade", "Jopryne", "/ok") },
-            { walk.echoed("jopryne jopryne ") },
+            { change("gesture_swipe_up_caps", false) },
+            { walk.jotted("Krucinálečníčeček") },
+            { walk.face() },
+            { change("voice_input", true) },
+            { walk.face() },
         )
         for (i in 0 until n) all[i]()
     }
 
     @Test
     fun fullWalkFinishesOnce() {
-        steps(6)
-        assertEquals(6, store.rank)
+        steps(7)
+        assertEquals(7, store.rank)
         assertFalse(store.lit)
-        assertTrue(walk.echoed("jopryne jopryne "))
+        assertTrue(walk.face())
         assertTrue(store.lit)
         assertEquals(1, finishedCount)
-        assertFalse(walk.echoed("jopryne jopryne "))
+        assertFalse(walk.face())
     }
 
     @Test
     fun eventsOutOfOrderAreIgnored() {
-        walk.face()
-        walk.jotted("downgrade", "jopryne", "/ok")
-        assertFalse(walk.echoed("jopryne jopryne"))
-        assertEquals(0, store.rank)
-        change("trail_width_dp", 10)
-        assertEquals(0, store.rank)
-    }
-
-    @Test
-    fun changingAnEarlierValueRestarts() {
-        steps(4)
-        assertEquals(4, store.rank)
-        change("trail_width_dp", 4)
+        assertFalse(walk.face())
+        walk.jotted("krucinálečníčeček")
+        change("voice_input", true)
+        change("passed_text_color2", "#000000")
+        preset("Paper")
         assertEquals(0, store.rank)
     }
 
     @Test
     fun wrongValuesDoNotAdvance() {
-        steps(3)
-        change("tap_text_color2", "#0E009B")
-        walk.jotted("downgrade", "jine", "/ok")
-        assertEquals(3, store.rank)
+        steps(1)
+        change("passed_text_color2", "#000001")
+        assertFalse(walk.face())
+        assertEquals(1, store.rank)
+        change("passed_text_color2", "#000000")
+        assertEquals(2, store.rank)
         steps(0)
-        change("tap_text_color2", "#0E009A")
-        assertEquals(4, store.rank)
+        walk.face()
+        change("voice_input", true)
+        walk.jotted("jine")
+        assertEquals(3, store.rank)
     }
 
     @Test
-    fun oneEchoIsNotEnough() {
-        steps(6)
-        assertFalse(walk.echoed("ahoj jopryne "))
-        assertEquals(6, store.rank)
+    fun firstStepStartsOver() {
+        steps(4)
+        assertEquals(4, store.rank)
+        preset("Amber")
+        assertEquals(1, store.rank)
     }
 
     @Test
     fun restoreReturnsPreviousValues() {
-        steps(7)
+        steps(8)
+        assertEquals("Krucinálečníčeček", store.note)
         Lantern.Walk.restore(cur, store.ash)
-        assertEquals(4, cur.getInt("trail_width_dp"))
-        assertEquals("", cur.getString("tap_text_color2"))
-        assertEquals("", cur.getString("digit_text_color"))
-        assertEquals(0, cur.getJSONObject("key_map").length())
+        val was = base()
+        for (k in was.keys()) assertEquals(k, was.get(k).toString(), cur.get(k).toString())
     }
 }

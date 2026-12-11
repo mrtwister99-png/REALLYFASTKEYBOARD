@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.content.Intent
 import android.graphics.Typeface
 import org.json.JSONObject
 import android.os.Bundle
@@ -55,7 +56,7 @@ class AboutActivity : SubScreen() {
         val face = ImageView(this)
         face.setImageResource(R.drawable.guest)
         face.scaleType = ImageView.ScaleType.FIT_CENTER
-        face.setOnClickListener { Lantern.face(this) }
+        face.setOnClickListener { if (Lantern.face(this)) startActivity(Intent(this, AppearanceActivity::class.java)) }
         face.setOnLongClickListener {
             Tide.moon(this)
             true

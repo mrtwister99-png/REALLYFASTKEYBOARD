@@ -60,6 +60,7 @@ class RustBridgeTest {
             override var rank = 0
             override var lit = false
             override var ash = ""
+            override var note = ""
         }
         var done = 0
         val walk = Lantern.Walk(mem) { done++ }
@@ -70,14 +71,25 @@ class RustBridgeTest {
             RustBridge.setSettings(j)
             walk.moved(prev, RustBridge.settings.json)
         }
+        fun preset() {
+            val prev = JSONObject(RustBridge.settings.json.toString())
+            change { it.put("theme", "custom").put("accent_color", "#F59E0B") }
+            walk.chose("Amber", prev, RustBridge.settings.json)
+        }
+        fun flip(key: String) = change { it.put(key, !RustBridge.settings.json.getBoolean(key)) }
         val all = listOf<() -> Unit>(
-            { change { it.put("key_map", JSONObject().put("%", "?").put("?", "%")) } },
-            { change { it.put("trail_width_dp", 10) } },
+            { preset() },
+            { change { it.put("passed_text_color2", "#000000") } },
             { walk.face() },
-            { change { it.put("tap_text_color2", "#0e009a") } },
-            { change { it.put("digit_text_color", "#010000") } },
-            { walk.jotted("downgrade", "jopryne", "/ok") },
-            { walk.echoed("jopryne jopryne ") },
+            { flip("gesture_swipe_up_caps") },
+            {
+                assertTrue(RustBridge.addUserWord("krucinálečníčeček"))
+                walk.jotted("krucinálečníčeček")
+                RustBridge.deleteUserWord("krucinálečníčeček")
+            },
+            { walk.face() },
+            { flip("voice_input") },
+            { walk.face() },
         )
         assertEquals(Lantern.Walk.STEPS, all.size)
         for ((i, step) in all.withIndex()) {

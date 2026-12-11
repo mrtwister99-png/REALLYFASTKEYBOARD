@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.151 – 2026-12-11
+Tlačítko maker + smajlíci je nově ve Vzhledu v kategorii Základní nad písmem a vějíř znaků se po puštění plynule zatáhne (po výběru nejdřív ostatní znaky a chvíli po nich vybraný).
+
 ## 1.150 – 2026-12-11
 V náhledu v Po klepnutí a Swipe jezdí bod (přijede zleva, klepne nebo drží a táhne) a další kolo začne až po doběhnutí animací, vybraný znak ve vějíři má větší kolečko, angličtina používá jednotně americký pravopis a z projektu zmizely dva historické dokumenty a pět nepoužitých textů.
 
