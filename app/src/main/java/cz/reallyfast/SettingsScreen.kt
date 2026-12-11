@@ -726,6 +726,21 @@ abstract class SettingsScreen : BaseScreen() {
         val bottom = LinearLayout(this)
         bottom.gravity = Gravity.CENTER_VERTICAL
         bottom.addView(hex, LinearLayout.LayoutParams(dp(130f), ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Kopirovani kodu jednim klepnutim.
+        val copy = android.widget.ImageView(this)
+        copy.setImageResource(R.drawable.ic_copy)
+        copy.setColorFilter(text)
+        copy.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+        copy.contentDescription = getString(R.string.color_copy)
+        copy.setOnClickListener {
+            val value = hex.text.toString()
+            val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.color_hex), value))
+            Toast.makeText(this, getString(R.string.color_copied, value), Toast.LENGTH_SHORT).show()
+        }
+        val clp = LinearLayout.LayoutParams(dp(44f), dp(44f))
+        clp.leftMargin = dp(4f)
+        bottom.addView(copy, clp)
         bottom.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         dialogButton(bottom, getString(R.string.color_done), accent, true) {
             confirmed = true

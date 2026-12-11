@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.153 – 2026-12-11
+Záloha má tlačítko Zálohovat vše a nový postup (heslo ano / ne, heslo s okem pro zobrazení, 12 slov, kontrola tří, potvrzení), tlačítko se záložními slovy zmizelo a u každého výběru barvy jde kód barvy zkopírovat jedním klepnutím.
+
 ## 1.152 – 2026-12-11
 Nová záloha: vybíráš, co uložit, citlivé části jsou vždy šifrované a otevře je heslo (s ukazatelem síly, Argon2id) nebo 12 záložních slov, před obnovou je náhled se zvýrazněnými odkazy, import jde vrátit a soubor sám nikdy nezapne diktování přes službu telefonu; model pro offline diktování se přijme jen se správným otiskem souboru.
 

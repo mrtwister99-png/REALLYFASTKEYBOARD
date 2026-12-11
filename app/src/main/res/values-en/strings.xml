@@ -201,11 +201,11 @@
     <string name="dictionary_show_more">Showing the first %1$d words</string>
 
     <string name="backup_open">Backup and restore</string>
-    <string name="backup_how">How it works: “Save” asks what the file should contain. Settings and appearance stay readable; the dictionary, swipes, pinned clipboard, voice commands and macros are always encrypted. You open them with a password or with 12 words. “Restore” first shows what the file brings, and the import can be undone.</string>
+    <string name="backup_how">How it works: “Back up everything” saves it all, “Save selected only” first asks what. With a password the sensitive parts (dictionary, swipes, pinned clipboard, voice commands, macros) are encrypted and you open them with the password or the 12 words. Without a password only settings and appearance are saved. “Restore” first shows what the file brings, and the import can be undone.</string>
     <string name="backup_privacy">No data goes anywhere: the keyboard has no internet access and you save and load the file yourself, wherever you want. The password is never stored.</string>
-    <string name="backup_export">Save a backup (export)</string>
+    <string name="backup_export">Save selected only</string>
     <string name="backup_import">Restore from a backup (import)</string>
-    <string name="backup_exported">Backup saved</string>
+    <string name="backup_exported">Backed up successfully</string>
     <string name="backup_export_failed">Could not save the backup</string>
     <string name="backup_restore">Restore</string>
     <string name="backup_restored">Restored. Words imported: %1$d</string>
@@ -594,7 +594,7 @@
     <string name="voice_engine_offline">Offline model on the phone</string>
     <string name="voice_engine_offline_hint">Audio stays on the phone. You download the model yourself; text appears after you stop speaking.</string>
     <string name="voice_engine_system">Phone service (Google)</string>
-    <string name="voice_engine_system_hint">Note: audio is processed by a service on the phone, which may send it over the internet.</string>
+    <string name="voice_engine_system_hint">Careful: audio is processed by a service on the phone, which may send it to the internet. You turn it on at your own risk.</string>
     <string name="sec_voice_controls">Controls</string>
     <string name="sec_voice_model">Offline model</string>
     <string name="voice_model_none">No model loaded yet.</string>
@@ -753,14 +753,12 @@
     <string name="pw_ok">Good</string>
     <string name="pw_strong">Strong</string>
     <string name="pw_refused">The password is too weak: at least 10 characters and nothing common</string>
-    <string name="words_show">My backup words</string>
     <string name="words_title">12 backup words</string>
     <string name="words_info">Write them on paper and keep it safe. They open every backup of yours, even if you forget the password. Whoever has them and your file can read it. Do not photograph them.</string>
     <string name="words_written">I wrote them down</string>
     <string name="words_check">Check your copy</string>
     <string name="words_number">Word number %1$d</string>
     <string name="words_wrong">That does not match, check your copy</string>
-    <string name="words_saved">These words apply to further backups</string>
     <string name="words_new">Create new ones</string>
     <string name="words_new_confirm">Create new words? Earlier backups open only with the old words or the password, so keep the old paper.</string>
     <string name="words_enter">Type the 12 words separated by spaces</string>
@@ -780,4 +778,17 @@
     <string name="preview_empty">The file is empty</string>
     <string name="preview_links">Careful: the backup contains links or e-mails (%1$d). Check them, especially if the file is not yours.</string>
     <string name="voice_model_unknown">The file does not match the base or small model from the download page (checksum differs). Download it again with the button above.</string>
+    <string name="backup_all">Back up everything</string>
+    <string name="backup_add_password">Add a password?</string>
+    <string name="backup_add_password_info">With a password the dictionary, swipes, clipboard, commands and macros are saved too, all encrypted. Without it only settings and appearance are saved.</string>
+    <string name="backup_password_needed">The selected parts are sensitive and are only saved encrypted, so they need a password.</string>
+    <string name="backup_with_password">With a password</string>
+    <string name="backup_without_password">No password</string>
+    <string name="backup_done_sealed">The backup is saved with everything selected. Open it with the password or your 12 words.</string>
+    <string name="backup_done_plain">Settings and appearance saved without a password. The dictionary, swipes, clipboard, commands and macros are not in the file.</string>
+    <string name="words_info_again">The same words as for the previous backup. Check that you still have them on paper.</string>
+    <string name="words_back">Back to the words</string>
+    <string name="pw_show">Show password (hold)</string>
+    <string name="color_copy">Copy the color code</string>
+    <string name="color_copied">Copied: %1$s</string>
 </resources>

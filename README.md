@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.152** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 269 testy Rustu
+**Stav:** verze **1.153** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 269 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -213,7 +213,7 @@ změřené nejsou.
 
 ### Záloha a obnova
 
-Hlavní obrazovka → **Záloha a obnovení** → *Uložit zálohu (export)*. Uživatel vybere části; nastavení a vzhled zůstávají čitelné, slovník
+Hlavní obrazovka → **Záloha a obnovení** → *Zálohovat vše* nebo *Uložit jen vybrané*. Bez hesla se uloží jen nastavení a vzhled (čitelné); slovník
 s opravami, tahy, **připnuté** položky schránky, hlasové povely a makra se **vždy šifrují** (AES-256-GCM). Data zamyká náhodný klíč, který je
 v souboru dvakrát: pod heslem (Argon2id, 32 MiB, 3 průchody) a pod 12 slovy, vytvořenými jednou na telefon. Nepřipnutá historie schránky
 a nedávná emoji se do zálohy **nedávají**. Před obnovou se ukáže náhled a poslední import jde vrátit. Formát popisuje

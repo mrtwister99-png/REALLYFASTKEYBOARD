@@ -197,11 +197,11 @@
     <string name="dictionary_show_more">Zobrazeno prvních %1$d slov</string>
 
     <string name="backup_open">Záloha a obnovení</string>
-    <string name="backup_how">Jak to funguje: „Uložit“ se zeptá, co má v souboru být. Nastavení a vzhled zůstanou čitelné; slovník, tahy, připnutá schránka, hlasové povely a makra se vždy zašifrují. Otevřeš je heslem, nebo 12 slovy. „Obnovit“ nejdřív ukáže, co soubor přinese, a import jde potom vrátit.</string>
+    <string name="backup_how">Jak to funguje: „Zálohovat vše“ uloží všechno, „Uložit jen vybrané“ se nejdřív zeptá co. S heslem se citlivé části (slovník, tahy, připnutá schránka, hlasové povely, makra) zašifrují a otevřeš je heslem, nebo 12 slovy. Bez hesla se uloží jen nastavení a vzhled. „Obnovit“ nejdřív ukáže, co soubor přinese, a import jde potom vrátit.</string>
     <string name="backup_privacy">Žádná data nikam neodcházejí: klávesnice nemá přístup k internetu a soubor ukládáš a načítáš sám, kam chceš. Heslo se nikde neukládá.</string>
-    <string name="backup_export">Uložit zálohu (export)</string>
+    <string name="backup_export">Uložit jen vybrané</string>
     <string name="backup_import">Obnovit ze zálohy (import)</string>
-    <string name="backup_exported">Záloha uložena</string>
+    <string name="backup_exported">Úspěšně zálohováno</string>
     <string name="backup_export_failed">Zálohu se nepodařilo uložit</string>
     <string name="backup_restore">Obnovit</string>
     <string name="backup_restored">Obnoveno, přijatých slov: %1$d</string>
@@ -596,7 +596,7 @@
     <string name="voice_engine_offline">Offline model v telefonu</string>
     <string name="voice_engine_offline_hint">Zvuk zůstává v telefonu. Model si stáhneš sám; text se objeví až po domluvení.</string>
     <string name="voice_engine_system">Služba telefonu (Google)</string>
-    <string name="voice_engine_system_hint">Pozor: zvuk zpracovává služba v telefonu a může ho posílat na internet.</string>
+    <string name="voice_engine_system_hint">Pozor: zvuk zpracovává služba v telefonu a může ho posílat na internet. Zapínáš si ji na vlastní riziko.</string>
     <string name="sec_voice_controls">Ovládání</string>
     <string name="sec_voice_model">Offline model</string>
     <string name="voice_model_none">Model zatím není načtený.</string>
@@ -755,14 +755,12 @@
     <string name="pw_ok">Dobré</string>
     <string name="pw_strong">Silné</string>
     <string name="pw_refused">Heslo je moc slabé: aspoň 10 znaků a nic běžného</string>
-    <string name="words_show">Moje záložní slova</string>
     <string name="words_title">12 záložních slov</string>
     <string name="words_info">Opiš si je na papír a schovej. Otevřou každou tvoji zálohu, i když zapomeneš heslo. Kdo je má a má tvůj soubor, přečte ho. Nefoť je.</string>
     <string name="words_written">Mám opsáno</string>
     <string name="words_check">Kontrola opisu</string>
     <string name="words_number">Slovo číslo %1$d</string>
     <string name="words_wrong">Nesedí, zkontroluj opis</string>
-    <string name="words_saved">Slova platí pro další zálohy</string>
     <string name="words_new">Vytvořit nová</string>
     <string name="words_new_confirm">Vytvořit nová slova? Dřívější zálohy půjdou otevřít jen starými slovy nebo heslem, starý papírek si proto nech.</string>
     <string name="words_enter">Napiš 12 slov oddělených mezerou</string>
@@ -782,4 +780,17 @@
     <string name="preview_empty">Soubor je prázdný</string>
     <string name="preview_links">Pozor: v záloze jsou odkazy nebo e-maily (%1$d). Zkontroluj je, hlavně když soubor není od tebe.</string>
     <string name="voice_model_unknown">Soubor neodpovídá modelu base ani small ze stránky ke stažení (otisk nesedí). Stáhni ho znovu tlačítkem výše.</string>
+    <string name="backup_all">Zálohovat vše</string>
+    <string name="backup_add_password">Přidat heslo?</string>
+    <string name="backup_add_password_info">S heslem se uloží i slovník, tahy, schránka, povely a makra, vše zašifrované. Bez hesla se uloží jen nastavení a vzhled.</string>
+    <string name="backup_password_needed">Vybrané části jsou citlivé a ukládají se jen zašifrované, proto potřebují heslo.</string>
+    <string name="backup_with_password">S heslem</string>
+    <string name="backup_without_password">Bez hesla</string>
+    <string name="backup_done_sealed">Záloha je uložená se vším vybraným. Otevřeš ji heslem, nebo svými 12 slovy.</string>
+    <string name="backup_done_plain">Uloženo nastavení a vzhled, bez hesla. Slovník, tahy, schránka, povely ani makra v souboru nejsou.</string>
+    <string name="words_info_again">Stejná slova jako u minulé zálohy. Zkontroluj, že je pořád máš na papíře.</string>
+    <string name="words_back">Zpět ke slovům</string>
+    <string name="pw_show">Zobrazit heslo (drž)</string>
+    <string name="color_copy">Kopírovat kód barvy</string>
+    <string name="color_copied">Zkopírováno: %1$s</string>
 </resources>

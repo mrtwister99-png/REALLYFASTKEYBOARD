@@ -145,9 +145,11 @@ Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zep
 
 Hlavní obrazovka → **Záloha a obnovení**:
 
-- **Uložit zálohu (export)** se nejdřív zeptá, co v souboru má být. *Nastavení a vzhled* zůstanou čitelné. *Slovník a opravy*, *Tahy a přizpůsobení*, *Připnutá schránka*, *Hlasové povely* a *Makra* se **vždy šifrují**.
-- **Heslo** zadáváš dvakrát a pod ním je vidět jeho síla. Musí mít aspoň 10 znaků a nesmí být běžné. Nikde se neukládá.
-- **12 záložních slov** vznikne jednou, při první šifrované záloze. Opiš si je na papír; aplikace si tři z nich ověří. Platí pro všechny další zálohy z telefonu a otevřou je i bez hesla. Znovu je zobrazíš (nebo vytvoříš nová) tlačítkem *Moje záložní slova*. Obrazovku se slovy a heslem nejde vyfotit snímkem.
+- **Zálohovat vše** uloží všechno; **Uložit jen vybrané** se nejdřív zeptá, co v souboru má být.
+- Potom volíš **heslo ano / ne**. *Bez hesla* se uloží jen nastavení a vzhled (čitelné). *S heslem* i slovník a opravy, tahy, připnutá schránka, hlasové povely a makra, vše **zašifrované**.
+- **Heslo** zadáváš dvakrát, pod ním je vidět jeho síla (aspoň 10 znaků, nic běžného) a oko vpravo ho ukáže, dokud ho držíš. Nikde se neukládá.
+- Po hesle se ukáže **12 záložních slov**. Opiš si je na papír; aplikace si tři náhodná ověří. Při dalších zálohách jsou stejná (jde zvolit *Vytvořit nová*) a otevřou je i bez hesla. Obrazovku se slovy a heslem nejde vyfotit snímkem.
+- Nakonec vybereš, kam soubor uložit, a aplikace potvrdí **Úspěšně zálohováno**.
 - **Obnovit ze zálohy (import)** odemkne soubor heslem, nebo 12 slovy, a **ukáže, co přinese**: makra, povely, opravy a připnuté texty celé, odkazy a e-maily oranžově. Teprve po potvrzení se nastavení přepíše a ostatní se sloučí. Soubor, který někdo upravil, aplikace odmítne otevřít.
 - **Vrátit poslední import** vrátí stav těsně před ním (i smaže, co jsi od té doby přidal).
 - Import sám nikdy nezapne diktování přes službu telefonu.

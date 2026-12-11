@@ -17,12 +17,14 @@ class BackupActivity : SubScreen() {
 
     /** Pripraveny obsah zalohy, ktery ceka na vybrani souboru. */
     private var pendingOutput: String? = null
+    private var pendingSealed = false
     private var undoButton: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUp(R.string.backup_open)
         val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
+        buttonRow(box, getString(R.string.backup_all), accent) { prepareExport(SealedBackup.PARTS.keys) }
         buttonRow(box, getString(R.string.backup_export), accent) { chooseParts() }
         buttonRow(box, getString(R.string.backup_import), accent) {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -30,7 +32,6 @@ class BackupActivity : SubScreen() {
             i.type = "*/*"
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
         }
-        buttonRow(box, getString(R.string.words_show), accent) { showMyWords() }
         undoButton = buttonRow(box, getString(R.string.backup_undo), danger) { askUndo() }
         paintUndo()
 
@@ -100,7 +101,11 @@ class BackupActivity : SubScreen() {
     private fun writeBackup(uri: android.net.Uri, text: String) {
         try {
             contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-            Toast.makeText(this, R.string.backup_exported, Toast.LENGTH_SHORT).show()
+            AlertDialog.Builder(this)
+                .setTitle(R.string.backup_exported)
+                .setMessage(if (pendingSealed) R.string.backup_done_sealed else R.string.backup_done_plain)
+                .setPositiveButton(R.string.notice_ok, null)
+                .show()
         } catch (_: Throwable) {
             Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
         }
@@ -118,6 +123,30 @@ class BackupActivity : SubScreen() {
     private fun passwordField(hint: String): android.widget.EditText = input(hint).apply {
         inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
         transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
+    }
+
+    /** Pole s heslem a vpravo oko: heslo je citelne jen po dobu, kdy ho prst drzi. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun withEye(field: android.widget.EditText): LinearLayout {
+        val row = LinearLayout(this)
+        row.gravity = android.view.Gravity.CENTER_VERTICAL
+        row.addView(field, LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val eye = label("\uD83D\uDC41", 20f)
+        eye.gravity = android.view.Gravity.CENTER
+        eye.contentDescription = getString(R.string.pw_show)
+        eye.setOnTouchListener { v, e ->
+            val shown = when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> true
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> false
+                else -> return@setOnTouchListener true
+            }
+            field.transformationMethod = if (shown) null else android.text.method.PasswordTransformationMethod.getInstance()
+            field.setSelection(field.text.length)
+            v.alpha = if (shown) 0.5f else 1f
+            true
+        }
+        row.addView(eye, LinearLayout.LayoutParams(dp(48f), dp(48f)))
+        return row
     }
 
     private fun dialogColumn(vararg views: android.view.View): LinearLayout {
@@ -174,6 +203,7 @@ class BackupActivity : SubScreen() {
             .show()
     }
 
+    /** Postup: heslo (ano / ne), heslo s ukazatelem sily, 12 slov, kontrola tri z nich, soubor, potvrzeni. */
     private fun prepareExport(parts: Set<String>) {
         if (parts.isEmpty()) {
             Toast.makeText(this, R.string.backup_nothing, Toast.LENGTH_SHORT).show()
@@ -181,11 +211,27 @@ class BackupActivity : SubScreen() {
         }
         val selected = SealedBackup.select(RustBridge.exportBackup(), parts)
         if (!SealedBackup.hasSealable(selected)) {
-            saveTo(selected)
+            saveTo(selected, sealed = false)
             return
         }
-        withWords { words ->
-            askPassword { password ->
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.backup_add_password)
+            .setMessage(if ("settings" in parts) R.string.backup_add_password_info else R.string.backup_password_needed)
+            .setPositiveButton(R.string.backup_with_password) { _, _ -> sealAndSave(selected) }
+            .setNeutralButton(R.string.cancel, null)
+        // Citlive casti se bez hesla neukladaji: zbyva jen nastaveni a vzhled.
+        if ("settings" in parts) {
+            dialog.setNegativeButton(R.string.backup_without_password) { _, _ ->
+                saveTo(SealedBackup.select(selected, setOf("settings")), sealed = false)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun sealAndSave(selected: String) {
+        askPassword { password ->
+            val stored = WordsVault.load(this)
+            showWords(stored ?: newEntropy(), known = stored != null) { words ->
                 inBackground({
                     try {
                         SealedBackup.seal(selected, password, words, RustBridge::backupKey)
@@ -193,14 +239,16 @@ class BackupActivity : SubScreen() {
                         password.fill(' ')
                     }
                 }) { sealed ->
-                    if (sealed == null) Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show() else saveTo(sealed)
+                    if (sealed == null) Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+                    else saveTo(sealed, sealed = true)
                 }
             }
         }
     }
 
-    private fun saveTo(output: String) {
+    private fun saveTo(output: String, sealed: Boolean) {
         pendingOutput = output
+        pendingSealed = sealed
         val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
         i.addCategory(Intent.CATEGORY_OPENABLE)
         i.type = "application/json"
@@ -236,7 +284,7 @@ class BackupActivity : SubScreen() {
         val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.backup_seal_title)
             .setMessage(R.string.backup_seal_info)
-            .setView(dialogColumn(p1, bar, verdict, p2))
+            .setView(dialogColumn(withEye(p1), bar, verdict, withEye(p2)))
             .setPositiveButton(R.string.backup_seal_yes, null)
             .setNegativeButton(R.string.cancel, null)
             .create()
@@ -261,11 +309,7 @@ class BackupActivity : SubScreen() {
 
     // ------------------------------------------------------------------ 12 slov
 
-    /** Pokracuje se slovy z telefonu; kdyz jeste nejsou, nejdriv se vytvori a overi. */
-    private fun withWords(next: (ByteArray) -> Unit) {
-        val have = WordsVault.load(this)
-        if (have != null) next(have) else createWords(next)
-    }
+    private fun newEntropy(): ByteArray = ByteArray(RecoveryWords.ENTROPY_BYTES).also { java.security.SecureRandom().nextBytes(it) }
 
     private fun numbered(words: List<String>): TextView {
         val view = label(words.mapIndexed { i, w -> "${i + 1}.  $w" }.joinToString("\n"), 17f)
@@ -276,28 +320,35 @@ class BackupActivity : SubScreen() {
 
     private fun scrollOf(view: android.view.View): android.widget.ScrollView = android.widget.ScrollView(this).apply { addView(view) }
 
-    private fun createWords(next: (ByteArray) -> Unit) {
-        val entropy = ByteArray(RecoveryWords.ENTROPY_BYTES).also { java.security.SecureRandom().nextBytes(it) }
+    /** Ukaze 12 slov (`known` = telefon uz je ma, pri minulych zalohach stejna) a pak si je overi. */
+    private fun showWords(entropy: ByteArray, known: Boolean, next: (ByteArray) -> Unit) {
         val words = RecoveryWords.encode(entropy, RecoveryWords.load(this))
-        val dlg = AlertDialog.Builder(this)
+        val info = label(getString(if (known) R.string.words_info_again else R.string.words_info), 14f, dim)
+        val builder = AlertDialog.Builder(this)
             .setTitle(R.string.words_title)
-            .setView(scrollOf(dialogColumn(label(getString(R.string.words_info), 14f, dim), numbered(words))))
-            .setPositiveButton(R.string.words_written) { _, _ -> checkWords(entropy, words, next) }
+            .setView(scrollOf(dialogColumn(info, numbered(words))))
+            .setPositiveButton(R.string.words_written) { _, _ -> checkWords(entropy, words, known, next) }
             .setNegativeButton(R.string.cancel, null)
             .setCancelable(false)
-            .create()
+        if (known) {
+            builder.setNeutralButton(R.string.words_new) { _, _ ->
+                confirmDanger(getString(R.string.words_new_confirm), getString(R.string.words_new)) { showWords(newEntropy(), known = false, next = next) }
+            }
+        }
+        val dlg = builder.create()
         secure(dlg)
         dlg.show()
     }
 
     /** Overeni, ze jsou slova opravdu opsana: tri nahodne vybrana. */
-    private fun checkWords(entropy: ByteArray, words: List<String>, next: (ByteArray) -> Unit) {
+    private fun checkWords(entropy: ByteArray, words: List<String>, known: Boolean, next: (ByteArray) -> Unit) {
         val asked = words.indices.shuffled(java.security.SecureRandom()).take(3).sorted()
         val fields = asked.map { quietField(getString(R.string.words_number, it + 1)) }
         val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.words_check)
             .setView(dialogColumn(*fields.toTypedArray()))
             .setPositiveButton(R.string.backup_continue, null)
+            .setNeutralButton(R.string.words_back) { _, _ -> showWords(entropy, known, next) }
             .setNegativeButton(R.string.cancel, null)
             .setCancelable(false)
             .create()
@@ -318,34 +369,13 @@ class BackupActivity : SubScreen() {
         dlg.show()
     }
 
-    private fun showMyWords() {
-        val have = WordsVault.load(this)
-        if (have == null) {
-            createWords { Toast.makeText(this, R.string.words_saved, Toast.LENGTH_SHORT).show() }
-            return
-        }
-        val words = RecoveryWords.encode(have, RecoveryWords.load(this))
-        val dlg = AlertDialog.Builder(this)
-            .setTitle(R.string.words_title)
-            .setView(scrollOf(dialogColumn(label(getString(R.string.words_info), 14f, dim), numbered(words))))
-            .setPositiveButton(R.string.notice_ok, null)
-            .setNeutralButton(R.string.words_new) { _, _ ->
-                confirmDanger(getString(R.string.words_new_confirm), getString(R.string.words_new)) {
-                    createWords { Toast.makeText(this, R.string.words_saved, Toast.LENGTH_SHORT).show() }
-                }
-            }
-            .create()
-        secure(dlg)
-        dlg.show()
-    }
-
     // ------------------------------------------------------------------ obnova
 
     /** Zaloha ma sifrovanou cast: heslo, 12 slov, nebo jen ctiva cast. */
     private fun askUnlock(json: String, byWords: Boolean) {
         val entry = if (byWords) quietField(getString(R.string.words_enter)) else passwordField(getString(R.string.backup_password))
         val canUseWords = SealedBackup.version(json) >= SealedBackup.VERSION
-        val column = dialogColumn(entry)
+        val column = dialogColumn(if (byWords) entry else withEye(entry))
         val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.backup_unlock_title)
             .setMessage(R.string.backup_unlock_info)
