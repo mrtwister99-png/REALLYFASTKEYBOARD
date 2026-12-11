@@ -74,7 +74,7 @@ class Settings(val json: JSONObject) {
     // Vzhled
     val keyPopup: Boolean get() = json.optBoolean("key_popup", true)
     val keyHints: Boolean get() = json.optBoolean("key_hints", true)
-    val keyShadow: Boolean get() = json.optBoolean("key_shadow", true)
+    val keyShadow: Boolean get() = json.optBoolean("key_shadow", false)
     val keyRadiusDp: Int get() = json.optInt("key_radius_dp", 10)
     val animations: Boolean get() = json.optBoolean("animations", true)
     val swipeTrail: Boolean get() = json.optBoolean("swipe_trail", true)

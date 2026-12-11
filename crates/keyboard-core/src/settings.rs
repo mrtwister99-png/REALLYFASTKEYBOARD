@@ -551,7 +551,7 @@ impl Settings {
             voice_silence_ds: 0,
             key_popup: true,
             key_hints: true,
-            key_shadow: true,
+            key_shadow: false,
             key_radius_dp: 10,
             animations: true,
             swipe_trail: true,
@@ -1344,6 +1344,16 @@ mod tests {
     }
 
     #[test]
+    fn key_shadow_is_off_by_default_everywhere() {
+        let s = Settings::default();
+        assert!(!s.key_shadow);
+        for i in 0..STYLE_SLOTS {
+            assert_eq!(default_style_slot(i).unwrap()["key_shadow"], false, "slot {i}");
+        }
+        assert!(Settings::from_json(r#"{"key_shadow":true}"#).unwrap().key_shadow);
+    }
+
+    #[test]
     fn trail_length_and_wavy_style() {
         assert_eq!(Settings::default().trail_length_percent, 100);
         let s = Settings::from_json(r#"{"trail_length_percent":160,"trail_style":"wavy"}"#).unwrap();
@@ -1485,7 +1495,8 @@ mod tests {
     #[test]
     fn appearance_defaults_and_limits() {
         let s = Settings::default();
-        assert!(s.key_popup && s.key_hints && s.key_shadow && s.animations && s.swipe_trail);
+        assert!(s.key_popup && s.key_hints && s.animations && s.swipe_trail);
+        assert!(!s.key_shadow);
         assert!(s.voice_input && s.swipe_glow && s.swipe_adapt);
         assert!(!s.swipe_log);
         assert_eq!(s.key_radius_dp, 10);

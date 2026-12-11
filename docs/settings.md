@@ -101,7 +101,7 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 |---|---|---|---|---|
 | `key_popup` | `true` | zap / vyp | Bublina s písmenem nad stisknutou klávesou. | bez ovládání (jen v profilech a sdíleném designu) |
 | `key_hints` | `true` | zap / vyp | Malé nápovědy znaků pro dlouhý stisk v rozích kláves. | bez ovládání (jen v profilech a sdíleném designu) |
-| `key_shadow` | `true` | zap / vyp | Jemný stín pod klávesami. | Vzhled → Základní |
+| `key_shadow` | `false` | zap / vyp | Jemný stín pod klávesami. | Vzhled → Základní |
 | `animations` | `true` | zap / vyp | Plynulé animace (stisk, přechody panelů, návrhy). | bez ovládání (jen v profilech a sdíleném designu) |
 | `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫, Enter, tlačítko maker) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | Vzhled → Základní |
 | `swipe_trail` | `true` | zap / vyp | Ocas: čára, která jede za prstem při tahu. | Swipe → Ocas I |

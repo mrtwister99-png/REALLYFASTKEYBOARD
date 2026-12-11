@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.155** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 270 testy Rustu
+**Stav:** verze **1.156** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 271 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -182,7 +182,7 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (270 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (271 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
 gradlew.bat :app:testDebugUnitTest # 55 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
@@ -268,7 +268,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Split/floating klávesnice pro foldables není; rozložení se jen přizpůsobí šířce.
 - Obrázek makra má jen 4 varianty a maskot má malé rozlišení (107×88), na velkých klávesách může být měkčí.
 - Gradient znaků a výška přechodů je přibližná (počítá se z velikosti písma, ne z přesné výšky glyfu).
-- targetSdk 35. Pro Google Play je nutný vlastní release klíč (viz sestavení) a zásady ochrany soukromí.
+- targetSdk 36. Pro Google Play je nutný vlastní release klíč (viz sestavení) a zásady ochrany soukromí.
 
 ## 11. Co dál
 
