@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.155 – 2026-12-11
+Ve Swipe jde zvolit Bez ocasu, Bez stopy nebo Bez animace a ostatní volby té části se zatmaví, Waiting má barvy nápovědy po klepnutí, na stopě a u úspěšného slova, kopírování kódu barvy se animuje, ve zkušebním psaní tři slova odjedou doprava a bod v ukázkách je menší s novými obrysy.
+
 ## 1.154 – 2026-12-11
 Záloha má jen dvě tlačítka Uložit a Nahrát: nejdřív s heslem nebo bez, pak vše nebo jednotlivě; bez hesla jde po varování uložit cokoli a vrácení nahrání se nabízí hned po něm.
 

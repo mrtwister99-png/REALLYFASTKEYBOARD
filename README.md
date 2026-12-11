@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.154** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 269 testy Rustu
+**Stav:** verze **1.155** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 270 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -28,7 +28,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 |---|---|
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
 | [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
-| [docs/settings.md](docs/settings.md) | Seznam nastavení (145 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
+| [docs/settings.md](docs/settings.md) | Seznam nastavení (148 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
 | [docs/audit-1.88.md](docs/audit-1.88.md) | Poslední kontrola celé aplikace: co se opravilo a co zbývá |
 | [docs/audit-1.81.md](docs/audit-1.81.md) | Starší audit (1.81) a vyhodnocení cizích recenzí |
@@ -182,7 +182,7 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (269 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (270 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
 gradlew.bat :app:testDebugUnitTest # 55 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```

@@ -223,34 +223,34 @@ internal class DemoDot(context: Context, var accent: Int) : View(context) {
     }
 }
 
-/** Nakresli bod ukazek (`d` = hustota, pripadne i se zvetsenim); bez alokace. */
+/**
+ * Nakresli bod ukazek (`d` = hustota, pripadne i se zvetsenim); bez alokace. Tenky cerny a hned za nim bily obrys,
+ * uvnitr akcent na 40 % a plna tecka: volny prst ma tecku skoro pres cele kolecko, drzeny vetsi kolecko a malou tecku.
+ */
 internal fun drawFinger(canvas: Canvas, paint: Paint, x: Float, y: Float, d: Float, accent: Int, held: Boolean, tap: Float) {
-    if (held) {
-        fingerCircle(canvas, paint, x, y, d, 17f * d, 0xFFFFFFFF.toInt())
-        paint.style = Paint.Style.FILL
-        paint.color = accent
-        canvas.drawCircle(x, y, 7f * d, paint)
-        return
-    }
-    if (tap > 0f) {
+    val rgb = accent and 0x00FFFFFF
+    if (!held && tap > 0f) {
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = (5f - 4f * tap) * d
-        paint.color = (accent and 0x00FFFFFF) or ((255f * (1f - tap)).toInt().coerceIn(0, 255) shl 24)
-        canvas.drawCircle(x, y, (11f + 22f * tap) * d, paint)
+        paint.strokeWidth = (3.4f - 2.7f * tap) * d
+        paint.color = rgb or ((255f * (1f - tap)).toInt().coerceIn(0, 255) shl 24)
+        canvas.drawCircle(x, y, (7.3f + 14.7f * tap) * d, paint)
     }
-    // Pri klepnuti se tecka na zacatku stahne, jako kdyz se prst zmackne.
-    fingerCircle(canvas, paint, x, y, d, (if (tap > 0f && tap < 0.4f) 8f else 11f) * d, accent)
-}
-
-/** Vyplnene kolecko s tenkym cernym obrysem. */
-private fun fingerCircle(canvas: Canvas, paint: Paint, x: Float, y: Float, d: Float, r: Float, color: Int) {
+    // Pri klepnuti se kolecko na zacatku stahne, jako kdyz se prst zmackne.
+    val pressed = !held && tap > 0f && tap < 0.4f
+    val r = (if (held) 11.3f else if (pressed) 5.6f else 7.6f) * d
+    val core = (if (held) 4.7f else if (pressed) 3.8f else 5.2f) * d
+    val line = 1f * d
     paint.style = Paint.Style.FILL
-    paint.color = color
-    canvas.drawCircle(x, y, r, paint)
+    paint.color = rgb or (0x66 shl 24)
+    canvas.drawCircle(x, y, r - 2f * line, paint)
+    paint.color = rgb or (0xFF shl 24)
+    canvas.drawCircle(x, y, core, paint)
     paint.style = Paint.Style.STROKE
-    paint.strokeWidth = 1.5f * d
+    paint.strokeWidth = line
+    paint.color = 0xFFFFFFFF.toInt()
+    canvas.drawCircle(x, y, r - 1.5f * line, paint)
     paint.color = 0xFF000000.toInt()
-    canvas.drawCircle(x, y, r, paint)
+    canvas.drawCircle(x, y, r - 0.5f * line, paint)
 }
 
 /**

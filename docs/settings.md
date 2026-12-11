@@ -173,6 +173,9 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `trace_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku stopy (střídá se po klávesách). | Swipe → Stopa III |
 | `trail_width_dp` | `4` | 1 – 12 | Tloušťka ocasu (dp). | Swipe → Ocas I |
 | `trail_length_percent` | `100` | 30 – 200 | Délka ocasu v procentech výchozí délky (zároveň i to, jak dlouho dojíždí). | Swipe → Ocas III |
+| `tap_hint_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva nápovědy na klávese po klepnutí; prázdná = beze změny. | Waiting |
+| `trace_hint_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva nápovědy na klávesách stopy; prázdná = beze změny. | Waiting |
+| `passed_hint_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva nápovědy při animaci úspěšného slova; prázdná = beze změny. | Waiting |
 | `hover_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku při přejetí (střídá se podle pořadí přejetých kláves). | bez ovládání (starý klíč) |
 | `outline_hover_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu při přejetí. | bez ovládání (starý klíč) |
 | `passed_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku úspěšného slova (střídá se po písmenech slova). | Swipe → Úspěšné slovo III |

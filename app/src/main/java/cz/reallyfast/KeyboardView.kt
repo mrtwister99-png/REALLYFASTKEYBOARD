@@ -92,6 +92,10 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Cas posledniho klepnuti (pro barvu znaku po klepnuti); 0 = zadne. */
         var tapAt = 0L
+        /** Sila stavu pro barvu napovedy v tomto snimku (po klepnuti, stopa, uspesne slovo). */
+        var hintTap = 0f
+        var hintTrace = 0f
+        var hintDone = 0f
         var cutAt = 0L
         var cutTilt = 0f
         var flipAt = 0L
@@ -452,7 +456,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var fingerY = 0f
     internal var fingerTap = 0f
     var fingerScale = 1f
-    private val fingerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    internal val fingerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     var swipeAllowed = true
     var desiredHeight = 0
         set(value) {
@@ -780,6 +784,9 @@ class KeyboardView(context: Context) : View(context) {
     private var ovB = 0f
     // Barva a velikost napovedy (pocita applyAppearance).
     private var hintColor = 0
+    internal var tapHintCol = 0
+    private var traceHintCol = 0
+    private var doneHintCol = 0
     private var hintScale = 1f
     // Mezery mezi klavesami a velikost znaku (pocita updateMetrics, ne onDraw).
     internal var padX = 2.5f * density
@@ -1085,6 +1092,9 @@ class KeyboardView(context: Context) : View(context) {
         hintScale = s.hintPercent / 100f
         val hc = Theme.parse(s.hintColor, 0)
         hintColor = if (s.hintColor.isEmpty() || hc == 0) theme.hint else hc
+        tapHintCol = Theme.parse(s.tapHintColor, 0)
+        traceHintCol = Theme.parse(s.traceHintColor, 0)
+        doneHintCol = Theme.parse(s.passedHintColor, 0)
         fontScale = resources.configuration.fontScale
         if (!hintOverride) {
             hintX = s.keyHintX
@@ -2347,6 +2357,9 @@ class KeyboardView(context: Context) : View(context) {
                 }
             }
         }
+        k.hintTap = tapF
+        k.hintTrace = keyTraceA
+        k.hintDone = succAmt
         // Obrys klavesy; vraci barvu obrysu znaku.
         val charOc = drawKeyOutline(canvas, k, cx, cy, hw, hh, radius, tapF, passedFade, succAmt, glow, cutS, dimKey)
         drawKeyEffects(canvas, k, now, cx, cy, hw, hh, radius, tapF, cutS, nc)
@@ -2849,7 +2862,12 @@ class KeyboardView(context: Context) : View(context) {
         val hw = (k.vw / 2f - padX) * scale
         val hh = (k.h / 2f - padY) * scale
         val blink = if (frameSpotOn && spotMode == SPOT_HINT && spotPick?.invoke(k) == true) spotAlpha(SystemClock.uptimeMillis()) else 0f
-        textPaint.color = if (blink > 0f) Theme.blend(hintColor, theme.accent, blink) else hintColor
+        // Napoveda muze mit vlastni barvu na stope, u uspesneho slova a po klepnuti (v tomto poradi se prekryvaji).
+        var color = hintColor
+        if (traceHintCol != 0 && k.hintTrace > 0f) color = mixArgb(color, traceHintCol, k.hintTrace)
+        if (doneHintCol != 0 && k.hintDone > 0f) color = mixArgb(color, doneHintCol, k.hintDone)
+        if (tapHintCol != 0 && k.hintTap > 0f) color = mixArgb(color, tapHintCol, k.hintTap)
+        textPaint.color = if (blink > 0f) Theme.blend(color, theme.accent, blink) else color
         textPaint.textSize = HINT_BASE_DP * density * hintScale
         // Zaobleny roh ukroji d = r * (1 - 1/sqrt2); posun dovnitr jen blizko rohu.
         val fx = min(1f, abs(2f * hintX - 1f))
@@ -3765,7 +3783,7 @@ class KeyboardView(context: Context) : View(context) {
                     k.neonAt = -1L
                 }
             }
-            if ((tapTextCol != 0 || outlineTapCol != 0 || tapTextCol2 != 0 || outlineTapCol2 != 0) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
+            if ((tapTextCol != 0 || outlineTapCol != 0 || tapTextCol2 != 0 || outlineTapCol2 != 0 || tapHintCol != 0) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
                 // Druha barva jako "dalsi klavesa": kazde druhe klepnuti dostane druhou barvu.
                 val second = tapNext && (tapCount++ and 1) == 1
                 k.tapTxt = if (second && tapTextCol2 != 0) tapTextCol2 else tapTextCol

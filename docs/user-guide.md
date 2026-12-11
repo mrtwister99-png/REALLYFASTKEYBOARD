@@ -114,8 +114,9 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
 - **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu. *Efekt při klepnutí* otevře okno se seznamem efektů vlevo a ukázkou vybraného na třech klávesách vpravo.
 - **Swipe**: nahoře vybereš **Ocas**, **Stopu** nebo **Úspěšné slovo** a pod výběrem běží ukázka právě té části. Každá má tři úrovně:
-  - **Ocas** (čára za prstem): I zapnutí, vzhled (čára, čárkovaná, vlnitá, pixelová, oheň), šířka a barva; II druhá barva; III délka. Konec ocasu dojíždí za prstem.
-  - **Stopa** (projeté klávesy): I vzhled (bez vzhledu, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
+  - **Ocas** (čára za prstem): I vzhled (bez ocasu, čára, čárkovaná, vlnitá, pixelová, oheň), šířka a barva; II druhá barva; III délka. Konec ocasu dojíždí za prstem.
+  - **Stopa** (projeté klávesy): I vzhled (bez stopy, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
+  - Když u části zvolíš *bez*, ostatní její volby se zatmaví.
   - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
 - **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách.
 - **IV** je poslední, zamčená kategorie.
@@ -123,7 +124,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 **Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *Základní*.
 
 **Živé ukázky:** klepneš-li na libovolný řádek nastavení, vyskočí krátká **nápověda** a v náhledu **zabliká v barvě akcentu** to, čeho se nastavení týká (řada čísel, Y a Z, mezerník,
-spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích **Po klepnutí** a **Swipe** běží v náhledu dokola ukázka s bodem (většinou slova FAZT a ahoj): bod přijede zleva na první písmeno a buď naťuká slovo, nebo ho přejede tahem; další kolo začne, až animace doběhnou. Plná tečka je prst, tečka v bílém kolečku znamená, že prst drží.
+spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích **Po klepnutí** a **Swipe** běží v náhledu dokola ukázka s bodem (většinou slova FAZT a ahoj): bod přijede zleva na první písmeno a buď naťuká slovo, nebo ho přejede tahem; další kolo začne, až animace doběhnou. Malé kolečko s tečkou je prst, větší s malou tečkou znamená, že prst drží.
 
 ### Hlavička a profily 1–5
 

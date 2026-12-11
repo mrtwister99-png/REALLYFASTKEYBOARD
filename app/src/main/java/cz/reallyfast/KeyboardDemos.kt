@@ -632,7 +632,7 @@ fun KeyboardView.hideAltsDemo() {
 /** Ukazka neonu po klepnuti (nahled v nastaveni): par pismenovych klaves se rozsviti a doznivaji. */
 fun KeyboardView.demoNeon(word: String = "ahoj") {
     val now = SystemClock.uptimeMillis()
-    if (tapTextCol != 0 || outlineTapCol != 0) for (c in word) demoKeyFor(c)?.tapAt = now
+    if (tapTextCol != 0 || outlineTapCol != 0 || tapHintCol != 0) for (c in word) demoKeyFor(c)?.tapAt = now
     if (neonEnabled) {
         if (paintEffect) {
             demoPaint(word)

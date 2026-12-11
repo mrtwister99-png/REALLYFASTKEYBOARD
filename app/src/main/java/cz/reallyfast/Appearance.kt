@@ -16,6 +16,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.WindowInsets
 import android.widget.FrameLayout
@@ -138,6 +139,7 @@ class AppearanceActivity : SettingsScreen() {
         }
     }
     private val testTyped = StringBuilder()
+    private var testLeaving = false
     private var imeVisible = false
     internal var adjusting = false
     private var adjLabel = false
@@ -735,8 +737,7 @@ class AppearanceActivity : SettingsScreen() {
         currentBubble?.hide(immediate = true)
         cancelSwap()
         testMode = true
-        testTyped.setLength(0)
-        testView.text = ""
+        clearTestRow()
         // Swipe se dekoduje jen v pismenech.
         if (shownMode != KeyboardView.MODE_LETTERS) {
             shownMode = KeyboardView.MODE_LETTERS
@@ -760,8 +761,7 @@ class AppearanceActivity : SettingsScreen() {
         preview.swipeAllowed = false
         preview.listener = null
         preview.shiftState = KeyboardView.SHIFT_OFF
-        testTyped.setLength(0)
-        testView.text = ""
+        clearTestRow()
         applyPickMode()
         testButton.text = getString(R.string.preview_test)
         paintPills()
@@ -769,9 +769,29 @@ class AppearanceActivity : SettingsScreen() {
 
     /** Pridani textu do zkusebniho pole (poslednich ~300 znaku). */
     private fun testAppend(t: String) {
+        // Predchozi tri slova uz odjizdeji: nove pismeno zacina na prazdnem radku.
+        if (testLeaving) clearTestRow()
         testTyped.append(t)
         if (testTyped.length > 300) testTyped.delete(0, testTyped.length - 300)
         testView.text = testTyped.toString()
+        // Po dokonceni tretiho slova (nasleduje mezera) vsechna odjedou doprava za okraj.
+        if (testTyped.endsWith(" ") && testTyped.trim().split(Regex("\\s+")).size >= TEST_WORDS) {
+            testLeaving = true
+            testView.animate().translationX(captionRow.width.toFloat()).alpha(0f)
+                .setStartDelay(350L).setDuration(450L).setInterpolator(AccelerateInterpolator())
+                .withEndAction { clearTestRow() }.start()
+        }
+    }
+
+    /** Vyprazdni radek zkusebniho psani a vrati ho na misto. */
+    private fun clearTestRow() {
+        testLeaving = false
+        testView.animate().setListener(null)
+        testView.animate().cancel()
+        testView.translationX = 0f
+        testView.alpha = 1f
+        testTyped.setLength(0)
+        testView.text = ""
     }
 
     /**
@@ -1042,6 +1062,7 @@ class AppearanceActivity : SettingsScreen() {
             "hover_text_color", "passed_text_color", "outline_hover_color", "outline_passed_color",
      "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
             "popup_color", "alts_color", "hint_color", "digit_key_color", "digit_text_color", "char_outline_color", "digit_char_outline_color",
+            "tap_hint_color", "trace_hint_color", "passed_hint_color",
         )) m[k] = ""
         // Waiting: zpusob druhych barev a obrys znaku se vrati na vychozi, pripadne se nize vylosuji znovu.
         m["color2_rest"] = "grad"
@@ -1480,15 +1501,15 @@ repeat(def.levels.size) {
 
     /** Druh zive ukazky k nastaveni: co se na klavesach zahraje (slovo, bublina...). */
     private fun demoKind(key: String): Int = when (key) {
-        "neon_color", "neon_color2", "tap_effect", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2" -> DEMO_TAP
+        "neon_color", "neon_color2", "tap_effect", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2", "tap_hint_color" -> DEMO_TAP
         "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6" -> DEMO_PAINT
         "key_popup", "popup_color" -> DEMO_POPUP
         "alts_color" -> DEMO_ALTS
         "animations" -> DEMO_PRESS
-        "swipe_trail", "trail_lift", "trail_extra", "trail_style", "trail_color", "trail_color2", "trail_width_dp", "trail_length_percent", "trace_text_color", "trace_text_color2",
+        "swipe_trail", "trail_lift", "trail_extra", "trail_style", "trail_color", "trail_color2", "trail_width_dp", "trail_length_percent", "trace_text_color", "trace_text_color2", "trace_hint_color",
         "passed_text_color", "outline_passed_color",
         "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
-        "glow_style", "glow_color", "glow_color2", "swipe_glow" -> DEMO_GLOW
+        "glow_style", "glow_color", "glow_color2", "swipe_glow", "passed_hint_color" -> DEMO_GLOW
         else -> DEMO_NONE
     }
 
@@ -1618,6 +1639,7 @@ repeat(def.levels.size) {
 
     internal companion object {
         const val STYLE_SLOTS = 5
+        const val TEST_WORDS = 3
         const val AUTOSAVE_MS = 900L
         const val UI_PREFS = "appearance_ui"
         const val KEY_CHOSEN_SLOT = "chosen_slot"

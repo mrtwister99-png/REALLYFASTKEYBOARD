@@ -161,7 +161,6 @@
     <string name="styles">Připravené styly</string>
     <string name="key_radius">Zaoblení kláves</string>
     <string name="key_shadow">Jemný stín pod klávesami</string>
-    <string name="swipe_trail">Ocas za prstem</string>
     <string name="cancel">Zrušit</string>
 
     <string name="sec_feedback">Odezva</string>
@@ -403,10 +402,10 @@
     <string name="cat_waiting">Waiting</string>
     <string name="cat_colors_1">I. Základní barvy</string>
     <string name="cat_colors_2">II. Bublina, obrys, nápověda a číslice</string>
-    <string name="cat_colors_3">III. Druhé barvy</string>
-    <string name="cat_tap_1">I. Výběr animace</string>
-    <string name="cat_tap_2">II. Barva znaku a obrysu</string>
-    <string name="cat_tap_3">III. Druhé barvy</string>
+    <string name="cat_colors_3">Druhé barvy</string>
+    <string name="cat_tap_1">Výběr animace</string>
+    <string name="cat_tap_2">Barva znaku a obrysu</string>
+    <string name="cat_tap_3">Druhé barvy</string>
     <string name="cat_keys_hint">Klik na klávesu = úprava písmenka, podržení a tažení = nabídka znaků nebo makro.</string>
     <string name="sec_layout_dims">Rozměry</string>
     <string name="sec_layout_pos">Poloha</string>
@@ -615,7 +614,7 @@
     <string name="voice_model_no_browser">Nenašel se prohlížeč</string>
     <string name="voice_choose">Diktování je vypnuté. Vyber, čím chceš diktovat.</string>
     <string name="voice_model_missing">Chybí offline model. Stáhni ho a načti.</string>
-    <string name="trail_kind_hint">Co dělají klávesy projeté tahem (platí vždy jedna volba). Bez vzhledu: nic se nezvýrazní. Klasická: jen se obarví. Zdvih: nadzvednou se a pak klesnou. Zamáčknutí: zapadnou. Vlna: za prstem se přelévá hrb. Domino: po puštění prstu poskočí v pořadí tahu.</string>
+    <string name="trail_kind_hint">Co dělají klávesy projeté tahem (platí vždy jedna volba). Bez stopy: nic se nezvýrazní. Klasická: jen se obarví. Zdvih: nadzvednou se a pak klesnou. Zamáčknutí: zapadnou. Vlna: za prstem se přelévá hrb. Domino: po puštění prstu poskočí v pořadí tahu.</string>
     <string name="waiting_digit_outline">Obrys čísel</string>
     <string name="waiting_digit_outline_hint">Číslice mají tenký obrys, i když je obrys znaků vypnutý.</string>
     <string name="waiting_digit_outline_color">Barva obrysu čísel</string>
@@ -720,18 +719,18 @@
     <string name="swipe_part_tail">Ocas</string>
     <string name="swipe_part_trace">Stopa</string>
     <string name="swipe_part_word">Úspěšné slovo</string>
-    <string name="swipe_tail_1">I. Vzhled ocasu</string>
-    <string name="swipe_tail_2">II. Druhá barva</string>
-    <string name="swipe_tail_3">III. Délka</string>
-    <string name="swipe_trace_1">I. Vzhled a barva</string>
-    <string name="swipe_trace_2">II. Obrys, znak a druhá barva</string>
-    <string name="swipe_trace_3">III. Druhé barvy obrysu a znaku</string>
-    <string name="swipe_word_1">I. Animace a barva</string>
-    <string name="swipe_word_2">II. Obrys, znak a druhá barva</string>
-    <string name="swipe_word_3">III. Druhé barvy obrysu a znaku</string>
+    <string name="swipe_tail_1">Vzhled ocasu</string>
+    <string name="swipe_tail_2">Druhá barva</string>
+    <string name="swipe_tail_3">Délka</string>
+    <string name="swipe_trace_1">Vzhled a barva</string>
+    <string name="swipe_trace_2">Obrys, znak a druhá barva</string>
+    <string name="swipe_trace_3">Druhé barvy obrysu a znaku</string>
+    <string name="swipe_word_1">Animace a barva</string>
+    <string name="swipe_word_2">Obrys, znak a druhá barva</string>
+    <string name="swipe_word_3">Druhé barvy obrysu a znaku</string>
     <string name="trail_length">Délka ocasu</string>
     <string name="trail_style_wavy">Vlnitá</string>
-    <string name="trail_kind_off">Bez vzhledu</string>
+    <string name="trail_kind_off">Bez stopy</string>
     <string name="word_anim_hint">Co se stane po úspěšně napsaném slově. Bez animace: nic. Neon: klávesy slova se postupně rozsvítí. Výplň: klávesy se zaplní barvou. Text: písmena vyletí z kláves a nad klávesnicí složí slovo. Otočení písmen: písmena na klávesách se otočí.</string>
     <string name="font_has_weights">%1$s · jde měnit tloušťku</string>
     <string name="weight_fonts_hint">Tloušťku jde měnit u systémového písma a u písma Oxanium (má více řezů). Ostatní písma mají tloušťku pevnou.</string>
@@ -795,4 +794,9 @@
     <string name="backup_plain_warning">Bez hesla bude slovník, tahy, schránka, povely a makra v souboru čitelné pro každého, kdo ho získá. Je to na tvoje riziko.</string>
     <string name="backup_plain_go">Uložit bez hesla</string>
     <string name="backup_loaded">Nahráno</string>
+    <string name="trail_style_none">Bez ocasu</string>
+    <string name="sec_waiting_hint">Barva nápovědy</string>
+    <string name="waiting_tap_hint_color">Barva nápovědy po klepnutí</string>
+    <string name="waiting_trace_hint_color">Barva nápovědy na stopě</string>
+    <string name="waiting_word_hint_color">Barva nápovědy u úspěšného slova</string>
 </resources>

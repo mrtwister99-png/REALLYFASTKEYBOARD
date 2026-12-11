@@ -1,6 +1,9 @@
 package cz.reallyfast
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -156,6 +159,34 @@ internal fun AppearanceActivity.buildTap3(box: LinearLayout) {
     colorRow(s, R.string.outline_tap_color2, "outline_tap_color2", allowAuto = true)
 }
 
+/** Radky, ktere nemaji smysl, kdyz je cast vypnuta: zatmavi se a nereaguji (posouvat obrazovku pres ne jde). */
+@SuppressLint("ViewConstructor", "ClickableViewAccessibility")
+private class DimBox(context: Context) : LinearLayout(context) {
+    var off = false
+        set(value) {
+            field = value
+            alpha = if (value) 0.35f else 1f
+        }
+
+    override fun onInterceptTouchEvent(e: MotionEvent): Boolean = off
+
+    override fun onTouchEvent(e: MotionEvent): Boolean = off
+}
+
+private fun AppearanceActivity.dimmed(parent: LinearLayout, on: () -> Boolean): LinearLayout {
+    val box = DimBox(this)
+    box.orientation = LinearLayout.VERTICAL
+    parent.addView(box, rowParams())
+    val apply = { box.off = !on() }
+    apply()
+    fontPainters.add { apply() }
+    return box
+}
+
+private fun tailOn() = RustBridge.settings.json.optBoolean("swipe_trail")
+private fun traceOn() = RustBridge.settings.json.optString("trail_extra", "none") != "off"
+private fun wordOn() = RustBridge.settings.json.optBoolean("swipe_glow")
+
 /** Radky, ktere ohen nepouziva (ma vlastni barvy plamene): u nej se skryji. */
 private fun AppearanceActivity.noFire(box: LinearLayout, build: (LinearLayout) -> Unit) {
     val rows = LinearLayout(this)
@@ -167,27 +198,29 @@ private fun AppearanceActivity.noFire(box: LinearLayout, build: (LinearLayout) -
     fontPainters.add { apply() }
 }
 
-/** Swipe, ocas I: zapnuti, vzhled, sirka a barva. */
+/** Swipe, ocas I: vzhled (i bez ocasu), sirka a barva. */
 internal fun AppearanceActivity.buildTail1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_tail_1))
-    switchRow(s, R.string.swipe_trail, "swipe_trail")
-    val values = listOf("line", "dashed", "wavy", "pixel", "fire")
-    val labels = listOf(getString(R.string.trail_style_line), getString(R.string.trail_style_dashed), getString(R.string.trail_style_wavy), getString(R.string.trail_style_pixel), getString(R.string.trail_style_fire))
-    dropdownRow(s, R.string.trail_style_label, values, labels, { RustBridge.settings.json.optString("trail_style") }, { update("trail_style", it) }, "trail_style")
-    sliderRow(s, R.string.trail_width, "trail_width_dp", 1, 12, 1) { getString(R.string.unit_dp, it) }
-    noFire(s) { colorRow(it, R.string.trail_color, "trail_color", allowAuto = true) }
+    val values = listOf("none", "line", "dashed", "wavy", "pixel", "fire")
+    val labels = listOf(getString(R.string.trail_style_none), getString(R.string.trail_style_line), getString(R.string.trail_style_dashed), getString(R.string.trail_style_wavy), getString(R.string.trail_style_pixel), getString(R.string.trail_style_fire))
+    dropdownRow(s, R.string.trail_style_label, values, labels,
+        { if (tailOn()) RustBridge.settings.json.optString("trail_style") else "none" },
+        { v -> if (v == "none") update("swipe_trail", false) else updateAll("swipe_trail" to true, "trail_style" to v) }, "trail_style")
+    val rest = dimmed(s, ::tailOn)
+    sliderRow(rest, R.string.trail_width, "trail_width_dp", 1, 12, 1) { getString(R.string.unit_dp, it) }
+    noFire(rest) { colorRow(it, R.string.trail_color, "trail_color", allowAuto = true) }
 }
 
 /** Swipe, ocas II: druha barva. */
 internal fun AppearanceActivity.buildTail2(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_tail_2))
-    noFire(s) { colorRow(it, R.string.trail_color2, "trail_color2", allowAuto = true) }
+    noFire(dimmed(s, ::tailOn)) { colorRow(it, R.string.trail_color2, "trail_color2", allowAuto = true) }
 }
 
 /** Swipe, ocas III: delka. */
 internal fun AppearanceActivity.buildTail3(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_tail_3))
-    sliderRow(s, R.string.trail_length, "trail_length_percent", 30, 200, 1, 10) { getString(R.string.unit_percent, it) }
+    sliderRow(dimmed(s, ::tailOn), R.string.trail_length, "trail_length_percent", 30, 200, 1, 10) { getString(R.string.unit_percent, it) }
 }
 
 /** Swipe, stopa I: co delaji projete klavesy a jejich barva. */
@@ -199,12 +232,12 @@ internal fun AppearanceActivity.buildTrace1(box: LinearLayout) {
         { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" },
         { if (it == "classic" || it == "lift") updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) else updateAll("trail_extra" to it, "trail_lift" to false) }, "trail_extra")
     hintText(s, getString(R.string.trail_kind_hint))
-    colorRow(s, R.string.trace_key_color, "trace_key_color", allowAuto = true)
+    colorRow(dimmed(s, ::traceOn), R.string.trace_key_color, "trace_key_color", allowAuto = true)
 }
 
 /** Swipe, stopa II: obrys, znak a druha barva. */
 internal fun AppearanceActivity.buildTrace2(box: LinearLayout) {
-    val s = section(box, getString(R.string.swipe_trace_2))
+    val s = dimmed(section(box, getString(R.string.swipe_trace_2)), ::traceOn)
     colorRow(s, R.string.trace_outline_color, "trace_outline_color", allowAuto = true)
     colorRow(s, R.string.trace_text_color, "trace_text_color", allowAuto = true)
     colorRow(s, R.string.trace_key_color2, "trace_key_color2", allowAuto = true)
@@ -212,7 +245,7 @@ internal fun AppearanceActivity.buildTrace2(box: LinearLayout) {
 
 /** Swipe, stopa III: druhe barvy obrysu a znaku. */
 internal fun AppearanceActivity.buildTrace3(box: LinearLayout) {
-    val s = section(box, getString(R.string.swipe_trace_3))
+    val s = dimmed(section(box, getString(R.string.swipe_trace_3)), ::traceOn)
     colorRow(s, R.string.trace_outline_color2, "trace_outline_color2", allowAuto = true)
     colorRow(s, R.string.trace_text_color2, "trace_text_color2", allowAuto = true)
 }
@@ -226,23 +259,24 @@ internal fun AppearanceActivity.buildWord1(box: LinearLayout) {
         { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
         { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) }, "glow_style")
     hintText(s, getString(R.string.word_anim_hint))
-    colorRow(s, R.string.glow_color, "glow_color", allowRainbow = extraOpen)
-    hintText(s, getString(R.string.glow_color_hint))
+    val rest = dimmed(s, ::wordOn)
+    colorRow(rest, R.string.glow_color, "glow_color", allowRainbow = extraOpen)
+    hintText(rest, getString(R.string.glow_color_hint))
 }
 
 /** Swipe, uspesne slovo II: obrys, znak a druha barva. */
 internal fun AppearanceActivity.buildWord2(box: LinearLayout) {
-    val s = section(box, getString(R.string.swipe_word_2))
-    colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true, dependsOn = "swipe_glow")
-    colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true, dependsOn = "swipe_glow")
-    colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true, dependsOn = "swipe_glow")
+    val s = dimmed(section(box, getString(R.string.swipe_word_2)), ::wordOn)
+    colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true)
+    colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true)
+    colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
 }
 
 /** Swipe, uspesne slovo III: druhe barvy obrysu a znaku. */
 internal fun AppearanceActivity.buildWord3(box: LinearLayout) {
-    val s = section(box, getString(R.string.swipe_word_3))
-    colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true, dependsOn = "swipe_glow")
-    colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true, dependsOn = "swipe_glow")
+    val s = dimmed(section(box, getString(R.string.swipe_word_3)), ::wordOn)
+    colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true)
+    colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true)
 }
 
 /** 5. Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
@@ -279,6 +313,10 @@ internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
     colorRow(s, R.string.waiting_char_outline_color, "char_outline_color", allowAuto = true)
     switchRow(s, R.string.waiting_digit_outline, "digit_char_outline", hintRes = R.string.waiting_digit_outline_hint)
     colorRow(s, R.string.waiting_digit_outline_color, "digit_char_outline_color", allowAuto = true)
+    s = section(box, getString(R.string.sec_waiting_hint))
+    colorRow(s, R.string.waiting_tap_hint_color, "tap_hint_color", allowAuto = true)
+    colorRow(s, R.string.waiting_trace_hint_color, "trace_hint_color", allowAuto = true)
+    colorRow(s, R.string.waiting_word_hint_color, "passed_hint_color", allowAuto = true)
     s = section(box, getString(R.string.sec_waiting_second))
     val dirValues = listOf("top", "bottom", "left", "right")
     val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))

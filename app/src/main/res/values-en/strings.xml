@@ -165,7 +165,6 @@
     <string name="styles">Ready-made styles</string>
     <string name="key_radius">Key corner radius</string>
     <string name="key_shadow">Subtle shadow under keys</string>
-    <string name="swipe_trail">Tail behind your finger</string>
     <string name="cancel">Cancel</string>
 
     <string name="sec_feedback">Feedback</string>
@@ -613,7 +612,7 @@
     <string name="voice_model_no_browser">No browser found</string>
     <string name="voice_choose">Dictation is off. Choose how you want to dictate.</string>
     <string name="voice_model_missing">The offline model is missing. Download and load it.</string>
-    <string name="trail_kind_hint">What the keys under a swipe do (one choice at a time). No look: nothing is highlighted. Classic: they are only colored. Lift: they rise and then drop. Press: they sink in. Wave: a bump flows behind the finger. Domino: after you lift your finger they hop in swipe order.</string>
+    <string name="trail_kind_hint">What the keys under a swipe do (one choice at a time). No trace: nothing is highlighted. Classic: they are only colored. Lift: they rise and then drop. Press: they sink in. Wave: a bump flows behind the finger. Domino: after you lift your finger they hop in swipe order.</string>
     <string name="waiting_digit_outline">Outline digits</string>
     <string name="waiting_digit_outline_hint">Digits get a thin outline even when the character outline is off.</string>
     <string name="waiting_digit_outline_color">Digit outline color</string>
@@ -729,7 +728,7 @@
     <string name="swipe_word_3">III. Second outline and character colors</string>
     <string name="trail_length">Tail length</string>
     <string name="trail_style_wavy">Wavy</string>
-    <string name="trail_kind_off">No look</string>
+    <string name="trail_kind_off">No trace</string>
     <string name="word_anim_hint">What happens after a word is swiped successfully. No animation: nothing. Neon: the keys of the word light up one by one. Fill: the keys fill with color. Text: the letters fly off the keys and spell the word above the keyboard. Letter flip: the letters on the keys rotate.</string>
     <string name="font_has_weights">%1$s · weight can be changed</string>
     <string name="weight_fonts_hint">Weight can be changed for the system font and for Oxanium (it has several weights). Other fonts have a fixed weight.</string>
@@ -793,4 +792,9 @@
     <string name="backup_plain_warning">Without a password the dictionary, swipes, clipboard, commands and macros are readable in the file by anyone who gets it. It is at your own risk.</string>
     <string name="backup_plain_go">Save without a password</string>
     <string name="backup_loaded">Loaded</string>
+    <string name="trail_style_none">No tail</string>
+    <string name="sec_waiting_hint">Hint color</string>
+    <string name="waiting_tap_hint_color">Hint color after a tap</string>
+    <string name="waiting_trace_hint_color">Hint color on the trace</string>
+    <string name="waiting_word_hint_color">Hint color of a finished word</string>
 </resources>

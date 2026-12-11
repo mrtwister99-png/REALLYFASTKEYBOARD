@@ -87,6 +87,9 @@ class Settings(val json: JSONObject) {
     val keyHintY: Float get() = json.optDouble("key_hint_y", 0.0).toFloat().coerceIn(-1f, 2f)
     /** Prazdny retezec = automaticka barva napovedy podle motivu. */
     val hintColor: String get() = json.optString("hint_color", "")
+    val tapHintColor: String get() = json.optString("tap_hint_color", "")
+    val traceHintColor: String get() = json.optString("trace_hint_color", "")
+    val passedHintColor: String get() = json.optString("passed_hint_color", "")
     val hintPercent: Int get() = json.optInt("hint_percent", 100).coerceIn(60, 180)
     /** Efekt po klepnuti: "neon", "glitch", "paint", "ghost", "orbit" nebo "pop". */
     val tapEffect: String get() = json.optString("tap_effect", "neon")

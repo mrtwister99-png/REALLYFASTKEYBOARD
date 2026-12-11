@@ -521,7 +521,7 @@ abstract class SettingsScreen : BaseScreen() {
             "popup_color", "alts_color" -> Theme.autoPopup(t.key)
             "trail_color" -> t.accent
             "custom_key" -> t.key
-            "hint_color" -> t.hint
+            "hint_color", "tap_hint_color", "trace_hint_color", "passed_hint_color" -> t.hint
             "tap_text_color" -> t.accent
             "digit_key_color", "key_color2" -> t.key
             "background_color2" -> t.background
@@ -727,15 +727,13 @@ abstract class SettingsScreen : BaseScreen() {
         bottom.gravity = Gravity.CENTER_VERTICAL
         bottom.addView(hex, LinearLayout.LayoutParams(dp(130f), ViewGroup.LayoutParams.WRAP_CONTENT))
         // Kopirovani kodu jednim klepnutim.
-        val copy = android.widget.ImageView(this)
-        copy.setImageResource(R.drawable.ic_copy)
-        copy.setColorFilter(text)
-        copy.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+        val copy = CopyIconView(this, text, card)
         copy.contentDescription = getString(R.string.color_copy)
         copy.setOnClickListener {
             val value = hex.text.toString()
             val clipboard = getSystemService(android.content.ClipboardManager::class.java)
             clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.color_hex), value))
+            copy.play()
             Toast.makeText(this, getString(R.string.color_copied, value), Toast.LENGTH_SHORT).show()
         }
         val clp = LinearLayout.LayoutParams(dp(44f), dp(44f))

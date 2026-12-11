@@ -37,7 +37,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6",
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
-    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "digit_char_outline", "digit_char_outline_color", "trail_lift", "trail_extra", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
+    "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "digit_char_outline", "digit_char_outline_color", "tap_hint_color", "trace_hint_color", "passed_hint_color", "trail_lift", "trail_extra", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "row_locks", "macro_key",
@@ -468,6 +468,10 @@ pub struct Settings {
     /// Obrys cislic (i bez obrysu pismen) a jeho barva; prazdna = stejna jako u obrysu znaku.
     pub digit_char_outline: bool,
     pub digit_char_outline_color: String,
+    /// Barva napovedy po klepnuti, na klavesach stopy a u uspesneho slova ("" = beze zmeny).
+    pub tap_hint_color: String,
+    pub trace_hint_color: String,
+    pub passed_hint_color: String,
     /// Druha barva po stavech (v klidu, po klepnuti, pri tahu, po uspesnem tahu): "grad" prechod uvnitr klavesy, "next" strida klavesy.
     pub color2_rest: String,
     pub color2_tap: String,
@@ -636,6 +640,9 @@ impl Settings {
             char_outline: false,
             digit_char_outline: false,
             digit_char_outline_color: String::new(),
+            tap_hint_color: String::new(),
+            trace_hint_color: String::new(),
+            passed_hint_color: String::new(),
             color2_rest: "grad".into(),
             color2_tap: "grad".into(),
             color2_swipe: "next".into(),
@@ -1169,6 +1176,9 @@ impl Settings {
         fix_optional_color(&mut self.glow_color2);
         fix_optional_color(&mut self.char_outline_color);
         fix_optional_color(&mut self.digit_char_outline_color);
+        fix_optional_color(&mut self.tap_hint_color);
+        fix_optional_color(&mut self.trace_hint_color);
+        fix_optional_color(&mut self.passed_hint_color);
         // Vzdy plati jen jedna stopa: jina stopa (i vypnuta, "off") vypina zdvih.
         if !["none", "off", "press", "wave", "domino"].contains(&self.trail_extra.as_str()) {
             self.trail_extra = "none".into();
@@ -1319,6 +1329,18 @@ mod tests {
         let s = Settings::from_json(r#"{"trail_extra":"x","trail_lift":true}"#).unwrap();
         assert_eq!((s.trail_extra.as_str(), s.trail_lift), ("none", true));
         assert!(STYLE_KEYS.contains(&"trail_extra"));
+    }
+
+    #[test]
+    fn hint_colors_for_tap_trace_and_word() {
+        let d = Settings::default();
+        assert!(d.tap_hint_color.is_empty() && d.trace_hint_color.is_empty() && d.passed_hint_color.is_empty());
+        let s = Settings::from_json(r##"{"tap_hint_color":"#ff0000","trace_hint_color":"#00ff00","passed_hint_color":"modra"}"##).unwrap();
+        let back = Settings::from_json(&s.to_json()).unwrap();
+        assert_eq!((back.tap_hint_color.as_str(), back.trace_hint_color.as_str(), back.passed_hint_color.as_str()), ("#FF0000", "#00FF00", ""));
+        for k in ["tap_hint_color", "trace_hint_color", "passed_hint_color"] {
+            assert!(STYLE_KEYS.contains(&k), "{k}");
+        }
     }
 
     #[test]
