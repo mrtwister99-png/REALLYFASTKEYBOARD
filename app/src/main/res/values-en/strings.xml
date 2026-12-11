@@ -810,4 +810,6 @@
     <string name="layout_test_off_first">Turn TEST off and tap a key first.</string>
     <string name="news_title">What\'s new</string>
     <string name="news_body">• New logo\n\n• Reorganised look and layout settings\n\n• Safer stored data</string>
+    <string name="lock_tip_title">!TIP!</string>
+    <string name="lock_tip">tap a letter to lock it</string>
 </resources>

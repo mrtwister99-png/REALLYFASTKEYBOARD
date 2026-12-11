@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.168 – 2026-12-11
+Nové pořadí a názvy připravených stylů (přibyl Black&white). Poloha znaku a nápovědy se nastavuje na zvětšené klávese a jednotlivá písmena jde zamknout. Prohozené barevné přechody v nastavení.
+
 ## 1.167 – 2026-12-11
 Na hlavní obrazovce je žluté „?“ s přehledem novinek.
 

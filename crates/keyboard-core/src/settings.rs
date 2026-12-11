@@ -27,7 +27,7 @@ pub const STYLE_SLOTS: usize = 5;
 pub const STYLE_KEYS: &[&str] = &[
     "theme", "accent_color", "custom_background", "custom_key", "custom_text",
     "key_height_dp", "bar_height_dp", "key_width_dp", "key_radius_dp", "key_text_percent", "key_gap_dp", "row_gap_dp", "key_font", "trail_width_dp", "trail_length_percent",
-    "key_label_x", "key_label_y", "key_hint_x", "key_hint_y", "key_hint_pos",
+    "key_label_x", "key_label_y", "key_hint_x", "key_hint_y", "key_hint_pos", "label_locks", "hint_locks",
     "key_popup", "key_hints", "key_shadow", "animations", "swipe_trail", "swipe_glow", "key_glow",
     "hint_color", "hint_percent", "tap_effect", "neon_color", "glow_color", "glow_style",
     "popup_color", "alts_color", "number_divider", "trail_color", "trail_style", "text_color2",
@@ -506,6 +506,10 @@ pub struct Settings {
     pub key_macros_hold: BTreeMap<String, u32>,
     /// Obrazek makra (zvoleny pri tvorbe makra): id makra -> 0 (trol), 1 (chocho), 2 (dollo) nebo 3 (maskot); plati vsude, kde se makro na klavese ukaze (klik i podrzeni).
     pub macro_faces: BTreeMap<String, u32>,
+    /// Klavesy se zamcenou polohou znaku: kod pozice -> [x, y] (jako `key_label_x/y`).
+    pub label_locks: BTreeMap<String, [f32; 2]>,
+    /// Klavesy se zamcenou polohou napovedy: kod pozice -> [x, y] (jako `key_hint_x/y`).
+    pub hint_locks: BTreeMap<String, [f32; 2]>,
     /// Vlastni styly (sloty 1-5): kazdy je objekt s klici STYLE_KEYS. Vzdy presne STYLE_SLOTS platnych slotu
     /// (chybejici nebo neplatne se doplni vychozimi).
     pub style_slots: serde_json::Value,
@@ -662,6 +666,8 @@ impl Settings {
             key_macros: BTreeMap::new(),
             key_macros_hold: BTreeMap::new(),
             macro_faces: BTreeMap::new(),
+            label_locks: BTreeMap::new(),
+            hint_locks: BTreeMap::new(),
             style_slots: serde_json::Value::Array(Vec::new()),
         }
     }
@@ -673,6 +679,18 @@ impl Default for Settings {
         s.style_slots = default_slots_value();
         s
     }
+}
+
+/// Nejvic zamcenych klaves (vic jich na klavesnici neni).
+const MAX_LOCKS: usize = 64;
+
+/// Zamky poloh: jen ciselny kod klavesy a konecne hodnoty, orezane do rozsahu.
+fn clean_locks(map: BTreeMap<String, [f32; 2]>, min: f32, max: f32) -> BTreeMap<String, [f32; 2]> {
+    map.into_iter()
+        .filter(|(k, v)| k.parse::<u32>().is_ok() && v.iter().all(|n| n.is_finite()))
+        .map(|(k, v)| (k, [v[0].clamp(min, max), v[1].clamp(min, max)]))
+        .take(MAX_LOCKS)
+        .collect()
 }
 
 /// Desetinna cisla zaokrouhlena stejne, jako kdyz projdou polem typu f32 (jinak by se profil po nacteni lisil).
@@ -1111,6 +1129,8 @@ impl Settings {
             .filter(|(k, v)| k.parse::<u64>().is_ok() && *v < MACRO_FACES)
             .take(MAX_MACRO_FACES)
             .collect();
+        self.label_locks = clean_locks(std::mem::take(&mut self.label_locks), 0.0, 1.0);
+        self.hint_locks = clean_locks(std::mem::take(&mut self.hint_locks), -1.0, 2.0);
         self.hint_percent = self.hint_percent.clamp(60, 180);
         self.key_map = std::mem::take(&mut self.key_map)
             .into_iter()
@@ -1369,7 +1389,7 @@ mod tests {
 
     #[test]
     fn extra_ready_looks_load_without_changes() {
-        for i in STYLE_SLOTS..STYLE_SLOTS + 3 {
+        for i in STYLE_SLOTS..STYLE_SLOTS + 4 {
             let look = ready_look(i).expect("styl navic");
             assert_eq!(look.len(), STYLE_KEYS.len(), "styl {i}");
             // Validace nesmi zadnou hodnotu tise zmenit, jinak by styl vypadal jinak, nez byl ulozen.
@@ -1380,7 +1400,20 @@ mod tests {
                 assert_eq!(&look[&k], &v, "styl {i}, klic {k}");
             }
         }
-        assert!(ready_look(STYLE_SLOTS + 3).is_none());
+        assert!(ready_look(STYLE_SLOTS + 4).is_none());
+    }
+
+    #[test]
+    fn position_locks_are_cleaned_and_kept_in_styles() {
+        let s = Settings::default();
+        assert!(s.label_locks.is_empty() && s.hint_locks.is_empty());
+        let s = Settings::from_json(r#"{"label_locks":{"97":[2.0,-1.0],"x":[0.5,0.5]},"hint_locks":{"98":[-5.0,0.25]}}"#).unwrap();
+        assert_eq!(s.label_locks.len(), 1);
+        assert_eq!(s.label_locks["97"], [1.0, 0.0]);
+        assert_eq!(s.hint_locks["98"], [-1.0, 0.25]);
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap().hint_locks, s.hint_locks);
+        assert!(STYLE_KEYS.contains(&"label_locks") && STYLE_KEYS.contains(&"hint_locks"));
+        assert_eq!(Settings::default().with_style(&s.style_snapshot()).label_locks, s.label_locks);
     }
 
     /// Kotlin ma v `Settings.kt` nahradni hodnoty pro cteni JSON: musi byt stejne jako vychozi hodnoty v Rustu.

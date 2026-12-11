@@ -89,15 +89,15 @@ abstract class SettingsScreen : BaseScreen() {
         /** Jak casto se behem tazeni ve vyberu barvy zapisuje. */
         private const val LIVE_COLOR_MS = 60L
         val PRESETS = listOf(
-            // Se `slot` nacitaji cely vzhled z jadra (0 a 1 = vychozi profily, 5 az 7 = lo, ko, mo), ostatni meni jen barvy.
-            Preset("Tomovnice", "#949494", "", "#DEDEE4", "#006CFF", slot = 0),
-            Preset("Night", "#446169", "#4316A1", "#29DCAC", "#7F4FB2", slot = 1),
+            // Se `slot` nacitaji cely vzhled z jadra (0 az 4 = vychozi profily, 5 az 8 = styly navic), ostatni meni jen barvy.
+            Preset("Default", "#101012", "", "#F5F5F7", "#34D399", slot = 2),
+            Preset("Black&white", "#446169", "#FFFFFF", "#000000", "#FF3100", slot = 8),
             Preset("Amber", "#101012", "#2A2A30", "#F5F5F7", "#F59E0B"),
             Preset("Paper", "#E6E8EC", "#FFFFFF", "#15151A", "#2563EB"),
-            Preset("Sand", "#EFE7DA", "#FBF7F0", "#2B241B", "#C2410C"),
-            Preset("lo", "#DBDBDB", "#7C050D", "#FCFCFC", "#007EFF", slot = 5),
-            Preset("ko", "#E9E9E9", "", "#030373", "#2563EB", slot = 6),
-            Preset("mo", "#2929BB", "#959595", "#000000", "#FF0000", slot = 7),
+            Preset("Easy", "#E9E9E9", "", "#030373", "#2563EB", slot = 6),
+            Preset("We cute", "#DBDBDB", "#7C050D", "#FCFCFC", "#007EFF", slot = 5),
+            Preset("Go for it!", "#2929BB", "#959595", "#000000", "#FF0000", slot = 7),
+            Preset("Night", "#446169", "#4316A1", "#29DCAC", "#7F4FB2", slot = 1),
         )
         /** Klice tri barev motivu: pri zmene se motiv prepne na "custom" (viz writeColor). */
         val THEME_COLOR_KEYS = listOf("custom_background", "custom_key", "custom_text")

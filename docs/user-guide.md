@@ -110,7 +110,7 @@ posílat na internet. Odchází jen zvuk, nic z napsaného textu ani uložených
 Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod ní jezdí seznam kategorií. Po rozbalení kategorie **plynule vyjede dole živý náhled** klávesnice,
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
-- Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (Tomovnice, Night, Amber, Paper, Sand, lo, ko, mo), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
+- Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (Default, Black&white, Amber, Paper, Easy, We cute, Go for it!, Night), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
 - **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo, vpravo, skryté) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů. Autory písem najdeš v *O aplikaci*.
 - **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic; III poloha znaku, poloha nápovědy a posun řad.
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
@@ -120,6 +120,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
   - **Stopa** (projeté klávesy): I vzhled (bez stopy, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
   - Když u části zvolíš *bez*, ostatní její volby se zatmaví.
   - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
+- **Poloha znaku a nápovědy**: nastavuje se tahem po zvětšené klávese. Klepnutím na písmeno v náhledu ho zamkneš na místě (dostane zámeček), dalším klepnutím ho odemkneš a srovná se s ostatními. Platí po *Uložit*.
 - **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách. Nahoře přepínáš písmena a symboly a můžeš obnovit rozložení; nad náhledem jsou tlačítka *Prohodit*, *Původní*, *Uložit* a *Makro* pro klávesu, na kterou klepneš.
 - **IV** je poslední, zamčená kategorie.
 

@@ -22,16 +22,23 @@ internal fun AppearanceActivity.startAdjust(label: Boolean) {
         preview.setMode(KeyboardView.MODE_LETTERS)
     }
     val s = RustBridge.settings
-    hintPad.linear = label
+    adjLocks = parseLocks(s.json.optJSONObject(if (label) "label_locks" else "hint_locks"))
     if (label) {
-        adjX = s.keyLabelX
-        adjY = s.keyLabelY
-        hintPad.setHint(adjX, adjY)
+        preview.editLabelLocks = adjLocks
+        preview.lockMarks = KeyboardView.LOCKS_LABEL
+    } else {
+        preview.editHintLocks = adjLocks
+        preview.lockMarks = KeyboardView.LOCKS_HINT
+        preview.hintFocus = true
+    }
+    preview.applyLocks()
+    showPad()
+    adjX = if (label) s.keyLabelX else s.keyHintX
+    adjY = if (label) s.keyLabelY else s.keyHintY
+    if (label) {
+        hintPad.setPosition(adjX, adjY)
         preview.setLabelOverride(adjX, adjY)
     } else {
-        adjX = s.keyHintX
-        adjY = s.keyHintY
-        preview.hintFocus = true
         refreshHintRange()
     }
     testButton.visibility = View.GONE
@@ -105,6 +112,7 @@ internal fun AppearanceActivity.startRowEdit() {
     testView.visibility = View.INVISIBLE
     rowEditButton?.text = getString(R.string.cancel)
     hintPad.visibility = View.GONE
+    hintTip.visibility = View.GONE
     // Napoveda je nad nahledem (misto popisku), panel zustane jen pro tlacitko Ulozit.
     captionView.visibility = View.GONE
     testView.visibility = View.GONE
@@ -133,10 +141,9 @@ internal fun AppearanceActivity.refreshHintRange() {
         r[2] = -0.5f
         r[3] = 1.5f
     }
-    hintPad.setRange(r[0], r[1], r[2], r[3])
     adjX = adjX.coerceIn(r[0], r[1])
     adjY = adjY.coerceIn(r[2], r[3])
-    hintPad.setHint(adjX, adjY)
+    hintPad.setPosition(adjX, adjY)
     preview.setHintOverride(adjX, adjY)
 }
 
@@ -157,19 +164,27 @@ internal fun AppearanceActivity.finishAdjust() {
         preview.editOffsets = null
         preview.onRowEdited = null
         hintPad.visibility = View.VISIBLE
+        hintTip.visibility = View.VISIBLE
         rowHint.visibility = View.GONE
         captionView.visibility = View.VISIBLE
         hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(170f) }
         barEdit.visibility = View.GONE
         applyPreviewOverlap()
         rowEditButton?.text = getString(R.string.row_edit)
-    } else if (adjLabel) {
-        preview.clearLabelOverride()
     } else {
-        preview.hintFocus = false
-        preview.clearHintOverride()
+        if (adjLabel) {
+            preview.clearLabelOverride()
+        } else {
+            preview.hintFocus = false
+            preview.clearHintOverride()
+        }
+        // Rozpracovane zamky se zahodi; ulozene uz jsou v nastaveni.
+        preview.editLabelLocks = null
+        preview.editHintLocks = null
+        preview.lockMarks = 0
+        preview.applyLocks()
+        hintPad.clear()
     }
-    hintPad.linear = false
     applyTestButton()
     testView.visibility = View.VISIBLE
     hintAdjustButton?.text = getString(R.string.hint_adjust)
@@ -178,6 +193,20 @@ internal fun AppearanceActivity.finishAdjust() {
     // Po uprave se v kategoriich 0-4 nahled vraci do zkusebniho rezimu (jde zase psat).
     autoTestIfNeeded()
     paintPills()
+}
+
+/** Zvetsena klavesa: pismeno uprostred klavesnice (s napovedou), at je videt skutecny tvar. */
+internal fun AppearanceActivity.showPad() {
+    val sample = preview.keys.firstOrNull { it.src == 'g'.code } ?: preview.keys.firstOrNull { it.kind == KeyboardView.KIND_CHAR }
+    if (sample != null) hintPad.show(sample, adjLabel, preview.theme)
+}
+
+/** Klepnuti na klavesu pri nastavovani polohy: zamkne ji tam, kde je, nebo odemkne (pak se srovna s ostatnimi). */
+internal fun AppearanceActivity.toggleLock(key: KeyboardView.Key) {
+    if (!adjusting || adjRows || saving || key.kind != KeyboardView.KIND_CHAR) return
+    if (!adjLabel && key.hint.isEmpty() && key.holdMacro == null) return
+    if (adjLocks.remove(key.src) == null) adjLocks[key.src] = floatArrayOf(adjX, adjY)
+    preview.applyLocks()
 }
 
 internal fun AppearanceActivity.saveAdjust() {
@@ -193,6 +222,9 @@ internal fun AppearanceActivity.saveAdjust() {
     } else {
         j.put(if (adjLabel) "key_label_x" else "key_hint_x", (adjX * 1000f).roundToInt() / 1000.0)
         j.put(if (adjLabel) "key_label_y" else "key_hint_y", (adjY * 1000f).roundToInt() / 1000.0)
+        val locks = org.json.JSONObject()
+        for ((code, at) in adjLocks) locks.put(code.toString(), org.json.JSONArray().put((at[0] * 1000f).roundToInt() / 1000.0).put((at[1] * 1000f).roundToInt() / 1000.0))
+        j.put(if (adjLabel) "label_locks" else "hint_locks", locks)
     }
     RustBridge.setSettings(j)
     SaveSound.play(this)

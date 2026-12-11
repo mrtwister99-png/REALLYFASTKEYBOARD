@@ -812,4 +812,6 @@
     <string name="layout_test_off_first">Nejdřív vypni TEST a klepni na klávesu.</string>
     <string name="news_title">Co je nového</string>
     <string name="news_body">• Nové logo\n\n• Přeorganizované nastavení vzhledu a rozložení\n\n• Bezpečnější uložená data</string>
+    <string name="lock_tip_title">!TIP!</string>
+    <string name="lock_tip">klikni na písmenko a tím zamkneš písmenko</string>
 </resources>

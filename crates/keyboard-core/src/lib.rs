@@ -1734,9 +1734,11 @@ mod tests {
             assert_eq!(e.settings().accent_color, accent, "styl {slot}");
         }
         assert_eq!(e.settings().key_font, "system");
+        e.load_default_style(8);
+        assert_eq!(e.settings().accent_color, "#FF3100");
         assert_eq!(e.settings().style_slots, slots);
         let before = e.settings().accent_color.clone();
-        e.load_default_style(8);
+        e.load_default_style(9);
         e.load_default_style(-1);
         assert_eq!(e.settings().accent_color, before);
     }

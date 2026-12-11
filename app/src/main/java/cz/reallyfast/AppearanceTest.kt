@@ -14,9 +14,13 @@ import kotlin.random.Random
 // Zkusebni psani v nahledu a opakovana ukazka animaci.
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
-/** Vyber klavesy v nahledu: jen v Konfiguraci klavesnice, mimo zkusebni rezim a nastavovani napovedy. */
+/** Klepnuti na klavesu v nahledu: pri nastavovani polohy ji zamkne, v Konfiguraci klavesnice (mimo test) upravi. */
 internal fun AppearanceActivity.applyPickMode() {
-    preview.onKeyPick = if (expandedCat == CAT_KEYS && !testMode && !adjusting) { key -> onPick(key) } else null
+    preview.onKeyPick = when {
+        adjusting && !adjRows -> { key -> toggleLock(key) }
+        expandedCat == CAT_KEYS && !testMode && !adjusting -> { key -> onPick(key) }
+        else -> null
+    }
 }
 
 internal fun AppearanceActivity.applyTestButton() {

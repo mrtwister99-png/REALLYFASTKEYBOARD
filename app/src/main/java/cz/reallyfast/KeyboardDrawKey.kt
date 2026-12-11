@@ -536,8 +536,10 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
             val outlined = charOutlineOn || digitOwnOutline
             val outlineColor = if (digitOwnOutline && digitCharOutlineCol != 0) digitCharOutlineCol else charOc
             // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.
-            val offX = if (labelX == 0.5f) 0f else (labelX - 0.5f) * 2f * max(0f, hw - labelSize * 0.3f - 2f * density)
-            val offY = if (labelY == 0.5f) 0f else (labelY - 0.5f) * 2f * max(0f, hh - labelSize * 0.36f - 2f * density)
+            val atX = if (k.labelLockX.isNaN()) labelX else k.labelLockX
+            val atY = if (k.labelLockY.isNaN()) labelY else k.labelLockY
+            val offX = if (atX == 0.5f) 0f else (atX - 0.5f) * 2f * max(0f, hw - labelSize * 0.3f - 2f * density)
+            val offY = if (atY == 0.5f) 0f else (atY - 0.5f) * 2f * max(0f, hh - labelSize * 0.36f - 2f * density)
             var deleteDx = 0f
             if (deleteFillStart != 0L && deleteKey === k) { val dt = now - deleteFillStart; if (dt > 300L) { val q = ((dt - 300L) / 400f).coerceIn(0f, 1f); val dir = if (cx < width / 2f) 1f else -1f; deleteDx = dir * q * (hw * 2f + 20f * density); textPaint.alpha = ((255f * (1f - q)).toInt()).coerceIn(0, 255) } }
             val passRot = flipRotation(k, now)

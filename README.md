@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.167** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 274 testy Rustu
+**Stav:** verze **1.168** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 275 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -104,7 +104,7 @@ takže nic odeslat nemůže.
 
 | Kategorie | Co v ní je |
 |---|---|
-| Rychlé nastavení | připravené styly (Tomovnice, Night, Amber, Paper, Sand, lo, ko, mo), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí; nad ním automatické ukládání |
+| Rychlé nastavení | připravené styly (Default, Black&white, Amber, Paper, Easy, We cute, Go for it!, Night), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí; nad ním automatické ukládání |
 | Základní | jazyk, rozložení, oddělovač, stín, obrys speciálních kláves, tlačítko maker + smajlíci, písmo |
 | Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, polohy a posun řad |
 | Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
@@ -186,7 +186,7 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (274 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (275 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
 gradlew.bat :app:testDebugUnitTest # 55 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```

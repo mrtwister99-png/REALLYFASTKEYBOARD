@@ -81,6 +81,8 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `digit_weight` | `400` | 100 – 900 po 100 | Tloušťka písma číslic. | Velikosti a pozice → II |
 | `key_hint_x` | `1.0` | −1 – 2 | Vodorovná poloha nápovědy (0 vlevo, 1 vpravo; mimo 0..1 = za okrajem klávesy, nejdále −1..2). | Velikosti a pozice → III |
 | `key_hint_y` | `0.0` | −1 – 2 | Svislá poloha nápovědy (0 nahoře, 1 dole; mimo 0..1 = za okrajem klávesy, nejdále −1..2). | Velikosti a pozice → III |
+| `label_locks` | `{}` | kód klávesy → [x, y], 0–1 | Písmena se zamčenou polohou znaku. | Poloha znaku, klepnutím na písmeno |
+| `hint_locks` | `{}` | kód klávesy → [x, y], −1 – 2 | Písmena se zamčenou polohou nápovědy. | Poloha nápovědy, klepnutím na písmeno |
 | `hint_percent` | `100` | 60 – 180 | Velikost nápovědy (%). Podle ní se kreslí i obrázek makra na podržení. | Velikosti a pozice → I |
 | `key_hint_pos` | `top_right` | `top_right`, `top_left`, `top_center`, `bottom_right`, `bottom_left`, `bottom_center` | Starý způsob určení polohy nápovědy; slouží už jen k migraci na `key_hint_x/y`. | neviditelné |
 

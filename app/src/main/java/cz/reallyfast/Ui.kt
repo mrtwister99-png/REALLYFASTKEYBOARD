@@ -49,15 +49,15 @@ abstract class BaseScreen : Activity() {
         return c
     }
 
-    /** Hlavni obrazovka nastaveni ma prechod od tmave rude k sede, vsechny ostatni obracene. */
+    /** Hlavni obrazovka nastaveni ma prechod od sede k tmave rude, vsechny ostatni obracene. */
     protected open val mainScreen = false
 
     /** Pozadi cele obrazovky (i pod systemovymi listami). */
     private fun paintScreen() {
         val red = 0xFF451515.toInt()
         val grey = 0xFF666666.toInt()
-        val top = if (mainScreen) red else grey
-        val bottom = if (mainScreen) grey else red
+        val top = if (mainScreen) grey else red
+        val bottom = if (mainScreen) red else grey
         // Nejdriv dekorace okna (nacte pozadi z motivu), az pak vlastni pozadi.
         window.decorView
         window.setBackgroundDrawable(android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)))

@@ -85,8 +85,12 @@ class AppearanceActivity : SettingsScreen() {
     internal lateinit var testView: TextView
     internal lateinit var captionRow: LinearLayout
     internal lateinit var editBar: LinearLayout
-    internal lateinit var hintPanel: FrameLayout
-    internal lateinit var hintPad: HintPad
+    internal lateinit var hintPanel: LinearLayout
+    internal lateinit var hintPad: KeyPad
+    internal lateinit var hintTip: TextView
+
+    /** Rozpracovane zamky poloh (kod pozice -> [x, y]) behem nastavovani. */
+    internal var adjLocks = HashMap<Int, FloatArray>()
     internal lateinit var hintSave: TextView
     internal var hintAdjustButton: TextView? = null
     internal var labelAdjustButton: TextView? = null
@@ -240,27 +244,40 @@ class AppearanceActivity : SettingsScreen() {
         editBar = bar
         box.addView(captionRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        // Ovladac polohy male napovedy (jen v rezimu nastavovani): kruh s kulickou + tlacitko Ulozit.
-        val panel = FrameLayout(this)
+        // Nastavovani polohy (jen v tomto rezimu): vlevo tip, uprostred zvetsena klavesa, vpravo Ulozit.
+        val panel = LinearLayout(this)
+        panel.gravity = Gravity.CENTER_VERTICAL
         panel.visibility = View.GONE
-        val pad = HintPad(this) { x, y ->
+        panel.clipChildren = false
+        val tipText = android.text.SpannableString(getString(R.string.lock_tip_title) + "\n" + getString(R.string.lock_tip))
+        tipText.setSpan(android.text.style.ForegroundColorSpan(HELP_YELLOW), 0, getString(R.string.lock_tip_title).length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val tip = label("", 12f)
+        tip.text = tipText
+        tip.gravity = Gravity.CENTER
+        tip.setPadding(dp(8f), 0, dp(4f), 0)
+        panel.addView(tip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val pad = KeyPad(this) { x, y ->
             adjX = x
             adjY = y
             if (adjLabel) preview.setLabelOverride(x, y) else preview.setHintOverride(x, y)
         }
-        panel.addView(pad, FrameLayout.LayoutParams(dp(156f), dp(156f), Gravity.CENTER))
-        val save = label(getString(R.string.save), 15f, GREEN)
+        panel.addView(pad, LinearLayout.LayoutParams(dp(156f), dp(160f)))
+        val save = label(getString(R.string.save), 15f, 0xFF111113.toInt())
         save.typeface = Typeface.DEFAULT_BOLD
         save.gravity = Gravity.CENTER
-        save.setPadding(dp(22f), dp(11f), dp(22f), dp(11f))
-        save.background = outline(GREEN)
+        save.setPadding(dp(18f), dp(11f), dp(18f), dp(11f))
+        save.background = rounded(GREEN, dp(10f).toFloat())
         save.setOnClickListener { saveAdjust() }
-        val slp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL)
-        slp.rightMargin = dp(22f)
-        panel.addView(save, slp)
+        val saveHolder = FrameLayout(this)
+        saveHolder.clipChildren = false
+        saveHolder.addView(save, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
+        val shlp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        shlp.rightMargin = dp(14f)
+        panel.addView(saveHolder, shlp)
         box.addView(panel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(170f)))
         hintPanel = panel
         hintPad = pad
+        hintTip = tip
         hintSave = save
 
         // Slovo po tahu (styl "Slovo") pristane v urovni radku nahledu nad klavesnici: pohled smi kreslit nad sebe.
@@ -367,6 +384,7 @@ class AppearanceActivity : SettingsScreen() {
         preview.reloadLayout()
         applyPreviewOverlap()
         previewBox.setBackgroundColor(theme.background)
+        if (adjusting && !adjRows) showPad()
     }
 
     override fun onSettingsChanged() {

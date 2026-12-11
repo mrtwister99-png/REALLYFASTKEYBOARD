@@ -119,6 +119,12 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Ktery obrazek (index do `faceBitmaps`) je na klavese s makrem na klik; nastavuje reloadLayout. */
         var macroFace = 0
+
+        /** Zamcena poloha znaku a napovedy (NaN = ridi se spolecnou); nastavuje applyLocks. */
+        var labelLockX = Float.NaN
+        var labelLockY = Float.NaN
+        var hintLockX = Float.NaN
+        var hintLockY = Float.NaN
         val isLetter: Boolean get() = kind == KIND_CHAR && code in 'a'.code..'z'.code
 
         /** Hlavni popisek je jedna ASCII cislice. */
@@ -226,6 +232,8 @@ class KeyboardView(context: Context) : View(context) {
         internal const val PREVIEW_OUT_MS = 90f
         /** Za jak dlouho konec ocasu dojede tam, kde byl prst (pri vychozi delce). */
         internal const val TAIL_DELAY_MS = 850f
+        const val LOCKS_LABEL = 1
+        const val LOCKS_HINT = 2
         const val ONLY_TAIL = 1
         const val ONLY_TRACE = 2
         const val ONLY_WORD = 3
@@ -442,6 +450,15 @@ class KeyboardView(context: Context) : View(context) {
                 invalidate()
             }
         }
+    /** Zvetsena klavesa pri nastavovani polohy: misto klavesnice jen tato, s okrajem `sampleMargin` px. */
+    internal var sampleKey: Key? = null
+    internal var sampleMargin = 0
+
+    /** Rozpracovane zamky behem nastavovani polohy (null = plati ulozene) a ktere se oznacuji zameckem. */
+    internal var editLabelLocks: HashMap<Int, FloatArray>? = null
+    internal var editHintLocks: HashMap<Int, FloatArray>? = null
+    internal var lockMarks = 0
+
     /** Ukazka: misto klavesnice jedina rada klaves s pismeny tohoto slova (prazdne = cela klavesnice). */
     var sampleRow = ""
     /** Ukazka ve Swipe: kresli se jen tato cast tahu (ONLY_*; 0 = vsechno). */
@@ -1597,6 +1614,10 @@ class KeyboardView(context: Context) : View(context) {
             loadSampleRow()
             return
         }
+        if (sampleKey != null) {
+            loadSampleKey()
+            return
+        }
         val parsed = ArrayList<Key>(48)
         numberRow = false
         try {
@@ -1647,6 +1668,7 @@ class KeyboardView(context: Context) : View(context) {
             onTopGap?.let { cb -> post { cb(gap) } }
         }
         resolveMacros()
+        applyLocks()
         var inRow = 0
         var rowY = -1f
         for (k in keys) {
@@ -1675,6 +1697,21 @@ class KeyboardView(context: Context) : View(context) {
         rowTops[0] = rowH / 2f
         for ((i, k) in keys.withIndex()) k.odd = i % 2 == 1
         if (glowSide.size != keys.size) glowSide = IntArray(keys.size) { -1 }
+        updateMetrics()
+        updateHintInfo()
+        invalidate()
+    }
+
+    private fun loadSampleKey() {
+        val t = sampleKey ?: return
+        val m = sampleMargin.toFloat()
+        numberRow = false
+        unitW = t.w
+        rowH = t.h
+        keys = listOf(Key(m, m, t.w, t.h, m + (t.vx - t.x), t.vw, t.code, KIND_CHAR, t.label, t.alts, t.desc, t.src))
+        rowCount = 1
+        rowTops[0] = m
+        if (glowSide.size != 1) glowSide = IntArray(1) { -1 }
         updateMetrics()
         updateHintInfo()
         invalidate()
@@ -1917,6 +1954,7 @@ class KeyboardView(context: Context) : View(context) {
 
         drawGhosts(canvas, now, radius)
         drawHintPass(canvas, now, radius)
+        drawPositionLocks(canvas)
         drawOverlays(canvas, now, radius)
         if (frameAnimating) {
             postInvalidateOnAnimation()
