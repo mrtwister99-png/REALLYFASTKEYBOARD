@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.171 – 2026-12-11
+
+Úvod má jiný průběh: pomalu se ukáže jen brokovnice, vystřelí a nabije, pak se na pažbě proklikají klávesy, objeví se název Tomovnice a úvod přejde do nastavení.
+
 ## 1.170 – 2026-12-11
 
 Nový úvod: výstřel (zpětný ráz a záblesk) a pak krátké nabití, každé s vlastním zvukem (`strela.mp3`, `nabiti.mp3`); v nastavení nahoře je jen název Tomovnice, ukázková klávesa při nastavení polohy znaku je T, odstraněny staré audity a roadmapa a staré APK.
