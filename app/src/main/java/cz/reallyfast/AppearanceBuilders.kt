@@ -37,10 +37,11 @@ internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
     val s = section(box, getString(R.string.sec_layout_gaps))
     sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
     sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1) { getString(R.string.unit_dp, it) }
-    // Tloustka se meni jen u systemoveho pisma; vlastni pismo ma tloustku pevnou, proto se posuvniky zatmi.
-    val systemFont = { RustBridge.settings.json.optString("key_font", "system") == "system" }
-    sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, systemFont) { it.toString() }
-    sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, systemFont) { it.toString() }
+    // Tloustka se meni u systemoveho pisma a u pisma s vice rezy; ostatni maji tloustku pevnou, proto se posuvniky zatmi.
+    val weights = { val f = RustBridge.settings.json.optString("key_font", "system"); f == "system" || KeyFonts.isFamily(assets, f) }
+    sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, weights) { it.toString() }
+    sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, weights) { it.toString() }
+    hintText(s, getString(R.string.weight_fonts_hint))
     val places = listOf("left", "right", "hidden")
     val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right), getString(R.string.key_place_hidden))
     choiceRow(s, R.string.macro_key_label, "macro_key", places, placeLabels)

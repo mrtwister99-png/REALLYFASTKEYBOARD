@@ -225,7 +225,7 @@
     <string name="backup_unlock_skip">Without them</string>
     <string name="backup_wrong_password">Wrong password or damaged file</string>
     <string name="swipe_log">Record swipes for tuning</string>
-    <string name="swipe_log_hint">When on, every swipe that types a word is saved: the finger path and the word you confirmed. The last 1000 swipes are kept, the oldest are dropped as new ones arrive. It stays on the phone only and is never saved in password fields. It is for tuning swipe accuracy; you can export it and it is included in the backup. Off by default.</string>
+    <string name="swipe_log_hint">Further swipes are recorded together with your corrections: you swipe a word, a different one appears, you fix it in the suggestion bar and the swipe is remembered. The finger path and the confirmed word are saved, the last 1000 swipes. It stays on the phone only and nothing is recorded in password fields. Off by default.</string>
     <string name="swipe_log_export">Export swipe log (%1$d)</string>
     <string name="swipe_log_exported">Swipe log exported</string>
     <string name="swipe_log_clear">Delete swipe log</string>
@@ -739,4 +739,6 @@
     <string name="trail_style_wavy">Wavy</string>
     <string name="trail_kind_off">No look</string>
     <string name="word_anim_hint">What happens after a word is swiped successfully. No animation: nothing. Neon: the keys of the word light up one by one. Fill: the keys fill with color. Text: the letters fly off the keys and spell the word above the keyboard. Letter flip: the letters on the keys rotate.</string>
+    <string name="font_has_weights">%1$s · weight can be changed</string>
+    <string name="weight_fonts_hint">Weight can be changed for the system font and for Oxanium (it has several weights). Other fonts have a fixed weight.</string>
 </resources>

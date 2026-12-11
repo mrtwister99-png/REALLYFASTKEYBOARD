@@ -107,6 +107,7 @@ class AppearanceActivity : SettingsScreen() {
     private val catLevel = IntArray(8)
     private val catPart = IntArray(8)
     private val catPartBtns = ArrayList<ArrayList<TextView>>()
+    private var swipeSample: SwipeSampleView? = null
     internal val pills = ArrayList<TextView>()
     internal var shownMode = KeyboardView.MODE_LETTERS
     internal val hintRange = FloatArray(4)
@@ -1240,6 +1241,12 @@ class AppearanceActivity : SettingsScreen() {
                 row.addView(b, lp)
             }
             body.addView(row, rowParams())
+            val sample = SwipeSampleView(this)
+            swipeSample = sample
+            fontPainters.add { if (sample.isShown) sample.refresh() }
+            val slp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150f))
+            slp.setMargins(dp(16f), 0, dp(16f), dp(8f))
+            body.addView(sample, slp)
         }
         if (def.showBar) {
             val bar = LinearLayout(this)
@@ -1286,6 +1293,7 @@ repeat(def.levels.size) {
         catLevel[index] = lv
         val def = catDefs[index]
         val shown = if (def.parts.isEmpty()) lv else catPart[index] * def.labels.size + lv
+        if (def.parts.isNotEmpty()) swipeSample?.part = KeyboardView.ONLY_TAIL + catPart[index]
         for ((j, b) in catLevelBoxes[index].withIndex()) {
             b.visibility = if (j == shown) View.VISIBLE else View.GONE
             if (j == shown && b.childCount == 0) def.levels[j](b)
@@ -1368,7 +1376,7 @@ repeat(def.levels.size) {
     private fun faceOf(name: String): Typeface {
         if (name == "system") return Typeface.DEFAULT
         return fontFaces.getOrPut(name) {
-            try { Typeface.createFromAsset(assets, "fonts/$name") } catch (_: Throwable) { Typeface.DEFAULT }
+            try { Typeface.createFromAsset(assets, "fonts/${KeyFonts.file(assets, name, 400)}") } catch (_: Throwable) { Typeface.DEFAULT }
         }
     }
 
@@ -1379,10 +1387,7 @@ repeat(def.levels.size) {
    internal fun fontRow(box: LinearLayout, labelRes: Int) {
         val fonts = ArrayList<String>()
         fonts.add("system")
-        try {
-            val list = assets.list("fonts") ?: emptyArray()
-            for (f in list.sorted()) if (f.endsWith(".ttf", true) || f.endsWith(".otf", true) || f.endsWith(".ttc", true)) fonts.add(f)
-        } catch (_: Throwable) {}
+        fonts.addAll(KeyFonts.list(assets))
         fun nice(f: String) = if (f == "system") getString(R.string.font_system) else f.substringBeforeLast('.')
         fun current(): String = RustBridge.settings.json.optString("key_font", "system").let { if (it in fonts) it else "system" }   
         val col = LinearLayout(this)
@@ -1427,7 +1432,7 @@ repeat(def.levels.size) {
                 val sample = label(getString(R.string.font_sample), 22f)
                 sample.typeface = faceOf(f)
                 sample.maxLines = 1
-                val name = label(nice(f), 11f, dim)
+                val name = label(if (KeyFonts.isFamily(assets, f)) getString(R.string.font_has_weights, nice(f)) else nice(f), 11f, dim)
                 item.addView(sample, rowParams())
                 item.addView(name, rowParams())
                 item.setOnClickListener {

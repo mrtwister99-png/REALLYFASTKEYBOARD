@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.149 – 2026-12-11
+Přibylo písmo Oxanium s nastavitelnou tloušťkou, nahoře v kategorii Swipe běží ukázka vybrané části (ocas, stopa, úspěšné slovo), bod v ukázkách je plná tečka a při držení tečka v bílém kolečku (stejnou hlavičku má vlnitý ocas), ocas mizí pomaleji a export, import a smazání záznamu tahů se přesunuly ze Zálohy do Swipe.
+
 ## 1.148 – 2026-12-11
 Swipe je rozdělený na Ocas, Stopu a Úspěšné slovo (každé s I, II, III), ocas dojíždí za prstem a nově umí vlnitý vzhled a délku, stopu jde vypnout samostatně, efekt po klepnutí se vybírá v okně s ukázkou na třech klávesách (samostatná klávesa T je pryč), bod v ukázkách má stavy volný, klepnutí a držení, Ukázka I ve Swipe pomalu předvádí čekání na y → ý a z aplikace zmizela tři písma.
 

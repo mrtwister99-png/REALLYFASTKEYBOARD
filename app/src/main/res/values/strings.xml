@@ -221,7 +221,7 @@
     <string name="backup_unlock_skip">Bez nich</string>
     <string name="backup_wrong_password">Špatné heslo nebo poškozený soubor</string>
     <string name="swipe_log">Záznam tahů pro ladění</string>
-    <string name="swipe_log_hint">Když je zapnuto, ukládá se každý tah, kterým napíšeš slovo: dráha prstu a slovo, které jsi potvrdil. Uchovává se posledních 1000 tahů, nejstarší se průběžně mažou. Zůstává jen v telefonu a nikdy se neukládá v polích pro hesla. Slouží k ladění přesnosti psaní tahem; můžeš ho exportovat a je i v záloze. Ve výchozím stavu je vypnuto.</string>
+    <string name="swipe_log_hint">Další tahy se budou zaznamenávat i s tvými opravami: swipneš slovo, napíše se jiné, v predikční liště ho opravíš a tah se zapamatuje. Ukládá se dráha prstu a potvrzené slovo, posledních 1000 tahů. Zůstává jen v telefonu, v polích pro hesla se nezaznamenává. Ve výchozím stavu je vypnuto.</string>
     <string name="swipe_log_export">Exportovat záznam tahů (%1$d)</string>
     <string name="swipe_log_exported">Záznam tahů exportován</string>
     <string name="swipe_log_clear">Smazat záznam tahů</string>
@@ -741,4 +741,6 @@
     <string name="trail_style_wavy">Vlnitá</string>
     <string name="trail_kind_off">Bez vzhledu</string>
     <string name="word_anim_hint">Co se stane po úspěšně napsaném slově. Bez animace: nic. Neon: klávesy slova se postupně rozsvítí. Výplň: klávesy se zaplní barvou. Text: písmena vyletí z kláves a nad klávesnicí složí slovo. Otočení písmen: písmena na klávesách se otočí.</string>
+    <string name="font_has_weights">%1$s · jde měnit tloušťku</string>
+    <string name="weight_fonts_hint">Tloušťku jde měnit u systémového písma a u písma Oxanium (má více řezů). Ostatní písma mají tloušťku pevnou.</string>
 </resources>

@@ -221,7 +221,10 @@ class KeyboardView(context: Context) : View(context) {
         private const val PREVIEW_IN_MS = 60f
         private const val PREVIEW_OUT_MS = 90f
         /** Za jak dlouho konec ocasu dojede tam, kde byl prst (pri vychozi delce). */
-        internal const val TAIL_DELAY_MS = 650f
+        internal const val TAIL_DELAY_MS = 850f
+        const val ONLY_TAIL = 1
+        const val ONLY_TRACE = 2
+        const val ONLY_WORD = 3
         /** Delka viditelne stopy za prstem (asi 5 klaves) a nejvyssi pocet vzorku, ze kterych se kresli. */
         /** Delka ohnive stopy. */
         internal const val TRAIL_LENGTH_DP = 220f
@@ -325,7 +328,7 @@ class KeyboardView(context: Context) : View(context) {
         private const val POP_TOTAL_MS = POP_SPARK_END_MS.toLong()
         // Horici cara: okno poslednich bodu stopy, doba dohoreni po zvednuti prstu a prodleva plamenu (zmena nahody).
         internal const val FIRE_POINTS = 140
-        internal const val FIRE_OUT_MS = 900f
+        internal const val FIRE_OUT_MS = 1150f
         internal const val FIRE_FLICKER_MS = 70L
         internal const val FIRE_HOT = 0xFFFFE070.toInt()
         internal const val FIRE_MID = 0xFFFF7A00.toInt()
@@ -437,6 +440,10 @@ class KeyboardView(context: Context) : View(context) {
         }
     /** Ukazka nekolika klaves: nactou se jen klavesy s temito znaky (prazdne = cela klavesnice). */
     var soloKeys = ""
+    /** Ukazka ve Swipe: kresli se jen tato cast tahu (ONLY_*; 0 = vsechno). */
+    var sampleOnly = 0
+    /** Kde v ukazce pristane slovo stylu Text (v souradnicich klavesnice); zaporne = obvykle misto. */
+    var flyLandY = -1f
     var swipeAllowed = true
     var desiredHeight = 0
         set(value) {
@@ -605,8 +612,7 @@ class KeyboardView(context: Context) : View(context) {
     private var charOutlineCol = 0
     private var keyWidthDp = 0
     internal var cutEffect = false
-    private var customFont: Typeface? = null
-    private var customFontName: String? = null
+    private val fontCache = HashMap<String, Typeface>()
     internal var dashedTrail = false
     internal var pixelTrail = false
     internal var trailWidthDp = 4
@@ -853,9 +859,9 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun loadKeyFont(name: String, weight: Int): Typeface {
         if (name == "system" || name.isBlank()) return weightFace(weight)
-        val cached = customFont
-        if (cached != null && customFontName == name) return cached
-        return try { val tf = Typeface.createFromAsset(context.assets, "fonts/$name"); customFont = tf; customFontName = name; tf } catch (_: Throwable) { customFont = null; customFontName = null; weightFace(weight) }
+        val file = KeyFonts.file(context.assets, name, weight)
+        fontCache[file]?.let { return it }
+        return try { Typeface.createFromAsset(context.assets, "fonts/$file").also { fontCache[file] = it } } catch (_: Throwable) { weightFace(weight) }
     }
     /** Banner "slovo X je ulozeno!" - probehne 1x zprava doleva uvnitr mezerniku. */
     fun showSavedWord(word: String) {
@@ -1022,6 +1028,7 @@ class KeyboardView(context: Context) : View(context) {
         wavyTrail = s.trailStyle == "wavy"
         trailLength = s.trailLengthPercent / 100f
         traceOn = s.trailExtra != "off"
+        if (sampleOnly != 0) applySampleOnly()
         fireTrail = s.trailStyle == "fire"
         paintEffect = s.tapEffect == "paint" && s.keyGlow
         val sig = s.tapEffect + s.keyGlow
@@ -1036,8 +1043,10 @@ class KeyboardView(context: Context) : View(context) {
         val cf = loadKeyFont(s.keyFont, s.labelWeight)
         labelFace = cf
         digitFace = loadKeyFont(s.keyFont, s.digitWeight)
-        labelExtra = weightExtra(s.labelWeight)
-        digitExtra = weightExtra(s.digitWeight)
+        // Rodina pisem ma pro tloustku vlastni rezy, nic se nedokresluje.
+        val realWeights = KeyFonts.isFamily(context.assets, s.keyFont)
+        labelExtra = if (realWeights) 0f else weightExtra(s.labelWeight)
+        digitExtra = if (realWeights) 0f else weightExtra(s.digitWeight)
         // Barva stopy je samostatna (barva cary klavesy neobarvuje); prazdna = akcent.
          passedKeyCol = Theme.parse(s.traceKeyColor, 0)
         traceOutCol = Theme.parse(s.traceOutlineColor, 0)
@@ -1126,6 +1135,16 @@ class KeyboardView(context: Context) : View(context) {
             altsSelFg = theme.onAccent
         }
         updateMetrics()
+    }
+
+    /** Vypne casti tahu, ktere ukazka zrovna nepredvadi. */
+    private fun applySampleOnly() {
+        if (sampleOnly != ONLY_TAIL) drawTrailEnabled = false
+        if (sampleOnly != ONLY_TRACE) {
+            traceOn = false
+            trailMotion = MOTION_NONE
+        }
+        if (sampleOnly != ONLY_WORD) glowEnabled = false
     }
 
     /**
@@ -2886,7 +2905,7 @@ class KeyboardView(context: Context) : View(context) {
         val body = if (pop > 0f) Theme.blend(glowColor, flyFlash, pop) else glowColor
         flyFill.color = (body and 0x00FFFFFF) or (alpha shl 24)
         flyOutline.color = ((alpha * 0.6f).toInt().coerceIn(0, 255) shl 24)
-        val landY = if (overflowTop > 0) -overflowTop / 2f else flyEndSize * 0.75f
+        val landY = if (flyLandY >= 0f) flyLandY else if (overflowTop > 0) -overflowTop / 2f else flyEndSize * 0.75f
         val dy = -(flyFill.ascent() + flyFill.descent()) / 2f
         for (j in 0 until flyCount) {
             val tx = width / 2f + (flyToX[j] - width / 2f) * scale

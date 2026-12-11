@@ -27,7 +27,7 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `swipe_enabled` | `true` | zap / vyp | Psaní tahem přes písmena. | Swipe |
 | `swipe_sensitivity` | `1.0` | 0,5 – 1,5 | Citlivost psaní tahem. | Swipe |
 | `swipe_adapt` | `true` | zap / vyp | Přizpůsobení tahů tvému stylu: posouvá středy kláves podle potvrzených tahů. | Swipe |
-| `swipe_log` | `false` | zap / vyp | Záznam tahů pro ladění vah (jen v zařízení, drží se posledních 1000 tahů). | Swipe (export a smazání záznamu: Záloha a obnova) |
+| `swipe_log` | `false` | zap / vyp | Záznam tahů pro ladění vah (jen v zařízení, drží se posledních 1000 tahů). | Swipe (tam i export, import a smazání záznamu) |
 | `autocorrect` | `true` | zap / vyp | Nabízení oprav překlepů v liště. Vypnuté vypíná i automatické opravy (`auto_replace`). | Psaní |
 | `auto_replace` | `true` | zap / vyp | Automatické opravy (od 1.82): mezerník nebo interpunkce `. , ! ? : ;` za **neznámým** slovem ho samy opraví, když je oprava jasná (jediný kandidát ve vzdálenosti 1 nebo aspoň 1,5× lepší než druhý; slovo má aspoň 4 písmena, jen písmena, žádné velké písmeno uprostřed, není v žádném slovníku). Nikdy v polích pro hesla, URL, e-mail, jména, „bez návrhů“ a inkognito, ani uprostřed adresy (`@ # / . _ - :` před slovem). Backspace do 15 s po opravě vrátí původní slovo (jako rozepsané) a slovo se už neopraví. Slovo lze nechat i klepnutím na první návrh v liště. Mimo styl. | Psaní |
 | `auto_diacritics` | `true` | zap / vyp | Mezerník (nebo interpunkce) za neznámým slovem bez diakritiky ho opraví na jedinou podobu s diakritikou (kdyz → když). Známá a osobní slova se nemění. | Psaní |

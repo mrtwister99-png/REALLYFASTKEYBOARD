@@ -3,6 +3,7 @@ package cz.reallyfast
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -13,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import java.util.Locale
 import kotlin.math.abs
@@ -37,12 +39,32 @@ class SwipeActivity : SettingsScreen() {
         switchRow(box, R.string.swipe_enabled, "swipe_enabled")
         sliderRow(box, R.string.swipe_sensitivity, "swipe_sensitivity", 50, 150, 100) { String.format(Locale.getDefault(), "%.2f", it / 100f) }
         switchRow(box, R.string.swipe_adapt, "swipe_adapt")
-        // Ladeni: jen prepinac, export a smazani zaznamu jsou v Zaloze a obnove.
+        // Ladeni: zaznam tahu; export, import a smazani jsou hned pod zapomenutim prizpusobeni.
         switchRow(box, R.string.swipe_log, "swipe_log", R.string.swipe_log_hint, 10000)
         buttonRow(box, getString(R.string.swipe_adapt_reset), danger) {
             confirmDanger(getString(R.string.swipe_adapt_reset_confirm), getString(R.string.swipe_adapt_reset_do)) {
                 RustBridge.resetCalibration()
                 Toast.makeText(this, R.string.swipe_adapt_reset_done, Toast.LENGTH_SHORT).show()
+            }
+        }
+        swipeLogButton = buttonRow(box, getString(R.string.swipe_log_export, RustBridge.swipeLogCount()), accent) {
+            val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            i.addCategory(Intent.CATEGORY_OPENABLE)
+            i.type = "application/json"
+            i.putExtra(Intent.EXTRA_TITLE, getString(R.string.file_swipe_log))
+            @Suppress("DEPRECATION") startActivityForResult(i, REQ_LOG_EXPORT)
+        }
+        buttonRow(box, getString(R.string.swipe_log_import), accent) {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            i.addCategory(Intent.CATEGORY_OPENABLE)
+            i.type = "*/*"
+            @Suppress("DEPRECATION") startActivityForResult(i, REQ_LOG_IMPORT)
+        }
+        buttonRow(box, getString(R.string.swipe_log_clear), danger) {
+            confirmDanger(getString(R.string.swipe_log_clear_confirm), getString(R.string.delete)) {
+                RustBridge.clearSwipeLog()
+                paintLogCount()
+                Toast.makeText(this, R.string.swipe_log_cleared, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -88,6 +110,44 @@ class SwipeActivity : SettingsScreen() {
         }
         load()
         addHelpButton(getString(R.string.swipe_help_title)) { showSwipeHelp() }
+    }
+
+    private var swipeLogButton: TextView? = null
+
+    private fun paintLogCount() {
+        swipeLogButton?.text = getString(R.string.swipe_log_export, RustBridge.swipeLogCount())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        paintLogCount()
+    }
+
+    @Suppress("DEPRECATION") // bez AndroidX neni jina cesta k vysledku aktivity
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        try {
+            if (requestCode == REQ_LOG_EXPORT) {
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(RustBridge.exportSwipeLog().toByteArray(Charsets.UTF_8)) }
+                Toast.makeText(this, R.string.swipe_log_exported, Toast.LENGTH_SHORT).show()
+            } else if (requestCode == REQ_LOG_IMPORT) {
+                val json = readLimitedJson(uri)
+                val n = if (json == null) -1L else RustBridge.importSwipeLog(json).toLong()
+                paintLogCount()
+                if (n >= 0) Toast.makeText(this, getString(R.string.swipe_log_imported, n), Toast.LENGTH_SHORT).show()
+                else Toast.makeText(this, R.string.swipe_log_import_failed, Toast.LENGTH_SHORT).show()
+            }
+        } catch (_: Throwable) {
+            Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private companion object {
+        const val REQ_LOG_EXPORT = 12
+        const val REQ_LOG_IMPORT = 13
     }
 }
 

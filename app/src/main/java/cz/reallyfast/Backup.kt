@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
@@ -12,12 +13,7 @@ class BackupActivity : SubScreen() {
     private companion object {
         const val REQ_EXPORT = 10
         const val REQ_IMPORT = 11
-        const val REQ_SWIPE_LOG = 12
-        const val REQ_SWIPE_LOG_IMPORT = 13
-        const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
     }
-
-    private var swipeLogButton: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,29 +31,6 @@ class BackupActivity : SubScreen() {
             i.addCategory(Intent.CATEGORY_OPENABLE)
             i.type = "*/*"
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
-        }
-
-        // Zaznam tahu (ladeni): export a smazani; zapina se v Psani u swipe.
-        val log = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
-        swipeLogButton = buttonRow(log, getString(R.string.swipe_log_export, RustBridge.swipeLogCount()), accent) {
-            val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
-            i.addCategory(Intent.CATEGORY_OPENABLE)
-            i.type = "application/json"
-            i.putExtra(Intent.EXTRA_TITLE, getString(R.string.file_swipe_log))
-            @Suppress("DEPRECATION") startActivityForResult(i, REQ_SWIPE_LOG)
-        }
-        buttonRow(log, getString(R.string.swipe_log_import), accent) {
-            val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
-            i.addCategory(Intent.CATEGORY_OPENABLE)
-            i.type = "*/*"
-            @Suppress("DEPRECATION") startActivityForResult(i, REQ_SWIPE_LOG_IMPORT)
-        }
-        buttonRow(log, getString(R.string.swipe_log_clear), danger) {
-            confirmDanger(getString(R.string.swipe_log_clear_confirm), getString(R.string.delete)) {
-                RustBridge.clearSwipeLog()
-                swipeLogButton?.text = getString(R.string.swipe_log_export, RustBridge.swipeLogCount())
-                Toast.makeText(this, R.string.swipe_log_cleared, Toast.LENGTH_SHORT).show()
-            }
         }
 
         // Zadat kod: vzhled od kamarada (barvy, tvary, animace, swipe, "Rychle"); makra, povely a slovnik se nemeni.
@@ -88,29 +61,6 @@ class BackupActivity : SubScreen() {
         }
     }
 
-    private fun readLimitedJson(uri: android.net.Uri): String? {
-        var result: String? = null
-        try {
-            contentResolver.openInputStream(uri)?.use { input ->
-                val out = java.io.ByteArrayOutputStream()
-                val buf = ByteArray(8192)
-                var total = 0
-                var exceeded = false
-                while (true) {
-                    val n = input.read(buf)
-                    if (n <= 0) break
-                    total += n
-                    if (total > MAX_IMPORT_BYTES) { exceeded = true; break }
-                    out.write(buf, 0, n)
-                }
-                if (!exceeded) result = String(out.toByteArray(), Charsets.UTF_8)
-            }
-        } catch (_: Throwable) {
-            return null
-        }
-        return result
-    }
-
     @Suppress("DEPRECATION") // bez AndroidX neni jina cesta k vysledku aktivity
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -122,23 +72,6 @@ class BackupActivity : SubScreen() {
                 REQ_EXPORT -> {
                     val plain = RustBridge.exportBackup()
                     if (SealedBackup.hasSealable(plain)) askSeal(uri, plain) else writeBackup(uri, plain)
-                }
-                REQ_SWIPE_LOG -> {
-                    contentResolver.openOutputStream(uri, "wt")!!.use {
-                        it.write(RustBridge.exportSwipeLog().toByteArray(Charsets.UTF_8))
-                    }
-                    Toast.makeText(this, R.string.swipe_log_exported, Toast.LENGTH_SHORT).show()
-                }
-                REQ_SWIPE_LOG_IMPORT -> {
-                    val json = readLimitedJson(uri)
-                    if (json == null) {
-                        Toast.makeText(this, R.string.swipe_log_import_failed, Toast.LENGTH_SHORT).show()
-                    } else {
-                        val n = RustBridge.importSwipeLog(json)
-                        swipeLogButton?.text = getString(R.string.swipe_log_export, RustBridge.swipeLogCount())
-                        if (n >= 0) Toast.makeText(this, getString(R.string.swipe_log_imported, n), Toast.LENGTH_SHORT).show()
-                        else Toast.makeText(this, R.string.swipe_log_import_failed, Toast.LENGTH_SHORT).show()
-                    }
                 }
                 REQ_IMPORT -> {
                     val json = readLimitedJson(uri)
@@ -379,4 +312,30 @@ class BackupActivity : SubScreen() {
             }
             .show()
     }
+}
+
+private const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
+
+/** Obsah souboru jako text; null pri chybe nebo prilis velkem souboru. */
+internal fun Activity.readLimitedJson(uri: android.net.Uri): String? {
+    var result: String? = null
+    try {
+        contentResolver.openInputStream(uri)?.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(8192)
+            var total = 0
+            var exceeded = false
+            while (true) {
+                val n = input.read(buf)
+                if (n <= 0) break
+                total += n
+                if (total > MAX_IMPORT_BYTES) { exceeded = true; break }
+                out.write(buf, 0, n)
+            }
+            if (!exceeded) result = String(out.toByteArray(), Charsets.UTF_8)
+        }
+    } catch (_: Throwable) {
+        return null
+    }
+    return result
 }

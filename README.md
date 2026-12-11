@@ -228,7 +228,7 @@ se odmítne a nic se nezmění. Samostatný export/import jen slovníku zůstáv
 Přepínač **Záznam tahů pro ladění** (ve výchozím stavu vypnutý) ukládá do databáze v telefonu syrové dráhy
 tahů, geometrii kláves a výsledek: potvrzený první návrh, vybraná alternativa nebo slovo hned smazané.
 Nezaznamenává se v polích pro hesla ani tam, kde je učení zakázané; drží se nejvýše 1000 posledních tahů.
-Tlačítko *Exportovat záznam tahů* ho uloží do `fazt-tahy.json`, *Smazat záznam tahů* ho vymaže.
+V nastavení Swipe ho tlačítko *Exportovat záznam tahů* uloží do `fazt-tahy.json`, *Importovat záznam tahů* přidá tahy ze souboru a *Smazat záznam tahů* ho vymaže.
 
 Nástroj `tune` tahy přehraje přes decoder, změří přesnost s výchozími vahami, vypíše chyby a zkusí mřížku
 vah (geometrie 0,45–0,75, jazyk = 0,85 − geometrie, osobní 0,15, strmost 2,0–4,0). Pod 30 použitelných tahů

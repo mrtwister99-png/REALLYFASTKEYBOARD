@@ -212,8 +212,15 @@ private fun KeyboardView.drawWavyTrail(canvas: Canvas) {
     }
     stroke.color = trailCol or (230 shl 24)
     canvas.drawLine(outX, outY, px, py, stroke)
+    // Hlavicka vlnite stopy: bile kolecko s tenkym obrysem a teckou v barve ocasu.
+    val head = (7f + trailWidthDp * 0.8f) * density
+    fill.color = WHITE or (255 shl 24)
+    canvas.drawCircle(px, py, head, fill)
+    stroke.color = 0xFF000000.toInt()
+    stroke.strokeWidth = 1.2f * density
+    canvas.drawCircle(px, py, head, stroke)
     fill.color = trailCol or (255 shl 24)
-    canvas.drawCircle(px, py, 3.5f * density * (trailWidthDp / 4f), fill)
+    canvas.drawCircle(px, py, head * 0.45f, fill)
 }
 
 /**
