@@ -118,7 +118,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
   - **Stopa** (projeté klávesy): I vzhled (bez stopy, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
   - Když u části zvolíš *bez*, ostatní její volby se zatmaví.
   - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
-- **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách.
+- **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách. Nahoře přepínáš písmena a symboly a můžeš obnovit rozložení; nad náhledem jsou tlačítka *Prohodit*, *Původní*, *Uložit* a *Makro* pro klávesu, na kterou klepneš.
 - **IV** je poslední, zamčená kategorie.
 
 **Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *Základní*.
@@ -129,7 +129,7 @@ spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích 
 ### Hlavička a profily 1–5
 
 Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**), **Sdílet design**, **Obnovit profil** a **Uložit** (v kategorii 5 také **Test**).
-Pod nimi jsou čtvercová tlačítka s profily **1 2 3 4 5**. V kategoriích 0–4 je náhled stále v zkušebním režimu, takže si na něm můžeš psát a tahat; v animacích běží dokola ukázka slov a po 3 s bez dotyku se po tvém psaní znovu rozběhne.
+Pod nimi jsou čtvercová tlačítka s profily **1 2 3 4 5**. Mimo Konfiguraci klávesnice je náhled v zkušebním režimu a tlačítko **TEST** svítí žlutě, takže si na něm můžeš psát a tahat; když TEST vypneš, náhled nereaguje, dokud ho zase nezapneš. Jinak v animacích běží dokola ukázka slov a po 3 s bez dotyku se po tvém psaní znovu rozběhne.
 Dokud je neupravíš, má profil 1 výchozí vzhled a profily 2–5 stejný vzhled s jednou jinou barvou a základními efekty. Vybraný profil se pamatuje i po zavření obrazovky.
 
 - **Výběr profilu** ho rovnou načte. Má-li aktuální profil neuložené změny, aplikace se zeptá, zda ho opravdu změnit bez uložení.

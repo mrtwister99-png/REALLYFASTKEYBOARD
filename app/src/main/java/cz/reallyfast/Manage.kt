@@ -24,7 +24,6 @@ abstract class SubScreen : BaseScreen() {
     protected fun setUp(titleRes: Int) {
         RustBridge.init(this)
         val scroll = ScrollView(this)
-        scroll.setBackgroundColor(bg)
         scroll.fitsSystemWindows = true
         container = LinearLayout(this)
         container.orientation = LinearLayout.VERTICAL

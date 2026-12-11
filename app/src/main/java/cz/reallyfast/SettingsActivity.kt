@@ -29,6 +29,8 @@ const val EXTRA_REQUEST_MIC = "request_mic"
  * klavesnice. Dokud klavesnice neni aktivni, je aktivace hned pod zkusebnim polem; pak se presune uplne dolu.
  */
 class SettingsActivity : SettingsScreen() {
+    override val mainScreen = true
+
 
     private companion object {
         const val TITLE_MS = 900L
@@ -84,7 +86,6 @@ class SettingsActivity : SettingsScreen() {
         super.onCreate(savedInstanceState)
         animateTitle = true
         val scroll = ScrollView(this)
-        scroll.setBackgroundColor(bg)
         // Okraje podle systemovych list i otevrene klavesnice, aby se obsah dal posunout nad ni.
         scroll.setOnApplyWindowInsetsListener { v, insets ->
             val i = systemInsets(insets, withIme = true)

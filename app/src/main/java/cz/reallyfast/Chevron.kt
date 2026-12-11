@@ -470,21 +470,26 @@ class SaveButton(context: Context) : android.widget.TextView(context) {
         animator.start()
     }
 
+    // Zelena jde zleva a zluta zprava; kdyz se stretnou, kazda pokracuje az na druhy kraj pres tu druhou.
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (t < 0f) return
-        val fill = (t / 0.65f).coerceAtMost(1f)
         val fade = if (t < 0.8f) 1f else 1f - (t - 0.8f) / 0.2f
-        val half = width / 2f * fill
         val a = (255f * fade).toInt().coerceIn(0, 255)
+        val mid = width / 2f
+        val meet = mid * (t / 0.35f).coerceAtMost(1f)
+        val on = mid * ((t - 0.35f) / 0.35f).coerceIn(0f, 1f)
         canvas.save()
         canvas.clipPath(clip)
+        // Leva polovina: zelena, pres ni od stredu doleva zluta. Prava naopak. Barvy se neprekryvaji (kvuli pruhlednosti).
         paint.color = ChevronView.GREEN
         paint.alpha = a
-        canvas.drawRect(0f, 0f, half, height.toFloat(), paint)
+        canvas.drawRect(0f, 0f, minOf(meet, mid - on), height.toFloat(), paint)
+        if (on > 0f) canvas.drawRect(mid, 0f, mid + on, height.toFloat(), paint)
         paint.color = ChevronView.YELLOW
         paint.alpha = a
-        canvas.drawRect(width - half, 0f, width.toFloat(), height.toFloat(), paint)
+        canvas.drawRect(maxOf(width - meet, mid + on), 0f, width.toFloat(), height.toFloat(), paint)
+        if (on > 0f) canvas.drawRect(mid - on, 0f, mid, height.toFloat(), paint)
         canvas.restore()
     }
 

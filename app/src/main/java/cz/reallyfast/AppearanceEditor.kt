@@ -141,15 +141,15 @@ internal fun AppearanceActivity.outline(color: Int) = GradientDrawable().apply {
     cornerRadius = dp(10f).toFloat()
 }
 
-/** Tlacitko editoru: pruhledne s barevnym obrysem a barevnym textem. */
-internal fun AppearanceActivity.outlinedButton(textRes: Int, color: Int, onClick: () -> Unit): TextView {
-    val b = label(getString(textRes), 12f, color)
+/** Tlacitko editoru: vyplnene svou barvou. */
+internal fun AppearanceActivity.filledButton(textRes: Int, color: Int, onClick: () -> Unit): TextView {
+    val b = label(getString(textRes), 12f, if (Theme.luminance(color) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt())
     b.typeface = Typeface.DEFAULT_BOLD
     b.gravity = Gravity.CENTER
     b.maxLines = 1
     b.isSingleLine = true
-    b.setPadding(dp(2f), dp(7f), dp(2f), dp(7f))
-    b.background = outline(color)
+    b.setPadding(dp(2f), dp(9f), dp(2f), dp(9f))
+    b.background = rounded(color, dp(10f).toFloat())
     b.setOnClickListener { onClick() }
     return b
 }
@@ -208,7 +208,7 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     rlp.leftMargin = dp(12f)
     top.addView(right, rlp)
 
-    // Tlacitka Prohodit / Puvodni / Ulozit jsou v radku nahledu (editBar); tady jen jejich akce.
+    // Tlacitka Prohodit / Puvodni / Ulozit jsou nad nahledem (editBar); tady jen jejich akce.
     editSwap = {
         closeEditor()
         pendingSrc = key.src
@@ -351,8 +351,8 @@ internal fun AppearanceActivity.hideIme() {
 /** Radek nahledu (kde jsou tlacitka) v souradnicich okna. */
 internal fun AppearanceActivity.captionRectInWindow(): Rect {
     val loc = IntArray(2)
-    captionRow.getLocationInWindow(loc)
-    return Rect(loc[0], loc[1], loc[0] + captionRow.width, loc[1] + captionRow.height)
+    editBar.getLocationInWindow(loc)
+    return Rect(loc[0], loc[1], loc[0] + editBar.width, loc[1] + editBar.height)
 }
 
 /**

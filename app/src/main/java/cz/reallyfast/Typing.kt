@@ -42,7 +42,6 @@ class TypingActivity : SettingsScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val scroll = ScrollView(this)
-        scroll.setBackgroundColor(bg)
         scroll.fitsSystemWindows = true
         val container = contentColumn()
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

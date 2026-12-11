@@ -49,6 +49,21 @@ abstract class BaseScreen : Activity() {
         return c
     }
 
+    /** Hlavni obrazovka nastaveni ma prechod od tmave rude k sede, vsechny ostatni obracene. */
+    protected open val mainScreen = false
+
+    /** Pozadi cele obrazovky (i pod systemovymi listami). */
+    private fun paintScreen() {
+        val red = 0xFF451515.toInt()
+        val grey = 0xFF666666.toInt()
+        val top = if (mainScreen) red else grey
+        val bottom = if (mainScreen) grey else red
+        window.setBackgroundDrawable(android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)))
+        // Starsi Android barvi listy zvlast.
+        window.statusBarColor = top
+        window.navigationBarColor = bottom
+    }
+
     /** Jazyk rozhrani, se kterym se obrazovka vytvorila; po zmene jinde (prepinac u aktivace) se pri navratu postavi znovu. */
     private var langAtAttach = ""
 
@@ -71,6 +86,7 @@ abstract class BaseScreen : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        paintScreen()
         // Starsi Android pouziva onBackPressed nize.
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             val cb = OnBackInvokedCallback { handleBack() }

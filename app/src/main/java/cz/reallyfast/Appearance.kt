@@ -121,6 +121,9 @@ class AppearanceActivity : SettingsScreen() {
     internal var testMode = false
     // Zkusebni rezim zapnuty sam kategoriemi 0-4 (tlacitko Test je jen v kategorii 5).
     internal var autoTest = false
+
+    /** Uzivatel TEST vypnul: nahled na dotyk nereaguje a ukazky nebezi, dokud ho zase nezapne. */
+    internal var testOff = false
     internal var lastTouchAt = 0L
     internal val ui = Handler(Looper.getMainLooper())
     internal var loopIdx = 0
@@ -175,7 +178,6 @@ class AppearanceActivity : SettingsScreen() {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        root.setBackgroundColor(bg)
         root.fitsSystemWindows = true
         lastSnap = RustBridge.settings.json.toString()
 
@@ -218,21 +220,23 @@ class AppearanceActivity : SettingsScreen() {
         rh.visibility = View.GONE
         captionRow.addView(rh, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         rowHint = rh
-        // Tlacitka editoru klavesy: behem upravy nahrazuji popisek a napsany text.
+        // Tlacitka editoru klavesy: vlastni radek, v Konfiguraci klavesnice porad videt.
         val bar = LinearLayout(this)
         bar.visibility = View.GONE
-        fun editButton(textRes: Int, color: Int, first: Boolean, onClick: () -> Unit) {
+        bar.setPadding(dp(16f), dp(6f), dp(16f), dp(4f))
+        fun editButton(textRes: Int, color: Int, first: Boolean, action: () -> (() -> Unit)?) {
             val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             if (!first) lp.leftMargin = dp(6f)
-            bar.addView(outlinedButton(textRes, color, onClick), lp)
+            // Bez vybrane klavesy tlacitko jen rekne, co udelat.
+            bar.addView(filledButton(textRes, color) {
+                action()?.invoke() ?: Toast.makeText(this, if (testMode) R.string.layout_test_off_first else R.string.layout_pick_first, Toast.LENGTH_SHORT).show()
+            }, lp)
         }
-        editButton(R.string.swap_short, BLUE, true) { editSwap?.invoke() }
-        editButton(R.string.original_short, ORANGE, false) { editOriginal?.invoke() }
-        editButton(R.string.save, GREEN, false) { editSave?.invoke() }
-        editButton(R.string.macro_short, PURPLE, false) { editMacro?.invoke() }
-        val blp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        blp.leftMargin = dp(8f)
-        captionRow.addView(bar, blp)
+        editButton(R.string.swap_short, BLUE, true) { editSwap }
+        editButton(R.string.original_short, ORANGE, false) { editOriginal }
+        editButton(R.string.save, GREEN, false) { editSave }
+        editButton(R.string.macro_short, PURPLE, false) { editMacro }
+        box.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         editBar = bar
         box.addView(captionRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
@@ -500,13 +504,17 @@ class AppearanceActivity : SettingsScreen() {
         anim.start()
     }
 
-    /** Radek nahledu: pri uprave klavesy tri tlacitka, jinak napsany text a TEST. */
     internal fun setEditing(on: Boolean) {
-        editBar.visibility = if (on) View.VISIBLE else View.GONE
-        captionView.visibility = if (on) View.GONE else View.VISIBLE // tlacitka dostanou celou sirku radku
-        testView.visibility = if (on) View.GONE else View.VISIBLE
+        applyEditBar()
         if (adjusting) testButton.visibility = View.GONE else applyTestButton()
         applyImeLayout()
+    }
+
+    /** Tlacitka editoru jsou videt porad v Konfiguraci klavesnice; radek s popiskem nahledu tam je jen pri testu. */
+    internal fun applyEditBar() {
+        val show = !adjusting && (expandedCat == CAT_KEYS || editor != null)
+        editBar.visibility = if (show) View.VISIBLE else View.GONE
+        captionRow.visibility = if (show && !testMode) View.GONE else View.VISIBLE
     }
 
     // ------------------------------------------------------------------ zkusebni rezim nahledu
@@ -807,20 +815,16 @@ repeat(def.levels.size) {
             for ((j, b) in btns.withIndex()) paint(b, j == catPart[i])
         }
         // Tlacitko TEST je plne zaobleny "pill".
-        testButton.background = rounded(if (testMode) a else field, dp(21f).toFloat())
-        testButton.setTextColor(if (testMode) onA else text)
+        testButton.background = rounded(if (testMode) ChevronView.YELLOW else field, dp(21f).toFloat())
+        testButton.setTextColor(if (testMode) 0xFF111113.toInt() else text)
         hintAdjustButton?.setTextColor(a)
         labelAdjustButton?.setTextColor(a)
     }
 
     internal fun updateStatus() {
         val swapping = pendingSrc >= 0
-        statusView?.text = if (swapping) {
-            getString(R.string.layout_status_swap, pendingChar)
-        } else {
-            val n = (readMap().keys + readAlts().keys + readMacroKeys()).size
-            if (n == 0) getString(R.string.layout_status_none) else getString(R.string.layout_status_changed, n)
-        }
+        statusView?.text = if (swapping) getString(R.string.layout_status_swap, pendingChar) else ""
+        statusView?.visibility = if (swapping) View.VISIBLE else View.GONE
         cancelSwapView?.visibility = if (swapping) View.VISIBLE else View.GONE
     }
 

@@ -14,28 +14,55 @@ import kotlin.random.Random
 // Zkusebni psani v nahledu a opakovana ukazka animaci.
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
-/** Vyber klavesy v nahledu funguje porad, jen ne v zkusebnim rezimu a pri nastavovani napovedy. */
+/** Vyber klavesy v nahledu: jen v Konfiguraci klavesnice, mimo zkusebni rezim a nastavovani napovedy. */
 internal fun AppearanceActivity.applyPickMode() {
-    preview.onKeyPick = if (!testMode && !adjusting) { key -> onPick(key) } else null
+    preview.onKeyPick = if (expandedCat == CAT_KEYS && !testMode && !adjusting) { key -> onPick(key) } else null
 }
 
 internal fun AppearanceActivity.applyTestButton() {
-    testButton.visibility = if (expandedCat == CAT_KEYS && !adjusting) View.VISIBLE else View.GONE
+    testButton.visibility = if (adjusting) View.GONE else View.VISIBLE
 }
 
-/** Mimo kategorii Klavesy (a mimo prave upravovane polozky) je nahled v zkusebnim rezimu: jde na nem psat. */
+/**
+ * Mimo Konfiguraci klavesnice je nahled v zkusebnim rezimu (jde na nem psat), dokud ho uzivatel tlacitkem TEST
+ * nevypne; v Konfiguraci klavesnice se klepnutim upravuji klavesy a TEST se zapina rucne.
+ */
 internal fun AppearanceActivity.autoTestIfNeeded() {
     if (leaving || adjusting || editor != null) return
-    // Bez otevrene kategorie (hned po vstupu) i v kategoriich 0-4 jde na nahledu psat.
-    if (expandedCat < CAT_KEYS || expandedCat == CAT_EXTRA) {
-        if (!testMode) {
-            startTest()
-            autoTest = testMode
-        }
+    if (expandedCat != CAT_KEYS) {
+        if (!testMode && !testOff) startTest()
+        autoTest = testMode
     } else if (autoTest && testMode) {
         stopTest()
     }
+    applyPickMode()
+    applyEditBar()
     applyTestButton()
+    restartLoop(900L)
+}
+
+/** Klepnuti na TEST. */
+internal fun AppearanceActivity.toggleTest() {
+    val on = !testMode
+    if (expandedCat == CAT_KEYS) {
+        if (on) {
+            testOff = false
+            // Otevreny editor klavesy by zkusebnimu psani prekazel.
+            closeEditor()
+            startTest()
+        } else {
+            stopTest()
+        }
+    } else {
+        testOff = !on
+        if (on) {
+            startTest()
+            autoTest = testMode
+        } else {
+            stopTest()
+        }
+    }
+    applyEditBar()
     restartLoop(900L)
 }
 
@@ -50,7 +77,7 @@ internal fun AppearanceActivity.userTouched() {
 
 /** Ukazka bezi dokola jen v kategoriich animaci, kdyz je nahled otevreny a nic jineho se nedeje. */
 internal fun AppearanceActivity.loopWanted(): Boolean =
-    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE) && previewOpen && !leaving && !adjusting && editor == null && !explicitTest() && !imeVisible
+    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE) && previewOpen && !leaving && !adjusting && editor == null && !testOff && !explicitTest() && !imeVisible
 
 /** Dve slova za sebou dokola: TOM a ahoj (98 %), jednou za cas NEČUM (2 %). */
 internal fun AppearanceActivity.loopWord(): String {
@@ -90,7 +117,6 @@ internal fun AppearanceActivity.startTest() {
     // Zapne zkusebni rezim a zaregistruje geometrii nahledu pro swipe decoder.
     preview.previewTouch = true
     applyPickMode()
-    testButton.text = getString(R.string.preview_back)
     paintPills()
 }
 
@@ -104,7 +130,6 @@ internal fun AppearanceActivity.stopTest() {
     preview.shiftState = KeyboardView.SHIFT_OFF
     clearTestRow()
     applyPickMode()
-    testButton.text = getString(R.string.preview_test)
     paintPills()
 }
 

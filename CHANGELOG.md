@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.166 – 2026-12-11
+Tlačítko TEST je ve všech kategoriích Vzhledu a svítí žlutě, když je zapnuté. Konfigurace klávesnice je bez popisků a s barevnými tlačítky, která jsou vidět stále. Nastavení má barevný přechod na pozadí a nová je i animace tlačítka Uložit.
+
 ## 1.165 – 2026-12-11
 Vzhled ocasu, stopy, animaci slova i efekt po klepnutí vybíráš v okně s ukázkou nahoře a seznamem pod ní; ukázky jsou na jedné řadě kláves TOMOVNICE přes celou šířku.
 

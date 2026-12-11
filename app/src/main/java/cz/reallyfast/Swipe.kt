@@ -25,7 +25,6 @@ class SwipeActivity : SettingsScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val scroll = ScrollView(this)
-        scroll.setBackgroundColor(bg)
         scroll.fitsSystemWindows = true
         val container = contentColumn()
         // Dole misto pro kulate "?", aby neprekryvalo posledni tlacitko.

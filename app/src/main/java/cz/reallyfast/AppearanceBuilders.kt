@@ -282,8 +282,6 @@ internal fun AppearanceActivity.buildWord3(box: LinearLayout) {
 
 /** 5. Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
 internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
-    section(box, getString(R.string.sec_keys))
-    box.addView(label(getString(R.string.layout_hint), 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(4f)) }, rowParams())
     val modes = listOf(KeyboardView.MODE_LETTERS to R.string.layout_mode_letters, KeyboardView.MODE_SYMBOLS to R.string.layout_mode_symbols, KeyboardView.MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
     val row = LinearLayout(this)
     for ((i, m) in modes.withIndex()) {
@@ -292,11 +290,10 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
         pills.add(p); val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); if (i > 0) lp.leftMargin = dp(6f); row.addView(p, lp)
     }
     val rlp = rowParams(); rlp.topMargin = dp(10f); rlp.bottomMargin = dp(6f); box.addView(row, rlp)
+    buttonRow(box, getString(R.string.layout_reset), danger) { confirmDanger(getString(R.string.layout_reset_confirm), getString(R.string.layout_reset_do)) { cancelSwap(); writeMaps(LinkedHashMap(), LinkedHashMap(), resetSwaps = true, clearMacros = true) } }
+    // Radek se stavem se ukazuje jen behem prohazovani.
     statusView = label("", 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(6f)); box.addView(it, rowParams()) }
     cancelSwapView = buttonRow(box, getString(R.string.layout_swap_cancel), accent) { cancelSwap() }
-    cancelSwapView?.visibility = View.GONE
-    buttonRow(box, getString(R.string.layout_reset), danger) { confirmDanger(getString(R.string.layout_reset_confirm), getString(R.string.layout_reset_do)) { cancelSwap(); writeMaps(LinkedHashMap(), LinkedHashMap(), resetSwaps = true, clearMacros = true) } }
-    hintText(box, getString(R.string.cat_keys_hint))
     updateStatus()
 }
 

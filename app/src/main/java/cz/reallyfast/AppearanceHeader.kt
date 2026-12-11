@@ -22,7 +22,6 @@ import cz.reallyfast.AppearanceActivity.Companion.UI_PREFS
 internal fun AppearanceActivity.buildHeader(): LinearLayout {
     val header = LinearLayout(this)
     header.orientation = LinearLayout.VERTICAL
-    header.setBackgroundColor(bg)
     header.setPadding(dp(14f), dp(10f), dp(14f), dp(6f))
     // Zpet vlevo, Test / Obnovit / Ulozit vpravo (pevne ke krajum, ne pres pruznou mezeru).
     // Jeden vodorovny radek: Zpet vlevo, pruzna mezera, Test / Obnovit / Ulozit vpravo (nic se neprekryva).
@@ -50,7 +49,7 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     test.letterSpacing = 0.08f
     test.gravity = Gravity.CENTER
     test.setPadding(dp(20f), 0, dp(20f), 0)
-    test.setOnClickListener { if (testMode) stopTest() else startTest() }
+    test.setOnClickListener { toggleTest() }
     testButton = test
     val tlp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f))
     tlp.rightMargin = dp(8f)
@@ -135,16 +134,8 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     s.typeface = Typeface.DEFAULT_BOLD
     s.setPadding(dp(24f), 0, dp(24f), 0)
     saveBtn = s
-    // Po ulozeni se tlacitko zvetsi a barvy (zelena zleva, zluta zprava) ho zaplni jako vrchni vrstva.
-    right.clipChildren = false
-    s.setOnClickListener {
-        if (saveSlot()) {
-            // Tlacitko se zvetsi, zleva nabiha zelena a zprava zluta do stredu, pak se vrati do normalu.
-            s.animate().cancel()
-            s.animate().scaleX(1.3f).scaleY(1.3f).setDuration(200L).start()
-            s.play(1000L) { s.animate().scaleX(1f).scaleY(1f).setDuration(260L).start() }
-        }
-    }
+    // Po ulozeni barvy tlacitko prebarvi (velikost se nemeni).
+    s.setOnClickListener { if (saveSlot()) s.play(1100L) {} }
     right.addView(s, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)))
     top.addView(right, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)))
     header.addView(top, rowParams())

@@ -232,13 +232,10 @@
     <string name="unit_percent">%1$d %%</string>
     <string name="unit_minutes">%1$d min</string>
     <string name="unit_off">vypnuto</string>
-    <string name="layout_hint">Klepni na písmeno v náhledu dole a zvol, jaký znak na něm má být, nebo ho prohoď s jiným. Klepnutím na ?123 či Enter, nebo na Shift či ⌫ prohodíš jejich pozice. Tlačítkem Makro dáš na klávesu makro: na klik (klávesa pak ukáže obrázek místo znaku) nebo na podržení (klávesa zůstane, jak je).</string>
     <string name="layout_mode_letters">Písmena</string>
     <string name="layout_mode_symbols">Symboly</string>
     <string name="layout_mode_symbols2">Další symboly</string>
     <string name="layout_status_swap">Teď klepni na klávesu, se kterou se má prohodit „%1$s“</string>
-    <string name="layout_status_changed">Změněných kláves: %1$d</string>
-    <string name="layout_status_none">Žádná klávesa není změněná</string>
     <string name="layout_swap_cancel">Zrušit prohození</string>
     <string name="layout_reset">Obnovit původní rozložení</string>
     <string name="layout_reset_confirm">Vrátit všechny klávesy na původní znaky?</string>
@@ -264,7 +261,6 @@
     <string name="glow_color">Barva animace po úspěšném tahu</string>
     <string name="appearance_open">Vzhled a rozložení</string>
     <string name="typing_open">Psaní</string>
-    <string name="sec_keys">Úprava kláves</string>
     <string name="macro_key_label">Tlačítko maker + smajlíci</string>
     <string name="key_place_left">Vlevo</string>
     <string name="key_place_right">Vpravo od mezerníku</string>
@@ -277,7 +273,6 @@
     <string name="leave">Odejít</string>
     <string name="stay">Zůstat</string>
     <string name="preview_test">TEST</string>
-    <string name="preview_back">ZPĚT</string>
     <string name="hint_adjust">Nastavit pozici nápovědy</string>
     <string name="key_editor_click">Klik</string>
     <string name="key_editor_hold">Podrž</string>
@@ -406,7 +401,6 @@
     <string name="cat_tap_1">Výběr animace</string>
     <string name="cat_tap_2">Barva znaku a obrysu</string>
     <string name="cat_tap_3">Druhé barvy</string>
-    <string name="cat_keys_hint">Klik na klávesu = úprava písmenka, podržení a tažení = nabídka znaků nebo makro.</string>
     <string name="sec_layout_dims">Rozměry</string>
     <string name="sec_layout_pos">Poloha</string>
     <string name="trail_style_dashed">Čárkovaná</string>
@@ -814,4 +808,6 @@
     <string name="voice_help_perm_once">Pouze tentokrát</string>
     <string name="voice_help_perm_no">Nepovolovat</string>
     <string name="voice_help_downloads">Stažené soubory</string>
+    <string name="layout_pick_first">Nejdřív klepni na klávesu v náhledu.</string>
+    <string name="layout_test_off_first">Nejdřív vypni TEST a klepni na klávesu.</string>
 </resources>
