@@ -145,15 +145,13 @@ Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zep
 
 Hlavní obrazovka → **Záloha a obnovení**:
 
-- **Zálohovat vše** uloží všechno; **Uložit jen vybrané** se nejdřív zeptá, co v souboru má být.
-- Potom volíš **heslo ano / ne**. *Bez hesla* se uloží jen nastavení a vzhled (čitelné). *S heslem* i slovník a opravy, tahy, připnutá schránka, hlasové povely a makra, vše **zašifrované**.
-- **Heslo** zadáváš dvakrát, pod ním je vidět jeho síla (aspoň 10 znaků, nic běžného) a oko vpravo ho ukáže, dokud ho držíš. Nikde se neukládá.
-- Po hesle se ukáže **12 záložních slov**. Opiš si je na papír; aplikace si tři náhodná ověří. Při dalších zálohách jsou stejná (jde zvolit *Vytvořit nová*) a otevřou je i bez hesla. Obrazovku se slovy a heslem nejde vyfotit snímkem.
-- Nakonec vybereš, kam soubor uložit, a aplikace potvrdí **Úspěšně zálohováno**.
-- **Obnovit ze zálohy (import)** odemkne soubor heslem, nebo 12 slovy, a **ukáže, co přinese**: makra, povely, opravy a připnuté texty celé, odkazy a e-maily oranžově. Teprve po potvrzení se nastavení přepíše a ostatní se sloučí. Soubor, který někdo upravil, aplikace odmítne otevřít.
-- **Vrátit poslední import** vrátí stav těsně před ním (i smaže, co jsi od té doby přidal).
-- Import sám nikdy nezapne diktování přes službu telefonu.
-- Starší zálohy chráněné jen heslem jdou otevřít dál.
+Na obrazovce jsou dvě tlačítka: **ULOŽIT (EXPORT)** a **NAHRÁT (IMPORT)**.
+
+- **Uložit:** nejdřív *s heslem / bez hesla*, potom *Vše*, nebo *Jednotlivě* (nastavení a vzhled, slovník a opravy, tahy, připnutá schránka, hlasové povely, makra).
+- **Bez hesla** rovnou vybereš místo. Všechno v souboru je čitelné; když v něm jsou citlivé části, aplikace na to předem upozorní.
+- **S heslem:** vytvoříš heslo (dvakrát, se zobrazením síly; aspoň 10 znaků, nic běžného; oko vpravo ho ukáže, dokud ho držíš), opíšeš si **12 záložních slov**, aplikace tři ověří a vybereš místo. Citlivé části jsou zašifrované, nastavení a vzhled zůstávají čitelné. Slova jsou při dalších zálohách stejná (jde zvolit *Vytvořit nová*) a otevřou zálohu i bez hesla. Heslo se nikde neukládá.
+- **Nahrát:** zašifrovaný soubor odemkneš heslem, nebo 12 slovy. Aplikace **ukáže, co přinese** (makra, povely, opravy a připnuté texty celé, odkazy a e-maily oranžově). Po potvrzení se nastavení přepíše a ostatní se sloučí; hned potom jde zvolit **Vrátit zpět**.
+- Soubor, který někdo upravil, se u zašifrované zálohy neotevře. Nahrání samo nikdy nezapne diktování přes službu telefonu. Starší zálohy chráněné jen heslem jdou otevřít dál.
 
 Uložené profily 1–5 se při obnově sloučí: tvoje zůstanou, profil ze zálohy se uloží na své číslo (je-li volné), jinak na první volný slot. Když je všech 5 obsazených, aplikace se zeptá, který nahradit.
 

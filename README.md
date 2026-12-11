@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.153** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 269 testy Rustu
+**Stav:** verze **1.154** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 269 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -93,7 +93,7 @@ takže nic odeslat nemůže.
 | Schránka | historie 100 položek, automatické mazání (výchozí 60 min), připnutí, smazání všeho, hesla a kódy se neukládají |
 | Emoji | podržením tlačítka maker; nedávné, smajlíci, zvířata, jídlo, aktivity, symboly + hledání podle názvu (česky i anglicky) |
 | Úprava kláves | v nastavení lze na libovolnou klávesu dát jiný znak, nabídku znaků pro dlouhý stisk nebo makro a prohodit ?123/Enter a Shift/⌫ (vždy s potvrzením Ano/Ne) |
-| Záloha a obnova | výběr částí, citlivé vždy šifrované (heslo nebo 12 slov), náhled před obnovou a vrácení importu |
+| Záloha a obnova | s heslem (citlivé šifrované, heslo nebo 12 slov) nebo bez hesla, vše nebo jednotlivě, náhled a vrácení |
 | Záznam tahů | volitelný, ve výchozím stavu vypnutý; ukládá dráhy tahů s potvrzenými slovy pro ladění vah (nástroj `tune`) |
 | Přístupnost | TalkBack (popis každé klávesy), S Pen (hover nic nestiskne), landscape, split screen |
 
@@ -213,10 +213,10 @@ změřené nejsou.
 
 ### Záloha a obnova
 
-Hlavní obrazovka → **Záloha a obnovení** → *Zálohovat vše* nebo *Uložit jen vybrané*. Bez hesla se uloží jen nastavení a vzhled (čitelné); slovník
-s opravami, tahy, **připnuté** položky schránky, hlasové povely a makra se **vždy šifrují** (AES-256-GCM). Data zamyká náhodný klíč, který je
-v souboru dvakrát: pod heslem (Argon2id, 32 MiB, 3 průchody) a pod 12 slovy, vytvořenými jednou na telefon. Nepřipnutá historie schránky
-a nedávná emoji se do zálohy **nedávají**. Před obnovou se ukáže náhled a poslední import jde vrátit. Formát popisuje
+Hlavní obrazovka → **Záloha a obnovení** → *Uložit (export)*: s heslem nebo bez, vše nebo jednotlivě. **S heslem** se slovník s opravami,
+tahy, **připnuté** položky schránky, hlasové povely a makra šifrují (AES-256-GCM); nastavení a vzhled zůstávají čitelné. Data zamyká náhodný
+klíč, který je v souboru dvakrát: pod heslem (Argon2id, 32 MiB, 3 průchody) a pod 12 slovy. **Bez hesla** je čitelné všechno (po varování).
+Nepřipnutá historie schránky a nedávná emoji se do zálohy **nedávají**. Před nahráním je náhled a hned po něm jde vrátit. Formát popisuje
 [architecture.md](docs/architecture.md).
 
 ### Záznam tahů a ladění vah swipe
@@ -241,7 +241,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Manifest obsahuje `VIBRATE` a `RECORD_AUDIO`, **ne** `INTERNET`; žádná síťová knihovna v projektu není.
 - Diktování je ve výchozím stavu vypnuté. **Offline model** zpracuje zvuk v telefonu. **Služba telefonu** (rozpoznávání v zařízení, služba Google,
   výchozí služba systému) **může zvuk posílat na své servery**; fAZT! sám internet nemá. Mikrofon se zapíná jen při diktování.
-- Záloha do souboru má čitelné jen nastavení a vzhled; citlivé části jsou vždy šifrované (heslo nebo 12 slov).
+- Záloha s heslem má čitelné jen nastavení a vzhled; záloha bez hesla je čitelná celá (aplikace na to upozorní).
 - Data jsou v privátním adresáři aplikace (`settings.json`, `reallyfast.db`), zálohy a přenos do jiného
   zařízení systémem jsou vypnuté, při odinstalaci se vše smaže.
 - Osobní slovník **není šifrován na úrovni aplikace**: SQLCipher vyžaduje křížovou kompilaci OpenSSL

@@ -53,7 +53,7 @@ fAZT! sám přístup k internetu nemá a zvuk neukládá. Mikrofon se zapíná j
 ## Zálohy
 
 - Systémová záloha Androidu a přenos dat do jiného zařízení jsou pro aplikaci **vypnuté**.
-- Vlastní záloha do souboru vzniká **jen na tvoje vyžádání** a ukládá se tam, kam ji uložíš; sám vybíráš, co v ní je. Čitelné jsou jen nastavení a vzhled. Slovník s opravami, tahy, připnuté položky schránky, hlasové povely a makra jsou **vždy zašifrované**; otevře je tvoje heslo (nikde se neukládá), nebo 12 záložních slov. Nepřipnutá historie schránky v záloze není. 12 slov zůstává v telefonu zašifrovaných klíčem z Android Keystore. Před obnovou si aplikace uloží do svého soukromého úložiště snímek současného stavu, aby šel import vrátit.
+- Vlastní záloha do souboru vzniká **jen na tvoje vyžádání** a ukládá se tam, kam ji uložíš; sám vybíráš, co v ní je. **S heslem** zůstávají čitelné jen nastavení a vzhled; slovník s opravami, tahy, připnuté položky schránky, hlasové povely a makra jsou zašifrované a otevře je tvoje heslo (nikde se neukládá), nebo 12 záložních slov. **Bez hesla** je celý soubor čitelný pro každého, kdo ho získá; aplikace na to před uložením upozorní. Nepřipnutá historie schránky v záloze není. 12 slov zůstává v telefonu zašifrovaných klíčem z Android Keystore. Před obnovou si aplikace uloží do svého soukromého úložiště snímek současného stavu, aby šel hned po nahrání vrátit; po potvrzení se snímek smaže.
 
 ## Zabezpečení
 

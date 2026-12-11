@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.154 – 2026-12-11
+Záloha má jen dvě tlačítka Uložit a Nahrát: nejdřív s heslem nebo bez, pak vše nebo jednotlivě; bez hesla jde po varování uložit cokoli a vrácení nahrání se nabízí hned po něm.
+
 ## 1.153 – 2026-12-11
 Záloha má tlačítko Zálohovat vše a nový postup (heslo ano / ne, heslo s okem pro zobrazení, 12 slov, kontrola tří, potvrzení), tlačítko se záložními slovy zmizelo a u každého výběru barvy jde kód barvy zkopírovat jedním klepnutím.
 

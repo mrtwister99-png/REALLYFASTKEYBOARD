@@ -98,6 +98,14 @@ class RustBridgeTest {
         }
         assertTrue(mem.lit)
         assertEquals(1, done)
+        // Po dokonceni se vsechno, co postup menil, vrati tak, jak to bylo pred nim.
+        val back = RustBridge.settings.edit()
+        Lantern.Walk.restore(back, mem.ash)
+        RustBridge.setSettings(back)
+        val now = RustBridge.settings.json
+        // 1 a 1.0 je stejna hodnota.
+        fun same(v: Any): Any = if (v is Number) v.toDouble() else v.toString()
+        for (k in start.keys()) assertEquals(k, same(start.get(k)), same(now.get(k)))
         RustBridge.setSettings(start)
     }
 

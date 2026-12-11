@@ -18,22 +18,20 @@ class BackupActivity : SubScreen() {
     /** Pripraveny obsah zalohy, ktery ceka na vybrani souboru. */
     private var pendingOutput: String? = null
     private var pendingSealed = false
-    private var undoButton: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUp(R.string.backup_open)
         val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
-        buttonRow(box, getString(R.string.backup_all), accent) { prepareExport(SealedBackup.PARTS.keys) }
-        buttonRow(box, getString(R.string.backup_export), accent) { chooseParts() }
+        buttonRow(box, getString(R.string.backup_export), accent) { askProtection() }
         buttonRow(box, getString(R.string.backup_import), accent) {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
             i.addCategory(Intent.CATEGORY_OPENABLE)
             i.type = "*/*"
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
         }
-        undoButton = buttonRow(box, getString(R.string.backup_undo), danger) { askUndo() }
-        paintUndo()
+        // Snimek z minuleho nahrani uz neni k cemu pouzit (vraceni se nabizi jen hned po nahrani).
+        if (savedInstanceState == null) snapshotFile().delete()
 
         // Zadat kod: vzhled od kamarada (barvy, tvary, animace, swipe, "Rychle"); makra, povely a slovnik se nemeni.
         val code = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
@@ -188,44 +186,56 @@ class BackupActivity : SubScreen() {
 
     // ------------------------------------------------------------------ export
 
-    /** Co ma byt v souboru; citlive casti se vzdy sifruji. */
-    private fun chooseParts() {
+    /** Postup: bez hesla / s heslem, vse / jednotlive, pak (s heslem: heslo, 12 slov, kontrola) a vyber mista. */
+    private fun askProtection() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.backup_protection)
+            .setPositiveButton(R.string.backup_with_password) { _, _ -> askScope(protect = true) }
+            .setNegativeButton(R.string.backup_without_password) { _, _ -> askScope(protect = false) }
+            .setNeutralButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun askScope(protect: Boolean) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.backup_choose)
+            .setPositiveButton(R.string.backup_scope_all) { _, _ -> prepareExport(SealedBackup.PARTS.keys, protect) }
+            .setNegativeButton(R.string.backup_scope_some) { _, _ -> chooseParts(protect) }
+            .setNeutralButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun chooseParts(protect: Boolean) {
         val parts = SealedBackup.PARTS.keys.toList()
         val names = intArrayOf(
             R.string.part_settings, R.string.part_dictionary, R.string.part_swipes, R.string.part_clips, R.string.part_voice, R.string.part_macros,
         ).map { getString(it) as CharSequence }.toTypedArray()
-        val checked = BooleanArray(parts.size) { true }
+        val checked = BooleanArray(parts.size)
         AlertDialog.Builder(this)
             .setTitle(R.string.backup_choose)
             .setMultiChoiceItems(names, checked) { _, which, on -> checked[which] = on }
-            .setPositiveButton(R.string.backup_continue) { _, _ -> prepareExport(parts.filterIndexed { i, _ -> checked[i] }.toSet()) }
+            .setPositiveButton(R.string.backup_continue) { _, _ -> prepareExport(parts.filterIndexed { i, _ -> checked[i] }.toSet(), protect) }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    /** Postup: heslo (ano / ne), heslo s ukazatelem sily, 12 slov, kontrola tri z nich, soubor, potvrzeni. */
-    private fun prepareExport(parts: Set<String>) {
+    private fun prepareExport(parts: Set<String>, protect: Boolean) {
         if (parts.isEmpty()) {
             Toast.makeText(this, R.string.backup_nothing, Toast.LENGTH_SHORT).show()
             return
         }
         val selected = SealedBackup.select(RustBridge.exportBackup(), parts)
-        if (!SealedBackup.hasSealable(selected)) {
-            saveTo(selected, sealed = false)
-            return
-        }
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.backup_add_password)
-            .setMessage(if ("settings" in parts) R.string.backup_add_password_info else R.string.backup_password_needed)
-            .setPositiveButton(R.string.backup_with_password) { _, _ -> sealAndSave(selected) }
-            .setNeutralButton(R.string.cancel, null)
-        // Citlive casti se bez hesla neukladaji: zbyva jen nastaveni a vzhled.
-        if ("settings" in parts) {
-            dialog.setNegativeButton(R.string.backup_without_password) { _, _ ->
-                saveTo(SealedBackup.select(selected, setOf("settings")), sealed = false)
+        val sensitive = SealedBackup.hasSealable(selected)
+        when {
+            protect && sensitive -> sealAndSave(selected)
+            // Neni co sifrovat (nastaveni se nesifruje).
+            protect -> {
+                Toast.makeText(this, R.string.backup_nothing_to_protect, Toast.LENGTH_LONG).show()
+                saveTo(selected, sealed = false)
             }
+            sensitive -> confirmDanger(getString(R.string.backup_plain_warning), getString(R.string.backup_plain_go)) { saveTo(selected, sealed = false) }
+            else -> saveTo(selected, sealed = false)
         }
-        dialog.show()
     }
 
     private fun sealAndSave(selected: String) {
@@ -441,25 +451,29 @@ class BackupActivity : SubScreen() {
 
     private fun snapshotFile() = java.io.File(filesDir, "before-import.json")
 
-    private fun paintUndo() {
-        undoButton?.visibility = if (snapshotFile().isFile) android.view.View.VISIBLE else android.view.View.GONE
+    /** Hned po nahrani: potvrzeni a moznost vratit stav pred nim. */
+    private fun imported() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.backup_loaded)
+            .setPositiveButton(R.string.notice_ok) { _, _ ->
+                snapshotFile().delete()
+                finishRestore()
+            }
+            .setNegativeButton(R.string.backup_undo) { _, _ -> undoImport() }
+            .setCancelable(false)
+            .show()
     }
 
-    private fun askUndo() {
-        confirmDanger(getString(R.string.backup_undo_confirm), getString(R.string.backup_undo)) {
-            val json = try {
-                snapshotFile().readText()
-            } catch (_: Throwable) {
-                ""
-            }
-            if (RustBridge.replaceBackup(json) >= 0) {
-                snapshotFile().delete()
-                Toast.makeText(this, R.string.backup_undone, Toast.LENGTH_SHORT).show()
-                finishRestore()
-            } else {
-                Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
-            }
+    private fun undoImport() {
+        val json = try {
+            snapshotFile().readText()
+        } catch (_: Throwable) {
+            ""
         }
+        val undone = RustBridge.replaceBackup(json) >= 0
+        snapshotFile().delete()
+        Toast.makeText(this, if (undone) R.string.backup_undone else R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+        finishRestore()
     }
 
     /**
@@ -567,7 +581,7 @@ class BackupActivity : SubScreen() {
      */
     private fun askPendingStyles() {
         if (RustBridge.pendingStyleCount() == 0) {
-            finishRestore()
+            imported()
             return
         }
         var picked = 0
@@ -587,11 +601,11 @@ class BackupActivity : SubScreen() {
             }
             .setNegativeButton(R.string.style_import_skip) { _, _ ->
                 RustBridge.discardPendingStyles()
-                finishRestore()
+                imported()
             }
             .setOnCancelListener {
                 RustBridge.discardPendingStyles()
-                finishRestore()
+                imported()
             }
             .show()
     }
