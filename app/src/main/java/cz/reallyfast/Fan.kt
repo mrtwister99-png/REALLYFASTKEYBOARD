@@ -18,6 +18,8 @@ import kotlin.math.sin
 // pusteni nad znakem ho napise. Jen na vychozich pismenech (v symbolech se nerozvinuje). Kresleni nealokuje.
 
 private const val FAN_OPEN_MS = 170f
+/** O kolik je vetsi kolecko vybraneho znaku (i se znakem). */
+private const val FAN_SELECTED = 1.5f
 private const val FAN_A0 = -6f
 private const val FAN_A1 = 78f
 private const val FAN_DEG = 0.017453292f
@@ -123,23 +125,29 @@ internal fun KeyboardView.drawFan(canvas: Canvas) {
     val py = k.y + k.h / 2f
     val r = fanRadius() * e
     val ir = min(0.504f * unitW, 31.2f * density)
-    textPaint.textSize = min(ir * 1.1f, 26f * density * fontScale)
+    val textSize = min(ir * 1.1f, 26f * density * fontScale)
     stroke.style = Paint.Style.STROKE
     stroke.strokeWidth = 2f * density
     stroke.color = theme.accent
-    for (i in 0 until n) {
+    // Vybrany znak se kresli az nakonec, aby jeho zvetsene kolecko lezelo nad sousedy.
+    val sel = if (fanSel in 0 until n) fanSel else -1
+    for (j in 0..n) {
+        val i = if (j < n) j else sel
+        if (i < 0 || (j < n && i == sel)) continue
         val a = (if (n == 1) (FAN_A0 + FAN_A1) / 2f else FAN_A0 + (FAN_A1 - FAN_A0) * i / (n - 1)) * FAN_DEG
         val cx = if (fanLeft) px + r * cos(a) else px - r * cos(a)
         val cy = py + r * sin(a)
-        val selected = i == fanSel
+        val selected = i == sel
+        val grow = if (selected) FAN_SELECTED else 1f
+        val rr = ir * grow
         if (drawShadow) {
             fill.color = theme.keyShadow
-            canvas.drawCircle(cx, cy + shadowOffset, ir, fill)
+            canvas.drawCircle(cx, cy + shadowOffset, rr, fill)
         }
         fill.color = if (selected) theme.accent else theme.popup
-        val rr = if (selected) ir * 1.12f else ir
         canvas.drawCircle(cx, cy, rr, fill)
         if (!selected) canvas.drawCircle(cx, cy, rr, stroke)
+        textPaint.textSize = textSize * grow
         textPaint.color = if (selected) theme.onAccent else theme.text
         canvas.drawText(fanChar(i), cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
     }

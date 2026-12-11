@@ -9,8 +9,8 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.140** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled jsou hotové (vzhled je zmrazený). Pokryto 259 testy Rustu
-a 48 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
+**Stav:** verze **1.150** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 265 testy Rustu
+a 52 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -28,13 +28,11 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 |---|---|
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
 | [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
-| [docs/settings.md](docs/settings.md) | Seznam nastavení (138 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
+| [docs/settings.md](docs/settings.md) | Seznam nastavení (145 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
 | [docs/audit-1.88.md](docs/audit-1.88.md) | Poslední kontrola celé aplikace: co se opravilo a co zbývá |
 | [docs/audit-1.81.md](docs/audit-1.81.md) | Starší audit (1.81) a vyhodnocení cizích recenzí |
 | [docs/roadmap.md](docs/roadmap.md) | Co je zmrazené, plán „pozdní fáze“, šifrování zálohy, autokorekce, diktování offline, galerie |
-| [docs/audit-1.41.md](docs/audit-1.41.md) | Historický audit a první měření výkonu na telefonu (verze 1.37–1.41) |
-| [docs/plan-vykon.md](docs/plan-vykon.md) | Historický plán úprav výkonu |
 | [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí (podklad pro Google Play) |
 | [CHANGELOG.md](CHANGELOG.md) | Historie verzí, jedna věta za verzi |
 | [CLAUDE.md](CLAUDE.md) | Pravidla projektu pro vývoj (styl kódu, testy, commity) |
@@ -123,11 +121,13 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
   src/main/java/cz/reallyfast/
     KeyboardService.kt             InputMethodService, InputConnection, haptika, diktování
     KeyboardView.kt                vykreslení kláves (Canvas), efekty, TalkBack
-    Keyboard{Touch,Trail,Icons,Voice,Demos}.kt   dotyk, stopa, ikony a nabídka, diktování, ukázky
+    Keyboard{Touch,Trail,Icons,Voice,Demos}.kt   dotyk, ocas za prstem, ikony a nabídka, diktování, ukázky s bodem
     Panels.kt                      lišta návrhů, emoji panel, panel schránky
     SettingsActivity.kt            hlavní obrazovka: aktivace, rozcestník, schránka, ladění (záloha je v Backup.kt)
     Service{Typing,Suggest,Search,Dictation}.kt   části služby klávesnice
-    Appearance.kt                  Vzhled a rozložení (záložky Hlavní / Waiting, živý náhled)
+    Appearance.kt                  Vzhled a rozložení (kategorie, živý náhled)
+    EffectPicker.kt, SwipeSample.kt   okno s výběrem efektu po klepnutí, ukázka nahoře ve Swipe
+    KeyFonts.kt                    písma z assets/fonts (soubory Název-Tloušťka tvoří jedno písmo)
     Appearance{Builders,Slots,Editor}.kt   obsah kategorií, profily, editor kláves
     SettingsScreen.kt, Ui.kt       společné stavební prvky obrazovek (řádky, výběr barvy, dialogy)
     Typing.kt, Voice.kt, Manage.kt obrazovky Psaní, Hlas, Osobní slovník, Makra
@@ -181,9 +181,9 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (258 testů + testy bin a benchů)
+scripts/ci.sh                      # cargo test (265 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 46 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
+gradlew.bat :app:testDebugUnitTest # 52 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):
@@ -284,4 +284,4 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Plán finální podoby (zmrazení vzhledu, pozdní fáze, šifrování zálohy, autokorekce, diktování offline): [docs/roadmap.md](docs/roadmap.md).
 - Jednoruční režim, plovoucí klávesnice, více jazyků.
 - Pro Google Play: vytvořit release keystore (mimo repozitář) a zveřejnit [zásady ochrany soukromí](docs/privacy.md).
-- Výkon: postup a pořadí větších úprav je v [docs/plan-vykon.md](docs/plan-vykon.md).
+- Výkon: co zbývá, je v [docs/audit-1.88.md](docs/audit-1.88.md) a [docs/roadmap.md](docs/roadmap.md).

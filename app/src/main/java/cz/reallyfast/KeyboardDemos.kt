@@ -377,9 +377,171 @@ internal fun KeyboardView.demoStrokeEnd() {
     invalidate()
 }
 
+private const val FINGER_FRAME_MS = 16L
+private const val APPROACH_MS = 600L
+private const val CLICK_MS = 250L
+private const val DRAG_MS = 450L
+private const val TAP_DOWN_MS = 160L
+private const val TAP_STEP_MS = 650L
+private const val AFTER_MIN_MS = 900L
+private const val AFTER_MAX_MS = 11000L
+private const val AFTER_PAUSE_MS = 500L
+
+/** Bezi jeste nejaka animace po klepnuti nebo po tahu? */
+private fun KeyboardView.demoBusy(): Boolean =
+    glowCount > 0 || flyCount > 0 || burstAt != 0L || (drawTrailEnabled && trailCount > 0) || (paintEffect && paintIdx.any { it >= 0 }) ||
+        keys.any {
+            it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
+                it.orbitAt != 0L || it.plasmaAt != 0L || it.ringAt != 0L || it.passedFadeAt != 0L
+        }
+
+/** Spousti `step` (cas od zacatku v ms) po snimcich, dokud vraci true; pak zavola `onDone`. */
+private fun KeyboardView.runFinger(step: (Long) -> Boolean, onDone: () -> Unit) {
+    fingerRunning = true
+    val start = SystemClock.uptimeMillis()
+    val tick = object : Runnable {
+        override fun run() {
+            val more = step(SystemClock.uptimeMillis() - start)
+            invalidate()
+            if (more) {
+                handler.postAtTime(this, demoToken, SystemClock.uptimeMillis() + FINGER_FRAME_MS)
+            } else {
+                fingerRunning = false
+                onDone()
+            }
+        }
+    }
+    handler.postAtTime(tick, demoToken, start)
+}
+
+/** Po prstu: pocka, az animace dobehnou, a jeste chvilku; vraci false = konec ukazky. */
+private fun KeyboardView.waitAfter(sinceUp: Long, idleSince: LongArray): Boolean {
+    if (idleSince[0] < 0L && sinceUp >= AFTER_MIN_MS && (!demoBusy() || sinceUp >= AFTER_MAX_MS)) idleSince[0] = sinceUp
+    return idleSince[0] < 0L || sinceUp - idleSince[0] < AFTER_PAUSE_MS
+}
+
+/** Bod prijede zleva na klavesu (`t` od zacatku). */
+private fun KeyboardView.approach(k: Key, t: Long) {
+    val q = (t.toFloat() / APPROACH_MS).coerceIn(0f, 1f)
+    val e = q * q * (3f - 2f * q)
+    val cx = k.vx + k.vw / 2f
+    val fromX = max(8f * density * fingerScale, cx - 1.3f * k.vw)
+    fingerX = fromX + (cx - fromX) * e
+    fingerY = k.y + k.h / 2f
+    fingerShown = true
+}
+
+/**
+ * Ukazka tahu s bodem: prijede kousek zleva na prvni pismeno, klepne, drzi a jede pres slovo, pusti a zmizi;
+ * pak se prehraje animace po uspesnem slove. `onDone` az vsechno dobehne.
+ */
+internal fun KeyboardView.demoFingerSwipe(word: String, onDone: () -> Unit) {
+    if (touchMode != T_NONE) return
+    stopFinger()
+    val letters = word.filter { demoKeyFor(it) != null }
+    if (letters.length < 2) return
+    val dragFrom = APPROACH_MS + CLICK_MS
+    val up = dragFrom + (letters.length - 1) * DRAG_MS
+    var down = false
+    var lifted = false
+    val idleSince = longArrayOf(-1L)
+    runFinger({ t ->
+        if (t < APPROACH_MS) {
+            demoKeyFor(letters[0])?.let { approach(it, t) }
+            fingerHeld = false
+            fingerTap = 0f
+            true
+        } else if (t < up) {
+            val moving = (t - dragFrom).coerceAtLeast(0L)
+            val seg = (moving / DRAG_MS).toInt().coerceAtMost(letters.length - 2)
+            val q = ((moving - seg * DRAG_MS).toFloat() / DRAG_MS).coerceIn(0f, 1f)
+            val e = q * q * (3f - 2f * q)
+            val a = demoKeyFor(letters[seg])
+            val b = demoKeyFor(letters[seg + 1])
+            if (a != null && b != null) {
+                fingerX = a.vx + a.vw / 2f + (b.vx + b.vw / 2f - a.vx - a.vw / 2f) * e
+                fingerY = a.y + a.h / 2f + (b.y + b.h / 2f - a.y - a.h / 2f) * e
+                if (!down) {
+                    down = true
+                    demoStrokeStart(fingerX, fingerY)
+                    // demoStrokeStart rusi naplanovane ukazky; dalsi snimek se planuje az po tomto kroku.
+                } else {
+                    demoStrokeTo(fingerX, fingerY)
+                }
+            }
+            fingerShown = true
+            fingerHeld = t >= dragFrom
+            fingerTap = if (t < dragFrom) (t - APPROACH_MS).toFloat() / CLICK_MS else 0f
+            true
+        } else {
+            if (!lifted) {
+                lifted = true
+                demoStrokeEnd()
+                fingerShown = false
+                fingerHeld = false
+                glowWord(word)
+            }
+            waitAfter(t - up, idleSince)
+        }
+    }, onDone)
+}
+
+/** Ukazka klepani s bodem: prijede zleva na prvni pismeno, klepne, jede na dalsi... a po poslednim zmizi. */
+internal fun KeyboardView.demoFingerTap(word: String, onDone: () -> Unit) {
+    if (touchMode != T_NONE) return
+    stopFinger()
+    val letters = word.filter { demoKeyFor(it) != null }
+    if (letters.isEmpty()) return
+    val up = APPROACH_MS + (letters.length - 1) * TAP_STEP_MS + CLICK_MS
+    var clicked = -1
+    var held: Key? = null
+    val idleSince = longArrayOf(-1L)
+    runFinger({ t ->
+        val since = t - APPROACH_MS
+        val i = if (since < 0L) -1 else (since / TAP_STEP_MS).toInt().coerceAtMost(letters.length - 1)
+        val inStep = since - i.coerceAtLeast(0) * TAP_STEP_MS
+        if (held != null && (i != clicked || inStep >= TAP_DOWN_MS)) {
+            press(held, false)
+            held = null
+        }
+        if (i >= 0 && i != clicked) {
+            clicked = i
+            held = demoKeyFor(letters[i])
+            press(held, true)
+        }
+        if (since < 0L) {
+            demoKeyFor(letters[0])?.let { approach(it, t) }
+            fingerTap = 0f
+        } else if (t < up) {
+            val a = demoKeyFor(letters[i])
+            val b = demoKeyFor(letters[(i + 1).coerceAtMost(letters.length - 1)])
+            if (a != null && b != null) {
+                val q = ((inStep - CLICK_MS).toFloat() / (TAP_STEP_MS - CLICK_MS)).coerceIn(0f, 1f)
+                val e = q * q * (3f - 2f * q)
+                fingerX = a.vx + a.vw / 2f + (b.vx + b.vw / 2f - a.vx - a.vw / 2f) * e
+                fingerY = a.y + a.h / 2f + (b.y + b.h / 2f - a.y - a.h / 2f) * e
+            }
+            fingerShown = true
+            fingerTap = if (inStep < CLICK_MS) inStep.toFloat() / CLICK_MS else 0f
+        } else {
+            fingerShown = false
+        }
+        fingerHeld = false
+        t < up || waitAfter(t - up, idleSince)
+    }, onDone)
+}
+
+/** Prerusi ukazku s bodem (kdyz zadna nebezi, nic nedela). */
+internal fun KeyboardView.stopFinger() {
+    if (fingerRunning) stopDemos()
+}
+
 /** Uzivatel se dotkl nahledu: zastavit rozehranou ukazku. */
 fun KeyboardView.stopDemos() {
     handler.removeCallbacksAndMessages(demoToken)
+    fingerRunning = false
+    fingerShown = false
+    fingerHeld = false
     if (touchMode == T_NONE) {
         for (k in keys) {
             if (k.pressed) press(k, false)

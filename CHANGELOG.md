@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.150 – 2026-12-11
+V náhledu v Po klepnutí a Swipe jezdí bod (přijede zleva, klepne nebo drží a táhne) a další kolo začne až po doběhnutí animací, vybraný znak ve vějíři má větší kolečko, angličtina používá jednotně americký pravopis a z projektu zmizely dva historické dokumenty a pět nepoužitých textů.
+
 ## 1.149 – 2026-12-11
 Přibylo písmo Oxanium s nastavitelnou tloušťkou, nahoře v kategorii Swipe běží ukázka vybrané části (ocas, stopa, úspěšné slovo), bod v ukázkách je plná tečka a při držení tečka v bílém kolečku (stejnou hlavičku má vlnitý ocas), ocas mizí pomaleji a export, import a smazání záznamu tahů se přesunuly ze Zálohy do Swipe.
 

@@ -219,34 +219,38 @@ internal class DemoDot(context: Context, var accent: Int) : View(context) {
         }
 
     override fun onDraw(canvas: Canvas) {
-        if (!shown) return
-        if (held) {
-            circle(canvas, 17f * d, 0xFFFFFFFF.toInt())
-            paint.style = Paint.Style.FILL
-            paint.color = accent
-            canvas.drawCircle(px, py, 7f * d, paint)
-            return
-        }
-        if (tap > 0f) {
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = (5f - 4f * tap) * d
-            paint.color = (accent and 0x00FFFFFF) or ((255f * (1f - tap)).toInt().coerceIn(0, 255) shl 24)
-            canvas.drawCircle(px, py, (11f + 22f * tap) * d, paint)
-        }
-        // Pri klepnuti se tecka na zacatku stahne, jako kdyz se prst zmackne.
-        circle(canvas, (if (tap > 0f && tap < 0.4f) 8f else 11f) * d, accent)
+        if (shown) drawFinger(canvas, paint, px, py, d, accent, held, tap)
     }
+}
 
-    /** Vyplnene kolecko s tenkym cernym obrysem. */
-    private fun circle(canvas: Canvas, r: Float, color: Int) {
+/** Nakresli bod ukazek (`d` = hustota, pripadne i se zvetsenim); bez alokace. */
+internal fun drawFinger(canvas: Canvas, paint: Paint, x: Float, y: Float, d: Float, accent: Int, held: Boolean, tap: Float) {
+    if (held) {
+        fingerCircle(canvas, paint, x, y, d, 17f * d, 0xFFFFFFFF.toInt())
         paint.style = Paint.Style.FILL
-        paint.color = color
-        canvas.drawCircle(px, py, r, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1.5f * d
-        paint.color = 0xFF000000.toInt()
-        canvas.drawCircle(px, py, r, paint)
+        paint.color = accent
+        canvas.drawCircle(x, y, 7f * d, paint)
+        return
     }
+    if (tap > 0f) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = (5f - 4f * tap) * d
+        paint.color = (accent and 0x00FFFFFF) or ((255f * (1f - tap)).toInt().coerceIn(0, 255) shl 24)
+        canvas.drawCircle(x, y, (11f + 22f * tap) * d, paint)
+    }
+    // Pri klepnuti se tecka na zacatku stahne, jako kdyz se prst zmackne.
+    fingerCircle(canvas, paint, x, y, d, (if (tap > 0f && tap < 0.4f) 8f else 11f) * d, accent)
+}
+
+/** Vyplnene kolecko s tenkym cernym obrysem. */
+private fun fingerCircle(canvas: Canvas, paint: Paint, x: Float, y: Float, d: Float, r: Float, color: Int) {
+    paint.style = Paint.Style.FILL
+    paint.color = color
+    canvas.drawCircle(x, y, r, paint)
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = 1.5f * d
+    paint.color = 0xFF000000.toInt()
+    canvas.drawCircle(x, y, r, paint)
 }
 
 /**

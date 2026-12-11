@@ -444,6 +444,15 @@ class KeyboardView(context: Context) : View(context) {
     var sampleOnly = 0
     /** Kde v ukazce pristane slovo stylu Text (v souradnicich klavesnice); zaporne = obvykle misto. */
     var flyLandY = -1f
+    /** Bod ukazky kresleny primo na klavesnici (nahled v nastaveni). */
+    internal var fingerRunning = false
+    internal var fingerShown = false
+    internal var fingerHeld = false
+    internal var fingerX = 0f
+    internal var fingerY = 0f
+    internal var fingerTap = 0f
+    var fingerScale = 1f
+    private val fingerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     var swipeAllowed = true
     var desiredHeight = 0
         set(value) {
@@ -2791,6 +2800,7 @@ class KeyboardView(context: Context) : View(context) {
         if (drawEnterSlide(canvas, now)) frameAnimating = true
         if (drawSavedBanner(canvas, now)) frameAnimating = true
         if (drawSensitiveNotice(canvas, now)) frameAnimating = true
+        if (fingerShown) drawFinger(canvas, fingerPaint, fingerX, fingerY, density * fingerScale, theme.accent, fingerHeld, fingerTap)
         drawFly(canvas, now)
         if (drawVoice(canvas)) frameAnimating = true
     }

@@ -50,7 +50,7 @@ dlouhém psaní, velký osobní slovník (5 000 a víc slov), release build.
 2. **Pozdní fáze (hodně slov)**: osobní slovník se čistí podle stáří (`forget_stale`: jednou použité slovo po 30 dnech, málo používané po 180, vše po roce),
    takže roste omezeně. `predict.rs:378` a `swipe.rs:576` ale při každém dotazu procházejí všechna osobní slova lineárně. Dokud nejsou naměřeny tisíce slov,
    je to jen riziko, ne chyba. Doporučuju: bench s 5 000 / 20 000 slov (`benches/core.rs`), a teprve při překročení rozpočtu index podle prefixu
-   (plán v [plan-vykon.md](plan-vykon.md), krok 2). Strop počtu slov (např. 50 000, nejméně používaná pryč) je levná pojistka.
+   (index podle prefixu). Strop počtu slov (např. 50 000, nejméně používaná pryč) je levná pojistka.
 3. **`STYLE_KEYS` a zapomenutý klíč**: existující testy hlídají, že klíče ze seznamu existují, ne že žádné pole vzhledu nechybí. Reflexe v Rustu není, ale jde to
    přes `serde_json::to_value(Settings::default())`: test „každý klíč je buď ve `STYLE_KEYS`, nebo na explicitním seznamu výjimek“. Tím zmizí nejčastější chyba z docs.
 4. **Duplicity (pořadí podle užitku):** (a) `style_snapshot` / `share_snapshot` / `with_share` / `overlay` / `with_style` v `settings.rs` a

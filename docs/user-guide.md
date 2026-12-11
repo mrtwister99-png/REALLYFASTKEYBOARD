@@ -48,7 +48,7 @@ Backspace hned po opravě vrátí původní slovo a příště se už neopraví,
 
 Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad a tlačítko maker ve spodní řadě; tlačítko s kruhovou šipkou nahoře ve Vzhledu vrátí uložený stav profilu. Diktování se dá spouštět podržením Enteru, tlačítkem vedle schránky nebo obojím (*Hlas*). 
 
-Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → 1 → III → Upravit polohu řad* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Zámek vpravo řadu zamkne (dostane oranžový obrys); ostatní řady se o ni zastaví. Klávesy sousedních řad se nikdy nepřekryjí – při malé mezeře mezi řadami jdou k sobě přisunout jen o tuto mezeru.
+Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → Velikosti a pozice → III → Upravit polohu řad* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Zámek vpravo řadu zamkne (dostane oranžový obrys); ostatní řady se o ni zastaví. Klávesy sousedních řad se nikdy nepřekryjí – při malé mezeře mezi řadami jdou k sobě přisunout jen o tuto mezeru.
 
 Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad ním další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Správa slov je v nastavení → **Osobní slovník**
 (přidání, hledání, mazání, export a import).
@@ -66,7 +66,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | rychlý švih dolů | schová klávesnici |
 | dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Swipe → ? → IV*) |
 
-Každé gesto jde vypnout v nastavení *Psaní*.
+Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše.
 
 ## 6. Schránka a emoji
 
@@ -109,18 +109,21 @@ Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod n�
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
 - Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
-- **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou).
+- **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů.
 - **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic, tlačítko maker; III poloha znaku, poloha nápovědy a posun řad.
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
-- **Po klepnutí**: I výběr efektu a barvy, II barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu. Vpravo od úrovní klepe bod na klávesu T a ukazuje jen právě upravovanou vlastnost.
-- **4. Swipe**: I čára, stopa a animace, II druh stopy (klasická, zdvih, zamáčknutí, vlna, domino) a druhé barvy čáry i stopy, III animace po úspěšném tahu.
+- **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu. *Efekt při klepnutí* otevře okno se seznamem efektů vlevo a ukázkou vybraného na třech klávesách vpravo.
+- **Swipe**: nahoře vybereš **Ocas**, **Stopu** nebo **Úspěšné slovo** a pod výběrem běží ukázka právě té části. Každá má tři úrovně:
+  - **Ocas** (čára za prstem): I zapnutí, vzhled (čára, čárkovaná, vlnitá, pixelová, oheň), šířka a barva; II druhá barva; III délka. Konec ocasu dojíždí za prstem.
+  - **Stopa** (projeté klávesy): I vzhled (bez vzhledu, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
+  - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
 - **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách.
 - **IV** je poslední, zamčená kategorie.
 
 **Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *Základní*.
 
 **Živé ukázky:** klepneš-li na libovolný řádek nastavení, vyskočí krátká **nápověda** a v náhledu **zabliká v barvě akcentu** to, čeho se nastavení týká (řada čísel, Y a Z, mezerník,
-spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. U animací po klepnutí a po tahu se v náhledu napíše slovo (většinou FAZT nebo ahoj).
+spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích **Po klepnutí** a **Swipe** běží v náhledu dokola ukázka s bodem (většinou slova FAZT a ahoj): bod přijede zleva na první písmeno a buď naťuká slovo, nebo ho přejede tahem; další kolo začne, až animace doběhnou. Plná tečka je prst, tečka v bílém kolečku znamená, že prst drží.
 
 ### Hlavička a profily 1–5
 
@@ -192,3 +195,7 @@ S označeným textem tah smaže jen výběr. Se ⌫ vlevo se gesto zrcadlí. V h
 ## Psaní tahem: háčky, čárky a zdvojená písmena
 
 Když chceš písmeno s háčkem nebo čárkou, nebo dvě stejná za sebou (`mýdlo`, `panna`), chvilku (asi pětinu vteřiny) na něm počkej. Klávesnice pak takové slovo upřednostní. Kulaté **?** v nastavení **Swipe** ukáže animované příklady. Vedle položky Swipe na hlavní obrazovce je počet slov napsaných tahem.
+
+## Záznam tahů
+
+V nastavení **Swipe** jde zapnout *Záznam tahů pro ladění* (ve výchozím stavu vypnutý). Další tahy se pak ukládají i s tvými opravami: swipneš slovo, napíše se jiné, v liště návrhů ho opravíš a tah se zapamatuje. Pod *Zapomenout přizpůsobení swipe* jsou tlačítka pro **export**, **import** a **smazání** záznamu. Záznam zůstává jen v telefonu.

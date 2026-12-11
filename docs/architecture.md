@@ -26,7 +26,7 @@ Tři vrstvy. Rust drží **veškerou logiku a data**, Kotlin jen **kreslí, drž
 | Modul | Co dělá |
 |---|---|
 | `lib.rs` | `Engine` (celý stav) a `dispatch(op, a, b, num)`, jediný vstupní bod pro Kotlin. Nikdy nepanikaří; neznámá operace vrací prázdnou odpověď. Kódy `OP_*` (1–64; shodu s `RustBridge.kt` hlídá JVM test `OpCodesTest`). |
-| `settings.rs` | struktura `Settings` (138 klíčů, z toho část vnitřních: sloty stylů, přiřazení maker apod.; uživatelská nastavení jsou v [settings.md](settings.md)), výchozí hodnoty, `validate`, styly 1–5 (`STYLE_KEYS`, `style_slots`). Jediný zdroj pravdy pro nastavení. |
+| `settings.rs` | struktura `Settings` (145 klíčů, z toho část vnitřních: sloty stylů, přiřazení maker apod.; uživatelská nastavení jsou v [settings.md](settings.md)), výchozí hodnoty, `validate`, styly 1–5 (`STYLE_KEYS`, `style_slots`). Jediný zdroj pravdy pro nastavení. |
 | `layout.rs` | geometrie kláves (CZ QWERTZ / EN QWERTY, čísla, symboly) v pixelech. Kotlin ji jen kreslí a swipe decoder ji používá taky, takže se kreslení a dekódování nemůže rozejít. |
 | `swipe.rs` | dráha → 64 bodů → sekvence nejbližších kláves → beam search (šířka 50) přes trie → skóre → top 3 |
 | `dictionary.rs`, `charmap.rs` | vestavěný slovník (FST slovo → frekvence, bigramy, trigramy), jednobajtové kódování znaků |
@@ -87,14 +87,24 @@ vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobra
 - Části `KeyboardView` jsou v rozšiřujících funkcích ve vlastních souborech: `KeyboardTouch.kt`, `KeyboardTrail.kt`, `KeyboardIcons.kt`, `KeyboardVoice.kt`, `KeyboardDemos.kt`. Obrazovka Vzhled má obsah kategorií v `AppearanceBuilders.kt`, profily v `AppearanceSlots.kt` a editor kláves v `AppearanceEditor.kt`.
 - `KeyboardService` má psaní, návrhy, hledání a diktování v souborech `ServiceTyping.kt`, `ServiceSuggest.kt`, `ServiceSearch.kt`, `ServiceDictation.kt`; shadery dědí ze `ShaderFx.kt`.
 - Offline diktování: `WhisperDictation.kt` (nahrávání, čekání na ticho, přepis), `SpeechModel.kt` (načtení modelu ze souboru), `WhisperNative.kt` a `app/src/main/cpp` (JNI a whisper.cpp v1.9.6, jen CPU; na arm64 dvě varianty knihovny). Model není součástí APK.
-- **`Appearance.kt`** je seznam kategorií 0–5 (a zamčená IV), každá s úrovněmi I–III; každou úroveň staví jedna funkce (`buildFastLevel`, `buildLayout*`, `buildColors1–3`, `buildTap1–3`, `buildSwipe1–3`, `buildCatKeys`, `buildCatWaiting`). Nadpis a výběr profilů 1–5 jsou připnuté nahoře. Po „Obnovit profil“ se automaticky neukládá, dokud uživatel něco nezmění.
-  Dole je živý náhled (`KeyboardView` v režimu `preview`), který ukazuje každou změnu; `onSettingUpdated` spouští krátké ukázky (`demoNeon`, `demoTrail`, …).
+- **`Appearance.kt`** je seznam kategorií 0–5 (a zamčená IV), každá s úrovněmi I–III (Swipe má navíc části Ocas, Stopa a Úspěšné slovo, `CatDef.parts`); každou úroveň staví jedna funkce (`buildFastLevel`, `buildLayout*`, `buildColors1–3`, `buildTap1–3`, `buildTail1–3`, `buildTrace1–3`, `buildWord1–3`, `buildCatKeys`, `buildCatWaiting`). Nadpis a výběr profilů 1–5 jsou připnuté nahoře. Po „Obnovit profil“ se automaticky neukládá, dokud uživatel něco nezmění.
+  Dole je živý náhled (`KeyboardView` v režimu `preview`), který ukazuje každou změnu; `onSettingUpdated` spouští krátké ukázky (`demoNeon`, `demoSwipe`, …).
   Součástí je editor klávesy (bublina), nastavování polohy znaku a nápovědy, výběr kláves k prohození a přiřazení maker.
 - Stavební prvky: `switchRow`, `valueSwitchRow`, `sliderRow`, `choiceRow`, `colorRow` (s barevným kolem, volitelně „Výchozí“ a „Duha“, volitelně `dependsOn`),
   `buttonRow`, `navRow`, `confirmDialog`.
 - **Zápisy do SQLite**: `Engine::learn()` zapisuje slovo, bigram, trigram a opravu v jedné transakci (`Storage::batch`; s `ROLLBACK` při panice nebo selhání `COMMIT`). Když se databáze neotevře, klávesnice běží jen v paměti; stav je vidět v O aplikaci (`db: ok` / `db: nedostupna`).
 - **Styly 1–5**: pole `style_slots` v nastavení; ukládání a načítání dělá Rust (`OP_STYLE_SAVE` / `OP_STYLE_LOAD`), takže seznam klíčů vzhledu (`STYLE_KEYS`) existuje jen na jednom místě.
   Klíče, které do stylu patří, se přidávají do `STYLE_KEYS` (jinak se nový vzhledový prvek do stylů neuloží).
+
+## Ukázky a bod prstu
+
+- Bod prstu má jedno kreslení (`drawFinger` v `DemoStage.kt`): plná tečka, klepnutí s kruhem a držení (tečka v bílém kolečku). Používá ho `DemoDot` (okna ukázek, výběr efektu) i `KeyboardView` přímo na klávesnici.
+- Smyčky náhledu v Po klepnutí a Swipe jsou `demoFingerTap` / `demoFingerSwipe` (`KeyboardDemos.kt`): běží po snímcích přes `demoToken`, po zvednutí prstu čekají, až doběhnou animace (`demoBusy`), a pak zavolají `onDone`. `SwipeSample.kt` používá totéž na zmenšené klávesnici a se `sampleOnly` kreslí jen vybranou část tahu.
+- Ocas za prstem (`KeyboardTrail.kt`) se počítá z časů vzorků: konec je tam, kde byl prst před `TAIL_DELAY_MS` × délka ocasu, takže po zastavení nebo zvednutí dojíždí.
+
+## Písma
+
+`KeyFonts.kt` nabízí soubory z `app/src/main/assets/fonts`. Aspoň dva soubory `Název-Tloušťka.ttf` (`Light`, `Regular`, `Bold`…) tvoří jedno písmo `Název`; jeho řez se vybírá podle `label_weight` / `digit_weight`. Licence přibalených písem je v `NOTICE`.
 
 ## Makra a obrázky
 

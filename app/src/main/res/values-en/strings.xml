@@ -268,7 +268,6 @@
     <string name="glow_color">Success animation color</string>
     <string name="appearance_open">Appearance and layout</string>
     <string name="typing_open">Typing</string>
-    <string name="sec_bottom_row">Bottom row</string>
     <string name="sec_keys">Key editing</string>
     <string name="macro_key_label">Macro key</string>
     <string name="key_place_left">Left</string>
@@ -323,7 +322,7 @@
     <string name="outline_width">Outline width</string>
     <string name="outline_tap_color">Outline color after tap</string>
     <string name="outline_passed_color">Outline color of a successful word</string>
-    <string name="tap_key_color2">Second key colour</string>
+    <string name="tap_key_color2">Second key color</string>
     <string name="number_divider">Divider</string>
     <string name="number_divider_hint">A line between the digits and the letters</string>
     <string name="swipe_adapt_reset_confirm">Clear the swipe adaptation to your typing style? The keyboard will start learning from scratch.</string>
@@ -409,8 +408,8 @@
     <string name="cat_colors_2">II. Bubble, outline, hint and digits</string>
     <string name="cat_colors_3">III. Second colors</string>
     <string name="cat_tap_1">I. Pick animation</string>
-    <string name="cat_tap_2">II. Character and outline colour</string>
-    <string name="cat_tap_3">III. Second colours</string>
+    <string name="cat_tap_2">II. Character and outline color</string>
+    <string name="cat_tap_3">III. Second colors</string>
     <string name="cat_keys_hint">Tap a key = edit letter, hold and drag = character menu or macro.</string>
     <string name="sec_layout_dims">Dimensions</string>
     <string name="sec_layout_pos">Position</string>
@@ -419,7 +418,6 @@
     <string name="trail_width">Tail width</string>
     <string name="font_system">System</string>
     <string name="key_font_label">Font</string>
-    <string name="waiting_key_width">Single key width</string>
     <string name="trail_kind">Trace look</string>
     <string name="trail_kind_classic">Classic</string>
     <string name="trail_kind_lift">Lift keys</string>
@@ -542,14 +540,12 @@
     <string name="swipe_help_space_hold">Hold the space bar, then drag left.</string>
     <string name="swipe_help_space_select">Word by word – this selects a whole sentence.</string>
     <string name="swipe_help_space_paragraph">The farther your finger, the faster. This takes the whole paragraph.</string>
-    <string name="swipe_help_space_back">Back to where you held: selecting stops and waits.</string>
     <string name="swipe_help_space_done">Lift your finger and the text stays selected.</string>
     <string name="swipe_help_space_sample">I will be late today. The bus is delayed and it is pouring outside. Please start dinner without me.</string>
     <string name="swipe_help_title">Demo</string>
     <string name="swipe_help_intro">Slide your finger across the letters of a word. When a letter appears twice in a row or carries an accent, wait on it for a moment. The keyboard then knows what you mean.</string>
     <string name="swipe_help_word1">hello</string>
     <string name="swipe_help_word2">coffee</string>
-    <string name="swipe_help_word_label">Word:</string>
     <string name="swipe_help_swiping">Slide from letter to letter.</string>
     <string name="swipe_help_held">Wait on “%1$s” to turn it into “%2$s”…</string>
     <string name="swipe_help_written">Lift your finger and the word is typed.</string>
@@ -620,7 +616,7 @@
     <string name="voice_model_no_browser">No browser found</string>
     <string name="voice_choose">Dictation is off. Choose how you want to dictate.</string>
     <string name="voice_model_missing">The offline model is missing. Download and load it.</string>
-    <string name="trail_kind_hint">What the keys under a swipe do (one choice at a time). No look: nothing is highlighted. Classic: they are only coloured. Lift: they rise and then drop. Press: they sink in. Wave: a bump flows behind the finger. Domino: after you lift your finger they hop in swipe order.</string>
+    <string name="trail_kind_hint">What the keys under a swipe do (one choice at a time). No look: nothing is highlighted. Classic: they are only colored. Lift: they rise and then drop. Press: they sink in. Wave: a bump flows behind the finger. Domino: after you lift your finger they hop in swipe order.</string>
     <string name="waiting_digit_outline">Outline digits</string>
     <string name="waiting_digit_outline_hint">Digits get a thin outline even when the character outline is off.</string>
     <string name="waiting_digit_outline_color">Digit outline color</string>
@@ -656,7 +652,6 @@
     <string name="typing_help_calc_text">Multiplication example =</string>
     <string name="typing_help_space_hold">Hold the space bar.</string>
     <string name="typing_help_space_left">Drag left: the cursor moves.</string>
-    <string name="typing_help_space_right">Hold again and drag right.</string>
     <string name="typing_help_space_done">Lift your finger, the cursor stays.</string>
     <string name="typing_help_calc_write">Type a sum, even with x instead of an asterisk.</string>
     <string name="typing_help_calc_pick">Tap the result in the bar.</string>

@@ -706,7 +706,7 @@ class AppearanceActivity : SettingsScreen() {
 
     private fun restartLoop(delay: Long) {
         ui.removeCallbacks(loopRun)
-        if (loopWanted()) ui.postDelayed(loopRun, delay)
+        if (loopWanted()) ui.postDelayed(loopRun, delay) else if (::preview.isInitialized) preview.stopFinger()
     }
 
     /** Dve slova za sebou dokola: FAZT a ahoj (98 %), jednou za cas NEČUM (2 %). */
@@ -725,19 +725,9 @@ class AppearanceActivity : SettingsScreen() {
             ui.postDelayed(loopRun, USER_IDLE_MS - idle + 50L)
             return
         }
-        if (expandedCat == CAT_TAP) {
-            preview.demoPress(loopWord())
-            ui.postDelayed(loopRun, 2600L)
-        } else {
-            // Tah slova ahoj dokola (jednou ze sta NECUM); po nem se pismena toho slova rozsviti.
-            val word = swipeWord()
-            preview.demoSwipe(word)
-            val stamp = lastTouchAt
-            ui.postDelayed({
-                if (loopWanted() && stamp == lastTouchAt) preview.glowWord(word)
-            }, 1800L)
-            ui.postDelayed(loopRun, 4600L)
-        }
+        // Dalsi kolo az po dobehnuti vsech animaci.
+        val again = { restartLoop(200L) }
+        if (expandedCat == CAT_TAP) preview.demoFingerTap(loopWord(), again) else preview.demoFingerSwipe(swipeWord(), again)
     }
 
     private fun startTest() {

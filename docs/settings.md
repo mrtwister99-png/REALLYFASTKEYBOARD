@@ -70,15 +70,15 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `keyboard_height_percent` | `38` | 30 – 50 | Celková výška klávesnice v % výšky obrazovky; mění se gestem pinch. | gesto pinch |
 | `key_radius_dp` | `10` | 2 – 22 | Zaoblení kláves (dp). | Velikosti a pozice → I |
 | `key_text_percent` | `100` | 70 – 200 | Velikost znaků na klávesách (%). | Velikosti a pozice → I |
-| `key_font` | `system` | `system` nebo název souboru z `assets/fonts` | Písmo znaků na klávesách i malé nápovědy (bez cesty; neplatný název = systémové). | Vzhled → Základní |
+| `key_font` | `system` | `system`, název souboru z `assets/fonts` nebo název písma s více řezy (`Oxanium`) | Písmo znaků na klávesách i malé nápovědy (bez cesty; neplatný název = systémové). Tloušťku jde měnit u systémového písma a u písem s více řezy. | Vzhled → Základní |
 | `key_gap_dp` | `5` | 0 – 10 | Vodorovná mezera mezi klávesami (dp). | Velikosti a pozice → I |
 | `row_gap_dp` | `8` | 0 – 16 | Svislá mezera mezi řadami (dp); menší mezera zmenší i celkovou výšku klávesnice (řada = `key_height_dp` + `row_gap_dp` − 8); u starého souboru se odvodí z `key_gap_dp`. | Velikosti a pozice → I |
 | `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a sousední řady se k sobě přiblíží nejvýš o desetinu výšky řady a nikdy o víc než o mezeru `row_gap_dp`, takže se klávesy nepřekryjí. | Velikosti a pozice → IIII → Upravit polohu řad (patří do profilu 1–5) |
 | `row_locks` | `[false ×5]` | pole 5 hodnot true / false | Zamčené řady (od spodní řady): drží svou polohu a ostatní řady je netlačí; v úpravě mají oranžový obrys. Pokud si zamčené polohy odporují (např. z cizího profilu), posune se řada jen o nutný kus a přednost má ta spodní. | Rozložení a písmo → III → Upravit polohu řad |
 | `key_label_x` | `0.5` | 0 – 1 | Vodorovná poloha hlavního znaku na klávese (0,5 = uprostřed). | Velikosti a pozice → III |
 | `key_label_y` | `0.5` | 0 – 1 | Svislá poloha hlavního znaku na klávese (0,5 = uprostřed). | Velikosti a pozice → III |
-| `label_weight` | `400` | 100 – 900 po 100 | Tloušťka písma znaků na písmenech. | Velikosti a pozice → III |
-| `digit_weight` | `400` | 100 – 900 po 100 | Tloušťka písma číslic. | Velikosti a pozice → III |
+| `label_weight` | `400` | 100 – 900 po 100 | Tloušťka písma znaků na písmenech. | Velikosti a pozice → II |
+| `digit_weight` | `400` | 100 – 900 po 100 | Tloušťka písma číslic. | Velikosti a pozice → II |
 | `key_hint_x` | `1.0` | −1 – 2 | Vodorovná poloha nápovědy (0 vlevo, 1 vpravo; mimo 0..1 = za okrajem klávesy, nejdále −1..2). | Velikosti a pozice → III |
 | `key_hint_y` | `0.0` | −1 – 2 | Svislá poloha nápovědy (0 nahoře, 1 dole; mimo 0..1 = za okrajem klávesy, nejdále −1..2). | Velikosti a pozice → III |
 | `hint_percent` | `100` | 60 – 180 | Velikost nápovědy (%). Podle ní se kreslí i obrázek makra na podržení. | Velikosti a pozice → I |

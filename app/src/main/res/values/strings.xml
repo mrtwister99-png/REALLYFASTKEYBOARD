@@ -268,7 +268,6 @@
     <string name="glow_color">Barva animace po úspěšném tahu</string>
     <string name="appearance_open">Vzhled a rozložení</string>
     <string name="typing_open">Psaní</string>
-    <string name="sec_bottom_row">Spodní řada</string>
     <string name="sec_keys">Úprava kláves</string>
     <string name="macro_key_label">Tlačítko maker</string>
     <string name="key_place_left">Vlevo</string>
@@ -419,7 +418,6 @@
     <string name="trail_width">Šířka ocasu</string>
     <string name="font_system">Systémové</string>
     <string name="key_font_label">Písmo</string>
-    <string name="waiting_key_width">Šířka samostatné klávesy</string>
     <string name="trail_kind">Vzhled stopy</string>
     <string name="trail_kind_classic">Klasická</string>
     <string name="trail_kind_lift">Zdvih</string>
@@ -542,14 +540,12 @@
     <string name="swipe_help_space_hold">Podrž mezerník a pak táhni doleva.</string>
     <string name="swipe_help_space_select">Slovo po slově – takhle označíš celou větu.</string>
     <string name="swipe_help_space_paragraph">Čím dál prst je, tím rychleji. Takhle vezmeš celý odstavec.</string>
-    <string name="swipe_help_space_back">Zpátky na místo držení: označování se zastaví a čeká.</string>
     <string name="swipe_help_space_done">Pusť prst a text zůstane označený.</string>
     <string name="swipe_help_space_sample">Dnes dorazím později. Autobus má zpoždění a venku hustě prší. Večeři ale klidně začněte beze mě.</string>
     <string name="swipe_help_title">Ukázka</string>
     <string name="swipe_help_intro">Táhni prstem přes písmena slova. Když má písmeno háček nebo čárku, nebo je ve slově dvakrát za sebou, chvilku na něm počkej. Klávesnice pak pozná, co myslíš.</string>
     <string name="swipe_help_word1">mýdlo</string>
     <string name="swipe_help_word2">přerušit</string>
-    <string name="swipe_help_word_label">Slovo:</string>
     <string name="swipe_help_swiping">Táhni prstem z písmene na písmeno.</string>
     <string name="swipe_help_held">Počkej na „%1$s“, ať z něj bude „%2$s“…</string>
     <string name="swipe_help_written">Po zvednutí prstu se slovo napíše i s diakritikou.</string>
@@ -658,7 +654,6 @@
     <string name="typing_help_calc_text">Ukázka násobení =</string>
     <string name="typing_help_space_hold">Podrž mezerník.</string>
     <string name="typing_help_space_left">Táhni doleva: kurzor se posouvá.</string>
-    <string name="typing_help_space_right">Podrž znovu a táhni doprava.</string>
     <string name="typing_help_space_done">Pusť prst, kurzor zůstane.</string>
     <string name="typing_help_calc_write">Napiš příklad, klidně s x místo hvězdičky.</string>
     <string name="typing_help_calc_pick">Klepni na výsledek v liště.</string>
