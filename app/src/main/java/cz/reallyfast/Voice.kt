@@ -220,6 +220,7 @@ class VoiceActivity : SubScreen() {
                 val message = when (result) {
                     SpeechModel.Result.OK -> R.string.voice_model_loaded
                     SpeechModel.Result.NOT_A_MODEL -> R.string.voice_model_wrong
+                    SpeechModel.Result.UNKNOWN_FILE -> R.string.voice_model_unknown
                     SpeechModel.Result.NO_SPACE -> R.string.voice_model_space
                     SpeechModel.Result.FAILED -> R.string.voice_model_failed
                 }

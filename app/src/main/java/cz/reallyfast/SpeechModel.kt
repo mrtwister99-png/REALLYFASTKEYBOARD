@@ -6,6 +6,7 @@ import java.io.File
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.security.MessageDigest
 
 /**
  * Model reci pro offline diktovani. Uzivatel ho stahne sam (prohlizecem) a tady se jen nacte ze souboru do pameti
@@ -17,11 +18,20 @@ object SpeechModel {
     const val URL_SMALL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin"
 
     private const val MAGIC = 0x67676d6c
-    private const val MIN_BYTES = 20L * 1024 * 1024
     private const val MAX_BYTES = 1200L * 1024 * 1024
     private const val RESERVE = 50L * 1024 * 1024
 
-    enum class Result { OK, NOT_A_MODEL, NO_SPACE, FAILED }
+    /** Otisky (SHA-256 -> delka v bajtech) prave tech dvou souboru, na ktere vedou adresy nahore. */
+    private val KNOWN = mapOf(
+        "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898" to 59_707_625L,
+        "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb" to 190_085_487L,
+    )
+
+    enum class Result { OK, NOT_A_MODEL, UNKNOWN_FILE, NO_SPACE, FAILED }
+
+    internal fun known(sha256: String, length: Long): Boolean = KNOWN[sha256] == length
+
+    internal fun hex(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
     fun file(c: Context) = File(File(c.filesDir, "whisper"), "model.bin")
 
@@ -38,18 +48,23 @@ object SpeechModel {
         file(c).delete()
     }
 
-    /** Zkopiruje vybrany soubor a overi, ze jde nacist. Vola se mimo hlavni vlakno. */
+    /**
+     * Zkopiruje vybrany soubor, overi otisk a az potom ho preda knihovne (cizi soubor se do nativniho kodu nedostane).
+     * Vola se mimo hlavni vlakno.
+     */
     fun import(c: Context, uri: Uri): Result {
         val target = file(c)
         val temp = File(target.path + ".tmp")
         return try {
             target.parentFile?.mkdirs()
             temp.delete()
+            val digest = MessageDigest.getInstance("SHA-256")
             c.contentResolver.openInputStream(uri)?.use { input ->
                 val head = header(input)
                 if (kind(head) == null) return Result.NOT_A_MODEL
                 temp.outputStream().use { out ->
                     out.write(head)
+                    digest.update(head)
                     val buffer = ByteArray(256 * 1024)
                     var total = head.size.toLong()
                     while (true) {
@@ -59,10 +74,12 @@ object SpeechModel {
                         if (total > MAX_BYTES) return Result.NOT_A_MODEL
                         if (temp.parentFile!!.usableSpace < RESERVE) return Result.NO_SPACE
                         out.write(buffer, 0, n)
+                        digest.update(buffer, 0, n)
                     }
                 }
             } ?: return Result.FAILED
-            if (temp.length() < MIN_BYTES || !loads(temp)) return Result.NOT_A_MODEL
+            if (!known(hex(digest.digest()), temp.length())) return Result.UNKNOWN_FILE
+            if (!loads(temp)) return Result.NOT_A_MODEL
             if (temp.renameTo(target)) Result.OK else Result.FAILED
         } catch (_: Throwable) {
             Result.FAILED

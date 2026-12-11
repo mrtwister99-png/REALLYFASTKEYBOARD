@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.152 – 2026-12-11
+Nová záloha: vybíráš, co uložit, citlivé části jsou vždy šifrované a otevře je heslo (s ukazatelem síly, Argon2id) nebo 12 záložních slov, před obnovou je náhled se zvýrazněnými odkazy, import jde vrátit a soubor sám nikdy nezapne diktování přes službu telefonu; model pro offline diktování se přijme jen se správným otiskem souboru.
+
 ## 1.151 – 2026-12-11
 Tlačítko maker + smajlíci je nově ve Vzhledu v kategorii Základní nad písmem a vějíř znaků se po puštění plynule zatáhne (po výběru nejdřív ostatní znaky a chvíli po nich vybraný).
 

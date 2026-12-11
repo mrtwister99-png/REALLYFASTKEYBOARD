@@ -9,14 +9,14 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.151** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 265 testy Rustu
-a 52 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
+**Stav:** verze **1.152** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 269 testy Rustu
+a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
 
 **Diktování:** ve výchozím stavu je vypnuté. V nastavení Hlas se vybírá offline model Whisper nebo služba telefonu.
-Model není v APK: uživatel si ho stáhne prohlížečem (base asi 60 MB, small asi 190 MB) a načte ze souboru. Nativní knihovna se překládá
+Model není v APK: uživatel si ho stáhne prohlížečem (base asi 60 MB, small asi 190 MB) a načte ze souboru; přijme se jen soubor se správným otiskem SHA-256. Nativní knihovna se překládá
 z `app/src/main/cpp` (whisper.cpp v1.9.6), k sestavení je potřeba NDK 27.1 a CMake 3.22.1 z Android SDK.
 
 Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
@@ -93,7 +93,7 @@ takže nic odeslat nemůže.
 | Schránka | historie 100 položek, automatické mazání (výchozí 60 min), připnutí, smazání všeho, hesla a kódy se neukládají |
 | Emoji | podržením tlačítka maker; nedávné, smajlíci, zvířata, jídlo, aktivity, symboly + hledání podle názvu (česky i anglicky) |
 | Úprava kláves | v nastavení lze na libovolnou klávesu dát jiný znak, nabídku znaků pro dlouhý stisk nebo makro a prohodit ?123/Enter a Shift/⌫ (vždy s potvrzením Ano/Ne) |
-| Záloha a obnova | jeden JSON s nastavením, osobním slovníkem, opravami, makry, hlasovými povely, přizpůsobením swipe a připnutými položkami schránky |
+| Záloha a obnova | výběr částí, citlivé vždy šifrované (heslo nebo 12 slov), náhled před obnovou a vrácení importu |
 | Záznam tahů | volitelný, ve výchozím stavu vypnutý; ukládá dráhy tahů s potvrzenými slovy pro ladění vah (nástroj `tune`) |
 | Přístupnost | TalkBack (popis každé klávesy), S Pen (hover nic nestiskne), landscape, split screen |
 
@@ -133,7 +133,8 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     Typing.kt, Voice.kt, Manage.kt obrazovky Psaní, Hlas, Osobní slovník, Makra
     RustBridge.kt                  JNI wrapper (kódy operací OP_*)
     Settings.kt                    pohled na nastavení + barvy tématu (Theme)
-    Backup.kt, SealedBackup.kt     záloha a obnova, šifrování části zálohy
+    Backup.kt, SealedBackup.kt     záloha a obnova, šifrování citlivých částí
+    RecoveryWords.kt, WordsVault.kt, PasswordStrength.kt, ImportPreview.kt   12 slov, síla hesla, náhled před obnovou
     ShareCode.kt, ShareProvider.kt sdílení designu kódem a obrázkem
     Shaders*.kt, Plasma.kt, CrossFx.kt, Chevron.kt   efekty a animace
     Bubble.kt, ColorPlaneView.kt, ToggleView.kt   malé vlastní prvky
@@ -181,9 +182,9 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (265 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (269 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 52 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
+gradlew.bat :app:testDebugUnitTest # 55 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):
@@ -212,16 +213,11 @@ změřené nejsou.
 
 ### Záloha a obnova
 
-Hlavní obrazovka → **Záloha a obnovení** → *Uložit nastavení klávesnice (export)* uloží jeden JSON (`fazt-zaloha.json`):
-nastavení (včetně uložených stylů 1–5), osobní slovník (slova, bigramy, trigramy), opravy, makra, hlasové povely,
-přizpůsobení swipe, záznam tahů a **připnuté** položky schránky. Nepřipnutá historie schránky a nedávná emoji se do zálohy
-**nedávají** (soukromí). Slovník s opravami, makra, připnuté položky a záznam tahů jde při ukládání zašifrovat heslem.
-
-*Obnovit nastavení klávesnice (import)* se nejdřív zeptá a pak: nastavení **přepíše**, slovník, opravy a makra **sloučí**
-(u slov a oprav platí vyšší počet, existující makra se nezdvojují) a přizpůsobení swipe nahradí, pokud je
-v souboru. Záloha ze starší verze, která ještě neměla styly 1–5, nastavení obnoví a **styly v telefonu nechá,
-jak jsou**. Opakované obnovení stejného souboru už nic nezmění. Neplatný soubor (nebo soubor jiné aplikace)
-se odmítne a nic se nezmění. Samostatný export/import jen slovníku zůstává na obrazovce Osobní slovník.
+Hlavní obrazovka → **Záloha a obnovení** → *Uložit zálohu (export)*. Uživatel vybere části; nastavení a vzhled zůstávají čitelné, slovník
+s opravami, tahy, **připnuté** položky schránky, hlasové povely a makra se **vždy šifrují** (AES-256-GCM). Data zamyká náhodný klíč, který je
+v souboru dvakrát: pod heslem (Argon2id, 32 MiB, 3 průchody) a pod 12 slovy, vytvořenými jednou na telefon. Nepřipnutá historie schránky
+a nedávná emoji se do zálohy **nedávají**. Před obnovou se ukáže náhled a poslední import jde vrátit. Formát popisuje
+[architecture.md](docs/architecture.md).
 
 ### Záznam tahů a ladění vah swipe
 
@@ -245,8 +241,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Manifest obsahuje `VIBRATE` a `RECORD_AUDIO`, **ne** `INTERNET`; žádná síťová knihovna v projektu není.
 - Diktování je ve výchozím stavu vypnuté. **Offline model** zpracuje zvuk v telefonu. **Služba telefonu** (rozpoznávání v zařízení, služba Google,
   výchozí služba systému) **může zvuk posílat na své servery**; fAZT! sám internet nemá. Mikrofon se zapíná jen při diktování.
-- Záloha do souboru je čitelný JSON; **slovník s opravami, makra, připnuté položky schránky a záznam tahů jde při ukládání zašifrovat heslem** (AES-256-GCM, klíč z hesla přes
-  PBKDF2-SHA256, jen platformní `javax.crypto`). Heslo se neukládá; zapomenuté heslo znamená, že zašifrované části nejdou obnovit.
+- Záloha do souboru má čitelné jen nastavení a vzhled; citlivé části jsou vždy šifrované (heslo nebo 12 slov).
 - Data jsou v privátním adresáři aplikace (`settings.json`, `reallyfast.db`), zálohy a přenos do jiného
   zařízení systémem jsou vypnuté, při odinstalaci se vše smaže.
 - Osobní slovník **není šifrován na úrovni aplikace**: SQLCipher vyžaduje křížovou kompilaci OpenSSL

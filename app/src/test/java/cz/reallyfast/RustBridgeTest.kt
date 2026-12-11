@@ -101,6 +101,24 @@ class RustBridgeTest {
         RustBridge.setSettings(start)
     }
 
+    /** Skutecny Argon2id pres most a cela cesta sifrovane zalohy z jadra. */
+    @Test
+    fun sealedBackupWithRealKeyDerivation() {
+        requireCore()
+        val password = "Modry-kocur-skace-7".toCharArray()
+        val words = ByteArray(16) { it.toByte() }
+        assertEquals(32, RustBridge.backupKey("heslo".toByteArray(), ByteArray(16), 8192, 1)!!.size)
+        assertEquals(null, RustBridge.backupKey("heslo".toByteArray(), ByteArray(16), 1_000_000, 1))
+        val sealed = SealedBackup.seal(RustBridge.exportBackup(), password, words, RustBridge::backupKey)
+        assertTrue(SealedBackup.openWithPassword(sealed, password, RustBridge::backupKey) is SealedBackup.Opened.Ok)
+        val opened = SealedBackup.openWithWords(sealed, words) as SealedBackup.Opened.Ok
+        assertTrue(RustBridge.replaceBackup(opened.json) >= 0)
+        // Zaloha jen s nekterymi castmi se taky nacte.
+        for (part in SealedBackup.PARTS.keys) {
+            assertTrue(part, RustBridge.importBackup(SealedBackup.select(RustBridge.exportBackup(), setOf(part))) >= 0)
+        }
+    }
+
     @Test
     fun defaultSettingsAreCreated() {
         requireCore()

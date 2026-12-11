@@ -14,3 +14,7 @@ Offline diktovani:
 
 Pisma:
 - Oxanium (c) 2019 The Oxanium Project Authors - SIL Open Font License 1.1, viz app/src/main/assets/fonts/Oxanium-OFL.txt
+
+Zaloha:
+- argon2 (RustCrypto) - MIT nebo Apache-2.0
+- app/src/main/assets/recovery-words.txt: seznam slov vybrany z frekvencniho seznamu lemmat CNK - CC BY 4.0

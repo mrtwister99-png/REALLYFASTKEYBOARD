@@ -15,7 +15,7 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 - **Žádné alokace v `onDraw`** (`KeyboardView`, `ToggleView`, `ColorPlaneView`, `Shoal` …): žádné `new`/lambdy/`Paint`/`Path`/`RectF`/`IntArray`
   při kreslení. Barvy a shadery se připravují při změně nastavení (`applyAppearance`, `updateMetrics`), ne při kreslení; pomocné objekty jsou členy třídy.
 - **Žádný internet**: oprávnění `INTERNET` se nepřidává, žádná síťová knihovna. Nová oprávnění jen po dohodě.
-- **Rust**: `unsafe` je jen v `src/jni.rs`; nové závislosti se nepřidávají bez dohody (`serde`, `serde_json`, `rusqlite`, `fst`).
+- **Rust**: `unsafe` je jen v `src/jni.rs`; nové závislosti se nepřidávají bez dohody (`serde`, `serde_json`, `rusqlite`, `fst`, `argon2`).
 - **Nastavení se validuje v Rustu** (`settings.rs`, `validate_fields`). Kotlin nikdy nevěří hodnotě z JSON slepě.
 - **Kód, který jen uživateli „vykoukne“ nebo se odemyká zvláštním způsobem** (`Lantern`, `Tide`, `Shoal`, `Waiting`): pojmenování zůstává
   neutrální (žádná slova jako secret / unlock / hidden / troll v názvech a komentářích) a způsob odemknutí se **nikde nedokumentuje**
@@ -38,7 +38,7 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 Z kořene repozitáře (Windows: Git Bash nebo PowerShell):
 
 ```
-cd crates/keyboard-core && cargo test --lib          # rychlé testy jádra (265)
+cd crates/keyboard-core && cargo test --lib          # rychlé testy jádra (269)
 cd crates/keyboard-core && cargo test --all-targets  # vše včetně bin a benchů (pomalejší)
 ./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --console=plain   # JVM testy mostu + APK
 ```

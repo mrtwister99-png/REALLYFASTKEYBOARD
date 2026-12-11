@@ -77,6 +77,8 @@ object RustBridge {
     private const val OP_VARIANTS = 62
     private const val OP_SWIPE_CONTEXT = 63
     private const val OP_LOCATE_WORD = 64
+    private const val OP_BACKUP_KEY = 65
+    private const val OP_BACKUP_REPLACE = 66
     private const val OP_AUTO_ACCENT = 51
     private const val OP_PENDING_STYLES = 52
     private const val OP_PLACE_STYLE = 53
@@ -525,6 +527,27 @@ object RustBridge {
         val n = call(OP_BACKUP_IMPORT, json).toIntOrNull() ?: -1
         if (n >= 0) settingsChanged(call(OP_GET_SETTINGS))
         return n
+    }
+
+    /** Vrati stav presne podle snimku porizeneho pred importem; -1 pri neplatnem snimku (nic se nemeni). */
+    fun replaceBackup(json: String): Int {
+        val n = call(OP_BACKUP_REPLACE, json).toIntOrNull() ?: -1
+        if (n >= 0) settingsChanged(call(OP_GET_SETTINGS))
+        return n
+    }
+
+    /**
+     * Klic z hesla zalohy (Argon2id). Pocita se dlouho (stovky ms), volat mimo UI vlakno; psani neblokuje.
+     * Heslo jde do jadra jako bajty, zadny String z nej nevznika. Null = neplatne parametry nebo chybi knihovna.
+     */
+    fun backupKey(password: ByteArray, salt: ByteArray, memoryKib: Int, passes: Int): ByteArray? {
+        if (!loaded || passes !in 1..255) return null
+        val key = try {
+            nativeCall(OP_BACKUP_KEY, password, salt, memoryKib.toLong() * 256 + passes)
+        } catch (_: Throwable) {
+            null
+        }
+        return key?.takeIf { it.size == 32 }
     }
 
     /** Kolik stylu ze zalohy ceka na misto (vsech 5 slotu bylo obsazeno). */

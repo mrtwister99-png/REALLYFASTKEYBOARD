@@ -404,6 +404,13 @@ impl Storage {
         }
     }
 
+    /// Smaze vsechny pripnute polozky (nepripnuta historie zustane).
+    pub fn clip_delete_pinned(&self) {
+        if let Some(conn) = &self.conn {
+            let _ = conn.execute_batch("DELETE FROM clipboard WHERE pinned = 1;");
+        }
+    }
+
     pub fn clip_delete(&self, id: i64) {
         if let Some(conn) = &self.conn {
             let _ = conn.execute("DELETE FROM clipboard WHERE id = ?1", params![id]);

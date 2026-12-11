@@ -93,7 +93,7 @@ Diktování je ve výchozím stavu **vypnuté**. Podržení Enteru nebo mikrofon
 
 1. V *Hlas* vyber, čím diktovat, a povol mikrofon:
    - **Offline model v telefonu:** klepni na *Stáhnout base* (60 MB, rychlejší) nebo *Stáhnout small* (190 MB, přesnější), soubor stáhne prohlížeč.
-     Pak klepni na *Načíst model ze souboru* a vyber ho. Stažený originál potom můžeš smazat. Text se objeví až po domluvení.
+     Pak klepni na *Načíst model ze souboru* a vyber ho. Aplikace zkontroluje otisk souboru a přijme jen tyto dva modely. Stažený originál potom můžeš smazat. Text se objeví až po domluvení.
    - **Služba telefonu (Google):** funguje hned, ale zvuk může odcházet na internet.
 2. **Podrž Enter** (nebo klepni na mikrofon v liště) a mluv. Po každé promluvě se diktování pozastaví; pokračuješ klepnutím na **▶**.
 3. **✕** vpravo nahoře diktování ukončí, **⌫** smaže poslední slovo (nebo zahodí rozpracovaný přepis).
@@ -145,8 +145,15 @@ Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zep
 
 Hlavní obrazovka → **Záloha a obnovení**:
 
-- **Uložit nastavení klávesnice (export)** uloží jeden soubor s nastavením a styly, osobním slovníkem, opravami, makry, hlasovými povely a přizpůsobením tahů a připnutými položkami schránky. Nepřipnutá historie schránky v něm není. Slovník s opravami, makra, připnuté položky a záznam tahů se při ukládání nabídnou k **zašifrování heslem** (dvakrát zadat, aspoň 8 znaků); zapomenuté heslo = tyto části nejdou obnovit. Při obnově zašifrované zálohy aplikace heslo vyžádá, nebo obnoví jen zbytek.
-- **Obnovit nastavení klávesnice (import)** se nejdřív zeptá. Nastavení přepíše; slovník, opravy a makra sloučí. Uložené profily 1–5 se také sloučí: tvoje zůstanou, profil ze zálohy se uloží na své číslo (je-li volné), jinak na první volný slot. Když je všech 5 obsazených, aplikace se zeptá, který slot smazat a nahradit stylem ze zálohy (nebo styl přeskočit). Starší záloha bez uložených stylů tvoje styly nezmění.
+- **Uložit zálohu (export)** se nejdřív zeptá, co v souboru má být. *Nastavení a vzhled* zůstanou čitelné. *Slovník a opravy*, *Tahy a přizpůsobení*, *Připnutá schránka*, *Hlasové povely* a *Makra* se **vždy šifrují**.
+- **Heslo** zadáváš dvakrát a pod ním je vidět jeho síla. Musí mít aspoň 10 znaků a nesmí být běžné. Nikde se neukládá.
+- **12 záložních slov** vznikne jednou, při první šifrované záloze. Opiš si je na papír; aplikace si tři z nich ověří. Platí pro všechny další zálohy z telefonu a otevřou je i bez hesla. Znovu je zobrazíš (nebo vytvoříš nová) tlačítkem *Moje záložní slova*. Obrazovku se slovy a heslem nejde vyfotit snímkem.
+- **Obnovit ze zálohy (import)** odemkne soubor heslem, nebo 12 slovy, a **ukáže, co přinese**: makra, povely, opravy a připnuté texty celé, odkazy a e-maily oranžově. Teprve po potvrzení se nastavení přepíše a ostatní se sloučí. Soubor, který někdo upravil, aplikace odmítne otevřít.
+- **Vrátit poslední import** vrátí stav těsně před ním (i smaže, co jsi od té doby přidal).
+- Import sám nikdy nezapne diktování přes službu telefonu.
+- Starší zálohy chráněné jen heslem jdou otevřít dál.
+
+Uložené profily 1–5 se při obnově sloučí: tvoje zůstanou, profil ze zálohy se uloží na své číslo (je-li volné), jinak na první volný slot. Když je všech 5 obsazených, aplikace se zeptá, který nahradit.
 
 ## 11. Problémy a rady
 

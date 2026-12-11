@@ -15,23 +15,24 @@ class BackupActivity : SubScreen() {
         const val REQ_IMPORT = 11
     }
 
+    /** Pripraveny obsah zalohy, ktery ceka na vybrani souboru. */
+    private var pendingOutput: String? = null
+    private var undoButton: TextView? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUp(R.string.backup_open)
         val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
-        buttonRow(box, getString(R.string.backup_export), accent) {
-            val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
-            i.addCategory(Intent.CATEGORY_OPENABLE)
-            i.type = "application/json"
-            i.putExtra(Intent.EXTRA_TITLE, getString(R.string.file_backup))
-            @Suppress("DEPRECATION") startActivityForResult(i, REQ_EXPORT)
-        }
+        buttonRow(box, getString(R.string.backup_export), accent) { chooseParts() }
         buttonRow(box, getString(R.string.backup_import), accent) {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
             i.addCategory(Intent.CATEGORY_OPENABLE)
             i.type = "*/*"
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
         }
+        buttonRow(box, getString(R.string.words_show), accent) { showMyWords() }
+        undoButton = buttonRow(box, getString(R.string.backup_undo), danger) { askUndo() }
+        paintUndo()
 
         // Zadat kod: vzhled od kamarada (barvy, tvary, animace, swipe, "Rychle"); makra, povely a slovnik se nemeni.
         val code = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
@@ -70,15 +71,21 @@ class BackupActivity : SubScreen() {
         try {
             when (requestCode) {
                 REQ_EXPORT -> {
-                    val plain = RustBridge.exportBackup()
-                    if (SealedBackup.hasSealable(plain)) askSeal(uri, plain) else writeBackup(uri, plain)
+                    val output = pendingOutput
+                    pendingOutput = null
+                    if (output == null) {
+                        discardExportFile(uri)
+                        Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+                    } else {
+                        writeBackup(uri, output)
+                    }
                 }
                 REQ_IMPORT -> {
                     val json = readLimitedJson(uri)
                     if (json == null) {
                         Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
                     } else if (SealedBackup.hasSealed(json)) {
-                        askUnlock(json)
+                        askUnlock(json, false)
                     } else {
                         confirmRestore(json)
                     }
@@ -121,41 +128,130 @@ class BackupActivity : SubScreen() {
         return col
     }
 
-    /**
-     * Citlive casti zalohy (viz SealedBackup): nabidne zasifrovani heslem (dvakrat, kvuli preklepu), nebo ulozeni bez sifrovani.
-     * Zrusenim se nic neulozi.
-     */
-    private fun askSeal(uri: android.net.Uri, plain: String) {
+    private fun secure(dialog: AlertDialog) {
+        // Heslo a slova nesmi do snimku obrazovky ani do nahledu aplikaci.
+        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    /** Pole, do ktereho se klavesnice nic neuci a nenabizi navrhy. */
+    private fun quietField(hint: String): android.widget.EditText = input(hint, multiLine = true).apply {
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
+            android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+    }
+
+    /** Dlouha prace (odvozeni klice) mimo UI vlakno; mezitim okno "pracuji". */
+    private fun <T> inBackground(work: () -> T?, done: (T?) -> Unit) {
+        val wait = AlertDialog.Builder(this).setMessage(R.string.backup_working).setCancelable(false).show()
+        Thread {
+            val result = try {
+                work()
+            } catch (_: Throwable) {
+                null
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                wait.dismiss()
+                done(result)
+            }
+        }.start()
+    }
+
+    // ------------------------------------------------------------------ export
+
+    /** Co ma byt v souboru; citlive casti se vzdy sifruji. */
+    private fun chooseParts() {
+        val parts = SealedBackup.PARTS.keys.toList()
+        val names = intArrayOf(
+            R.string.part_settings, R.string.part_dictionary, R.string.part_swipes, R.string.part_clips, R.string.part_voice, R.string.part_macros,
+        ).map { getString(it) as CharSequence }.toTypedArray()
+        val checked = BooleanArray(parts.size) { true }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.backup_choose)
+            .setMultiChoiceItems(names, checked) { _, which, on -> checked[which] = on }
+            .setPositiveButton(R.string.backup_continue) { _, _ -> prepareExport(parts.filterIndexed { i, _ -> checked[i] }.toSet()) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun prepareExport(parts: Set<String>) {
+        if (parts.isEmpty()) {
+            Toast.makeText(this, R.string.backup_nothing, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val selected = SealedBackup.select(RustBridge.exportBackup(), parts)
+        if (!SealedBackup.hasSealable(selected)) {
+            saveTo(selected)
+            return
+        }
+        withWords { words ->
+            askPassword { password ->
+                inBackground({
+                    try {
+                        SealedBackup.seal(selected, password, words, RustBridge::backupKey)
+                    } finally {
+                        password.fill(' ')
+                    }
+                }) { sealed ->
+                    if (sealed == null) Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show() else saveTo(sealed)
+                }
+            }
+        }
+    }
+
+    private fun saveTo(output: String) {
+        pendingOutput = output
+        val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
+        i.addCategory(Intent.CATEGORY_OPENABLE)
+        i.type = "application/json"
+        i.putExtra(Intent.EXTRA_TITLE, getString(R.string.file_backup))
+        @Suppress("DEPRECATION") startActivityForResult(i, REQ_EXPORT)
+    }
+
+    /** Heslo dvakrat, s ukazatelem sily; slabe se neprijme. */
+    private fun askPassword(done: (CharArray) -> Unit) {
         val p1 = passwordField(getString(R.string.backup_password))
         val p2 = passwordField(getString(R.string.backup_password2))
+        val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
+        bar.max = 4
+        val verdict = label(getString(R.string.pw_short, PasswordStrength.MIN_LENGTH), 12f, dim)
+        p1.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val level = PasswordStrength.rate(s ?: "")
+                val (steps, color, res) = when (level) {
+                    PasswordStrength.Level.SHORT -> Triple(0, dim, R.string.pw_short)
+                    PasswordStrength.Level.COMMON -> Triple(1, danger, R.string.pw_common)
+                    PasswordStrength.Level.WEAK -> Triple(2, 0xFFFF9F1C.toInt(), R.string.pw_weak)
+                    PasswordStrength.Level.OK -> Triple(3, 0xFFFFD60A.toInt(), R.string.pw_ok)
+                    PasswordStrength.Level.STRONG -> Triple(4, 0xFF22C55E.toInt(), R.string.pw_strong)
+                }
+                bar.progress = steps
+                bar.progressTintList = android.content.res.ColorStateList.valueOf(color)
+                verdict.text = getString(res, PasswordStrength.MIN_LENGTH)
+                verdict.setTextColor(color)
+            }
+        })
         val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.backup_seal_title)
             .setMessage(R.string.backup_seal_info)
-            .setView(dialogColumn(p1, p2))
+            .setView(dialogColumn(p1, bar, verdict, p2))
             .setPositiveButton(R.string.backup_seal_yes, null)
-            .setNegativeButton(R.string.backup_seal_no) { _, _ -> writeBackup(uri, plain) }
-            .setNeutralButton(R.string.cancel) { _, _ -> discardExportFile(uri) }
-            .setOnCancelListener { discardExportFile(uri) }
+            .setNegativeButton(R.string.cancel, null)
             .create()
+        secure(dlg)
         dlg.setOnShowListener {
             dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val a = p1.text.toString().toCharArray()
                 val b = p2.text.toString().toCharArray()
                 when {
-                    a.size < SealedBackup.MIN_PASSWORD ->
-                        Toast.makeText(this, getString(R.string.backup_password_short, SealedBackup.MIN_PASSWORD), Toast.LENGTH_SHORT).show()
+                    !PasswordStrength.accepted(PasswordStrength.rate(String(a))) -> Toast.makeText(this, R.string.pw_refused, Toast.LENGTH_SHORT).show()
                     !a.contentEquals(b) -> Toast.makeText(this, R.string.backup_password_mismatch, Toast.LENGTH_SHORT).show()
                     else -> {
-                        val sealed = try {
-                            SealedBackup.seal(plain, a)
-                        } catch (_: Throwable) {
-                            null
-                        }
-                        a.fill(' ')
                         b.fill(' ')
                         dlg.dismiss()
-                        if (sealed == null) Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
-                        else writeBackup(uri, sealed)
+                        done(a)
                     }
                 }
             }
@@ -163,13 +259,97 @@ class BackupActivity : SubScreen() {
         dlg.show()
     }
 
-    /** Zaloha ma sifrovanou cast: zadat heslo, nebo obnovit bez nich. */
-    private fun askUnlock(json: String) {
-        val pw = passwordField(getString(R.string.backup_password))
+    // ------------------------------------------------------------------ 12 slov
+
+    /** Pokracuje se slovy z telefonu; kdyz jeste nejsou, nejdriv se vytvori a overi. */
+    private fun withWords(next: (ByteArray) -> Unit) {
+        val have = WordsVault.load(this)
+        if (have != null) next(have) else createWords(next)
+    }
+
+    private fun numbered(words: List<String>): TextView {
+        val view = label(words.mapIndexed { i, w -> "${i + 1}.  $w" }.joinToString("\n"), 17f)
+        view.typeface = android.graphics.Typeface.MONOSPACE
+        view.setTextIsSelectable(false)
+        return view
+    }
+
+    private fun scrollOf(view: android.view.View): android.widget.ScrollView = android.widget.ScrollView(this).apply { addView(view) }
+
+    private fun createWords(next: (ByteArray) -> Unit) {
+        val entropy = ByteArray(RecoveryWords.ENTROPY_BYTES).also { java.security.SecureRandom().nextBytes(it) }
+        val words = RecoveryWords.encode(entropy, RecoveryWords.load(this))
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(R.string.words_title)
+            .setView(scrollOf(dialogColumn(label(getString(R.string.words_info), 14f, dim), numbered(words))))
+            .setPositiveButton(R.string.words_written) { _, _ -> checkWords(entropy, words, next) }
+            .setNegativeButton(R.string.cancel, null)
+            .setCancelable(false)
+            .create()
+        secure(dlg)
+        dlg.show()
+    }
+
+    /** Overeni, ze jsou slova opravdu opsana: tri nahodne vybrana. */
+    private fun checkWords(entropy: ByteArray, words: List<String>, next: (ByteArray) -> Unit) {
+        val asked = words.indices.shuffled(java.security.SecureRandom()).take(3).sorted()
+        val fields = asked.map { quietField(getString(R.string.words_number, it + 1)) }
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(R.string.words_check)
+            .setView(dialogColumn(*fields.toTypedArray()))
+            .setPositiveButton(R.string.backup_continue, null)
+            .setNegativeButton(R.string.cancel, null)
+            .setCancelable(false)
+            .create()
+        secure(dlg)
+        dlg.setOnShowListener {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val right = asked.indices.all { RecoveryWords.split(fields[it].text.toString()) == listOf(words[asked[it]]) }
+                if (!right) {
+                    Toast.makeText(this, R.string.words_wrong, Toast.LENGTH_SHORT).show()
+                } else if (!WordsVault.save(this, entropy)) {
+                    Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+                } else {
+                    dlg.dismiss()
+                    next(entropy)
+                }
+            }
+        }
+        dlg.show()
+    }
+
+    private fun showMyWords() {
+        val have = WordsVault.load(this)
+        if (have == null) {
+            createWords { Toast.makeText(this, R.string.words_saved, Toast.LENGTH_SHORT).show() }
+            return
+        }
+        val words = RecoveryWords.encode(have, RecoveryWords.load(this))
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(R.string.words_title)
+            .setView(scrollOf(dialogColumn(label(getString(R.string.words_info), 14f, dim), numbered(words))))
+            .setPositiveButton(R.string.notice_ok, null)
+            .setNeutralButton(R.string.words_new) { _, _ ->
+                confirmDanger(getString(R.string.words_new_confirm), getString(R.string.words_new)) {
+                    createWords { Toast.makeText(this, R.string.words_saved, Toast.LENGTH_SHORT).show() }
+                }
+            }
+            .create()
+        secure(dlg)
+        dlg.show()
+    }
+
+    // ------------------------------------------------------------------ obnova
+
+    /** Zaloha ma sifrovanou cast: heslo, 12 slov, nebo jen ctiva cast. */
+    private fun askUnlock(json: String, byWords: Boolean) {
+        val entry = if (byWords) quietField(getString(R.string.words_enter)) else passwordField(getString(R.string.backup_password))
+        val canUseWords = SealedBackup.version(json) >= SealedBackup.VERSION
+        val column = dialogColumn(entry)
         val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.backup_unlock_title)
             .setMessage(R.string.backup_unlock_info)
-            .setView(dialogColumn(pw))
+            .setView(column)
             .setPositiveButton(R.string.backup_unlock, null)
             .setNegativeButton(R.string.cancel, null)
             .setNeutralButton(R.string.backup_unlock_skip) { _, _ ->
@@ -178,20 +358,78 @@ class BackupActivity : SubScreen() {
                 else confirmRestore(rest)
             }
             .create()
+        if (canUseWords) {
+            val other = label(getString(if (byWords) R.string.unlock_by_password else R.string.unlock_by_words), 14f, accent)
+            other.setPadding(0, dp(10f), 0, dp(6f))
+            other.setOnClickListener {
+                dlg.dismiss()
+                askUnlock(json, !byWords)
+            }
+            column.addView(other, rowParams())
+        }
+        secure(dlg)
         dlg.setOnShowListener {
             dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val a = pw.text.toString().toCharArray()
-                val opened = SealedBackup.open(json, a)
-                a.fill(' ')
-                if (opened == null) {
-                    Toast.makeText(this, R.string.backup_wrong_password, Toast.LENGTH_SHORT).show()
+                if (byWords) {
+                    val entropy = RecoveryWords.decode(RecoveryWords.split(entry.text.toString()), RecoveryWords.load(this))
+                    if (entropy == null) {
+                        Toast.makeText(this, R.string.words_invalid, Toast.LENGTH_LONG).show()
+                    } else {
+                        opened(dlg, SealedBackup.openWithWords(json, entropy), entropy)
+                    }
                 } else {
-                    dlg.dismiss()
-                    confirmRestore(opened)
+                    val password = entry.text.toString().toCharArray()
+                    inBackground({
+                        try {
+                            SealedBackup.openWithPassword(json, password, RustBridge::backupKey)
+                        } finally {
+                            password.fill(' ')
+                        }
+                    }) { opened(dlg, it ?: SealedBackup.Opened.Damaged, null) }
                 }
             }
         }
         dlg.show()
+    }
+
+    private fun opened(dlg: AlertDialog, result: SealedBackup.Opened, entropy: ByteArray?) {
+        when (result) {
+            is SealedBackup.Opened.Ok -> {
+                dlg.dismiss()
+                // Na novem telefonu zustane v platnosti stejny papirek.
+                if (entropy != null && !WordsVault.has(this) && WordsVault.save(this, entropy)) {
+                    Toast.makeText(this, R.string.words_kept, Toast.LENGTH_LONG).show()
+                }
+                confirmRestore(result.json)
+            }
+            SealedBackup.Opened.WrongKey -> Toast.makeText(this, R.string.backup_wrong_password, Toast.LENGTH_SHORT).show()
+            SealedBackup.Opened.Damaged -> Toast.makeText(this, R.string.backup_damaged, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    // ------------------------------------------------------------------ vraceni importu
+
+    private fun snapshotFile() = java.io.File(filesDir, "before-import.json")
+
+    private fun paintUndo() {
+        undoButton?.visibility = if (snapshotFile().isFile) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
+    private fun askUndo() {
+        confirmDanger(getString(R.string.backup_undo_confirm), getString(R.string.backup_undo)) {
+            val json = try {
+                snapshotFile().readText()
+            } catch (_: Throwable) {
+                ""
+            }
+            if (RustBridge.replaceBackup(json) >= 0) {
+                snapshotFile().delete()
+                Toast.makeText(this, R.string.backup_undone, Toast.LENGTH_SHORT).show()
+                finishRestore()
+            } else {
+                Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     /**
@@ -255,12 +493,27 @@ class BackupActivity : SubScreen() {
         }
     }
 
-    /** Obnova prepise nastaveni, proto se pred ni zeptame. */
+    /** Pred obnovou se ukaze, co soubor prinese; soucasny stav se ulozi, aby sel import vratit. */
     private fun confirmRestore(json: String) {
+        val preview = importPreview(this, json)
+        if (preview == null) {
+            Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val view = label(preview, 13f)
+        view.setPadding(dp(22f), dp(6f), dp(22f), dp(6f))
         AlertDialog.Builder(this)
-            .setMessage(R.string.backup_restore_confirm)
+            .setTitle(R.string.preview_title)
+            .setView(scrollOf(view))
             .setPositiveButton(R.string.backup_restore) { _, _ ->
-                val n = RustBridge.importBackup(json)
+                val saved = try {
+                    snapshotFile().writeText(RustBridge.exportBackup())
+                    true
+                } catch (_: Throwable) {
+                    false
+                }
+                // Bez snimku by import nesel vratit.
+                val n = if (saved) RustBridge.importBackup(json) else -1
                 if (n >= 0) {
                     Toast.makeText(this, getString(R.string.backup_restored, n), Toast.LENGTH_SHORT).show()
                     askPendingStyles()

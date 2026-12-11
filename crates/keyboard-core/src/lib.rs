@@ -97,6 +97,10 @@ pub const OP_CALC: i32 = 61;
 pub const OP_VARIANTS: i32 = 62;
 pub const OP_SWIPE_CONTEXT: i32 = 63;
 pub const OP_LOCATE_WORD: i32 = 64;
+/// Klic z hesla zalohy: a = heslo, b = sul, num = pamet v KiB * 256 + pocet pruchodu; odpoved 32 bajtu (nebo nic).
+pub const OP_BACKUP_KEY: i32 = 65;
+/// Presne obnoveni stavu ze zalohy (vraceni importu): co v ni neni, se smaze.
+pub const OP_BACKUP_REPLACE: i32 = 66;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -733,6 +737,11 @@ impl Engine {
         let mut imported_settings = false;
         if let Some(v) = data.settings.as_ref().filter(|v| v.is_object()) {
             if let Some(mut s) = Settings::from_json(&v.to_string()) {
+                // Soubor sam nesmi zapnout nic, pri cem data odchazeji z telefonu: diktovani pres sluzbu telefonu
+                // si uzivatel voli jen sam.
+                if s.voice_engine == "system" && self.settings.voice_engine != "system" {
+                    s.voice_engine = self.settings.voice_engine.clone();
+                }
                 // Sloty stylu se slucuji: co mam v telefonu, zustane; styl ze zalohy se ulozi na svoje misto,
                 // je-li volne, jinak na jiny volny slot. Na co nezbylo misto, ceka na volbu uzivatele.
                 // Starsi zaloha bez slotu stylu nic nepridava.
@@ -830,6 +839,41 @@ impl Engine {
             self.storage.clip_add_pinned(t, data.created + (data.pinned_clips.len() - i) as i64);
         }
         n as i64
+    }
+
+    /// Vrati stav presne podle zalohy `json` (porizene tesne pred importem): osobni slovnik, opravy, makra, povely,
+    /// zaznam tahu, prizpusobeni swipe, pripnute polozky i nastaveni. Neplatny soubor nic nesmaze (vraci -1).
+    pub fn replace_backup(&mut self, json: &str) -> i64 {
+        let Ok(data) = serde_json::from_str::<backup::Backup>(json) else { return -1 };
+        if data.app != backup::APP_NAME || data.version > backup::BACKUP_VERSION {
+            return -1;
+        }
+        let wanted = data.settings.as_ref().and_then(|v| Settings::from_json(&v.to_string()));
+        self.clear_user();
+        for id in self.macros.iter().map(|m| m.id).collect::<Vec<_>>() {
+            self.delete_macro(id);
+        }
+        for id in self.voice.iter().map(|c| c.id).collect::<Vec<_>>() {
+            self.delete_voice(id);
+        }
+        self.clear_swipe_log();
+        self.reset_calibration();
+        self.storage.clip_delete_pinned();
+        // Prirazeni maker z doby po importu by ukazovala na smazana makra.
+        let mut s = self.settings.clone();
+        s.key_macros.clear();
+        s.key_macros_hold.clear();
+        s.macro_faces.clear();
+        self.set_settings(s);
+        let n = self.import_backup(json);
+        self.discard_pending_styles();
+        if let Some(wanted) = wanted {
+            let mut s = self.settings.clone();
+            s.style_slots = wanted.style_slots;
+            s.voice_engine = wanted.voice_engine;
+            self.set_settings(s);
+        }
+        n
     }
 
     pub fn clip_add(&self, text: &str, now: i64) -> bool {
@@ -981,6 +1025,10 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
     }
     // Operace bez stavu.
     match op {
+        OP_BACKUP_KEY => {
+            let memory = u32::try_from(num >> 8).unwrap_or(0);
+            return backup::derive_key(a, b, memory, (num & 0xff) as u32).map(|k| k.to_vec()).unwrap_or_default();
+        }
         OP_EMOJI_SEARCH => return emoji::search(&sa).join("\n").into_bytes(),
         OP_CALC => return calc::offer_encoded(&sa, num > 0).into_bytes(),
         OP_DELETE_WORD_LEN => return gestures::delete_word_len(&sa).to_string().into_bytes(),
@@ -1066,6 +1114,7 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
         OP_SWIPE_LOG_IMPORT => e.import_swipe_log(&sa).to_string().into_bytes(),
         OP_BACKUP_EXPORT => e.export_backup(now).into_bytes(),
         OP_BACKUP_IMPORT => e.import_backup(&sa).to_string().into_bytes(),
+        OP_BACKUP_REPLACE => e.replace_backup(&sa).to_string().into_bytes(),
         OP_USER_WORDS => serde_json::to_vec(&e.user().list()).unwrap_or_default(),
         OP_USER_DELETE => {
             e.delete_user_word(&sa);
@@ -1624,6 +1673,55 @@ mod tests {
 
     fn voice_triples(e: &Engine) -> Vec<(String, String, String)> {
         e.voice_commands().iter().map(|c| (c.phrase.clone(), c.action.clone(), c.text.clone())).collect()
+    }
+
+    #[test]
+    fn import_never_turns_on_the_phone_dictation_service() {
+        let mut a = engine_with_dict();
+        let mut s = a.settings().clone();
+        s.voice_engine = "system".into();
+        a.set_settings(s);
+        let json = a.export_backup(NOW);
+        let mut b = engine_with_dict();
+        assert!(b.import_backup(&json) >= 0);
+        assert_eq!(b.settings().voice_engine, "off");
+        // Kdo si ji uz zvolil sam, tomu zustane.
+        assert!(a.import_backup(&json) >= 0);
+        assert_eq!(a.settings().voice_engine, "system");
+    }
+
+    #[test]
+    fn replace_backup_undoes_an_import() {
+        let mut e = engine_with_dict();
+        e.learn("Novák", "pan Jan ", false, NOW);
+        e.note_correction("mas", "máš");
+        assert!(e.save_macro(r#"{"id":0,"name":"Moje","text":"muj text","shortcut":"mm"}"#));
+        assert!(e.save_voice(r#"{"id":0,"phrase":"smazat","action":"delete_word"}"#));
+        assert!(e.storage.clip_add_pinned("moje pripnute", NOW));
+        let before = e.export_backup(NOW);
+        let theme = e.settings().theme.clone();
+
+        let mut other = engine_with_dict();
+        other.learn("Cizinec", "ahoj ", false, NOW);
+        assert!(other.save_macro(r#"{"id":0,"name":"Cizi","text":"cizi text","shortcut":"cz"}"#));
+        assert!(other.save_voice(r#"{"id":0,"phrase":"posli","action":"enter"}"#));
+        assert!(other.storage.clip_add_pinned("cizi pripnute", NOW));
+        let mut s = other.settings().clone();
+        s.theme = "light".into();
+        other.set_settings(s);
+        assert!(e.import_backup(&other.export_backup(NOW)) >= 0);
+        assert_eq!(e.macros().len(), 2);
+
+        assert!(e.replace_backup(&before) >= 0);
+        assert_eq!(e.macros().len(), 1);
+        assert_eq!(e.macros()[0].text, "muj text");
+        assert_eq!(voice_triples(&e).len(), 1);
+        assert_eq!(e.storage.clip_pinned_texts(), vec!["moje pripnute".to_string()]);
+        assert!(!e.export_backup(NOW).contains("Cizinec"));
+        assert!(e.export_backup(NOW).contains("Novák"));
+        assert_eq!(e.settings().theme, theme);
+        assert_eq!(e.replace_backup("nesmysl"), -1);
+        assert_eq!(e.macros().len(), 1);
     }
 
     #[test]

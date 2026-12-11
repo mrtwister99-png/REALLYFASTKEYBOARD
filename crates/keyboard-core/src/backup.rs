@@ -52,3 +52,47 @@ pub struct Backup {
     /// Pripnute polozky schranky (texty); nepripnuta historie se nezalohuje.
     pub pinned_clips: Vec<String>,
 }
+
+/// Meze parametru Argon2id (soubor zalohy je cizi vstup: nesmi si vynutit gigabajty pameti ani minuty prace).
+pub const KDF_MIN_KIB: u32 = 8 * 1024;
+pub const KDF_MAX_KIB: u32 = 128 * 1024;
+pub const KDF_MAX_PASSES: u32 = 10;
+pub const KDF_KEY_BYTES: usize = 32;
+
+/// Klic pro zasifrovani zalohy z hesla (Argon2id, 1 vlakno). `None` pri parametrech mimo meze nebo kratke soli.
+/// Nepotrebuje stav jadra, takze neblokuje psani.
+pub fn derive_key(password: &[u8], salt: &[u8], memory_kib: u32, passes: u32) -> Option<[u8; KDF_KEY_BYTES]> {
+    if password.is_empty() || !(KDF_MIN_KIB..=KDF_MAX_KIB).contains(&memory_kib) || !(1..=KDF_MAX_PASSES).contains(&passes) {
+        return None;
+    }
+    let params = argon2::Params::new(memory_kib, passes, 1, Some(KDF_KEY_BYTES)).ok()?;
+    let argon = argon2::Argon2::new(argon2::Algorithm::Argon2id, argon2::Version::V0x13, params);
+    let mut out = [0u8; KDF_KEY_BYTES];
+    argon.hash_password_into(password, salt, &mut out).ok()?;
+    Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn key_depends_on_password_salt_and_parameters() {
+        let a = derive_key(b"dlouhe heslo", b"sul-sul-sul-sul!", KDF_MIN_KIB, 1).unwrap();
+        assert_eq!(a, derive_key(b"dlouhe heslo", b"sul-sul-sul-sul!", KDF_MIN_KIB, 1).unwrap());
+        assert_ne!(a, derive_key(b"jine heslo123", b"sul-sul-sul-sul!", KDF_MIN_KIB, 1).unwrap());
+        assert_ne!(a, derive_key(b"dlouhe heslo", b"jina-sul-jina-s!", KDF_MIN_KIB, 1).unwrap());
+        assert_ne!(a, derive_key(b"dlouhe heslo", b"sul-sul-sul-sul!", KDF_MIN_KIB, 2).unwrap());
+    }
+
+    #[test]
+    fn hostile_parameters_are_refused() {
+        let salt = b"sul-sul-sul-sul!";
+        assert!(derive_key(b"x", salt, KDF_MAX_KIB + 1, 1).is_none());
+        assert!(derive_key(b"x", salt, 1024, 1).is_none());
+        assert!(derive_key(b"x", salt, KDF_MIN_KIB, 0).is_none());
+        assert!(derive_key(b"x", salt, KDF_MIN_KIB, KDF_MAX_PASSES + 1).is_none());
+        assert!(derive_key(b"", salt, KDF_MIN_KIB, 1).is_none());
+        assert!(derive_key(b"x", b"abc", KDF_MIN_KIB, 1).is_none());
+    }
+}
