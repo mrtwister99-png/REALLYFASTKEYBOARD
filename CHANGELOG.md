@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.157 – 2026-12-11
+Přibyla písma Chango, Matcha Block a Super Bopstar a z aplikace zmizela Stabillo Medium a Gunplay 3D kvůli licencím.
+
 ## 1.156 – 2026-12-11
 Stín pod klávesami je ve výchozím stavu vypnutý.
 
