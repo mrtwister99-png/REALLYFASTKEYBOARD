@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.171** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 275 testy Rustu
+**Stav:** verze **1.172** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 275 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -106,7 +106,7 @@ takže nic odeslat nemůže.
 | Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
 | Po klepnutí | žádná / Neon / Glitch / Barvy / Duch / Obvod / Výbuch / Řez / Plazma a jejich barvy |
 | Swipe | ocas za prstem (čára, čárkovaná, vlnitá, pixely, oheň; šířka, délka, barvy), stopa na klávesách, animace po úspěšném slově (Neon / Výplň / Text / Otočení písmen) |
-| 5. Konfigurace klávesnice | vlastní znaky, nabídka při podržení, makra na klávesách, prohození kláves |
+| Konfigurace klávesnice | vlastní znaky, nabídka při podržení, makra na klávesách, prohození kláves |
 
 Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je zvolená *Barva kláves* (Barvy I). Vzhled i rozložení se ukládají do
 **profilů 1–5** (automaticky, nebo tlačítkem Uložit). Úplný seznam voleb je v [docs/settings.md](docs/settings.md).

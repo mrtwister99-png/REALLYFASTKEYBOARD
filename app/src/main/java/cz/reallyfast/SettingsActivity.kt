@@ -31,27 +31,10 @@ const val EXTRA_REQUEST_MIC = "request_mic"
 class SettingsActivity : SettingsScreen() {
     override val mainScreen = true
 
-
-    private companion object {
-        const val TITLE_MS = 900L
-        const val TITLE_BRAKE_AT = 0.7f
-
-        /**
-         * Nadpis: prvnich 70 % drahy rovnomerne, zbytek zpomaluje (kvadraticky) az do klidu; casy jsou zvolene tak,
-         * aby na styku rychlost navazovala (rovnomerna cast zabere ~54 % casu).
-         */
-        val TITLE_SLIDE = android.animation.TimeInterpolator { f ->
-            val linearTime = 1f / (1f + (1f - TITLE_BRAKE_AT) * 2f / TITLE_BRAKE_AT)
-            if (f < linearTime) {
-                TITLE_BRAKE_AT * f / linearTime
-            } else {
-                val u = (f - linearTime) / (1f - linearTime)
-                TITLE_BRAKE_AT + (1f - TITLE_BRAKE_AT) * (1f - (1f - u) * (1f - u))
-            }
-        }
-    }
-
     private var animateTitle = false
+    private var titleView: View? = null
+    private var gearsView: View? = null
+    private var dimmed = false
     private var statusView: TextView? = null
     /** Cely blok aktivace (nadpis a karta) a mista, mezi ktera se presouva. */
     private var activationBlock: LinearLayout? = null
@@ -150,18 +133,14 @@ class SettingsActivity : SettingsScreen() {
     // ------------------------------------------------------------------ obsah
 
     private fun build(container: LinearLayout) {
-        // Nadpis: jen nazev na bile desticce (tmave cerveny napis by na tmavem pozadi nebyl videt).
+        // Nadpis: jen nazev bez pozadi, jehoz casti pri spusteni prijedou z ruznych stran.
         val logoW = dp(220f)
-        val logoH = logoW * 135 / 730
+        val logoH = dp(46f)
         // Ozubena kola zustavaji v miste, kde byla pri vyssi desticce s brokovnici.
         val gearBaseH = logoW * 419 / 1200
-        val logo = ImageView(this)
-        logo.setImageResource(R.drawable.logo_nazev)
-        logo.scaleType = ImageView.ScaleType.FIT_CENTER
-        logo.contentDescription = getString(R.string.app_name)
-        logo.background = rounded(0xFFFFFFFF.toInt(), dp(12f).toFloat())
-        logo.clipToOutline = true
-        val hlp = LinearLayout.LayoutParams(logoW, logoH)
+        val logo = TitleView(this)
+        titleView = logo
+        val hlp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, logoH)
         hlp.bottomMargin = dp(4f)
         container.addView(logo, hlp)
         // Dve ozubena kola vpravo nahore (velke a male), tocici se pomalu a stejnou rychlosti; lezi nad ostatnimi prvky.
@@ -179,17 +158,16 @@ class SettingsActivity : SettingsScreen() {
         slp.rightMargin = dp(3f)
         gears.addView(smallGear, slp)
         gearViews = listOf(bigGear, smallGear)
+        gearsView = gears
         container.addView(gears, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0))
         if (animateTitle) {
-            // Logo vyjede zprava (jen pri vytvoreni obrazovky).
+            // Casti nazvu prijedou z ruznych stran (jen pri vytvoreni obrazovky).
             animateTitle = false
-            val from = resources.displayMetrics.widthPixels.toFloat()
-            logo.translationX = from
-            val a = ValueAnimator.ofFloat(from, 0f)
-            a.duration = TITLE_MS
-            a.interpolator = TITLE_SLIDE
+            logo.progress = 0f
+            val a = ValueAnimator.ofFloat(0f, 1f)
+            a.duration = TITLE_TOTAL_MS
             a.startDelay = 60L
-            a.addUpdateListener { logo.translationX = it.animatedValue as Float }
+            a.addUpdateListener { logo.progress = it.animatedValue as Float }
             logoSlide = a
             a.start()
         }
@@ -384,6 +362,19 @@ class SettingsActivity : SettingsScreen() {
         a?.removeAllUpdateListeners()
     }
 
+    /** Dokud neni klavesnice aktivni (prvni spusteni), je vse krome nazvu a aktivace ztmavene. */
+    private fun dimRest(on: Boolean) {
+        val column = mainColumn ?: return
+        val animate = dimmed != on && RustBridge.settings.animations
+        dimmed = on
+        for (i in 0 until column.childCount) {
+            val v = column.getChildAt(i)
+            if (v === titleView || v === gearsView || v === activationBlock) continue
+            val target = if (on) 0.3f else 1f
+            if (animate) v.animate().alpha(target).setDuration(400L).start() else { v.animate().cancel(); v.alpha = target }
+        }
+    }
+
     /** Neaktivni klavesnice: aktivace hned pod zkusebnim polem. Aktivni: uplne dole. */
     private fun placeActivation(active: Boolean) {
         val column = mainColumn ?: return
@@ -405,6 +396,7 @@ class SettingsActivity : SettingsScreen() {
         val current = SystemSettings.Secure.getString(contentResolver, SystemSettings.Secure.DEFAULT_INPUT_METHOD) ?: ""
         val active = current.startsWith("$packageName/")
         placeActivation(active)
+        dimRest(!active)
         statusView?.setText(
             when {
                 active -> R.string.setup_status_active

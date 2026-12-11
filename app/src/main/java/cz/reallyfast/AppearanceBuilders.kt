@@ -280,7 +280,7 @@ internal fun AppearanceActivity.buildWord3(box: LinearLayout) {
     colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true)
 }
 
-/** 5. Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
+/** Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
 internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     val modes = listOf(KeyboardView.MODE_LETTERS to R.string.layout_mode_letters, KeyboardView.MODE_SYMBOLS to R.string.layout_mode_symbols, KeyboardView.MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
     val row = LinearLayout(this)

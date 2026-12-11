@@ -123,7 +123,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
   - Když u části zvolíš *bez*, ostatní její volby se zatmaví.
   - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
 - **Poloha znaku a nápovědy**: nastavuje se tahem po zvětšené klávese T. Klepnutím na písmeno v náhledu ho zamkneš na místě (dostane zámeček), dalším klepnutím ho odemkneš a srovná se s ostatními. Platí po *Uložit*.
-- **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách. Nahoře přepínáš písmena a symboly a můžeš obnovit rozložení; nad náhledem jsou tlačítka *Prohodit*, *Původní*, *Uložit* a *Makro* pro klávesu, na kterou klepneš.
+- **Konfigurace klávesnice**: úprava písmen a maker na klávesách. Nahoře přepínáš písmena a symboly a můžeš obnovit rozložení; nad náhledem jsou tlačítka *Prohodit*, *Původní*, *Uložit* a *Makro* pro klávesu, na kterou klepneš.
 - **IV** je poslední, zamčená kategorie.
 
 **Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *Základní*.
@@ -144,7 +144,7 @@ Dokud je neupravíš, má profil 1 výchozí vzhled a profily 2–5 stejný vzhl
 
 ### Úprava kláves
 
-V *Vzhled a rozložení* → **5. Konfigurace klávesnice** klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, co se nabídne **při podržení**, nebo na něj dej **makro**.
+V *Vzhled a rozložení* → **Konfigurace klávesnice** klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, co se nabídne **při podržení**, nebo na něj dej **makro**.
 Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zeptá **Ano / Ne**). *Obnovit původní rozložení* vrátí všechno zpět.
 
 ## 10. Záloha a obnova
