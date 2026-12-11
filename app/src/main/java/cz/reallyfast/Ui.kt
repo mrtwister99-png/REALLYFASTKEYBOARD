@@ -58,6 +58,8 @@ abstract class BaseScreen : Activity() {
         val grey = 0xFF666666.toInt()
         val top = if (mainScreen) red else grey
         val bottom = if (mainScreen) grey else red
+        // Nejdriv dekorace okna (nacte pozadi z motivu), az pak vlastni pozadi.
+        window.decorView
         window.setBackgroundDrawable(android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)))
         // Starsi Android barvi listy zvlast.
         window.statusBarColor = top

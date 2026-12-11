@@ -109,6 +109,16 @@ class SettingsActivity : SettingsScreen() {
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
     }
 
+    /** Okno "Co je noveho". */
+    private fun showNews() {
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.news_title)
+            .setMessage(R.string.news_body)
+            .setPositiveButton(R.string.notice_ok, null)
+            .show()
+        frameDialog(dialog, HELP_YELLOW)
+    }
+
     private var swipeCount: android.widget.TextView? = null
 
     private fun showSwipeCount() {
@@ -198,6 +208,22 @@ class SettingsActivity : SettingsScreen() {
         langRow.gravity = Gravity.END or Gravity.CENTER_VERTICAL
         val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         val curLang = UiLang.get(this)
+        // Zlute "?" vlevo: co je noveho.
+        val news = TextView(this)
+        news.text = "?"
+        news.gravity = Gravity.CENTER
+        news.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        news.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        news.setTextColor(HELP_YELLOW)
+        news.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(0)
+            setStroke(dp(2f), HELP_YELLOW)
+        }
+        news.contentDescription = getString(R.string.news_title)
+        news.setOnClickListener { showNews() }
+        langRow.addView(news, LinearLayout.LayoutParams(dp(34f), dp(34f)))
+        langRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         for ((code, caption) in listOf(UiLang.CS to "CZ", UiLang.EN to "EN")) {
             val on = code == curLang
             val pill = TextView(this)

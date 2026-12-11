@@ -14,6 +14,8 @@ a opravy a všechno zůstává v telefonu. Internet se může týkat jen diktov�
    - **červený ✕** – zatím není povolená.
 5. Jakmile je Tomovnice aktivní, blok Aktivace se přesune úplně dolů pod nabídku nastavení.
 
+Žluté **?** u zkušebního pole ukáže, co je v aplikaci nového.
+
 Pod zkušebním polem je blok **Úroveň nastavení = NECHCI!** s pěti nejčastějšími volbami: výška klávesy, řada číslic, velikost znaků,
 barva kláves a barva pozadí. Stejné volby najdeš i ve Vzhledu a rozložení.
 

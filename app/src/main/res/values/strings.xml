@@ -810,4 +810,6 @@
     <string name="voice_help_downloads">Stažené soubory</string>
     <string name="layout_pick_first">Nejdřív klepni na klávesu v náhledu.</string>
     <string name="layout_test_off_first">Nejdřív vypni TEST a klepni na klávesu.</string>
+    <string name="news_title">Co je nového</string>
+    <string name="news_body">• Nové logo\n\n• Přeorganizované nastavení vzhledu a rozložení\n\n• Bezpečnější uložená data</string>
 </resources>

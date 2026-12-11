@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.167 – 2026-12-11
+Na hlavní obrazovce je žluté „?“ s přehledem novinek.
+
 ## 1.166 – 2026-12-11
 Tlačítko TEST je ve všech kategoriích Vzhledu a svítí žlutě, když je zapnuté. Konfigurace klávesnice je bez popisků a s barevnými tlačítky, která jsou vidět stále. Nastavení má barevný přechod na pozadí a nová je i animace tlačítka Uložit.
 
