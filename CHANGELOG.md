@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.169 – 2026-12-11
+
+Ukázka úspěšného slova (i ostatních částí) nahoře se po změně barvy znovu rozběhne a hotové styly Amber a Paper vždy vycházejí ze základního vzhledu, takže po předchozím stylu nezůstanou zbytky.
+
 ## 1.168 – 2026-12-11
 Nové pořadí a názvy připravených stylů (přibyl Black&white). Poloha znaku a nápovědy se nastavuje na zvětšené klávese a jednotlivá písmena jde zamknout. Prohozené barevné přechody v nastavení.
 

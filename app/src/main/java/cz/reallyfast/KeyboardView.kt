@@ -1609,6 +1609,10 @@ class KeyboardView(context: Context) : View(context) {
         popupKey = null
         altsDemo = false
         handler.removeCallbacksAndMessages(demoToken)
+        // Zruseny snimek ukazky s bodem uz nepobezi: bez tohoto by fingerRunning zustal true a ukazka se nikdy znovu nespustila.
+        fingerRunning = false
+        fingerShown = false
+        fingerHeld = false
         closeMenu()
         if (sampleRow.isNotEmpty()) {
             loadSampleRow()

@@ -88,6 +88,8 @@ abstract class SettingsScreen : BaseScreen() {
     private companion object {
         /** Jak casto se behem tazeni ve vyberu barvy zapisuje. */
         private const val LIVE_COLOR_MS = 60L
+        /** Zakladni styl, ze ktereho vychazeji pripravene styly bez vlastniho slotu. */
+        private const val BASE_SLOT = 2
         val PRESETS = listOf(
             // Se `slot` nacitaji cely vzhled z jadra (0 az 4 = vychozi profily, 5 az 8 = styly navic), ostatni meni jen barvy.
             Preset("Default", "#101012", "", "#F5F5F7", "#34D399", slot = 2),
@@ -868,6 +870,8 @@ abstract class SettingsScreen : BaseScreen() {
                     return@setOnClickListener
                 }
                 val before = RustBridge.settings.json
+                // Nejdriv zakladni vzhled (profil 3), aby po predchozim stylu nezustaly zbytky; pak barvy stylu.
+                RustBridge.loadDefaultStyle(BASE_SLOT)
                 val j = RustBridge.settings.edit()
                 j.put("theme", "custom")
                 j.put("accent_color", p.accent)
