@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.162 – 2026-12-11
+Kreslení klávesnice je rozdělené z KeyboardView.kt do sedmi souborů beze změny chování.
+
 ## 1.161 – 2026-12-11
 Mezi připravenými styly jsou nově lo, ko a mo a nový test hlídá, aby se náhradní výchozí hodnoty v Kotlinu nerozešly s Rustem.
 
