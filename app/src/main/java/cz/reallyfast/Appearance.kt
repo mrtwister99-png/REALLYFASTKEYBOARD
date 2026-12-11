@@ -108,7 +108,7 @@ class AppearanceActivity : SettingsScreen() {
     private val catLevel = IntArray(8)
     private val catPart = IntArray(8)
     private val catPartBtns = ArrayList<ArrayList<TextView>>()
-    private var swipeSample: SwipeSampleView? = null
+    private var swipeSample: RowSampleView? = null
     internal val pills = ArrayList<TextView>()
     internal var shownMode = KeyboardView.MODE_LETTERS
     internal val hintRange = FloatArray(4)
@@ -656,11 +656,11 @@ class AppearanceActivity : SettingsScreen() {
                 row.addView(b, lp)
             }
             body.addView(row, rowParams())
-            val sample = SwipeSampleView(this)
+            val sample = RowSampleView(this, KeyboardView.ONLY_TAIL)
             swipeSample = sample
             fontPainters.add { if (sample.isShown) sample.refresh() }
-            val slp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150f))
-            slp.setMargins(dp(16f), 0, dp(16f), dp(8f))
+            val slp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            slp.setMargins(dp(4f), 0, dp(4f), dp(8f))
             body.addView(sample, slp)
         }
         if (def.showBar) {

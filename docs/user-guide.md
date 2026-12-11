@@ -112,8 +112,8 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 - **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo, vpravo, skryté) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů. Autory písem najdeš v *O aplikaci*.
 - **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic; III poloha znaku, poloha nápovědy a posun řad.
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
-- **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu. *Efekt při klepnutí* otevře okno se seznamem efektů vlevo a ukázkou vybraného na třech klávesách vpravo.
-- **Swipe**: nahoře vybereš **Ocas**, **Stopu** nebo **Úspěšné slovo** a pod výběrem běží ukázka právě té části. Každá má tři úrovně:
+- **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu. *Efekt při klepnutí* otevře okno s ukázkou nahoře (řada kláves TOMOVNICE) a seznamem efektů pod ní.
+- **Swipe**: nahoře vybereš **Ocas**, **Stopu** nebo **Úspěšné slovo** a pod výběrem běží na řadě TOMOVNICE ukázka právě té části. Vzhled ocasu, stopy i animaci slova vybíráš ve stejném okně jako efekt po klepnutí. Každá část má tři úrovně:
   - **Ocas** (čára za prstem): I vzhled (bez ocasu, čára, čárkovaná, vlnitá, pixelová, oheň), šířka a barva; II druhá barva; III délka. Konec ocasu dojíždí za prstem.
   - **Stopa** (projeté klávesy): I vzhled (bez stopy, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
   - Když u části zvolíš *bez*, ostatní její volby se zatmaví.

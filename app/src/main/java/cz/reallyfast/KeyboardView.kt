@@ -442,8 +442,8 @@ class KeyboardView(context: Context) : View(context) {
                 invalidate()
             }
         }
-    /** Ukazka nekolika klaves: nactou se jen klavesy s temito znaky (prazdne = cela klavesnice). */
-    var soloKeys = ""
+    /** Ukazka: misto klavesnice jedina rada klaves s pismeny tohoto slova (prazdne = cela klavesnice). */
+    var sampleRow = ""
     /** Ukazka ve Swipe: kresli se jen tato cast tahu (ONLY_*; 0 = vsechno). */
     var sampleOnly = 0
     /** Kde v ukazce pristane slovo stylu Text (v souradnicich klavesnice); zaporne = obvykle misto. */
@@ -1593,6 +1593,10 @@ class KeyboardView(context: Context) : View(context) {
         altsDemo = false
         handler.removeCallbacksAndMessages(demoToken)
         closeMenu()
+        if (sampleRow.isNotEmpty()) {
+            loadSampleRow()
+            return
+        }
         val parsed = ArrayList<Key>(48)
         numberRow = false
         try {
@@ -1628,7 +1632,7 @@ class KeyboardView(context: Context) : View(context) {
             val unit = width / 10f; val fixed = min(keyWidthDp * density, unit)
             parsed.map { k -> val units = if (unit > 0f) k.vw / unit else 1f; val newVw = fixed * units.coerceIn(1f, 5f); val centre = k.vx + k.vw / 2f; val newVx = (centre - newVw / 2f).coerceIn(k.x, maxOf(k.x, k.x + k.w - newVw)); Key(k.x, k.y, k.w, k.h, newVx, newVw, k.code, k.kind, k.label, k.alts, k.desc, k.src) }
         } else parsed
-        keys = if (soloKeys.isNotEmpty()) adjusted.filter { it.kind == KIND_CHAR && soloKeys.indexOf(it.src.toChar()) >= 0 } else adjusted
+        keys = adjusted
         // Horni okraje radku (od nejvyssiho) pro ovladaci sipky upravy radku.
         rowCount = 0
         for (k in adjusted) {
@@ -1657,6 +1661,30 @@ class KeyboardView(context: Context) : View(context) {
         updateMetrics()
         updateHintInfo()
         invalidate()
+    }
+
+    /** Jedna rada klaves pres celou sirku, uprostred vysky (pohled je vysoky jako dve klavesy); bez maker a napoved. */
+    private fun loadSampleRow() {
+        numberRow = false
+        unitW = width / sampleRow.length.toFloat()
+        rowH = height / 2f
+        keys = sampleRow.mapIndexed { i, c ->
+            Key(i * unitW, rowH / 2f, unitW, rowH, i * unitW, unitW, c.lowercaseChar().code, KIND_CHAR, c.uppercase(), "", c.toString())
+        }
+        rowCount = 1
+        rowTops[0] = rowH / 2f
+        for ((i, k) in keys.withIndex()) k.odd = i % 2 == 1
+        if (glowSide.size != keys.size) glowSide = IntArray(keys.size) { -1 }
+        updateMetrics()
+        updateHintInfo()
+        invalidate()
+    }
+
+    /** Klavesa pismene `code` na `position`-tem miste slova (v ukazkove rade se pismena opakuji), jinak prvni s nim; -1. */
+    internal fun wordKeyIndex(code: Int, position: Int): Int {
+        if (sampleRow.isNotEmpty() && position < keys.size && keys[position].code == code) return position
+        for (i in keys.indices) if (keys[i].kind == KIND_CHAR && keys[i].code == code) return i
+        return -1
     }
 
     /**
@@ -1844,7 +1872,7 @@ class KeyboardView(context: Context) : View(context) {
         val radius = keyRadius
         val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS
 
-        if (numberRow && showDivider && rowCount > 1 && soloKeys.isEmpty()) {
+        if (numberRow && showDivider && rowCount > 1) {
             // Delici cara mezi znaky cislic a prvni rady pismen: podle skutecne polohy radku i znaku na klavese.
             val line = dividerY()
             fill.color = theme.divider

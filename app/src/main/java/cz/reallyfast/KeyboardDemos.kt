@@ -381,6 +381,12 @@ private const val FINGER_FRAME_MS = 16L
 private const val APPROACH_MS = 600L
 private const val CLICK_MS = 250L
 private const val DRAG_MS = 450L
+private const val ROW_DRAG_MS = 220L
+private const val PECK_STEP_MS = 1500L
+private const val PECK_PRESS_MS = 650L
+private const val PECK_RELEASE_MS = 820L
+private const val PECK_HIDE_MS = 1050L
+private const val PECK_PULSE_MS = 400f
 private const val TAP_DOWN_MS = 160L
 private const val TAP_STEP_MS = 650L
 private const val AFTER_MIN_MS = 900L
@@ -440,24 +446,27 @@ internal fun KeyboardView.demoFingerSwipe(word: String, onDone: () -> Unit) {
     stopFinger()
     val letters = word.filter { demoKeyFor(it) != null }
     if (letters.length < 2) return
+    // V ukazkove rade se pismena opakuji: bere se klavesa podle poradi; tah po rade je rychlejsi.
+    val keyOf = { i: Int -> if (sampleRow.isNotEmpty()) keys.getOrNull(i) else demoKeyFor(letters[i]) }
+    val segment = if (sampleRow.isNotEmpty()) ROW_DRAG_MS else DRAG_MS
     val dragFrom = APPROACH_MS + CLICK_MS
-    val up = dragFrom + (letters.length - 1) * DRAG_MS
+    val up = dragFrom + (letters.length - 1) * segment
     var down = false
     var lifted = false
     val idleSince = longArrayOf(-1L)
     runFinger({ t ->
         if (t < APPROACH_MS) {
-            demoKeyFor(letters[0])?.let { approach(it, t) }
+            keyOf(0)?.let { approach(it, t) }
             fingerHeld = false
             fingerTap = 0f
             true
         } else if (t < up) {
             val moving = (t - dragFrom).coerceAtLeast(0L)
-            val seg = (moving / DRAG_MS).toInt().coerceAtMost(letters.length - 2)
-            val q = ((moving - seg * DRAG_MS).toFloat() / DRAG_MS).coerceIn(0f, 1f)
+            val seg = (moving / segment).toInt().coerceAtMost(letters.length - 2)
+            val q = ((moving - seg * segment).toFloat() / segment).coerceIn(0f, 1f)
             val e = q * q * (3f - 2f * q)
-            val a = demoKeyFor(letters[seg])
-            val b = demoKeyFor(letters[seg + 1])
+            val a = keyOf(seg)
+            val b = keyOf(seg + 1)
             if (a != null && b != null) {
                 fingerX = a.vx + a.vw / 2f + (b.vx + b.vw / 2f - a.vx - a.vw / 2f) * e
                 fingerY = a.y + a.h / 2f + (b.y + b.h / 2f - a.y - a.h / 2f) * e
@@ -528,6 +537,46 @@ internal fun KeyboardView.demoFingerTap(word: String, onDone: () -> Unit) {
         }
         fingerHeld = false
         t < up || waitAfter(t - up, idleSince)
+    }, onDone)
+}
+
+/**
+ * Klepani na prvnich `count` klaves: bod prijede zleva na klavesu, klepne a zmizi, objevi se znovu vlevo a jede na
+ * dalsi. `onDone` az po dobehnuti animaci.
+ */
+internal fun KeyboardView.demoFingerPeck(count: Int, onDone: () -> Unit) {
+    if (touchMode != T_NONE) return
+    stopFinger()
+    if (keys.size < count) return
+    var pressedKey: Key? = null
+    var clicked = -1
+    val end = count * PECK_STEP_MS
+    val idleSince = longArrayOf(-1L)
+    runFinger({ t ->
+        val i = (t / PECK_STEP_MS).toInt()
+        val u = t % PECK_STEP_MS
+        if (pressedKey != null && (i != clicked || u >= PECK_RELEASE_MS)) {
+            press(pressedKey, false)
+            pressedKey = null
+        }
+        val k = if (i < count) keys.getOrNull(i) else null
+        if (k != null && u >= PECK_PRESS_MS && clicked != i) {
+            clicked = i
+            pressedKey = k
+            press(k, true)
+        }
+        if (k != null && u < PECK_HIDE_MS) {
+            val q = (u.toFloat() / PECK_PRESS_MS).coerceIn(0f, 1f)
+            val from = 10f * density
+            fingerX = from + (k.vx + k.vw / 2f - from) * q * q * (3f - 2f * q)
+            fingerY = k.y + k.h / 2f
+            fingerTap = if (u >= PECK_PRESS_MS) ((u - PECK_PRESS_MS) / PECK_PULSE_MS).coerceAtMost(1f) else 0f
+            fingerShown = true
+        } else {
+            fingerShown = false
+        }
+        fingerHeld = false
+        t < end || waitAfter(t - end, idleSince)
     }, onDone)
 }
 

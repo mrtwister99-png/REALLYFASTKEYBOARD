@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.165 – 2026-12-11
+Vzhled ocasu, stopy, animaci slova i efekt po klepnutí vybíráš v okně s ukázkou nahoře a seznamem pod ní; ukázky jsou na jedné řadě kláves TOMOVNICE přes celou šířku.
+
 ## 1.164 – 2026-12-11
 Nová podoba brokovnice s obrysem: v ikoně aplikace i v úvodním logu, obojí na bílém pozadí.
 

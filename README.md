@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.164** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 274 testy Rustu
+**Stav:** verze **1.165** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 274 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -128,7 +128,7 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     SettingsActivity.kt            hlavní obrazovka: aktivace, rozcestník, schránka, ladění (záloha je v Backup.kt)
     Service{Typing,Suggest,Search,Dictation}.kt   části služby klávesnice
     Appearance.kt                  Vzhled a rozložení (kategorie, živý náhled)
-    EffectPicker.kt, SwipeSample.kt   okno s výběrem efektu po klepnutí, ukázka nahoře ve Swipe
+    Picker.kt, RowSample.kt        okno s výběrem vzhledu a ukázka na jedné řadě kláves
     KeyFonts.kt                    písma z assets/fonts (soubory Název-Tloušťka tvoří jedno písmo)
     Appearance{Builders,Slots,Editor}.kt   obsah kategorií, profily, editor kláves
     Appearance{Header,Test,Fonts,Spot,Random,Adjust}.kt   hlavička, zkušební psaní, písma, ukázky, náhodný styl, polohy

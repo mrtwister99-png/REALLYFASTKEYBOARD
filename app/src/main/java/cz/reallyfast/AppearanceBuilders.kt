@@ -203,9 +203,9 @@ internal fun AppearanceActivity.buildTail1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_tail_1))
     val values = listOf("none", "line", "dashed", "wavy", "pixel", "fire")
     val labels = listOf(getString(R.string.trail_style_none), getString(R.string.trail_style_line), getString(R.string.trail_style_dashed), getString(R.string.trail_style_wavy), getString(R.string.trail_style_pixel), getString(R.string.trail_style_fire))
-    dropdownRow(s, R.string.trail_style_label, values, labels,
+    pickerRow(s, R.string.trail_style_label, values, labels, KeyboardView.ONLY_TAIL,
         { if (tailOn()) RustBridge.settings.json.optString("trail_style") else "none" },
-        { v -> if (v == "none") update("swipe_trail", false) else updateAll("swipe_trail" to true, "trail_style" to v) }, "trail_style")
+        { v -> if (v == "none") update("swipe_trail", false) else updateAll("swipe_trail" to true, "trail_style" to v) })
     val rest = dimmed(s, ::tailOn)
     sliderRow(rest, R.string.trail_width, "trail_width_dp", 1, 12, 1) { getString(R.string.unit_dp, it) }
     noFire(rest) { colorRow(it, R.string.trail_color, "trail_color", allowAuto = true) }
@@ -227,10 +227,11 @@ internal fun AppearanceActivity.buildTail3(box: LinearLayout) {
 internal fun AppearanceActivity.buildTrace1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_trace_1))
     // Zdvih drzi trail_lift, ostatni vcetne vypnuti trail_extra.
-    dropdownRow(s, R.string.trail_kind, listOf("off", "classic", "lift", "press", "wave", "domino"),
+    pickerRow(s, R.string.trail_kind, listOf("off", "classic", "lift", "press", "wave", "domino"),
         listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino)),
+        KeyboardView.ONLY_TRACE,
         { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" },
-        { if (it == "classic" || it == "lift") updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) else updateAll("trail_extra" to it, "trail_lift" to false) }, "trail_extra")
+        { if (it == "classic" || it == "lift") updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) else updateAll("trail_extra" to it, "trail_lift" to false) })
     hintText(s, getString(R.string.trail_kind_hint))
     colorRow(dimmed(s, ::traceOn), R.string.trace_key_color, "trace_key_color", allowAuto = true)
 }
@@ -255,9 +256,9 @@ internal fun AppearanceActivity.buildWord1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_word_1))
     val values = listOf("none", "neon", "paint", "ghost", "flip")
     val labels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip))
-    dropdownRow(s, R.string.glow_style_label, values, labels,
+    pickerRow(s, R.string.glow_style_label, values, labels, KeyboardView.ONLY_WORD,
         { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
-        { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) }, "glow_style")
+        { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) })
     hintText(s, getString(R.string.word_anim_hint))
     val rest = dimmed(s, ::wordOn)
     colorRow(rest, R.string.glow_color, "glow_color", allowRainbow = extraOpen)

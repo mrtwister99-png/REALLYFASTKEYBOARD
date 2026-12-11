@@ -152,13 +152,7 @@ internal fun KeyboardView.startFly(word: String) {
         flyToX[j] = x + flyWidths[j] / 2f
         x += flyWidths[j]
         val base = baseCode(flyChars[j])
-        var ki = -1
-        for (i in keys.indices) {
-            if (keys[i].kind == KIND_CHAR && keys[i].code == base) {
-                ki = i
-                break
-            }
-        }
+        val ki = wordKeyIndex(base, j)
         flyKey[j] = ki
         if (ki >= 0) {
             flyFromX[j] = keys[ki].vx + keys[ki].vw / 2f
@@ -230,19 +224,15 @@ fun KeyboardView.glowWord(word: String) {
         var n = 0
         var total = 0
         for (ch in word) if (baseCode(ch) in 'a'.code..'z'.code) total++
-        for (ch in word) {
+        for ((position, ch) in word.withIndex()) {
             val code = baseCode(ch)
             if (code !in 'a'.code..'z'.code) continue
-            for (k in keys) {
-                if (k.isLetter && k.code == code) {
-                    k.flipMix = if (total > 1) n / (total - 1f) else 0f
-                    k.flipIdx = n
-                    k.flipAt = now + n * 110L
-                    k.flipTarget = (if (random.nextBoolean()) 1f else -1f) * (90f + random.nextFloat() * 90f)
-                    n++
-                    break
-                }
-            }
+            val k = keys.getOrNull(wordKeyIndex(code, position)) ?: continue
+            k.flipMix = if (total > 1) n / (total - 1f) else 0f
+            k.flipIdx = n
+            k.flipAt = now + n * 110L
+            k.flipTarget = (if (random.nextBoolean()) 1f else -1f) * (90f + random.nextFloat() * 90f)
+            n++
         }
         if (n > 0) invalidate()
         return
@@ -252,16 +242,11 @@ fun KeyboardView.glowWord(word: String) {
         return
     }
     var n = 0
-    for (ch in word) {
+    for ((position, ch) in word.withIndex()) {
         val code = baseCode(ch)
         if (code !in 'a'.code..'z'.code || n >= glowSeq.size) continue
-        for (i in keys.indices) {
-            val k = keys[i]
-            if (k.isLetter && k.code == code) {
-                glowSeq[n++] = i
-                break
-            }
-        }
+        val i = wordKeyIndex(code, position)
+        if (i >= 0) glowSeq[n++] = i
     }
     if (n == 0) return
     glowFill = glowFillStyle
