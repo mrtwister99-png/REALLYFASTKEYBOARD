@@ -48,6 +48,11 @@ class AboutActivity : SubScreen() {
         val privacy = label(getString(R.string.about_privacy), 14f)
         privacy.setPadding(0, dp(10f), 0, dp(10f))
         box.addView(privacy, rowParams())
+        // Autori pisem klaves.
+        val fonts = label(getString(R.string.about_fonts), 13f, dim)
+        fonts.setLineSpacing(0f, 1.15f)
+        fonts.setPadding(0, dp(4f), 0, dp(10f))
+        box.addView(fonts, rowParams())
 
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL

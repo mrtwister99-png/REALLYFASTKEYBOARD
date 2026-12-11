@@ -1,0 +1,41 @@
+# Cizí obsah v aplikaci a jeho licence
+
+Stav k verzi 1.158. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
+
+Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-later (viz [LICENSE](../LICENSE)), protože obsahuje slovník odvozený z Hunspell.
+
+## Písma (`app/src/main/assets/fonts`)
+
+| Písmo | Autor | Licence nebo prohlášení autora | Poznámka |
+|---|---|---|---|
+| Oxanium | The Oxanium Project Authors | SIL Open Font License 1.1 (`Oxanium-OFL.txt`) | přibalení do aplikace je povolené |
+| Chango | Fontstage | SIL Open Font License 1.1 (`Chango-OFL.txt`) | přibalení do aplikace je povolené |
+| Gameplay | GeronimoFonts | CC BY-SA 3.0 (uvedeno v souboru písma) | autora je nutné uvést |
+| Vectroid | Ray Larabie | public domain (stránka písma) | |
+| You're Gone | Raymond Larabie | CC0 1.0 | |
+| Matcha Block | Khurasan | „100% FREE for Personal & Commercial Use“ (DaFont), součást bezplatných písem Creative Fabrica | o přibalení do aplikace se prohlášení nezmiňuje |
+| Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (DaFont) | o přibalení do aplikace se prohlášení nezmiňuje |
+
+Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají).
+
+## Slovníky, knihovny a modely
+
+| Co | Licence |
+|---|---|
+| Hunspell cs_CZ (LibreOffice) | GPL-2.0 |
+| Frekvenční seznam lemmat ČNK (i seznam záložních slov z něj) | CC BY 4.0 |
+| Leipzig Corpora (čeština, angličtina) | CC BY 4.0 |
+| whisper.cpp a ggml | MIT |
+| Modely Whisper (nejsou v aplikaci) | MIT |
+| argon2 (RustCrypto) | MIT nebo Apache-2.0 |
+| serde, serde_json, rusqlite, fst | MIT / Apache-2.0 (rusqlite a SQLite: MIT / public domain) |
+
+## Ještě ověřit před vydáním do obchodu
+
+| Soubory | Co zjistit |
+|---|---|
+| `drawable-nodpi/trol.png`, `chocho.png`, `dollo.png`, `guest.png` | odkud jsou a zda je lze použít; nejde o vlastní kresby ze zdroje, který by projekt dokládal |
+| `drawable-nodpi/maskot.png`, `zaklad.png`, `logo1.png`, `logo2.png`, ikony `ic_*.png`, `branding/` | kdo je vytvořil (vlastní tvorba, generátor, stažené) a za jakých podmínek |
+| `raw/key2_*.wav` | zdroj zvuků kláves a jejich licence |
+| `raw/save.mp3` | zdroj zvuku; soubor nese stopy převodu z videa |
+| Matcha Block, Super Bopstar | písemné potvrzení autora, že písmo smí být přibalené v aplikaci |

@@ -797,4 +797,5 @@
     <string name="waiting_tap_hint_color">Hint color after a tap</string>
     <string name="waiting_trace_hint_color">Hint color on the trace</string>
     <string name="waiting_word_hint_color">Hint color of a finished word</string>
+    <string name="about_fonts">Fonts: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid and You\'re Gone (Ray Larabie, public domain).</string>
 </resources>

@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.158 – 2026-12-11
+O aplikaci uvádí autory písem a přibyl dokument docs/licence.md s licencemi cizího obsahu.
+
 ## 1.157 – 2026-12-11
 Přibyla písma Chango, Matcha Block a Super Bopstar a z aplikace zmizela Stabillo Medium a Gunplay 3D kvůli licencím.
 

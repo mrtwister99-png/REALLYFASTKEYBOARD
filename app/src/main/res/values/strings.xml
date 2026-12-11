@@ -799,4 +799,5 @@
     <string name="waiting_tap_hint_color">Barva nápovědy po klepnutí</string>
     <string name="waiting_trace_hint_color">Barva nápovědy na stopě</string>
     <string name="waiting_word_hint_color">Barva nápovědy u úspěšného slova</string>
+    <string name="about_fonts">Písma: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid a You\'re Gone (Ray Larabie, volná díla).</string>
 </resources>
