@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.148 – 2026-12-11
+Swipe je rozdělený na Ocas, Stopu a Úspěšné slovo (každé s I, II, III), ocas dojíždí za prstem a nově umí vlnitý vzhled a délku, stopu jde vypnout samostatně, efekt po klepnutí se vybírá v okně s ukázkou na třech klávesách (samostatná klávesa T je pryč), bod v ukázkách má stavy volný, klepnutí a držení, Ukázka I ve Swipe pomalu předvádí čekání na y → ý a z aplikace zmizela tři písma.
+
 ## 1.147 – 2026-12-09
 Kategorie Po klepnutí (dřív Animace po kliknutí) má samostatnou klávesu T, na kterou stále klepá bod a ukazuje jen právě upravovanou vlastnost; II je barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu.
 

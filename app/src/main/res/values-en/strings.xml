@@ -150,7 +150,7 @@
     <string name="share_code_pick">Which profile should the design be saved to?</string>
     <string name="share_code_overwrite">Do you really want to overwrite profile number %1$d?</string>
     <string name="share_code_applied_slot">Design saved to profile %1$d and applied</string>
-    <string name="trace_key_color">Trace color (keys while passing)</string>
+    <string name="trace_key_color">Trace color</string>
     <string name="trace_key_color2">Second trace color (alternates per key)</string>
     <string name="passed_text_color2">Second character color of a successful word</string>
     <string name="outline_passed_color2">Second outline color of a successful word</string>
@@ -165,7 +165,7 @@
     <string name="styles">Ready-made styles</string>
     <string name="key_radius">Key corner radius</string>
     <string name="key_shadow">Subtle shadow under keys</string>
-    <string name="swipe_trail">Finger trail while swiping</string>
+    <string name="swipe_trail">Tail behind your finger</string>
     <string name="cancel">Cancel</string>
 
     <string name="sec_feedback">Feedback</string>
@@ -309,7 +309,7 @@
     <string name="style_pick_first">First select profile 1–5 above</string>
     <string name="style_switch_unsaved">The current profile has unsaved changes. Do you really want to switch without saving\?</string>
     <string name="downgrade_done">Downgrade complete!</string>
-    <string name="trail_color2">Second line color</string>
+    <string name="trail_color2">Second tail color</string>
     <string name="glow_color2">Second success animation color</string>
     <string name="tap_text_color2">Second character color after tap</string>
     <string name="outline_tap_color2">Second outline color after tap</string>
@@ -354,7 +354,7 @@
     <string name="hint_color">Hint color</string>
     <string name="hint_size">Hint size</string>
     <string name="tap_effect_orbit">Orbit</string>
-    <string name="trail_style_label">Line look</string>
+    <string name="trail_style_label">Tail look</string>
     <string name="trail_style_line">Line</string>
     <string name="trail_style_fire">Fire</string>
     <string name="tap_effect_pop">Burst</string>
@@ -376,7 +376,7 @@
     <string name="paint_color2">Color 2</string>
     <string name="paint_color3">Color 3</string>
     <string name="notice_ok">OK</string>
-    <string name="trail_color">Line color</string>
+    <string name="trail_color">Tail color</string>
     <string name="text_color2">Second character color</string>
     <string name="label_pos">Position of the main character on the key</string>
     <string name="label_adjust">Adjust character position</string>
@@ -402,7 +402,7 @@
     <string name="cat_layout">Sizes &amp; position</string>
     <string name="cat_colors">Colors</string>
     <string name="cat_tap_anim">After tap</string>
-    <string name="cat_swipe">4. Swipe</string>
+    <string name="cat_swipe">Swipe</string>
     <string name="cat_keys">5. Key setup</string>
     <string name="cat_waiting">Waiting</string>
     <string name="cat_colors_1">I. Basic colors</string>
@@ -411,19 +411,16 @@
     <string name="cat_tap_1">I. Pick animation</string>
     <string name="cat_tap_2">II. Character and outline colour</string>
     <string name="cat_tap_3">III. Second colours</string>
-    <string name="cat_swipe_1">I. Line, trace and animation</string>
-    <string name="cat_swipe_2">II. Second line color and trace</string>
-    <string name="cat_swipe_3">III. Animation after a successful swipe</string>
     <string name="cat_keys_hint">Tap a key = edit letter, hold and drag = character menu or macro.</string>
     <string name="sec_layout_dims">Dimensions</string>
     <string name="sec_layout_pos">Position</string>
     <string name="trail_style_dashed">Dashed</string>
     <string name="trail_style_pixel">Pixel</string>
-    <string name="trail_width">Line width</string>
+    <string name="trail_width">Tail width</string>
     <string name="font_system">System</string>
     <string name="key_font_label">Font</string>
     <string name="waiting_key_width">Single key width</string>
-    <string name="trail_kind">Trail</string>
+    <string name="trail_kind">Trace look</string>
     <string name="trail_kind_classic">Classic</string>
     <string name="trail_kind_lift">Lift keys</string>
     <string name="trail_kind_press">Press in</string>
@@ -469,10 +466,10 @@
     <string name="tip_neon_color">Color of the tap animation.</string>
     <string name="tip_tap_text">Character color after a tap. It fades after a moment.</string>
     <string name="tip_outline_tap">Key outline color after a tap.</string>
-    <string name="tip_swipe_trail">Trail behind your finger when swiping.</string>
-    <string name="tip_trail_style">Trail look: line, dashed, fire or pixels.</string>
-    <string name="tip_trail_color">Color of the trail behind your finger.</string>
-    <string name="tip_trail_width">Thickness of the trail.</string>
+    <string name="tip_swipe_trail">The line that follows your finger when swiping.</string>
+    <string name="tip_trail_style">Tail look: line, dashed, wavy, pixels or fire.</string>
+    <string name="tip_trail_color">Color of the tail behind your finger.</string>
+    <string name="tip_trail_width">Thickness of the tail.</string>
     <string name="tip_swipe_glow">After a swipe the letters of the word light up.</string>
     <string name="tip_glow_style">Animation of the word letters after a swipe.</string>
     <string name="tip_glow_color">Color of the word animation after a swipe.</string>
@@ -554,7 +551,7 @@
     <string name="swipe_help_word2">coffee</string>
     <string name="swipe_help_word_label">Word:</string>
     <string name="swipe_help_swiping">Slide from letter to letter.</string>
-    <string name="swipe_help_held">Wait here for a moment: this letter is doubled.</string>
+    <string name="swipe_help_held">Wait on “%1$s” to turn it into “%2$s”…</string>
     <string name="swipe_help_written">Lift your finger and the word is typed.</string>
     <string name="swipe_help_erase_intro">Put your finger on ⌫ and drag into the keyboard. The further you go, the faster it deletes. If you overshoot, drag back and the text returns.</string>
     <string name="swipe_help_erasing">The key stretches and text disappears faster and faster.</string>
@@ -623,7 +620,7 @@
     <string name="voice_model_no_browser">No browser found</string>
     <string name="voice_choose">Dictation is off. Choose how you want to dictate.</string>
     <string name="voice_model_missing">The offline model is missing. Download and load it.</string>
-    <string name="trail_kind_hint">What the keys under a swipe do (one choice at a time). Classic: they are only coloured. Lift: they rise and then drop. Press: they sink in. Wave: a bump flows behind the finger. Domino: after you lift your finger they hop in swipe order.</string>
+    <string name="trail_kind_hint">What the keys under a swipe do (one choice at a time). No look: nothing is highlighted. Classic: they are only coloured. Lift: they rise and then drop. Press: they sink in. Wave: a bump flows behind the finger. Domino: after you lift your finger they hop in swipe order.</string>
     <string name="waiting_digit_outline">Outline digits</string>
     <string name="waiting_digit_outline_hint">Digits get a thin outline even when the character outline is off.</string>
     <string name="waiting_digit_outline_color">Digit outline color</string>
@@ -725,4 +722,21 @@
     <string name="dict_help_prev_tap">Tap anywhere in the word you want to add, or at its end.</string>
     <string name="dict_help_prev_under">The word is underlined.</string>
     <string name="dict_help_prev_done">The word is in the dictionary.</string>
+    <string name="swipe_help_got">“%1$s” became “%2$s”. Now keep swiping.</string>
+    <string name="swipe_part_tail">Tail</string>
+    <string name="swipe_part_trace">Trace</string>
+    <string name="swipe_part_word">Finished word</string>
+    <string name="swipe_tail_1">I. Tail look</string>
+    <string name="swipe_tail_2">II. Second color</string>
+    <string name="swipe_tail_3">III. Length</string>
+    <string name="swipe_trace_1">I. Look and color</string>
+    <string name="swipe_trace_2">II. Outline, character and second color</string>
+    <string name="swipe_trace_3">III. Second outline and character colors</string>
+    <string name="swipe_word_1">I. Animation and color</string>
+    <string name="swipe_word_2">II. Outline, character and second color</string>
+    <string name="swipe_word_3">III. Second outline and character colors</string>
+    <string name="trail_length">Tail length</string>
+    <string name="trail_style_wavy">Wavy</string>
+    <string name="trail_kind_off">No look</string>
+    <string name="word_anim_hint">What happens after a word is swiped successfully. No animation: nothing. Neon: the keys of the word light up one by one. Fill: the keys fill with color. Text: the letters fly off the keys and spell the word above the keyboard. Letter flip: the letters on the keys rotate.</string>
 </resources>

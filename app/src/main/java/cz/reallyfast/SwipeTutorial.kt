@@ -4,19 +4,6 @@ import java.text.Normalizer
 
 // Ukazky ve Swipe ("?"): I. psani tahem, II. mazani tahem, III. mezernik a oznacovani; skutecna klavesnice a bod, ktery tahne.
 
-/** Klavesy slova pro tah: jen pismena, zdvojena pismena za sebou se slevaji (u tahu se na nich ceka). */
-private fun wordKeys(s: DemoStageView, word: String): List<KeyboardView.Key> {
-    val keys = ArrayList<KeyboardView.Key>()
-    var last = ' '
-    for (c in word) {
-        val base = Normalizer.normalize(c.lowercase(), Normalizer.Form.NFD)[0]
-        if (base !in 'a'..'z' || base == last) continue
-        last = base
-        s.keyFor(base)?.let { keys.add(it) }
-    }
-    return keys
-}
-
 internal fun SwipeActivity.showSwipeHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val erase = getString(R.string.swipe_help_sample)
@@ -43,50 +30,105 @@ internal fun SwipeActivity.showSwipeHelp() {
     )
 }
 
-/** I.: dve slova tahem po skutecne klavesnici (skutecna stopa); na pismenech s diakritikou se ceka. */
+/** Doba tahu mezi dvema pismeny, cekani na pismenu s diakritikou a kdy se behem nej pismeno zmeni. */
+private const val SEGMENT_MS = 650L
+private const val WAIT_MS = 1600L
+private const val CHANGE_MS = 900L
+private const val STEP_MS = 16L
+
+/** Stred klavesy pismene `c` v souradnicich klavesnice; null, kdyz na rozlozeni neni. */
+private fun center(s: DemoStageView, c: Char): Pair<Float, Float>? =
+    s.keyFor(c)?.let { (it.vx + it.vw / 2f) to (it.y + it.h / 2f) }
+
+/**
+ * I.: dve slova tahem po skutecne klavesnici. Tah je pomaly a v poli pribyvaji pismena; na pismenu s diakritikou
+ * se bod prepne do drzeni, pocka a pismeno se pred ocima zmeni (y na y s carkou).
+ */
 private fun SwipeActivity.buildWords(s: DemoStageView) {
     val words = listOf(getString(R.string.swipe_help_word1), getString(R.string.swipe_help_word2))
-    val total = KeyboardView.DEMO_SWIPE_MS
-    var t0 = 1300L
     s.at(0L) {
         s.caption.text = getString(R.string.swipe_help_swiping)
         s.moveDot(s.centerPos(), 0L, 1L, jump = true)
     }
-    for ((n, word) in words.withIndex()) {
-        val start = t0
-        val letters = ArrayList<Pair<Char, Boolean>>()
-        var last = ' '
-        for (c in word) {
-            val base = Normalizer.normalize(c.lowercase(), Normalizer.Form.NFD)[0]
-            if (base !in 'a'..'z' || base == last) continue
-            last = base
-            letters.add(base to (c.lowercaseChar() != base))
+    var t = 1400L
+    var written = ""
+    for (word in words) {
+        // Pismena tahu: zaklad bez diakritiky a skutecny znak; zdvojena za sebou se slevaji.
+        val letters = ArrayList<Pair<Char, Char>>()
+        for (c in word.lowercase()) {
+            val base = Normalizer.normalize(c.toString(), Normalizer.Form.NFD)[0]
+            if (base !in 'a'..'z' || letters.lastOrNull()?.first == base) continue
+            letters.add(base to c)
         }
-        val segs = letters.size - 1
-        val segMs = total / segs
-        s.at(start - 800L) {
+        val before = if (written.isEmpty()) "" else "$written "
+        val typed = StringBuilder()
+        fun show(mark: Boolean) {
+            s.field.text = before + typed
+            s.field.underStart = if (mark) s.field.text.length - 1 else 0
+            s.field.underEnd = if (mark) s.field.text.length else 0
+        }
+        val approach = t - 800L
+        s.at(approach) {
             s.caption.text = getString(R.string.swipe_help_swiping)
-            s.posOf(wordKeys(s, word).firstOrNull())?.let { s.moveDot(it, start - 800L, 700L) }
+            s.posOf(s.keyFor(letters[0].first))?.let { s.moveDot(it, approach, 700L) }
         }
-        s.at(start) {
-            val pts = wordKeys(s, word)
-            s.keyboard.runDemoPath(pts)
+        val down = t
+        s.at(down) {
+            s.tapDot(down)
+            center(s, letters[0].first)?.let { s.keyboard.demoStrokeStart(it.first, it.second) }
         }
-        for (i in 1..segs) {
-            val at = start + (i - 1) * segMs
-            s.at(at) { s.posOf(wordKeys(s, word).getOrNull(i))?.let { s.moveDot(it, at, segMs) } }
-            if (letters[i].second) s.at(at + segMs) {
-                s.tapDot(at + segMs)
-                s.caption.text = getString(R.string.swipe_help_held)
+        for ((i, letter) in letters.withIndex()) {
+            val (base, real) = letter
+            if (i > 0) {
+                val from = letters[i - 1].first
+                val start = t
+                s.at(start) { s.posOf(s.keyFor(base))?.let { s.moveDot(it, start, SEGMENT_MS) } }
+                var step = STEP_MS
+                while (step <= SEGMENT_MS) {
+                    val q = step / SEGMENT_MS.toFloat()
+                    val e = q * q * (3f - 2f * q)
+                    s.at(start + step) {
+                        val a = center(s, from)
+                        val b = center(s, base)
+                        if (a != null && b != null) s.keyboard.demoStrokeTo(a.first + (b.first - a.first) * e, a.second + (b.second - a.second) * e)
+                    }
+                    step += STEP_MS
+                }
+                t += SEGMENT_MS
+            }
+            s.at(t) {
+                typed.append(base)
+                show(false)
+            }
+            if (real != base) {
+                s.at(t) {
+                    s.holdDot(true)
+                    s.caption.text = getString(R.string.swipe_help_held, base.toString(), real.toString())
+                }
+                s.at(t + CHANGE_MS) {
+                    typed.setCharAt(typed.length - 1, real)
+                    show(true)
+                    s.caption.text = getString(R.string.swipe_help_got, base.toString(), real.toString())
+                }
+                s.at(t + WAIT_MS) {
+                    s.holdDot(false)
+                    s.caption.text = getString(R.string.swipe_help_swiping)
+                }
+                t += WAIT_MS
             }
         }
-        s.at(start + total + 400L) {
-            s.field.text = if (n == 0) word else s.field.text + " " + word
+        written = before + word
+        val done = written
+        s.at(t + 200L) {
+            s.keyboard.demoStrokeEnd()
+            s.field.text = done
+            s.field.underStart = 0
+            s.field.underEnd = 0
             s.caption.text = getString(R.string.swipe_help_written)
         }
-        t0 = start + total + 2400L
+        t += 2600L
     }
-    s.endAt = t0
+    s.endAt = t
 }
 
 /** II.: dot drzi smazani a tahne doleva (text mizi zrychlene), pak zpet (text se vraci). */
@@ -203,7 +245,10 @@ private fun SwipeActivity.buildPinch(s: DemoStageView) {
         s.at(growAt + k * stepMs) { s.pinchStep(0.35f + 0.65f * e, smallScale + (1f - smallScale) * e, growAt + k * stepMs) }
     }
     val endMoveAt = growAt + steps * stepMs
-    s.at(endMoveAt + 300L) { s.caption.text = getString(R.string.swipe_help_pinch_done) }
+    s.at(endMoveAt + 300L) {
+        s.pinchEnd()
+        s.caption.text = getString(R.string.swipe_help_pinch_done)
+    }
     s.endAt = endMoveAt + 2800L
 }
 

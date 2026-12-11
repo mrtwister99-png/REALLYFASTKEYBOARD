@@ -24,6 +24,7 @@ class Settings(val json: JSONObject) {
     val keyWidthDp: Int get() = json.optInt("key_width_dp", 0).let { if (it == 0) 0 else it.coerceIn(24, 48) }
     val keyFont: String get() = json.optString("key_font", "system")
     val trailWidthDp: Int get() = json.optInt("trail_width_dp", 4).coerceIn(1, 12)
+    val trailLengthPercent: Int get() = json.optInt("trail_length_percent", 100).coerceIn(30, 200)
     val theme: String get() = json.optString("theme", "dark")
     val accentColor: String get() = json.optString("accent_color", "#0080FF")
     val showNumberRow: Boolean get() = json.optBoolean("show_number_row", true)

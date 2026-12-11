@@ -48,10 +48,11 @@ class AppearanceActivity : SettingsScreen() {
         val labels: List<String>,
         val showBar: Boolean,
         var locked: Boolean = false,
+        /** Casti kategorie (vybrana je vzdy jedna); `levels` pak jdou po castech: vsechny urovne prvni, pak druhe... */
+        val parts: List<Int> = emptyList(),
     )
 
     internal lateinit var preview: KeyboardView
-    internal var tapSample: TapSampleView? = null
     internal lateinit var previewBox: LinearLayout
     private lateinit var previewHost: LinearLayout
     internal lateinit var backBtn: View
@@ -104,6 +105,8 @@ class AppearanceActivity : SettingsScreen() {
     private val catLevelBoxes = ArrayList<ArrayList<LinearLayout>>()
     private val catLevelBtns = ArrayList<ArrayList<TextView>>()
     private val catLevel = IntArray(8)
+    private val catPart = IntArray(8)
+    private val catPartBtns = ArrayList<ArrayList<TextView>>()
     internal val pills = ArrayList<TextView>()
     internal var shownMode = KeyboardView.MODE_LETTERS
     internal val hintRange = FloatArray(4)
@@ -540,11 +543,6 @@ class AppearanceActivity : SettingsScreen() {
     override fun onSettingUpdated(key: String, value: Any) {
         // Zmena, kterou neni na staticke klavesnici videt, se ukaze kratkou ukazkou slova v nahledu.
         demoFor(key)
-        val shown = tapShowFor(key)
-        if (shown != 0) tapSample?.let {
-            it.show = shown
-            it.refresh()
-        }
     }
 
     override fun onSettingWillUpdate(key: String, value: Any) {
@@ -1074,7 +1072,7 @@ class AppearanceActivity : SettingsScreen() {
         for (i in 1..6) m["paint_color$i"] = hex()
         m["glow_style"] = pick("neon", "paint", "ghost", "flip")
         m["glow_color"] = hex()
-        m["trail_style"] = pick("line", "dashed", "fire", "pixel")
+        m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy")
         m["trail_color"] = hex()
         // Kazda uprava zvlast (kazda druha barva i kazdy smer prechodu); sance na zarazeni je nahodna: od jedne po vsechny.
         val items = ArrayList<() -> Unit>()
@@ -1178,7 +1176,15 @@ class AppearanceActivity : SettingsScreen() {
         catDefs.add(CatDef(R.string.cat_layout, listOf({ buildLayoutDims(it) }, { buildLayoutPos(it) }, { buildLayoutBottom(it) }), roman, showBar = true)) 
         catDefs.add(CatDef(R.string.cat_colors, listOf({ buildColors1(it) }, { buildColors2(it) }, { buildColors3(it) }), roman, showBar = true))
         catDefs.add(CatDef(R.string.cat_tap_anim, listOf({ buildTap1(it) }, { buildTap2(it) }, { buildTap3(it) }), roman, showBar = true))     
-        catDefs.add(CatDef(R.string.cat_swipe, listOf({ buildSwipe1(it) }, { buildSwipe2(it) }, { buildSwipe3(it) }), roman, showBar = true))
+        catDefs.add(CatDef(
+            R.string.cat_swipe,
+            listOf(
+                { buildTail1(it) }, { buildTail2(it) }, { buildTail3(it) },
+                { buildTrace1(it) }, { buildTrace2(it) }, { buildTrace3(it) },
+                { buildWord1(it) }, { buildWord2(it) }, { buildWord3(it) },
+            ),
+            roman, showBar = true, parts = listOf(R.string.swipe_part_tail, R.string.swipe_part_trace, R.string.swipe_part_word),
+        ))
         catDefs.add(CatDef(R.string.cat_keys, listOf { buildCatKeys(it) }, roman, showBar = false))
         catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }, listOf("IV"), showBar = true, locked = !extraOpen))
         // Uplne nahore samostatne automaticke ukladani, pod nim Rychle nastaveni a az pak kategorie.
@@ -1219,11 +1225,27 @@ class AppearanceActivity : SettingsScreen() {
         body.orientation = LinearLayout.VERTICAL
         body.visibility = View.GONE
         val btns = ArrayList<TextView>()
+        val partBtns = ArrayList<TextView>()
+        if (def.parts.isNotEmpty()) {
+            val row = LinearLayout(this)
+            row.setPadding(dp(16f), dp(2f), dp(16f), dp(8f))
+            for ((p, res) in def.parts.withIndex()) {
+                val b = label(getString(res), 14f)
+                b.gravity = Gravity.CENTER
+                b.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
+                b.setOnClickListener { catPart[index] = p; showLevel(index, 0) }
+                partBtns.add(b)
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                if (p > 0) lp.leftMargin = dp(6f)
+                row.addView(b, lp)
+            }
+            body.addView(row, rowParams())
+        }
         if (def.showBar) {
             val bar = LinearLayout(this)
             bar.gravity = Gravity.CENTER_VERTICAL
             bar.setPadding(0, dp(2f), 0, dp(10f))
-            for (j in def.levels.indices) {
+            for (j in 0 until minOf(def.levels.size, def.labels.size)) {
                 val b = label(def.labels[j], 15f)
                 b.typeface = Typeface.DEFAULT_BOLD
                 b.gravity = Gravity.CENTER
@@ -1234,15 +1256,6 @@ class AppearanceActivity : SettingsScreen() {
                 val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 lp.rightMargin = dp(8f)
                 bar.addView(b, lp)
-            }
-            if (def.titleRes == R.string.cat_tap_anim) {
-                // Vpravo od urovni samostatna klavesa T, ktera ukazuje prave upravovanou vlastnost.
-                bar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-                val sample = TapSampleView(this)
-                tapSample = sample
-                val slp = LinearLayout.LayoutParams(dp(92f), dp(108f))
-                slp.rightMargin = dp(16f)
-                bar.addView(sample, slp)
             }
             body.addView(bar, rowParams())
         }
@@ -1261,6 +1274,7 @@ repeat(def.levels.size) {
         catArrows.add(arrow)
         catLevelBoxes.add(boxes)
         catLevelBtns.add(btns)
+        catPartBtns.add(partBtns)
         head.setOnClickListener {
             if (def.locked) { Toast.makeText(this, R.string.tab_locked, Toast.LENGTH_SHORT).show(); return@setOnClickListener }
             if (expandedCat == index) collapseCat(index) else expandCat(index)
@@ -1270,15 +1284,11 @@ repeat(def.levels.size) {
     /** Zobrazi uroven `lv` kategorie `index` (obsah se postavi pri prvnim zobrazeni). */
     private fun showLevel(index: Int, lv: Int) {
         catLevel[index] = lv
+        val def = catDefs[index]
+        val shown = if (def.parts.isEmpty()) lv else catPart[index] * def.labels.size + lv
         for ((j, b) in catLevelBoxes[index].withIndex()) {
-            b.visibility = if (j == lv) View.VISIBLE else View.GONE
-            if (j == lv && b.childCount == 0) catDefs[index].levels[j](b)
-        }
-        // Po prepnuti urovne ukazuje klavesa T prvni polozku te urovne.
-        if (catDefs[index].titleRes == R.string.cat_tap_anim) tapSample?.show = when (lv) {
-            0 -> TAP_SHOW_EFFECT
-            1 -> TAP_SHOW_TEXT
-            else -> if (RustBridge.settings.tapEffect == "cut") TAP_SHOW_TEXT2 else TAP_SHOW_EFFECT2
+            b.visibility = if (j == shown) View.VISIBLE else View.GONE
+            if (j == shown && b.childCount == 0) def.levels[j](b)
         }
         paintCatCard(index)
         paintPills()
@@ -1309,7 +1319,8 @@ repeat(def.levels.size) {
         animateArrow(index, true)
         paintCatCard(index)
         catBodies[index].visibility = View.VISIBLE
-        // Vzdy se zacina prvni urovni.
+        // Vzdy se zacina prvni casti a prvni urovni.
+        catPart[index] = 0
         showLevel(index, 0)
         autoTestIfNeeded()
         applyImeLayout()
@@ -1479,7 +1490,7 @@ repeat(def.levels.size) {
         "key_popup", "popup_color" -> DEMO_POPUP
         "alts_color" -> DEMO_ALTS
         "animations" -> DEMO_PRESS
-        "swipe_trail", "trail_lift", "trail_extra", "trail_style", "trail_color", "trail_color2", "trail_width_dp",
+        "swipe_trail", "trail_lift", "trail_extra", "trail_style", "trail_color", "trail_color2", "trail_width_dp", "trail_length_percent", "trace_text_color", "trace_text_color2",
         "passed_text_color", "outline_passed_color",
         "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
         "glow_style", "glow_color", "glow_color2", "swipe_glow" -> DEMO_GLOW
@@ -1588,6 +1599,9 @@ repeat(def.levels.size) {
         for ((i, p) in pills.withIndex()) paint(p, order[i] == shownMode)
         for ((i, btns) in catLevelBtns.withIndex()) {
             for ((j, b) in btns.withIndex()) paint(b, j == catLevel[i])
+        }
+        for ((i, btns) in catPartBtns.withIndex()) {
+            for ((j, b) in btns.withIndex()) paint(b, j == catPart[i])
         }
         // Tlacitko TEST je plne zaobleny "pill".
         testButton.background = rounded(if (testMode) a else field, dp(21f).toFloat())

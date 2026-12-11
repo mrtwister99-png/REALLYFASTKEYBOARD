@@ -297,19 +297,20 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
         val fy = from.y + from.h / 2f
         samples[i * 3] = fx + (to.vx + to.vw / 2f - fx) * t
         samples[i * 3 + 1] = fy + (to.y + to.h / 2f - fy) * t
-        samples[i * 3 + 2] = 0f
+        samples[i * 3 + 2] = DEMO_SWIPE_MS * i / (DEMO_TRAIL_POINTS - 1f)
     }
     sampleCount = 0
     touchMode = T_NONE
     trailHeld = true
     trailCount = 2
     val start = SystemClock.uptimeMillis()
+    downTime = start
     for (step in 1..DEMO_SWIPE_STEPS) {
         val n = max(2, DEMO_TRAIL_POINTS * step / DEMO_SWIPE_STEPS)
         handler.postAtTime({
             trailCount = n
             motionAt(samples[(n - 1) * 3], samples[(n - 1) * 3 + 1])
-            if (glowEnabled) {
+            if (traceOn) {
                 // Klavesa pod hlavou cary je pod prstem, vsechny pred ni jsou prejete.
                 val head = min(pts.size - 1, ((n - 1f) / (DEMO_TRAIL_POINTS - 1f) * (pts.size - 1) + 0.5f).toInt())
                 for (i in 0..head) {
@@ -333,6 +334,46 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
         }
         invalidate()
     }, demoToken, start + DEMO_SWIPE_MS + 1L)
+    invalidate()
+}
+
+/**
+ * Tah ridi ukazka sama, bod po bodu jako skutecny prst: `demoStrokeStart` na prvni klavese, `demoStrokeTo` pri pohybu
+ * (a pri cekani na miste), `demoStrokeEnd` pri zvednuti.
+ */
+internal fun KeyboardView.demoStrokeStart(x: Float, y: Float) {
+    handler.removeCallbacksAndMessages(demoToken)
+    for (k in keys) { k.passed = false; k.liftAt = 0L }
+    motionStart()
+    touchMode = T_NONE
+    trailCount = 0
+    trailHeld = true
+    downTime = SystemClock.uptimeMillis()
+    sampleCount = 0
+    demoStrokeTo(x, y)
+}
+
+internal fun KeyboardView.demoStrokeTo(x: Float, y: Float) {
+    if (!trailHeld) return
+    addSample(x, y, SystemClock.uptimeMillis())
+    trailCount = sampleCount
+    motionAt(x, y)
+    if (traceOn) keyAt(x, y)?.let { if (it.isLetter && !it.passed) { startRipple(it, x, y); markPassed(it) } }
+    invalidate()
+}
+
+internal fun KeyboardView.demoStrokeEnd() {
+    if (!trailHeld) return
+    trailHeld = false
+    val endAt = SystemClock.uptimeMillis()
+    trailEndedAt = endAt
+    startBurst(endAt)
+    motionEnd()
+    for (k in keys) {
+        if (k.passed) k.passedFadeAt = endAt
+        k.passed = false
+    }
+    sampleCount = 0
     invalidate()
 }
 

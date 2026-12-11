@@ -149,8 +149,9 @@ private fun TypingActivity.buildContact(s: DemoStageView) {
         s.caption.text = getString(R.string.typing_help_contact_hold)
         s.moveDot(s.fieldPos(s.field.spanCenterX(0, number.length)), holdAt - 800L, 700L)
     }
-    s.at(holdAt) { s.tapDot(holdAt) }
+    s.at(holdAt) { s.holdDot(true) }
     s.at(holdAt + 700L) {
+        s.holdDot(false)
         s.field.selStart = 0
         s.field.selEnd = number.length
         s.field.bubble = getString(R.string.typing_help_copy)
@@ -210,10 +211,11 @@ private fun TypingActivity.buildBar(s: DemoStageView) {
         s.moveDot(s.barPos(2), holdAt - 1500L, 1000L)
     }
     s.at(holdAt) {
-        s.tapDot(holdAt)
+        s.holdDot(true)
         s.caption.text = getString(R.string.typing_help_bar_more)
         s.bar.longPressSlot(1)
     }
+    s.at(holdAt + 900L) { s.holdDot(false) }
     val pickAt = holdAt + 2300L
     s.at(pickAt - 1000L) { s.moveDot(s.morePos(2), pickAt - 1000L, 800L) }
     s.at(pickAt) {
@@ -248,10 +250,14 @@ private fun TypingActivity.buildUndo(s: DemoStageView) {
     val dragAt = 2200L
     s.at(dragAt) { s.moveDot(s.fieldPos(s.field.spanCenterX(wordEnd, wordEnd)), dragAt, 300L) }
     val steps = 8
+    s.at(dragAt + 350L) { s.holdDot(true) }
+    s.at(dragAt + 1350L) { s.holdDot(false) }
     s.at(dragAt + 400L) { s.moveDot(s.fieldPos(s.field.spanCenterX(text.length, text.length)), dragAt + 400L, 900L) }
     for (i in 1..steps) s.at(dragAt + 400L + i * 900L / steps) { s.field.selEnd = wordEnd + (text.length - wordEnd) * i / steps }
     val leftAt = dragAt + 1700L
     s.at(leftAt) { s.moveDot(s.fieldPos(s.field.spanCenterX(word, word)), leftAt, 300L) }
+    s.at(leftAt + 350L) { s.holdDot(true) }
+    s.at(leftAt + 1350L) { s.holdDot(false) }
     s.at(leftAt + 400L) { s.moveDot(s.fieldPos(s.field.spanCenterX(0, 0)), leftAt + 400L, 900L) }
     for (i in 1..steps) s.at(leftAt + 400L + i * 900L / steps) { s.field.selStart = word - word * i / steps }
     // Smazani oznaceneho textu.

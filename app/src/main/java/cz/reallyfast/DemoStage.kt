@@ -198,7 +198,10 @@ internal class DemoForm(
     }
 }
 
-/** Bod, kterym ukazka "klepe": jede po obrazovce a pri klepnuti zapulzuje. */
+/**
+ * Bod ukazek (prst), vsude stejny, ve trech stavech: volny (male kolecko), klepnuti (kolecko se stahne a rozbehne se
+ * kruh) a drzeni (`held`: male kolecko uprostred velkeho, dokud se drzi).
+ */
 @SuppressLint("ViewConstructor")
 internal class DemoDot(context: Context, var accent: Int) : View(context) {
     private val d = resources.displayMetrics.density
@@ -208,20 +211,39 @@ internal class DemoDot(context: Context, var accent: Int) : View(context) {
     var shown = false
     /** Pulz klepnuti 0..1 (0 = zadny). */
     var tap = 0f
+    var held = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
 
     override fun onDraw(canvas: Canvas) {
         if (!shown) return
-        paint.style = Paint.Style.FILL
-        if (tap > 0f) {
-            paint.color = (accent and 0x00FFFFFF) or ((140f * (1f - tap)).toInt().coerceIn(0, 255) shl 24)
-            canvas.drawCircle(px, py, (11f + 20f * tap) * d, paint)
+        val rgb = accent and 0x00FFFFFF
+        if (held) {
+            paint.style = Paint.Style.FILL
+            paint.color = rgb or (0x55 shl 24)
+            canvas.drawCircle(px, py, 23f * d, paint)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 3f * d
+            paint.color = accent
+            canvas.drawCircle(px, py, 23f * d, paint)
+        } else if (tap > 0f) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = (5f - 4f * tap) * d
+            paint.color = rgb or ((255f * (1f - tap)).toInt().coerceIn(0, 255) shl 24)
+            canvas.drawCircle(px, py, (10f + 22f * tap) * d, paint)
         }
-        paint.color = 0xCCFFFFFF.toInt()
-        canvas.drawCircle(px, py, 10f * d, paint)
+        // Pri klepnuti se kolecko na zacatku stahne, jako kdyz se prst zmackne.
+        val r = if (held) 7f else if (tap > 0f && tap < 0.4f) 7f else 10f
+        paint.style = Paint.Style.FILL
+        paint.color = 0xE6FFFFFF.toInt()
+        canvas.drawCircle(px, py, r * d, paint)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f * d
         paint.color = accent
-        canvas.drawCircle(px, py, 10f * d, paint)
+        canvas.drawCircle(px, py, r * d, paint)
     }
 }
 
@@ -395,7 +417,9 @@ internal class DemoStageView(
         move2T1 = 0L
         dot.shown = false
         dot.tap = 0f
+        dot.held = false
         dot2.shown = false
+        dot2.held = false
         setKeyboardScale(1f)
         form.visibility = GONE
         val demo = page / 2
@@ -544,6 +568,12 @@ internal class DemoStageView(
         tapAt = at
     }
 
+    /** Prst drzi (bez klavesy, nebo pri tazeni). */
+    fun holdDot(on: Boolean) {
+        dot.held = on
+        dot.invalidate()
+    }
+
     /** Druhy prst ukazky: objevi se v bode `start` a od casu `from` dojede za `ms` do `to`. */
     fun moveDot2(start: Pair<Float, Float>, to: Pair<Float, Float>, from: Long, ms: Long) {
         dot2.px = start.first
@@ -571,10 +601,13 @@ internal class DemoStageView(
     /** Klavesa se krátce stiskne; `hold` = zustane drzena (uvolni se `release`). */
     fun pressKey(k: KeyboardView.Key?, hold: Boolean = false) {
         keyboard.press(k, true)
-        if (!hold) main.postDelayed({ keyboard.press(k, false) }, KEY_MS)
+        if (hold) holdDot(true) else main.postDelayed({ keyboard.press(k, false) }, KEY_MS)
     }
 
-    fun releaseKey(k: KeyboardView.Key?) = keyboard.press(k, false)
+    fun releaseKey(k: KeyboardView.Key?) {
+        holdDot(false)
+        keyboard.press(k, false)
+    }
 
     /** Svisla poloha prvni polozky nabidky dalsich navrhu nad listou (priblizne). */
     fun morePos(slot: Int): Pair<Float, Float> {
@@ -599,6 +632,15 @@ internal class DemoStageView(
         dot2.px = (width / 2f) + half
         dot2.py = y
         dot2.shown = true
+        dot.held = true
+        dot2.held = true
+        dot2.invalidate()
+    }
+
+    /** Oba prsty pinche pusti. */
+    fun pinchEnd() {
+        holdDot(false)
+        dot2.held = false
         dot2.invalidate()
     }
 

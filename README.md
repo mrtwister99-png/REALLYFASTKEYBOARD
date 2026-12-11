@@ -109,8 +109,8 @@ takže nic odeslat nemůže.
 | Základní | jazyk, rozložení, oddělovač, stín, obrys speciálních kláves, písmo |
 | Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, tlačítko maker, polohy a posun řad |
 | Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
-| 3. Animace po kliknutí | žádná / Neon / Glitch / Barvy / Duch / Obvod / Výbuch / Řez / Plazma a jejich barvy |
-| 4. Swipe | čára (plná, čárkovaná, oheň, pixely), barvy stopy, animace po úspěšném tahu (Neon / Výplň / Text / Otočení písmen) |
+| Po klepnutí | žádná / Neon / Glitch / Barvy / Duch / Obvod / Výbuch / Řez / Plazma a jejich barvy |
+| Swipe | ocas za prstem (čára, čárkovaná, vlnitá, pixely, oheň; šířka, délka, barvy), stopa na klávesách, animace po úspěšném slově (Neon / Výplň / Text / Otočení písmen) |
 | 5. Konfigurace klávesnice | vlastní znaky, nabídka při podržení, makra na klávesách, prohození kláves |
 
 Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je zvolená *Barva kláves* (Barvy I). Vzhled i rozložení se ukládají do

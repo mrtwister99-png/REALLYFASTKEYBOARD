@@ -12,7 +12,7 @@ pub const THEMES: [&str; 4] = ["dark", "light", "oled_black", "custom"];
 pub const GLOW_STYLES: [&str; 4] = ["neon", "paint", "ghost", "flip"];
 pub const TAP_EFFECTS: [&str; 8] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma"];
 /// Vzhled stopy za prstem pri tahu: cara, nebo horici cara (ohen a dohorivajici stopy).
-pub const TRAIL_STYLES: [&str; 4] = ["line", "dashed", "fire", "pixel"];
+pub const TRAIL_STYLES: [&str; 5] = ["line", "dashed", "fire", "pixel", "wavy"];
 /// Cim se diktuje: vypnuto, model v telefonu, sluzba rozpoznavani v telefonu.
 pub const VOICE_ENGINES: [&str; 3] = ["off", "offline", "system"];
 /// Zacatek prechodu druhych barev: odkud (shora, zdola, zleva, zprava) se prechod rozbiha.
@@ -26,7 +26,7 @@ pub const STYLE_SLOTS: usize = 5;
 /// mapy klaves, makra, gesta ani chovani psani sem nepatri.
 pub const STYLE_KEYS: &[&str] = &[
     "theme", "accent_color", "custom_background", "custom_key", "custom_text",
-    "key_height_dp", "bar_height_dp", "key_width_dp", "key_radius_dp", "key_text_percent", "key_gap_dp", "row_gap_dp", "key_font", "trail_width_dp",
+    "key_height_dp", "bar_height_dp", "key_width_dp", "key_radius_dp", "key_text_percent", "key_gap_dp", "row_gap_dp", "key_font", "trail_width_dp", "trail_length_percent",
     "key_label_x", "key_label_y", "key_hint_x", "key_hint_y", "key_hint_pos",
     "key_popup", "key_hints", "key_shadow", "animations", "swipe_trail", "swipe_glow", "key_glow",
     "hint_color", "hint_percent", "tap_effect", "neon_color", "glow_color", "glow_style",
@@ -480,6 +480,8 @@ pub struct Settings {
     /// Barva obrysu znaku (prazdna = barva obrysu klavesy, jinak akcent).
     pub char_outline_color: String,
     pub trail_width_dp: u32,
+    /// Delka ocasu za prstem v procentech vychozi delky (30 az 200).
+    pub trail_length_percent: u32,
     /// Pismo klaves: "system" nebo nazev souboru pisma z assets/fonts (bez cesty).
     pub key_font: String,
     /// Obrys specialnich klaves (Shift, ?123, Backspace) v barve akcentu.
@@ -642,6 +644,7 @@ impl Settings {
             trail_extra: "none".into(),
             char_outline_color: String::new(),
             trail_width_dp: 4,
+            trail_length_percent: 100,
             key_font: "system".into(),
             special_outline: false,
             paint_more: false,
@@ -1041,6 +1044,7 @@ impl Settings {
             w => w.clamp(24, 48),
         };
         self.trail_width_dp = self.trail_width_dp.clamp(1, 12);
+        self.trail_length_percent = self.trail_length_percent.clamp(30, 200);
         // Nazev pisma: jen jednoduchy nazev souboru (zadna cesta), jinak systemove.
         if self.key_font.is_empty() || self.key_font.len() > 64 || self.key_font.contains(['/', '\\'])|| self.key_font.contains("..") {
             self.key_font = "system".into();
@@ -1165,8 +1169,8 @@ impl Settings {
         fix_optional_color(&mut self.glow_color2);
         fix_optional_color(&mut self.char_outline_color);
         fix_optional_color(&mut self.digit_char_outline_color);
-        // Vzdy plati jen jedna stopa: jina stopa vypina zdvih.
-        if !["none", "press", "wave", "domino"].contains(&self.trail_extra.as_str()) {
+        // Vzdy plati jen jedna stopa: jina stopa (i vypnuta, "off") vypina zdvih.
+        if !["none", "off", "press", "wave", "domino"].contains(&self.trail_extra.as_str()) {
             self.trail_extra = "none".into();
         }
         if self.trail_extra != "none" {
@@ -1307,7 +1311,7 @@ mod tests {
     #[test]
     fn trail_extra_is_validated_and_replaces_lift() {
         assert_eq!(Settings::default().trail_extra, "none");
-        for v in ["press", "wave", "domino"] {
+        for v in ["off", "press", "wave", "domino"] {
             let s = Settings::from_json(&format!(r#"{{"trail_extra":"{v}","trail_lift":true}}"#)).unwrap();
             let back = Settings::from_json(&s.to_json()).unwrap();
             assert_eq!((back.trail_extra.as_str(), back.trail_lift), (v, false));
@@ -1315,6 +1319,17 @@ mod tests {
         let s = Settings::from_json(r#"{"trail_extra":"x","trail_lift":true}"#).unwrap();
         assert_eq!((s.trail_extra.as_str(), s.trail_lift), ("none", true));
         assert!(STYLE_KEYS.contains(&"trail_extra"));
+    }
+
+    #[test]
+    fn trail_length_and_wavy_style() {
+        assert_eq!(Settings::default().trail_length_percent, 100);
+        let s = Settings::from_json(r#"{"trail_length_percent":160,"trail_style":"wavy"}"#).unwrap();
+        let back = Settings::from_json(&s.to_json()).unwrap();
+        assert_eq!((back.trail_length_percent, back.trail_style.as_str()), (160, "wavy"));
+        assert_eq!(Settings::from_json(r#"{"trail_length_percent":1}"#).unwrap().trail_length_percent, 30);
+        assert_eq!(Settings::from_json(r#"{"trail_length_percent":9000}"#).unwrap().trail_length_percent, 200);
+        assert!(STYLE_KEYS.contains(&"trail_length_percent"));
     }
 
     #[test]

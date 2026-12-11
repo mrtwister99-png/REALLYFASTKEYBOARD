@@ -104,21 +104,21 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | `key_shadow` | `true` | zap / vyp | Jemný stín pod klávesami. | Vzhled → Základní |
 | `animations` | `true` | zap / vyp | Plynulé animace (stisk, přechody panelů, návrhy). | bez ovládání (jen v profilech a sdíleném designu) |
 | `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫, Enter, tlačítko maker) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | Vzhled → Základní |
-| `swipe_trail` | `true` | zap / vyp | Stopa za prstem při tahu. | 4. Swipe → I |
-| `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel` | Vzhled stopy za prstem: čára, čárkovaná, hořící čára nebo pixely. | 4. Swipe → I |
-| `swipe_glow` | `true` | zap / vyp | Rozsvícení kláves při tahu a animace po úspěšném tahu (zapíná se výběrem animace, „Žádná“ ji vypne). | 4. Swipe → I (Žádná = vypnuto) |
+| `swipe_trail` | `true` | zap / vyp | Ocas: čára, která jede za prstem při tahu. | Swipe → Ocas I |
+| `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel`, `wavy` | Vzhled ocasu: čára, čárkovaná, hořící, pixely nebo vlnitá. Konec ocasu dojíždí za prstem se zpožděním. | Swipe → Ocas I |
+| `swipe_glow` | `true` | zap / vyp | Animace po úspěšném tahu (zapíná se výběrem animace, „Bez animace“ ji vypne). | Swipe → Úspěšné slovo I (Bez animace = vypnuto) |
 | `key_glow` | `true` | zap / vyp | Efekt po klepnutí (zapíná se výběrem efektu). | Po klepnutí → I (Žádný = vypnuto) |
 | `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (obrys proběhne kolem klávesy) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (ozvěny), Barvy (vlna barvy) i Plazma jsou od Androidu 13 shadery (AGSL); na Androidu 8 až 12 je kreslí jednodušší náhrada z obyčejných tvarů. | Po klepnutí → I |
 | `neon_color` | `#0080FF` | `#RRGGBB` | Barva efektu po klepnutí (Neon, Glitch, Duch). | Po klepnutí → I |
-| `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | 4. Swipe → I |
-| `glow_color` | `#0080FF` | `#RRGGBB` nebo `rainbow` | Barva písmen po úspěšném tahu. Smí být `rainbow`. | 4. Swipe → I |
+| `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | Swipe → Úspěšné slovo I |
+| `glow_color` | `#0080FF` | `#RRGGBB` nebo `rainbow` | Barva písmen po úspěšném tahu. Smí být `rainbow`. | Swipe → Úspěšné slovo I |
 
 ## Další barvy a obrys
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `hint_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků nápovědy; prázdná = automatická. | Barvy → II |
-| `trail_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy za prstem; prázdná = accent. | 4. Swipe → I |
+| `trail_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva ocasu; prázdná = accent. | Swipe → Ocas I |
 | `popup_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva bubliny nad klávesou; prázdná = automatická podle klávesy. | Barvy → II |
 | `alts_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva lišty znaků při podržení klávesy; prázdná = automatická. | Barvy → II |
 | `digit_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaků číslicových kláves; prázdná = automatická. | Barvy → II |
@@ -152,10 +152,10 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků: přechod shora (barva textu) dolů. | Barvy → III |
 | `background_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva pozadí: přechod shora dolů; poslední odstín je i pod klávesnicí a v navigační liště. | Barvy → III |
 | `neon_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva efektu po klepnutí: Neon, Výbuch a Řez střídají obě barvy, Glitch losuje barvu u každého záblesku, Duch střídá barvu dozvuků; Obvod ji má jako přechod uvnitř klávesy. `rainbow` = náhodný odstín. | Po klepnutí → III |
-| `trail_lift` | `false` | zap / vyp | Stopa: Klasická (vyp), nebo Zdvih (zap): klávesy projeté swipem se nadzvednou a po chvíli klesnou. | 4. Swipe → II |
-| `trail_extra` | `none` | `none` / `press` / `wave` / `domino` | Jiná stopa: Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí Klasickou i Zdvih (`trail_lift` se vypne). Barvy stopy ze Swipe platí pro všechny stejně. | 4. Swipe → II |
-| `trail_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva čáry (stopy za prstem): konec čáry přechází do této barvy. | 4. Swipe → II |
-| `glow_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva písmen po tahu: písmena slova se střídají mezi `glow_color` a touto barvou (1., 3. … první barva, 2., 4. … druhá). | 4. Swipe → III |
+| `trail_lift` | `false` | zap / vyp | Stopa: Klasická (vyp), nebo Zdvih (zap): klávesy projeté swipem se nadzvednou a po chvíli klesnou. | Swipe → Stopa I |
+| `trail_extra` | `none` | `none` / `off` / `press` / `wave` / `domino` | Vzhled stopy: Bez vzhledu (`off`, klávesy se při tahu nezvýrazní), Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí Klasickou i Zdvih (`trail_lift` se vypne). Barvy stopy platí pro všechny stejně. | Swipe → Stopa I |
+| `trail_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva ocasu: konec přechází do této barvy. | Swipe → Ocas II |
+| `glow_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva písmen po tahu: písmena slova se střídají mezi `glow_color` a touto barvou (1., 3. … první barva, 2., 4. … druhá). | Swipe → Úspěšné slovo II |
 | `tap_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku po klepnutí: klepnutí střídají obě barvy. | Po klepnutí → III |
 | `outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu: přechod shora (barva obrysu) dolů. | Barvy → III |
 | `outline_tap_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu po klepnutí: klepnutí střídají obě barvy. | Po klepnutí → III |
@@ -165,22 +165,23 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `tap_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku po klepnutí (drží asi 2,5 s, pak 0,4 s bledne); prázdná = vypnuto. | Po klepnutí → II |
-| `trace_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy: klávesy označené při průjezdu prstem (barva čáry je samostatná); prázdná = akcent. Funguje jen se zapnutým `swipe_glow`. | 4. Swipe → I |
-| `trace_key_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva stopy: klávesy se při průjezdu střídají (sudé první, liché druhá barva). | 4. Swipe → II |
-| `trace_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys stopy: obrys kláves označených při průjezdu prstem (po tahu bledne). | 4. Swipe → II |
-| `trace_outline_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu stopy (střídá se po klávesách). | 4. Swipe → II |
-| `trace_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku kláves označených při průchodu prstem (stopa). | 4. Swipe → II |
-| `trace_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku stopy (střídá se po klávesách). | 4. Swipe → II |
-| `trail_width_dp` | `4` | 1 – 12 | Tloušťka čáry za prstem (dp). | 4. Swipe → I |
+| `trace_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy: klávesy označené při průjezdu prstem (barva ocasu je samostatná); prázdná = akcent. Platí, když vzhled stopy není `off`. | Swipe → Stopa I |
+| `trace_key_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva stopy: klávesy se při průjezdu střídají (sudé první, liché druhá barva). | Swipe → Stopa II |
+| `trace_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys stopy: obrys kláves označených při průjezdu prstem (po tahu bledne). | Swipe → Stopa II |
+| `trace_outline_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu stopy (střídá se po klávesách). | Swipe → Stopa III |
+| `trace_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku kláves označených při průchodu prstem (stopa). | Swipe → Stopa II |
+| `trace_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku stopy (střídá se po klávesách). | Swipe → Stopa III |
+| `trail_width_dp` | `4` | 1 – 12 | Tloušťka ocasu (dp). | Swipe → Ocas I |
+| `trail_length_percent` | `100` | 30 – 200 | Délka ocasu v procentech výchozí délky (zároveň i to, jak dlouho dojíždí). | Swipe → Ocas III |
 | `hover_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku při přejetí (střídá se podle pořadí přejetých kláves). | bez ovládání (starý klíč) |
 | `outline_hover_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu při přejetí. | bez ovládání (starý klíč) |
-| `passed_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku úspěšného slova (střídá se po písmenech slova). | 4. Swipe → III |
-| `outline_passed_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu úspěšného slova (střídá se po písmenech slova). | 4. Swipe → III |
+| `passed_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku úspěšného slova (střídá se po písmenech slova). | Swipe → Úspěšné slovo III |
+| `outline_passed_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu úspěšného slova (střídá se po písmenech slova). | Swipe → Úspěšné slovo III |
 | `hover_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku klávesy pod prstem při tahu; prázdná = automatická. Funguje jen se zapnutým `swipe_glow`. | bez ovládání (starý klíč) |
-| `passed_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | 4. Swipe → III |
+| `passed_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | Swipe → Úspěšné slovo II |
 | `outline_tap_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu po klepnutí (drží asi 2,5 s, pak 0,4 s bledne). | Po klepnutí → II |
 | `outline_hover_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu klávesy pod prstem. Funguje jen se zapnutým `swipe_glow`. | bez ovládání (starý klíč) |
-| `outline_passed_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | 4. Swipe → III |
+| `outline_passed_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | Swipe → Úspěšné slovo II |
 
 ## Waiting (kategorie IV)
 
@@ -216,7 +217,7 @@ Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](road
 
 **Po kliknutí (7):** efekt `tap_effect` (+ `key_glow`), barva efektu `neon_color`, druhá barva efektu `neon_color2`, barva znaku `tap_text_color`, barva obrysu `outline_tap_color`, druhá barva znaku `tap_text_color2`, druhá barva obrysu `outline_tap_color2`. U efektu Barvy místo barvy efektu platí šest vzorků `paint_color1`–`paint_color6` (druhé tři za přepínačem `paint_more`).
 
-**Swipe (18):** stopa za prstem `swipe_trail`, čára `trail_style`, šířka čáry `trail_width_dp`, barva čáry `trail_color`, druhá barva čáry `trail_color2`, barva stopy `trace_key_color`, druhá barva stopy `trace_key_color2`, animace po úspěšném tahu `glow_style` (+ `swipe_glow`), barva animace `glow_color`, druhá barva animace `glow_color2`, barva obrysu stopy `trace_outline_color`, barva znaku stopy `trace_text_color`, druhá barva obrysu stopy `trace_outline_color2`, druhá barva znaku stopy `trace_text_color2`, barva obrysu úspěšného slova `outline_passed_color`, barva znaku úspěšného slova `passed_text_color`, druhá barva znaku úspěšného slova `passed_text_color2`, druhá barva obrysu úspěšného slova `outline_passed_color2`.
+**Swipe (19):** délka ocasu `trail_length_percent`, stopa za prstem `swipe_trail`, čára `trail_style`, šířka čáry `trail_width_dp`, barva čáry `trail_color`, druhá barva čáry `trail_color2`, barva stopy `trace_key_color`, druhá barva stopy `trace_key_color2`, animace po úspěšném tahu `glow_style` (+ `swipe_glow`), barva animace `glow_color`, druhá barva animace `glow_color2`, barva obrysu stopy `trace_outline_color`, barva znaku stopy `trace_text_color`, druhá barva obrysu stopy `trace_outline_color2`, druhá barva znaku stopy `trace_text_color2`, barva obrysu úspěšného slova `outline_passed_color`, barva znaku úspěšného slova `passed_text_color`, druhá barva znaku úspěšného slova `passed_text_color2`, druhá barva obrysu úspěšného slova `outline_passed_color2`.
 
 **Navíc v aplikaci, mimo seznam výše:** barva bubliny `popup_color`, tloušťka obrysu `outline_width_dp`, stín kláves `key_shadow`, zvláštní obrys `special_outline`, obrys znaku `char_outline` / `char_outline_color` a směry přechodů `*_grad_dir` (Waiting).
 

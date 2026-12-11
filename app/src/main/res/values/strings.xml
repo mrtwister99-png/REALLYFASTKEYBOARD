@@ -147,7 +147,7 @@
     <string name="share_code_pick">Do kterého profilu design uložit?</string>
     <string name="share_code_overwrite">Opravdu chceš přepsat profil číslo %1$d?</string>
     <string name="share_code_applied_slot">Design uložen do profilu %1$d a nastaven</string>
-    <string name="trace_key_color">Barva stopy (klávesy při průjezdu)</string>
+    <string name="trace_key_color">Barva stopy</string>
     <string name="trace_key_color2">Druhá barva stopy (střídá se po klávesách)</string>
     <string name="passed_text_color2">Druhá barva znaku úspěšného slova</string>
     <string name="outline_passed_color2">Druhá barva obrysu úspěšného slova</string>
@@ -161,7 +161,7 @@
     <string name="styles">Připravené styly</string>
     <string name="key_radius">Zaoblení kláves</string>
     <string name="key_shadow">Jemný stín pod klávesami</string>
-    <string name="swipe_trail">Stopa za prstem při swipe</string>
+    <string name="swipe_trail">Ocas za prstem</string>
     <string name="cancel">Zrušit</string>
 
     <string name="sec_feedback">Odezva</string>
@@ -309,7 +309,7 @@
     <string name="style_pick_first">Nejdřív nahoře vyber profil 1–5</string>
     <string name="style_switch_unsaved">Aktuální profil má neuložené změny. Opravdu chceš profil změnit bez uložení?</string>
     <string name="downgrade_done">Downgrade dokončen!</string>
-    <string name="trail_color2">Druhá barva čáry</string>
+    <string name="trail_color2">Druhá barva ocasu</string>
     <string name="glow_color2">Druhá barva animace po úspěšném tahu</string>
     <string name="tap_text_color2">Druhá barva znaku po klepnutí</string>
     <string name="outline_tap_color2">Druhá barva obrysu po klepnutí</string>
@@ -354,7 +354,7 @@
     <string name="hint_color">Barva nápovědy</string>
     <string name="hint_size">Velikost nápovědy</string>
     <string name="tap_effect_orbit">Obvod</string>
-    <string name="trail_style_label">Vzhled čáry</string>
+    <string name="trail_style_label">Vzhled ocasu</string>
     <string name="trail_style_line">Čára</string>
     <string name="trail_style_fire">Oheň</string>
     <string name="tap_effect_pop">Výbuch</string>
@@ -376,7 +376,7 @@
     <string name="paint_color2">Barva 2</string>
     <string name="paint_color3">Barva 3</string>
     <string name="notice_ok">OK</string>
-    <string name="trail_color">Barva čáry</string>
+    <string name="trail_color">Barva ocasu</string>
     <string name="text_color2">Druhá barva znaků</string>
     <string name="label_pos">Pozice hlavního znaku na klávese</string>
     <string name="label_adjust">Nastavit pozici znaku</string>
@@ -402,7 +402,7 @@
     <string name="cat_layout">Velikosti a pozice</string>
     <string name="cat_colors">Barvy</string>
     <string name="cat_tap_anim">Po klepnutí</string>
-    <string name="cat_swipe">4. Swipe</string>
+    <string name="cat_swipe">Swipe</string>
     <string name="cat_keys">5. Konfigurace klávesnice</string>
     <string name="cat_waiting">Waiting</string>
     <string name="cat_colors_1">I. Základní barvy</string>
@@ -411,19 +411,16 @@
     <string name="cat_tap_1">I. Výběr animace</string>
     <string name="cat_tap_2">II. Barva znaku a obrysu</string>
     <string name="cat_tap_3">III. Druhé barvy</string>
-    <string name="cat_swipe_1">I. Čára, stopa a animace</string>
-    <string name="cat_swipe_2">II. Druhá barva čáry a stopa</string>
-    <string name="cat_swipe_3">III. Animace po úspěšném tahu</string>
     <string name="cat_keys_hint">Klik na klávesu = úprava písmenka, podržení a tažení = nabídka znaků nebo makro.</string>
     <string name="sec_layout_dims">Rozměry</string>
     <string name="sec_layout_pos">Poloha</string>
     <string name="trail_style_dashed">Čárkovaná</string>
     <string name="trail_style_pixel">Pixelová</string>
-    <string name="trail_width">Šířka čáry</string>
+    <string name="trail_width">Šířka ocasu</string>
     <string name="font_system">Systémové</string>
     <string name="key_font_label">Písmo</string>
     <string name="waiting_key_width">Šířka samostatné klávesy</string>
-    <string name="trail_kind">Stopa</string>
+    <string name="trail_kind">Vzhled stopy</string>
     <string name="trail_kind_classic">Klasická</string>
     <string name="trail_kind_lift">Zdvih</string>
     <string name="trail_kind_press">Zamáčknutí</string>
@@ -469,10 +466,10 @@
     <string name="tip_neon_color">Barva animace po klepnutí.</string>
     <string name="tip_tap_text">Barva znaku po klepnutí. Po chvíli vybledne.</string>
     <string name="tip_outline_tap">Barva obrysu klávesy po klepnutí.</string>
-    <string name="tip_swipe_trail">Stopa za prstem při psaní tahem.</string>
-    <string name="tip_trail_style">Vzhled stopy: čára, čárkovaná, oheň nebo pixely.</string>
-    <string name="tip_trail_color">Barva stopy za prstem.</string>
-    <string name="tip_trail_width">Tloušťka stopy.</string>
+    <string name="tip_swipe_trail">Čára, která jede za prstem při psaní tahem.</string>
+    <string name="tip_trail_style">Vzhled ocasu: čára, čárkovaná, vlnitá, pixely nebo oheň.</string>
+    <string name="tip_trail_color">Barva ocasu za prstem.</string>
+    <string name="tip_trail_width">Tloušťka ocasu.</string>
     <string name="tip_swipe_glow">Po tahu se písmena napsaného slova rozsvítí.</string>
     <string name="tip_glow_style">Animace písmen slova po tahu.</string>
     <string name="tip_glow_color">Barva animace slova po tahu.</string>
@@ -554,7 +551,7 @@
     <string name="swipe_help_word2">přerušit</string>
     <string name="swipe_help_word_label">Slovo:</string>
     <string name="swipe_help_swiping">Táhni prstem z písmene na písmeno.</string>
-    <string name="swipe_help_held">Tady chvilku počkej: písmeno má háček nebo čárku.</string>
+    <string name="swipe_help_held">Počkej na „%1$s“, ať z něj bude „%2$s“…</string>
     <string name="swipe_help_written">Po zvednutí prstu se slovo napíše i s diakritikou.</string>
     <string name="swipe_help_erase_intro">Polož prst na ⌫ a táhni dovnitř klávesnice. Čím dál dojedeš, tím rychleji se maže. Když to přeženeš, táhni zpátky a text se vrátí.</string>
     <string name="swipe_help_erasing">Klávesa se natahuje a text mizí čím dál rychleji.</string>
@@ -625,7 +622,7 @@
     <string name="voice_model_no_browser">Nenašel se prohlížeč</string>
     <string name="voice_choose">Diktování je vypnuté. Vyber, čím chceš diktovat.</string>
     <string name="voice_model_missing">Chybí offline model. Stáhni ho a načti.</string>
-    <string name="trail_kind_hint">Co dělají klávesy projeté tahem (platí vždy jedna volba). Klasická: jen se obarví. Zdvih: nadzvednou se a pak klesnou. Zamáčknutí: zapadnou. Vlna: za prstem se přelévá hrb. Domino: po puštění prstu poskočí v pořadí tahu.</string>
+    <string name="trail_kind_hint">Co dělají klávesy projeté tahem (platí vždy jedna volba). Bez vzhledu: nic se nezvýrazní. Klasická: jen se obarví. Zdvih: nadzvednou se a pak klesnou. Zamáčknutí: zapadnou. Vlna: za prstem se přelévá hrb. Domino: po puštění prstu poskočí v pořadí tahu.</string>
     <string name="waiting_digit_outline">Obrys čísel</string>
     <string name="waiting_digit_outline_hint">Číslice mají tenký obrys, i když je obrys znaků vypnutý.</string>
     <string name="waiting_digit_outline_color">Barva obrysu čísel</string>
@@ -727,4 +724,21 @@
     <string name="dict_help_prev_tap">Klepni kamkoliv do slova, které chceš přidat, nebo na jeho konec.</string>
     <string name="dict_help_prev_under">Slovo se podtrhne.</string>
     <string name="dict_help_prev_done">Slovo je ve slovníku.</string>
+    <string name="swipe_help_got">Z „%1$s“ je „%2$s“. Teď táhni dál.</string>
+    <string name="swipe_part_tail">Ocas</string>
+    <string name="swipe_part_trace">Stopa</string>
+    <string name="swipe_part_word">Úspěšné slovo</string>
+    <string name="swipe_tail_1">I. Vzhled ocasu</string>
+    <string name="swipe_tail_2">II. Druhá barva</string>
+    <string name="swipe_tail_3">III. Délka</string>
+    <string name="swipe_trace_1">I. Vzhled a barva</string>
+    <string name="swipe_trace_2">II. Obrys, znak a druhá barva</string>
+    <string name="swipe_trace_3">III. Druhé barvy obrysu a znaku</string>
+    <string name="swipe_word_1">I. Animace a barva</string>
+    <string name="swipe_word_2">II. Obrys, znak a druhá barva</string>
+    <string name="swipe_word_3">III. Druhé barvy obrysu a znaku</string>
+    <string name="trail_length">Délka ocasu</string>
+    <string name="trail_style_wavy">Vlnitá</string>
+    <string name="trail_kind_off">Bez vzhledu</string>
+    <string name="word_anim_hint">Co se stane po úspěšně napsaném slově. Bez animace: nic. Neon: klávesy slova se postupně rozsvítí. Výplň: klávesy se zaplní barvou. Text: písmena vyletí z kláves a nad klávesnicí složí slovo. Otočení písmen: písmena na klávesách se otočí.</string>
 </resources>
