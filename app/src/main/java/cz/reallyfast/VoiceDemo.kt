@@ -6,7 +6,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
@@ -189,11 +188,7 @@ internal fun VoiceActivity.showVoiceHelp() {
         .setNeutralButton(R.string.macro_help_replay, null)
         .setNegativeButton(R.string.macro_help_close, null)
         .show()
-    dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
-        setColor(0xFF1B1B1F.toInt())
-        cornerRadius = dp(16f).toFloat()
-        setStroke(dp(2f), HELP_YELLOW)
-    })
+    frameDialog(dialog, HELP_YELLOW)
     var page = 0
     fun show() {
         val animated = page == 1

@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Outline
-import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
@@ -101,10 +100,7 @@ private fun AppearanceActivity.showEffectDialog(values: List<String>, labels: Li
         .setView(holder)
         .setPositiveButton(R.string.macro_help_finish, null)
         .show()
-    dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
-        setColor(0xFF1B1B1F.toInt())
-        cornerRadius = dp(16f).toFloat()
-    })
+    frameDialog(dialog)
     // Zbytek obrazovky ztmavit.
     dialog.window?.setDimAmount(0.8f)
     // Seznam se posune tak, aby u vybrane polozky byly videt i predchozi a nasledujici.

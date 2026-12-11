@@ -479,9 +479,8 @@ class MacrosActivity : SubScreen() {
                     .show()
             }
         }
-        val shown = dialog.show()
-        // Vlastni obsluha Ulozit: pri neuspechu zustane dialog otevreny a napsany text se neztrati.
-        shown.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        // Pri neuspechu zustane dialog otevreny a napsany text se neztrati.
+        dialog.showChecked(secure = false) { shown ->
             // Jadro vrati id ulozeneho makra (0 = neulozeno), obrazek se priradi primo jemu.
             val id = RustBridge.saveMacro(
                 existing?.id ?: 0, name.text.toString(), body.text.toString(), shortcut.text.toString(),

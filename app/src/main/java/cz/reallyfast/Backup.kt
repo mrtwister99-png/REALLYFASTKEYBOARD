@@ -155,11 +155,6 @@ class BackupActivity : SubScreen() {
         return col
     }
 
-    private fun secure(dialog: AlertDialog) {
-        // Heslo a slova nesmi do snimku obrazovky ani do nahledu aplikaci.
-        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-    }
-
     /** Pole, do ktereho se klavesnice nic neuci a nenabizi navrhy. */
     private fun quietField(hint: String): android.widget.EditText = input(hint, multiLine = true).apply {
         inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
@@ -291,16 +286,13 @@ class BackupActivity : SubScreen() {
                 verdict.setTextColor(color)
             }
         })
-        val dlg = AlertDialog.Builder(this)
+        AlertDialog.Builder(this)
             .setTitle(R.string.backup_seal_title)
             .setMessage(R.string.backup_seal_info)
             .setView(dialogColumn(withEye(p1), bar, verdict, withEye(p2)))
             .setPositiveButton(R.string.backup_seal_yes, null)
             .setNegativeButton(R.string.cancel, null)
-            .create()
-        secure(dlg)
-        dlg.setOnShowListener {
-            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            .showChecked(secure = true) { dlg ->
                 val a = p1.text.toString().toCharArray()
                 val b = p2.text.toString().toCharArray()
                 when {
@@ -313,8 +305,6 @@ class BackupActivity : SubScreen() {
                     }
                 }
             }
-        }
-        dlg.show()
     }
 
     // ------------------------------------------------------------------ 12 slov
@@ -345,26 +335,21 @@ class BackupActivity : SubScreen() {
                 confirmDanger(getString(R.string.words_new_confirm), getString(R.string.words_new)) { showWords(newEntropy(), known = false, next = next) }
             }
         }
-        val dlg = builder.create()
-        secure(dlg)
-        dlg.show()
+        builder.showSecure()
     }
 
     /** Overeni, ze jsou slova opravdu opsana: tri nahodne vybrana. */
     private fun checkWords(entropy: ByteArray, words: List<String>, known: Boolean, next: (ByteArray) -> Unit) {
         val asked = words.indices.shuffled(java.security.SecureRandom()).take(3).sorted()
         val fields = asked.map { quietField(getString(R.string.words_number, it + 1)) }
-        val dlg = AlertDialog.Builder(this)
+        AlertDialog.Builder(this)
             .setTitle(R.string.words_check)
             .setView(dialogColumn(*fields.toTypedArray()))
             .setPositiveButton(R.string.backup_continue, null)
             .setNeutralButton(R.string.words_back) { _, _ -> showWords(entropy, known, next) }
             .setNegativeButton(R.string.cancel, null)
             .setCancelable(false)
-            .create()
-        secure(dlg)
-        dlg.setOnShowListener {
-            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            .showChecked(secure = true) { dlg ->
                 val right = asked.indices.all { RecoveryWords.split(fields[it].text.toString()) == listOf(words[asked[it]]) }
                 if (!right) {
                     Toast.makeText(this, R.string.words_wrong, Toast.LENGTH_SHORT).show()
@@ -375,8 +360,6 @@ class BackupActivity : SubScreen() {
                     next(entropy)
                 }
             }
-        }
-        dlg.show()
     }
 
     // ------------------------------------------------------------------ obnova
@@ -397,19 +380,7 @@ class BackupActivity : SubScreen() {
                 if (rest == null) Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
                 else confirmRestore(rest)
             }
-            .create()
-        if (canUseWords) {
-            val other = label(getString(if (byWords) R.string.unlock_by_password else R.string.unlock_by_words), 14f, accent)
-            other.setPadding(0, dp(10f), 0, dp(6f))
-            other.setOnClickListener {
-                dlg.dismiss()
-                askUnlock(json, !byWords)
-            }
-            column.addView(other, rowParams())
-        }
-        secure(dlg)
-        dlg.setOnShowListener {
-            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            .showChecked(secure = true) { dlg ->
                 if (byWords) {
                     val entropy = RecoveryWords.decode(RecoveryWords.split(entry.text.toString()), RecoveryWords.load(this))
                     if (entropy == null) {
@@ -428,8 +399,15 @@ class BackupActivity : SubScreen() {
                     }) { opened(dlg, it ?: SealedBackup.Opened.Damaged, null) }
                 }
             }
+        if (canUseWords) {
+            val other = label(getString(if (byWords) R.string.unlock_by_password else R.string.unlock_by_words), 14f, accent)
+            other.setPadding(0, dp(10f), 0, dp(6f))
+            other.setOnClickListener {
+                dlg.dismiss()
+                askUnlock(json, !byWords)
+            }
+            column.addView(other, rowParams())
         }
-        dlg.show()
     }
 
     private fun opened(dlg: AlertDialog, result: SealedBackup.Opened, entropy: ByteArray?) {

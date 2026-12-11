@@ -3,3 +3,6 @@
 *.so binary
 *.bin binary
 *.jar binary
+
+# Cizi knihovna prevzata do repozitare: nepocita se do jazyku projektu na GitHubu.
+app/src/main/cpp/whisper.cpp/** linguist-vendored

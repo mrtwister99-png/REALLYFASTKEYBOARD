@@ -1,0 +1,132 @@
+package cz.reallyfast
+
+import android.view.View
+import kotlin.random.Random
+
+// Nahodny styl (tlacitko s kostkou).
+// Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
+
+/** Uplne nahodny styl: barvy, tvary klaves a efekty se vylosuji; citelnost textu se hlida jen minimalne. */
+/**
+ * Cisty nahodny styl: vzdy nova zakladni paleta (s citelnym textem), efekty a jejich barvy; k tomu nahodny pocet
+ * (jedna az vsechny) skupin uprav navic: vsechny barvy (i z Waiting), druhe barvy s nahodnym smerem prechodu, cisla, obrysy, barvy po klepnuti a po tahu.
+ * Co nevyjde, se vrati na vychozi (prazdne / top), aby po predchozim stylu nic nezustalo.
+ */
+internal fun AppearanceActivity.randomStyle() {
+    val r = java.util.Random()
+    fun hex(): String = hex(r.nextInt(0x1000000))
+    fun hsv(v0: Float, v1: Float): String {
+        val c = android.graphics.Color.HSVToColor(floatArrayOf(r.nextFloat() * 360f, 0.45f + r.nextFloat() * 0.55f, v0 + r.nextFloat() * (v1 - v0)))
+        return hex(c)
+    }
+    fun <T> pick(vararg v: T): T = v[r.nextInt(v.size)]
+    fun int(lo: Int, hi: Int): Int = lo + r.nextInt(hi - lo + 1)
+    fun dir(): String = pick("top", "bottom", "left", "right")
+    fun rb(c: String): String = if (r.nextInt(8) == 0) "rainbow" else c
+    val bgc = hex()
+    val keyc = hex()
+    // Polovina nahodnych stylu je bez vyplne klaves, pak se text ladi proti pozadi.
+    val filled = r.nextBoolean()
+    val keyLight = Theme.luminance(Theme.parse(if (filled) keyc else bgc, 0xFF000000.toInt())) > 0.5f
+    // Text citelny na klavese: na svetle klavese tmavy, na tmave svetly.
+    fun readable(): String = if (keyLight) hsv(0.05f, 0.35f) else hsv(0.75f, 1f)
+    val m = LinkedHashMap<String, Any>()
+    for (k in listOf(
+        "key_color2", "text_color2", "background_color2", "digit_key_color2", "digit_text_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2",
+        "neon_color2", "trail_color2", "glow_color2", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2",
+        "hover_text_color", "passed_text_color", "outline_hover_color", "outline_passed_color",
+ "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
+        "popup_color", "alts_color", "hint_color", "digit_key_color", "digit_text_color", "char_outline_color", "digit_char_outline_color",
+        "tap_hint_color", "trace_hint_color", "passed_hint_color",
+    )) m[k] = ""
+    // Waiting: zpusob druhych barev a obrys znaku se vrati na vychozi, pripadne se nize vylosuji znovu.
+    m["color2_rest"] = "grad"
+    m["color2_tap"] = "grad"
+    m["color2_swipe"] = "next"
+    m["color2_done"] = "next"
+    m["char_outline"] = false
+    m["digit_char_outline"] = false
+    m["swipe_glow"] = true
+    for (k in listOf("bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir")) m[k] = "top"
+    m["theme"] = "custom"
+    m["accent_color"] = hex()
+    m["custom_background"] = bgc
+    m["custom_key"] = if (filled) keyc else ""
+    m["custom_text"] = readable()
+    m["key_glow"] = true
+    m["tap_effect"] = pick("neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma")
+    m["neon_color"] = hex()
+    for (i in 1..6) m["paint_color$i"] = hex()
+    m["glow_style"] = pick("neon", "paint", "ghost", "flip")
+    m["glow_color"] = hex()
+    m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy")
+    m["trail_color"] = hex()
+    // Kazda uprava zvlast (kazda druha barva i kazdy smer prechodu); sance na zarazeni je nahodna: od jedne po vsechny.
+    val items = ArrayList<() -> Unit>()
+    // Rozlozeni (velikosti, mezery, zaobleni, cislicova rada, oddelovac) se nenahodi: zustava podle uzivatele.
+    items.add { m["key_shadow"] = r.nextBoolean() }
+    items.add { m["special_outline"] = r.nextBoolean() }
+    items.add { m["paint_more"] = r.nextBoolean() }
+    items.add { m["outline_width_dp"] = int(1, 6) }
+    items.add { m["popup_color"] = hex() }
+    items.add { m["alts_color"] = hex() }
+    items.add { m["hint_color"] = readable() }
+    items.add { m["digit_key_color"] = hex() }
+    items.add { m["digit_text_color"] = readable() }
+    items.add { m["char_outline"] = true; m["char_outline_color"] = hex() }
+    items.add { m["color2_rest"] = pick("grad", "next") }
+    items.add { m["color2_tap"] = pick("grad", "next") }
+    items.add { m["color2_swipe"] = pick("grad", "next") }
+    items.add { m["color2_done"] = pick("grad", "next") }
+    items.add { m["key_color2"] = rb(hex()); m["key_grad_dir"] = dir() }
+    items.add { m["text_color2"] = rb(readable()); m["text_grad_dir"] = dir() }
+    items.add { m["background_color2"] = rb(hex()); m["bg_grad_dir"] = dir() }
+    items.add { m["digit_key_color2"] = rb(hex()); m["digit_key_grad_dir"] = dir() }
+    items.add { m["digit_text_color2"] = rb(readable()); m["digit_text_grad_dir"] = dir() }
+    items.add { m["outline_color"] = hex(); m["outline_grad_dir"] = dir() }
+    items.add { m["outline_color"] = hex(); m["outline_color2"] = rb(hex()); m["outline_grad_dir"] = dir() }
+    items.add { m["neon_color2"] = rb(hex()) }
+    items.add { m["tap_text_color"] = hex() }
+    items.add { m["tap_text_color2"] = hex() }
+    items.add { m["outline_tap_color"] = hex() }
+    items.add { m["outline_tap_color2"] = hex() }
+    items.add { m["trace_text_color"] = hex() }      
+    items.add { m["passed_text_color"] = hex() }
+    items.add { m["trace_key_color"] = hex() }
+    items.add { m["trace_key_color2"] = hex() }
+    items.add { m["trace_outline_color"] = hex() }
+    items.add { m["trace_outline_color2"] = hex() }
+   items.add { m["trace_text_color2"] = hex() }
+    items.add { m["passed_text_color2"] = hex() }
+    items.add { m["outline_passed_color2"] = hex() }
+     // outline_hover smazano - uz se nepouziva, outline_passed uz je v seznamu o radek niz.
+    items.add { m["outline_passed_color"] = hex() }
+    items.add { m["glow_color2"] = hex() }
+    items.add { m["trail_color2"] = hex() }
+    val chance = r.nextFloat()
+    var any = false
+    for (it in items) if (r.nextFloat() < chance) {
+        it()
+        any = true
+    }
+    if (!any) items[r.nextInt(items.size)]()
+    // Tichy zapis: bez onSettingUpdated, aby se nespustila zadna ukazka ani ztlumeni klaves, dokud neni vse nastavene.
+    val j = RustBridge.settings.edit()
+    for ((k, v) in m) j.put(k, v)
+    RustBridge.setSettings(j)
+}
+
+/** Ikona se zatrese (rychle kyvani doleva a doprava, utlumene). */
+internal fun AppearanceActivity.shakeIcon(v: View) {
+    android.animation.ObjectAnimator.ofFloat(v, View.ROTATION, 0f, -22f, 22f, -17f, 17f, -10f, 10f, -4f, 0f).setDuration(480L).start()
+}
+
+/** Po nahodnem stylu se rozbehne jedna ukazka (opakovana v kategoriich animaci, jinak slovo) bez ztlumeni klaves. */
+internal fun AppearanceActivity.afterRandomDemo() {
+    if (explicitTest() || adjusting || !previewOpen) return
+    if (loopWanted()) {
+        restartLoop(200L)
+    } else {
+        preview.demoNeon(demoWord())
+    }
+}

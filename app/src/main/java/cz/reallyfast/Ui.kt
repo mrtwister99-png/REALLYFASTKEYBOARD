@@ -42,7 +42,7 @@ abstract class BaseScreen : Activity() {
     private val chevrons = ArrayList<ChevronView>()
 
     /** Duta sipka s vyplni. */
-    protected fun chevron(pointsRight: Boolean, sizeDp: Float, outline: Int = dim, back: Boolean = false): ChevronView {
+    internal fun chevron(pointsRight: Boolean, sizeDp: Float, outline: Int = dim, back: Boolean = false): ChevronView {
         val c = ChevronView(this, pointsRight, outline, back)
         c.layoutParams = ViewGroup.LayoutParams(dp(sizeDp), dp(sizeDp))
         chevrons.add(c)
@@ -179,7 +179,7 @@ abstract class BaseScreen : Activity() {
     }
 
     /** Zpetna sipka: vyplni se cervene zleva doprava, vystreli doleva za okraj obrazovky a pak se provede `action`. */
-    protected fun playBack(arrow: ChevronView, action: () -> Unit) {
+    internal fun playBack(arrow: ChevronView, action: () -> Unit) {
         val loc = IntArray(2)
         arrow.getLocationOnScreen(loc)
         arrow.play(ChevronView.RED, false, -(loc[0] + arrow.width + dp(24f)).toFloat(), action)

@@ -482,7 +482,7 @@ abstract class SettingsScreen : BaseScreen() {
      * Rozbaleni a sbaleni vyberu meni vysku obsahu; radek `anchor` nesmi pri tom ujet po obrazovce
      * (jinak by se po vyberu polozky obsah posunul o tolik, o kolik se seznam zkratil).
      */
-    protected fun keepInPlace(anchor: View, change: () -> Unit) {
+    internal fun keepInPlace(anchor: View, change: () -> Unit) {
         var p = anchor.parent
         while (p != null && p !is ScrollView) p = p.parent
         val sv: ScrollView? = p

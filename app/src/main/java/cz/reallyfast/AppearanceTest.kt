@@ -1,0 +1,136 @@
+package cz.reallyfast
+
+import android.os.SystemClock
+import android.view.View
+import android.view.animation.AccelerateInterpolator
+import cz.reallyfast.AppearanceActivity.Companion.CAT_EXTRA
+import cz.reallyfast.AppearanceActivity.Companion.CAT_KEYS
+import cz.reallyfast.AppearanceActivity.Companion.CAT_SWIPE
+import cz.reallyfast.AppearanceActivity.Companion.CAT_TAP
+import cz.reallyfast.AppearanceActivity.Companion.TEST_WORDS
+import cz.reallyfast.AppearanceActivity.Companion.USER_IDLE_MS
+import kotlin.random.Random
+
+// Zkusebni psani v nahledu a opakovana ukazka animaci.
+// Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
+
+/** Vyber klavesy v nahledu funguje porad, jen ne v zkusebnim rezimu a pri nastavovani napovedy. */
+internal fun AppearanceActivity.applyPickMode() {
+    preview.onKeyPick = if (!testMode && !adjusting) { key -> onPick(key) } else null
+}
+
+internal fun AppearanceActivity.applyTestButton() {
+    testButton.visibility = if (expandedCat == CAT_KEYS && !adjusting) View.VISIBLE else View.GONE
+}
+
+/** Mimo kategorii Klavesy (a mimo prave upravovane polozky) je nahled v zkusebnim rezimu: jde na nem psat. */
+internal fun AppearanceActivity.autoTestIfNeeded() {
+    if (leaving || adjusting || editor != null) return
+    // Bez otevrene kategorie (hned po vstupu) i v kategoriich 0-4 jde na nahledu psat.
+    if (expandedCat < CAT_KEYS || expandedCat == CAT_EXTRA) {
+        if (!testMode) {
+            startTest()
+            autoTest = testMode
+        }
+    } else if (autoTest && testMode) {
+        stopTest()
+    }
+    applyTestButton()
+    restartLoop(900L)
+}
+
+internal fun AppearanceActivity.explicitTest() = testMode && !autoTest
+
+internal fun AppearanceActivity.userTouched() {
+    lastTouchAt = SystemClock.uptimeMillis()
+    ui.removeCallbacks(loopRun)
+    // Po dopsani (3 s bez doteku) se ukazka znovu rozbehne.
+    restartLoop(USER_IDLE_MS)
+}
+
+/** Ukazka bezi dokola jen v kategoriich animaci, kdyz je nahled otevreny a nic jineho se nedeje. */
+internal fun AppearanceActivity.loopWanted(): Boolean =
+    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE) && previewOpen && !leaving && !adjusting && editor == null && !explicitTest() && !imeVisible
+
+/** Dve slova za sebou dokola: TOM a ahoj (98 %), jednou za cas NEČUM (2 %). */
+internal fun AppearanceActivity.loopWord(): String {
+    if (Random.nextInt(100) < 2) return "NE\u010cUM"
+    return if (loopIdx++ % 2 == 0) "TOM" else "ahoj"
+}
+
+/** Slovo ukazky swipu: ahoj, jednou ze sta (1 %) NECUM. */
+internal fun AppearanceActivity.swipeWord(): String = if (Random.nextInt(100) < 1) "NE\u010cUM" else "ahoj"
+
+internal fun AppearanceActivity.runLoopStep() {
+    if (!loopWanted()) return
+    val idle = SystemClock.uptimeMillis() - lastTouchAt
+    if (idle < USER_IDLE_MS) {
+        ui.postDelayed(loopRun, USER_IDLE_MS - idle + 50L)
+        return
+    }
+    // Dalsi kolo az po dobehnuti vsech animaci.
+    val again = { restartLoop(200L) }
+    if (expandedCat == CAT_TAP) preview.demoFingerTap(loopWord(), again) else preview.demoFingerSwipe(swipeWord(), again)
+}
+
+internal fun AppearanceActivity.startTest() {
+    if (adjusting) return
+    currentBubble?.hide(immediate = true)
+    cancelSwap()
+    testMode = true
+    clearTestRow()
+    // Swipe se dekoduje jen v pismenech.
+    if (shownMode != KeyboardView.MODE_LETTERS) {
+        shownMode = KeyboardView.MODE_LETTERS
+        preview.setMode(KeyboardView.MODE_LETTERS)
+    }
+    preview.listener = testListener
+    applyImeLayout()
+    preview.swipeAllowed = true
+    // Zapne zkusebni rezim a zaregistruje geometrii nahledu pro swipe decoder.
+    preview.previewTouch = true
+    applyPickMode()
+    testButton.text = getString(R.string.preview_back)
+    paintPills()
+}
+
+internal fun AppearanceActivity.stopTest() {
+    testMode = false
+    autoTest = false
+    applyImeLayout()
+    preview.previewTouch = false
+    preview.swipeAllowed = false
+    preview.listener = null
+    preview.shiftState = KeyboardView.SHIFT_OFF
+    clearTestRow()
+    applyPickMode()
+    testButton.text = getString(R.string.preview_test)
+    paintPills()
+}
+
+/** Pridani textu do zkusebniho pole (poslednich ~300 znaku). */
+internal fun AppearanceActivity.testAppend(t: String) {
+    // Predchozi tri slova uz odjizdeji: nove pismeno zacina na prazdnem radku.
+    if (testLeaving) clearTestRow()
+    testTyped.append(t)
+    if (testTyped.length > 300) testTyped.delete(0, testTyped.length - 300)
+    testView.text = testTyped.toString()
+    // Po dokonceni tretiho slova (nasleduje mezera) vsechna odjedou doprava za okraj.
+    if (testTyped.endsWith(" ") && testTyped.trim().split(Regex("\\s+")).size >= TEST_WORDS) {
+        testLeaving = true
+        testView.animate().translationX(captionRow.width.toFloat()).alpha(0f)
+            .setStartDelay(350L).setDuration(450L).setInterpolator(AccelerateInterpolator())
+            .withEndAction { clearTestRow() }.start()
+    }
+}
+
+/** Vyprazdni radek zkusebniho psani a vrati ho na misto. */
+internal fun AppearanceActivity.clearTestRow() {
+    testLeaving = false
+    testView.animate().setListener(null)
+    testView.animate().cancel()
+    testView.translationX = 0f
+    testView.alpha = 1f
+    testTyped.setLength(0)
+    testView.text = ""
+}

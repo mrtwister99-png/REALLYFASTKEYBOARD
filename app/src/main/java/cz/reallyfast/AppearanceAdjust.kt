@@ -1,0 +1,203 @@
+package cz.reallyfast
+
+import android.view.View
+import android.widget.LinearLayout
+import kotlin.math.roundToInt
+
+// Nastavovani polohy znaku a napovedy a vysky radku nad nahledem.
+// Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
+
+/** Zapne nastavovani polohy napovedy, nebo (`label`) polohy hlavniho znaku na klavese. */
+internal fun AppearanceActivity.startAdjust(label: Boolean) {
+    if (adjusting) return
+    if (testMode) stopTest()
+    currentBubble?.hide(immediate = true)
+    cancelSwap()
+    adjusting = true
+    adjLabel = label
+    saving = false
+    applyPickMode()
+    if (shownMode != KeyboardView.MODE_LETTERS) {
+        shownMode = KeyboardView.MODE_LETTERS
+        preview.setMode(KeyboardView.MODE_LETTERS)
+    }
+    val s = RustBridge.settings
+    hintPad.linear = label
+    if (label) {
+        adjX = s.keyLabelX
+        adjY = s.keyLabelY
+        hintPad.setHint(adjX, adjY)
+        preview.setLabelOverride(adjX, adjY)
+    } else {
+        adjX = s.keyHintX
+        adjY = s.keyHintY
+        preview.hintFocus = true
+        refreshHintRange()
+    }
+    testButton.visibility = View.GONE
+    testView.visibility = View.INVISIBLE
+    (if (label) labelAdjustButton else hintAdjustButton)?.text = getString(R.string.cancel)
+    hintPanel.visibility = View.VISIBLE
+    // Tlacitko Ulozit pritece zprava zpoza okraje obrazovky.
+    hintSave.animate().cancel()
+    hintSave.translationX = resources.displayMetrics.widthPixels.toFloat()
+    hintSave.animate().translationX(0f).setDuration(250).start()
+    paintPills()
+}
+
+/**
+ * Volne misto nad prvni radou (rady posunute dolu) se v nahledu prekryje s tim, co je nad nim (stejne jako na skutecne
+ * klavesnici s listou navrhu), aby radek nahledu nebyl zbytecne vysoky. V uprave radku plati prave nastavovana vyska listy.
+ */
+internal fun AppearanceActivity.applyPreviewOverlap() {
+    val barDp = if (adjusting && adjRows) adjBarDp else RustBridge.settings.barHeightDp
+    val eff = minOf(preview.topGap(), (barDp * resources.displayMetrics.density).toInt()).coerceAtLeast(0)
+    preview.skipTopPx = eff
+    val lp = preview.layoutParams as? LinearLayout.LayoutParams ?: return
+    if (lp.topMargin != -eff) {
+        lp.topMargin = -eff
+        preview.layoutParams = lp
+    } else {
+        preview.invalidate()
+    }
+}
+
+/** Zamkne / odemkne radu (od spodni rady): zapise se hned, aby rozlozeni v nahledu respektovalo zamek. */
+internal fun AppearanceActivity.setRowLock(row: Int, on: Boolean) {
+    val locks = RustBridge.settings.rowLocks
+    if (row !in locks.indices) return
+    locks[row] = on
+    writeRowLocks(locks)
+    preview.reloadLayout()
+}
+
+internal fun AppearanceActivity.writeRowLocks(locks: BooleanArray) {
+    val arr = org.json.JSONArray()
+    for (v in locks) arr.put(v)
+    val j = RustBridge.settings.edit()
+    j.put("row_locks", arr)
+    RustBridge.setSettings(j)
+}
+
+/** Zapne upravu vysky radku: ztmavena klavesnice bez pismen, u kazde rady sipka, tah posouva celou radu. */
+internal fun AppearanceActivity.startRowEdit() {
+    if (adjusting) return
+    if (testMode) stopTest()
+    currentBubble?.hide(immediate = true)
+    cancelSwap()
+    adjusting = true
+    adjLabel = false
+    adjRows = true
+    saving = false
+    applyPickMode()
+    if (shownMode != KeyboardView.MODE_LETTERS) {
+        shownMode = KeyboardView.MODE_LETTERS
+        preview.setMode(KeyboardView.MODE_LETTERS)
+    }
+    adjOffsets = RustBridge.settings.rowOffsets
+    origLocks = RustBridge.settings.rowLocks
+    rowsSaved = false
+    preview.editOffsets = adjOffsets.copyOf()
+    preview.onRowEdited = { adjOffsets = it }
+    preview.onRowLock = { row, on -> setRowLock(row, on) }
+    preview.rowEditMode = true
+    testButton.visibility = View.GONE
+    testView.visibility = View.INVISIBLE
+    rowEditButton?.text = getString(R.string.cancel)
+    hintPad.visibility = View.GONE
+    // Napoveda je nad nahledem (misto popisku), panel zustane jen pro tlacitko Ulozit.
+    captionView.visibility = View.GONE
+    testView.visibility = View.GONE
+    rowHint.visibility = View.VISIBLE
+    hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(64f) }
+    adjBarDp = RustBridge.settings.barHeightDp
+    barEdit.barDp = adjBarDp
+    barEdit.visibility = View.VISIBLE
+    applyPreviewOverlap()
+    hintPanel.visibility = View.VISIBLE
+    hintSave.animate().cancel()
+    hintSave.translationX = resources.displayMetrics.widthPixels.toFloat()
+    hintSave.animate().translationX(0f).setDuration(250).start()
+    paintPills()
+}
+
+/**
+ * Prenastavi ovladac na rozsah polohy napovedy pro soucasne mezery a zasadi do nej ulozenou
+ * hodnotu (pri zmene mezer behem nastavovani se hodnota ohrani novym rozsahem).
+ */
+internal fun AppearanceActivity.refreshHintRange() {
+    val r = hintRange
+    if (!preview.hintRange(r)) {
+        r[0] = -0.5f
+        r[1] = 1.5f
+        r[2] = -0.5f
+        r[3] = 1.5f
+    }
+    hintPad.setRange(r[0], r[1], r[2], r[3])
+    adjX = adjX.coerceIn(r[0], r[1])
+    adjY = adjY.coerceIn(r[2], r[3])
+    hintPad.setHint(adjX, adjY)
+    preview.setHintOverride(adjX, adjY)
+}
+
+/** Ukonci rezim nastavovani (pri ulozeni jsou hodnoty zapsane uz predtim). */
+internal fun AppearanceActivity.finishAdjust() {
+    if (!adjusting) return
+    adjusting = false
+    saving = false
+    hintSave.animate().cancel()
+    hintSave.translationX = 0f
+    hintPanel.visibility = View.GONE
+    if (adjRows) {
+        adjRows = false
+        // Zrusit: zamky se vrati, jak byly pred upravou.
+        if (!rowsSaved && !RustBridge.settings.rowLocks.contentEquals(origLocks)) writeRowLocks(origLocks)
+        preview.onRowLock = null
+        preview.rowEditMode = false
+        preview.editOffsets = null
+        preview.onRowEdited = null
+        hintPad.visibility = View.VISIBLE
+        rowHint.visibility = View.GONE
+        captionView.visibility = View.VISIBLE
+        hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(170f) }
+        barEdit.visibility = View.GONE
+        applyPreviewOverlap()
+        rowEditButton?.text = getString(R.string.row_edit)
+    } else if (adjLabel) {
+        preview.clearLabelOverride()
+    } else {
+        preview.hintFocus = false
+        preview.clearHintOverride()
+    }
+    hintPad.linear = false
+    applyTestButton()
+    testView.visibility = View.VISIBLE
+    hintAdjustButton?.text = getString(R.string.hint_adjust)
+    labelAdjustButton?.text = getString(R.string.label_adjust)
+    applyPickMode()
+    // Po uprave se v kategoriich 0-4 nahled vraci do zkusebniho rezimu (jde zase psat).
+    autoTestIfNeeded()
+    paintPills()
+}
+
+internal fun AppearanceActivity.saveAdjust() {
+    if (!adjusting || saving) return
+    saving = true
+    val j = RustBridge.settings.edit()
+    if (adjRows) {
+        val arr = org.json.JSONArray()
+        for (v in adjOffsets) arr.put((v * 1000f).roundToInt() / 1000.0)
+        j.put("row_offsets", arr)
+        j.put("bar_height_dp", adjBarDp)
+        rowsSaved = true
+    } else {
+        j.put(if (adjLabel) "key_label_x" else "key_hint_x", (adjX * 1000f).roundToInt() / 1000.0)
+        j.put(if (adjLabel) "key_label_y" else "key_hint_y", (adjY * 1000f).roundToInt() / 1000.0)
+    }
+    RustBridge.setSettings(j)
+    SaveSound.play(this)
+    // Tlacitko nejdriv odjede doprava za okraj, az pak se obrazovka vrati do normalu.
+    hintSave.animate().cancel()
+    hintSave.animate().translationX(resources.displayMetrics.widthPixels.toFloat()).setDuration(250)
+        .withEndAction { finishAdjust() }.start()
+}

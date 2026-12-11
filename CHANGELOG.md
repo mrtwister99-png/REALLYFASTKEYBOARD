@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.163 – 2026-12-11
+Dokončen refaktoring: obrazovka Vzhled je rozdělená do menších souborů, okna sdílejí společný kód a GitHub už do jazyků projektu nepočítá převzatou knihovnu whisper.cpp.
+
 ## 1.162 – 2026-12-11
 Kreslení klávesnice je rozdělené z KeyboardView.kt do sedmi souborů beze změny chování.
 

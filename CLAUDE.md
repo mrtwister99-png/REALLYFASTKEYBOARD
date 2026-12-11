@@ -29,7 +29,7 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 2. Rust test v `settings.rs` (výchozí hodnota, ořezání, kulatá cesta `from_json`/`to_json`, členství v `STYLE_KEYS`).
 3. `Settings.kt`: přístupová vlastnost (náhradní hodnota musí být stejná jako v Rustu, hlídá to test `kotlin_fallbacks_match_rust_defaults`). `KeyboardView.applyAppearance` / vykreslení, je-li to vzhled.
 4. UI řádek v `AppearanceBuilders.kt` (funkce kategorie a úrovně: `buildFastLevel`, `buildLayout*`, `buildColors*`, `buildTap*`, `buildTail*`, `buildTrace*`, `buildWord*`, `buildCatKeys`, `buildCatWaiting`) nebo v `Typing.kt` / `Voice.kt`;
-   v `onSettingUpdated` případně ukázka v náhledu; `autoColor` v `SettingsScreen.kt`, jde-li o barvu.
+   v `onSettingUpdated` případně ukázka v náhledu (`demoKind` / `demoFor` v `AppearanceSpot.kt`); `autoColor` v `SettingsScreen.kt`, jde-li o barvu.
 5. Řetězce `values` i `values-en`.
 6. Přidat řádek do `docs/settings.md` a větu do `CHANGELOG.md`.
 
