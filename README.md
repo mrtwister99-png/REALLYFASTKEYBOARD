@@ -9,9 +9,8 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.169** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 275 testy Rustu
-a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
-v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
+**Stav:** verze **1.170** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 275 testy Rustu
+a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
 
@@ -30,9 +29,6 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
 | [docs/settings.md](docs/settings.md) | Seznam nastavení (148 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
-| [docs/audit-1.88.md](docs/audit-1.88.md) | Poslední kontrola celé aplikace: co se opravilo a co zbývá |
-| [docs/audit-1.81.md](docs/audit-1.81.md) | Starší audit (1.81) a vyhodnocení cizích recenzí |
-| [docs/roadmap.md](docs/roadmap.md) | Co je zmrazené, plán „pozdní fáze“, šifrování zálohy, autokorekce, diktování offline, galerie |
 | [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí; veřejně na <https://mrtwister99-png.github.io/tomovnice-privacy/> |
 | [docs/licence.md](docs/licence.md) | Licence cizích písem, dat a knihoven a co ještě ověřit před vydáním |
 | [CHANGELOG.md](CHANGELOG.md) | Historie verzí, jedna věta za verzi |
@@ -280,7 +276,5 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Doladit váhy swipe podle reálných tahů.
 - Větší korpus pro trigramy, případně malý neuronový jazykový model.
 - Šifrování osobního slovníku klíčem z Android Keystore.
-- Plán finální podoby (zmrazení vzhledu, pozdní fáze, šifrování zálohy, autokorekce, diktování offline): [docs/roadmap.md](docs/roadmap.md).
 - Jednoruční režim, plovoucí klávesnice, více jazyků.
 - Pro Google Play: vytvořit release keystore (mimo repozitář) a zveřejnit [zásady ochrany soukromí](docs/privacy.md).
-- Výkon: co zbývá, je v [docs/audit-1.88.md](docs/audit-1.88.md) a [docs/roadmap.md](docs/roadmap.md).

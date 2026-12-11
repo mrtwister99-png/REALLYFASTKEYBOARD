@@ -202,9 +202,9 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu čísel; prázdná = jako obrys znaku. | Waiting → Znak |
 | `bg_grad_dir`, `text_grad_dir`, `key_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, znaky a klávesy. | Waiting → Začátek přechodu |
 
-## Finální sada barev a efektů (zmrazeno od verze 1.81)
+## Přehled barev a efektů
 
-Vzhled je hotový; nové barvy a efekty se nepřidávají (viz [roadmap.md](roadmap.md)). Seznam níž je to, co uživatel nastavuje, a klíč, který za tím stojí. Zkontrolováno proti `Appearance.kt` (kategorie Barvy, Animace po kliknutí, Swipe).
+Seznam níž je to, co uživatel nastavuje, a klíč, který za tím stojí. Zkontrolováno proti `Appearance.kt` (kategorie Barvy, Animace po kliknutí, Swipe).
 
 **Barvy (17)**
 

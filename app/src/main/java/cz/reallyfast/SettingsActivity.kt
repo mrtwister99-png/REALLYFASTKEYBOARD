@@ -150,11 +150,13 @@ class SettingsActivity : SettingsScreen() {
     // ------------------------------------------------------------------ obsah
 
     private fun build(container: LinearLayout) {
-        // Nadpis: logo na bile desticce (tmave cerveny napis by na tmavem pozadi nebyl videt).
+        // Nadpis: jen nazev na bile desticce (tmave cerveny napis by na tmavem pozadi nebyl videt).
         val logoW = dp(220f)
-        val logoH = logoW * 419 / 1200
+        val logoH = logoW * 135 / 730
+        // Ozubena kola zustavaji v miste, kde byla pri vyssi desticce s brokovnici.
+        val gearBaseH = logoW * 419 / 1200
         val logo = ImageView(this)
-        logo.setImageResource(R.drawable.logo_tomovnice)
+        logo.setImageResource(R.drawable.logo_nazev)
         logo.scaleType = ImageView.ScaleType.FIT_CENTER
         logo.contentDescription = getString(R.string.app_name)
         logo.background = rounded(0xFFFFFFFF.toInt(), dp(12f).toFloat())
@@ -168,12 +170,12 @@ class SettingsActivity : SettingsScreen() {
         container.clipChildren = false
         val bigGear = GearView(this, R.drawable.ic_gear_big, dim, 30, 98)
         val blp = FrameLayout.LayoutParams(dp(110f), dp(104f), Gravity.TOP or Gravity.END)
-        blp.topMargin = dp(86f) - logoH - dp(4f)
+        blp.topMargin = dp(86f) - gearBaseH - dp(4f)
         blp.rightMargin = dp(19f)
         gears.addView(bigGear, blp)
         val smallGear = GearView(this, R.drawable.ic_gear_small, dim, 284, 440)
         val slp = FrameLayout.LayoutParams(dp(55f), dp(54f), Gravity.TOP or Gravity.END)
-        slp.topMargin = dp(33f) - logoH - dp(4f)
+        slp.topMargin = dp(33f) - gearBaseH - dp(4f)
         slp.rightMargin = dp(3f)
         gears.addView(smallGear, slp)
         gearViews = listOf(bigGear, smallGear)

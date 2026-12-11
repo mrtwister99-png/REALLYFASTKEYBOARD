@@ -195,9 +195,9 @@ internal fun AppearanceActivity.finishAdjust() {
     paintPills()
 }
 
-/** Zvetsena klavesa: pismeno uprostred klavesnice (s napovedou), at je videt skutecny tvar. */
+/** Zvetsena klavesa: klavesa T (s napovedou), at je videt skutecny tvar. */
 internal fun AppearanceActivity.showPad() {
-    val sample = preview.keys.firstOrNull { it.src == 'g'.code } ?: preview.keys.firstOrNull { it.kind == KeyboardView.KIND_CHAR }
+    val sample = preview.keys.firstOrNull { it.src == 't'.code } ?: preview.keys.firstOrNull { it.kind == KeyboardView.KIND_CHAR }
     if (sample != null) hintPad.show(sample, adjLabel, preview.theme)
 }
 

@@ -5,6 +5,8 @@ a opravy a všechno zůstává v telefonu. Internet se může týkat jen diktov�
 
 ## 1. První spuštění
 
+Po spuštění z plochy se ukáže krátký úvod: brokovnice s názvem, výstřel a nabití (klepnutím ho přeskočíš). Zvuky se přehrávají přes hlasitost médií.
+
 1. Otevři aplikaci **Tomovnice**. Nahoře je přepínač jazyka CZ / EN a pole na vyzkoušení psaní, hned pod nimi blok **Aktivace**.
 2. Klepni na **1. Povolit klávesnici v systému** a zapni Tomovnici. Android ukáže varování pro klávesnice třetích stran; Tomovnice nemá přístup k internetu; jedinou výjimkou, kdy může něco opustit telefon, je zvuk při diktování přes službu telefonu.
 3. Klepni na **2. Vybrat Tomovnici jako aktivní** a zvol Tomovnici.
@@ -120,7 +122,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
   - **Stopa** (projeté klávesy): I vzhled (bez stopy, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
   - Když u části zvolíš *bez*, ostatní její volby se zatmaví.
   - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
-- **Poloha znaku a nápovědy**: nastavuje se tahem po zvětšené klávese. Klepnutím na písmeno v náhledu ho zamkneš na místě (dostane zámeček), dalším klepnutím ho odemkneš a srovná se s ostatními. Platí po *Uložit*.
+- **Poloha znaku a nápovědy**: nastavuje se tahem po zvětšené klávese T. Klepnutím na písmeno v náhledu ho zamkneš na místě (dostane zámeček), dalším klepnutím ho odemkneš a srovná se s ostatními. Platí po *Uložit*.
 - **5. Konfigurace klávesnice**: úprava písmen a maker na klávesách. Nahoře přepínáš písmena a symboly a můžeš obnovit rozložení; nad náhledem jsou tlačítka *Prohodit*, *Původní*, *Uložit* a *Makro* pro klávesu, na kterou klepneš.
 - **IV** je poslední, zamčená kategorie.
 

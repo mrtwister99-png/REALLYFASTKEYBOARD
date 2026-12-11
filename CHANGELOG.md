@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.170 – 2026-12-11
+
+Nový úvod: výstřel (zpětný ráz a záblesk) a pak krátké nabití, každé s vlastním zvukem (`strela.mp3`, `nabiti.mp3`); v nastavení nahoře je jen název Tomovnice, ukázková klávesa při nastavení polohy znaku je T, odstraněny staré audity a roadmapa a staré APK.
+
 ## 1.169 – 2026-12-11
 
 Ukázka úspěšného slova (i ostatních částí) nahoře se po změně barvy znovu rozběhne a hotové styly Amber a Paper vždy vycházejí ze základního vzhledu, takže po předchozím stylu nezůstanou zbytky.

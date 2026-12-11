@@ -147,7 +147,7 @@ změněné číslo `OP_*` jen na jedné straně.
 
 ## Ostatní drobnosti
 
-Další dokumenty: [audit-1.88.md](audit-1.88.md) (poslední kontrola), [audit-1.81.md](audit-1.81.md) (vyhodnocení cizích recenzí), [mereni-1.86.md](mereni-1.86.md) (měření na telefonu) a [roadmap.md](roadmap.md) (zmrazený vzhled, plán „pozdní fáze“, šifrování, autokorekce, diktování).
+Další dokument: [mereni-1.86.md](mereni-1.86.md) (měření plynulosti na telefonu).
 
 Menší doplňkové moduly (`Lantern.kt`, `Tide.kt`, `Shoal.kt`) mají záměrně neutrální pojmenování a nejsou součástí uživatelské dokumentace.
 Pravidla pro jejich údržbu jsou v [CLAUDE.md](../CLAUDE.md).
