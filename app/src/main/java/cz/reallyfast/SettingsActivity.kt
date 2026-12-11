@@ -139,14 +139,14 @@ class SettingsActivity : SettingsScreen() {
     // ------------------------------------------------------------------ obsah
 
     private fun build(container: LinearLayout) {
-        // Nadpis: logo na sede desticce (tmave cerveny napis by na tmavem pozadi nebyl videt).
+        // Nadpis: logo na bile desticce (tmave cerveny napis by na tmavem pozadi nebyl videt).
         val logoW = dp(220f)
-        val logoH = logoW * 435 / 1200
+        val logoH = logoW * 419 / 1200
         val logo = ImageView(this)
         logo.setImageResource(R.drawable.logo_tomovnice)
         logo.scaleType = ImageView.ScaleType.FIT_CENTER
         logo.contentDescription = getString(R.string.app_name)
-        logo.background = rounded(0xFFBFBFBF.toInt(), dp(12f).toFloat())
+        logo.background = rounded(0xFFFFFFFF.toInt(), dp(12f).toFloat())
         logo.clipToOutline = true
         val hlp = LinearLayout.LayoutParams(logoW, logoH)
         hlp.bottomMargin = dp(4f)

@@ -11,7 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 
-// Uvod po spusteni z plochy: na sedem pozadi se zviditelni logo, na klavesach jeho pazby postupne probehne sest
+// Uvod po spusteni z plochy: na bilem pozadi se zviditelni logo, na klavesach jeho pazby postupne probehne sest
 // klepnuti (klavesy zcernaji) a cele se rozplyne do hlavni obrazovky. Klepnuti uvod preskoci.
 
 private const val FADE_IN_MS = 700L
@@ -20,18 +20,18 @@ private const val TAP_STEP_MS = 230L
 private const val FADE_OUT_AT_MS = 2650L
 private const val FADE_OUT_MS = 450L
 private const val RING_MS = 280L
-private const val BACKGROUND = 0xFFBFBFBF.toInt()
+private const val BACKGROUND = 0xFFFFFFFF.toInt()
 /** Sirka obrazku loga v bodech, ve kterych jsou zapsane klavesy. */
 private const val ART_WIDTH = 1200f
 
 /** Klavesy loga, na ktere se klepe, v poradi (levy, horni, pravy, dolni okraj v obrazku). */
 private val KEYS = floatArrayOf(
-    20.2f, 66.7f, 51.2f, 95.7f,
-    78.2f, 146.3f, 109.2f, 174.6f,
-    104.5f, 106.5f, 135.5f, 134.8f,
-    236.0f, 66.7f, 267.6f, 95.7f,
-    248.8f, 106.5f, 279.8f, 134.8f,
-    258.2f, 146.3f, 289.2f, 174.6f,
+    46.3f, 60.1f, 74.7f, 86.6f,
+    103.1f, 138.1f, 131.5f, 164.5f,
+    128.2f, 99.1f, 157.3f, 125.6f,
+    258.4f, 60.1f, 286.8f, 86.6f,
+    270.3f, 99.1f, 298.7f, 125.6f,
+    279.5f, 138.1f, 308.6f, 164.5f,
 )
 
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
