@@ -254,7 +254,7 @@ internal fun AppearanceActivity.renderShareImage(): android.net.Uri? = try {
     p.textSize = dp(18f).toFloat()
     p.textAlign = Paint.Align.CENTER
     canvas.drawText(getString(R.string.share_caption), bmp.width / 2f, (kh + 2 * margin + captionH * 0.62f), p)
-    val f = java.io.File(ShareProvider.dir(this), "fazt-design.png")
+    val f = java.io.File(ShareProvider.dir(this), "tomovnice-design.png")
     java.io.FileOutputStream(f).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     bmp.recycle()
     ShareProvider.uriFor(f.name)

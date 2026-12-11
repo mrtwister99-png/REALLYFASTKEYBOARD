@@ -1,6 +1,6 @@
 # Cizí obsah v aplikaci a jeho licence
 
-Stav k verzi 1.159. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
+Stav k verzi 1.160. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
 
 Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-later (viz [LICENSE](../LICENSE)), protože obsahuje slovník odvozený z Hunspell.
 
@@ -36,12 +36,14 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 |---|---|
 | `raw/key2_*.wav` (zvuky kláves) | nahrál je autor aplikace |
 | `drawable-nodpi/maskot.png` | autorova vlastní tvorba |
+| `drawable-nodpi/logo_tomovnice.png`, ikona aplikace, `branding/` | logo dodané autorem aplikace |
+| `drawable-nodpi/face_*.png` (obrázky maker) | nakreslené pro tuto aplikaci |
 | `raw/save.mp3` | od autorova kamaráda (doporučeno mít souhlas písemně) |
 
 ## Ještě ověřit před vydáním do obchodu
 
 | Soubory | Co zjistit |
 |---|---|
-| `drawable-nodpi/trol.png`, `chocho.png`, `dollo.png`, `guest.png` | odkud jsou a zda je lze použít; nejde o vlastní kresby ze zdroje, který by projekt dokládal |
-| `drawable-nodpi/zaklad.png`, `logo1.png`, `logo2.png`, ikony `ic_*.png`, `branding/` | kdo je vytvořil (vlastní tvorba, generátor, stažené) a za jakých podmínek |
+| `drawable-nodpi/guest.png` | odkud je a zda ho lze použít |
+| ikony `ic_*.png` | kdo je vytvořil (vlastní tvorba, generátor, stažené) a za jakých podmínek |
 | Matcha Block, Super Bopstar | písemné potvrzení autora, že písmo smí být přibalené v aplikaci |

@@ -836,8 +836,8 @@ pub const MAX_ALTS_LEN: usize = 12;
 pub const MAX_FAN_LEN: usize = 8;
 /// Nejvyse tolik klaves s prirazenym makrem.
 pub const MAX_KEY_MACROS: usize = 16;
-/// Pocet obrazku makra (trol, chocho, dollo, maskot); musi sedet s MacroFaces.COUNT v Kotlinu.
-pub const MACRO_FACES: u32 = 4;
+/// Pocet obrazku makra (ctyrlistek, srdce, kary, piky, krize, vlocka, diamant, lebka); musi sedet s MacroFaces.COUNT v Kotlinu.
+pub const MACRO_FACES: u32 = 8;
 /// Nejvyse tolik maker ma v nastaveni zvoleny obrazek.
 pub const MAX_MACRO_FACES: usize = 256;
 pub const HINT_POSITIONS: [&str; 6] =
@@ -1891,9 +1891,9 @@ mod tests {
         assert_eq!(keys, vec![("a", 3), ("d", 7)]);
         assert_eq!(s.key_macros.len(), 1);
         // obrazek patri makru (klic = id makra): neciselne klice a hodnoty mimo rozsah se zahodi
-        let s = Settings::from_json(r#"{"macro_faces":{"1":0,"2":1,"3":2,"4":3,"5":4,"x":1}}"#).unwrap();
+        let s = Settings::from_json(r#"{"macro_faces":{"1":0,"2":1,"3":2,"4":7,"5":8,"x":1}}"#).unwrap();
         let faces: Vec<(&str, u32)> = s.macro_faces.iter().map(|(k, v)| (k.as_str(), *v)).collect();
-        assert_eq!(faces, vec![("1", 0), ("2", 1), ("3", 2), ("4", 3)]);
+        assert_eq!(faces, vec![("1", 0), ("2", 1), ("3", 2), ("4", 7)]);
         let many: BTreeMap<String, u32> = (0..40u32).map(|i| (char::from_u32(0x100 + i).unwrap().to_string(), i + 1)).collect();
         let faces: BTreeMap<String, u32> = (0..300u32).map(|i| (i.to_string(), i % 2)).collect();
         let mut s = Settings { key_macros_hold: many, macro_faces: faces, ..Settings::default() };

@@ -1,10 +1,10 @@
-# Zásady ochrany soukromí – fAZT!
+# Zásady ochrany soukromí – Tomovnice
 
 *Poslední úprava: 11. 12. 2026. Veřejná adresa pro Google Play a uživatele: <https://mrtwister99-png.github.io/tomovnice-privacy/> (samostatný repozitář `tomovnice-privacy`; po změně tohoto textu je potřeba ji upravit i tam).*
 
 ## Stručně
 
-fAZT! **nemá přístup k internetu**. Nesbírá žádná data o tobě, nemá reklamy, analytiku ani telemetrii. Všechno, co si klávesnice pamatuje, zůstává v tvém telefonu.
+Tomovnice **nemá přístup k internetu**. Nesbírá žádná data o tobě, nemá reklamy, analytiku ani telemetrii. Všechno, co si klávesnice pamatuje, zůstává v tvém telefonu.
 
 **Jediné místo, kde se může uplatnit internet, je diktování přes službu telefonu (Google), a jen když si ho sám zapneš.** Diktování je ve výchozím stavu vypnuté.
 Odchází při něm **pouze zvuk** z mikrofonu, a to do služby rozpoznávání řeči v telefonu, která ho
@@ -44,11 +44,11 @@ Diktování je **ve výchozím stavu vypnuté**. V nastavení Hlas si vybereš, 
 **Offline model.** Zvuk přepisuje model Whisper přímo v aplikaci a telefon neopouští; žádná jiná služba se nezkouší. Model aplikace nestahuje:
 stáhneš si ho sám prohlížečem a vybereš soubor, aplikace si ho zkopíruje do svého úložiště. Smazat ho jde tamtéž.
 
-**Služba telefonu (Google).** Zvuk nepřepisuje fAZT!, ale služba rozpoznávání řeči v telefonu. Aplikace je zkouší v tomto pořadí: rozpoznávání přímo
+**Služba telefonu (Google).** Zvuk nepřepisuje Tomovnice, ale služba rozpoznávání řeči v telefonu. Aplikace je zkouší v tomto pořadí: rozpoznávání přímo
 v zařízení, služba aplikace Google, výchozí služba systému; příště začne tou, která naposledy fungovala. **Tyto služby mohou zvuk posílat na své
 servery** a řídí se vlastními zásadami ochrany soukromí.
 
-fAZT! sám přístup k internetu nemá a zvuk neukládá. Mikrofon se zapíná jen při diktování; oprávnění k němu jde kdykoli odebrat v systému.
+Tomovnice sama přístup k internetu nemá a zvuk neukládá. Mikrofon se zapíná jen při diktování; oprávnění k němu jde kdykoli odebrat v systému.
 
 ## Zálohy
 

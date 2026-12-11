@@ -1,6 +1,6 @@
 # Seznam nastavení
 
-Přehled všech nastavení fAZT! (`settings.json`). **Jediný zdroj pravdy je struktura `Settings` v `crates/keyboard-core/src/settings.rs`**, kde se hodnoty při načtení i zápisu ořezávají (`validate`). Tenhle soubor vznikl ze zdrojů; po přidání nastavení ho udržuj v souladu (postup je v [architecture.md](architecture.md), kapitola „Jak přidat nové nastavení“).
+Přehled všech nastavení Tomovnice (`settings.json`). **Jediný zdroj pravdy je struktura `Settings` v `crates/keyboard-core/src/settings.rs`**, kde se hodnoty při načtení i zápisu ořezávají (`validate`). Tenhle soubor vznikl ze zdrojů; po přidání nastavení ho udržuj v souladu (postup je v [architecture.md](architecture.md), kapitola „Jak přidat nové nastavení“).
 
 - **Prázdná barva** znamená „automatická“ nebo „vypnuto“, podle řádku.
 - **`rainbow`** je zvláštní hodnota barvy (duha); povolená je jen tam, kde je to v tabulce uvedeno.

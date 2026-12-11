@@ -711,10 +711,10 @@ class AppearanceActivity : SettingsScreen() {
         if (loopWanted()) ui.postDelayed(loopRun, delay) else if (::preview.isInitialized) preview.stopFinger()
     }
 
-    /** Dve slova za sebou dokola: FAZT a ahoj (98 %), jednou za cas NEČUM (2 %). */
+    /** Dve slova za sebou dokola: TOM a ahoj (98 %), jednou za cas NEČUM (2 %). */
     private fun loopWord(): String {
         if (Random.nextInt(100) < 2) return "NE\u010cUM"
-        return if (loopIdx++ % 2 == 0) "FAZT" else "ahoj"
+        return if (loopIdx++ % 2 == 0) "TOM" else "ahoj"
     }
 
     /** Slovo ukazky swipu: ahoj, jednou ze sta (1 %) NECUM. */
@@ -1479,10 +1479,10 @@ repeat(def.levels.size) {
 
     // ------------------------------------------------------------------ zive ukazky a napoveda k radkum
 
-    /** Slovo do ukazek: FAZT nebo ahoj, jednou za cas (2 %) NEČUM. */
+    /** Slovo do ukazek: TOM nebo ahoj, jednou za cas (2 %) NEČUM. */
     private fun demoWord(): String {
         val r = Random.nextInt(100)
-        return if (r < 2) "NE\u010cUM" else if (r % 2 == 0) "FAZT" else "ahoj"
+        return if (r < 2) "NE\u010cUM" else if (r % 2 == 0) "TOM" else "ahoj"
     }
 
     /** Zakladni pismena slova (bez diakritiky, malymi). */

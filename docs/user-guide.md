@@ -1,18 +1,18 @@
-# Návod k použití – fAZT!
+# Návod k použití – Tomovnice
 
-fAZT! je rychlá česko-anglická klávesnice bez přístupu k internetu. Píšeš klepáním, nebo **tahem prstu přes písmena**; učí se tvoje slova
+Tomovnice je rychlá česko-anglická klávesnice bez přístupu k internetu. Píšeš klepáním, nebo **tahem prstu přes písmena**; učí se tvoje slova
 a opravy a všechno zůstává v telefonu. Internet se může týkat jen diktování přes službu telefonu, když si ho zapneš: odchází při něm pouze zvuk (viz [Diktování](#8-diktování)).
 
 ## 1. První spuštění
 
-1. Otevři aplikaci **fAZT!**. Nahoře je přepínač jazyka CZ / EN a pole na vyzkoušení psaní, hned pod nimi blok **Aktivace**.
-2. Klepni na **1. Povolit klávesnici v systému** a zapni fAZT!. Android ukáže varování pro klávesnice třetích stran; fAZT! nemá přístup k internetu; jedinou výjimkou, kdy může něco opustit telefon, je zvuk při diktování přes službu telefonu.
-3. Klepni na **2. Vybrat fAZT! jako aktivní** a zvol fAZT!.
+1. Otevři aplikaci **Tomovnice**. Nahoře je přepínač jazyka CZ / EN a pole na vyzkoušení psaní, hned pod nimi blok **Aktivace**.
+2. Klepni na **1. Povolit klávesnici v systému** a zapni Tomovnici. Android ukáže varování pro klávesnice třetích stran; Tomovnice nemá přístup k internetu; jedinou výjimkou, kdy může něco opustit telefon, je zvuk při diktování přes službu telefonu.
+3. Klepni na **2. Vybrat Tomovnici jako aktivní** a zvol Tomovnici.
 4. Pod tlačítky je pole se stavem klávesnice:
-   - **zelená ✓** – fAZT! je aktivní klávesnice, hotovo;
+   - **zelená ✓** – Tomovnice je aktivní klávesnice, hotovo;
    - **oranžový !** – povolená, ale ještě ji vyber jako aktivní;
    - **červený ✕** – zatím není povolená.
-5. Jakmile je fAZT! aktivní, blok Aktivace se přesune úplně dolů pod nabídku nastavení.
+5. Jakmile je Tomovnice aktivní, blok Aktivace se přesune úplně dolů pod nabídku nastavení.
 
 Pod zkušebním polem je blok **Úroveň nastavení = NECHCI!** s pěti nejčastějšími volbami: výška klávesy, řada číslic, velikost znaků,
 barva kláves a barva pozadí. Stejné volby najdeš i ve Vzhledu a rozložení.
@@ -71,7 +71,7 @@ Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějí
 ## 6. Schránka a emoji
 
 - **Schránka:** podrž `?123` → *Schránka*. Pamatuje si 100 položek, po nastavené době je maže (výchozí 60 minut), umí **připnout** položku a smazat všechno.
-  Hesla a kódy se neukládají; když něco takového zkopíruješ, telefon dvakrát silně zabzučí, ve mezerníku proběhne oranžová hláška „Citlivá data zkopírována. Nikam se neukládají!“ se zámkem a po stranách klávesnice (pod klávesami) se plynule rozsvítí oranžová. Zkopírovanou citlivou informaci lze v liště predikce na chvíli vložit (je tam jen zámek s tečkami a nikam se neukládá). Schránka se plní, jen když je fAZT! aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou v nastavení *Psaní → Schránka*.
+  Hesla a kódy se neukládají; když něco takového zkopíruješ, telefon dvakrát silně zabzučí, ve mezerníku proběhne oranžová hláška „Citlivá data zkopírována. Nikam se neukládají!“ se zámkem a po stranách klávesnice (pod klávesami) se plynule rozsvítí oranžová. Zkopírovanou citlivou informaci lze v liště predikce na chvíli vložit (je tam jen zámek s tečkami a nikam se neukládá). Schránka se plní, jen když je Tomovnice aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou v nastavení *Psaní → Schránka*.
 - **Emoji:** kategorie (nedávné, smajlíci, zvířata, jídlo, aktivity, symboly) a hledání podle názvu česky i anglicky. Otevřou se podržením tlačítka maker ve spodní řadě
   (místo tlačítka nebo jeho skrytí se nastavuje ve *Vzhled a rozložení*; se skrytým tlačítkem emoji otevřít nejde).
 
@@ -79,7 +79,7 @@ Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějí
 
 Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 
-1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`) a **obrázek** makra (jeden ze čtyř). Kulaté **?** vpravo dole ukáže animovaný návod.
+1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant nebo lebka). Kulaté **?** vpravo dole ukáže animovaný návod.
 2. **Vložení:** klepni na tlačítko maker (s maskotem) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
 3. V textu můžeš použít `{datum}` a `{cas}`, které se při vložení nahradí aktuálním datem a časem.
 4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a zvol, zda se vloží **na klik** (klávesa pak ukáže obrázek makra místo znaku),
@@ -108,7 +108,7 @@ posílat na internet. Odchází jen zvuk, nic z napsaného textu ani uložených
 Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod ní jezdí seznam kategorií. Po rozbalení kategorie **plynule vyjede dole živý náhled** klávesnice,
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
-- Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
+- Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (Tomovnice, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
 - **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo, vpravo, skryté) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů. Autory písem najdeš v *O aplikaci*.
 - **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic; III poloha znaku, poloha nápovědy a posun řad.
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
@@ -124,7 +124,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 **Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *Základní*.
 
 **Živé ukázky:** klepneš-li na libovolný řádek nastavení, vyskočí krátká **nápověda** a v náhledu **zabliká v barvě akcentu** to, čeho se nastavení týká (řada čísel, Y a Z, mezerník,
-spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích **Po klepnutí** a **Swipe** běží v náhledu dokola ukázka s bodem (většinou slova FAZT a ahoj): bod přijede zleva na první písmeno a buď naťuká slovo, nebo ho přejede tahem; další kolo začne, až animace doběhnou. Malé kolečko s tečkou je prst, větší s malou tečkou znamená, že prst drží.
+spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích **Po klepnutí** a **Swipe** běží v náhledu dokola ukázka s bodem (většinou slova TOM a ahoj): bod přijede zleva na první písmeno a buď naťuká slovo, nebo ho přejede tahem; další kolo začne, až animace doběhnou. Malé kolečko s tečkou je prst, větší s malou tečkou znamená, že prst drží.
 
 ### Hlavička a profily 1–5
 
@@ -164,7 +164,7 @@ Uložené profily 1–5 se při obnově sloučí: tvoje zůstanou, profil ze zá
 | Tah nic nenapíše | Zapni *Psaní tažením prstu* ve *Swipe*; slovník se po startu načítá chvíli, klepání funguje hned |
 | Chybí návrhy | Zapni *Zobrazit lištu návrhů* v *Psaní*; v polích pro hesla se nenabízí nic |
 | Diktování nejde | Zkontroluj v *Hlas*, že není vypnuté, a povol mikrofon; offline volba potřebuje načtený model, služba telefonu může potřebovat internet |
-| Schránka je prázdná | Plní se jen při aktivní klávesnici fAZT!; zkontroluj, že je zapnutá |
+| Schránka je prázdná | Plní se jen při aktivní klávesnici Tomovnice; zkontroluj, že je zapnutá |
 | Chci začít od nuly | V *Vzhled a rozložení* → *Obnovit původní rozložení*; slovník v *Osobní slovník* → *Smazat celý slovník* |
 
 Podrobný technický popis všech voleb je v [settings.md](settings.md).

@@ -1,4 +1,4 @@
-# CLAUDE.md – pravidla projektu fAZT!
+# CLAUDE.md – pravidla projektu Tomovnice
 
 Android klávesnice `cz.reallyfast`: logika v Rustu (`crates/keyboard-core`), Kotlin je tenká slupka. Přehled je v [README.md](README.md),
 architektura v [docs/architecture.md](docs/architecture.md), všechna nastavení v [docs/settings.md](docs/settings.md).

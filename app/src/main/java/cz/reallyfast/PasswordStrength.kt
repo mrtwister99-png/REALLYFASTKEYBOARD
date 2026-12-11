@@ -12,7 +12,7 @@ object PasswordStrength {
 
     private val COMMON = listOf(
         "heslo", "password", "qwertz", "qwerty", "asdfgh", "123456", "654321", "111111", "000000", "klavesnice", "keyboard",
-        "fazt", "reallyfast", "android", "iloveyou", "admin", "letmein", "ahoj", "lasko", "martin", "tomas", "praha", "sparta", "slavia",
+        "fazt", "reallyfast", "tomovnice", "brokovnice", "android", "iloveyou", "admin", "letmein", "ahoj", "lasko", "martin", "tomas", "praha", "sparta", "slavia",
     )
     private val RUNS = listOf("abcdefghijklmnopqrstuvwxyz", "01234567890", "qwertzuiop", "qwertyuiop", "asdfghjkl", "yxcvbnm", "zxcvbnm")
 

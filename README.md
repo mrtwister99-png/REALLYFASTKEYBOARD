@@ -1,4 +1,4 @@
-# fAZT! – offline rychlá swipe klávesnice
+# Tomovnice – offline rychlá swipe klávesnice
 
 Klávesnice pro Android s psaním tahem prstu přes písmena, česko-anglickým slovníkem, makry, diktováním
 a velmi podrobným přizpůsobením vzhledu. Logika je v Rustu (`crates/keyboard-core`), Kotlin je tenká slupka
@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.159** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 271 testy Rustu
+**Stav:** verze **1.160** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 271 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -19,7 +19,7 @@ Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty 
 Model není v APK: uživatel si ho stáhne prohlížečem (base asi 60 MB, small asi 190 MB) a načte ze souboru; přijme se jen soubor se správným otiskem SHA-256. Nativní knihovna se překládá
 z `app/src/main/cpp` (whisper.cpp v1.9.6), k sestavení je potřeba NDK 27.1 a CMake 3.22.1 z Android SDK.
 
-Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „fAZT!“ (vykřičník nemůže být v ID balíčku).
+Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „Tomovnice“ (dřív Tomovnice; identifikátor zůstal, aby šla aplikace aktualizovat).
 Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstaluj ho – systém ho bere jako jinou aplikaci.
 
 ## Dokumentace
@@ -66,13 +66,13 @@ Z příkazové řádky: `gradlew.bat :app:assembleDebug` (release: `:app:assembl
 
 ## 4. Povolení klávesnice
 
-Nejrychleji: otevři aplikaci **fAZT!** → *1. Povolit klávesnici v systému* → *2. Vybrat fAZT! jako aktivní*.
+Nejrychleji: otevři aplikaci **Tomovnice** → *1. Povolit klávesnici v systému* → *2. Vybrat Tomovnici jako aktivní*.
 Nahoře je velké barevné pole se stavem: zelená ✓ = aktivní klávesnice, oranžový ! = povolená, ale nevybraná,
 červený ✕ = zatím nepovolená.
 
 Ručně: **Nastavení > Systém > Jazyky > Klávesnice na obrazovce** (na One UI:
-**Nastavení > Obecná správa > Seznam klávesnic a výchozí**) → zapni fAZT! → nastav jako výchozí.
-Android zobrazí standardní varování pro klávesnice třetích stran; fAZT! nemá oprávnění k internetu,
+**Nastavení > Obecná správa > Seznam klávesnic a výchozí**) → zapni Tomovnici → nastav jako výchozí.
+Android zobrazí standardní varování pro klávesnice třetích stran; Tomovnice nemá oprávnění k internetu,
 takže nic odeslat nemůže.
 
 ## 5. Co klávesnice umí
@@ -104,7 +104,7 @@ takže nic odeslat nemůže.
 
 | Kategorie | Co v ní je |
 |---|---|
-| Rychlé nastavení | připravené styly (fAZT!, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí; nad ním automatické ukládání |
+| Rychlé nastavení | připravené styly (Tomovnice, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí; nad ním automatické ukládání |
 | Základní | jazyk, rozložení, oddělovač, stín, obrys speciálních kláves, tlačítko maker + smajlíci, písmo |
 | Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, polohy a posun řad |
 | Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
@@ -225,7 +225,7 @@ Nepřipnutá historie schránky a nedávná emoji se do zálohy **nedávají**. 
 Přepínač **Záznam tahů pro ladění** (ve výchozím stavu vypnutý) ukládá do databáze v telefonu syrové dráhy
 tahů, geometrii kláves a výsledek: potvrzený první návrh, vybraná alternativa nebo slovo hned smazané.
 Nezaznamenává se v polích pro hesla ani tam, kde je učení zakázané; drží se nejvýše 1000 posledních tahů.
-V nastavení Swipe ho tlačítko *Exportovat záznam tahů* uloží do `fazt-tahy.json`, *Importovat záznam tahů* přidá tahy ze souboru a *Smazat záznam tahů* ho vymaže.
+V nastavení Swipe ho tlačítko *Exportovat záznam tahů* uloží do `tomovnice-tahy.json`, *Importovat záznam tahů* přidá tahy ze souboru a *Smazat záznam tahů* ho vymaže.
 
 Nástroj `tune` tahy přehraje přes decoder, změří přesnost s výchozími vahami, vypíše chyby a zkusí mřížku
 vah (geometrie 0,45–0,75, jazyk = 0,85 − geometrie, osobní 0,15, strmost 2,0–4,0). Pod 30 použitelných tahů
@@ -241,7 +241,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 - Manifest obsahuje `VIBRATE` a `RECORD_AUDIO`, **ne** `INTERNET`; žádná síťová knihovna v projektu není.
 - Diktování je ve výchozím stavu vypnuté. **Offline model** zpracuje zvuk v telefonu. **Služba telefonu** (rozpoznávání v zařízení, služba Google,
-  výchozí služba systému) **může zvuk posílat na své servery**; fAZT! sám internet nemá. Mikrofon se zapíná jen při diktování.
+  výchozí služba systému) **může zvuk posílat na své servery**; Tomovnice sama internet nemá. Mikrofon se zapíná jen při diktování.
 - Záloha s heslem má čitelné jen nastavení a vzhled; záloha bez hesla je čitelná celá (aplikace na to upozorní).
 - Data jsou v privátním adresáři aplikace (`settings.json`, `reallyfast.db`), zálohy a přenos do jiného
   zařízení systémem jsou vypnuté, při odinstalaci se vše smaže.
@@ -264,7 +264,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Přizpůsobení swipe neukládá surové tahy – jen průměrný posun pro každé písmeno. Váhy skóre (0,6 / 0,25 / 0,15) se samy nemění.
 - Seznam maker na klávesnici ukazuje nejvýš 6 maker (ostatní jdou vložit zkratkou); na klávesy lze přiřadit nejvýš 16 maker.
 - Automatická velká písmena se řídí příznaky textového pole; aplikace, které je nenastaví, je nedostanou.
-- Historie schránky se plní, jen když je fAZT! aktivní klávesnice (omezení Androidu 10+).
+- Historie schránky se plní, jen když je Tomovnice aktivní klávesnice (omezení Androidu 10+).
 - Emoji: cca 300 kusů, bez variant barvy pleti.
 - Split/floating klávesnice pro foldables není; rozložení se jen přizpůsobí šířce.
 - Obrázek makra má jen 4 varianty a maskot má malé rozlišení (107×88), na velkých klávesách může být měkčí.

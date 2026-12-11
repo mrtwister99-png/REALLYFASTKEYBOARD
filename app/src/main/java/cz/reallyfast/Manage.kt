@@ -289,7 +289,10 @@ private const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
 
 /** Obrazky makra na vyber (poradi = index v `macro_faces` i v KeyboardView.faceBitmaps). */
 object MacroFaces {
-    val IMAGES = intArrayOf(R.drawable.trol, R.drawable.chocho, R.drawable.dollo, R.drawable.maskot)
+    val IMAGES = intArrayOf(
+        R.drawable.face_clover, R.drawable.face_heart, R.drawable.face_diamond, R.drawable.face_spade,
+        R.drawable.face_club, R.drawable.face_snow, R.drawable.face_gem, R.drawable.face_skull,
+    )
 
     /** Pocet obrazku; musi sedet s MACRO_FACES v settings.rs. */
     val COUNT = IMAGES.size
@@ -426,6 +429,8 @@ class MacrosActivity : SubScreen() {
         var face = if (existing != null) RustBridge.settings.macroFaces.get(existing.id.toInt(), 0).coerceIn(0, MacroFaces.COUNT - 1)
         else kotlin.random.Random.nextInt(MacroFaces.COUNT)
         val faceRow = LinearLayout(this)
+        faceRow.orientation = LinearLayout.VERTICAL
+        var faceLine = LinearLayout(this)
         val faceViews = ArrayList<android.widget.ImageView>()
         fun paintFaces() {
             for ((i, v) in faceViews.withIndex()) {
@@ -447,9 +452,13 @@ class MacrosActivity : SubScreen() {
                 paintFaces()
             }
             faceViews.add(img)
-            val lp = LinearLayout.LayoutParams(0, dp(60f), 1f)
-            if (i > 0) lp.leftMargin = dp(6f)
-            faceRow.addView(img, lp)
+            if (i % 4 == 0) {
+                faceLine = LinearLayout(this)
+                faceRow.addView(faceLine, rowParams().also { if (i > 0) it.topMargin = dp(6f) })
+            }
+            val lp = LinearLayout.LayoutParams(0, dp(56f), 1f)
+            if (i % 4 > 0) lp.leftMargin = dp(6f)
+            faceLine.addView(img, lp)
         }
         paintFaces()
         form.addView(faceRow, rowParams())

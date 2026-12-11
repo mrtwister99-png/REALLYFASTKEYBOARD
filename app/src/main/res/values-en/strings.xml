@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">fAZT!</string>
-    <string name="ime_name">fAZT! – private swipe keyboard</string>
+    <string name="app_name">Tomovnice</string>
+    <string name="ime_name">Tomovnice – private swipe keyboard</string>
     <string name="subtype_cs">Czech (QWERTZ)</string>
     <string name="subtype_en">English (QWERTY)</string>
     <string name="unit_ms">%1$d ms</string>
@@ -61,9 +61,9 @@
     <string name="core_info_no_dict">dictionary not loaded</string>
     <string name="core_info_db_ok">OK</string>
     <string name="core_info_db_missing">unavailable</string>
-    <string name="file_backup">fazt-backup.json</string>
-    <string name="file_dictionary">fazt-dictionary.json</string>
-    <string name="file_swipe_log">fazt-swipes.json</string>
+    <string name="file_backup">tomovnice-backup.json</string>
+    <string name="file_dictionary">tomovnice-dictionary.json</string>
+    <string name="file_swipe_log">tomovnice-swipes.json</string>
     <string name="pin">Pin</string>
     <string name="unpin">Unpin</string>
     <string name="back_to_keyboard">Back to keyboard</string>
@@ -82,10 +82,10 @@
     <string name="settings_subtitle">Offline fast swipe keyboard</string>
     <string name="sec_setup">Setup</string>
     <string name="setup_enable">1. Enable the keyboard in system settings</string>
-    <string name="setup_select">2. Select fAZT! as active</string>
+    <string name="setup_select">2. Select Tomovnice as active</string>
     <string name="setup_status_disabled">The keyboard is not enabled yet.</string>
     <string name="setup_status_enabled">Enabled. Now select it as the active keyboard.</string>
-    <string name="setup_status_active">fAZT! is the active keyboard.</string>
+    <string name="setup_status_active">Tomovnice is the active keyboard.</string>
     <string name="test_hint">Try typing here…</string>
     <string name="core_missing">The native core failed to load. The keyboard will not work – please reinstall the app.</string>
 
@@ -145,8 +145,8 @@
     <string name="swipe_log_import">Import swipe log</string>
     <string name="swipe_log_imported">Swipes added: %1$d</string>
     <string name="swipe_log_import_failed">Couldn\'t read the file</string>
-    <string name="share_message">My fAZT! keyboard design. Enter it in the app: Backup and restore → Enter code.\n\n%1$s</string>
-    <string name="share_caption">fAZT! · keyboard design</string>
+    <string name="share_message">My Tomovnice keyboard design. Enter it in the app: Backup and restore → Enter code.\n\n%1$s</string>
+    <string name="share_caption">Tomovnice · keyboard design</string>
     <string name="share_code_pick">Which profile should the design be saved to?</string>
     <string name="share_code_overwrite">Do you really want to overwrite profile number %1$d?</string>
     <string name="share_code_applied_slot">Design saved to profile %1$d and applied</string>
@@ -208,7 +208,7 @@
     <string name="backup_export_failed">Could not save the backup</string>
     <string name="backup_restore">Restore</string>
     <string name="backup_restored">Restored. Words imported: %1$d</string>
-    <string name="backup_restore_failed">The file is not a valid fAZT! backup</string>
+    <string name="backup_restore_failed">The file is not a valid Tomovnice backup</string>
     <string name="backup_seal_title">Backup password</string>
     <string name="backup_seal_info">Sensitive parts are saved encrypted. You open them with this password, or with your 12 words if you forget it.</string>
     <string name="backup_password">Password</string>
@@ -338,7 +338,7 @@
     <string name="animations_hint">Smooth key presses and panel transitions</string>
     <string name="key_popup_hint">A bubble with the character above the pressed key</string>
     <string name="key_shadow_hint">A subtle dark edge under every key</string>
-    <string name="about_title">fAZT!</string>
+    <string name="about_title">Tomovnice</string>
     <string name="about_tagline">Offline fast swipe keyboard</string>
     <string name="about_p1">A fast Czech and English keyboard with swipe typing across the letters. It learns your words and corrections.</string>
     <string name="about_p2">Dictation is off by default. Turn it on in the Voice settings, then start it by holding Enter or with the microphone, including your own voice commands. Plus macros with shortcuts and a clipboard history.</string>
@@ -432,7 +432,7 @@
     <string name="waiting_char_outline">Character outline</string>
     <string name="waiting_char_outline_hint">The character on each key gets a thin outline. Without its own color it uses the key outline color (or the accent).</string>
     <string name="tap_effect_plasma">Plasma</string>
-    <string name="font_sample">fAZT! Hello 123</string>
+    <string name="font_sample">Tomovnice Hello 123</string>
     <string name="tip_number_row">Number row above the letters. Turning it off makes the keyboard shorter.</string>
     <string name="tip_language">Dictionary and suggestions language. The space bar shows the chosen one.</string>
     <string name="tip_layout">QWERTZ or QWERTY: swaps the Y and Z keys.</string>
@@ -807,7 +807,7 @@
     <string name="voice_help_load">Come back and tap Load model from a file.</string>
     <string name="voice_help_file">Pick the downloaded file. It may be named like a long code, for example f4a8c6ba84184…</string>
     <string name="voice_help_done">Done. Turn on starting with Enter or the microphone button and dictate.</string>
-    <string name="voice_help_perm">Allow fAZT! to record audio?</string>
+    <string name="voice_help_perm">Allow Tomovnice to record audio?</string>
     <string name="voice_help_perm_while">While using the app</string>
     <string name="voice_help_perm_once">Only this time</string>
     <string name="voice_help_perm_no">Don\'t allow</string>

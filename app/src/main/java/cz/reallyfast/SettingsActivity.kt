@@ -4,8 +4,6 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
@@ -35,10 +33,6 @@ class SettingsActivity : SettingsScreen() {
     private companion object {
         const val TITLE_MS = 900L
         const val TITLE_BRAKE_AT = 0.7f
-
-        /** Po doleteni se logo1 a logo2 stridaji nad zakladem po 1 s; po 10 prepnutich (10 s) zustane vzdy videt logo1. */
-        const val LOGO_FLIP_MS = 1000L
-        const val LOGO_FLIPS = 10
 
         /**
          * Nadpis: prvnich 70 % drahy rovnomerne, zbytek zpomaluje (kvadraticky) az do klidu; casy jsou zvolene tak,
@@ -77,21 +71,7 @@ class SettingsActivity : SettingsScreen() {
     private var enableMark: StepMark? = null
     private var selectMark: StepMark? = null
     private var markReady = false
-    private var logoTop: ImageView? = null
-    private var logoAlt: ImageView? = null
     private var logoSlide: ValueAnimator? = null
-    private var logoFlips = 0
-    private val logoFlip = object : Runnable {
-        override fun run() {
-            val a = logoTop ?: return
-            val b = logoAlt ?: return
-            logoFlips++
-            val second = logoFlips % 2 == 1
-            a.visibility = if (second) View.INVISIBLE else View.VISIBLE
-            b.visibility = if (second) View.VISIBLE else View.INVISIBLE
-            if (logoFlips < LOGO_FLIPS) a.postDelayed(this, LOGO_FLIP_MS)
-        }
-    }
 
     // ------------------------------------------------------------------ zivotni cyklus
 
@@ -116,6 +96,10 @@ class SettingsActivity : SettingsScreen() {
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(scroll)
         build(container)
+        // Uvod jen po spusteni z plochy (ne po navratu, otoceni nebo otevreni z klavesnice).
+        if (savedInstanceState == null && intent?.action == Intent.ACTION_MAIN) {
+            addContentView(SplashView(this), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
     }
 
@@ -133,12 +117,6 @@ class SettingsActivity : SettingsScreen() {
     override fun onResume() {
         showSwipeCount()
         super.onResume()
-        // Po navratu na obrazovku se stridani loga znovu rozbehne (pokud uz neprobiha vjezd).
-        if (logoSlide == null) logoTop?.let {
-            logoFlips = 0
-            it.removeCallbacks(logoFlip)
-            it.postDelayed(logoFlip, LOGO_FLIP_MS)
-        }
         updateStatus()
     }
 
@@ -150,8 +128,6 @@ class SettingsActivity : SettingsScreen() {
 
     override fun onDestroy() {
         stopLogo()
-        logoTop = null
-        logoAlt = null
         super.onDestroy()
     }
 
@@ -163,31 +139,18 @@ class SettingsActivity : SettingsScreen() {
     // ------------------------------------------------------------------ obsah
 
     private fun build(container: LinearLayout) {
-        // Nadpis: zaklad stoji porad; logo1 a logo2 (stejne platno 1700x650) lezi presne nad nim ve stejnem
-        // FrameLayoutu (stejna velikost, FIT_XY, stejne zmenseni pri dekodovani).
+        // Nadpis: logo na sede desticce (tmave cerveny napis by na tmavem pozadi nebyl videt).
         val logoW = dp(220f)
-        val sample = logoSample(R.drawable.zaklad, logoW)
-        val base = logoBitmap(R.drawable.zaklad, sample)
-        val logoH = if (base != null && base.width > 0) logoW * base.height / base.width else logoW * 650 / 1700
-        val frame = FrameLayout(this)
-        frame.contentDescription = getString(R.string.app_name)
-        fun layer(bmp: Bitmap?): ImageView {
-            val v = ImageView(this)
-            v.scaleType = ImageView.ScaleType.FIT_XY
-            v.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            if (bmp != null) v.setImageBitmap(bmp)
-            frame.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            return v
-        }
-        layer(base)
-        val top = layer(logoBitmap(R.drawable.logo1, sample))
-        val alt = layer(logoBitmap(R.drawable.logo2, sample))
-        alt.visibility = View.INVISIBLE
-        logoTop = top
-        logoAlt = alt
+        val logoH = logoW * 435 / 1200
+        val logo = ImageView(this)
+        logo.setImageResource(R.drawable.logo_tomovnice)
+        logo.scaleType = ImageView.ScaleType.FIT_CENTER
+        logo.contentDescription = getString(R.string.app_name)
+        logo.background = rounded(0xFFBFBFBF.toInt(), dp(12f).toFloat())
+        logo.clipToOutline = true
         val hlp = LinearLayout.LayoutParams(logoW, logoH)
         hlp.bottomMargin = dp(4f)
-        container.addView(frame, hlp)
+        container.addView(logo, hlp)
         // Dve ozubena kola vpravo nahore (velke a male), tocici se pomalu a stejnou rychlosti; lezi nad ostatnimi prvky.
         val gears = FrameLayout(this)
         gears.clipChildren = false
@@ -205,28 +168,15 @@ class SettingsActivity : SettingsScreen() {
         gearViews = listOf(bigGear, smallGear)
         container.addView(gears, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0))
         if (animateTitle) {
-            // logo1 a logo2 vyjedou zprava za okrajem obrazovky a dolete nad zaklad; pak se stridaji (jen pri vytvoreni obrazovky).
+            // Logo vyjede zprava (jen pri vytvoreni obrazovky).
             animateTitle = false
             val from = resources.displayMetrics.widthPixels.toFloat()
-            top.translationX = from
-            alt.translationX = from
+            logo.translationX = from
             val a = ValueAnimator.ofFloat(from, 0f)
             a.duration = TITLE_MS
             a.interpolator = TITLE_SLIDE
             a.startDelay = 60L
-            a.addUpdateListener {
-                val x = it.animatedValue as Float
-                top.translationX = x
-                alt.translationX = x
-            }
-            a.addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    if (logoSlide !== animation) return
-                    logoSlide = null
-                    logoFlips = 0
-                    top.postDelayed(logoFlip, LOGO_FLIP_MS)
-                }
-            })
+            a.addUpdateListener { logo.translationX = it.animatedValue as Float }
             logoSlide = a
             a.start()
         }
@@ -397,37 +347,12 @@ class SettingsActivity : SettingsScreen() {
         return true
     }
 
-    /** Zmenseni pri dekodovani (mocnina 2), aby obrazek nebyl zbytecne vetsi nez `targetW` px; stejne pro vsechny vrstvy. */
-    private fun logoSample(id: Int, targetW: Int): Int {
-        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeResource(resources, id, o)
-        var sample = 1
-        while (o.outWidth > 0 && o.outWidth / (sample * 2) >= targetW) sample *= 2
-        return sample
-    }
-
-    private fun logoBitmap(id: Int, sample: Int): Bitmap? = try {
-        BitmapFactory.decodeResource(resources, id, BitmapFactory.Options().apply { inSampleSize = sample })
-    } catch (_: Throwable) {
-        null
-    }
-
-    /** Konec animace nadpisu bez uniku: animator i odlozene prepnuti pryc, logo1 zustane na miste nad zakladem. */
+    /** Konec animace nadpisu bez uniku. */
     private fun stopLogo() {
         val a = logoSlide
         logoSlide = null
-        a?.removeAllListeners()
+        a?.end()
         a?.removeAllUpdateListeners()
-        a?.cancel()
-        logoTop?.removeCallbacks(logoFlip)
-        logoTop?.let {
-            it.translationX = 0f
-            it.visibility = View.VISIBLE
-        }
-        logoAlt?.let {
-            it.translationX = 0f
-            it.visibility = View.INVISIBLE
-        }
     }
 
     /** Neaktivni klavesnice: aktivace hned pod zkusebnim polem. Aktivni: uplne dole. */

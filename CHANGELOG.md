@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.160 – 2026-12-11
+Aplikace se jmenuje Tomovnice, má nové logo s brokovnicí, ikonu a úvodní animaci s klepáním na klávesy v pažbě a makra mají osm nových obrázků místo dřívějších memů.
+
 ## 1.159 – 2026-12-11
 Ikona schránky je znovu ta s nápisem Ctrl+C, v Hlasu přibylo „?“ s ukázkou Jak začnu diktovat a zásady soukromí mají vlastní veřejnou stránku.
 

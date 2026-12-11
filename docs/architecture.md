@@ -1,4 +1,4 @@
-# Architektura fAZT!
+# Architektura Tomovnice
 
 Tři vrstvy. Rust drží **veškerou logiku a data**, Kotlin jen **kreslí, drží stav obrazovky a mluví s Androidem**, most mezi nimi je jedna funkce.
 
@@ -109,7 +109,7 @@ vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobra
 ## Makra a obrázky
 
 - Texty maker jsou v SQLite (`macros`), na klávesy se přiřazují přes `key_macros` (klik) a `key_macros_hold` (podržení) – klíč je původní znak pozice, hodnota id makra.
-- Obrázek makra patří **makru**, ne klávese: mapa `macro_faces` (id makra → 0 trol, 1 chocho, 2 dollo, 3 maskot), volí se v editoru makra. Číslo i pořadí
+- Obrázek makra patří **makru**, ne klávese: mapa `macro_faces` (id makra → 0 čtyřlístek, 1 srdce, 2 káry, 3 piky, 4 kříže, 5 vločka, 6 diamant, 7 lebka), volí se v editoru makra. Číslo i pořadí
   musí sedět mezi `MACRO_FACES` (`settings.rs`), `MacroFaces.IMAGES` (`Manage.kt`) a `faceBitmaps` (`KeyboardView.kt`).
 - Smazání makra (`RustBridge.deleteMacro`) smaže i jeho přiřazení klávesám a jeho obrázek.
 

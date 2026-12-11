@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">fAZT!</string>
-    <string name="ime_name">fAZT! – soukromá swipe klávesnice</string>
+    <string name="app_name">Tomovnice</string>
+    <string name="ime_name">Tomovnice – soukromá swipe klávesnice</string>
     <string name="subtype_cs">Čeština (QWERTZ)</string>
     <string name="subtype_en">English (QWERTY)</string>
 
@@ -57,9 +57,9 @@
     <string name="core_info_no_dict">slovník nenačten</string>
     <string name="core_info_db_ok">OK</string>
     <string name="core_info_db_missing">nedostupná</string>
-    <string name="file_backup">fazt-zaloha.json</string>
-    <string name="file_dictionary">fazt-slovnik.json</string>
-    <string name="file_swipe_log">fazt-tahy.json</string>
+    <string name="file_backup">tomovnice-zaloha.json</string>
+    <string name="file_dictionary">tomovnice-slovnik.json</string>
+    <string name="file_swipe_log">tomovnice-tahy.json</string>
     <string name="pin">Připnout</string>
     <string name="unpin">Odepnout</string>
     <string name="back_to_keyboard">Zpět na klávesnici</string>
@@ -78,10 +78,10 @@
     <string name="settings_subtitle">Offline rychlá swipe klávesnice</string>
     <string name="sec_setup">Aktivace</string>
     <string name="setup_enable">1. Povolit klávesnici v systému</string>
-    <string name="setup_select">2. Vybrat fAZT! jako aktivní</string>
+    <string name="setup_select">2. Vybrat Tomovnici jako aktivní</string>
     <string name="setup_status_disabled">Klávesnice zatím není povolená.</string>
     <string name="setup_status_enabled">Povoleno. Ještě ji vyber jako aktivní.</string>
-    <string name="setup_status_active">fAZT! je aktivní klávesnice.</string>
+    <string name="setup_status_active">Tomovnice je aktivní klávesnice.</string>
     <string name="test_hint">Tady si vyzkoušej psaní…</string>
     <string name="core_missing">Nativní jádro se nepodařilo načíst. Klávesnice nebude fungovat – přeinstaluj aplikaci.</string>
 
@@ -142,8 +142,8 @@
     <string name="swipe_log_import">Importovat záznam tahů</string>
     <string name="swipe_log_imported">Přidáno tahů: %1$d</string>
     <string name="swipe_log_import_failed">Soubor se nepodařilo načíst</string>
-    <string name="share_message">Můj design klávesnice fAZT! Zadáš ho v aplikaci: Záloha a obnovení → Zadat kód.\n\n%1$s</string>
-    <string name="share_caption">fAZT! · design klávesnice</string>
+    <string name="share_message">Můj design klávesnice Tomovnice Zadáš ho v aplikaci: Záloha a obnovení → Zadat kód.\n\n%1$s</string>
+    <string name="share_caption">Tomovnice · design klávesnice</string>
     <string name="share_code_pick">Do kterého profilu design uložit?</string>
     <string name="share_code_overwrite">Opravdu chceš přepsat profil číslo %1$d?</string>
     <string name="share_code_applied_slot">Design uložen do profilu %1$d a nastaven</string>
@@ -204,7 +204,7 @@
     <string name="backup_export_failed">Zálohu se nepodařilo uložit</string>
     <string name="backup_restore">Obnovit</string>
     <string name="backup_restored">Obnoveno, přijatých slov: %1$d</string>
-    <string name="backup_restore_failed">Soubor není platná záloha fAZT!</string>
+    <string name="backup_restore_failed">Soubor není platná záloha Tomovnice</string>
     <string name="backup_seal_title">Heslo k záloze</string>
     <string name="backup_seal_info">Citlivé části se uloží zašifrované. Otevřeš je tímto heslem, a kdybys ho zapomněl, svými 12 slovy.</string>
     <string name="backup_password">Heslo</string>
@@ -338,7 +338,7 @@
     <string name="animations_hint">Plynulý stisk kláves a přechody panelů</string>
     <string name="key_popup_hint">Bublina se znakem nad stisknutou klávesou</string>
     <string name="key_shadow_hint">Jemný tmavý okraj pod každou klávesou</string>
-    <string name="about_title">fAZT!</string>
+    <string name="about_title">Tomovnice</string>
     <string name="about_tagline">Offline rychlá swipe klávesnice</string>
     <string name="about_p1">Rychlá česko-anglická klávesnice s psaním tahem prstu přes písmena. Učí se tvoje slova a opravy.</string>
     <string name="about_p2">Diktování je ve výchozím stavu vypnuté. V nastavení Hlas ho zapneš a pak spustíš podržením Enteru nebo mikrofonem, i s vlastními hlasovými povely. K tomu makra se zkratkami a historie schránky.</string>
@@ -432,7 +432,7 @@
     <string name="waiting_char_outline">Obrys znaku</string>
     <string name="waiting_char_outline_hint">Znak na klávese má tenký obrys. Bez vlastní barvy má barvu obrysu klávesy (nebo akcentu).</string>
     <string name="tap_effect_plasma">Plazma</string>
-    <string name="font_sample">fAZT! Ahoj 123</string>
+    <string name="font_sample">Tomovnice Ahoj 123</string>
     <string name="tip_number_row">Řada čísel nad písmeny. Po vypnutí je klávesnice nižší.</string>
     <string name="tip_language">Jazyk slovníku a návrhů. Zvolený jazyk je vidět na mezerníku.</string>
     <string name="tip_layout">QWERTZ nebo QWERTY: prohodí klávesy Y a Z.</string>
@@ -809,7 +809,7 @@
     <string name="voice_help_load">Vrať se a klepni na Načíst model ze souboru.</string>
     <string name="voice_help_file">Vyber stažený soubor. Může se jmenovat jako dlouhý kód, třeba f4a8c6ba84184…</string>
     <string name="voice_help_done">Hotovo. Zapni si spouštění Enterem nebo tlačítkem mikrofonu a diktuj.</string>
-    <string name="voice_help_perm">Povolit fAZT! nahrávat zvuk?</string>
+    <string name="voice_help_perm">Povolit Tomovnici nahrávat zvuk?</string>
     <string name="voice_help_perm_while">Při používání aplikace</string>
     <string name="voice_help_perm_once">Pouze tentokrát</string>
     <string name="voice_help_perm_no">Nepovolovat</string>

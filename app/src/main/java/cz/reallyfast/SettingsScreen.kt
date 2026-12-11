@@ -90,7 +90,7 @@ abstract class SettingsScreen : BaseScreen() {
         private const val LIVE_COLOR_MS = 60L
         val PRESETS = listOf(
             // Prvni dva nacitaji cely vychozi vzhled profilu 1 a 2, ostatni jen barvy.
-            Preset("fAZT!", "#949494", "", "#DEDEE4", "#006CFF", slot = 0),
+            Preset("Tomovnice", "#949494", "", "#DEDEE4", "#006CFF", slot = 0),
             Preset("Night", "#446169", "#4316A1", "#29DCAC", "#7F4FB2", slot = 1),
             Preset("Amber", "#101012", "#2A2A30", "#F5F5F7", "#F59E0B"),
             Preset("Paper", "#E6E8EC", "#FFFFFF", "#15151A", "#2563EB"),

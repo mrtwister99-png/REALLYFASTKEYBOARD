@@ -1505,8 +1505,8 @@ class KeyboardView(context: Context) : View(context) {
     } catch (_: Throwable) {
         null
     }
-    /** Obrazky na klavese s makrem na klik (trol, chocho, dollo, maskot); dekoduji se jednou (null = nepodarilo se, kresli se znak). */
-    private val faceBitmaps: Array<Bitmap?> = arrayOf(R.drawable.trol, R.drawable.chocho, R.drawable.dollo, R.drawable.maskot).map { id ->
+    /** Obrazky na klavese s makrem na klik (poradi jako MacroFaces); dekoduji se jednou (null = nepodarilo se, kresli se znak). */
+    private val faceBitmaps: Array<Bitmap?> = MacroFaces.IMAGES.map { id ->
         try {
             BitmapFactory.decodeResource(resources, id)
         } catch (_: Throwable) {
