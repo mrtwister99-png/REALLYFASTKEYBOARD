@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.161 – 2026-12-11
+Mezi připravenými styly jsou nově lo, ko a mo a nový test hlídá, aby se náhradní výchozí hodnoty v Kotlinu nerozešly s Rustem.
+
 ## 1.160 – 2026-12-11
 Aplikace se jmenuje Tomovnice, má nové logo s brokovnicí, ikonu a úvodní animaci s klepáním na klávesy v pažbě a makra mají osm nových obrázků místo dřívějších memů.
 

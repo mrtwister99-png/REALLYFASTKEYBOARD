@@ -5,6 +5,7 @@
 //! Zadna sit, zadna telemetrie. `unsafe` je pouze v modulu `jni` (hranice JNI).
 
 pub mod backup;
+mod looks;
 pub mod calc;
 pub mod charmap;
 pub mod clipboard;
@@ -294,8 +295,8 @@ impl Engine {
 
     /// Nacte VYCHOZI vzhled slotu `slot` (ne ulozeny): ulozeny slot se nemeni, ostatni nastaveni zustane.
     pub fn load_default_style(&mut self, slot: i64) {
-        let Some(i) = style_index(slot) else { return };
-        let Some(d) = settings::default_style_slot(i) else { return };
+        let Ok(i) = usize::try_from(slot) else { return };
+        let Some(d) = settings::ready_look(i) else { return };
         let s = self.settings.with_style(&d);
         self.set_settings(s);
     }
@@ -1722,6 +1723,22 @@ mod tests {
         assert_eq!(e.settings().theme, theme);
         assert_eq!(e.replace_backup("nesmysl"), -1);
         assert_eq!(e.macros().len(), 1);
+    }
+
+    #[test]
+    fn ready_looks_lo_ko_mo_apply_and_keep_user_slots() {
+        let mut e = engine_with_dict();
+        let slots = e.settings().style_slots.clone();
+        for (slot, accent) in [(5, "#007EFF"), (6, "#2563EB"), (7, "#FF0000")] {
+            e.load_default_style(slot);
+            assert_eq!(e.settings().accent_color, accent, "styl {slot}");
+        }
+        assert_eq!(e.settings().key_font, "system");
+        assert_eq!(e.settings().style_slots, slots);
+        let before = e.settings().accent_color.clone();
+        e.load_default_style(8);
+        e.load_default_style(-1);
+        assert_eq!(e.settings().accent_color, before);
     }
 
     #[test]

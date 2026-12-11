@@ -68,6 +68,8 @@ UI řádek (SettingsScreen.update / sliderRow / colorRow …)
 Hodnotu tedy **vždy rozhoduje Rust** (`validate`): nepovolená volba se nahradí výchozí, číslo se ořízne, barva se opraví nebo vyprázdní. UI se po zápisu
 vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobrazuje to, co je skutečně uloženo.
 
+Náhradní hodnoty v `Settings.kt` (pro čtení JSON) musí být stejné jako výchozí v Rustu; hlídá to test `kotlin_fallbacks_match_rust_defaults` v `settings.rs`. Připravené styly se `slot` načítá jádro (`ready_look`): 0–4 výchozí vzhledy profilů, od 5 styly v `looks.rs`.
+
 ## Vykreslení (`KeyboardView`)
 
 - `reloadLayout()` → `OP_LAYOUT` vrátí geometrii kláves → `Key` objekty.

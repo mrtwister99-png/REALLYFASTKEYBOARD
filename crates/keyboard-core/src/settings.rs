@@ -718,6 +718,20 @@ pub fn default_style_slot(i: usize) -> Option<StyleSlot> {
     default_style_slots().get(i).cloned()
 }
 
+/// Pripraveny styl `i`: 0..STYLE_SLOTS jsou vychozi vzhledy profilu, za nimi styly navic (lo, ko, mo).
+pub fn ready_look(i: usize) -> Option<StyleSlot> {
+    if i < STYLE_SLOTS {
+        return default_style_slot(i);
+    }
+    let json = crate::looks::EXTRA_LOOKS.get(i - STYLE_SLOTS)?;
+    let look: StyleSlot = serde_json::from_str(json).ok()?;
+    let mut base = Settings::base_default();
+    base.validate_fields();
+    let mut slot = base.style_snapshot();
+    slot.extend(look.into_iter().map(|(k, v)| (k, as_f32(v))));
+    Some(slot)
+}
+
 /// Drivejsi vychozi sloty 2-5 (index 0 = slot 2); jen pro rozpoznani nezmenenych a jejich nahrazeni.
 fn legacy_style_slots() -> &'static [StyleSlot] {
     static SLOTS: OnceLock<Vec<StyleSlot>> = OnceLock::new();
@@ -1351,6 +1365,65 @@ mod tests {
             assert_eq!(default_style_slot(i).unwrap()["key_shadow"], false, "slot {i}");
         }
         assert!(Settings::from_json(r#"{"key_shadow":true}"#).unwrap().key_shadow);
+    }
+
+    #[test]
+    fn extra_ready_looks_load_without_changes() {
+        for i in STYLE_SLOTS..STYLE_SLOTS + 3 {
+            let look = ready_look(i).expect("styl navic");
+            assert_eq!(look.len(), STYLE_KEYS.len(), "styl {i}");
+            // Validace nesmi zadnou hodnotu tise zmenit, jinak by styl vypadal jinak, nez byl ulozen.
+            let applied = Settings::default().with_style(&look);
+            let mut checked = applied.clone();
+            checked.validate();
+            for (k, v) in checked.style_snapshot() {
+                assert_eq!(&look[&k], &v, "styl {i}, klic {k}");
+            }
+        }
+        assert!(ready_look(STYLE_SLOTS + 3).is_none());
+    }
+
+    /// Kotlin ma v `Settings.kt` nahradni hodnoty pro cteni JSON: musi byt stejne jako vychozi hodnoty v Rustu.
+    #[test]
+    fn kotlin_fallbacks_match_rust_defaults() {
+        let kotlin = include_str!("../../../app/src/main/java/cz/reallyfast/Settings.kt");
+        let mut base = Settings::base_default();
+        base.validate_fields();
+        let rust = serde_json::to_value(&base).unwrap();
+        // row_gap_dp: -1 v Kotlinu znamena "spocitej z mezery mezi klavesami".
+        let skip = ["row_gap_dp"];
+        let mut checked = 0;
+        let mut wrong = Vec::new();
+        for kind in ["optBoolean", "optString", "optInt", "optDouble"] {
+            for part in kotlin.split(&format!("json.{kind}(\"")).skip(1) {
+                let Some((key, rest)) = part.split_once('"') else { continue };
+                // Bez nahradni hodnoty neni co porovnavat.
+                let Some(rest) = rest.strip_prefix(", ") else { continue };
+                let literal = if let Some(text) = rest.strip_prefix('"') {
+                    serde_json::Value::from(text.split('"').next().unwrap_or(""))
+                } else {
+                    let word = rest.split(')').next().unwrap_or("").trim();
+                    serde_json::from_str(word).unwrap_or_else(|_| panic!("necitelna hodnota u {key}: {word}"))
+                };
+                if skip.contains(&key) {
+                    continue;
+                }
+                let Some(expected) = rust.get(key) else {
+                    wrong.push(format!("{key}: v Rustu takovy klic neni"));
+                    continue;
+                };
+                let same = match (literal.as_f64(), expected.as_f64()) {
+                    (Some(a), Some(b)) => (a - b).abs() < 1e-6,
+                    _ => &literal == expected,
+                };
+                if !same {
+                    wrong.push(format!("{key}: Kotlin {literal}, Rust {expected}"));
+                }
+                checked += 1;
+            }
+        }
+        assert!(checked > 100, "prectenych hodnot jen {checked}: zmenil se zapis v Settings.kt?");
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
     #[test]

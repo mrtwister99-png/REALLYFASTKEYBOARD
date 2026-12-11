@@ -108,7 +108,7 @@ posílat na internet. Odchází jen zvuk, nic z napsaného textu ani uložených
 Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod ní jezdí seznam kategorií. Po rozbalení kategorie **plynule vyjede dole živý náhled** klávesnice,
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
-- Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (Tomovnice, Night, Amber, Paper, Sand), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
+- Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (Tomovnice, Night, Amber, Paper, Sand, lo, ko, mo), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí.
 - **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo, vpravo, skryté) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů. Autory písem najdeš v *O aplikaci*.
 - **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic; III poloha znaku, poloha nápovědy a posun řad.
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.

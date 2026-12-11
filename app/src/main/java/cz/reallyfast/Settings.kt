@@ -185,7 +185,7 @@ class Settings(val json: JSONObject) {
     /** Makra na podrzeni klavesy (klavesa si drzi znak i vzhled): stejny tvar jako `keyMacros`. */
     val keyMacrosHold: SparseIntArray by lazy { intMap("key_macros_hold") }
 
-    /** Obrazek makra: id makra -> 0 (trol), 1 (chocho), 2 (dollo) nebo 3 (maskot); chybejici = 0. */
+    /** Obrazek makra: id makra -> poradi v MacroFaces (0 az 7); chybejici = 0. */
     val macroFaces: SparseIntArray by lazy {
         val out = SparseIntArray()
         val o = json.optJSONObject("macro_faces")
