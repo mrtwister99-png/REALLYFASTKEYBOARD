@@ -115,6 +115,9 @@ class VoiceActivity : SubScreen() {
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
+        // Dole misto pro kulate "?", aby neprekryvalo posledni povel.
+        container.setPadding(container.paddingLeft, container.paddingTop, container.paddingRight, dp(90f))
+        addHelpButton(getString(R.string.voice_help_title)) { showVoiceHelp() }
     }
 
     /** Tri volby, vybrana je zvyraznena; pod kazdou je vysvetleni vcetne toho, kam jde zvuk. */

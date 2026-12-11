@@ -2,6 +2,9 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.159 – 2026-12-11
+Ikona schránky je znovu ta s nápisem Ctrl+C, v Hlasu přibylo „?“ s ukázkou Jak začnu diktovat a zásady soukromí mají vlastní veřejnou stránku.
+
 ## 1.158 – 2026-12-11
 O aplikaci uvádí autory písem a přibyl dokument docs/licence.md s licencemi cizího obsahu.
 

@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.158** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 271 testy Rustu
+**Stav:** verze **1.159** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 271 testy Rustu
 a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), poslední kontrola celé aplikace je
 v [docs/audit-1.88.md](docs/audit-1.88.md). Opravy z této kontroly zatím nejsou na telefonu vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
@@ -33,7 +33,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | [docs/audit-1.88.md](docs/audit-1.88.md) | Poslední kontrola celé aplikace: co se opravilo a co zbývá |
 | [docs/audit-1.81.md](docs/audit-1.81.md) | Starší audit (1.81) a vyhodnocení cizích recenzí |
 | [docs/roadmap.md](docs/roadmap.md) | Co je zmrazené, plán „pozdní fáze“, šifrování zálohy, autokorekce, diktování offline, galerie |
-| [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí (podklad pro Google Play) |
+| [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí; veřejně na <https://mrtwister99-png.github.io/tomovnice-privacy/> |
 | [docs/licence.md](docs/licence.md) | Licence cizích písem, dat a knihoven a co ještě ověřit před vydáním |
 | [CHANGELOG.md](CHANGELOG.md) | Historie verzí, jedna věta za verzi |
 | [CLAUDE.md](CLAUDE.md) | Pravidla projektu pro vývoj (styl kódu, testy, commity) |

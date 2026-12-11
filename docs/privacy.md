@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí – fAZT!
 
-*Poslední úprava: 9. 12. 2026. Podklad pro Google Play a pro uživatele; kontakt na vydavatele je v sekci Kontakt.*
+*Poslední úprava: 11. 12. 2026. Veřejná adresa pro Google Play a uživatele: <https://mrtwister99-png.github.io/tomovnice-privacy/> (samostatný repozitář `tomovnice-privacy`; po změně tohoto textu je potřeba ji upravit i tam).*
 
 ## Stručně
 

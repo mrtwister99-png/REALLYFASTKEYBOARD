@@ -798,4 +798,18 @@
     <string name="waiting_trace_hint_color">Hint color on the trace</string>
     <string name="waiting_word_hint_color">Hint color of a finished word</string>
     <string name="about_fonts">Fonts: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid and You\'re Gone (Ray Larabie, public domain).</string>
+    <string name="voice_help_title">I. How do I start dictating?</string>
+    <string name="voice_help_intro">Want a fully offline keyboard with dictation too? Download a speech model into it. The keyboard then works completely on the phone and no audio leaves it.</string>
+    <string name="voice_help_notes">Keep in mind:\n\n• It is a free model that understands Czech. It may not be one hundred percent accurate.\n\n• Dictation works like this: you talk and talk, and only when you finish is everything transcribed.</string>
+    <string name="voice_help_pick">Choose “Offline model on the phone”.</string>
+    <string name="voice_help_mic">The phone asks about the microphone: confirm “While using the app”.</string>
+    <string name="voice_help_download">Tap Download small. The browser downloads the file, wait for 100 %.</string>
+    <string name="voice_help_load">Come back and tap Load model from a file.</string>
+    <string name="voice_help_file">Pick the downloaded file. It may be named like a long code, for example f4a8c6ba84184…</string>
+    <string name="voice_help_done">Done. Turn on starting with Enter or the microphone button and dictate.</string>
+    <string name="voice_help_perm">Allow fAZT! to record audio?</string>
+    <string name="voice_help_perm_while">While using the app</string>
+    <string name="voice_help_perm_once">Only this time</string>
+    <string name="voice_help_perm_no">Don\'t allow</string>
+    <string name="voice_help_downloads">Downloads</string>
 </resources>

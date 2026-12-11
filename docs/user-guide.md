@@ -89,7 +89,7 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 
 ## 8. Diktování
 
-Diktování je ve výchozím stavu **vypnuté**. Podržení Enteru nebo mikrofon tě proto nejdřív vezmou do nastavení **Hlas**.
+Diktování je ve výchozím stavu **vypnuté**. Kulaté **?** vpravo dole v nastavení Hlas ukáže ukázku, jak začít s offline modelem. Podržení Enteru nebo mikrofon tě proto nejdřív vezmou do nastavení **Hlas**.
 
 1. V *Hlas* vyber, čím diktovat, a povol mikrofon:
    - **Offline model v telefonu:** klepni na *Stáhnout base* (60 MB, rychlejší) nebo *Stáhnout small* (190 MB, přesnější), soubor stáhne prohlížeč.

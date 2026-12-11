@@ -800,4 +800,18 @@
     <string name="waiting_trace_hint_color">Barva nápovědy na stopě</string>
     <string name="waiting_word_hint_color">Barva nápovědy u úspěšného slova</string>
     <string name="about_fonts">Písma: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid a You\'re Gone (Ray Larabie, volná díla).</string>
+    <string name="voice_help_title">I. Jak začnu diktovat?</string>
+    <string name="voice_help_intro">Chceš klávesnici úplně offline i s diktováním? Stáhni si do ní model řeči. Klávesnice je pak plně funkční přímo v telefonu a zvuk nikam neodchází.</string>
+    <string name="voice_help_notes">Měj na paměti:\n\n• Je to bezplatný model, který umí česky. Nemusí být stoprocentně přesný.\n\n• Diktování funguje tak, že mluvíš a mluvíš, a teprve až domluvíš, všechno se přepíše.</string>
+    <string name="voice_help_pick">Vyber „Offline model v telefonu“.</string>
+    <string name="voice_help_mic">Telefon se zeptá na mikrofon: potvrď „Při používání aplikace“.</string>
+    <string name="voice_help_download">Klepni na Stáhnout small. Soubor stáhne prohlížeč, počkej na 100 %.</string>
+    <string name="voice_help_load">Vrať se a klepni na Načíst model ze souboru.</string>
+    <string name="voice_help_file">Vyber stažený soubor. Může se jmenovat jako dlouhý kód, třeba f4a8c6ba84184…</string>
+    <string name="voice_help_done">Hotovo. Zapni si spouštění Enterem nebo tlačítkem mikrofonu a diktuj.</string>
+    <string name="voice_help_perm">Povolit fAZT! nahrávat zvuk?</string>
+    <string name="voice_help_perm_while">Při používání aplikace</string>
+    <string name="voice_help_perm_once">Pouze tentokrát</string>
+    <string name="voice_help_perm_no">Nepovolovat</string>
+    <string name="voice_help_downloads">Stažené soubory</string>
 </resources>

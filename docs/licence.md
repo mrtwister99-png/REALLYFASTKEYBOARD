@@ -1,6 +1,6 @@
 # Cizí obsah v aplikaci a jeho licence
 
-Stav k verzi 1.158. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
+Stav k verzi 1.159. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
 
 Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-later (viz [LICENSE](../LICENSE)), protože obsahuje slovník odvozený z Hunspell.
 
@@ -30,12 +30,18 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | argon2 (RustCrypto) | MIT nebo Apache-2.0 |
 | serde, serde_json, rusqlite, fst | MIT / Apache-2.0 (rusqlite a SQLite: MIT / public domain) |
 
+## Vlastní obsah a obsah se souhlasem
+
+| Soubory | Původ |
+|---|---|
+| `raw/key2_*.wav` (zvuky kláves) | nahrál je autor aplikace |
+| `drawable-nodpi/maskot.png` | autorova vlastní tvorba |
+| `raw/save.mp3` | od autorova kamaráda (doporučeno mít souhlas písemně) |
+
 ## Ještě ověřit před vydáním do obchodu
 
 | Soubory | Co zjistit |
 |---|---|
 | `drawable-nodpi/trol.png`, `chocho.png`, `dollo.png`, `guest.png` | odkud jsou a zda je lze použít; nejde o vlastní kresby ze zdroje, který by projekt dokládal |
-| `drawable-nodpi/maskot.png`, `zaklad.png`, `logo1.png`, `logo2.png`, ikony `ic_*.png`, `branding/` | kdo je vytvořil (vlastní tvorba, generátor, stažené) a za jakých podmínek |
-| `raw/key2_*.wav` | zdroj zvuků kláves a jejich licence |
-| `raw/save.mp3` | zdroj zvuku; soubor nese stopy převodu z videa |
+| `drawable-nodpi/zaklad.png`, `logo1.png`, `logo2.png`, ikony `ic_*.png`, `branding/` | kdo je vytvořil (vlastní tvorba, generátor, stažené) a za jakých podmínek |
 | Matcha Block, Super Bopstar | písemné potvrzení autora, že písmo smí být přibalené v aplikaci |
