@@ -101,9 +101,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Slovo, jehoz opravu uzivatel vratil: v teto relaci se uz samo neopravuje (i kdyz se uceni vypne). */
     internal var rejectedFix: String? = null
 
-    /** Uctenky samocinnych oprav nad klavesnici (viz Receipt.kt). */
-    internal val receipts = ReceiptStrip(this)
-
     /** Slovo znovu pripojene k rozepsanemu po smazani zpet do nej (nenauci se podruhe, kdyz se nezmenilo). */
     internal var reattached: String? = null
     internal var reattachAt = 0L
@@ -193,7 +190,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private fun keysHeight(): Int = keyboardKeysHeight(resources, settings, barHeight)
 
     override fun onCreateInputView(): View {
-        dropReceipt()
         theme = Theme.from(settings)
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
@@ -459,8 +455,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         pendingFix = null
 
         if (!restarting) {
-            dropReceipt()
-            composing.setLength(0)
+                composing.setLength(0)
             reattached = null
             lastSwipe = null
             autoSpace = false
@@ -515,7 +510,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     override fun onWindowHidden() {
-        dropReceipt()
         calmShoal()
         closeSearch(false)
         super.onWindowHidden()
@@ -527,7 +521,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         endSpaceSelect()
         calmShoal()
         cancelDictation()
-        dropReceipt()
         flushSwipeLearning()
         composing.setLength(0)
         closeSearch(false)
@@ -1105,7 +1098,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
         val ic = currentInputConnection ?: return
         calmShoal()
-        dropReceipt()
         flushSwipeLearning()
         commitComposing(ic)
         closeSearch(false)

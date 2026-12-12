@@ -548,7 +548,6 @@
         <item quantity="one">You have typed %d word by swiping.</item>
         <item quantity="other">You have typed %d words by swiping.</item>
     </plurals>
-    <string name="receipt_undo">Undo correction: %1$s back to %2$s</string>
     <!-- Popisy klaves pro TalkBack; poradi znaku viz PUNCT_CHARS v KeyboardView.kt -->
     <string name="key_desc_shift">Shift</string>
     <string name="key_desc_delete">Delete</string>
@@ -623,8 +622,6 @@
     <string name="dict_help_writing">You type as usual.</string>
     <string name="dict_help_tap_plus_written">Now tap the plus.</string>
     <string name="dict_help_done_written">The last typed word is in the dictionary.</string>
-    <string name="correction_receipts">Correction receipts</string>
-    <string name="correction_receipts_hint">After a word is corrected automatically, a label appears on the right above the keyboard for 3 s (new word in green, original in red); tap it to undo.</string>
     <string name="sec_quick_setup">Quick settings</string>
     <string name="macro_help_cmd_hint">A command can start with anything you like. For example: !iban or -signature</string>
     <string name="swipe_name_1">I. Swipe typing</string>

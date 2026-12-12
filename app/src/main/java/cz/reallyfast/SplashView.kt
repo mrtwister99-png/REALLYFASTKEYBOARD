@@ -77,6 +77,8 @@ internal class SplashView(context: Context) : View(context) {
     private val keyRect = RectF()
     private val rect = RectF()
     private val sound = IntroSound(context)
+    private val clicks: KeyClicks? = try { KeyClicks(context) } catch (_: Throwable) { null }
+    private var tapsPlayed = 0
     private var startAt = 0L
     private var shotPlayed = false
     private var reloadPlayed = false
@@ -96,6 +98,11 @@ internal class SplashView(context: Context) : View(context) {
                 reloadPlayed = true
                 sound.play(IntroSound.RELOAD)
             }
+            // Kazde klepnuti na klavesu pazby ma zvuk kliknuti (zvuk klaves 2).
+            while (tapsPlayed < KEYS.size / 4 && t >= FIRST_TAP_MS + tapsPlayed * TAP_STEP_MS) {
+                clicks?.play(KeyboardView.KIND_CHAR)
+                tapsPlayed++
+            }
             if (t > FADE_OUT_AT_MS) alpha = 1f - (t - FADE_OUT_AT_MS).toFloat() / FADE_OUT_MS
             invalidate()
             postOnAnimation(this)
@@ -105,6 +112,7 @@ internal class SplashView(context: Context) : View(context) {
     private fun close() {
         removeCallbacks(tick)
         sound.release()
+        clicks?.release()
         (parent as? ViewGroup)?.removeView(this)
     }
 
@@ -117,6 +125,7 @@ internal class SplashView(context: Context) : View(context) {
     override fun onDetachedFromWindow() {
         removeCallbacks(tick)
         sound.release()
+        clicks?.release()
         super.onDetachedFromWindow()
     }
 

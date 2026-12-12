@@ -56,7 +56,6 @@ class TypingActivity : SettingsScreen() {
         switchRow(box, R.string.autocorrect, "autocorrect")
         switchRow(box, R.string.auto_replace, "auto_replace", hintRes = R.string.auto_replace_hint)
         switchRow(box, R.string.auto_diacritics, "auto_diacritics", hintRes = R.string.auto_diacritics_hint)
-        switchRow(box, R.string.correction_receipts, "correction_receipts", hintRes = R.string.correction_receipts_hint)
         switchRow(box, R.string.predictions, "predictions")
         switchRow(box, R.string.show_suggestions, "show_suggestions")
         switchRow(box, R.string.auto_capitalize, "auto_capitalize")

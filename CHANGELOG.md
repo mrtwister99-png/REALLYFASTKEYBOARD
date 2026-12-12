@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.173 – 2026-12-12
+
+Odstraněna účtenka opravy (štítek nad klávesnicí po samočinné opravě) i její nastavení; klepnutí na klávesy pažby v úvodu přehrává zvuk kláves 2.
+
 ## 1.172 – 2026-12-11
 
 Nadpis hlavní obrazovky je jen text Tomovnice bez bílého pozadí a jeho části při spuštění přijedou z různých stran (To zleva, mov a ni shora, ce zprava); dokud klávesnice není aktivní (první spuštění), je vše kromě nadpisu a aktivace ztmavené.

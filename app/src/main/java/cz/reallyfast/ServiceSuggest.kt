@@ -20,7 +20,6 @@ internal fun KeyboardService.refreshSuggestions() {
         return
     }
     if (dictating) return
-    checkReceipt()
     if (lastSwipe != null) {
         // Po docasne hlasce (napr. "pridano do slovniku") vratit alternativy posledniho swipe.
         if (voiceStatus) {

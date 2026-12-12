@@ -12,7 +12,6 @@ internal fun KeyboardService.beginSearch(add: Boolean, edit: Boolean, target: Sw
         keyboard?.voiceLabel = ""
     }
     searchMode = true
-    dropReceipt()
     addWordMode = add
     editWordMode = edit
     editTarget = target
