@@ -46,7 +46,7 @@ class ClipboardPanel(context: Context, private val theme: Theme, private val cal
         tabs.gravity = Gravity.CENTER_VERTICAL
         val tabScroll = HorizontalScrollView(context)
         tabScroll.isHorizontalScrollBarEnabled = false
-        tabScroll.addView(tabs, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        tabScroll.addView(tabs, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         header.addView(tabScroll, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
         val clear = TextView(context).apply {
             text = context.getString(R.string.clear_all)

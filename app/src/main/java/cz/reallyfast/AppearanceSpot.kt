@@ -25,7 +25,7 @@ internal fun AppearanceActivity.demoWord(): String {
 }
 
 /** Zakladni pismena slova (bez diakritiky, malymi). */
-internal fun AppearanceActivity.baseLetters(word: String): String {
+internal fun baseLetters(word: String): String {
     val n = java.text.Normalizer.normalize(word, java.text.Normalizer.Form.NFD)
     val sb = StringBuilder()
     for (c in n) if (c in 'a'..'z' || c in 'A'..'Z') sb.append(c.lowercaseChar())
@@ -39,7 +39,7 @@ internal fun AppearanceActivity.spotWord(word: String) {
 }
 
 /** Druh zive ukazky k nastaveni: co se na klavesach zahraje (slovo, bublina...). */
-internal fun AppearanceActivity.demoKind(key: String): Int = when (key) {
+internal fun demoKind(key: String): Int = when (key) {
     "neon_color", "neon_color2", "tap_key_color", "tap_effect", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2", "tap_hint_color" -> DEMO_TAP
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6" -> DEMO_PAINT
     "key_popup", "popup_color" -> DEMO_POPUP

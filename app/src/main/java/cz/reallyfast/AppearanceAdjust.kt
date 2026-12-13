@@ -79,7 +79,7 @@ internal fun AppearanceActivity.setRowLock(row: Int, on: Boolean) {
     preview.reloadLayout()
 }
 
-internal fun AppearanceActivity.writeRowLocks(locks: BooleanArray) {
+internal fun writeRowLocks(locks: BooleanArray) {
     val arr = org.json.JSONArray()
     for (v in locks) arr.put(v)
     val j = RustBridge.settings.edit()

@@ -3,7 +3,6 @@ package cz.reallyfast
 import android.os.SystemClock
 import android.view.View
 import android.view.animation.AccelerateInterpolator
-import cz.reallyfast.AppearanceActivity.Companion.CAT_EXTRA
 import cz.reallyfast.AppearanceActivity.Companion.CAT_KEYS
 import cz.reallyfast.AppearanceActivity.Companion.CAT_SWIPE
 import cz.reallyfast.AppearanceActivity.Companion.CAT_TAP

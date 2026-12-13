@@ -3,22 +3,16 @@ package cz.reallyfast
 import android.animation.ValueAnimator
 import android.graphics.Rect
 import android.graphics.Typeface
-import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.text.TextUtils
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
-import android.view.animation.AccelerateDecelerateInterpolator
-import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
-import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -26,8 +20,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import kotlin.math.max
-import kotlin.math.roundToInt
-import kotlin.random.Random
 
 /**
  * Vzhled a rozlozeni. Nahore je pevna hlavicka: Zpet, Test, Ulozit a posuvnik se styly 1-5. Pod ni
@@ -539,7 +531,7 @@ class AppearanceActivity : SettingsScreen() {
         anim.start()
     }
 
-    internal fun setEditing(on: Boolean) {
+    internal fun setEditing() {
         applyEditBar()
         if (adjusting) testButton.visibility = View.GONE else applyTestButton()
         applyImeLayout()
@@ -874,7 +866,6 @@ repeat(def.levels.size) {
         const val CAT_TAP = 3
         const val CAT_SWIPE = 4
         const val CAT_KEYS = 5
-        const val CAT_EXTRA = 6
         const val USER_IDLE_MS = 3000L
 
         const val DEMO_NONE = 0

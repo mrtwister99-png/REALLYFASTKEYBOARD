@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.185.3 – 2026-12-13
+
+Úklid varování z vývojového prostředí (nepoužité importy a části kódu), beze změny chování.
+
 ## 1.185.2 – 2026-12-13
 
 Úklid kódu bez změny chování: zobrazení klávesnice je rozdělené do samostatných souborů a ukázka v Hlasu má stejné okraje jako ostatní.

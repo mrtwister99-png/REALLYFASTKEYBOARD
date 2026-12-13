@@ -13,6 +13,7 @@ object ClipOffer {
     private val SPACES = Regex("\\s+")
     private val SCHEME = Regex("^(https?://)?(www\\.)?", RegexOption.IGNORE_CASE)
 
+    @Suppress("RegExpRedundantEscape")
     private val MARKDOWN_LINK = Regex("^\\[[^\\]]*]\\((\\S+?)\\)$")
     private val WRAPPERS = charArrayOf('<', '>', '"', '\'', '\u201C', '\u201D', '\u201E', '(', ')', '[', ']')
 

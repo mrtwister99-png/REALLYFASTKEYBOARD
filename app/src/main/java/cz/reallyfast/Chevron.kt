@@ -781,6 +781,7 @@ class SquareThumb(private val sizePx: Int, private val color: Int, private val h
  * Posuvnik s vlastni linkou: kolem ctverecku (`thumbSize` px) je z kazde strany mezera `gap` px, linka ho nedotyka.
  * Vlevo je linka v barve akcentu, vpravo tlumena. Kresleni nealokuje.
  */
+@SuppressLint("ViewConstructor")
 class GapSeekBar(context: Context, private val thumbSize: Int, private val gap: Int, private val active: Int, private val inactive: Int) :
     android.widget.SeekBar(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

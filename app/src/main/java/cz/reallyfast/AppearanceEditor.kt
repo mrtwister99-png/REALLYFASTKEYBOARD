@@ -49,13 +49,6 @@ internal fun readAlts(): LinkedHashMap<String, String> {
     return out
 }
 
-internal fun readMacroKeys(): Set<String> {
-    val j = RustBridge.settings.json
-    val out = HashSet<String>()
-    for (name in arrayOf("key_macros", "key_macros_hold")) j.optJSONObject(name)?.keys()?.forEach { out.add(it) }
-    return out
-}
-
 /**
  * Mapy se zapisuji jednim volanim, aby se rozlozeni prepocitalo jen jednou. Makra na klavesach se pri
  * zapisu bud vsechna smazou (`clearMacros`), nebo se smaze makro jedne klavesy (`dropMacroFor`).
@@ -256,7 +249,7 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
         editSave = null
         editMacro = null
         preview.hideAltsDemo()
-        setEditing(false)
+        setEditing()
     }
     // Nabidka variant jako pri dlouhem stisku, zive podle pole "Podrz".
     preview.showAltsDemo(key, preAlts)
@@ -269,7 +262,7 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
             repositionEditor(animate = true)
         }
     })
-    setEditing(true)
+    setEditing()
     bubble.show(editorAnchor())
     form.requestFocus()
     rootView.viewTreeObserver.addOnGlobalLayoutListener(editorLayoutListener)

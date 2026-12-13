@@ -1,7 +1,6 @@
 package cz.reallyfast
 
 import android.view.View
-import kotlin.random.Random
 
 // Nahodny styl (tlacitko s kostkou).
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
@@ -132,7 +131,7 @@ internal fun AppearanceActivity.randomStyle() {
 }
 
 /** Ikona se zatrese (rychle kyvani doleva a doprava, utlumene). */
-internal fun AppearanceActivity.shakeIcon(v: View) {
+internal fun shakeIcon(v: View) {
     android.animation.ObjectAnimator.ofFloat(v, View.ROTATION, 0f, -22f, 22f, -17f, 17f, -10f, 10f, -4f, 0f).setDuration(480L).start()
 }
 

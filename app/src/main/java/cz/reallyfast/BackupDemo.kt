@@ -81,7 +81,7 @@ private class Script {
     fun tap(screen: Screen, x: Float, y: Float, after: Long = 500L) {
         this.x = x
         this.y = y
-        frames.add(Frame(screen.build(), x, y, MOVE_MS + after, true, false, caption))
+        frames.add(Frame(screen.build(), x, y, MOVE_MS + after, tap = true, held = false, caption = caption))
     }
 
     /** Psani po castech: `screen` dostane pocet napsanych znaku. */
