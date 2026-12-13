@@ -196,10 +196,18 @@ class BackupActivity : SubScreen() {
     private fun fullBackup(): String {
         val json = RustBridge.exportBackup()
         return try {
-            org.json.JSONObject(json).put("ui_language", UiLang.get(this)).toString()
+            org.json.JSONObject(json).put("ui_language", UiLang.get(this)).put("lantern", Lantern.lit(this)).toString()
         } catch (_: Throwable) {
             json
         }
+    }
+
+    /** Stav ze zalohy; null, kdyz ho soubor nenese (starsi zaloha). */
+    private fun lanternIn(json: String): Boolean? = try {
+        val o = org.json.JSONObject(json)
+        if (o.has("lantern")) o.getBoolean("lantern") else null
+    } catch (_: Throwable) {
+        null
     }
 
     /** Jazyk aplikace ze zalohy; kdyz ho soubor nema (starsi zaloha), zustane soucasny. */
@@ -480,7 +488,10 @@ class BackupActivity : SubScreen() {
             ""
         }
         val undone = RustBridge.replaceBackup(json) >= 0
-        if (undone) applyUiLang(json)
+        if (undone) {
+            applyUiLang(json)
+            lanternIn(json)?.let { Lantern.set(this, it) }
+        }
         snapshotFile().delete()
         Toast.makeText(this, if (undone) R.string.backup_undone else R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
         finishRestore()
@@ -572,6 +583,8 @@ class BackupActivity : SubScreen() {
                 val n = if (saved) RustBridge.importBackup(json) else -1
                 if (n >= 0) {
                     applyUiLang(json)
+                    // Zaloha jen pridava: co uz tu sviti, nezhasne.
+                    if (lanternIn(json) == true) Lantern.set(this, true)
                     Toast.makeText(this, getString(R.string.backup_restored, n), Toast.LENGTH_SHORT).show()
                     if (kept != null) settleProfile(kept)
                     imported()

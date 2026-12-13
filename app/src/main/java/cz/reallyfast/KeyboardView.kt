@@ -780,6 +780,7 @@ class KeyboardView(context: Context) : View(context) {
     /** "Kresleni": cara prstu je jeste ziva; po zvednuti od kdy (ms) dobiha jeji vydrz. */
     internal var drawnLive = false
     internal var drawnEndAt = 0L
+    internal val drawnClip = Path()
     internal val drawnPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND

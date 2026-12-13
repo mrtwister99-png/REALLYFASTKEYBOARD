@@ -859,9 +859,9 @@ repeat(def.levels.size) {
         for ((i, btns) in catPartBtns.withIndex()) {
             for ((j, b) in btns.withIndex()) paint(b, j == catPart[i])
         }
-        // Tlacitko TEST je plne zaobleny "pill".
-        testButton.background = rounded(if (testMode) ChevronView.YELLOW else field, dp(21f).toFloat())
-        testButton.setTextColor(if (testMode) 0xFF111113.toInt() else text)
+        // Tlacitko TEST: pruhledny "pill" s bilym obrysem; zapnuty test ma zluty text, vypnuty bily.
+        testButton.background = rounded(0, dp(21f).toFloat()).apply { setStroke(dp(1.5f), 0xFFFFFFFF.toInt()) }
+        testButton.setTextColor(if (testMode && expandedCat != CAT_KEYS) ChevronView.YELLOW else 0xFFFFFFFF.toInt())
         hintAdjustButton?.setTextColor(a)
         labelAdjustButton?.setTextColor(a)
     }

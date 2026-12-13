@@ -37,7 +37,7 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | `raw/key2_*.wav` (zvuky kláves) | nahrál je autor aplikace |
 | `drawable-nodpi/maskot.png` | malá brokovnice z ikony aplikace (logo autora) |
 | ikona aplikace, `branding/` | logo dodané autorem aplikace |
-| `drawable-nodpi/face_*.png` (obrázky maker) | karty a čtyřlístek nakreslené pro tuto aplikaci; obličeje (`face_skeptical`, `face_coco`, `face_wink`, `face_smug`, `face_fuu`, `face_facepalm`, `face_youdontsay`) vytvořil autor aplikace s pomocí AI |
+| `drawable-nodpi/face_*.png` (obrázky maker) | karty a čtyřlístek nakreslené pro tuto aplikaci; **všechny obličeje** (`face_skeptical`, `face_coco`, `face_wink`, `face_smug`, `face_fuu`, `face_facepalm`, `face_youdontsay`) vytvořil autor aplikace s pomocí AI, aby nepřebíral cizí kresby |
 | ikony `drawable-nodpi/ic_*.png` | vytvořil autor aplikace s pomocí AI a sám je upravoval (např. přesýpací hodiny graficky dopracoval) |
 | `raw/save.mp3` | původní nahrávka od autorova kamaráda, kterou autor několikrát upravil; považuje ji za svou tvorbu |
 | `raw/strela.mp3` (výstřel v úvodu) | „Shotgun Blast“, Universfield, <https://pixabay.com/sound-effects/film-special-effects-shotgun-blast-352038/>; Pixabay Content License (zdarma i komerčně, uvedení autora se nevyžaduje; uvádíme ho). Oříznuté ticho na začátku |
@@ -49,7 +49,7 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | Soubory | Co zjistit |
 |---|---|
 
-`drawable-nodpi/guest.png` dodal autor aplikace (doplnit, čím vznikl).
+`drawable-nodpi/guest.png` vytvořil autor aplikace s pomocí AI.
 
 ## Licence v aplikaci
 

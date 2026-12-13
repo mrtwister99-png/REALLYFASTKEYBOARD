@@ -304,7 +304,7 @@ internal val PIXEL_COLUMNS = intArrayOf(3, 4, 6, 8)
  */
 internal fun KeyboardView.drawPixelFill(
     canvas: Canvas, key: Int, size: Int, left: Float, top: Float, right: Float, bottom: Float, radius: Float,
-    color: Int, progress: Float, alpha: Float,
+    color: Int, color2: Int, progress: Float, alpha: Float,
 ) {
     val columns = PIXEL_COLUMNS[size]
     val cell = (right - left) / columns
@@ -319,10 +319,13 @@ internal fun KeyboardView.drawPixelFill(
     var y = top
     while (y < bottom) {
         for (col in 0 until columns) {
-            if (sparkRand(key, row * columns + col, 21) > progress) continue
-            val tone = sparkRand(key, row * columns + col, 22)
-            val shade = if (tone < 0.5f) Theme.blend(color, 0xFF000000.toInt(), (0.5f - tone) * 0.5f)
-            else Theme.blend(color, 0xFFFFFFFF.toInt(), (tone - 0.5f) * 0.5f)
+            val cellIndex = row * columns + col
+            if (sparkRand(key, cellIndex, 21) > progress) continue
+            val tone = sparkRand(key, cellIndex, 22)
+            // S druhou barvou presne pul na pul: z kazde dvojice sousednich ctverecku dostane jeden prvni a jeden druhou.
+            val base = if (color2 == 0 || (sparkRand(key, cellIndex / 2, 23) < 0.5f) == (cellIndex % 2 == 0)) color else color2
+            val shade = if (tone < 0.5f) Theme.blend(base, 0xFF000000.toInt(), (0.5f - tone) * 0.5f)
+            else Theme.blend(base, 0xFFFFFFFF.toInt(), (tone - 0.5f) * 0.5f)
             fill.color = (shade and 0x00FFFFFF) or (a shl 24)
             val x = left + col * cell
             // O vlas vetsi, at mezi ctverecky neprosvita pozadi.

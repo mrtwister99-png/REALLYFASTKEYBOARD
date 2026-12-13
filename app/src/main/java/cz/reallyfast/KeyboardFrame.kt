@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
+import android.graphics.Path
 import android.graphics.Paint
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Companion.BLINK_FADE_MS
@@ -134,7 +135,7 @@ internal fun KeyboardView.buildDrawnPath() {
     for (i in 1 until n) drawnPath.lineTo(samples[i * 3], samples[i * 3 + 1])
 }
 
-/** Cara "Kresleni" pres cele pozadi i klavesy: drzi DRAWN_HOLD_MS po zvednuti prstu a pak vybledne. */
+/** Cara "Kresleni" jen na klavesach (mezery a pozadi zustanou cisty): drzi DRAWN_HOLD_MS po zvednuti prstu a pak vybledne. */
 internal fun KeyboardView.drawDrawnLine(canvas: Canvas, now: Long) {
     if (!(traceOn && traceDraw)) return
     var a = 1f
@@ -154,7 +155,16 @@ internal fun KeyboardView.drawDrawnLine(canvas: Canvas, now: Long) {
     val full = drawnPaint.alpha
     drawnPaint.alpha = (full * a).toInt().coerceIn(0, 255)
     if (rbMask and RB_TRACE_KEY != 0L) drawnPaint.shader = drawnRainbow
+    drawnClip.rewind()
+    for (i in keys.indices) {
+        val k = keys[i]
+        rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
+        drawnClip.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
+    }
+    canvas.save()
+    canvas.clipPath(drawnClip)
     canvas.drawPath(drawnPath, drawnPaint)
+    canvas.restore()
     drawnPaint.shader = null
     drawnPaint.alpha = full
 }

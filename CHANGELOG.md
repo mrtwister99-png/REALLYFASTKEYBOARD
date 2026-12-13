@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.194 – 2026-12-13
+
+Pixelious umí dvě barvy půl na půl, záloha nese i otevření kategorie IV, tlačítko TEST je průhledné s obrysem a Kreslení zase kreslí jen na klávesách.
+
 ## 1.193 – 2026-12-13
 
 Znaky při podržení (nejvýš 3) se ukazují kolem klávesy do tří směrů, popis v Konfiguraci klávesnice, nový obrázek v O aplikaci, obrázek makra youdontsay a nová ikonka Po klepnutí.

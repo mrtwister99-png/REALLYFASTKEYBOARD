@@ -22,6 +22,8 @@ Pisma (app/src/main/assets/fonts):
   Podrobnosti a co jeste overit: docs/licence.md
 - Super Bopstar (autor na DaFont: fsuarez913) - podle autora zdarma pro osobni i komercni pouziti
 
+Obrazky: obliceje maker, guest.png a ikony ic_*.png vytvoril autor aplikace s pomoci AI.
+
 Zvuky uvodu:
 - Shotgun Blast, Universfield (pixabay.com) - Pixabay Content License
 - Shotgun Shoot and Reload, PieTheAnimator45 (freesound.org) - CC BY 4.0, zkraceno

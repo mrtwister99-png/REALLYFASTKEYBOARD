@@ -21,6 +21,13 @@ object Lantern {
 
     fun lit(c: Context): Boolean = jar(c).getBoolean(FLAME, false)
 
+    /** Nastavi svetlo podle zalohy. */
+    fun set(c: Context, on: Boolean) {
+        if (on == lit(c)) return
+        jar(c).edit().putBoolean(FLAME, on).remove(WICK).remove(ASH).remove(NOTE).remove(SMOKE).apply()
+        wick = null
+    }
+
     /** Posluchac pro otevrenou obrazovku: zavola se (na hlavnim vlakne) po dokonceni postupu. */
     var onLit: (() -> Unit)? = null
 

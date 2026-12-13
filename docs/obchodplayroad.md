@@ -1,10 +1,10 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **13. 12. 2026**, verze **1.193** (`versionCode` 224). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **13. 12. 2026**, verze **1.194** (`versionCode` 225). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
-Technicky je aplikace skoro připravená. Vydání teď brání hlavně **pár souborů bez doložené licence** (obličeje u maker, které připomínají skutečné lidi); před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
+Technicky je aplikace skoro připravená. Vydání teď brání hlavně **pár souborů bez doložené licence** (ověření podoby u `face_youdontsay`); před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
 
 ## 1. Co už je hotové (ověřeno)
 
@@ -33,7 +33,8 @@ Podrobnosti v [licence.md](licence.md).
 - [x] Ikony `ic_*.png` – vytvořil autor s pomocí AI a upravil je; u použitého AI nástroje ověřit, že výstupy smí být použité komerčně.
 - [x] Písma **Matcha Block**, **Vectroid** a **You're Gone** – licence ověřené na stránkách písem.
 - [x] Obličeje u maker – vytvořené s pomocí AI.
-- [ ] Obrázky, které připomínají známé memy nebo skutečné lidi (hlavně `face_youdontsay` – karikatura herce z memu), před vydáním zvážit: podoba skutečného člověka může být v obchodě problém.
+- [x] Všechny obličeje u maker vytvořil autor s pomocí AI, aby nepřebíral cizí kresby.
+- [ ] U `face_youdontsay` počítej s tím, že i kresba z AI může připomínat skutečného herce; kdyby ji obchod napadl, vyřaď ji.
 - [x] Písmo **Super Bopstar** – licence ověřená na stránce písma.
 
 ### 2.2 GPL a uvedení autorů
