@@ -1,7 +1,6 @@
 package cz.reallyfast
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -10,7 +9,6 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.ScrollView
 
 // Ukazka v Hlasu ("?"): jak zacit diktovat s offline modelem. Napodobena obrazovka (volba, povoleni mikrofonu,
 // stazeni, nacteni ze souboru) a bod, ktery po ni klepe. Uvod, animace a poznamky. Kresleni nealokuje.
@@ -178,7 +176,7 @@ internal fun VoiceActivity.showVoiceHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val column = LinearLayout(this)
     column.orientation = LinearLayout.VERTICAL
-    column.setPadding(dp(14f), dp(6f), dp(14f), 0)
+    column.setPadding(dp(6f), 0, dp(6f), 0)
     val words = label("", 16f)
     words.setLineSpacing(0f, 1.15f)
     column.addView(words, rowParams())
@@ -188,16 +186,7 @@ internal fun VoiceActivity.showVoiceHelp() {
     val demo = VoiceDemoView(this, colors) { say.setText(it) }
     column.addView(demo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     column.addView(say, rowParams())
-    val scroll = ScrollView(this)
-    scroll.addView(column)
-    val dialog = AlertDialog.Builder(this)
-        .setTitle(R.string.voice_help_title)
-        .setView(scroll)
-        .setPositiveButton(R.string.macro_help_next, null)
-        .setNeutralButton(R.string.macro_help_replay, null)
-        .setNegativeButton(R.string.macro_help_close, null)
-        .show()
-    frameDialog(dialog, HELP_YELLOW)
+    val window = DemoWindow(this, R.string.voice_help_title, emptyList(), column)
     var page = 0
     fun show() {
         val animated = page == 1
@@ -205,18 +194,17 @@ internal fun VoiceActivity.showVoiceHelp() {
         demo.visibility = if (animated) View.VISIBLE else View.GONE
         say.visibility = demo.visibility
         words.setText(if (page == 0) R.string.voice_help_intro else R.string.voice_help_notes)
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = if (animated) View.VISIBLE else View.GONE
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(if (page == 2) R.string.macro_help_finish else R.string.macro_help_next)
+        window.show(R.string.voice_help_title, 0, finish = page == 2, replay = animated)
         if (animated) demo.restart()
     }
-    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+    window.onNext = {
         if (page == 2) {
-            dialog.dismiss()
+            window.dismiss()
         } else {
             page++
             show()
         }
     }
-    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { demo.restart() }
+    window.onReplay = { demo.restart() }
     show()
 }

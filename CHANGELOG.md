@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.185.1 – 2026-12-13
+
+Úklid kódu bez změny chování: okna ukázek mají jeden společný základ a lišta s panely je rozdělená do samostatných souborů.
+
 ## 1.185 – 2026-12-13
 
 Opravená angličtina, ukázky zálohy píšou text postupně a opakují se, při nahrání zálohy jsou vidět i moje profily, záloha nese i jazyk aplikace a Náhodný styl losuje také písmo, tloušťky, ocas a vzhled stopy.

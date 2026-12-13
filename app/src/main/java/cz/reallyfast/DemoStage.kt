@@ -1,7 +1,6 @@
 package cz.reallyfast
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -18,7 +17,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import kotlin.math.min
 
@@ -719,65 +717,18 @@ internal class DemoStageView(
 }
 
 /**
- * Dialog s ukazkami: nahore nazev aktualni ukazky, pod nim prepinac (Ukazka I, II, III), dole Zavrit, Znovu a Pokracovat / Hotovo.
+ * Ukazky v okne `DemoWindow`: nahore nazev aktualni ukazky, pod nim prepinac (Ukazka I, II, III).
  * `names` a `tabs` maji tolik polozek, kolik ukazek scena obsahuje.
  */
 internal fun BaseScreen.showDemoDialog(view: DemoStageView, names: List<Int>, tabs: List<Int>) {
-    val holder = LinearLayout(this)
-    holder.orientation = LinearLayout.VERTICAL
-    holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
-    val tabRow = LinearLayout(this)
-    val starts = IntArray(names.size + 1) { it * 2 }
-    val tabViews = tabs.mapIndexed { i, res ->
-        val tab = label(getString(res), 12f)
-        tab.gravity = Gravity.CENTER
-        tab.setPadding(dp(6f), dp(8f), dp(6f), dp(8f))
-        tab.minHeight = dp(48f)
-        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-        if (i > 0) lp.leftMargin = dp(6f)
-        tabRow.addView(tab, lp)
-        tab
-    }
-    val tlp = rowParams()
-    tlp.bottomMargin = dp(8f)
-    holder.addView(tabRow, tlp)
-    holder.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-    val scroll = ScrollView(this)
-    scroll.addView(holder)
-    val dialog = AlertDialog.Builder(this)
-        .setTitle(names[0])
-        .setView(scroll)
-        .setPositiveButton(R.string.macro_help_next, null)
-        .setNeutralButton(R.string.macro_help_replay, null)
-        .setNegativeButton(R.string.macro_help_close, null)
-        .show()
-    // Zluty obrys okna s ukazkami (stejny jako u kulatych otazniku).
-    frameDialog(dialog, HELP_YELLOW)
-    val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-    val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-    val blink = TutorialBlink(next, accent)
-    view.onFinished = { blink.start() }
-    dialog.setOnDismissListener { blink.stop() }
+    val window = DemoWindow(this, names[0], tabs, view)
     fun show(page: Int) {
-        blink.stop()
         view.page = page
-        val part = page / 2
-        dialog.setTitle(names[part])
-        next.setText(if (page % 2 == 0) R.string.macro_help_next else R.string.macro_help_finish)
-        for ((i, tab) in tabViews.withIndex()) {
-            val on = i == part
-            tab.background = if (on) selectedPill(accent, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
-            tab.setTextColor(if (on) onAccent else text)
-            tab.isSelected = on
-        }
+        window.show(names[page / 2], page / 2, finish = page % 2 == 1, replay = true)
     }
-    for ((i, tab) in tabViews.withIndex()) tab.setOnClickListener { show(starts[i]) }
+    view.onFinished = { window.finished() }
+    window.onTab = { show(it * 2) }
+    window.onNext = { if (view.page % 2 == 1) window.dismiss() else show(view.page + 1) }
+    window.onReplay = { view.restart() }
     show(0)
-    next.setOnClickListener {
-        if (view.page % 2 == 1) dialog.dismiss() else show(view.page + 1)
-    }
-    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-        blink.stop()
-        view.restart()
-    }
 }

@@ -1,7 +1,6 @@
 package cz.reallyfast
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -11,11 +10,9 @@ import android.os.SystemClock
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.ScrollView
 
 // Ukazky v Zaloze a obnoveni ("?"): I. ulozeni, II. nahrani, III. kod od kamarada. Napodobene obrazovky a bod, ktery
 // po nich klepe. Cely prubeh se sklada predem do snimku, kresleni nealokuje.
@@ -474,19 +471,6 @@ internal fun BackupActivity.showBackupHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val column = LinearLayout(this)
     column.orientation = LinearLayout.VERTICAL
-    column.setPadding(dp(8f), dp(8f), dp(8f), 0)
-    val tabRow = LinearLayout(this)
-    val tabs = parts.mapIndexed { i, part ->
-        val tab = label(getString(part.tab), 12f)
-        tab.gravity = Gravity.CENTER
-        tab.setPadding(dp(6f), dp(8f), dp(6f), dp(8f))
-        tab.minHeight = dp(48f)
-        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-        if (i > 0) lp.leftMargin = dp(6f)
-        tabRow.addView(tab, lp)
-        tab
-    }
-    column.addView(tabRow, rowParams().also { it.bottomMargin = dp(8f) })
     val words = label("", 16f)
     words.setLineSpacing(0f, 1.15f)
     words.setPadding(dp(8f), dp(6f), dp(8f), dp(6f))
@@ -498,21 +482,8 @@ internal fun BackupActivity.showBackupHelp() {
     say.minLines = 2
     column.addView(say, rowParams())
     demo.onCaption = { if (it != 0) say.setText(it) }
-    val scroll = ScrollView(this)
-    scroll.addView(column)
-    val dialog = AlertDialog.Builder(this)
-        .setTitle(parts[0].name)
-        .setView(scroll)
-        .setPositiveButton(R.string.macro_help_next, null)
-        .setNeutralButton(R.string.macro_help_replay, null)
-        .setNegativeButton(R.string.macro_help_close, null)
-        .show()
-    frameDialog(dialog, HELP_YELLOW)
-    val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-    val replay = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
-    val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-    val blink = TutorialBlink(next, accent)
-    demo.onFinished = { blink.start() }
+    val window = DemoWindow(this, parts[0].name, parts.map { it.tab }, column)
+    demo.onFinished = { window.finished() }
     // Uvodni text a shrnuti se pisou po znacich; nedopsany zbytek je pruhledny, aby se okno pod textem nehybalo.
     var full = ""
     var typedFrom = 0L
@@ -522,12 +493,8 @@ internal fun BackupActivity.showBackupHelp() {
             val shown = SpannableString(full)
             if (n < full.length) shown.setSpan(ForegroundColorSpan(0), n, full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             words.text = shown
-            if (n < full.length) words.postDelayed(this, 16L) else blink.start()
+            if (n < full.length) words.postDelayed(this, 16L) else window.finished()
         }
-    }
-    dialog.setOnDismissListener {
-        words.removeCallbacks(typing)
-        blink.stop()
     }
 
     var part = 0
@@ -535,48 +502,35 @@ internal fun BackupActivity.showBackupHelp() {
     var page = 0
     fun last() = if (parts[part].outro == 0) 1 else 2
     fun show() {
-        blink.stop()
         words.removeCallbacks(typing)
         val p = parts[part]
         val animated = page == 1
-        dialog.setTitle(p.name)
         words.visibility = if (animated) View.GONE else View.VISIBLE
         demo.visibility = if (animated) View.VISIBLE else View.GONE
         say.visibility = demo.visibility
-        if (!animated) {
+        window.show(p.name, part, finish = page == last(), replay = animated)
+        if (animated) {
+            demo.play(p.frames())
+        } else {
             full = getString(if (page == 0) p.intro else p.outro)
             typedFrom = SystemClock.uptimeMillis()
             typing.run()
         }
-        replay.visibility = if (animated) View.VISIBLE else View.GONE
-        next.setText(if (page == last()) R.string.macro_help_finish else R.string.macro_help_next)
-        for ((i, tab) in tabs.withIndex()) {
-            val on = i == part
-            tab.background = if (on) selectedPill(accent, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
-            tab.setTextColor(if (on) onAccent else text)
-            tab.isSelected = on
-        }
-        if (animated) demo.play(p.frames())
-        scroll.scrollTo(0, 0)
     }
-    for ((i, tab) in tabs.withIndex()) {
-        tab.setOnClickListener {
-            part = i
-            page = 0
-            show()
-        }
+    window.onClose = { words.removeCallbacks(typing) }
+    window.onTab = {
+        part = it
+        page = 0
+        show()
     }
-    next.setOnClickListener {
+    window.onNext = {
         if (page == last()) {
-            dialog.dismiss()
+            window.dismiss()
         } else {
             page++
             show()
         }
     }
-    replay.setOnClickListener {
-        blink.stop()
-        demo.restart()
-    }
+    window.onReplay = { demo.restart() }
     show()
 }
