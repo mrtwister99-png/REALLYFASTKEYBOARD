@@ -1,5 +1,7 @@
 package cz.reallyfast
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -66,12 +68,6 @@ internal class DemoField(context: Context, private val colors: MacroTutorialColo
             field = value
             invalidate()
         }
-    var bubble: String? = null
-        set(value) {
-            field = value
-            invalidate()
-        }
-
     private fun rebuild() {
         val w = width - (2f * PAD * d).toInt()
         layout = if (w > 0) StaticLayout.Builder.obtain(text, 0, text.length, textPaint, w).setLineSpacing(0f, 1.05f).build() else null
@@ -91,7 +87,14 @@ internal class DemoField(context: Context, private val colors: MacroTutorialColo
         return PAD * d + (l.getPrimaryHorizontal(from) + l.getPrimaryHorizontal(to)) / 2f
     }
 
-    fun bubbleCenterX(): Float = width - 8f * d - 48f * d
+    /** Stred radku se znakem `index` v miste kurzoru pred nim: x a y v souradnicich pole. */
+    fun caretX(index: Int): Float = PAD * d + (layout?.getPrimaryHorizontal(index.coerceIn(0, text.length)) ?: 0f)
+
+    fun caretY(index: Int): Float {
+        val l = layout ?: return height / 2f
+        val line = l.getLineForOffset(index.coerceIn(0, text.length))
+        return 8f * d + (l.getLineTop(line) + l.getLineBottom(line)) / 2f
+    }
 
     override fun onDraw(canvas: Canvas) {
         paint.style = Paint.Style.FILL
@@ -121,77 +124,12 @@ internal class DemoField(context: Context, private val colors: MacroTutorialColo
             canvas.drawRect(x, l.getLineTop(line).toFloat(), x + 1.5f * d, l.getLineBottom(line).toFloat(), paint)
         }
         canvas.restore()
-        bubble?.let {
-            paint.color = 0xFF2F2F36.toInt()
-            rect.set(width - 8f * d - 96f * d, height / 2f - 15f * d, width - 8f * d, height / 2f + 15f * d)
-            canvas.drawRoundRect(rect, 15f * d, 15f * d, paint)
-            paint.color = colors.text
-            paint.textAlign = Paint.Align.CENTER
-            paint.textSize = 13f * d
-            canvas.drawText(it, rect.centerX(), rect.centerY() + 5f * d, paint)
-            paint.textAlign = Paint.Align.LEFT
-        }
         postInvalidateDelayed(225L)
     }
 
     private companion object {
         const val TEXT_SP = 15f
         const val PAD = 12f
-    }
-}
-
-/** Jednoduchy formular kontaktu: Jmeno, Mobil, Ulozit. */
-@SuppressLint("ViewConstructor")
-internal class DemoForm(
-    context: Context, private val colors: MacroTutorialColors,
-    private val nameLabel: String, private val mobileLabel: String, private val number: String, private val saveLabel: String,
-) : View(context) {
-    private val d = resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rect = RectF()
-    var saveDown = false
-        set(value) {
-            field = value
-            invalidate()
-        }
-
-    fun saveCenterX() = width - 18f * d - 48f * d
-    fun saveCenterY() = height - 14f * d - 20f * d
-
-    override fun onDraw(canvas: Canvas) {
-        paint.style = Paint.Style.FILL
-        paint.color = colors.card
-        rect.set(0f, 0f, width.toFloat(), height.toFloat())
-        canvas.drawRoundRect(rect, 16f * d, 16f * d, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1f * d
-        paint.color = colors.dim
-        canvas.drawRoundRect(rect, 16f * d, 16f * d, paint)
-        paint.style = Paint.Style.FILL
-        for (i in 0..1) {
-            val y = 14f * d + i * 62f * d
-            paint.textSize = 12f * d
-            paint.color = colors.dim
-            canvas.drawText(if (i == 0) nameLabel else mobileLabel, 18f * d, y + 12f * d, paint)
-            paint.color = colors.field
-            rect.set(14f * d, y + 18f * d, width - 14f * d, y + 52f * d)
-            canvas.drawRoundRect(rect, 10f * d, 10f * d, paint)
-            paint.textSize = 15f * d
-            paint.color = colors.text
-            if (i == 1) canvas.drawText(number, 24f * d, rect.centerY() + 5f * d, paint)
-            else if ((SystemClock.uptimeMillis() / 450L) % 2L == 0L) canvas.drawRect(24f * d, rect.centerY() - 9f * d, 25.5f * d, rect.centerY() + 9f * d, paint)
-        }
-        val bw = 96f * d
-        val bh = 40f * d
-        rect.set(width - 18f * d - bw, height - 14f * d - bh, width - 18f * d, height - 14f * d)
-        paint.color = if (saveDown) colors.accent else (colors.accent and 0x00FFFFFF) or 0x55000000
-        canvas.drawRoundRect(rect, 12f * d, 12f * d, paint)
-        paint.color = if (Theme.luminance(colors.accent) > 0.55f && saveDown) 0xFF111113.toInt() else colors.text
-        paint.textAlign = Paint.Align.CENTER
-        paint.textSize = 15f * d
-        canvas.drawText(saveLabel, rect.centerX(), rect.centerY() + 5f * d, paint)
-        paint.textAlign = Paint.Align.LEFT
-        postInvalidateDelayed(225L)
     }
 }
 
@@ -298,10 +236,6 @@ internal class DemoStageView(
             (resources.displayMetrics.heightPixels * 0.34f).toInt(),
         )
     }
-    val form = DemoForm(
-        context, colors, context.getString(R.string.demo_contact_name), context.getString(R.string.demo_contact_mobile),
-        context.getString(R.string.demo_contact_number), context.getString(R.string.save),
-    )
     private val dot = DemoDot(context, colors.accent)
     /** Druhy prst (ukazka pinche). */
     private val dot2 = DemoDot(context, colors.accent)
@@ -355,10 +289,6 @@ internal class DemoStageView(
         addView(intro, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         // Spodek je pevne dole: pri zmene velikosti klavesnice se meni jen jeji horni okraj (jako na skutecnem telefonu).
         addView(group, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
-        form.visibility = GONE
-        addView(form, LayoutParams(LayoutParams.MATCH_PARENT, (190f * d).toInt(), Gravity.TOP).also {
-            it.setMargins((18f * d).toInt(), (70f * d).toInt(), (18f * d).toInt(), 0)
-        })
         addView(dot2, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(dot, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         background = GradientDrawable().apply {
@@ -424,7 +354,6 @@ internal class DemoStageView(
         dot2.shown = false
         dot2.held = false
         setKeyboardScale(1f)
-        form.visibility = GONE
         val demo = page / 2
         val animated = page % 2 == 1
         intro.visibility = if (animated) GONE else VISIBLE
@@ -460,9 +389,9 @@ internal class DemoStageView(
         bar.setSuggestions(listOf("", "", ""))
         keyboard.stopDemos()
         hideDemoMore()
+        endFlash()
         field.selStart = 0
         field.selEnd = 0
-        field.bubble = null
         field.cursor = -1
         field.underStart = 0
         field.underEnd = 0
@@ -552,7 +481,44 @@ internal class DemoStageView(
 
     fun centerPos(): Pair<Float, Float> = (width / 2f) to (group.top + keyboard.top + keyboard.desiredHeight / 2f)
 
-    fun formSavePos(): Pair<Float, Float> = (form.left + form.saveCenterX()) to (form.top + form.saveCenterY())
+    /** Misto za znakem `index` v textovem poli. */
+    fun fieldPosAt(index: Int): Pair<Float, Float> = (field.left + field.caretX(index)) to (group.top + field.top + field.caretY(index))
+
+    /** Tlacitko schranky v liste. */
+    fun clipPos(): Pair<Float, Float> = (bar.left + bar.clipCenterX()) to (group.top + bar.top + barPx / 2f)
+
+    private var flash: View? = null
+
+    /** Zluty obrys kolem policka `slot` (1 az 3) nekolikrat problikne. */
+    fun flashSlot(slot: Int) {
+        endFlash()
+        val ring = View(context)
+        ring.background = GradientDrawable().apply {
+            cornerRadius = 10f * d
+            setColor(0)
+            setStroke((2.5f * d).toInt(), HELP_YELLOW)
+        }
+        val w = bar.slotPx(slot - 1)
+        val lp = LayoutParams(w, barPx)
+        lp.leftMargin = (barPos(slot).first - w / 2f).toInt()
+        lp.topMargin = group.top + bar.top
+        addView(ring, indexOfChild(dot2), lp)
+        flash = ring
+        if (settings.animations) {
+            ring.animate().cancel()
+            ObjectAnimator.ofFloat(ring, "alpha", 1f, 0.1f).apply {
+                duration = 320L
+                repeatCount = 5
+                repeatMode = ValueAnimator.REVERSE
+                start()
+            }
+        }
+    }
+
+    private fun endFlash() {
+        flash?.let { removeView(it) }
+        flash = null
+    }
 
     fun moveDot(to: Pair<Float, Float>, from: Long, ms: Long, jump: Boolean = false) {
         dot.shown = true
@@ -698,10 +664,6 @@ internal class DemoStageView(
         holdDot(false)
         dot2.held = false
         dot2.invalidate()
-    }
-
-    fun showForm(on: Boolean) {
-        form.visibility = if (on) VISIBLE else GONE
     }
 
     companion object {

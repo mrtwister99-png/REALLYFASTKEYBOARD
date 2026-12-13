@@ -445,6 +445,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     /** Vodorovny stred policka listy (0 az 2) a tlacitka plus, v souradnicich listy; pro ukazky. */
     fun slotCenterX(i: Int): Float = slots[i].let { it.left + it.width / 2f }
     fun slotPx(i: Int): Int = slots[i].width
+    fun clipCenterX(): Float = clipButton.left + clipButton.width / 2f
     fun plusCenterX(): Float = addButton.left + addButton.width / 2f
     private var offerActionShown = false
     private var calc: String? = null

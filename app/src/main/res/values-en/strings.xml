@@ -615,15 +615,15 @@
     <string name="macro_help_cmd_hint">A command can start with anything you like. For example: !iban or -signature</string>
     <string name="swipe_name_1">I. Swipe typing</string>
     <string name="swipe_name_2">II. Swipe delete</string>
-    <string name="swipe_name_3">III. Select text with space</string>
+    <string name="swipe_name_3">III. Space bar: moving the cursor</string>
     <string name="dict_name_1">I. Adding a new word</string>
     <string name="dict_name_2">II. Adding a typed word</string>
-    <string name="typing_name_1">I. Space bar: moving the cursor</string>
-    <string name="typing_name_2">II. Calculator</string>
-    <string name="typing_name_3">III. Adding a contact</string>
-    <string name="typing_help_intro1">When you drag your finger along the space bar to the left or right, the cursor moves letter by letter. A quick flick without holding it moves the cursor by a whole word.</string>
+    <string name="typing_name_1">I. Calculator</string>
+    <string name="typing_name_2">II. Copying</string>
+    <string name="typing_name_3">III. Prediction bar</string>
+    <string name="swipe_help_cursor_intro">When you drag your finger along the space bar to the left or right, the cursor moves letter by letter. A quick flick without holding it moves the cursor by a whole word.</string>
     <string name="typing_help_intro2">The keyboard has a built-in calculator: addition, subtraction, multiplication, division and percentages. Multiply with an asterisk, the letter x or the × sign, divide with a slash. Writing 10%250 means ten percent of 250. The result shows in the bar: you can copy it or insert it right away.</string>
-    <string name="typing_help_intro3">When you copy a phone number, the bar shows all of it and offers Add contact; the small button on the left pastes the number.</string>
+    <string name="typing_help_intro3">You do not have to hold the selected text. Just tap the clipboard on the prediction bar. And it is copied ;D\n\nThe copied text is ready to use right on the prediction bar.\n\nAnd when you copy a phone number, an e-mail or a link, the keyboard offers you a quick action straight away.</string>
     <string name="typing_help_sample">I will be late today, I will call you.</string>
     <string name="typing_help_calc_text">Multiplication example =</string>
     <string name="typing_help_space_hold">Hold the space bar.</string>
@@ -632,21 +632,13 @@
     <string name="typing_help_calc_write">Type a sum, even with x instead of an asterisk.</string>
     <string name="typing_help_calc_pick">Tap the result in the bar.</string>
     <string name="typing_help_calc_done">The result is inserted.</string>
-    <string name="typing_help_contact_write">Type or copy a phone number.</string>
-    <string name="typing_help_contact_hold">Hold the number and choose Copy.</string>
-    <string name="typing_help_contact_offer">The bar offers Add contact.</string>
-    <string name="typing_help_contact_form">Fill in the name and save.</string>
-    <string name="typing_help_copy">Copy</string>
-    <string name="demo_contact_name">Name</string>
-    <string name="demo_contact_mobile">Mobile</string>
-    <string name="demo_contact_number">777 000 111</string>
     <string name="typing_help_space_flick">A quick flick to the right: the cursor jumps a whole word.</string>
     <string name="typing_help_percent_text">Percentage example =</string>
     <string name="typing_help_percent_write">Below it, type a percentage: 33%650.</string>
     <string name="key_shadow_needs_color">To use the shadow, first choose a key color (Colors I → Key color).</string>
     <string name="swipe_help_erase_intro_short">Put your finger on ⌫.</string>
     <string name="swipe_help_tab_iv">Demo IV</string>
-    <string name="typing_name_4">IV. Prediction bar</string>
+    <string name="typing_name_4">IV. Step back</string>
     <string name="typing_help_intro4">When you type and none of the three suggestions in the bar fits, hold one of them: two more suggestions appear.</string>
     <string name="typing_help_bar_prefix">For grandma I have</string>
     <string name="typing_help_bar_partial">apple</string>
@@ -654,7 +646,6 @@
     <string name="typing_help_bar_none">Need another form? Hold the word in the bar.</string>
     <string name="typing_help_bar_more">Two more suggestions appear.</string>
     <string name="typing_help_bar_done">Tap to correct the word.</string>
-    <string name="typing_name_5">V. Step back</string>
     <string name="typing_help_intro5">Need to bring back what you deleted? No problem: hold Shift and tap Delete. That is all, really. 🙂</string>
     <string name="typing_help_undo_text">I will bring this back with undo.</string>
     <string name="typing_help_undo_select">Double-tap selects a word, dragging the handles selects the whole text.</string>
@@ -669,8 +660,8 @@
     <string name="dict_help_pick">Or tap inside the word you want to add.</string>
     <string name="dict_help_pick_word">grandma</string>
     <string name="dict_help_done_pick">The whole word the cursor is in is added.</string>
-    <string name="swipe_name_4">IV. Enlarge and shrink</string>
-    <string name="swipe_help_pinch_intro">Two fingers on the keyboard: bring them together and the keyboard shrinks, spread them apart and it grows. The size changes live, so you can adjust it a little or a lot. It can be turned off with the pinch option in gestures.</string>
+    <string name="swipe_name_4">IV. Select text with space</string>
+    <string name="swipe_help_pinch_intro">Have you ever zoomed a photo on your phone?\n\nThe same way you can make the keyboard bigger or smaller right while typing.</string>
     <string name="swipe_help_pinch_shrink">Two fingers apart: bring them together and the keyboard shrinks.</string>
     <string name="swipe_help_pinch_grow">And the other way: spread them apart and the keyboard grows.</string>
     <string name="swipe_help_pinch_done">Lift your fingers and the size stays.</string>
@@ -678,7 +669,7 @@
     <string name="fan_hint">Drag inwards from the far-left (far-right) key of the top row to open a fan of characters; lift your finger over one. Works on the basic letters keyboard only. An empty field turns that side off.</string>
     <string name="fan_left">Left fan (5 characters)</string>
     <string name="fan_right">Right fan (5 characters)</string>
-    <string name="swipe_name_5">V. Character fan</string>
+    <string name="swipe_name_5">V. Enlarge and shrink</string>
     <string name="swipe_help_tab_v">Demo V</string>
     <string name="swipe_help_fan_intro">Character fan: put a finger on the far-left key of the top row (1, or q if you have no number row) and drag right along the keys. A fan of characters opens: lift your finger over one and it is typed. The same from the right, starting at 0 (or p). The fan opens on the basic letters keyboard only.</string>
     <string name="swipe_help_fan_left">Drag right from the left edge.</string>
@@ -923,4 +914,12 @@
     <string name="intro_page4">It is simple: the longer you type, the easier it gets and the faster you type.\n\nAnd if you use what the keyboard offers, you can type incredibly fast.</string>
     <string name="intro_next">Next</string>
     <string name="intro_back">Back</string>
+    <string name="swipe_name_6">VI. Character fan</string>
+    <string name="swipe_help_tab_vi">Demo VI</string>
+    <string name="typing_help_copy_tap">Tap after the text you want to copy.</string>
+    <string name="typing_help_copy_select">Hold space and drag left: the text gets selected.</string>
+    <string name="typing_help_copy_button">Tap the clipboard on the bar.</string>
+    <string name="typing_help_copy_phone">Copied. For a number it offers Add contact.</string>
+    <string name="typing_help_copy_mail">For an e-mail it offers to write one.</string>
+    <string name="typing_help_copy_web">For a link it offers sharing.</string>
 </resources>

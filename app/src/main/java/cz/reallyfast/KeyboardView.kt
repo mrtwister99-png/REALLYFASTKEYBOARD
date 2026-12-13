@@ -271,7 +271,7 @@ class KeyboardView(context: Context) : View(context) {
         internal const val COPIED_MS = 2600L
         /** Jedno bliknuti po pridani slova (rozsviceni a zhasnuti); probehnou dve po sobe. */
         internal const val SAVED_BLINK_MS = 650L
-        internal const val SAVED_YELLOW = 0xFFFFD60A.toInt()
+        internal const val SAVED_GREEN = 0xFF22C55E.toInt()
         internal const val SAVED_BLUE = 0xFF2D8CFF.toInt()
 
         const val KIND_MACRO = 8
@@ -815,8 +815,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var savedBannerStart = 0L
     internal var savedBannerEndedAt = 0L
     internal var savedGlowStart = 0L
-    internal var savedYellowLeft: LinearGradient? = null
-    internal var savedYellowRight: LinearGradient? = null
+    internal var savedGreenLeft: LinearGradient? = null
+    internal var savedGreenRight: LinearGradient? = null
     internal var savedBlueLeft: LinearGradient? = null
     internal var savedBlueRight: LinearGradient? = null
     /** Hlaska o zkopirovane citlive informaci: zacatek (0 = nic), zare po stranach a oranzovy zamek ve mezerniku. */
@@ -1506,8 +1506,8 @@ class KeyboardView(context: Context) : View(context) {
         glowRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
         copiedLeft = LinearGradient(0f, 0f, edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
         copiedRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        savedYellowLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_YELLOW, SAVED_YELLOW and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        savedYellowRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_YELLOW, SAVED_YELLOW and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        savedGreenLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_GREEN, SAVED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        savedGreenRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_GREEN, SAVED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
         savedBlueLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_BLUE, SAVED_BLUE and 0x00FFFFFF, Shader.TileMode.CLAMP)
         savedBlueRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_BLUE, SAVED_BLUE and 0x00FFFFFF, Shader.TileMode.CLAMP)
         reloadLayout()

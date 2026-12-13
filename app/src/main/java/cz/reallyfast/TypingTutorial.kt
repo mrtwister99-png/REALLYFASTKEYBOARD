@@ -1,78 +1,45 @@
 package cz.reallyfast
 
-// Ukazky v Psani ("?"): I. mezernik (posun kurzoru), II. kalkulacka, III. pridani kontaktu ze schranky, IV. lista predikci, V. krok zpet.
+// Ukazky v Psani ("?"): I. kalkulacka, II. kopirovani, III. lista predikci, IV. krok zpet.
 
 private const val LETTER_MS = 480L
 private const val BAR_LETTER_MS = 360L
+private const val COPY_WORD_MS = 350L
+
+/** Texty ukazky kopirovani (stejne v obou jazycich). */
+private const val COPY_PHONE = "+420 666 222 888"
+private const val COPY_MAIL = "tomovnice@klavesnice.cz"
+private const val COPY_WEB = "www.totujestenebylo.cz"
 
 internal fun TypingActivity.showTypingHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
-    val sample = getString(R.string.typing_help_sample)
     val calcText = getString(R.string.typing_help_calc_text) + " "
     val view = DemoStageView(
         this, colors,
         listOf(
-            getString(R.string.typing_help_intro1), getString(R.string.typing_help_intro2), getString(R.string.typing_help_intro3),
+            getString(R.string.typing_help_intro2), getString(R.string.typing_help_intro3),
             getString(R.string.typing_help_intro4), getString(R.string.typing_help_intro5),
         ),
-        { if (it == 0) sample else if (it == 1) calcText else if (it == 3) getString(R.string.typing_help_bar_prefix) + " " else if (it == 4) getString(R.string.typing_help_undo_text) else "" },
+        {
+            when (it) {
+                0 -> calcText
+                1 -> "$COPY_PHONE\n$COPY_MAIL\n$COPY_WEB"
+                2 -> getString(R.string.typing_help_bar_prefix) + " "
+                else -> getString(R.string.typing_help_undo_text)
+            }
+        },
     ) { s, demo ->
         when (demo) {
-            0 -> buildSpace(s, sample)
-            1 -> buildCalc(s, calcText)
-            2 -> buildContact(s)
-            3 -> buildBar(s)
+            0 -> buildCalc(s, calcText)
+            1 -> buildCopy(s)
+            2 -> buildBar(s)
             else -> buildUndo(s)
         }
     }
     showDemoDialog(
-        view, listOf(R.string.typing_name_1, R.string.typing_name_2, R.string.typing_name_3, R.string.typing_name_4, R.string.typing_name_5),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv, R.string.swipe_help_tab_v),
+        view, listOf(R.string.typing_name_1, R.string.typing_name_2, R.string.typing_name_3, R.string.typing_name_4),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv),
     )
-}
-
-/** Index konce slova, ve kterem nebo za kterym stoji kurzor `from` (kurzor skoci o cele slovo doprava). */
-private fun nextWordEnd(text: String, from: Int): Int {
-    var i = from
-    while (i < text.length && !text[i].isLetterOrDigit()) i++
-    while (i < text.length && text[i].isLetterOrDigit()) i++
-    return i
-}
-
-/** I.: bod ze stredu pojede na mezernik, podrzi ho a tahne doleva (kurzor po znacich); pak rychly svih doprava (o cele slovo). */
-private fun TypingActivity.buildSpace(s: DemoStageView, sample: String) {
-    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
-    val d = resources.displayMetrics.density
-    val steps = 17
-    s.at(0L) {
-        s.caption.text = getString(R.string.typing_help_space_hold)
-        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
-    }
-    s.at(1200L) { s.posOf(space())?.let { s.moveDot(it, 1200L, 800L) } }
-    val leftAt = 2300L
-    s.at(leftAt) {
-        s.tapDot(leftAt)
-        s.pressKey(space(), hold = true)
-        s.caption.text = getString(R.string.typing_help_space_left)
-        s.posOf(space())?.let { s.moveDot((it.first - 120f * d) to it.second, leftAt + 400L, 1500L) }
-    }
-    for (i in 1..steps) s.at(leftAt + 400L + i * 1500L / steps) { s.field.cursor = sample.length - i }
-    val leftRelease = leftAt + 2200L
-    s.at(leftRelease) { s.releaseKey(space()) }
-    // Rychly svih doprava: kurzor skoci rovnou o cele slovo.
-    val flickAt = leftRelease + 1300L
-    s.at(flickAt - 700L) {
-        s.caption.text = getString(R.string.typing_help_space_flick)
-        s.posOf(space())?.let { s.moveDot((it.first - 40f * d) to it.second, flickAt - 700L, 500L) }
-    }
-    s.at(flickAt) {
-        s.tapDot(flickAt)
-        s.pressKey(space())
-        s.posOf(space())?.let { s.moveDot((it.first + 110f * d) to it.second, flickAt, 220L) }
-    }
-    s.at(flickAt + 150L) { s.field.cursor = nextWordEnd(sample, sample.length - steps) }
-    s.at(flickAt + 900L) { s.caption.text = getString(R.string.typing_help_space_done) }
-    s.endAt = flickAt + 2600L
 }
 
 /** Jedno pocitani: bod napise vyraz po klavesach a v liste ukaze vysledek (pocita skutecne jadro klavesnice). */
@@ -105,7 +72,7 @@ private fun TypingActivity.pickResult(s: DemoStageView, pickAt: Long) {
     }
 }
 
-/** II.: nasobeni 66,6x10 a pod nim procenta 33%650; po kazdem se klepne na vysledek. */
+/** I.: nasobeni 66,6x10 a pod nim procenta 33%650; po kazdem se klepne na vysledek. */
 private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
     val percentText = "\n" + getString(R.string.typing_help_percent_text) + " "
     s.at(0L) {
@@ -129,63 +96,74 @@ private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
     s.endAt = secondPick + 3000L
 }
 
-/** III.: napsane cislo se podrzi a zkopiruje, lista nabidne Do kontaktu, objevi se formular. */
-private fun TypingActivity.buildContact(s: DemoStageView) {
-    val number = getString(R.string.demo_contact_number)
-    s.at(0L) {
-        s.caption.text = getString(R.string.typing_help_contact_write)
-        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
-    }
-    val typeFrom = 1000L
-    for (i in number.indices) {
-        val t = typeFrom + i * 300L
-        s.at(t) { s.posOf(s.keyFor(number[i]))?.let { s.moveDot(it, t, 180L) } }
-        s.at(t + 190L) {
-            s.pressKey(s.keyFor(number[i]))
-            s.field.text = number.substring(0, i + 1)
+/**
+ * II.: klepne se za text, drzenym mezernikem doleva se oznaci a tlacitkem schranky zkopiruje; lista pak nabidne rychlou
+ * akci (telefon do kontaktu, e-mail napsat, odkaz sdilet), ktera zablika.
+ */
+private fun TypingActivity.buildCopy(s: DemoStageView) {
+    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
+    val d = resources.displayMetrics.density
+    val items = listOf(COPY_PHONE to R.string.typing_help_copy_phone, COPY_MAIL to R.string.typing_help_copy_mail, COPY_WEB to R.string.typing_help_copy_web)
+    s.at(0L) { s.moveDot(s.centerPos(), 0L, 1L, jump = true) }
+    var t = 600L
+    var from = 0
+    for ((value, offered) in items) {
+        val start = from
+        val end = start + value.length
+        val moveAt = t
+        val tapAt = moveAt + 1000L
+        s.at(moveAt) {
+            s.caption.text = getString(R.string.typing_help_copy_tap)
+            s.moveDot(s.fieldPosAt(end), moveAt, 850L)
         }
+        s.at(tapAt) {
+            s.tapDot(tapAt)
+            s.field.cursor = end
+        }
+        val toSpace = tapAt + 500L
+        s.at(toSpace) { s.posOf(space())?.let { s.moveDot(it, toSpace, 800L) } }
+        val holdAt = toSpace + 1000L
+        s.at(holdAt) {
+            s.tapDot(holdAt)
+            s.pressKey(space(), hold = true)
+            s.caption.text = getString(R.string.typing_help_copy_select)
+        }
+        // Oznacuje se po slovech odzadu.
+        val words = value.indices.filter { it == 0 || value[it - 1] == ' ' }.asReversed()
+        val dragAt = holdAt + 700L
+        val dragMs = maxOf(900L, words.size * COPY_WORD_MS)
+        s.at(dragAt) { s.posOf(space())?.let { s.moveDot((it.first - 110f * d) to it.second, dragAt, dragMs) } }
+        for ((i, word) in words.withIndex()) s.at(dragAt + (i + 1) * dragMs / words.size) {
+            s.field.selStart = start + word
+            s.field.selEnd = end
+        }
+        val releaseAt = dragAt + dragMs + 500L
+        s.at(releaseAt) { s.releaseKey(space()) }
+        val toClip = releaseAt + 400L
+        s.at(toClip) {
+            s.caption.text = getString(R.string.typing_help_copy_button)
+            s.moveDot(s.clipPos(), toClip, 900L)
+        }
+        val copyAt = toClip + 1100L
+        s.at(copyAt) {
+            s.tapDot(copyAt)
+            s.keyboard.showCopiedNotice()
+            s.field.selStart = 0
+            s.field.selEnd = 0
+            s.bar.setOffer(value)
+            s.bar.setSuggestions(listOf("", "", ""))
+        }
+        s.at(copyAt + 600L) {
+            s.caption.text = getString(offered)
+            s.flashSlot(3)
+        }
+        t = copyAt + 3200L
+        from = end + 1
     }
-    val holdAt = typeFrom + number.length * 300L + 900L
-    s.at(holdAt - 800L) {
-        s.caption.text = getString(R.string.typing_help_contact_hold)
-        s.moveDot(s.fieldPos(s.field.spanCenterX(0, number.length)), holdAt - 800L, 700L)
-    }
-    s.at(holdAt) { s.holdDot(true) }
-    s.at(holdAt + 700L) {
-        s.holdDot(false)
-        s.field.selStart = 0
-        s.field.selEnd = number.length
-        s.field.bubble = getString(R.string.typing_help_copy)
-        s.field.invalidate()
-    }
-    val copyAt = holdAt + 1900L
-    s.at(copyAt - 900L) { s.moveDot(s.fieldPos(s.field.bubbleCenterX()), copyAt - 900L, 800L) }
-    s.at(copyAt) {
-        s.tapDot(copyAt)
-        s.field.bubble = null
-        s.field.selStart = 0
-        s.field.selEnd = 0
-        s.bar.setOffer(number)
-        s.bar.setSuggestions(listOf("", "", ""))
-        s.caption.text = getString(R.string.typing_help_contact_offer)
-    }
-    val actAt = copyAt + 2300L
-    s.at(actAt - 1000L) { s.moveDot(s.barPos(3), actAt - 1000L, 900L) }
-    s.at(actAt) {
-        s.tapDot(actAt)
-        s.showForm(true)
-        s.caption.text = getString(R.string.typing_help_contact_form)
-    }
-    val saveAt = actAt + 2400L
-    s.at(saveAt - 1100L) { s.moveDot(s.formSavePos(), saveAt - 1100L, 1000L) }
-    s.at(saveAt) {
-        s.tapDot(saveAt)
-        s.form.saveDown = true
-    }
-    s.endAt = saveAt + 1800L
+    s.endAt = t + 600L
 }
 
-/** IV.: pise se slovo, zadny ze tri navrhu nesedi, podrzenim jednoho se ukazou dalsi dva a vybere se z nich. */
+/** III.: pise se slovo, zadny ze tri navrhu nesedi, podrzenim jednoho se ukazou dalsi dva a vybere se z nich. */
 private fun TypingActivity.buildBar(s: DemoStageView) {
     val prefix = getString(R.string.typing_help_bar_prefix) + " "
     val wrong = getString(R.string.typing_help_bar_partial)
@@ -248,7 +226,7 @@ private fun TypingActivity.buildBar(s: DemoStageView) {
     s.endAt = restFrom + rest.length * BAR_LETTER_MS + 2800L
 }
 
-/** V.: text se dvojitym klepnutim a tahem uchytu oznaci a smaze; Shift drzeny jednim prstem + Smazat druhym ho vrati. */
+/** IV.: text se dvojitym klepnutim a tahem uchytu oznaci a smaze; Shift drzeny jednim prstem + Smazat druhym ho vrati. */
 private fun TypingActivity.buildUndo(s: DemoStageView) {
     val text = getString(R.string.typing_help_undo_text)
     val shift = { s.keyOfKind(KeyboardView.KIND_SHIFT) }

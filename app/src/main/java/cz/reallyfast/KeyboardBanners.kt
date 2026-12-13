@@ -28,7 +28,7 @@ fun KeyboardView.showSavedWord(word: String) {
 }
 
 /**
- * Nove slovo: po stranach dvakrat blikne zare a zhasne, nejdriv zluta, potom modra. Stejny tvar jako u ostatnich
+ * Nove slovo: po stranach dvakrat blikne zare a zhasne, nejdriv zelena, potom modra. Stejny tvar jako u ostatnich
  * zari po stranach, shadery se pripravuji v onSizeChanged. Bez alokace.
  */
 internal fun KeyboardView.drawSavedGlow(canvas: Canvas, now: Long) {
@@ -47,9 +47,9 @@ internal fun KeyboardView.drawSavedGlow(canvas: Canvas, now: Long) {
     var top = height.toFloat()
     for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
     glowPaint.alpha = (255f * a).toInt().coerceIn(0, 255)
-    glowPaint.shader = if (second) savedBlueLeft else savedYellowLeft
+    glowPaint.shader = if (second) savedBlueLeft else savedGreenLeft
     canvas.drawRect(0f, top, width * 0.15f, height.toFloat(), glowPaint)
-    glowPaint.shader = if (second) savedBlueRight else savedYellowRight
+    glowPaint.shader = if (second) savedBlueRight else savedGreenRight
     canvas.drawRect(width * 0.85f, top, width.toFloat(), height.toFloat(), glowPaint)
     glowPaint.shader = null
 }

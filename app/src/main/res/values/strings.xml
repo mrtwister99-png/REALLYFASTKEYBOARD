@@ -617,15 +617,15 @@
     <string name="macro_help_cmd_hint">Příkaz může začít jak chceš. Třeba: !iban nebo -podpis</string>
     <string name="swipe_name_1">I. Psaní tahem</string>
     <string name="swipe_name_2">II. Mazání tahem</string>
-    <string name="swipe_name_3">III. Mezerníkem označuj text</string>
+    <string name="swipe_name_3">III. Mezerník: posun kurzoru</string>
     <string name="dict_name_1">I. Přidání nového slova</string>
     <string name="dict_name_2">II. Přidání napsaného slova</string>
-    <string name="typing_name_1">I. Mezerník: posun kurzoru</string>
-    <string name="typing_name_2">II. Kalkulačka</string>
-    <string name="typing_name_3">III. Přidání kontaktu</string>
-    <string name="typing_help_intro1">Když táhneš prstem po mezerníku doleva nebo doprava, posouvá se kurzor po znacích. Rychlý švih bez podržení ho posune o celé slovo.</string>
+    <string name="typing_name_1">I. Kalkulačka</string>
+    <string name="typing_name_2">II. Kopírování</string>
+    <string name="typing_name_3">III. Lišta predikcí</string>
+    <string name="swipe_help_cursor_intro">Když táhneš prstem po mezerníku doleva nebo doprava, posouvá se kurzor po znacích. Rychlý švih bez podržení ho posune o celé slovo.</string>
     <string name="typing_help_intro2">Klávesnice má vestavěnou kalkulačku: sčítání, odčítání, násobení, dělení a procenta. Násobit jde hvězdičkou, písmenem x i znakem ×, dělit lomítkem. Zápis 10%250 znamená deset procent z 250. Výsledek se ukáže v liště: můžeš ho zkopírovat, nebo rovnou vložit.</string>
-    <string name="typing_help_intro3">Když zkopíruješ telefonní číslo, lišta ho ukáže celé a nabídne Do kontaktů; malé tlačítko vlevo číslo vloží.</string>
+    <string name="typing_help_intro3">Označený text držet nemusíš. Stačí na liště predikcí klepnout na schránku. A je to zkopírované ;D\n\nZkopírovaný text máš hned k použití na liště predikcí.\n\nDále když si zkopíruješ telefonní číslo, e-mail nebo odkaz, klávesnice ti rovnou nabídne rychlou akci.</string>
     <string name="typing_help_sample">Dnes dorazím později, zavolám ti.</string>
     <string name="typing_help_calc_text">Ukázka násobení =</string>
     <string name="typing_help_space_hold">Podrž mezerník.</string>
@@ -634,21 +634,13 @@
     <string name="typing_help_calc_write">Napiš příklad, klidně s x místo hvězdičky.</string>
     <string name="typing_help_calc_pick">Klepni na výsledek v liště.</string>
     <string name="typing_help_calc_done">Výsledek je vložený.</string>
-    <string name="typing_help_contact_write">Napiš nebo zkopíruj telefonní číslo.</string>
-    <string name="typing_help_contact_hold">Podrž číslo a zvol Kopírovat.</string>
-    <string name="typing_help_contact_offer">Lišta nabídne Do kontaktů.</string>
-    <string name="typing_help_contact_form">Vyplň jméno a ulož.</string>
-    <string name="typing_help_copy">Kopírovat</string>
-    <string name="demo_contact_name">Jméno</string>
-    <string name="demo_contact_mobile">Mobil</string>
-    <string name="demo_contact_number">777 000 111</string>
     <string name="typing_help_space_flick">Rychlý švih doprava: kurzor skočí o celé slovo.</string>
     <string name="typing_help_percent_text">Ukázka procent =</string>
     <string name="typing_help_percent_write">Pod to napiš procenta: 33%650.</string>
     <string name="key_shadow_needs_color">Pro stín nejdřív vyber barvu kláves (Barvy I → Barva kláves).</string>
     <string name="swipe_help_erase_intro_short">Polož prst na ⌫.</string>
     <string name="swipe_help_tab_iv">Ukázka IV</string>
-    <string name="typing_name_4">IV. Lišta predikcí</string>
+    <string name="typing_name_4">IV. Krok zpět</string>
     <string name="typing_help_intro4">Když píšeš a žádný ze tří návrhů v liště ti nesedí, podrž jeden z nich: ukážou se další dva návrhy.</string>
     <string name="typing_help_bar_prefix">Pro babičku mám</string>
     <string name="typing_help_bar_partial">jablkový</string>
@@ -656,7 +648,6 @@
     <string name="typing_help_bar_none">Potřebuješ jiný tvar? Podrž slovo v liště.</string>
     <string name="typing_help_bar_more">Ukážou se další dva návrhy.</string>
     <string name="typing_help_bar_done">Klepnutím slovo opravíš.</string>
-    <string name="typing_name_5">V. Krok zpět</string>
     <string name="typing_help_intro5">Potřebuješ vrátit, co jsi smazal? Není problém: drž Shift a klikni na Smazat. Jo, to je všechno, no fakt. 🙂</string>
     <string name="typing_help_undo_text">Toto vrátím krokem zpět.</string>
     <string name="typing_help_undo_select">Dvojklik označí slovo, tažením úchytů celý text.</string>
@@ -671,8 +662,8 @@
     <string name="dict_help_pick">Nebo klepni doprostřed slova, které chceš přidat.</string>
     <string name="dict_help_pick_word">babičku</string>
     <string name="dict_help_done_pick">Přidá se celé slovo, ve kterém je kurzor.</string>
-    <string name="swipe_name_4">IV. Zvětšit a zmenšit</string>
-    <string name="swipe_help_pinch_intro">Dva prsty na klávesnici: když je přisuneš k sobě, klávesnice se zmenší, když je roztáhneš od sebe, zvětší se. Velikost se mění živě, takže ji upravíš o kousek i o hodně. Jde vypnout volbou Pinch v gestech.</string>
+    <string name="swipe_name_4">IV. Mezerníkem označuj text</string>
+    <string name="swipe_help_pinch_intro">Přibližoval sis někdy fotku na telefonu?\n\nTak stejně si můžeš zvětšit nebo zmenšit klávesnici přímo při psaní.</string>
     <string name="swipe_help_pinch_shrink">Dva prsty dál od sebe: přisuň je k sobě, klávesnice se zmenšuje.</string>
     <string name="swipe_help_pinch_grow">A naopak: roztáhni je od sebe, klávesnice se zvětšuje.</string>
     <string name="swipe_help_pinch_done">Pusť prsty a velikost zůstane.</string>
@@ -680,7 +671,7 @@
     <string name="fan_hint">Tah z klávesy úplně vlevo (vpravo) v horní řadě po klávesách dovnitř rozvine vějíř znaků; pusť prst nad znakem. Funguje jen na základní klávesnici s písmeny. Prázdné pole vějíř z té strany vypne.</string>
     <string name="fan_left">Vějíř zleva (5 znaků)</string>
     <string name="fan_right">Vějíř zprava (5 znaků)</string>
-    <string name="swipe_name_5">V. Vějíř znaků</string>
+    <string name="swipe_name_5">V. Zvětšit a zmenšit</string>
     <string name="swipe_help_tab_v">Ukázka V</string>
     <string name="swipe_help_fan_intro">Vějíř znaků: polož prst na klávesu úplně vlevo v horní řadě (1, nebo q, když nemáš řadu čísel) a táhni doprava po klávesách. Rozvine se vějíř znaků: pusť prst nad znakem a napíše se. Stejně zprava, od 0 (nebo p). Vějíř jde rozvinout jen na základní klávesnici s písmeny.</string>
     <string name="swipe_help_fan_left">Z levého okraje táhni doprava.</string>
@@ -925,4 +916,12 @@
     <string name="intro_page4">Je to jednoduché: čím déle píšeš, tím se ti bude psát lépe a budeš psát rychleji.\n\nA když budeš využívat vymoženosti klávesnice, můžeš psát neskutečně rychle.</string>
     <string name="intro_next">Další</string>
     <string name="intro_back">Zpět</string>
+    <string name="swipe_name_6">VI. Vějíř znaků</string>
+    <string name="swipe_help_tab_vi">Ukázka VI</string>
+    <string name="typing_help_copy_tap">Klepni za text, který chceš zkopírovat.</string>
+    <string name="typing_help_copy_select">Podrž mezerník a táhni doleva: text se označí.</string>
+    <string name="typing_help_copy_button">Klepni na schránku v liště.</string>
+    <string name="typing_help_copy_phone">Zkopírováno. U čísla nabídne Do kontaktů.</string>
+    <string name="typing_help_copy_mail">U e-mailu nabídne rovnou ho napsat.</string>
+    <string name="typing_help_copy_web">U odkazu nabídne sdílení.</string>
 </resources>

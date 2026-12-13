@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.201 – 2026-12-13
+
+Ukázka posunu kurzoru se přesunula z Psaní do Swipe (šest ukázek ve dvou řadách), v Psaní je nová ukázka Kopírování s rychlými akcemi a nové slovo ve slovníku blikne zeleně a modře.
+
 ## 1.200 – 2026-12-13
 
 Po aktivaci klávesnice se jednou ukáže čtyřstránkové uvítání a potom ztmavená obrazovka s otazníkem novinek; po potvrzení novinek se vše odtmaví.

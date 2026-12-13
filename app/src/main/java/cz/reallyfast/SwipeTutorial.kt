@@ -2,31 +2,34 @@ package cz.reallyfast
 
 import java.text.Normalizer
 
-// Ukazky ve Swipe ("?"): I. psani tahem, II. mazani tahem, III. mezernik a oznacovani; skutecna klavesnice a bod, ktery tahne.
+// Ukazky ve Swipe ("?"): I. psani tahem, II. mazani tahem, III. posun kurzoru, IV. oznacovani,
+// V. velikost, VI. vejir znaku; skutecna klavesnice a bod, ktery tahne.
 
 internal fun SwipeActivity.showSwipeHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val erase = getString(R.string.swipe_help_sample)
+    val move = getString(R.string.typing_help_sample)
     val select = getString(R.string.swipe_help_space_sample)
     val view = DemoStageView(
         this, colors,
         listOf(
-            getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro), getString(R.string.swipe_help_space_intro),
+            getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro), getString(R.string.swipe_help_cursor_intro), getString(R.string.swipe_help_space_intro),
             getString(R.string.swipe_help_pinch_intro), getString(R.string.swipe_help_fan_intro),
         ),
-        { if (it == 1) erase else if (it == 2) select else "" },
+        { if (it == 1) erase else if (it == 2) move else if (it == 3) select else "" },
     ) { s, demo ->
         when (demo) {
             0 -> buildWords(s)
             1 -> buildErase(s, erase)
-            2 -> buildSelect(s, select)
-            3 -> buildPinch(s)
+            2 -> buildCursor(s, move)
+            3 -> buildSelect(s, select)
+            4 -> buildPinch(s)
             else -> buildFan(s)
         }
     }
     showDemoDialog(
-        view, listOf(R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3, R.string.swipe_name_4, R.string.swipe_name_5),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv, R.string.swipe_help_tab_v),
+        view, listOf(R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3, R.string.swipe_name_4, R.string.swipe_name_5, R.string.swipe_name_6),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv, R.string.swipe_help_tab_v, R.string.swipe_help_tab_vi),
     )
 }
 
@@ -188,7 +191,51 @@ private fun SwipeActivity.buildErase(s: DemoStageView, sample: String) {
     s.endAt = doneAt + 2400L
 }
 
-/** III.: drzeny mezernik a tah doleva oznacuje po slovech (veta, pak cely odstavec rychleji). */
+/** Index konce slova, ve kterem nebo za kterym stoji kurzor `from` (kurzor skoci o cele slovo doprava). */
+private fun nextWordEnd(text: String, from: Int): Int {
+    var i = from
+    while (i < text.length && !text[i].isLetterOrDigit()) i++
+    while (i < text.length && text[i].isLetterOrDigit()) i++
+    return i
+}
+
+/** III.: bod ze stredu pojede na mezernik, podrzi ho a tahne doleva (kurzor po znacich); pak rychly svih doprava (o cele slovo). */
+private fun SwipeActivity.buildCursor(s: DemoStageView, sample: String) {
+    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
+    val d = resources.displayMetrics.density
+    val steps = 17
+    s.at(0L) {
+        s.caption.text = getString(R.string.typing_help_space_hold)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    s.at(1200L) { s.posOf(space())?.let { s.moveDot(it, 1200L, 800L) } }
+    val leftAt = 2300L
+    s.at(leftAt) {
+        s.tapDot(leftAt)
+        s.pressKey(space(), hold = true)
+        s.caption.text = getString(R.string.typing_help_space_left)
+        s.posOf(space())?.let { s.moveDot((it.first - 120f * d) to it.second, leftAt + 400L, 1500L) }
+    }
+    for (i in 1..steps) s.at(leftAt + 400L + i * 1500L / steps) { s.field.cursor = sample.length - i }
+    val leftRelease = leftAt + 2200L
+    s.at(leftRelease) { s.releaseKey(space()) }
+    // Rychly svih doprava: kurzor skoci rovnou o cele slovo.
+    val flickAt = leftRelease + 1300L
+    s.at(flickAt - 700L) {
+        s.caption.text = getString(R.string.typing_help_space_flick)
+        s.posOf(space())?.let { s.moveDot((it.first - 40f * d) to it.second, flickAt - 700L, 500L) }
+    }
+    s.at(flickAt) {
+        s.tapDot(flickAt)
+        s.pressKey(space())
+        s.posOf(space())?.let { s.moveDot((it.first + 110f * d) to it.second, flickAt, 220L) }
+    }
+    s.at(flickAt + 150L) { s.field.cursor = nextWordEnd(sample, sample.length - steps) }
+    s.at(flickAt + 900L) { s.caption.text = getString(R.string.typing_help_space_done) }
+    s.endAt = flickAt + 2600L
+}
+
+/** IV.: drzeny mezernik a tah doleva oznacuje po slovech (veta, pak cely odstavec rychleji). */
 private fun SwipeActivity.buildSelect(s: DemoStageView, sample: String) {
     val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
     val d = resources.displayMetrics.density
@@ -233,7 +280,7 @@ private fun SwipeActivity.buildSelect(s: DemoStageView, sample: String) {
     s.endAt = paragraphEnd + 2800L
 }
 
-/** IV.: dva prsty dal od sebe se pritahnou a klavesnice se zmensi; pak naopak roztahnou a klavesnice naroste (zive). */
+/** V.: dva prsty dal od sebe se pritahnou a klavesnice se zmensi; pak naopak roztahnou a klavesnice naroste (zive). */
 private fun SwipeActivity.buildPinch(s: DemoStageView) {
     val steps = 48
     val stepMs = 50L
@@ -301,7 +348,7 @@ private fun SwipeActivity.fanRound(s: DemoStageView, t0: Long, left: Boolean, pi
     return releaseAt
 }
 
-/** V.: vejir z leveho okraje (znak se vybere a napise), pak z praveho; nakonec poznamka, ze znaky jdou zvolit. */
+/** VI.: vejir z leveho okraje (znak se vybere a napise), pak z praveho; nakonec poznamka, ze znaky jdou zvolit. */
 private fun SwipeActivity.buildFan(s: DemoStageView) {
     s.at(0L) { s.moveDot(s.centerPos(), 0L, 1L, jump = true) }
     val leftEnd = fanRound(s, 300L, true, 2)

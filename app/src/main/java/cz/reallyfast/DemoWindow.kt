@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 
+private const val TABS_IN_ROW = 5
+
 /**
  * Spolecne okno vsech ukazek ("?"): titulek, prepinac ukazek (kdyz je jich vic), obsah v rolovani a tlacitka
  * Zavrit, Znovu a Pokracovat / Hotovo. Co ktera stranka ukazuje, ridi volajici.
@@ -32,18 +34,23 @@ internal class DemoWindow(
         val column = LinearLayout(screen)
         column.orientation = LinearLayout.VERTICAL
         column.setPadding(screen.dp(8f), screen.dp(8f), screen.dp(8f), 0)
-        val tabRow = LinearLayout(screen)
+        // Na jeden radek nejvys TABS_IN_ROW prepinacu; neuplny radek se doplni mezerami, aby byly vsechny stejne siroke.
+        val rows = ArrayList<LinearLayout>()
         tabs = tabNames.mapIndexed { i, res ->
+            if (i % TABS_IN_ROW == 0) rows.add(LinearLayout(screen))
             val tab = screen.label(screen.getString(res), 12f)
             tab.gravity = Gravity.CENTER
-            tab.setPadding(screen.dp(6f), screen.dp(8f), screen.dp(6f), screen.dp(8f))
+            tab.setPadding(screen.dp(2f), screen.dp(8f), screen.dp(2f), screen.dp(8f))
             tab.minHeight = screen.dp(48f)
             val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-            if (i > 0) lp.leftMargin = screen.dp(6f)
-            tabRow.addView(tab, lp)
+            if (i % TABS_IN_ROW > 0) lp.leftMargin = screen.dp(6f)
+            rows.last().addView(tab, lp)
             tab
         }
-        if (tabs.isNotEmpty()) column.addView(tabRow, screen.rowParams().also { it.bottomMargin = screen.dp(8f) })
+        if (rows.size > 1) while (rows.last().childCount < TABS_IN_ROW) {
+            rows.last().addView(View(screen), LinearLayout.LayoutParams(0, 0, 1f).also { it.leftMargin = screen.dp(6f) })
+        }
+        for (row in rows) column.addView(row, screen.rowParams().also { it.bottomMargin = screen.dp(8f) })
         column.addView(content, screen.rowParams())
         scroll.addView(column)
         dialog = AlertDialog.Builder(screen)
