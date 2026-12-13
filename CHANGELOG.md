@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.202 – 2026-12-13
+
+Ukázka posunu kurzoru mezerníkem nově ukazuje i chození po řádcích nahoru a dolů od místa, kde prst začal.
+
 ## 1.201 – 2026-12-13
 
 Ukázka posunu kurzoru se přesunula z Psaní do Swipe (šest ukázek ve dvou řadách), v Psaní je nová ukázka Kopírování s rychlými akcemi a nové slovo ve slovníku blikne zeleně a modře.

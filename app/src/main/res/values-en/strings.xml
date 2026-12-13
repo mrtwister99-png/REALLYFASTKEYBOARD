@@ -621,12 +621,12 @@
     <string name="typing_name_1">I. Calculator</string>
     <string name="typing_name_2">II. Copying</string>
     <string name="typing_name_3">III. Prediction bar</string>
-    <string name="swipe_help_cursor_intro">When you drag your finger along the space bar to the left or right, the cursor moves letter by letter. A quick flick without holding it moves the cursor by a whole word.</string>
+    <string name="swipe_help_cursor_intro">Drag your finger along the space bar left or right and the cursor moves by characters. A quick flick moves it by a whole word.\n\nDrag from the space bar straight up or down and keep holding: the cursor walks through the lines. It is measured from where you started: above that point it goes up, below it goes down.</string>
     <string name="typing_help_intro2">The keyboard has a built-in calculator: addition, subtraction, multiplication, division and percentages. Multiply with an asterisk, the letter x or the × sign, divide with a slash. Writing 10%250 means ten percent of 250. The result shows in the bar: you can copy it or insert it right away.</string>
     <string name="typing_help_intro3">You do not have to hold the selected text. Just tap the clipboard on the prediction bar. And it is copied ;D\n\nThe copied text is ready to use right on the prediction bar.\n\nAnd when you copy a phone number, an e-mail or a link, the keyboard offers you a quick action straight away.</string>
     <string name="typing_help_sample">I will be late today, I will call you.</string>
     <string name="typing_help_calc_text">Multiplication example =</string>
-    <string name="typing_help_space_hold">Hold the space bar.</string>
+    <string name="typing_help_space_hold">Put your finger on the space bar.</string>
     <string name="typing_help_space_left">Drag left: the cursor moves.</string>
     <string name="typing_help_space_done">Lift your finger, the cursor stays.</string>
     <string name="typing_help_calc_write">Type a sum, even with x instead of an asterisk.</string>
@@ -922,4 +922,8 @@
     <string name="typing_help_copy_phone">Copied. For a number it offers Add contact.</string>
     <string name="typing_help_copy_mail">For an e-mail it offers to write one.</string>
     <string name="typing_help_copy_web">For a link it offers sharing.</string>
+    <string name="swipe_help_cursor_sample">I will be late today.\nThe bus is delayed.\nI will call you soon.</string>
+    <string name="swipe_help_cursor_touch">The space bar again: hold it and drag without waiting.</string>
+    <string name="swipe_help_cursor_up">Above this point: the cursor moves up line by line.</string>
+    <string name="swipe_help_cursor_down">Keep holding and go back below the point: it moves down.</string>
 </resources>

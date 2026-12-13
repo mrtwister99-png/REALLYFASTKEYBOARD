@@ -8,7 +8,7 @@ import java.text.Normalizer
 internal fun SwipeActivity.showSwipeHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val erase = getString(R.string.swipe_help_sample)
-    val move = getString(R.string.typing_help_sample)
+    val move = getString(R.string.swipe_help_cursor_sample)
     val select = getString(R.string.swipe_help_space_sample)
     val view = DemoStageView(
         this, colors,
@@ -38,6 +38,8 @@ private const val SEGMENT_MS = 650L
 private const val WAIT_MS = 1600L
 private const val CHANGE_MS = 900L
 private const val STEP_MS = 16L
+/** Prodleva mezi radky pri chozeni kurzoru nahoru a dolu. */
+private const val LINE_STEP_MS = 600L
 
 /** Stred klavesy pismene `c` v souradnicich klavesnice; null, kdyz na rozlozeni neni. */
 private fun center(s: DemoStageView, c: Char): Pair<Float, Float>? =
@@ -199,7 +201,10 @@ private fun nextWordEnd(text: String, from: Int): Int {
     return i
 }
 
-/** III.: bod ze stredu pojede na mezernik, podrzi ho a tahne doleva (kurzor po znacich); pak rychly svih doprava (o cele slovo). */
+/**
+ * III.: tah po mezerniku doleva (kurzor po znacich), rychly svih doprava (o cele slovo) a nakonec tah od mezerniku
+ * nahoru a zpatky dolu pod vychozi bod (kurzor po radcich).
+ */
 private fun SwipeActivity.buildCursor(s: DemoStageView, sample: String) {
     val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
     val d = resources.displayMetrics.density
@@ -231,8 +236,53 @@ private fun SwipeActivity.buildCursor(s: DemoStageView, sample: String) {
         s.posOf(space())?.let { s.moveDot((it.first + 110f * d) to it.second, flickAt, 220L) }
     }
     s.at(flickAt + 150L) { s.field.cursor = nextWordEnd(sample, sample.length - steps) }
-    s.at(flickAt + 900L) { s.caption.text = getString(R.string.typing_help_space_done) }
-    s.endAt = flickAt + 2600L
+    // Po radcich: prst se polozi na mezernik a hned tahne (bez cekani, jinak by se oznacovalo).
+    val touchAt = flickAt + 1600L
+    s.at(touchAt - 900L) {
+        s.caption.text = getString(R.string.swipe_help_cursor_touch)
+        s.posOf(space())?.let { s.moveDot(it, touchAt - 900L, 700L) }
+    }
+    s.at(touchAt) {
+        s.tapDot(touchAt)
+        s.pressKey(space(), hold = true)
+        s.posOf(space())?.let { s.showAnchor(it) }
+    }
+    val upAt = touchAt + 900L
+    s.at(upAt) {
+        s.caption.text = getString(R.string.swipe_help_cursor_up)
+        s.posOf(space())?.let { s.moveDot(it.first to (it.second - 90f * d), upAt, 800L) }
+    }
+    // Sloupec, ve kterem kurzor stoji po svihu; pri chozeni po radcich se drzi.
+    val starts = listOf(0) + sample.indices.filter { sample[it] == '\n' }.map { it + 1 }
+    val after = nextWordEnd(sample, sample.length - steps)
+    val row = starts.indexOfLast { it <= after }
+    val column = after - starts[row]
+    fun place(line: Int): Int {
+        val end = if (line + 1 < starts.size) starts[line + 1] - 1 else sample.length
+        return minOf(starts[line] + column, end)
+    }
+    var t = upAt + 600L
+    for (line in row - 1 downTo 0) {
+        s.at(t) { s.field.cursor = place(line) }
+        t += LINE_STEP_MS
+    }
+    val downAt = t + 1000L
+    s.at(downAt) {
+        s.caption.text = getString(R.string.swipe_help_cursor_down)
+        s.posOf(space())?.let { s.moveDot(it.first to (it.second + 22f * d), downAt, 1100L) }
+    }
+    var back = downAt + 1100L
+    for (line in 1 until starts.size) {
+        s.at(back) { s.field.cursor = place(line) }
+        back += LINE_STEP_MS
+    }
+    val liftAt = back + 800L
+    s.at(liftAt) {
+        s.releaseKey(space())
+        s.hideAnchor()
+        s.caption.text = getString(R.string.typing_help_space_done)
+    }
+    s.endAt = liftAt + 2200L
 }
 
 /** IV.: drzeny mezernik a tah doleva oznacuje po slovech (veta, pak cely odstavec rychleji). */

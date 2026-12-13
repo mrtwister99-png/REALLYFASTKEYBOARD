@@ -390,6 +390,7 @@ internal class DemoStageView(
         keyboard.stopDemos()
         hideDemoMore()
         endFlash()
+        hideAnchor()
         field.selStart = 0
         field.selEnd = 0
         field.cursor = -1
@@ -513,6 +514,30 @@ internal class DemoStageView(
                 start()
             }
         }
+    }
+
+    private var anchor: View? = null
+
+    /** Kolecko v miste, kde prst zacal tahnout (od nej se meri smer nahoru / dolu). */
+    fun showAnchor(at: Pair<Float, Float>) {
+        hideAnchor()
+        val ring = View(context)
+        ring.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(0)
+            setStroke((2f * d).toInt(), HELP_YELLOW)
+        }
+        val size = (34f * d).toInt()
+        val lp = LayoutParams(size, size)
+        lp.leftMargin = (at.first - size / 2f).toInt()
+        lp.topMargin = (at.second - size / 2f).toInt()
+        addView(ring, indexOfChild(dot2), lp)
+        anchor = ring
+    }
+
+    fun hideAnchor() {
+        anchor?.let { removeView(it) }
+        anchor = null
     }
 
     private fun endFlash() {
