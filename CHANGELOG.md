@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.187 – 2026-12-13
+
+Zkušební reklama je pryč, DONATE oznámí připravovanou platební stránku a doplněná dokumentace včetně cesty do Google Play (docs/obchodplayroad.md).
+
 ## 1.186.1 – 2026-12-13
 
 Výsledné slovo u stylu Text je vybraným písmem kláves.

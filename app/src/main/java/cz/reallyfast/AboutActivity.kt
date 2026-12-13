@@ -13,13 +13,6 @@ import android.widget.TextView
 /** O aplikaci: nazev, strucny popis, soukromi a verze jadra. */
 class AboutActivity : SubScreen() {
     private var tally: TextView? = null
-    /** Prave bezici zkusebni reklama (kvuli zavreni s obrazovkou). */
-    internal var trialAd: android.app.Dialog? = null
-
-    override fun onDestroy() {
-        trialAd?.dismiss()
-        super.onDestroy()
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

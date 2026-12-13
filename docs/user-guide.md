@@ -16,10 +16,7 @@ Po spuštění z plochy se ukáže krátký úvod: brokovnice, výstřel a nabit
    - **červený ✕** – zatím není povolená.
 5. Jakmile je Tomovnice aktivní, blok Aktivace se přesune úplně dolů pod nabídku nastavení.
 
-Žluté **?** u zkušebního pole ukáže, co je v aplikaci nového.
-
-Pod zkušebním polem je blok **Úroveň nastavení = NECHCI!** s pěti nejčastějšími volbami: výška klávesy, řada číslic, velikost znaků,
-barva kláves a barva pozadí. Stejné volby najdeš i ve Vzhledu a rozložení.
+Žluté **?** vedle přepínače jazyka ukáže, co je v aplikaci nového.
 
 ## 2. Psaní klepáním
 
@@ -90,7 +87,7 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a vyber ho ze seznamu. Vloží se **na podržení** klávesy (klávesa zůstane, jak je,
    a v rohu má malý obrázek makra). Na klávesy jde dát nejvýše 16 maker.
 
-**Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nastavení → Slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty.
+**Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nastavení → Slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty. Po přidání projede mezerníkem hláška a po stranách klávesnice dvakrát blikne záře (žlutě a modře).
 
 ## 8. Diktování
 
@@ -98,7 +95,7 @@ Diktování je ve výchozím stavu **vypnuté**. Kulaté **?** vpravo dole v nas
 
 1. V *Hlas* vyber, čím diktovat, a povol mikrofon:
    - **Offline model v telefonu:** klepni na *Stáhnout base* (60 MB, rychlejší) nebo *Stáhnout small* (190 MB, přesnější), soubor stáhne prohlížeč.
-     Pak klepni na *Načíst model ze souboru* a vyber ho. Aplikace zkontroluje otisk souboru a přijme jen tyto dva modely. Stažený originál potom můžeš smazat. Text se objeví až po domluvení.
+     Pak klepni na *Načíst model ze souboru* a vyber ho. Aplikace zkontroluje otisk souboru a přijme jen tyto dva modely. Po načtení má tlačítko nápis *Model je načtený* a zelený obrys. Stažený originál potom můžeš smazat. Text se objeví až po domluvení.
    - **Služba telefonu (Google):** funguje hned, ale zvuk může odcházet na internet.
 2. **Podrž Enter** (nebo klepni na mikrofon v liště) a mluv. Po každé promluvě se diktování pozastaví; pokračuješ klepnutím na **▶**.
 3. **✕** vpravo nahoře diktování ukončí, **⌫** smaže poslední slovo (nebo zahodí rozpracovaný přepis).
@@ -117,12 +114,12 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
 - **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo, vpravo, skryté) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů. Autory písem najdeš v *O aplikaci*.
 - **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic; III poloha znaku, poloha nápovědy a posun řad.
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
-- **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy, znaku a obrysu. *Efekt při klepnutí* otevře okno s ukázkou nahoře (řada kláves TOMOVNICE) a seznamem efektů pod ní.
+- **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy (u efektů Barvy a Řez se neukazuje), znaku a obrysu. *Efekt při klepnutí* otevře okno s ukázkou nahoře (řada kláves TOMOVNICE) a seznamem efektů pod ní.
 - **Swipe**: nahoře vybereš **Ocas**, **Stopu** nebo **Úspěšné slovo** a pod výběrem běží na řadě TOMOVNICE ukázka právě té části. Vzhled ocasu, stopy i animaci slova vybíráš ve stejném okně jako efekt po klepnutí. Každá část má tři úrovně:
   - **Ocas** (čára za prstem): I vzhled (bez ocasu, čára, čárkovaná, vlnitá, pixelová, oheň), šířka a barva; II druhá barva; III délka. Konec ocasu dojíždí za prstem.
   - **Stopa** (projeté klávesy): I vzhled (bez stopy, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
   - Když u části zvolíš *bez*, ostatní její volby se zatmaví.
-  - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
+  - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku. U animace **Text** je ve III místo nich **Pozice**: tlačítko *Nastavit pozici textu* ukáže nad náhledem rámeček, který přetáhneš tam, kam má slovo doletět (od místa nad lištou návrhů po polovinu obrazovky). Slovo letí vybraným písmem i nad klávesnici.
 - **Poloha znaku a nápovědy**: nastavuje se tahem po zvětšené klávese T. Klepnutím na písmeno v náhledu ho zamkneš na místě (dostane zámeček), dalším klepnutím ho odemkneš a srovná se s ostatními. Platí po *Uložit*.
 - **Konfigurace klávesnice**: úprava písmen a maker na klávesách. Nahoře přepínáš písmena a symboly a můžeš obnovit rozložení; nad náhledem jsou tlačítka *Prohodit*, *Původní*, *Uložit* a *Makro* pro klávesu, na kterou klepneš.
 - **IV** je poslední, zamčená kategorie.
@@ -134,7 +131,7 @@ spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích 
 
 ### Hlavička a profily 1–5
 
-Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**), **Sdílet design**, **Obnovit profil** a **Uložit** (v kategorii 5 také **Test**).
+Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**: vylosuje barvy, efekty, písmo, tloušťky, ocas a vzhled stopy; rozměry a polohy nechá), **Sdílet design**, **Obnovit profil** a **Uložit** (v kategorii 5 také **Test**).
 Pod nimi jsou čtvercová tlačítka s profily **1 2 3 4 5**. Mimo Konfiguraci klávesnice je náhled v zkušebním režimu a tlačítko **TEST** svítí žlutě, takže si na něm můžeš psát a tahat; když TEST vypneš, náhled nereaguje, dokud ho zase nezapneš. Jinak v animacích běží dokola ukázka slov a po 3 s bez dotyku se po tvém psaní znovu rozběhne.
 Dokud je neupravíš, jsou to vzhledy Default, Amber, Paper, Black&white a No way!. Tlačítko profilu vypadá jako klávesa toho vzhledu (číslo, nápověda „t“ a obrys v barvě akcentu). Vybraný profil se pamatuje i po zavření obrazovky.
 
@@ -160,7 +157,7 @@ Na obrazovce jsou dvě tlačítka: **ULOŽIT (EXPORT)** a **NAHRÁT (IMPORT)**.
 - **Nahrát:** zašifrovaný soubor odemkneš heslem, nebo 12 slovy. Aplikace **ukáže, co přinese** (makra, povely, opravy a připnuté texty celé, odkazy a e-maily oranžově). Po potvrzení se nastavení přepíše a ostatní se sloučí; hned potom jde zvolit **Vrátit zpět**.
 - Soubor, který někdo upravil, se u zašifrované zálohy neotevře. Nahrání samo nikdy nezapne diktování přes službu telefonu. Starší zálohy chráněné jen heslem jdou otevřít dál.
 
-Uložené profily 1–5 se při obnově sloučí: tvoje zůstanou, profil ze zálohy se uloží na své číslo (je-li volné), jinak na první volný slot. Když je všech 5 obsazených, aplikace se zeptá, který nahradit.
+Profily 1–5 ze zálohy **přepíší** profily v telefonu. Když se liší, aplikace ukáže náhled tvých i těch ze zálohy (klepnutím na čtverec), zaškrtneš, které své si chceš nechat, a které ze zálohy se nenahrají. Záloha nese i jazyk aplikace. Kulaté **?** ukáže animované návody k uložení, nahrání i kódu od kamaráda.
 
 ## 11. Problémy a rady
 

@@ -7,7 +7,7 @@ Přehled všech nastavení Tomovnice (`settings.json`). **Jediný zdroj pravdy j
 - **Kde v aplikaci:** *Vzhled a rozložení* má kategorie **0–5** (a poslední zamčenou IV, „Waiting“), každá až se třemi úrovněmi **I–III**. Ostatní volby jsou na obrazovkách Psaní, Hlas a Makra.
 - **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **141 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **152 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada

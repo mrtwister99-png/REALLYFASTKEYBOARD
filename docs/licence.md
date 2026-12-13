@@ -1,6 +1,6 @@
 # Cizí obsah v aplikaci a jeho licence
 
-Stav k verzi 1.160. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
+Stav k verzi 1.186.1. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
 
 Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-later (viz [LICENSE](../LICENSE)), protože obsahuje slovník odvozený z Hunspell.
 
@@ -39,7 +39,7 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | ikona aplikace, `branding/` | logo dodané autorem aplikace |
 | `drawable-nodpi/face_*.png` (obrázky maker) | nakreslené pro tuto aplikaci |
 | `raw/save.mp3` | od autorova kamaráda (doporučeno mít souhlas písemně) |
-| `raw/strela.mp3`, `raw/nabiti.mp3` (zvuky úvodu) | stažené z myinstants.com (soundboard „Shotgun READ THE DESCRIPTION“, nahrál Meme_soundssz); původní autor a licence nejsou známé, před vydáním do obchodu nahradit vlastním nebo licencovaným zvukem |
+| `raw/strela.mp3`, `raw/nabiti.mp3` (zvuky úvodu) | stažené z myinstants.com (soundboard „Shotgun READ THE DESCRIPTION“, nahrál Meme_soundssz); podmínky webu povolují jen osobní nekomerční použití a práva k nahrávce nepřevádějí, **před vydáním do obchodu nahradit** zvukem s jasnou licencí |
 | `drawable-nodpi/splash_gun.png`, `splash_pump.png`, `logo_nazev.png` | z loga dodaného autorem aplikace (brokovnice rozdělená na tělo a předpažbí pro úvod) |
 
 ## Ještě ověřit před vydáním do obchodu
@@ -49,3 +49,4 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | `drawable-nodpi/guest.png` | odkud je a zda ho lze použít |
 | ikony `ic_*.png` | kdo je vytvořil (vlastní tvorba, generátor, stažené) a za jakých podmínek |
 | Matcha Block, Super Bopstar | písemné potvrzení autora, že písmo smí být přibalené v aplikaci |
+| Vectroid, You're Gone | údaje uvnitř souborů neříkají totéž co tabulka výše (Vectroid: „All rights reserved“, You're Gone: „freeware, read attached text file“); stáhnout znovu z <https://typodermicfonts.com> nebo od autora a uložit k nim text licence |

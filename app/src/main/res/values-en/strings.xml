@@ -855,12 +855,7 @@
     <string name="support_thanks">Enjoy using my keyboard.</string>
     <string name="support_donate_info">Voluntary donation</string>
     <string name="support_donate">DONATE</string>
-    <string name="support_ad_info">Or support by watching an ad</string>
-    <string name="support_ad">AD</string>
-    <string name="support_work">WORKING ON IT</string>
-    <string name="support_ad_title">Test ad</string>
-    <string name="support_ad_note">An ad will run here one day. For now we just count to fifteen.</string>
-    <string name="support_ad_done">Thank you for your support!</string>
+    <string name="support_work">A web page with a payment gateway will open here soon. I am still working on it.</string>
     <string name="tap_plain_color">Key color after a tap</string>
     <string name="tip_tap_plain_color">Without an effect: the key turns this color after a tap and fades back. No color by default.</string>
     <string name="trail_kind_draw">Drawing</string>

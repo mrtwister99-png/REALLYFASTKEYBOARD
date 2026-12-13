@@ -9,8 +9,8 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.186.1** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 276 testy Rustu
-a 60 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
+**Stav:** verze **1.187** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 276 testy Rustu
+a 62 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
 
@@ -18,7 +18,7 @@ Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty 
 Model není v APK: uživatel si ho stáhne prohlížečem (base asi 60 MB, small asi 190 MB) a načte ze souboru; přijme se jen soubor se správným otiskem SHA-256. Nativní knihovna se překládá
 z `app/src/main/cpp` (whisper.cpp v1.9.6), k sestavení je potřeba NDK 27.1 a CMake 3.22.1 z Android SDK.
 
-Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „Tomovnice“ (dřív Tomovnice; identifikátor zůstal, aby šla aplikace aktualizovat).
+Identifikátor balíčku je `cz.reallyfast`, zobrazovaný název je „Tomovnice“ (dřív reallyFAST; identifikátor zůstal, aby šla aplikace aktualizovat).
 Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstaluj ho – systém ho bere jako jinou aplikaci.
 
 ## Dokumentace
@@ -31,13 +31,14 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
 | [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí; veřejně na <https://mrtwister99-png.github.io/tomovnice-privacy/> |
 | [docs/licence.md](docs/licence.md) | Licence cizích písem, dat a knihoven a co ještě ověřit před vydáním |
+| [docs/obchodplayroad.md](docs/obchodplayroad.md) | Cesta do obchodu Google Play: co je hotové, co chybí a v jakém pořadí |
 | [CHANGELOG.md](CHANGELOG.md) | Historie verzí, jedna věta za verzi |
 | [CLAUDE.md](CLAUDE.md) | Pravidla projektu pro vývoj (styl kódu, testy, commity) |
 
 ## 1. Otevření v Android Studiu
 
 1. Android Studio → **File > Open** → vyber tuto složku (root projektu).
-2. Počkej na Gradle sync (Gradle 8.14.3, AGP 8.11.0, Kotlin 2.1.20, compileSdk 35, JDK 17+).
+2. Počkej na Gradle sync (Gradle 8.14.3, AGP 8.11.0, Kotlin 2.1.20, compileSdk 36, JDK 17+).
 3. Nic dalšího není potřeba: přeložené Rust knihovny jsou v `app/src/main/jniLibs/`
    a slovník v `app/src/main/assets/dictionary.bin`.
 
@@ -50,7 +51,7 @@ do stejného commitu jako zdrojáky.
 
 **Build > Build App Bundle(s) / APK(s) > Build APK(s)**
 
-Výsledek: `app/build/outputs/apk/debug/app-debug.apk` (cca 14 MB; release cca 10 MB).
+Výsledek: `app/build/outputs/apk/debug/app-debug.apk` (release cca 18 MB).
 Z příkazové řádky: `gradlew.bat :app:assembleDebug` (release: `:app:assembleRelease`; podepisuje se klíčem z `release.keystore`, `release.storePassword`, `release.keyAlias`, `release.keyPassword` v `local.properties`; bez nich release selže, nepodepisuje se debug klíčem).
 
 ## 3. Instalace do telefonu
@@ -81,7 +82,7 @@ takže nic odeslat nemůže.
 | Učení | osobní slovník v SQLite (počet + čas použití), osobní bigramy a trigramy, zapomínání, vypínač; samostatná obrazovka Osobní slovník: ruční přidání slova, hledání, mazání, export/import JSON |
 | Učení z oprav | když po swipe vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a chybné slovo příště nabídne níž |
 | Přizpůsobení swipe | z potvrzených tahů se učí, kudy prstem skutečně jezdíš, a posouvá si středy kláves (lze vypnout a smazat) |
-| Gesta | tah vlevo z ⌫ = smazat slovo, tah po mezerníku = kurzor (rychlý švih = o slovo), švih nahoru = Caps, švih dolů = schovat, pinch = výška; vše vypínatelné |
+| Gesta | tah vlevo z ⌫ = smazat slovo, tah po mezerníku = kurzor (rychlý švih = o slovo), podržený mezerník = označování po slovech (do stran) a po řádcích (nahoru a dolů), švih nahoru = Caps, švih dolů = schovat, pinch = výška; vše vypínatelné |
 | Jazyk | dlouhý stisk mezerníku: Čeština → English → Čeština · English |
 | Rychlé přidání slova | tlačítko + vlevo v liště návrhů přidá rozepsané nebo poslední slovo do osobního slovníku |
 | Makra a zkratky | tlačítko makra (maskot) otevře seznam vlastních textových bloků; makro se zkratkou se vloží i napsáním zkratky a mezery (`mfg` → „S pozdravem“); v textu lze použít `{datum}` a `{cas}`; makro lze přiřadit i přímo klávese (na podržení) a každé má vlastní obrázek |
@@ -105,7 +106,7 @@ takže nic odeslat nemůže.
 | Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, polohy a posun řad |
 | Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
 | Po klepnutí | žádná / Neon / Glitch / Barvy / Duch / Obvod / Výbuch / Řez / Plazma a jejich barvy |
-| Swipe | ocas za prstem (čára, čárkovaná, vlnitá, pixely, oheň; šířka, délka, barvy), stopa na klávesách, animace po úspěšném slově (Neon / Výplň / Text / Otočení písmen) |
+| Swipe | ocas za prstem (čára, čárkovaná, vlnitá, pixely, oheň; šířka, délka, barvy), stopa na klávesách, animace po úspěšném slově (Neon / Výplň / Text / Otočení písmen; u Textu se nastavuje, kam slovo doletí) |
 | Konfigurace klávesnice | vlastní znaky, nabídka při podržení, makra na klávesách, prohození kláves |
 
 Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je zvolená *Barva kláves* (Barvy I). Vzhled i rozložení se ukládají do
@@ -124,6 +125,8 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     SuggestionBar.kt               horní lišta návrhů
     {Emoji,Clipboard,Command}Panel.kt  panely emoji, schránky a nového povelu (společné: PanelCommon.kt, IconView.kt)
     DemoWindow.kt                  okno ukázek „?“ (záložky a tlačítka)
+    WordOverlay.kt                 průhledná vrstva nad klávesnicí pro letící slovo stylu Text
+    AppearanceWordPlace.kt         nastavení, kam slovo stylu Text doletí
     SettingsActivity.kt            hlavní obrazovka: aktivace, rozcestník, schránka, ladění (záloha je v Backup.kt)
     Service{Typing,Suggest,Search,Dictation}.kt   části služby klávesnice
     Appearance.kt                  Vzhled a rozložení (kategorie, živý náhled)
@@ -187,7 +190,7 @@ Poznámky k odchylkám od zadání:
 ```
 scripts/ci.sh                      # cargo test (276 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 60 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
+gradlew.bat :app:testDebugUnitTest # 62 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):

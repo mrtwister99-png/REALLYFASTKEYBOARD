@@ -857,12 +857,7 @@
     <string name="support_thanks">Přeji vám příjemné chvíle při používání mé klávesnice.</string>
     <string name="support_donate_info">Dobrovolný příspěvek</string>
     <string name="support_donate">DONATE</string>
-    <string name="support_ad_info">Nebo podpoř zhlédnutím reklamy</string>
-    <string name="support_ad">REKLAMA</string>
-    <string name="support_work">MAKÁM NA TOM</string>
-    <string name="support_ad_title">Zkušební reklama</string>
-    <string name="support_ad_note">Tady jednou poběží reklama. Zatím jen počítáme do patnácti.</string>
-    <string name="support_ad_done">Děkuji za podporu!</string>
+    <string name="support_work">Brzy se tu otevře internetová stránka s platební bránou. Ještě to dodělávám.</string>
     <string name="tap_plain_color">Barva klávesy po klepnutí</string>
     <string name="tip_tap_plain_color">Bez efektu: klávesa se po klepnutí přebarví na tuto barvu a zase vybledne. Výchozí je bez barvy.</string>
     <string name="trail_kind_draw">Kreslení</string>
