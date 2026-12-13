@@ -112,11 +112,17 @@ internal fun AppearanceActivity.buildTap1(box: LinearLayout) {
     neonRow.orientation = LinearLayout.VERTICAL
     s.addView(neonRow, rowParams())
     colorRow(neonRow, R.string.neon_color, "neon_color")
+    // Bez efektu: klavesa se po klepnuti jen prebarvi; vychozi je bez barvy.
+    val plainRow = LinearLayout(this)
+    plainRow.orientation = LinearLayout.VERTICAL
+    s.addView(plainRow, rowParams())
+    colorRow(plainRow, R.string.tap_plain_color, "tap_key_color", allowAuto = true)
     val applyNeonRow = {
         val j = RustBridge.settings.json
         val effect = if (j.optBoolean("key_glow")) j.optString("tap_effect") else ""
         // Barvy: tri vzorky v Barvach; Rez barvu nema.
-        neonRow.visibility = if (effect == "paint" || effect == "cut") View.GONE else View.VISIBLE
+        neonRow.visibility = if (effect.isEmpty() || effect == "paint" || effect == "cut") View.GONE else View.VISIBLE
+        plainRow.visibility = if (effect.isEmpty()) View.VISIBLE else View.GONE
     }
     applyNeonRow()
     fontPainters.add { applyNeonRow() }

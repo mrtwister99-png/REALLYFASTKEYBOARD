@@ -148,7 +148,7 @@
     <string name="share_code_overwrite">Opravdu chceš přepsat profil číslo %1$d?</string>
     <string name="share_code_applied_slot">Design uložen do profilu %1$d a nastaven</string>
     <string name="trace_key_color">Barva stopy</string>
-    <string name="trace_key_color2">Druhá barva stopy (střídá se po klávesách)</string>
+    <string name="trace_key_color2">Druhá barva stopy</string>
     <string name="passed_text_color2">Druhá barva znaku úspěšného slova</string>
     <string name="outline_passed_color2">Druhá barva obrysu úspěšného slova</string>
     <string name="glow_color_hint">Barva klávesy (Neon, Výplň), barva textu (Text) nebo otáčeného znaku.</string>
@@ -863,4 +863,6 @@
     <string name="support_ad_title">Zkušební reklama</string>
     <string name="support_ad_note">Tady jednou poběží reklama. Zatím jen počítáme do patnácti.</string>
     <string name="support_ad_done">Děkuji za podporu!</string>
+    <string name="tap_plain_color">Barva klávesy po klepnutí</string>
+    <string name="tip_tap_plain_color">Bez efektu: klávesa se po klepnutí přebarví na tuto barvu a zase vybledne. Výchozí je bez barvy.</string>
 </resources>

@@ -696,6 +696,9 @@ fun KeyboardView.hideAltsDemo() {
 fun KeyboardView.demoNeon(word: String = "ahoj") {
     val now = SystemClock.uptimeMillis()
     if (tapTextCol != 0 || outlineTapCol != 0 || tapHintCol != 0) for (c in word) demoKeyFor(c)?.tapAt = now
+    if (plainTap != 0) {
+        for (c in word) demoKeyFor(c)?.let { it.neonCol = nextPlain(); it.neonAt = now }
+    }
     if (neonEnabled) {
         if (paintEffect) {
             demoPaint(word)

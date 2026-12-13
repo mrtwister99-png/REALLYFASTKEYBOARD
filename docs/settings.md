@@ -7,7 +7,7 @@ Přehled všech nastavení Tomovnice (`settings.json`). **Jediný zdroj pravdy j
 - **Kde v aplikaci:** *Vzhled a rozložení* má kategorie **0–5** (a poslední zamčenou IV, „Waiting“), každá až se třemi úrovněmi **I–III**. Ostatní volby jsou na obrazovkách Psaní, Hlas a Makra.
 - **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **139 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -152,6 +152,7 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `key_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva kláves: přechod shora (barva klávesy) dolů. | Barvy → III |
 | `text_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva znaků: přechod shora (barva textu) dolů. | Barvy → III |
 | `background_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva pozadí: přechod shora dolů; poslední odstín je i pod klávesnicí a v navigační liště. | Barvy → III |
+| `tap_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Bez efektu: klávesa se po klepnutí přebarví na tuto barvu a zase vybledne; prázdné = nic. Druhá barva (`neon_color2`) s ní tvoří přechod. | Po klepnutí → I |
 | `neon_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva efektu po klepnutí: Neon, Výbuch a Řez střídají obě barvy, Glitch losuje barvu u každého záblesku, Duch střídá barvu dozvuků; Obvod ji má jako přechod uvnitř klávesy. `rainbow` = náhodný odstín. | Po klepnutí → III |
 | `trail_lift` | `false` | zap / vyp | Stopa: Klasická (vyp), nebo Zdvih (zap): klávesy projeté swipem se nadzvednou a po chvíli klesnou. | Swipe → Stopa I |
 | `trail_extra` | `none` | `none` / `off` / `press` / `wave` / `domino` | Vzhled stopy: Bez vzhledu (`off`, klávesy se při tahu nezvýrazní), Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí Klasickou i Zdvih (`trail_lift` se vypne). Barvy stopy platí pro všechny stejně. | Swipe → Stopa I |
@@ -193,8 +194,8 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 |---|---|---|---|---|
 | `color2_rest` | `grad` | `grad` / `next` | Druhá barva v klidu: přechod uvnitř klávesy, nebo střídání po klávesách. | Waiting → Druhá barva |
 | `color2_tap` | `grad` | `grad` / `next` | Druhá barva znaku a obrysu po klepnutí. | Waiting → Druhá barva |
-| `color2_swipe` | `next` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Waiting → Druhá barva |
-| `color2_done` | `next` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Waiting → Druhá barva |
+| `color2_swipe` | `grad` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Waiting → Druhá barva |
+| `color2_done` | `grad` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Waiting → Druhá barva |
 | `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Waiting → Znak |
 | `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). | Waiting → Znak |
 | `digit_char_outline` | `false` | zap / vyp | Číslice mají obrys i bez obrysu znaků. | Waiting → Znak |

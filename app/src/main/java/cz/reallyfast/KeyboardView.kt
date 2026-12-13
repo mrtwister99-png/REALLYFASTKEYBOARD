@@ -1101,6 +1101,9 @@ class KeyboardView(context: Context) : View(context) {
         neonText = textOn(neon)
         neon2 = Theme.parse(s.neonColor2, 0)
         neon2Rainbow = s.neonColor2 == Theme.RAINBOW
+        // Bez efektu plati vlastni barva klavesy; druha barva funguje i bez ni (nenapadny zaklad).
+        plainTap = if (s.keyGlow) 0 else Theme.parse(s.tapKeyColor, 0)
+        if (!s.keyGlow && plainTap == 0 && (neon2 != 0 || neon2Rainbow)) plainTap = Theme.blend(theme.background, theme.text, 0.2f)
         outlineCol = Theme.parse(s.outlineColor, 0)
         outlineCol2 = Theme.parse(s.outlineColor2, 0)
         outlineRainbow = s.outlineColor2 == Theme.RAINBOW
@@ -1238,7 +1241,12 @@ class KeyboardView(context: Context) : View(context) {
         tapTextShader = if (tapTextCol2 != 0 && !tapNext && labelSize > 0f) gradShader(if (tapTextCol != 0) tapTextCol else theme.text, tapTextCol2, false, 0, tw, th) else null
         tapOutShader = if (outlineTapCol2 != 0 && !tapNext) gradShader(if (outlineTapCol != 0) outlineTapCol else theme.accent, outlineTapCol2, false, 0, kw, kh) else null
         val plainNeon = !(paintEffect || glitchEffect || ghostEffect || orbitEffect || popEffect || plasmaEffect || cutEffect)
-        neonShader = if (plainNeon && neon2 != 0 && !neon2Rainbow && !tapNext) gradShader(neon, neon2, false, 0, kw, kh) else null
+        neonShader = when {
+            neon2 == 0 || neon2Rainbow || tapNext -> null
+            !neonEnabled -> if (plainTap != 0) gradShader(plainTap, neon2, false, 0, kw, kh) else null
+            plainNeon -> gradShader(neon, neon2, false, 0, kw, kh)
+            else -> null
+        }
         // Prechod pri tahu a po uspesnem tahu: jen kdyz jsou zadane obe barvy daneho prvku.
         traceKeyShader = if (swipeGrad && passedKeyCol != 0 && traceKeyCol2 != 0) gradShader(passedKeyCol, traceKeyCol2, false, keyDir, kw, kh) else null
         traceOutShader = if (swipeGrad && traceOutCol != 0 && traceOutCol2 != 0) gradShader(traceOutCol, traceOutCol2, false, outlineDir, kw, kh) else null
@@ -1288,6 +1296,14 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private var neonToggle = false
+
+    /** Bez efektu: barva dalsiho klepnuti (s druhou barvou "dalsi klavesa" se stridaji). */
+    internal fun nextPlain(): Int {
+        if ((neon2 == 0 && !neon2Rainbow) || neonShader != null) return plainTap
+        neonToggle = !neonToggle
+        if (!neonToggle) return plainTap
+        return if (neon2Rainbow) rainbow(random.nextFloat()) else neon2
+    }
 
     /** Druha barva k `first` (barva efektu <-> druha barva); u duhy nahodny odstin. */
     private fun makePlasma(): PlasmaFx? = try {
@@ -1357,6 +1373,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var menuKind = MENU_KIND_QUICK
     internal var glowEnabled = true
     internal var neonEnabled = true
+    /** Bez efektu: barva, na kterou se klavesa po klepnuti prebarvi (0 = zadna). */
+    internal var plainTap = 0
 
     // --- postupne rozsviceni pismen slova po swipe (indexy klaves)
     // --- styl "slovo": pismena leti z klaves nad klavesnici, kde se slozi do slova (vse predpocitano pri glowWord)
@@ -2081,7 +2099,8 @@ class KeyboardView(context: Context) : View(context) {
             val gpad = 10f * density
             for (gi in keys.indices) {
                 val gk = keys[gi]
-                if (gk.neonAt == 0L || (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE)) continue
+                // Bez efektu se klavesa jen prebarvi, zadna zare kolem.
+                if (!neonEnabled || gk.neonAt == 0L || (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE)) continue
                 val ga = neonAmount(gk, now)
                 if (ga <= 0f) continue
                 val gcx = gk.vx + gk.vw / 2f
@@ -2338,6 +2357,9 @@ class KeyboardView(context: Context) : View(context) {
                     k.neonCol = nextNeon()
                     k.neonAt = -1L
                 }
+            } else if (plainTap != 0 && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
+                k.neonCol = nextPlain()
+                k.neonAt = -1L
             }
             if ((tapTextCol != 0 || outlineTapCol != 0 || tapTextCol2 != 0 || outlineTapCol2 != 0 || tapHintCol != 0) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
                 // Druha barva jako "dalsi klavesa": kazde druhe klepnuti dostane druhou barvu.

@@ -929,6 +929,7 @@ repeat(def.levels.size) {
             "outline_tap_color2" to R.string.tip_colors2,
             "tap_effect" to R.string.tip_tap_effect,
             "neon_color" to R.string.tip_neon_color,
+            "tap_key_color" to R.string.tip_tap_plain_color,
             "tap_text_color" to R.string.tip_tap_text,
             "outline_tap_color" to R.string.tip_outline_tap,
             "swipe_trail" to R.string.tip_swipe_trail,

@@ -29,7 +29,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "key_height_dp", "bar_height_dp", "key_width_dp", "key_radius_dp", "key_text_percent", "key_gap_dp", "row_gap_dp", "key_font", "trail_width_dp", "trail_length_percent",
     "key_label_x", "key_label_y", "key_hint_x", "key_hint_y", "key_hint_pos", "label_locks", "hint_locks",
     "key_popup", "key_hints", "key_shadow", "animations", "swipe_trail", "swipe_glow", "key_glow",
-    "hint_color", "hint_percent", "tap_effect", "neon_color", "glow_color", "glow_style",
+    "hint_color", "hint_percent", "tap_effect", "tap_key_color", "neon_color", "glow_color", "glow_style",
     "popup_color", "alts_color", "number_divider", "trail_color", "trail_style", "text_color2",
     "digit_text_color", "digit_key_color", "key_color2", "background_color2",
     "digit_key_color2", "digit_text_color2",
@@ -56,9 +56,9 @@ const FIRST_SLOT_LOOK: &str = r##"{
     "bg_grad_dir": "top",
     "char_outline": false,
     "char_outline_color": "",
-    "color2_done": "next",
+    "color2_done": "grad",
     "color2_rest": "grad",
-    "color2_swipe": "next",
+    "color2_swipe": "grad",
     "color2_tap": "grad",
     "custom_background": "#111113",
     "custom_key": "",
@@ -164,9 +164,9 @@ const SECOND_SLOT_LOOK: &str = r##"{
     "bg_grad_dir": "top",
     "char_outline": false,
     "char_outline_color": "",
-    "color2_done": "next",
+    "color2_done": "grad",
     "color2_rest": "grad",
-    "color2_swipe": "next",
+    "color2_swipe": "grad",
     "color2_tap": "grad",
     "custom_background": "#446169",
     "custom_key": "#4316A1",
@@ -353,6 +353,8 @@ pub struct Settings {
     pub tap_effect: String,
     /// Barva neonu po klepnuti.
     pub neon_color: String,
+    /// Barva klavesy po klepnuti, kdyz je efekt vypnuty (`key_glow` = false); prazdna = zadna.
+    pub tap_key_color: String,
     /// Druha barva efektu po klepnuti ("" = jen jedna barva, "rainbow" = nahodny odstin duhy):
     /// neon a glitch stridaji obe barvy, efekt "paint" ma vlastni barvy.
     pub neon_color2: String,
@@ -577,6 +579,7 @@ impl Settings {
             hint_percent: 100,
             tap_effect: "neon".into(),
             neon_color: DEFAULT_ACCENT.into(),
+            tap_key_color: String::new(),
             neon_color2: String::new(),
             glow_color: DEFAULT_ACCENT.into(),
             glow_style: "neon".into(),
@@ -654,8 +657,8 @@ impl Settings {
             passed_hint_color: String::new(),
             color2_rest: "grad".into(),
             color2_tap: "grad".into(),
-            color2_swipe: "next".into(),
-            color2_done: "next".into(),
+            color2_swipe: "grad".into(),
+            color2_done: "grad".into(),
             trail_lift: false,
             trail_extra: "none".into(),
             char_outline_color: String::new(),
@@ -803,6 +806,27 @@ fn migrate_key_color(root: &mut serde_json::Value) {
         }
     }
     drop_default_special_outline(obj);
+    gradient_second_colors(obj);
+}
+
+/// Do verze 4 se druha barva pri tahu a po uspesnem tahu stridala po klavesach; nyni je vychozi prechod.
+fn gradient_second_colors(root: &mut serde_json::Map<String, serde_json::Value>) {
+    if !root.get("settings_version").and_then(|v| v.as_u64()).is_some_and(|v| v < 5) {
+        return;
+    }
+    let gradient = |obj: &mut serde_json::Map<String, serde_json::Value>| {
+        for k in ["color2_swipe", "color2_done"] {
+            if obj.contains_key(k) {
+                obj.insert(k.to_string(), serde_json::Value::String("grad".to_string()));
+            }
+        }
+    };
+    gradient(root);
+    if let Some(slots) = root.get_mut("style_slots").and_then(|v| v.as_array_mut()) {
+        for slot in slots.iter_mut().filter_map(|s| s.as_object_mut()) {
+            gradient(slot);
+        }
+    }
 }
 
 /// Do verze 3 mely ulozene profily 1-5 z drivejsiho vychoziho vzhledu zapnuty obrys specialnich klaves.
@@ -900,7 +924,7 @@ fn single_char(s: &str) -> Option<char> {
     Some(c)
 }
 
-pub const SETTINGS_VERSION: u32 = 4;
+pub const SETTINGS_VERSION: u32 = 5;
 pub const DEFAULT_ACCENT: &str = "#0080FF";
 /// Vychozi accent barva do verze 1 (oranzova).
 const LEGACY_ACCENT: &str = "#F59E0B";
@@ -1192,6 +1216,7 @@ impl Settings {
         fix_color(&mut self.paint_color6, &d.paint_color6);
         fix_color(&mut self.neon_color, &d.neon_color);
         fix_optional_color_or_rainbow(&mut self.neon_color2);
+        fix_optional_color(&mut self.tap_key_color);
         fix_optional_color(&mut self.outline_color);
         fix_optional_color_or_rainbow(&mut self.outline_color2);
         fix_optional_color(&mut self.digit_outline_color);
@@ -1345,11 +1370,11 @@ mod tests {
     }
 
     #[test]
-    fn second_color_modes_keep_former_look_and_reject_other_values() {
+    fn second_color_modes_default_to_gradient_and_reject_other_values() {
         let d = Settings::default();
-        assert_eq!((d.color2_rest.as_str(), d.color2_tap.as_str(), d.color2_swipe.as_str(), d.color2_done.as_str()), ("grad", "grad", "next", "next"));
+        assert_eq!((d.color2_rest.as_str(), d.color2_tap.as_str(), d.color2_swipe.as_str(), d.color2_done.as_str()), ("grad", "grad", "grad", "grad"));
         let s = Settings::from_json(r#"{"color2_rest":"next","color2_tap":"x","color2_swipe":"grad","color2_done":""}"#).unwrap();
-        assert_eq!((s.color2_rest.as_str(), s.color2_tap.as_str(), s.color2_swipe.as_str(), s.color2_done.as_str()), ("next", "grad", "grad", "next"));
+        assert_eq!((s.color2_rest.as_str(), s.color2_tap.as_str(), s.color2_swipe.as_str(), s.color2_done.as_str()), ("next", "grad", "grad", "grad"));
         assert_eq!(Settings::from_json(&s.to_json()).unwrap().color2_swipe, "grad");
         for k in ["color2_rest", "color2_tap", "color2_swipe", "color2_done"] {
             assert!(STYLE_KEYS.contains(&k));
@@ -2384,4 +2409,23 @@ mod tests {
             assert!(all.get(*k).is_some(), "NON_STYLE_KEYS obsahuje neexistujici klic `{k}`");
         }
     }
+    #[test]
+    fn tap_key_color_is_optional_and_part_of_the_look() {
+        assert!(Settings::default().tap_key_color.is_empty());
+        assert!(STYLE_KEYS.contains(&"tap_key_color"));
+        let s = Settings::from_json(r##"{"tap_key_color":"#112233"}"##).unwrap();
+        assert_eq!(s.tap_key_color, "#112233");
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        assert_eq!(Settings::from_json(r#"{"tap_key_color":"nesmysl"}"#).unwrap().tap_key_color, "");
+    }
+
+    #[test]
+    fn older_settings_switch_second_swipe_colours_to_gradient() {
+        let s = Settings::from_json(r#"{"settings_version":4,"color2_swipe":"next","color2_done":"next","style_slots":[{"color2_done":"next"}]}"#).unwrap();
+        assert_eq!((s.color2_swipe.as_str(), s.color2_done.as_str()), ("grad", "grad"));
+        assert_eq!(s.style_slots[0]["color2_done"], "grad");
+        let kept = Settings::from_json(r#"{"settings_version":5,"color2_swipe":"next"}"#).unwrap();
+        assert_eq!(kept.color2_swipe, "next");
+    }
+
 }

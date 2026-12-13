@@ -33,7 +33,7 @@ internal fun AppearanceActivity.randomStyle() {
     val m = LinkedHashMap<String, Any>()
     for (k in listOf(
         "key_color2", "text_color2", "background_color2", "digit_key_color2", "digit_text_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2",
-        "neon_color2", "trail_color2", "glow_color2", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2",
+        "tap_key_color", "neon_color2", "trail_color2", "glow_color2", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2",
         "hover_text_color", "passed_text_color", "outline_hover_color", "outline_passed_color",
  "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
         "popup_color", "alts_color", "hint_color", "digit_key_color", "digit_text_color", "char_outline_color", "digit_char_outline_color",
@@ -42,8 +42,8 @@ internal fun AppearanceActivity.randomStyle() {
     // Waiting: zpusob druhych barev a obrys znaku se vrati na vychozi, pripadne se nize vylosuji znovu.
     m["color2_rest"] = "grad"
     m["color2_tap"] = "grad"
-    m["color2_swipe"] = "next"
-    m["color2_done"] = "next"
+    m["color2_swipe"] = "grad"
+    m["color2_done"] = "grad"
     m["char_outline"] = false
     m["digit_char_outline"] = false
     m["swipe_glow"] = true

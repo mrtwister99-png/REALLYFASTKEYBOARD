@@ -151,7 +151,7 @@
     <string name="share_code_overwrite">Do you really want to overwrite profile number %1$d?</string>
     <string name="share_code_applied_slot">Design saved to profile %1$d and applied</string>
     <string name="trace_key_color">Trace color</string>
-    <string name="trace_key_color2">Second trace color (alternates per key)</string>
+    <string name="trace_key_color2">Second trace color</string>
     <string name="passed_text_color2">Second character color of a successful word</string>
     <string name="outline_passed_color2">Second outline color of a successful word</string>
     <string name="glow_color_hint">Colors the key (Neon, Fill), the text (Text) or the flipping letter (Letter flip).</string>
@@ -861,4 +861,6 @@
     <string name="support_ad_title">Test ad</string>
     <string name="support_ad_note">An ad will run here one day. For now we just count to fifteen.</string>
     <string name="support_ad_done">Thank you for your support!</string>
+    <string name="tap_plain_color">Key colour after a tap</string>
+    <string name="tip_tap_plain_color">Without an effect: the key turns this colour after a tap and fades back. No colour by default.</string>
 </resources>

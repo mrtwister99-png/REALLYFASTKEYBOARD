@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.180 – 2026-12-13
+
+Bez efektu lze zvolit barvu klávesy po klepnutí (i s druhou barvou); druhé barvy stopy a úspěšného slova tvoří přechod místo střídání po klávesách.
+
 ## 1.179 – 2026-12-13
 
 V O aplikaci přibylo „?“ s poděkováním a oknem na dobrovolnou podporu; příspěvek i reklama jsou zatím jen nanečisto.

@@ -94,6 +94,7 @@ class Settings(val json: JSONObject) {
     val neonColor: String get() = json.optString("neon_color", "#0080FF")
 
     /** Druha barva efektu po klepnuti: prazdny retezec = jen jedna barva, "rainbow" = nahodny odstin. */
+    val tapKeyColor: String get() = json.optString("tap_key_color", "")
     val neonColor2: String get() = json.optString("neon_color2", "")
     val glowColor: String get() = json.optString("glow_color", "#0080FF")
     val glowStyle: String get() = json.optString("glow_style", "neon")
@@ -157,8 +158,8 @@ class Settings(val json: JSONObject) {
     val outlineWidthDp: Int get() = json.optInt("outline_width_dp", 2).coerceIn(1, 6)
     val color2Rest: String get() = json.optString("color2_rest", "grad")
     val color2Tap: String get() = json.optString("color2_tap", "grad")
-    val color2Swipe: String get() = json.optString("color2_swipe", "next")
-    val color2Done: String get() = json.optString("color2_done", "next")
+    val color2Swipe: String get() = json.optString("color2_swipe", "grad")
+    val color2Done: String get() = json.optString("color2_done", "grad")
     val trailLift: Boolean get() = json.optBoolean("trail_lift", false)
     val trailExtra: String get() = json.optString("trail_extra", "none")
     val charOutline: Boolean get() = json.optBoolean("char_outline", false)

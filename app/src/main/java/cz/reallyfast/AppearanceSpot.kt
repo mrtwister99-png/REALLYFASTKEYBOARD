@@ -40,7 +40,7 @@ internal fun AppearanceActivity.spotWord(word: String) {
 
 /** Druh zive ukazky k nastaveni: co se na klavesach zahraje (slovo, bublina...). */
 internal fun AppearanceActivity.demoKind(key: String): Int = when (key) {
-    "neon_color", "neon_color2", "tap_effect", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2", "tap_hint_color" -> DEMO_TAP
+    "neon_color", "neon_color2", "tap_key_color", "tap_effect", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2", "tap_hint_color" -> DEMO_TAP
     "paint_color1", "paint_color2", "paint_color3", "paint_color4", "paint_color5", "paint_color6" -> DEMO_PAINT
     "key_popup", "popup_color" -> DEMO_POPUP
     "alts_color" -> DEMO_ALTS
