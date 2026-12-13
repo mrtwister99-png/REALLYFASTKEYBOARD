@@ -90,6 +90,12 @@ internal fun AppearanceActivity.randomStyle() {
     items.add { m["tap_hint_color"] = hex() }
     items.add { m["trace_hint_color"] = hex() }
     items.add { m["passed_hint_color"] = hex() }
+    items.add { m["tap_char_outline_color"] = hex() }
+    items.add { m["trace_char_outline_color"] = hex() }
+    items.add { m["passed_char_outline_color"] = hex() }
+    items.add { for (k in listOf("tap_key_grad_dir", "tap_text_grad_dir", "tap_outline_grad_dir")) m[k] = dir() }
+    items.add { for (k in listOf("trace_key_grad_dir", "trace_text_grad_dir", "trace_outline_grad_dir")) m[k] = dir() }
+    items.add { for (k in listOf("done_key_grad_dir", "done_text_grad_dir", "done_outline_grad_dir")) m[k] = dir() }
     items.add { m["color2_rest"] = pick("grad", "next") }
     items.add { m["color2_tap"] = pick("grad", "next") }
     items.add { m["color2_swipe"] = pick("grad", "next") }

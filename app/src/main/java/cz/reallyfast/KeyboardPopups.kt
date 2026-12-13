@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
+import cz.reallyfast.KeyboardView.Companion.MACRO_ITEM
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
 import cz.reallyfast.KeyboardView.Companion.PREVIEW_IN_MS
@@ -94,7 +95,12 @@ internal fun KeyboardView.drawPopup(canvas: Canvas) {
         } else {
             textPaint.color = altsFg
         }
-        canvas.drawText(popupAlts[i], (left + right) / 2f, (top + bottom) / 2f - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+        if (popupAlts[i] == MACRO_ITEM) {
+            val face = faceBitmaps[popupMacroFace]
+            if (face != null) drawMacroImage(canvas, face, (left + right) / 2f, (top + bottom) / 2f, (right - left) / 2f, (bottom - top) / 2f, false)
+        } else {
+            canvas.drawText(popupAlts[i], (left + right) / 2f, (top + bottom) / 2f - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+        }
     }
     textPaint.typeface = baseFace
 }
@@ -145,7 +151,9 @@ internal fun KeyboardView.drawStackPopup(canvas: Canvas) {
         } else {
             textPaint.color = altsFg
         }
-        canvas.drawText(popupAlts[i], (left + right) / 2f, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+        val face = if (popupAlts[i] == MACRO_ITEM) faceBitmaps[popupMacroFace] else null
+        if (face != null) drawMacroImage(canvas, face, (left + right) / 2f, cy, (right - left) / 2f, popupCell / 2f, false)
+        else canvas.drawText(popupAlts[i], (left + right) / 2f, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
         if (i < n - 1 && i != popupSel && i + 1 != popupSel) {
             // Jemna cara mezi znaky.
             fill.color = (altsFg and 0x00FFFFFF) or 0x44000000

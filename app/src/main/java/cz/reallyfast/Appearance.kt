@@ -339,6 +339,11 @@ class AppearanceActivity : SettingsScreen() {
 
     override fun onResume() {
         super.onResume()
+        // Makro prirazene mezitim v Makrech je hned videt i na klavesach nahledu.
+        if (::preview.isInitialized) {
+            preview.resolveMacros()
+            preview.invalidate()
+        }
         val notice = {
             if (Lantern.smoke(this)) {
                 extraOpen = true

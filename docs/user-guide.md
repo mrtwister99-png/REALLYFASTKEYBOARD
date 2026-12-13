@@ -61,7 +61,8 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | tah vlevo z ⌫ | smaže slovo |
 | tah z krajní klávesy horní řady (1/q vlevo, 0/p vpravo) po klávesách dovnitř | rozvine vějíř znaků, pusť prst nad znakem (znaky nastavíš ve Swipe) |
 | podržet Shift + klepat na ⌫ druhým prstem | **Zpět**: každé klepnutí vrátí další krok mazání (jen v paměti, v heslech ne) |
-| tah po mezerníku | posouvá kurzor (rychlý švih = o slovo) |
+| tah po mezerníku do stran | posouvá kurzor (rychlý švih = o slovo) |
+| tah z mezerníku nahoru / dolů | posouvá kurzor po řádcích, dokud držíš |
 | podržený mezerník + tah do strany | označuje text po slovech |
 | podržený mezerník + tah nahoru / dolů | označuje text po řádcích |
 | rychlý švih nahoru | Caps |
@@ -85,7 +86,7 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 2. **Vložení:** klepni na tlačítko maker (s brokovnicí) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
 3. V textu můžeš použít `{datum}` a `{cas}`, které se při vložení nahradí aktuálním datem a časem.
 4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a vyber ho ze seznamu. Vloží se **na podržení** klávesy (klávesa zůstane, jak je,
-   a v rohu má malý obrázek makra). Na klávesy jde dát nejvýše 16 maker.
+   a v rohu má malý obrázek makra). Má-li klávesa i znaky při podržení (háčky, čárky), ukážou se spolu s makrem; makro je nahoře a vloží se, když prstem nehneš. Na klávesy jde dát nejvýše 16 maker.
 
 **Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nastavení → Slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty. Po přidání projede mezerníkem hláška a po stranách klávesnice dvakrát blikne záře (žlutě a modře).
 

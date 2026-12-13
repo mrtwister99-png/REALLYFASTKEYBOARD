@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.197 – 2026-12-13
+
+Tah z mezerníku nahoru a dolů posouvá kurzor po řádcích, klávesa s makrem i znaky ukáže při podržení všechno, makro je vidět v Konfiguraci klávesnice, Náhodně losuje i nová nastavení a proběhl úklid nepoužitého kódu.
+
 ## 1.196 – 2026-12-13
 
 Kreslení je pod znakem, ve Waiting jde nastavit obrys znaku po klepnutí, na stopě i u úspěšného slova a začátek přechodu zvlášť pro každý stav.

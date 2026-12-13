@@ -998,6 +998,18 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         repeat(min(abs(steps), 40)) { sendDownUpKeyEvents(code) }
     }
 
+    /** Tah po mezerniku nahoru / dolu: kurzor o radek; na kraji textu se sipka neposila, at pole neztrati fokus. */
+    override fun onCursorLine(direction: Int) {
+        if (searchMode) return
+        val ic = currentInputConnection ?: return
+        flushSwipeLearning()
+        commitComposing(ic)
+        autoSpace = false
+        val edge = if (direction < 0) ic.getTextBeforeCursor(1, 0) else ic.getTextAfterCursor(1, 0)
+        if (edge != null && edge.isEmpty()) return
+        sendDownUpKeyEvents(if (direction < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN)
+    }
+
     private fun moveCursorBy(ic: InputConnection, deltaUtf16: Int) {
         val et = try {
             ic.getExtractedText(ExtractedTextRequest(), 0)

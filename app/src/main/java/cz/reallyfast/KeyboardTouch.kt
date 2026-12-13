@@ -27,6 +27,7 @@ import cz.reallyfast.KeyboardView.Companion.T_FAN
 import cz.reallyfast.KeyboardView.Companion.T_MENU
 import cz.reallyfast.KeyboardView.Companion.T_NONE
 import cz.reallyfast.KeyboardView.Companion.T_POPUP
+import cz.reallyfast.KeyboardView.Companion.MACRO_ITEM
 import cz.reallyfast.KeyboardView.Companion.T_SELECT
 import cz.reallyfast.KeyboardView.Companion.T_SPACE
 import cz.reallyfast.KeyboardView.Companion.T_SWIPE
@@ -136,6 +137,7 @@ internal fun KeyboardView.cancelTouch() {
     handler.removeCallbacks(longPress)
     handler.removeCallbacks(repeat)
     handler.removeCallbacks(arrowRun)
+    stopCursorLines()
     hideUndoArrow()
     stopVoiceDelete()
     endPreview()
@@ -240,6 +242,8 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
     longPressFired = false
     cursorMoved = false
     consumedDx = 0f
+    spaceAxis = 0
+    stopCursorLines()
     lastX = x
     lastY = y
     repeatCount = 0
@@ -262,9 +266,7 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
     }
     val delay = RustBridge.settings.longPressDelayMs.toLong()
     if (k.kind == KIND_SHIFT) handler.postDelayed(arrowRun, maxOf(delay, 250L))
-    if (k.kind == KIND_CHAR && k.holdMacro != null) {
-        handler.postDelayed(longPress, delay)
-    } else if (k.alts.isNotEmpty()) {
+    if (k.kind == KIND_CHAR && (k.holdMacro != null || k.alts.isNotEmpty())) {
         handler.postDelayed(longPress, delay)
     } else if (k.kind == KIND_MODE && (k.code == CODE_SYMBOLS || k.code == CODE_LETTERS)) {
         handler.postDelayed(longPress, maxOf(delay, 300L))
@@ -386,9 +388,15 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             invalidate()
         }
         // Podrzeni plati jen na miste: prst musi zustat v kruhu kolem zacatku.
-        T_SPACE -> if (hypot(dx, dy) > slop) {
+        T_SPACE -> if (hypot(dx, dy) > slop || spaceAxis != 0) {
             moved = true
             handler.removeCallbacks(longPress)
+            // Smer se urci jednou, pri prvnim vyjeti z kruhu.
+            if (spaceAxis == 0) spaceAxis = if (abs(dy) > abs(dx) * 1.2f) 2 else 1
+            if (spaceAxis == 2) {
+                moveCursorLines(dy / rowH)
+                return
+            }
             // Pomaly tah = posun po znacich; rychly svih (do 220 ms) se vyhodnoti az po zvednuti.
             val step = 0.4f * unitW
             if (RustBridge.settings.gestureSpaceCursor && e.eventTime - downTime > 220 && abs(dx - consumedDx) >= step) {
@@ -424,13 +432,16 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
     val k = downKey ?: return
     handler.removeCallbacks(longPress)
     handler.removeCallbacks(repeat)
+    stopCursorLines()
     val idx = max(0, e.findPointerIndex(activeId))
     val dx = e.getX(idx) - downX
     val dy = e.getY(idx) - downY
     val dt = (e.eventTime - downTime).toFloat()
     val l = listener ?: return
     when (touchMode) {
-        T_POPUP -> popupAlts.getOrNull(popupSel)?.let { l.onAltText(it) }
+        T_POPUP -> popupAlts.getOrNull(popupSel)?.let {
+            if (it == MACRO_ITEM) popupKey?.let { key -> l.onKeyHold(key) } else l.onAltText(it)
+        }
         T_MENU -> if (menuSel >= 0) {
             val sel = menuSel
             val kind = menuKind
@@ -525,7 +536,8 @@ internal fun KeyboardView.onLongPress() {
         listener?.onKeyHold(k)
         return
     }
-    if (touchMode == T_TAP && !moved && k.kind == KIND_CHAR && k.holdMacro != null) {
+    // Makro se vlozi rovnou jen u klavesy bez dalsich znaku; jinak je jednou z polozek nabidky.
+    if (touchMode == T_TAP && !moved && k.kind == KIND_CHAR && k.holdMacro != null && k.alts.isEmpty()) {
         // Makro na podrzeni: misto nabidky variant se vlozi makro.
         longPressFired = true
         touchMode = T_CONSUMED
@@ -563,7 +575,7 @@ internal fun KeyboardView.stackAlts(k: Key): String? {
 internal fun KeyboardView.openStackPopup(k: Key, altsText: String) {
     openPopup(k, altsText)
     val first = keys.minOfOrNull { it.y } ?: k.y
-    var n = minOf(popupAlts.size, 5)
+    var n = minOf(popupAlts.size, 6)
     // Nahoru jen tolik bunek, kolik je radku nad klavesou (a kolik se vejde nad horni okraj).
     val above = ((k.y - first) / rowH + 0.5f).toInt()
     n = minOf(n, above + 1)
@@ -588,6 +600,10 @@ internal fun KeyboardView.openPopup(k: Key, altsText: String) {
         alts.add(if (upper) s.uppercase() else s)
         i += Character.charCount(cp)
     }
+    if (k.holdMacro != null && altsText.isNotEmpty()) {
+        alts.add(0, MACRO_ITEM)
+        popupMacroFace = k.macroFace
+    }
     popupKey = k
     popupAlts = alts
     popupCell = max(unitW, 44f * density)
@@ -610,6 +626,9 @@ private fun KeyboardView.placeAlts(k: Key) {
     popupCellY[1] = above
     popupCellX[2] = popupCellX[0] + if (edge == 0) cell else edge * cell
     popupCellY[2] = if (edge == 0) above else k.y
+    // Ctvrta polozka (makro a tri znaky): u krajni klavesy o dva sloupce dovnitr, jinak vedle klavesy smerem ke stredu.
+    popupCellX[3] = popupCellX[0] + if (edge == 0) (if (mid < width / 2f) cell else -cell) else 2 * edge * cell
+    popupCellY[3] = if (edge == 0) k.y else above
     popupLeft = popupCellX[0]
     popupTop = above
 }
@@ -632,3 +651,22 @@ internal fun KeyboardView.altAt(x: Float, y: Float): Int {
 }
 
 // ------------------------------------------------------------------ S Pen / hover / TalkBack
+
+/** Posun po radcich: `y` je vychyleni od zacatku tahu ve vyskach rady; drzeni opakuje, dal od klavesy rychleji. */
+private fun KeyboardView.moveCursorLines(y: Float) {
+    if (!RustBridge.settings.gestureSpaceCursor) return
+    lineY = y
+    val direction = lineDirection(y, lineDir)
+    if (direction == lineDir) return
+    handler.removeCallbacks(lineRepeat)
+    lineDir = direction
+    if (direction == 0) return
+    cursorMoved = true
+    listener?.onCursorLine(direction)
+    handler.postDelayed(lineRepeat, maxOf(lineDelay(y), 420L))
+}
+
+internal fun KeyboardView.stopCursorLines() {
+    lineDir = 0
+    handler.removeCallbacks(lineRepeat)
+}

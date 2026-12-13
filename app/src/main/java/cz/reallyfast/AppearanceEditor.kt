@@ -232,7 +232,19 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     form.setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
     form.addView(top, rowParams())
     // Prirazena makra klavesy: male tlumene radky pod polem.
-    key.holdMacro?.let { m -> form.addView(macroLine(R.string.key_editor_macro_hold, m), rowParams()) }
+    key.holdMacro?.let { m ->
+        val row = LinearLayout(this)
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding(0, dp(10f), 0, 0)
+        val face = android.widget.ImageView(this)
+        face.setImageResource(MacroFaces.IMAGES[RustBridge.settings.macroFaces.get(m.id.toInt(), 0).coerceIn(0, MacroFaces.COUNT - 1)])
+        face.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        row.addView(face, LinearLayout.LayoutParams(dp(36f), dp(36f)).also { it.rightMargin = dp(10f) })
+        val name = label(getString(R.string.key_editor_macro_hold, if (m.shortcut.isEmpty()) m.name else "${m.name}  (${m.shortcut})"), 15f)
+        name.maxLines = 2
+        row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        form.addView(row, rowParams())
+    }
     // Fokus drzi nepsaci pohled, aby se skutecna klavesnice neotevrela sama.
     form.isFocusableInTouchMode = true
 

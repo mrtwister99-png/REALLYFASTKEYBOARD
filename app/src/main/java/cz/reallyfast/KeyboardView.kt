@@ -151,6 +151,8 @@ class KeyboardView(context: Context) : View(context) {
         fun onSwipeWords(words: List<String>)
         fun onGestureAction(action: Int)
         fun onCursorSteps(steps: Int)
+        /** Tah po mezerniku nahoru (-1) nebo dolu (1): kurzor o radek. */
+        fun onCursorLine(direction: Int) {}
         fun onSpaceLongPress()
         /** Po podrzeni mezerniku: vychyleni prstu od mista drzeni v sirkach klavesy (oznacovani textu). */
         fun onSelectMove(x: Float, y: Float) {}
@@ -253,6 +255,8 @@ class KeyboardView(context: Context) : View(context) {
         internal const val T_ERASE = 9
         /** Podrzeny mezernik: tah do stran oznacuje text. */
         internal const val T_SELECT = 10
+        /** Polozka nabidky znaku, ktera vlozi makro klavesy. */
+        internal const val MACRO_ITEM = "\u0001"
         /** Vejir znaku z okraje horni rady. */
         internal const val T_FAN = 11
         /** Podil vlny gumy: nabihani a vydrz (zbytek je vyblednuti), jako u vyplne po slovu. */
@@ -1347,6 +1351,19 @@ class KeyboardView(context: Context) : View(context) {
     internal var longPressFired = false
     internal var cursorMoved = false
     internal var consumedDx = 0f
+    /** Smer tahu po mezerniku (0 jeste neurceny, 1 do stran, 2 svisle) a prave probihajici posun po radcich. */
+    internal var spaceAxis = 0
+    internal var lineDir = 0
+    internal var lineY = 0f
+    internal val lineRepeat = object : Runnable {
+        override fun run() {
+            if (lineDir == 0) return
+            listener?.onCursorLine(lineDir)
+            handler.postDelayed(this, lineDelay(lineY))
+        }
+    }
+    /** Klavesa s makrem a znaky: makro je jedna z polozek nabidky. */
+    internal var popupMacroFace = 0
     /** Posledni poloha prstu a misto, kde se podrzel mezernik (od nej se meri vychyleni pri oznacovani). */
     internal var lastX = 0f
     internal var lastY = 0f
@@ -1423,8 +1440,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var popupLeft = 0f
     internal var popupTop = 0f
     /** Bunky nabidky znaku do smeru: levy horni roh kazde z nich. */
-    internal val popupCellX = FloatArray(3)
-    internal val popupCellY = FloatArray(3)
+    internal val popupCellX = FloatArray(4)
+    internal val popupCellY = FloatArray(4)
     internal var popupCell = 0f
     /** Svisla nabidka (klavesy , a .): bunky nad sebou od klavesy nahoru, `popupCell` je vyska bunky. */
     internal var popupVertical = false

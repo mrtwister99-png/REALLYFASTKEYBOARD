@@ -469,9 +469,6 @@
     <string name="grad_bottom">Bottom</string>
     <string name="grad_left">Left</string>
     <string name="grad_right">Right</string>
-    <string name="grad_dir_bg">Gradient start: background</string>
-    <string name="grad_dir_key">Gradient start: keys</string>
-    <string name="grad_dir_text">Gradient start: characters</string>
     <string name="sound_style">Sound type</string>
     <string name="sound_style_1">Sound 1</string>
     <string name="sound_style_2">Sound 2</string>
@@ -873,7 +870,7 @@
     <string name="about_licenses">Licenses</string>
     <string name="macro_button_title">Key on the keyboard</string>
     <string name="macro_button_none">No key</string>
-    <string name="macro_button_hint">Hold that key to insert the macro (instead of its accented letters).</string>
+    <string name="macro_button_hint">Hold that key to insert the macro. If the key also has characters, they appear next to the macro.</string>
     <string name="macro_button_on">Key: %1$s (hold)</string>
     <string name="macro_button_full">At most 16 macros fit on keys.</string>
     <string name="glow_style_pixel">Pixelious</string>

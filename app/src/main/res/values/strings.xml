@@ -469,9 +469,6 @@
     <string name="grad_bottom">Zdola</string>
     <string name="grad_left">Zleva</string>
     <string name="grad_right">Zprava</string>
-    <string name="grad_dir_bg">Začátek přechodu: pozadí</string>
-    <string name="grad_dir_key">Začátek přechodu: klávesy</string>
-    <string name="grad_dir_text">Začátek přechodu: znaky</string>
     <string name="sound_style">Druh zvuku</string>
     <string name="sound_style_1">Zvuk 1</string>
     <string name="sound_style_2">Zvuk 2</string>
@@ -875,7 +872,7 @@
     <string name="about_licenses">Licence</string>
     <string name="macro_button_title">Tlačítko na klávesnici</string>
     <string name="macro_button_none">Bez tlačítka</string>
-    <string name="macro_button_hint">Podržením té klávesy se makro vloží (místo háčků a čárek).</string>
+    <string name="macro_button_hint">Podržením té klávesy se makro vloží. Má-li klávesa i znaky, ukážou se spolu s makrem.</string>
     <string name="macro_button_on">Tlačítko: %1$s (podržet)</string>
     <string name="macro_button_full">Na klávesy se vejde nejvýš 16 maker.</string>
     <string name="glow_style_pixel">Pixelious</string>
