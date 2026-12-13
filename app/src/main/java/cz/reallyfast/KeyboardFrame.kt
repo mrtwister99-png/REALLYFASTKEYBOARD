@@ -141,18 +141,23 @@ internal fun KeyboardView.buildDrawnPath() {
 
 /**
  * Cara "Kresleni": po zvednuti prstu drzi DRAWN_HOLD_MS a pak cela odjede po sve draze do klavesy Smazat a dal za
- * okraj. Pripravi caru pro tento snimek (frameDrawnA > 0 = kreslit).
+ * okraj. Pripravi caru pro tento snimek: stojici se kresli po klavesach (frameDrawnA > 0), jedouci cela navrch
+ * (frameDrawnRide), at je videt i v mezerach a az k okraji.
  */
 internal fun KeyboardView.prepareDrawn(now: Long) {
     frameDrawnA = 0f
+    frameDrawnRide = false
     if (!(traceOn && traceDraw)) return
     if (!drawnLive) {
         if (drawnEndAt == 0L) return
         val t = now - drawnEndAt
         if (t < DRAWN_HOLD_MS) frameWake = min(frameWake, DRAWN_HOLD_MS - t)
-        else if (!rideDrawn(t - DRAWN_HOLD_MS)) {
-            drawnEndAt = 0L
-            drawnRideMs = 0L
+        else {
+            if (rideDrawn(t - DRAWN_HOLD_MS)) frameDrawnRide = true
+            else {
+                drawnEndAt = 0L
+                drawnRideMs = 0L
+            }
             return
         }
     }
@@ -191,6 +196,13 @@ private fun KeyboardView.startRide(): Boolean {
     val mix = 0.5f * far + 0.5f * Random.nextFloat()
     drawnRideMs = DRAWN_RIDE_MIN_MS + ((DRAWN_RIDE_MAX_MS - DRAWN_RIDE_MIN_MS) * mix).toLong()
     return true
+}
+
+/** Jedouci cara: cela pres klavesnici, bez orezu na klavesy. */
+private fun KeyboardView.drawDrawnRide(canvas: Canvas) {
+    if (rbMask and RB_TRACE_KEY != 0L) drawnPaint.shader = drawnRainbow
+    canvas.drawPath(drawnPath, drawnPaint)
+    drawnPaint.shader = null
 }
 
 /** Cast cary, ktera lezi na klavese; znak se kresli az potom, takze zustava navrchu. */
@@ -268,6 +280,7 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
 
     for (ki in keys.indices) drawKey(canvas, ki, keys[ki], now, radius, upper)
 
+    if (frameDrawnRide) drawDrawnRide(canvas)
     drawGhosts(canvas, now, radius)
     drawHintPass(canvas, now, radius)
     drawPositionLocks(canvas)

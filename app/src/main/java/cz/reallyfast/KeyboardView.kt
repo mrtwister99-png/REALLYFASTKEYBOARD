@@ -783,6 +783,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var doneOutlineDir = 0
     /** Pruhlednost cary "Kresleni" v tomto snimku (0 = nekreslit). */
     internal var frameDrawnA = 0f
+    internal var frameDrawnRide = false
     internal var keyWidthDp = 0
     internal var cutEffect = false
     internal val fontCache = HashMap<String, Typeface>()

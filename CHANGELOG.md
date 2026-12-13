@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.205 – 2026-12-14
+
+Stopa Kreslení při odjezdu je vidět celá (i v mezerách mezi klávesami) až za okraj klávesnice.
+
 ## 1.204 – 2026-12-14
 
 Stopa Kreslení drží 2,5 s a potom celá odjede do klávesy Smazat a za okraj (0,5 až 1 s, pokaždé trochu jinak).
