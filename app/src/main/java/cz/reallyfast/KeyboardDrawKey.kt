@@ -591,7 +591,7 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
                 textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
             }
             // Behem probihajiciho textu (ulozene slovo) je zakladni popisek mezerniku schovany, potom se kratce objevi.
-            val bannerOn = savedBannerStart != 0L || sensitiveStart != 0L
+            val bannerOn = savedBannerStart != 0L || sensitiveStart != 0L || copiedStart != 0L
             var reveal = 1f
             if (savedBannerEndedAt != 0L) {
                 reveal = ((now - savedBannerEndedAt) / 350f).coerceIn(0f, 1f)

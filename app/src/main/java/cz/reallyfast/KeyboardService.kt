@@ -1430,7 +1430,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (selected.isNullOrEmpty()) return false
         val manager = clipboard ?: return false
         manager.setPrimaryClip(android.content.ClipData.newPlainText("", selected.toString()))
-        bar?.setStatus(getString(R.string.clip_copied))
+        keyboard?.showCopiedNotice()
         return true
     }
 

@@ -267,6 +267,8 @@ class KeyboardView(context: Context) : View(context) {
         private const val ERASE_BLUE = 0xFF2D8CFF.toInt()
         /** Barva zamceneho zamku a obrysu zamcene rady v uprave radku. */
         internal const val LOCK_ON = 0xFFFFA726.toInt()
+        internal const val COPIED_GREEN = 0xFF22C55E.toInt()
+        internal const val COPIED_MS = 2600L
 
         const val KIND_MACRO = 8
 
@@ -666,6 +668,10 @@ class KeyboardView(context: Context) : View(context) {
     /** Hlaska o zkopirovane citlive informaci: zacatek (0 = nic), zare po stranach a oranzovy zamek ve mezerniku. */
     internal var sensitiveStart = 0L
     internal var sensitiveText = ""
+    internal var copiedStart = 0L
+    internal var copiedText = ""
+    internal var copiedLeft: LinearGradient? = null
+    internal var copiedRight: LinearGradient? = null
     internal val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     internal var glowLeft: LinearGradient? = null
     internal var glowRight: LinearGradient? = null
@@ -1811,6 +1817,8 @@ class KeyboardView(context: Context) : View(context) {
         val edge = w * 0.15f
         glowLeft = LinearGradient(0f, 0f, edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
         glowRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        copiedLeft = LinearGradient(0f, 0f, edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        copiedRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
         reloadLayout()
     }
 
@@ -1945,6 +1953,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun drawKeys(canvas: Canvas) {
         drawBackdrop(canvas)
         drawSensitiveGlow(canvas, SystemClock.uptimeMillis())
+        drawCopiedGlow(canvas, SystemClock.uptimeMillis())
         val now = SystemClock.uptimeMillis()
         frameAnimating = false
         frameWake = Long.MAX_VALUE
@@ -2117,6 +2126,7 @@ class KeyboardView(context: Context) : View(context) {
         if (drawEnterSlide(canvas, now)) frameAnimating = true
         if (drawSavedBanner(canvas, now)) frameAnimating = true
         if (drawSensitiveNotice(canvas, now)) frameAnimating = true
+        if (drawCopiedNotice(canvas, now)) frameAnimating = true
         if (fingerShown) drawFinger(canvas, fingerPaint, fingerX, fingerY, density * fingerScale, theme.accent, fingerHeld, fingerTap)
         drawFly(canvas, now)
         if (drawVoice(canvas)) frameAnimating = true

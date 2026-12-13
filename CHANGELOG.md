@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.178 – 2026-12-13
+
+Po zkopírování označeného textu tlačítkem schránky proběhne v mezerníku „Zkopírováno“ a strany klávesnice krátce zeleně zazáří.
+
 ## 1.177 – 2026-12-13
 
 Nový výchozí vzhled profilu 1; tlačítko schránky zkopíruje označený text; v konfiguraci klávesnice otevírá čárka a tečka svislou nabídku nahoru jako při psaní.

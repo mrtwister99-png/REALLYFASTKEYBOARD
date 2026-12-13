@@ -4,6 +4,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
+import cz.reallyfast.KeyboardView.Companion.COPIED_GREEN
+import cz.reallyfast.KeyboardView.Companion.COPIED_MS
 import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
 import cz.reallyfast.KeyboardView.Companion.LOCK_ON
 import cz.reallyfast.KeyboardView.Companion.SAVED_BANNER_MS
@@ -56,6 +58,65 @@ internal fun KeyboardView.drawEnterSlide(canvas: Canvas, now: Long): Boolean {
         rect.set(l - g, t - g, r + g, b + g)
         canvas.drawRoundRect(rect, keyRadius + g, keyRadius + g, ghostPaint)
     }
+    return true
+}
+
+/** Zkopirovany oznaceny text: ve mezerniku probehne "Zkopirovano" a po stranach zazari zelena. */
+fun KeyboardView.showCopiedNotice() {
+    copiedText = context.getString(R.string.clip_copied)
+    copiedStart = SystemClock.uptimeMillis()
+    invalidate()
+}
+
+/** Zelena zare po stranach: stejny tvar jako u citlive informace, jen kratsi. Bez alokace. */
+internal fun KeyboardView.drawCopiedGlow(canvas: Canvas, now: Long) {
+    if (copiedStart == 0L || sensitiveStart != 0L) return
+    val dt = now - copiedStart
+    if (dt >= COPIED_MS) return
+    val rise = min(1f, dt / 350f)
+    val a = rise * rise * (3f - 2f * rise) * min(1f, (COPIED_MS - dt) / 600f)
+    var top = height.toFloat()
+    for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
+    glowPaint.alpha = (255f * a).toInt().coerceIn(0, 255)
+    glowPaint.shader = copiedLeft
+    canvas.drawRect(0f, top, width * 0.15f, height.toFloat(), glowPaint)
+    glowPaint.shader = copiedRight
+    canvas.drawRect(width * 0.85f, top, width.toFloat(), height.toFloat(), glowPaint)
+    glowPaint.shader = null
+    frameAnimating = true
+}
+
+/** Bezici "Zkopirovano" ve mezerniku, zprava doleva. Citliva informace ma prednost. Bez alokace. */
+internal fun KeyboardView.drawCopiedNotice(canvas: Canvas, now: Long): Boolean {
+    if (copiedStart == 0L) return false
+    val dt = now - copiedStart
+    if (dt >= COPIED_MS || sensitiveStart != 0L) {
+        copiedStart = 0L
+        return true
+    }
+    var space: Key? = null
+    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
+    if (space == null) return true
+    val left = space.vx + padX
+    val right = space.vx + space.vw - padX
+    val cy = space.y + space.h / 2f
+    textPaint.color = COPIED_GREEN
+    textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale)
+    textPaint.typeface = labelFace
+    val tw = textPaint.measureText(copiedText)
+    val total = (right - left) + tw + 40f * density
+    val x = right + 20f * density - total * (dt / COPIED_MS.toFloat())
+    canvas.save()
+    rect.set(left, space.y + padY, right, space.y + space.h - padY)
+    path.reset()
+    path.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
+    canvas.clipPath(path)
+    val keepAlign = textPaint.textAlign
+    textPaint.textAlign = Paint.Align.LEFT
+    canvas.drawText(copiedText, x, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+    textPaint.textAlign = keepAlign
+    canvas.restore()
+    textPaint.typeface = baseFace
     return true
 }
 
