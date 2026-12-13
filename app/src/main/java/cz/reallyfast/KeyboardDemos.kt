@@ -589,6 +589,7 @@ internal fun KeyboardView.stopFinger() {
 
 /** Uzivatel se dotkl nahledu: zastavit rozehranou ukazku. */
 fun KeyboardView.stopDemos() {
+    demoStretchEnd()
     handler.removeCallbacksAndMessages(demoToken)
     fingerRunning = false
     fingerShown = false

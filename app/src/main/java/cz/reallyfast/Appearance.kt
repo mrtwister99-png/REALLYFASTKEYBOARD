@@ -650,7 +650,7 @@ class AppearanceActivity : SettingsScreen() {
         val quick = section(container, getString(R.string.sec_quick_setup), upper = false)
         quickBox = quick
         presetRow(quick)
-        sliderRow(quick, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
+        sliderRow(quick, R.string.key_height, "key_height_dp", 40, 72, 1) { getString(R.string.unit_dp, it) }
         switchRow(quick, R.string.show_number_row, "show_number_row")
         sliderRow(quick, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
         colorRow(quick, R.string.custom_key, "custom_key", allowAuto = true)

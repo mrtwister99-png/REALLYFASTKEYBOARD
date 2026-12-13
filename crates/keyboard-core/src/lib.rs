@@ -1191,7 +1191,7 @@ mod tests {
         e.load_default_style(1);
         // vychozi vzhled slotu 2; ulozeny slot zustal
         assert_eq!(e.settings().theme.as_str(), "custom");
-        assert_eq!(e.settings().accent_color.as_str(), "#7F4FB2");
+        assert_eq!(e.settings().accent_color.as_str(), "#F59E0B");
         assert_ne!(e.settings().key_radius_dp, 20);
         assert_eq!(e.settings().language, "en");
         assert_eq!(e.settings().style_slots[1]["custom_background"], "#123456");

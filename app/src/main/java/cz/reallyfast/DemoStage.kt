@@ -610,6 +610,11 @@ internal class DemoStageView(
         if (hold) holdDot(true) else main.postDelayed({ keyboard.press(k, false) }, KEY_MS)
     }
 
+    /** Natahne klavesu mazani za tecnym prstem (stejne jako na klavesnici). */
+    fun stretchDelete(k: KeyboardView.Key?, look: Int, strength: Float) {
+        if (k != null) keyboard.demoStretch(k, dot.px - keyboard.left, look, strength)
+    }
+
     fun releaseKey(k: KeyboardView.Key?) {
         holdDot(false)
         keyboard.press(k, false)

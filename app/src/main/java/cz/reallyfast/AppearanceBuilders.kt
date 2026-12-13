@@ -31,7 +31,7 @@ internal fun AppearanceActivity.buildFastLevel(box: LinearLayout) {
 /** 1. I. Rozmery: vyska, sirka, zaobleni, velikost znaku a napovedy. */
 internal fun AppearanceActivity.buildLayoutDims(box: LinearLayout) {
     val s = section(box, getString(R.string.sec_layout_dims))
-    sliderRow(s, R.string.key_height, "key_height_dp", 48, 72, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_height, "key_height_dp", 40, 72, 1) { getString(R.string.unit_dp, it) }
     // Prvni poloha (23) znamena automatickou sirku: Rust ji ulozi jako 0 nebo ji sam prepocte.
     sliderRow(s, R.string.keyboard_key_width, "key_width_dp", 24, 48, 1, unset = 48) { if (it >= 48) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
     sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1) { getString(R.string.unit_dp, it) }

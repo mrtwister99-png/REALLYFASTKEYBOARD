@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.183 – 2026-12-13
+
+Zvětšování a zmenšování klávesnice dvěma prsty funguje plynule (výška kláves 40–72 dp), profily 1–5 mají nové výchozí vzhledy (Default, Amber, Paper, Black&white, No way!) a vypadají jako skutečné klávesy, upravené ukázky v Psaní a Swipe.
+
 ## 1.182 – 2026-12-13
 
 Kreslení barví přes celou klávesnici a drží 3 s, v nastavení polohy je Zamknout vše, v Rychlém nastavení barva akcentu, přerovnané a obnovené připravené styly (nově No way!), duha u všech barev (i u druhých barev číslic) a u animace Text nastavitelné místo dopadu a druhá barva jako přechod.

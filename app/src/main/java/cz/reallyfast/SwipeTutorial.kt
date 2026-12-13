@@ -166,10 +166,22 @@ private fun SwipeActivity.buildErase(s: DemoStageView, sample: String) {
         }
         at += 70L
     }
+    // Klavesa se natahuje za prstem (kratke kroky, at je pohyb plynuly).
+    var frameAt = outAt + 30L
+    while (frameAt <= backAt + backMs) {
+        val t = frameAt
+        s.at(t) {
+            val out = ((t - outAt).toFloat() / outMs).coerceIn(0f, 1f)
+            val look = if (t >= backAt) LOOK_BACK else if (out < 1f) LOOK_SLOW else LOOK_NONE
+            s.stretchDelete(back(), look, out)
+        }
+        frameAt += 16L
+    }
     s.at(backAt - 400L) { s.caption.text = getString(R.string.swipe_help_restoring) }
     s.at(backAt) { s.posOf(back())?.let { s.moveDot(it, backAt, backMs) } }
     val doneAt = backAt + backMs + 200L
     s.at(doneAt) {
+        s.keyboard.demoStretchEnd()
         s.releaseKey(back())
         s.caption.text = getString(R.string.swipe_help_erase_done)
     }

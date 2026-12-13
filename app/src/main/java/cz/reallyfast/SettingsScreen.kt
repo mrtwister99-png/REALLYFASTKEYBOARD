@@ -28,10 +28,10 @@ import android.widget.Toast
 import kotlin.math.roundToInt
 
 /**
- * Hotovy styl: barvy, ktere se nastavi jednim klepnutim (vzdy jako vlastni tema). Se `slot` >= 0 se misto barev
- * nacte cely vychozi vzhled daneho profilu (barvy tady pak slouzi jen miniature a oznaceni).
+ * Hotovy styl: klepnutim se nacte cely pripraveny vzhled `slot` (viz `ready_look` v jadre); barvy tady slouzi
+ * jen miniature a oznaceni.
  */
-private class Preset(val name: String, val bg: String, val key: String, val text: String, val accent: String, val slot: Int = -1)
+private class Preset(val name: String, val bg: String, val key: String, val text: String, val accent: String, val slot: Int)
 
 /** Miniatura klavesnice v barvach stylu. */
 @SuppressLint("ViewConstructor")
@@ -91,13 +91,11 @@ abstract class SettingsScreen : BaseScreen() {
     private companion object {
         /** Jak casto se behem tazeni ve vyberu barvy zapisuje. */
         private const val LIVE_COLOR_MS = 60L
-        /** Zakladni styl, ze ktereho vychazeji pripravene styly bez vlastniho slotu. */
-        private const val BASE_SLOT = 2
         val PRESETS = listOf(
-            // Se `slot` nacitaji cely vzhled z jadra (0 az 4 = vychozi profily, 5 az 10 = styly navic), ostatni meni jen barvy.
+            // `slot`: 0 az 4 = vychozi profily, 5 az 10 = styly navic.
             Preset("Default", "#101012", "", "#F5F5F7", "#1C70FF", slot = 0),
-            Preset("Amber", "#101012", "", "#F5F5F7", "#F59E0B"),
-            Preset("Paper", "#E6E8EC", "#FFFFFF", "#15151A", "#2563EB"),
+            Preset("Amber", "#101012", "", "#F5F5F7", "#F59E0B", slot = 1),
+            Preset("Paper", "#E6E8EC", "#FFFFFF", "#15151A", "#2563EB", slot = 2),
             Preset("Black&white", "#446169", "#FFFFFF", "#000000", "#FF3100", slot = 8),
             Preset("Easy", "#E9E9E9", "", "#030373", "#2563EB", slot = 6),
             Preset("Night", "#1B161C", "#33027D", "#B3B3B3", "#AFC43A", slot = 9),
@@ -874,28 +872,8 @@ abstract class SettingsScreen : BaseScreen() {
             })
             col.setOnClickListener {
                 // Obrazovka muze po vyberu stylu ukazat nahled.
-                if (p.slot >= 0) {
-                    RustBridge.loadDefaultStyle(p.slot)
-                    onSettingTouched("preset", col)
-                    return@setOnClickListener
-                }
                 val before = RustBridge.settings.json
-                // Nejdriv zakladni vzhled (profil 3), aby po predchozim stylu nezustaly zbytky; pak barvy stylu.
-                RustBridge.loadDefaultStyle(BASE_SLOT)
-                val j = RustBridge.settings.edit()
-                j.put("theme", "custom")
-                j.put("accent_color", p.accent)
-                j.put("custom_background", p.bg)
-                j.put("custom_key", p.key)
-                j.put("custom_text", p.text)
-                // Pripraveny styl ma vzdy neon a barvy efektu podle sveho akcentu.
-                j.put("key_glow", true)
-                j.put("tap_effect", "neon")
-                j.put("glow_style", "neon")
-                j.put("neon_color", p.accent)
-                j.put("glow_color", p.accent)
-                for (k in arrayOf("neon_color2", "glow_color2", "trail_color", "trail_color2")) j.put(k, "")
-                RustBridge.setSettings(j)
+                RustBridge.loadDefaultStyle(p.slot)
                 Lantern.chose(this, p.name, before, RustBridge.settings.json)
                 onSettingTouched("preset", col)
             }

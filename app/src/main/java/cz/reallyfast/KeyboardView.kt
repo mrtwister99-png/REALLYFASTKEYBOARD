@@ -1752,6 +1752,30 @@ class KeyboardView(context: Context) : View(context) {
     internal var eraseLook = LOOK_NONE
     private var eraseStrength = 0f
 
+    /** Ukazka: natazena klavesa mazani bez skutecneho dotyku. */
+    private var demoErase = false
+
+    /** Ukazka: natahne klavesu `k` (mazani vpravo) az k prstu `x`. */
+    fun demoStretch(k: Key, x: Float, look: Int, strength: Float) {
+        if (!demoErase) {
+            prepareErase()
+            demoErase = true
+        }
+        eraseKey = k
+        eraseInwardLeft = k.vx + k.vw / 2f > width / 2f
+        eraseX = if (eraseInwardLeft) min(x, k.x) else max(x, k.x + k.w)
+        eraseLook = look
+        eraseStrength = strength
+        invalidate()
+    }
+
+    fun demoStretchEnd() {
+        if (!demoErase) return
+        demoErase = false
+        eraseKey = null
+        invalidate()
+    }
+
     fun showEraseState(look: Int, strength: Float) {
         eraseLook = look
         eraseStrength = strength
@@ -1866,7 +1890,8 @@ class KeyboardView(context: Context) : View(context) {
         } else {
             layoutShape = null
         }
-        cancelTouch()
+        // Zmena velikosti dvema prsty prestavuje klavesy behem gesta: to se zrusit nesmi.
+        if (!pinching) cancelTouch()
         previewKey = null
         trailCount = 0
         glowCount = 0
@@ -2073,7 +2098,7 @@ class KeyboardView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         val t0 = Perf.now()
         drawKeys(canvas)
-        if (touchMode == T_ERASE) drawErase(canvas)
+        if (touchMode == T_ERASE || demoErase) drawErase(canvas)
         if (rowEditMode) drawRowEdit(canvas)
         Perf.end("onDraw", t0)
     }

@@ -63,7 +63,7 @@ Ve struktuře `Settings` je **141 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `key_height_dp` | `56` | 48 – 72 | Výška kláves (dp). | Velikosti a pozice → I |
+| `key_height_dp` | `56` | 40 – 72 | Výška kláves (dp); mění ji i gesto dvěma prsty na klávesnici. | Velikosti a pozice → I |
 | `key_width_dp` | `0` | 0 nebo 24 – 48 | Pevná šířka kláves (dp); 0 = klávesy se roztáhnou na šířku (na posuvníku pravá poloha „Výchozí“, levá je nejužší). | Velikosti a pozice → I |
 | `bar_height_dp` | `44` | 36 – 64 | Výška lišty návrhů nad klávesami (dp). | Velikosti a pozice → IIII → Upravit polohu řad |
 | `keyboard_height_percent` | `38` | 30 – 50 | Celková výška klávesnice v % výšky obrazovky; mění se gestem pinch. | gesto pinch |
@@ -143,7 +143,7 @@ Ve struktuře `Settings` je **141 klíčů**; v tabulkách níže jsou ta, kter�
 
 ## Vzhled po instalaci
 
-Po první instalaci (a po „Obnovit“ u profilu 1) platí vzhled profilu 1 (`FIRST_SLOT_LOOK` v `settings.rs`). Profil 2 má vlastní hotový vzhled (`SECOND_SLOT_LOOK`), Připravené styly navíc (Black&white, Easy, Night, We cute, Go for it!, No way!) jsou v `looks.rs`. Sloupec „Výchozí“ v tabulkách uvádí základní hodnoty, kterými se doplňují chybějící klíče a ze kterých vycházejí profily 3–5.
+Po první instalaci (a po „Obnovit“ u profilu 1) platí vzhled profilu 1 (`FIRST_SLOT_LOOK` v `settings.rs`). Profil 2 je ve výchozím stavu Amber, 3 Paper, 4 Black&white a 5 No way!; „Obnovit“ u profilu vrátí právě tento vzhled. Připravené styly navíc (Black&white, Easy, Night, We cute, Go for it!, No way!) jsou v `looks.rs`. Sloupec „Výchozí“ v tabulkách uvádí základní hodnoty, kterými se doplňují chybějící klíče a ze kterých vycházejí profily 3–5.
 
 ## Druhé barvy
 

@@ -93,7 +93,7 @@ internal fun AppearanceActivity.rememberSlot(i: Int) {
 
 internal fun AppearanceActivity.paintSlots() {
     for ((i, v) in slotViews.withIndex()) {
-        v.colors = slotJson(i)?.let { Theme.from(Settings(it)) }
+        v.look = slotJson(i)?.let { Settings(it) }
         v.ring = accent
         v.chosen = i == chosenSlot
     }

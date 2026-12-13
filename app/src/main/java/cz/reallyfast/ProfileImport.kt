@@ -67,7 +67,7 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
         row.gravity = Gravity.CENTER
         val list = (0 until SLOTS).map { i ->
             val square = StyleSlotView(this, (i + 1).toString(), dp(44f))
-            square.colors = source.optJSONObject(i)?.let { Theme.from(Settings(it)) }
+            square.look = source.optJSONObject(i)?.let { Settings(it) }
             square.ring = accent
             square.contentDescription = getString(description, i + 1)
             val check = CheckBox(this)

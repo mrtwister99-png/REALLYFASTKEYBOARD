@@ -1019,20 +1019,19 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onPinchStart() {
         val j = RustBridge.settings.json
-        pinchBase = intArrayOf(j.optInt("keyboard_height_percent", 38), j.optInt("key_height_dp", 56))
+        pinchBase = intArrayOf(j.optInt("key_height_dp", 56), j.optInt("row_gap_dp", 8))
     }
 
     override fun onPinchScale(scale: Float) {
         val base = pinchBase ?: return
         if (!settings.gesturePinchResize || !scale.isFinite() || scale <= 0f) return
         val k = scale.coerceIn(0.5f, 2f)
-        val percent = Math.round(base[0] * k).coerceIn(30, 50)
-        val keyDp = Math.round(base[1] * k).coerceIn(48, 72)
-        val j = RustBridge.settings.json
-        // Zapisuje se jen skutecna zmena (hodnoty jsou cela cisla), ne kazdy pohyb prstu.
-        if (j.optInt("keyboard_height_percent", -1) == percent && j.optInt("key_height_dp", -1) == keyDp) return
+        // Meritko plati pro celou radu (klavesa + mezera), at se klavesnice meni presne tak, jak se hybou prsty.
+        val pitch = base[0] + base[1] - 8
+        val keyDp = (Math.round(pitch * k) - base[1] + 8).coerceIn(40, 72)
+        // Zapisuje se jen skutecna zmena (cele dp), ne kazdy pohyb prstu.
+        if (RustBridge.settings.json.optInt("key_height_dp", -1) == keyDp) return
         val edit = RustBridge.settings.edit()
-        edit.put("keyboard_height_percent", percent)
         edit.put("key_height_dp", keyDp)
         RustBridge.setSettings(edit)
     }

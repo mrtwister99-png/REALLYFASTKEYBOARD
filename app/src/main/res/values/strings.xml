@@ -621,7 +621,7 @@
     <string name="macro_help_cmd_hint">Příkaz může začít jak chceš. Třeba: !iban nebo -podpis</string>
     <string name="swipe_name_1">I. Psaní tahem</string>
     <string name="swipe_name_2">II. Mazání tahem</string>
-    <string name="swipe_name_3">III. Mezerník = text</string>
+    <string name="swipe_name_3">III. Mezerníkem označuj text</string>
     <string name="dict_name_1">I. Přidání nového slova</string>
     <string name="dict_name_2">II. Přidání napsaného slova</string>
     <string name="typing_name_1">I. Mezerník: posun kurzoru</string>
@@ -655,11 +655,11 @@
     <string name="typing_name_4">IV. Lišta predikcí</string>
     <string name="typing_help_intro4">Když píšeš a žádný ze tří návrhů v liště ti nesedí, podrž jeden z nich: ukážou se další dva návrhy.</string>
     <string name="typing_help_bar_prefix">Pro babičku mám</string>
-    <string name="typing_help_bar_partial">jabl</string>
+    <string name="typing_help_bar_partial">jablkový</string>
     <string name="typing_help_bar_write">Piš jako obvykle, v liště jsou návrhy.</string>
-    <string name="typing_help_bar_none">Žádný z návrhů nesedí? Podrž jeden.</string>
+    <string name="typing_help_bar_none">Potřebuješ jiný tvar? Podrž slovo v liště.</string>
     <string name="typing_help_bar_more">Ukážou se další dva návrhy.</string>
-    <string name="typing_help_bar_done">Klepnutím vybereš slovo.</string>
+    <string name="typing_help_bar_done">Klepnutím slovo opravíš.</string>
     <string name="typing_name_5">V. Krok zpět</string>
     <string name="typing_help_intro5">Potřebuješ vrátit, co jsi smazal? Není problém: drž Shift a klikni na Smazat. Jo, to je všechno, no fakt. 🙂</string>
     <string name="typing_help_undo_text">Toto vrátím krokem zpět.</string>
@@ -667,8 +667,8 @@
     <string name="typing_help_undo_delete">Označený text smažeš.</string>
     <string name="typing_help_undo_combo">Drž Shift a druhým prstem klepni na Smazat.</string>
     <string name="typing_help_undo_done">Hotovo. Drž Shift a klikej dál, vrátíš víc kroků.</string>
-    <string name="typing_help_bar_fallback1">jablíčko</string>
-    <string name="typing_help_bar_fallback2">jablečný</string>
+    <string name="typing_help_bar_fallback1">jablkové</string>
+    <string name="typing_help_bar_fallback2">jablkových</string>
     <string name="clip_sensitive_notice">Citlivá data zkopírována. Nikam se neukládají!</string>
     <string name="sec_layout_gaps">Mezery a tloušťka</string>
     <string name="keyboard_key_width">Šířka kláves</string>
@@ -870,4 +870,8 @@
     <string name="unlock_all">Odemknout vše</string>
     <string name="word_pos_x">Kam text doletí – vodorovně</string>
     <string name="word_pos_y">Kam text doletí – svisle</string>
+    <string name="typing_help_bar_side1">jablkovou</string>
+    <string name="typing_help_bar_side2">jablková</string>
+    <string name="typing_help_bar_rest">koláčky.</string>
+    <string name="typing_help_bar_finish">A dopíšeš zbytek věty.</string>
 </resources>

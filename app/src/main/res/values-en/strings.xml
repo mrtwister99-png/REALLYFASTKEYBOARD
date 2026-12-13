@@ -619,7 +619,7 @@
     <string name="macro_help_cmd_hint">A command can start with anything you like. For example: !iban or -signature</string>
     <string name="swipe_name_1">I. Swipe typing</string>
     <string name="swipe_name_2">II. Swipe delete</string>
-    <string name="swipe_name_3">III. Space = text</string>
+    <string name="swipe_name_3">III. Select text with space</string>
     <string name="dict_name_1">I. Adding a new word</string>
     <string name="dict_name_2">II. Adding a typed word</string>
     <string name="typing_name_1">I. Space bar: moving the cursor</string>
@@ -653,11 +653,11 @@
     <string name="typing_name_4">IV. Prediction bar</string>
     <string name="typing_help_intro4">When you type and none of the three suggestions in the bar fits, hold one of them: two more suggestions appear.</string>
     <string name="typing_help_bar_prefix">For grandma I have</string>
-    <string name="typing_help_bar_partial">appl</string>
+    <string name="typing_help_bar_partial">apple</string>
     <string name="typing_help_bar_write">Type as usual, the bar shows suggestions.</string>
-    <string name="typing_help_bar_none">None of them fits? Hold one.</string>
+    <string name="typing_help_bar_none">Need another form? Hold the word in the bar.</string>
     <string name="typing_help_bar_more">Two more suggestions appear.</string>
-    <string name="typing_help_bar_done">Tap to pick the word.</string>
+    <string name="typing_help_bar_done">Tap to correct the word.</string>
     <string name="typing_name_5">V. Step back</string>
     <string name="typing_help_intro5">Need to bring back what you deleted? No problem: hold Shift and tap Delete. That is all, really. 🙂</string>
     <string name="typing_help_undo_text">I will bring this back with undo.</string>
@@ -665,8 +665,8 @@
     <string name="typing_help_undo_delete">Delete the selected text.</string>
     <string name="typing_help_undo_combo">Hold Shift and tap Delete with a second finger.</string>
     <string name="typing_help_undo_done">Done. Keep holding Shift and tap again for more steps.</string>
-    <string name="typing_help_bar_fallback1">apple</string>
-    <string name="typing_help_bar_fallback2">applause</string>
+    <string name="typing_help_bar_fallback1">apples</string>
+    <string name="typing_help_bar_fallback2">applesauce</string>
     <string name="clip_sensitive_notice">Sensitive data copied. Not saved anywhere!</string>
     <string name="sec_layout_gaps">Gaps &amp; weight</string>
     <string name="keyboard_key_width">Key width</string>
@@ -868,4 +868,8 @@
     <string name="unlock_all">Unlock all</string>
     <string name="word_pos_x">Where the text lands – horizontal</string>
     <string name="word_pos_y">Where the text lands – vertical</string>
+    <string name="typing_help_bar_side1">apply</string>
+    <string name="typing_help_bar_side2">applied</string>
+    <string name="typing_help_bar_rest">and cookies.</string>
+    <string name="typing_help_bar_finish">Then finish the sentence.</string>
 </resources>

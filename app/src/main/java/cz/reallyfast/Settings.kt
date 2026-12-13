@@ -220,7 +220,7 @@ fun keyboardKeysHeight(res: android.content.res.Resources, s: Settings, barHeigh
     // Radek = vyska klavesy + mezera mezi radami (vztazena k vychozim 8 dp): mensi mezera zmensi celou klavesnici.
     val byKeys = rows * (s.keyHeightDp + s.rowGapDp - 8) * dm.density
     val cap = dm.heightPixels * percent / 100f - barHeightPx
-    val minimum = rows * (if (landscape) 32f else 40f) * dm.density
+    val minimum = rows * (if (landscape) 30f else 36f) * dm.density
     return maxOf(minOf(byKeys, cap), minimum).toInt()
 }
 
