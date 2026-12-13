@@ -58,7 +58,6 @@ pub const OP_DELETE_WORD_LEN: i32 = 22;
 pub const OP_WORD_JUMP_LEN: i32 = 23;
 pub const OP_SHOULD_CAPITALIZE: i32 = 24;
 pub const OP_DOUBLE_SPACE: i32 = 25;
-pub const OP_PINCH: i32 = 26;
 /// Jen v Rustu (Kotlin stav slovniku nedotazuje, spoleha na listenery po nacteni); drzi se pro nastroje a testy.
 pub const OP_DICT_READY: i32 = 27;
 pub const OP_CYCLE_LANGUAGE: i32 = 28;
@@ -1092,11 +1091,6 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
                 return b"0".to_vec();
             }
             gestures::classify(f[0] as u8, f[1], f[2], f[3], f[4], f[5], e.settings()).to_string().into_bytes()
-        }
-        OP_PINCH => {
-            let mut s = e.settings().clone();
-            gestures::apply_pinch(&mut s, sa.trim().parse::<f32>().unwrap_or(1.0));
-            e.set_settings(s).to_json().into_bytes()
         }
         OP_DICT_READY => bool_bytes(e.dict_ready()),
         OP_CYCLE_LANGUAGE => {

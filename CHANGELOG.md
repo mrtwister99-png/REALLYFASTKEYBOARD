@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.199 – 2026-12-13
+
+Úklid kódu beze změny chování: služba klávesnice a nastavení v jádře jsou rozdělené do menších souborů a zmizela nepoužitá operace pinch.
+
 ## 1.198 – 2026-12-13
 
 Kulaté otazníky jsou žluté s pulzujícím obrysem, pod výběrem efektu je popis jen zvolené možnosti a okno Co je nového je aktualizované.

@@ -26,7 +26,7 @@ Tři vrstvy. Rust drží **veškerou logiku a data**, Kotlin jen **kreslí, drž
 | Modul | Co dělá |
 |---|---|
 | `lib.rs` | `Engine` (celý stav) a `dispatch(op, a, b, num)`, jediný vstupní bod pro Kotlin. Nikdy nepanikaří; neznámá operace vrací prázdnou odpověď. Kódy `OP_*` (1–64; shodu s `RustBridge.kt` hlídá JVM test `OpCodesTest`). |
-| `settings.rs` | struktura `Settings` (152 klíčů, z toho část vnitřních: sloty stylů, přiřazení maker apod.; uživatelská nastavení jsou v [settings.md](settings.md)), výchozí hodnoty, `validate`, styly 1–5 (`STYLE_KEYS`, `style_slots`). Jediný zdroj pravdy pro nastavení. |
+| `settings.rs` | struktura `Settings` (152 klíčů, z toho část vnitřních: sloty stylů, přiřazení maker apod.; uživatelská nastavení jsou v [settings.md](settings.md)), výchozí hodnoty, styly 1–5 (`STYLE_KEYS`, `style_slots`). Jediný zdroj pravdy pro nastavení. V `settings/` je kontrola a ořezání hodnot (`validate.rs`), převody ze starších verzí (`migrate.rs`) a testy (`tests.rs`). |
 | `layout.rs` | geometrie kláves (CZ QWERTZ / EN QWERTY, čísla, symboly) v pixelech. Kotlin ji jen kreslí a swipe decoder ji používá taky, takže se kreslení a dekódování nemůže rozejít. |
 | `swipe.rs` | dráha → 64 bodů → sekvence nejbližších kláves → beam search (šířka 50) přes trie → skóre → top 3 |
 | `dictionary.rs`, `charmap.rs` | vestavěný slovník (FST slovo → frekvence, bigramy, trigramy), jednobajtové kódování znaků |
@@ -68,7 +68,7 @@ UI řádek (SettingsScreen.update / sliderRow / colorRow …)
 Hodnotu tedy **vždy rozhoduje Rust** (`validate`): nepovolená volba se nahradí výchozí, číslo se ořízne, barva se opraví nebo vyprázdní. UI se po zápisu
 vždy znovu přečte z odpovědi (`refreshers` v `SettingsScreen`), takže zobrazuje to, co je skutečně uloženo.
 
-Náhradní hodnoty v `Settings.kt` (pro čtení JSON) musí být stejné jako výchozí v Rustu; hlídá to test `kotlin_fallbacks_match_rust_defaults` v `settings.rs`. Připravené styly se `slot` načítá jádro (`ready_look`): 0–4 výchozí vzhledy profilů, od 5 styly v `looks.rs`.
+Náhradní hodnoty v `Settings.kt` (pro čtení JSON) musí být stejné jako výchozí v Rustu; hlídá to test `kotlin_fallbacks_match_rust_defaults` v `settings/tests.rs`. Připravené styly se `slot` načítá jádro (`ready_look`): 0–4 výchozí vzhledy profilů, od 5 styly v `looks.rs`.
 
 ## Vykreslení (`KeyboardView`)
 
@@ -134,7 +134,7 @@ Příklad: nová barva `foo_color` (volitelná, výchozí prázdná, patří do 
    - výchozí hodnota `foo_color: String::new()` v `base_default()`;
    - v `validate_fields()`: `fix_optional_color(&mut self.foo_color);` (nebo `fix_optional_color_or_rainbow`, `fix_color`, `clamp`, kontrola výběru);
    - je-li to vzhled: přidat `"foo_color"` do `STYLE_KEYS`.
-2. **Test** v `mod tests` v `settings.rs`: výchozí hodnota, ořezání špatné hodnoty, kulatá cesta `Settings::from_json(&s.to_json()) == s`,
+2. **Test** v `settings/tests.rs`: výchozí hodnota, ořezání špatné hodnoty, kulatá cesta `Settings::from_json(&s.to_json()) == s`,
    `STYLE_KEYS.contains(..)`. Spustit `cargo test --lib`. (Existující testy `style_keys_exist_and_default_slots_are_full` a `style_slots_are_normalized` hlídají, že klíče ze `STYLE_KEYS` skutečně existují.)
 3. **`Settings.kt`**: `val fooColor: String get() = json.optString("foo_color", "")`.
 4. **Použití**: pro vzhled `KeyboardView.applyAppearance()` (načíst do pole, případně sestavit shader v `updateMetrics()`) a kreslení v `onDraw` (bez alokací).

@@ -16,7 +16,7 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
   při kreslení. Barvy a shadery se připravují při změně nastavení (`applyAppearance`, `updateMetrics`), ne při kreslení; pomocné objekty jsou členy třídy.
 - **Žádný internet**: oprávnění `INTERNET` se nepřidává, žádná síťová knihovna. Nová oprávnění jen po dohodě.
 - **Rust**: `unsafe` je jen v `src/jni.rs`; nové závislosti se nepřidávají bez dohody (`serde`, `serde_json`, `rusqlite`, `fst`, `argon2`).
-- **Nastavení se validuje v Rustu** (`settings.rs`, `validate_fields`). Kotlin nikdy nevěří hodnotě z JSON slepě.
+- **Nastavení se validuje v Rustu** (`settings/validate.rs`, `validate_fields`). Kotlin nikdy nevěří hodnotě z JSON slepě.
 - **Kód, který jen uživateli „vykoukne“ nebo se odemyká zvláštním způsobem** (`Lantern`, `Tide`, `Shoal`, `Waiting`): pojmenování zůstává
   neutrální (žádná slova jako secret / unlock / hidden / troll v názvech a komentářích) a způsob odemknutí se **nikde nedokumentuje**
   (ani v README, ani v docs).
@@ -25,8 +25,8 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 
 ## Jak přidat nové nastavení (zkrácený seznam, podrobně v docs/architecture.md)
 
-1. `settings.rs`: pole ve `struct Settings`, výchozí hodnota v `base_default()`, ořezání v `validate_fields()`; je-li to vzhled, přidat klíč do `STYLE_KEYS`.
-2. Rust test v `settings.rs` (výchozí hodnota, ořezání, kulatá cesta `from_json`/`to_json`, členství v `STYLE_KEYS`).
+1. `settings.rs`: pole ve `struct Settings`, výchozí hodnota v `base_default()`, ořezání v `validate_fields()` (`settings/validate.rs`); je-li to vzhled, přidat klíč do `STYLE_KEYS`.
+2. Rust test v `settings/tests.rs` (výchozí hodnota, ořezání, kulatá cesta `from_json`/`to_json`, členství v `STYLE_KEYS`).
 3. `Settings.kt`: přístupová vlastnost (náhradní hodnota musí být stejná jako v Rustu, hlídá to test `kotlin_fallbacks_match_rust_defaults`). `KeyboardView.applyAppearance` / vykreslení, je-li to vzhled.
 4. UI řádek v `AppearanceBuilders.kt` (funkce kategorie a úrovně: `buildFastLevel`, `buildLayout*`, `buildColors*`, `buildTap*`, `buildTail*`, `buildTrace*`, `buildWord*`, `buildCatKeys`, `buildCatWaiting`) nebo v `Typing.kt` / `Voice.kt`;
    v `onSettingUpdated` případně ukázka v náhledu (`demoKind` / `demoFor` v `AppearanceSpot.kt`); `autoColor` v `SettingsScreen.kt`, jde-li o barvu.
@@ -38,7 +38,7 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 Z kořene repozitáře (Windows: Git Bash nebo PowerShell):
 
 ```
-cd crates/keyboard-core && cargo test --lib          # rychlé testy jádra (277)
+cd crates/keyboard-core && cargo test --lib          # rychlé testy jádra (276)
 cd crates/keyboard-core && cargo test --all-targets  # vše včetně bin a benchů (pomalejší)
 ./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --console=plain   # JVM testy mostu + APK
 ```

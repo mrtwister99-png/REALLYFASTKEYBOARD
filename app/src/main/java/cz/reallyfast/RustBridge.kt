@@ -43,7 +43,6 @@ object RustBridge {
     private const val OP_WORD_JUMP_LEN = 23
     private const val OP_SHOULD_CAPITALIZE = 24
     private const val OP_DOUBLE_SPACE = 25
-    private const val OP_PINCH = 26
     private const val OP_CYCLE_LANGUAGE = 28
     private const val OP_SHIFT_TAP = 29
     private const val OP_LAST_WORD = 30
@@ -258,9 +257,6 @@ object RustBridge {
 
     fun cycleLanguage() = settingsChanged(call(OP_CYCLE_LANGUAGE))
 
-    // Zmenu velikosti dnes pocita Kotlin; operace v jadre zustava.
-    @Suppress("unused")
-    fun pinch(scale: Float) = settingsChanged(call(OP_PINCH, scale.toString()))
 
     /** Ulozi soucasny vzhled do slotu stylu 0..4 (Rust drzi sloty v nastaveni, takze jsou i v zaloze). */
     fun saveStyle(slot: Int) = settingsChanged(call(OP_STYLE_SAVE, null, null, slot.toLong()))

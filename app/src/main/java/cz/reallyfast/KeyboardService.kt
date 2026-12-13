@@ -6,7 +6,6 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Rect
-import android.graphics.Region
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
 import android.os.Handler
@@ -14,10 +13,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Bundle
-import android.speech.RecognitionListener
 import android.speech.SpeechRecognizer
 import android.text.InputType
 import android.util.Log
@@ -64,11 +59,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Posledni slovo vlozene swipem - lze ho nahradit alternativou nebo smazat jednim backspace. */
     internal class SwipeCommit(var text: String, var word: String, val before: String)
 
-    private var root: LinearLayout? = null
-    private var shoal: Shoal? = null
-    private val shoreSpot = Rect()
-    private val shoreAt = IntArray(2)
-    private val ebbRun = Runnable { ebbNow() }
+    internal var root: LinearLayout? = null
+    internal var shoal: Shoal? = null
+    internal val shoreSpot = Rect()
+    internal val shoreAt = IntArray(2)
+    internal val ebbRun = Runnable { ebbNow() }
     internal var bar: SuggestionBar? = null
     internal var content: FrameLayout? = null
     internal var keyboard: KeyboardView? = null
@@ -111,22 +106,22 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var editWordMode = false
     internal var editTarget: SwipeCommit? = null
     internal var lastWordTapAt = 0L
-    private var lastWordTapIndex = -1
+    internal var lastWordTapIndex = -1
     internal val searchQuery = StringBuilder()
 
     internal val handler = Handler(Looper.getMainLooper())
     internal val suggestionUpdate = Runnable { refreshSuggestions() }
     private val settingsListener: () -> Unit = { applySettings() }
-    private var clipboard: ClipboardManager? = null
+    internal var clipboard: ClipboardManager? = null
     /** Prave zkopirovany text nabizeny v liste a kdy se zkopiroval; zmizi po vlozeni, pri psani a po dvou minutach. */
     internal var clipOffer: String? = null
     internal var clipOfferAt = 0L
     /** Nabidka je citliva (heslo, kod): v liste je jen zamek s teckami, nikam se neuklada a nabizi se i v poli hesla. */
     internal var clipOfferSensitive = false
-    private var lastClipStamp = 0L
+    internal var lastClipStamp = 0L
     /** Posledni zachyceny text: kdyz telefon neda casove razitko, pozna se podle nej, ze je ve schrance neco noveho. */
-    private var lastClipText = ""
-    private var lastSensitiveStamp = 0L
+    internal var lastClipText = ""
+    internal var lastSensitiveStamp = 0L
     /** Prave nabizeny vysledek vypoctu (samostatna nabidka, ne slovni navrh). */
     internal var calcOffer: RustBridge.CalcHit? = null
     /** Poradi vstupniho pole (zmena = jine nebo znovu spustene pole) a bezici natahovaci mazani. */
@@ -139,7 +134,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var selecting: SpaceSelecting? = null
     internal val selectTick = Runnable { tickSpaceSelect() }
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { captureClipboard() }
-    private var vibrator: Vibrator? = null
+    internal var vibrator: Vibrator? = null
     private var audio: AudioManager? = null
     private var clicks: KeyClicks? = null
 
@@ -183,228 +178,26 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         super.onDestroy()
     }
 
-    private val barHeight: Int get() = (settings.barHeightDp * resources.displayMetrics.density + 0.5f).toInt()
+    internal val barHeight: Int get() = (settings.barHeightDp * resources.displayMetrics.density + 0.5f).toInt()
 
     /** Vyska plochy klaves: radky * key_height_dp, nejvyse 50 % obrazovky. */
-    private fun keysHeight(): Int = keyboardKeysHeight(resources, settings, barHeight)
+    internal fun keysHeight(): Int = keyboardKeysHeight(resources, settings, barHeight)
 
-    override fun onCreateInputView(): View {
-        theme = Theme.from(settings)
-        val root = LinearLayout(this)
-        root.orientation = LinearLayout.VERTICAL
-        root.setBackgroundColor(theme.backgroundBottom)
-        // Bublina nad klavesou a nabidka variant smi presahnout z plochy klaves nad listu navrhu.
-        root.clipChildren = false
-        root.clipToPadding = false
-
-        val bar = SuggestionBar(this, theme, this)
-        root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeight))
-
-        val content = FrameLayout(this)
-        content.clipChildren = false
-        val keyboard = KeyboardView(this)
-        keyboard.listener = this
-        keyboard.theme = theme
-        keyboard.desiredHeight = keysHeight()
-        keyboard.onTopGap = { g -> applyTopGap(g) }
-        keyboard.shiftState = shift
-        content.addView(keyboard, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
-        // Edge-to-edge: kdyz okno klavesnice zasahuje pod systemovou listu, obsah se odsadi o jeji vysku (jinak se nic nemeni).
-        navInset = 0
-        root.setOnApplyWindowInsetsListener { v, insets ->
-            navInset = navigationInset(insets)
-            liftAboveNavigation(v)
-            insets
-        }
-        // Nektere systemy (HyperOS) vysku listy oknu klavesnice neohlasi: prekryv se zmeri i podle polohy na obrazovce.
-        root.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.post { liftAboveNavigation(v) } }
-
-        // Pruh nad listou (jinak GONE): pruhledny, bez barvy pozadi; barvu ma jen vnitrni root.
-        val outer = LinearLayout(this)
-        outer.orientation = LinearLayout.VERTICAL
-        outer.clipChildren = false
-        outer.clipToPadding = false
-        val shoal = Shoal(this) { onNetted() }
-        shoal.visibility = View.GONE
-        outer.addView(shoal, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, shoal.strip))
-        val tip = TextView(this)
-        tip.text = listOf(getString(R.string.voice_learn_heading), getString(R.string.voice_learn_tip)).joinToString("\n")
-        tip.setTextColor(theme.text)
-        tip.setBackgroundColor(theme.key)
-        tip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
-        tip.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        tip.gravity = android.view.Gravity.CENTER
-        val pad = (8f * resources.displayMetrics.density).toInt()
-        tip.setPadding(0, pad, 0, pad)
-        tip.visibility = View.GONE
-        outer.addView(tip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        learnTip = tip
-        outer.addView(root, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        this.shoal?.stop()
-        this.shoal = shoal
-
-        this.root = root
-        this.bar = bar
-        this.content = content
-        this.keyboard = keyboard
-        emojiPanel = null
-        cmdPanel = null
-        clipPanel = null
-        updateBarVisibility()
-        // Novy pohled listy: kdyz bezi hledani / oprava, musi se v nem znovu ukazat pole, jinak by se psalo naslepo.
-        syncBarToMode()
-        return outer
-    }
+    override fun onCreateInputView(): View = handleCreateInputView()
 
     /** Vyska listy ohlasena pres insets (0 = nic neprislo). */
-    private var navInset = 0
-    private val screenAt = IntArray(2)
-
-    /**
-     * Spodni odsazeni klavesnice: vetsi z ohlasene vysky listy a skutecne zmereneho prekryvu spodku pohledu s listou.
-     * Kdyz okno konci nad listou, je prekryv nula a nic se nemeni.
-     */
-    private fun liftAboveNavigation(v: View) {
-        if (!v.isAttachedToWindow || v.height <= 0) return
-        // Pred Androidem 11 okno klavesnice pod systemovou listu nezasahuje.
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
-        var overlap = 0
-        try {
-            val screen = getSystemService(android.view.WindowManager::class.java).currentWindowMetrics
-            val bar = screen.windowInsets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars()).bottom
-            v.getLocationOnScreen(screenAt)
-            overlap = (screenAt[1] + v.height - (screen.bounds.bottom - bar)).coerceIn(0, bar)
-        } catch (_: Throwable) {
-            // zustane jen ohlasena vyska
-        }
-        val bottom = maxOf(navInset, overlap)
-        if (bottom != v.paddingBottom) {
-            Log.i("fAZT", "spodni lista: ohlaseno=$navInset zmereno=$overlap")
-            v.setPadding(0, 0, 0, bottom)
-        }
-    }
+    internal var navInset = 0
+    internal val screenAt = IntArray(2)
 
     /** Okno se zvetsi o pruh, ale aplikace pod nim se nehne; dotyk jen na klavesnici a viditelne casti. */
     override fun onComputeInsets(outInsets: Insets) {
         super.onComputeInsets(outInsets)
-        learnTip?.let {
-            if (it.visibility == View.VISIBLE) {
-                outInsets.contentTopInsets += it.height
-                outInsets.visibleTopInsets += it.height
-            }
-        }
-        val s = shoal ?: return
-        if (!s.active || s.visibility != View.VISIBLE) return
-        val h = s.height
-        outInsets.contentTopInsets += h
-        outInsets.visibleTopInsets += h
-        val decor = window?.window?.decorView ?: return
-        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION
-        val r = outInsets.touchableRegion
-        r.set(0, outInsets.contentTopInsets, decor.width, decor.height)
-        if (!s.spot.isEmpty) {
-            s.getLocationInWindow(shoreAt)
-            shoreSpot.set(s.spot)
-            shoreSpot.offset(shoreAt[0], shoreAt[1])
-            r.op(shoreSpot, Region.Op.UNION)
-        }
-    }
-
-    private fun ebbNow() {
-        if (passwordField || dictating || isFullscreenMode || !isInputViewShown) return
-        if (keyboard?.visibility != View.VISIBLE) return
-        shoal?.ebb()
-    }
-
-    private fun calmShoal() {
-        handler.removeCallbacks(ebbRun)
-        shoal?.stop()
-    }
-
-    private fun onNetted() {
-        val n = Tide.gather(this)
-        vibrate(30)
-        showVoiceStatus("$n / x", 1500)
+        handleComputeInsets(outInsets)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         calmShoal()
         super.onConfigurationChanged(newConfig)
-    }
-
-    /** Okamzita zmena tematu / velikosti / jazyka bez restartu klavesnice. */
-    private fun applySettings() {
-        val t0 = Perf.now()
-        applySettingsInner()
-        Perf.end("applySettings", t0)
-    }
-
-    private fun applySettingsInner() {
-        theme = Theme.from(settings)
-        root?.setBackgroundColor(theme.backgroundBottom)
-        bar?.applyTheme(theme)
-        bar?.layoutParams?.let { lp ->
-            if (lp.height != barHeight) {
-                lp.height = barHeight
-                bar?.layoutParams = lp
-            }
-        }
-        keyboard?.let {
-            it.theme = theme
-            it.desiredHeight = keysHeight()
-            it.reloadLayout()
-            it.pushTopGap()
-        }
-        // Panely se vytvori znovu s novym tematem pri pristim otevreni.
-        showKeyboard()
-        emojiPanel?.let { content?.removeView(it) }
-        clipPanel?.let { content?.removeView(it) }
-        emojiPanel = null
-        clipPanel = null
-        updateBarVisibility()
-        applyWindowColors()
-        scheduleSuggestions()
-    }
-
-    /**
-     * Volne misto nad prvni radou (rady posunute dolu) se prekryje s listou navrhu: klavesy se posunou nahoru pod listu, takze lista
-     * lezi primo nad vrchni radou a klavesnice je o to nizsi. Bez listy navrhu se nic neprekryva.
-     */
-    private fun applyTopGap(g: Int) {
-        val kb = keyboard ?: return
-        val eff = if (bar?.visibility == View.VISIBLE) minOf(g, barHeight).coerceAtLeast(0) else 0
-        kb.skipTopPx = eff
-        val lp = kb.layoutParams as? FrameLayout.LayoutParams ?: return
-        if (lp.topMargin != -eff) {
-            lp.topMargin = -eff
-            kb.layoutParams = lp
-        } else {
-            kb.invalidate()
-        }
-    }
-
-    internal fun updateBarVisibility() {
-        val s = settings
-        val visible = s.showSuggestions || s.clipboardEnabled || searchMode
-        bar?.visibility = if (visible) View.VISIBLE else View.GONE
-        bar?.setClipboardVisible(s.clipboardEnabled)
-        bar?.setMicVisible(s.voiceByButton && !passwordField)
-        keyboard?.overflowTop = if (visible) barHeight else 0
-        keyboard?.pushTopGap()
-    }
-
-    private fun applyWindowColors() {
-        try {
-            val w = window?.window ?: return
-            @Suppress("DEPRECATION")
-            w.navigationBarColor = theme.backgroundBottom
-            // Svetle tema -> tmave ikony v navigacni liste (a naopak).
-            lightNavigationBar(w, theme.isLight)
-        } catch (_: Throwable) {
-            // jen kosmetika
-        }
     }
 
     /** Krajina: zadny fullscreen "extract" rezim, klavesnice zustava dole. */
@@ -582,7 +375,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
      * Haptika pres Vibrator s USAGE_TOUCH: system (One UI) na ni uplatni vlastni nastaveni
      * intenzity dotykove odezvy, vcetne jejiho uplneho vypnuti.
      */
-    private fun vibrate(ms: Long) {
+    internal fun vibrate(ms: Long) {
         val v = vibrator ?: return
         try {
             v.vibrateTouch(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
@@ -666,7 +459,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     internal val keyboardSpaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, 32, KeyboardView.KIND_SPACE, "", "", "")
-    private val keyboardBackspaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, -2, KeyboardView.KIND_BACKSPACE, "", "", "")
+    internal val keyboardBackspaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, -2, KeyboardView.KIND_BACKSPACE, "", "", "")
 
     @JvmName("applyShift")
     internal fun setShift(state: Int) {
@@ -694,7 +487,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (!searchMode && !passwordField) RustBridge.swipeContext(currentInputConnection?.textBefore(48) ?: "")
     }
 
-    private var macroMenu: List<RustBridge.Macro> = emptyList()
+    internal var macroMenu: List<RustBridge.Macro> = emptyList()
 
     /** Tlacitko maker: nabidka ulozenych maker + polozka pro jejich spravu. */
     private fun showMacroMenu(key: KeyboardView.Key) {
@@ -705,7 +498,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         kv.showMenu(key, labels, icons, KeyboardView.MENU_KIND_MACRO)
     }
 
-    private fun insertMacro(m: RustBridge.Macro) {
+    internal fun insertMacro(m: RustBridge.Macro) {
         val ic = currentInputConnection ?: return
         flushSwipeLearning()
         ic.beginBatchEdit()
@@ -730,37 +523,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     internal val reattachRequest = ExtractedTextRequest().apply { hintMaxChars = 1 }
 
-    override fun onSwipeWords(words: List<String>) {
-        if (words.isEmpty()) return
-        if (searchMode) {
-            // Pri oprave / pridani slova swipe nahradi napsane slovo (do vyhledavani emoji se nic nevklada).
-            if (addWordMode) {
-                searchQuery.setLength(0)
-                searchQuery.append(words[0])
-                if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
-                updateSearch()
-            }
-            return
-        }
-        val ic = currentInputConnection ?: return
-        flushSwipeLearning()
-        ic.beginBatchEdit()
-        commitComposing(ic)
-        val before = ic.textBefore(64)
-        val word = words[0]
-        val text = (if (needsSpaceBefore(ic)) " " else "") + word + " "
-        ic.commitText(text, 1)
-        ic.endBatchEdit()
-        // Uceni se odklada: uzivatel muze slovo jeste nahradit alternativou nebo smazat.
-        lastSwipe = SwipeCommit(text, word, before)
-        SwipeStats.add(this)
-        keyboard?.glowWord(word)
-        autoSpace = true
-        if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
-        swipeWords = words
-        handler.removeCallbacks(suggestionUpdate)
-        bar?.setSuggestions(words, 0)
-    }
+    override fun onSwipeWords(words: List<String>) = handleSwipeWords(words)
 
     // ------------------------------------------------------------------ navrhy
 
@@ -770,166 +533,20 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var tapWord: TapWord? = null
 
     /** Podrzeni navrhu v liste: dalsi dve slova ke stejnemu slovu / kontextu, ktera v liste nejsou. */
-    override fun onMoreSuggestions(slot: Int): List<String> {
-        val bar = bar ?: return emptyList()
-        if (searchMode || dictating || voiceStatus) return emptyList()
-        val swiped = lastSwipe
-        if (swiped != null) {
-            // Slovo po tahu se nelibi: dalsi dve podobna slova k podrzenemu navrhu, ktera v liste nejsou.
-            val base = swipeWords.getOrNull(slot) ?: swiped.word
-            val shownNow = bar.shownWords + swiped.word
-            return RustBridge.suggestMore(base, "", false).filter { it !in shownNow }.take(2)
-        }
-        val ic = currentInputConnection ?: return emptyList()
-        val tw = tapWord
-        val all = when {
-            composing.isNotEmpty() -> RustBridge.suggestMore(composing.toString(), "", false)
-            tw != null -> RustBridge.suggestMore(tw.word, "", false)
-            else -> RustBridge.suggestMore("", ic.textBefore(48), shift != KeyboardView.SHIFT_OFF)
-        }
-        val shown = bar.shownWords
-        // Sest dalsich slov (3 sloty po dvou): kazdy slot ukaze svou dvojici; je-li jich min, dvojice se opakuji.
-        val pairs = all.filter { it !in shown }.take(6).chunked(2)
-        return if (pairs.isEmpty()) emptyList() else pairs[slot % pairs.size]
-    }
+    override fun onMoreSuggestions(slot: Int): List<String> = handleMoreSuggestions(slot)
 
     /** Podrzeni slova po tahu: jeho podoby s diakritikou. Jindy prazdne (podrzeni ukaze dalsi slova). */
-    override fun onSuggestionVariants(slot: Int): List<String> {
-        if (searchMode || dictating || voiceStatus || lastSwipe == null) return emptyList()
-        val word = swipeWords.getOrNull(slot) ?: return emptyList()
-        val variants = RustBridge.variants(word)
-        if (variants.isNotEmpty()) return variants
-        // Bez podob s diakritikou se podrzenim ukazou dalsi dve slova vedle sebe (vejir), ne nad sebou.
-        val shownNow = bar?.shownWords.orEmpty() + (lastSwipe?.word ?: "")
-        return RustBridge.suggestMore(word, "", false).filter { it !in shownNow }.take(2)
-    }
+    override fun onSuggestionVariants(slot: Int): List<String> = handleSuggestionVariants(slot)
 
     /** Vyber z vejire: podoba nahradi v liste podrzene slovo a vlozi se misto slova z tahu. */
-    override fun onVariantPicked(slot: Int, word: String) {
-        val ls = lastSwipe ?: return
-        if (word == ls.word || currentInputConnection?.endsWithBefore(ls.text) != true) return
-        var index = swipeWords.indexOf(word)
-        if (index < 0) {
-            if (slot !in swipeWords.indices) return
-            index = slot
-            swipeWords = swipeWords.toMutableList().also { it[slot] = word }
-        }
-        onSuggestionPicked(index, word)
-    }
+    override fun onVariantPicked(slot: Int, word: String) = handleVariantPicked(slot, word)
 
     /** Posledni slovo vlozene navrhem z listy a kdy / z jakeho policka; dvojklep na stejne policko ho otevre k uprave. */
-    private var lastPick: SwipeCommit? = null
-    private var lastPickAt = 0L
-    private var lastPickIndex = -1
+    internal var lastPick: SwipeCommit? = null
+    internal var lastPickAt = 0L
+    internal var lastPickIndex = -1
 
-    override fun onSuggestionPicked(index: Int, word: String) {
-        if (searchMode) return // v liste je pole hledani / opravy, ne navrhy
-        if (dictating || voiceStatus) return // v liste je stav diktovani, ne navrh
-        val ic = currentInputConnection ?: return
-        // Dvojklep na navrh (normalni psani): slovo se neprepise dalsim navrhem, ale otevre se k uprave a pridani do slovniku.
-        val pick = lastPick
-        if (pick != null && lastSwipe == null && index == lastPickIndex && index != SuggestionBar.MORE_INDEX &&
-            SystemClock.uptimeMillis() - lastPickAt <= 350L && composing.isEmpty() && ic.endsWithBefore(pick.text)
-        ) {
-            lastPick = null
-            startEditWord(pick)
-            return
-        }
-        lastPick = null
-        onPressFeedback(keyboardSpaceKey)
-        // Slovo z podrzene nabidky: lehke zabrneni i kdyz jsou vibrace klaves vypnute.
-        if (index == SuggestionBar.MORE_INDEX && settings.vibrationMs <= 0) vibrate(30)
-        val ls = lastSwipe
-        if (ls != null) {
-            if (word == ls.word) {
-                // Dvojklep na vlozene slovo = oprava slova.
-                val now = SystemClock.uptimeMillis()
-                if (lastWordTapIndex == index && now - lastWordTapAt <= 350) {
-                    lastWordTapAt = 0L
-                    startEditWord(ls)
-                    return
-                }
-                lastWordTapAt = now
-                lastWordTapIndex = index
-            } else {
-                lastWordTapAt = 0L
-            }
-            // Nahrada slova ze swipe jinou alternativou.
-            if (word != ls.word && ic.endsWithBefore(ls.text)) {
-                val newText = (if (ls.text.startsWith(" ")) " " else "") + word + " "
-                ic.beginBatchEdit()
-                ic.deleteSurroundingText(ls.text.length, 0)
-                ic.commitText(newText, 1)
-                ic.endBatchEdit()
-                // Uceni z oprav: prvni navrh byl spatne, uzivatel vybral jiny.
-                if (!noLearning) RustBridge.correction(ls.word, word)
-                ls.text = newText
-                ls.word = word
-            }
-            bar?.setSuggestions(swipeWords, index)
-            return
-        }
-        dropStaleComposing(ic)
-        ic.beginBatchEdit()
-        // Navrh muze byt text makra: doplni se datum a cas (u slov se nic nemeni).
-        val insert = fillPlaceholders(word)
-        val before: String
-        var midWordPicked = false
-        var insertedText = "$insert "
-        if (composing.isNotEmpty()) {
-            val typed = composing.toString()
-            before = ic.getTextBeforeCursor(64, 0)?.toString()?.removeSuffix(typed) ?: ""
-            composing.setLength(0)
-            ic.commitText("$insert ", 1) // nahradi rozepsane slovo
-            // Opravu (vybrane slovo neni jen doplneni napsaneho) si klavesnice pamatuje: priste ji nabidne drive.
-            if (!noLearning && !word.startsWith(typed, ignoreCase = true)) RustBridge.correction(typed, word)
-            if (word == reattached) {
-                reattached = null
-                ic.endBatchEdit()
-                autoSpace = true
-                if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
-                updateShift()
-                scheduleSuggestions()
-                return // slovo uz je naucene, nezapocitat ho podruhe
-            }
-            reattached = null
-        } else {
-            val raw = ic.textBefore(64)
-            val tw = tapWord?.takeIf { ic.endsWithBefore(it.word.substring(0, it.before)) }
-            // Editor (typicky po zalomeni radku) muze rozepsane slovo uz "ztratit": kurzor je stale tesne za
-            // jeho zacatkem. Navrh pak nahradi tento zacatek, aby se slovo nezdvojilo.
-            val tail = raw.takeLastWhile { it.isLetter() || it == '\'' }
-            if (tw != null) {
-                // Klepnuti doprostred slova: navrh nahradi cele slovo (kus pred i za kurzorem), mezera se nepridava.
-                before = raw.dropLast(tw.before)
-                ic.deleteSurroundingText(tw.before, tw.after)
-                ic.commitText(insert, 1)
-                midWordPicked = true
-                if (!noLearning && !word.equals(tw.word, ignoreCase = true)) RustBridge.correction(tw.word, word)
-            } else if (tail.isNotEmpty() && tail.length <= REATTACH_MAX && word.startsWith(tail, ignoreCase = true)) {
-                Log.w("fAZT", "navrh nahradil ztracene slovo: ${tail.length} -> ${word.length} znaku")
-                before = raw.dropLast(tail.length)
-                ic.deleteSurroundingText(tail.length, 0)
-                ic.commitText("$insert ", 1)
-            } else {
-                before = raw
-                insertedText = (if (needsSpaceBefore(ic)) " " else "") + insert + " "
-                ic.commitText(insertedText, 1)
-            }
-        }
-        ic.endBatchEdit()
-        if (!midWordPicked && index != SuggestionBar.MORE_INDEX) {
-            lastPick = SwipeCommit(insertedText, word, before)
-            lastPickAt = SystemClock.uptimeMillis()
-            lastPickIndex = index
-        }
-        learn(word, before)
-        autoSpace = !midWordPicked
-        tapWord = null
-        if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
-        updateShift()
-        scheduleSuggestions()
-    }
+    override fun onSuggestionPicked(index: Int, word: String) = handleSuggestionPicked(index, word)
 
     /** Alternativy posledniho swipe (zobrazene v liste, dokud uzivatel nepise dal). */
     internal var swipeWords: List<String> = emptyList()
@@ -1065,12 +682,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var dictationText = ""
     /** Diktovani je pozastavene: promluva skoncila, poslech nebezi a ceka na klepnuti na Play. */
     internal var voicePaused = false
-    private var busyRetried = false
+    internal var busyRetried = false
     internal var dictationPrefix = ""
     internal var dictationCapitalize = false
     /** Ktera sluzba rozpoznavani se pouzije (index do voiceBackends()); pamatuje se ta, ktera fungovala. */
     internal var backendIndex = -1
-    private var backendAttempts = 0
+    internal var backendAttempts = 0
     internal val voiceTimeout = Runnable {
         if (dictating) {
             cancelDictation()
@@ -1084,322 +701,43 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
      * Podrzeny Enter: prepis reci na text pres sluzbu rozpoznavani reci v telefonu.
      * Aplikace sama nema pristup k internetu; zvuk zpracovava zvolena sluzba systemu.
      */
-    override fun onVoiceStart() {
-        if (dictating || searchMode || passwordField || !settings.voiceInput) return
-        // Vypnute diktovani nebo chybejici model: otevre se nastaveni Hlas, kde se vse vybere.
-        val engine = settings.voiceEngine
-        if (engine == "off" || (engine == "offline" && !SpeechModel.installed(this))) {
-            openVoiceScreen(if (engine == "off") R.string.voice_choose else R.string.voice_model_missing)
-            return
-        }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            // Sluzba klavesnice o opravneni pozadat nemuze - otevre nastaveni, ktere se zepta.
-            try {
-                startActivity(
-                    Intent(this, SettingsActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        .putExtra(EXTRA_REQUEST_MIC, true)
-                )
-            } catch (_: Throwable) {
-                showVoiceStatus(getString(R.string.voice_permission), 2500)
-            }
-            return
-        }
-        val ic = currentInputConnection ?: return
-        calmShoal()
-        flushSwipeLearning()
-        commitComposing(ic)
-        closeSearch(false)
-        showKeyboard()
-        refreshDictationContext(ic)
-        dictationText = ""
-        backendAttempts = 0
-        busyRetried = false
-        voicePaused = false
-        voiceSession = true
-        dictating = true
-        keyboard?.voiceLevel = 0f
-        keyboard?.dictating = true
-        showVoiceStatus(getString(R.string.voice_preparing))
-        if (!startListening()) {
-            endDictation()
-            showVoiceStatus(getString(R.string.voice_unavailable), 3000)
-            // Telefon nema zadnou sluzbu rozpoznavani: nabidne se nastaveni, kde se zapina / stahuje.
-            if (voiceBackends().isEmpty()) handler.postDelayed(openSettingsLater, 1200)
-        }
-    }
+    override fun onVoiceStart() = handleVoiceStart()
 
-    private val openSettingsLater = Runnable { openVoiceSettings() }
+    internal val openSettingsLater = Runnable { openVoiceSettings() }
 
     /** Podrzeni mikrofonu: jednorazove nadiktovani spoustece noveho povelu, pak vyber, co udela. */
-    override fun onVoiceLearn() {
-        if (dictating || searchMode || passwordField || !settings.voiceInput) return
-        learningPhrase = true
-        onVoiceStart()
-        if (!dictating) {
-            learningPhrase = false
-            return
-        }
-        voiceSession = false // jedna promluva, zadne Play / pauza
-        learnTip?.visibility = View.VISIBLE
-    }
+    override fun onVoiceLearn() = handleVoiceLearn()
 
-    override fun onCommandSaved(ok: Boolean) {
-        showKeyboard()
-        showVoiceStatus(getString(if (ok) R.string.voice_learn_saved else R.string.voice_command_save_failed), 1800)
-    }
+    override fun onCommandSaved(ok: Boolean) = handleCommandSaved(ok)
 
-    override fun onVoiceStop() {
-        voiceSession = false
-        if (!dictating) return
-        if (voicePaused) {
-            // Poslech nebezi, neni na co cekat: rovnou ukoncit.
-            endDictation()
-            voiceStatus = false
-            updateShift()
-            scheduleSuggestions()
-            return
-        }
-        try {
-            recognizer?.stopListening()
-            offlineVoice?.stop()
-        } catch (_: Throwable) {
-            cancelDictation()
-            return
-        }
-        showVoiceStatus(getString(R.string.voice_processing))
-        // Kdyby sluzba neodpovedela, nenechat klavesnici viset v rezimu diktovani. Prepis modelem v telefonu trva dele.
-        handler.removeCallbacks(voiceTimeout)
-        handler.postDelayed(voiceTimeout, if (settings.voiceEngine == "offline") 180_000L else 7000L)
-    }
+    override fun onVoiceStop() = handleVoiceStop()
 
     /** Po dokonceni diktovani se stiskne Enter (tlacitko Odeslat). */
     internal var sendAfterVoice = false
 
     /** Velke tlacitko "Odeslat": dokonci rozpracovany prepis a pak stiskne Enter (odeslani zpravy). */
-    override fun onVoiceSend() {
-        if (!dictating) return
-        sendAfterVoice = true
-        onVoiceStop()
-    }
+    override fun onVoiceSend() = handleVoiceSend()
 
     /** Klepnuti na Play: znovu spusti poslech ve stejne relaci. */
-    override fun onVoiceResume() {
-        if (!dictating || !voicePaused) return
-        voicePaused = false
-        keyboard?.voicePaused = false
-        continueSession()
-    }
+    override fun onVoiceResume() = handleVoiceResume()
 
     /**
      * Tlacitko smazani na obrazovce diktovani: je-li videt prubezny prepis, zahodi ho a poslech
      * zacne znovu; jinak smaze posledni slovo pred kurzorem.
      */
-    override fun onVoiceDelete() {
-        if (!dictating) return
-        onPressFeedback(keyboardBackspaceKey)
-        val ic = currentInputConnection ?: return
-        if (dictationText.isNotBlank()) {
-            try {
-                recognizer?.cancel()
-                offlineVoice?.cancel()
-            } catch (_: Throwable) {
-                // ignorovat
-            }
-            ic.setComposingText("", 1)
-            ic.finishComposingText()
-            continueSession()
-            return
-        }
-        lastSwipe = null
-        deleteWordBeforeCursor(ic)
-        autoSpace = false
-        refreshDictationContext(ic)
-    }
+    override fun onVoiceDelete() = handleVoiceDelete()
 
     /** Posledni text vlozeny diktovanim (povel "smazat naposledy nadiktovane"). */
     internal var lastDictated = ""
 
-    internal val recognitionListener = object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) {
-            if (dictating) showVoiceStatus(getString(R.string.voice_listening))
-        }
-
-        override fun onBeginningOfSpeech() {}
-
-        override fun onRmsChanged(rmsdB: Float) {
-            // Hlasitost (cca -2 az 10 dB) -> 0..1; ridi velikost mikrofonu na klavesnici.
-            keyboard?.voiceLevel = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
-        }
-
-        override fun onBufferReceived(buffer: ByteArray?) {}
-        override fun onEndOfSpeech() {}
-        override fun onEvent(eventType: Int, params: Bundle?) {}
-
-        override fun onPartialResults(partialResults: Bundle?) {
-            if (!dictating || voicePaused) return
-            val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
-            if (text.isBlank()) return
-            dictationText = text
-            if (learningPhrase) {
-                showVoiceStatus(text) // spoustec povelu se do textu nevklada
-                return
-            }
-            currentInputConnection?.setComposingText(dictated(text), 1)
-        }
-
-        override fun onResults(results: Bundle?) {
-            if (!dictating || voicePaused) return
-            val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                ?.takeIf { it.isNotBlank() } ?: dictationText
-            val ic = currentInputConnection
-            busyRetried = false
-            if (learningPhrase) {
-                finishLearn(text)
-                return
-            }
-            if (text.isBlank() || ic == null) {
-                ic?.finishComposingText()
-                if (voiceSession && ic != null) {
-                    pauseSession()
-                    return
-                }
-                voiceSession = false
-                endDictation()
-                showVoiceStatus(getString(R.string.voice_nothing), 1500)
-                return
-            }
-            voicePrefs.edit().putInt("backend", backendIndex).apply() // tahle sluzba funguje
-            if (commitDictation(ic, text)) voiceSession = false
-            if (voiceSession) {
-                pauseSession()
-                return
-            }
-            endDictation()
-            voiceStatus = false
-            updateShift()
-            scheduleSuggestions()
-        }
-
-        override fun onError(error: Int) {
-            if (!dictating || voicePaused) return
-            if (learningPhrase) {
-                if (dictationText.isNotBlank()) {
-                    finishLearn(dictationText)
-                    return
-                }
-                learningPhrase = false
-            }
-            val ic = currentInputConnection
-            if (dictationText.isNotBlank() && ic != null) {
-                // Castecny prepis nezahazovat.
-                if (commitDictation(ic, dictationText)) voiceSession = false
-                if (voiceSession) {
-                    pauseSession()
-                    return
-                }
-                endDictation()
-                voiceStatus = false
-                updateShift()
-                scheduleSuggestions()
-                return
-            }
-            val quiet = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
-            if (quiet && voiceSession) {
-                ic?.finishComposingText()
-                pauseSession()
-                return
-            }
-            if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && voiceSession && !busyRetried) {
-                busyRetried = true
-                handler.postDelayed({ if (dictating && voiceSession && !voicePaused) continueSession() }, 300)
-                return
-            }
-            val permission = error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
-            val backends = voiceBackends().size
-            backendAttempts++
-            if (!quiet && !permission && backendAttempts < backends) {
-                // Tahle sluzba nefunguje (napr. nema cestinu): zkusit dalsi.
-                backendIndex = (backendIndex + 1) % backends
-                if (voiceSession) {
-                    showVoiceStatus(getString(R.string.voice_preparing))
-                    if (startListening()) return
-                } else {
-                    ic?.finishComposingText()
-                    endDictation(allowSend = false)
-                    showVoiceStatus(getString(R.string.voice_retry), 3000)
-                    return
-                }
-            }
-            voiceSession = false
-            ic?.finishComposingText()
-            // Po chybe se nic samo neodesle (posledni veta by chybela).
-            endDictation(allowSend = quiet)
-            if (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) {
-                // Chybi offline model jazyka: zkusi se stahnout, nebo se otevre nastaveni telefonu.
-                showVoiceStatus(voiceErrorText(error), 2500)
-                offerSpeechModel()
-                return
-            }
-            showVoiceStatus(voiceErrorText(error), 3500)
-        }
-    }
+    internal val recognitionListener = buildRecognitionListener()
 
     /** Nabidka nad klavesou: rychla (drzeni ?123) nebo makra. */
-    override fun onMenuAction(kind: Int, index: Int) {
-        if (kind == KeyboardView.MENU_KIND_MACRO) {
-            // Nabidka muze byt oriznuta shora (malo mista): polozky se pocitaji od konce.
-            val fromEnd = index - (keyboardMenuSize() - 1)
-            val macroIndex = macroMenu.size + fromEnd
-            if (fromEnd == 0) openScreen(MacrosActivity::class.java)
-            else macroMenu.getOrNull(macroIndex)?.let { insertMacro(it) }
-            return
-        }
-        if (kind == KeyboardView.MENU_KIND_UNDO) {
-            performUndo()
-            return
-        }
-        when (index) {
-            KeyboardView.MENU_CLIPBOARD -> if (clipPanel?.visibility != View.VISIBLE) onClipboardClicked()
-            KeyboardView.MENU_SETTINGS -> {
-                openScreen(SettingsActivity::class.java)
-            }
-        }
-    }
+    override fun onMenuAction(kind: Int, index: Int) = handleMenuAction(kind, index)
 
-    private fun keyboardMenuSize(): Int = keyboard?.lastMenuSize ?: 0
-
-    // ------------------------------------------------------------------ panely
-
-    internal fun showKeyboard() {
-        val wasHidden = keyboard?.visibility != View.VISIBLE
-        keyboard?.visibility = View.VISIBLE
-        if (wasHidden) keyboard?.reveal()
-        emojiPanel?.visibility = View.GONE
-        clipPanel?.visibility = View.GONE
-        cmdPanel?.visibility = View.GONE
-    }
+    internal fun keyboardMenuSize(): Int = keyboard?.lastMenuSize ?: 0
 
     internal fun panelParams() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, keysHeight())
-
-    private fun showEmoji() {
-        val content = content ?: return
-        calmShoal()
-        currentInputConnection?.let {
-            flushSwipeLearning()
-            commitComposing(it)
-        }
-        val panel = emojiPanel ?: EmojiPanel(this, theme, this).also {
-            emojiPanel = it
-            content.addView(it, panelParams())
-        }
-        panel.layoutParams = panelParams()
-        panel.open()
-        keyboard?.visibility = View.GONE
-        clipPanel?.visibility = View.GONE
-        panel.visibility = View.VISIBLE
-        panel.reveal()
-    }
 
     /** Mikrofon v liste: klepnutim se spusti diktovani stejne jako podrzenim Enteru. */
     override fun onVoiceClicked() {
@@ -1407,84 +745,16 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         onVoiceStart()
     }
 
-    override fun onClipboardClicked() {
-        val content = content ?: return
-        if (clipPanel?.visibility == View.VISIBLE) {
-            showKeyboard()
-            return
-        }
-        // Je-li neco oznaceneho, tlacitko schranky to zkopiruje; panel se otevira jen bez vyberu.
-        if (copySelection()) return
-        calmShoal()
-        currentInputConnection?.let {
-            flushSwipeLearning()
-            commitComposing(it)
-        }
-        val panel = clipPanel ?: ClipboardPanel(this, theme, this).also {
-            clipPanel = it
-            content.addView(it, panelParams())
-        }
-        captureClipboard(changed = false)
-        panel.layoutParams = panelParams()
-        panel.refresh()
-        keyboard?.visibility = View.GONE
-        emojiPanel?.visibility = View.GONE
-        panel.visibility = View.VISIBLE
-        panel.reveal()
-    }
-
-    /** Zkopiruje oznaceny text do schranky; false = nic oznaceneho (nebo pole pro heslo). */
-    private fun copySelection(): Boolean {
-        if (passwordField) return false
-        val selected = currentInputConnection?.getSelectedText(0)
-        if (selected.isNullOrEmpty()) return false
-        val manager = clipboard ?: return false
-        manager.setPrimaryClip(android.content.ClipData.newPlainText("", selected.toString()))
-        keyboard?.showCopiedNotice()
-        return true
-    }
+    override fun onClipboardClicked() = handleClipboardClicked()
 
     override fun onPanelBack() = showKeyboard()
 
-    override fun onPanelBackspace() {
-        onPressFeedback(keyboardSpaceKey)
-        backspace()
-    }
+    override fun onPanelBackspace() = handlePanelBackspace()
 
-    override fun onEmojiPicked(emoji: String) {
-        onPressFeedback(keyboardSpaceKey)
-        currentInputConnection?.commitText(emoji, 1)
-        RustBridge.emojiUsed(emoji)
-    }
+    override fun onEmojiPicked(emoji: String) = handleEmojiPicked(emoji)
 
     /** Chytra akce k zkopirovanemu textu: telefon do kontaktu, odkaz ke sdileni, e-mail k napsani. */
-    override fun onClipAction(text: String) {
-        val t = ClipOffer.clean(text)
-        val intent = when (ClipOffer.kind(text)) {
-            ClipOffer.Kind.PHONE -> Intent(android.provider.ContactsContract.Intents.Insert.ACTION).apply {
-                type = android.provider.ContactsContract.RawContacts.CONTENT_TYPE
-                putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, t)
-            }
-            ClipOffer.Kind.LINK -> Intent.createChooser(
-                Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, t)
-                },
-                getString(R.string.clip_share_title),
-            )
-            ClipOffer.Kind.EMAIL -> Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:$t"))
-            else -> return
-        }
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        clipOffer = null
-        bar?.setOffer(null)
-        scheduleSuggestions()
-        try {
-            startActivity(intent)
-        } catch (_: Throwable) {
-            // aplikace pro tuto akci v telefonu neni
-        }
-    }
+    override fun onClipAction(text: String) = handleClipAction(text)
 
     /** Klepnuti na vysledek: vlozi ho za vyraz, jen kdyz u kurzoru porad stoji ten, ke kteremu patri. */
     override fun onCalcPicked() {
@@ -1509,122 +779,17 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("", result))
     }
 
-    override fun onClipPaste(text: String) {
-        clipOffer = null
-        bar?.setOffer(null)
-        val ic = currentInputConnection ?: return
-        flushSwipeLearning()
-        commitComposing(ic)
-        ic.commitText(text, 1)
-        autoSpace = false
-        showKeyboard()
-        updateShift()
-        scheduleSuggestions()
-    }
+    override fun onClipPaste(text: String) = handleClipPaste(text)
 
     // ------------------------------------------------------------------ hledani emoji
 
-    override fun onEmojiSearch() {
-        beginSearch(add = false, edit = false, target = null, initial = "")
-        setShift(KeyboardView.SHIFT_OFF)
-    }
+    override fun onEmojiSearch() = handleEmojiSearch()
 
     /** Tlacitko "+" v liste: prida slovo u kurzoru (nebo rozepsane) do osobniho slovniku, jinak necha slovo napsat. */
-    override fun onAddWordClicked() {
-        // V polich pro hesla a bez uceni se z textu nic nebere.
-        if (noLearning) return
-        onPressFeedback(keyboardSpaceKey)
-        bar?.spinPlus()
-        val beforeText = currentInputConnection?.getTextBeforeCursor(48, 0)?.toString() ?: ""
-        var word = if (composing.isNotEmpty()) composing.toString() else RustBridge.lastWord(beforeText)
-        // Kurzor uprostred slova: pridava se cele slovo (i cast za kurzorem).
-        if (composing.isEmpty() && word.isNotBlank() && beforeText.isNotEmpty() && beforeText.last().let { it.isLetter() || it == '\'' }) {
-            val after = currentInputConnection?.getTextAfterCursor(48, 0)?.toString() ?: ""
-            word += after.takeWhile { it.isLetter() || it == '\'' }
-        }
-        if (word.isNotBlank()) {
-            showAddWordResult(RustBridge.addUserWord(word), word)
-        } else {
-            beginSearch(add = true, edit = false, target = null, initial = "")
-        }
-    }
+    override fun onAddWordClicked() = handleAddWordClicked()
 
     override fun onSearchResultPicked(emoji: String) = onEmojiPicked(emoji)
 
     override fun onSearchClosed() = closeSearch(true)
 
-    /**
-     * Zaznamena zkopirovany text do historie. Bezi jen na udalost systemu (zadny polling).
-     * Citlive polozky (EXTRA_IS_SENSITIVE) a text, ktery vypada jako heslo, se neukladaji
-     * (kontrolu hesla dela Rust). Nic se nikam neodesila.
-     */
-    /** `changed` = vola system pri zkopirovani; jinak dobirani pri zobrazeni, jen kdyz je ve schrance neco noveho. */
-    /** Dvojite silne zabrneni: citliva informace ve schrance (plati i pri vypnute vibraci klaves). */
-    private fun vibrateTwice() {
-        try {
-            val v = vibrator ?: deviceVibrator(this) ?: return
-            v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 90, 110, 90), intArrayOf(0, 255, 0, 255), -1))
-        } catch (_: Throwable) {
-            // bez vibrace
-        }
-    }
-
-    /** Citlivy text se nikam neuklada; jen se na chvili (jen v pameti) nabidne k vlozeni v liste, zakryty teckami. */
-    private fun offerSensitive(text: String?) {
-        if (text == null || !ClipOffer.usable(text)) return
-        clipOffer = text
-        clipOfferSensitive = true
-        clipOfferAt = SystemClock.uptimeMillis()
-        scheduleSuggestions()
-    }
-
-    private fun captureClipboard(changed: Boolean = true) {
-        if (!settings.clipboardEnabled) return
-        try {
-            val clip = clipboard?.primaryClip ?: return
-            if (clip.itemCount == 0) return
-            val extras = clip.description?.extras
-            val stamp = clip.description?.timestamp ?: 0L
-            if (extras != null && extras.getBoolean("android.content.extra.IS_SENSITIVE", false)) {
-                // Citliva polozka se nikam neuklada; uzivatel se to dozvi z hlasky na klavesnici.
-                if (changed || (stamp != 0L && stamp != lastSensitiveStamp && System.currentTimeMillis() - stamp < 120_000L)) {
-                    lastSensitiveStamp = stamp
-                    val secret = clip.getItemAt(0)?.text?.toString()
-                    handler.post {
-                        keyboard?.showSensitiveNotice()
-                        vibrateTwice()
-                        offerSensitive(secret)
-                    }
-                }
-                return
-            }
-            if (!changed && stamp != 0L && stamp == lastClipStamp) return
-            lastClipStamp = stamp
-            // Nektere aplikace davaji odkaz do schranky jako adresu, ne jako text.
-            val item = clip.getItemAt(0) ?: return
-            val text = item.text?.toString()
-                ?: item.uri?.takeIf { it.scheme == "http" || it.scheme == "https" }?.toString() ?: return
-            // Bez casoveho razitka se zdrojem noveho textu stava jiny text nez posledne zachyceny.
-            if (!changed && stamp == 0L && text == lastClipText) return
-            lastClipText = text
-            // Co jadro nevzalo (heslo, kod), se nenabizi; jinak se text nabidne k vlozeni primo v liste.
-            val fresh = changed || stamp == 0L || System.currentTimeMillis() - stamp < 120_000L
-            val stored = RustBridge.clipAdd(text)
-            if (stored && ClipOffer.usable(text) && fresh) {
-                clipOffer = text
-                clipOfferSensitive = false
-                clipOfferAt = SystemClock.uptimeMillis()
-                handler.post { scheduleSuggestions() }
-            } else if (!stored && fresh && text.isNotBlank()) {
-                // Text vypada jako heslo nebo kod: jadro ho nevzalo, klavesnice to rekne.
-                handler.post {
-                    keyboard?.showSensitiveNotice()
-                    vibrateTwice()
-                    offerSensitive(text)
-                }
-            }
-        } catch (_: Throwable) {
-            // Schranka nemusi byt dostupna (klavesnice neni aktivni) - ignorovat.
-        }
-    }
 }

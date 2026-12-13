@@ -1,5 +1,5 @@
 //! Gesta a drobna editacni logika: smazani slova, posun kurzoru, Caps, schovani klavesnice,
-//! zmena vysky (pinch), stav Shiftu, automaticka velka pismena, dvojita mezera -> tecka.
+//! stav Shiftu, automaticka velka pismena, dvojita mezera -> tecka.
 //! Delky vracene pro InputConnection jsou v UTF-16 jednotkach (tak pocita Android).
 
 use crate::layout::{KIND_BACKSPACE, KIND_SPACE};
@@ -118,16 +118,6 @@ pub fn double_space_period(before: &str) -> bool {
     matches!((it.next(), it.next()), (Some(' '), Some(c)) if c.is_alphanumeric() || matches!(c, ')' | ']' | '"' | '%'))
 }
 
-/// Pinch: zmeni vysku klavesnice (procenta obrazovky i vysku klavesy) v povolenych mezich.
-pub fn apply_pinch(s: &mut Settings, scale: f32) {
-    if !s.gesture_pinch_resize || !scale.is_finite() || scale <= 0.0 {
-        return;
-    }
-    let scale = scale.clamp(0.5, 2.0);
-    s.keyboard_height_percent = ((s.keyboard_height_percent as f32 * scale).round() as u32).clamp(30, 50);
-    s.key_height_dp = ((s.key_height_dp as f32 * scale).round() as u32).clamp(48, 72);
-}
-
 /// Posledni slovo pred kurzorem (pro bigramovou predikci). Prazdne, kdyz pred kurzorem
 /// neni slovo nebo je mezi nim a kurzorem konec vety.
 pub fn last_word(before: &str) -> &str {
@@ -219,13 +209,10 @@ mod tests {
         off.gesture_space_cursor = false;
         off.gesture_swipe_up_caps = false;
         off.gesture_swipe_down_hide = false;
-        off.gesture_pinch_resize = false;
         assert_eq!(classify(KIND_BACKSPACE, -150.0, 0.0, 150.0, 140.0, 150.0, &off), ACTION_NONE);
         assert_eq!(classify(KIND_SPACE, -300.0, 0.0, 120.0, 140.0, 150.0, &off), ACTION_NONE);
         assert_eq!(classify(KIND_CHAR, 0.0, -450.0, 150.0, 140.0, 150.0, &off), ACTION_NONE);
         assert_eq!(classify(KIND_CHAR, 0.0, 450.0, 150.0, 140.0, 150.0, &off), ACTION_NONE);
-        apply_pinch(&mut off, 1.3);
-        assert_eq!(off.keyboard_height_percent, 38);
     }
 
     #[test]
@@ -273,18 +260,6 @@ mod tests {
         assert!(!double_space_period("Ahoj. "));
         assert!(!double_space_period(" "));
         assert!(!double_space_period("Ahoj"));
-    }
-
-    #[test]
-    fn pinch_scales_within_limits() {
-        let mut st = s();
-        apply_pinch(&mut st, 1.2);
-        assert_eq!(st.keyboard_height_percent, 46);
-        assert_eq!(st.key_height_dp, 67);
-        apply_pinch(&mut st, 5.0);
-        assert_eq!((st.keyboard_height_percent, st.key_height_dp), (50, 72));
-        apply_pinch(&mut st, 0.1);
-        assert_eq!((st.keyboard_height_percent, st.key_height_dp), (30, 48));
     }
 
     #[test]
