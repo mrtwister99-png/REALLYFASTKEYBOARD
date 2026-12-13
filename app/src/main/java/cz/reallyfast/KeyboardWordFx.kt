@@ -22,7 +22,6 @@ import cz.reallyfast.KeyboardView.Companion.GLITCH_ON_MS
 import cz.reallyfast.KeyboardView.Companion.GLITCH_PERIOD_MS
 import cz.reallyfast.KeyboardView.Companion.GLITCH_SLOTS
 import cz.reallyfast.KeyboardView.Companion.GLOW_MAX_LETTERS
-import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
 import cz.reallyfast.KeyboardView.Companion.baseCode
 import kotlin.math.max
 import kotlin.math.min
@@ -127,7 +126,7 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
 }
 
 /** Pseudonahodne cislo 0..1 z (zrno, index, sul); bez alokace a bez stavu (stejne zrno = stejne hodnoty). */
-internal fun KeyboardView.sparkRand(seed: Int, i: Int, salt: Int): Float {
+internal fun sparkRand(seed: Int, i: Int, salt: Int): Float {
     var h = seed * 374761393 + i * 668265263 + salt * 2147483647
     h = (h xor (h ushr 13)) * 1274126177
     h = h xor (h ushr 16)

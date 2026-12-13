@@ -124,7 +124,7 @@ internal fun KeyboardView.updateMotion(k: Key, now: Long) {
 }
 
 /** Posun (a pri zamacknuti zmenseni) platna pro klavesu `k`. */
-internal fun KeyboardView.applyMotion(canvas: Canvas, k: Key) {
+internal fun applyMotion(canvas: Canvas, k: Key) {
     canvas.translate(0f, -k.liftNow)
     if (k.scaleNow != 1f) canvas.scale(k.scaleNow, k.scaleNow, k.vx + k.vw / 2f, k.y + k.h / 2f)
 }

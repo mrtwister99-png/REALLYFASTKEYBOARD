@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.185.4 – 2026-12-13
+
+Další úklid varování z vývojového prostředí, beze změny chování.
+
 ## 1.185.3 – 2026-12-13
 
 Úklid varování z vývojového prostředí (nepoužité importy a části kódu), beze změny chování.

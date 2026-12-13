@@ -20,7 +20,7 @@ internal class KeyPad(context: Context, private val onChange: (Float, Float) -> 
         preview = true
         swipeAllowed = false
         voiceAllowed = false
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
     private var label = false
     private var x01 = 0.5f

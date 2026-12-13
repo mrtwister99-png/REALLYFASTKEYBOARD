@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Shader
 import cz.reallyfast.KeyboardView.Companion.CUT_BORN_MS
 import cz.reallyfast.KeyboardView.Companion.CUT_FLY_MS
@@ -668,7 +667,7 @@ internal fun KeyboardView.drawCharOutline(canvas: Canvas, x: Float, y: Float, n:
  * odpadnou od rezu (nahoru/dolu kolmo na rez, k tomu tiaz a nahodne natoceni). `q` = 0..1 postup padani. Bez alokace.
  */
 /** Meritko klavesy po rezu: 0 behem letu pulek a prodlevy, pak se klavesa narodi (s malym presahem). */
-internal fun KeyboardView.cutScale(t: Long): Float {
+internal fun cutScale(t: Long): Float {
     if (t < CUT_FLY_MS + CUT_GAP_MS) return 0f
     val q = ((t - CUT_FLY_MS - CUT_GAP_MS) / CUT_BORN_MS.toFloat()).coerceIn(0f, 1f)
     val x = q - 1f

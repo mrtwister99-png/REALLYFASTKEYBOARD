@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
-import android.os.VibratorManager
 import org.json.JSONObject
 
 /** Lucerna. */
@@ -146,7 +145,7 @@ object Lantern {
             st.note = ""
             st.rank = 0
             // Cely vzhled, ktery se zmenil, i ulozene styly (zmena se do nich sama uklada).
-            for (k in now.keys()) if (now.opt(k).toString() != prev.opt(k).toString()) keep(prev, k)
+            for (k in now.keys()) if ("${now.opt(k)}" != "${prev.opt(k)}") keep(prev, k)
             keep(prev, "style_slots")
             step()
         }

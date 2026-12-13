@@ -349,19 +349,19 @@ internal class DemoStageView(
         }
 
     init {
-        group.addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (FIELD_DP * d).toInt()))
-        group.addView(caption, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (CAPTION_DP * d).toInt()))
-        group.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
-        group.addView(keyboard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        addView(intro, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        group.addView(field, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, (FIELD_DP * d).toInt()))
+        group.addView(caption, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, (CAPTION_DP * d).toInt()))
+        group.addView(bar, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, barPx))
+        group.addView(keyboard, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(intro, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         // Spodek je pevne dole: pri zmene velikosti klavesnice se meni jen jeji horni okraj (jako na skutecnem telefonu).
-        addView(group, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        addView(group, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         form.visibility = GONE
-        addView(form, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (190f * d).toInt(), Gravity.TOP).also {
+        addView(form, LayoutParams(LayoutParams.MATCH_PARENT, (190f * d).toInt(), Gravity.TOP).also {
             it.setMargins((18f * d).toInt(), (70f * d).toInt(), (18f * d).toInt(), 0)
         })
-        addView(dot2, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        addView(dot, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        addView(dot2, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(dot, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         background = GradientDrawable().apply {
             setColor(this@DemoStageView.colors.bg)
             cornerRadius = 14f * d
@@ -457,7 +457,7 @@ internal class DemoStageView(
     private fun resetStage(demo: Int) {
         group.removeView(bar)
         bar = newBar()
-        group.addView(bar, 2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
+        group.addView(bar, 2, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, barPx))
         bar.setSuggestions(listOf("", "", ""))
         keyboard.stopDemos()
         hideDemoMore()
@@ -641,7 +641,7 @@ internal class DemoStageView(
             item.textSize = 17f
             item.setTextColor(theme.barText)
             item.text = word
-            col.addView(item, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (MORE_ROW_DP * d).toInt()))
+            col.addView(item, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, (MORE_ROW_DP * d).toInt()))
         }
         val w = maxOf(bar.slotPx(slot - 1), (120f * d).toInt())
         val lp = LayoutParams(w, (MORE_ROW_DP * d).toInt() * moreWords.size)

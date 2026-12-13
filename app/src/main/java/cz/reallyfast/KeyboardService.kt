@@ -12,10 +12,8 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.os.VibratorManager
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -35,6 +33,7 @@ import android.widget.TextView
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * Tomovnice - InputMethodService. Tenka slupka: zivotni cyklus, InputConnection, haptika, zvuk.
@@ -231,7 +230,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         shoal.visibility = View.GONE
         outer.addView(shoal, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, shoal.strip))
         val tip = TextView(this)
-        tip.text = getString(R.string.voice_learn_heading) + "\n" + getString(R.string.voice_learn_tip)
+        tip.text = listOf(getString(R.string.voice_learn_heading), getString(R.string.voice_learn_tip)).joinToString("\n")
         tip.setTextColor(theme.text)
         tip.setBackgroundColor(theme.key)
         tip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -1028,7 +1027,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         val k = scale.coerceIn(0.5f, 2f)
         // Meritko plati pro celou radu (klavesa + mezera), at se klavesnice meni presne tak, jak se hybou prsty.
         val pitch = base[0] + base[1] - 8
-        val keyDp = (Math.round(pitch * k) - base[1] + 8).coerceIn(40, 72)
+        val keyDp = ((pitch * k).roundToInt() - base[1] + 8).coerceIn(40, 72)
         // Zapisuje se jen skutecna zmena (cele dp), ne kazdy pohyb prstu.
         if (RustBridge.settings.json.optInt("key_height_dp", -1) == keyDp) return
         val edit = RustBridge.settings.edit()
@@ -1450,21 +1449,21 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onClipAction(text: String) {
         val t = ClipOffer.clean(text)
         val intent = when (ClipOffer.kind(text)) {
-            ClipOffer.Kind.PHONE -> android.content.Intent(android.provider.ContactsContract.Intents.Insert.ACTION).apply {
+            ClipOffer.Kind.PHONE -> Intent(android.provider.ContactsContract.Intents.Insert.ACTION).apply {
                 type = android.provider.ContactsContract.RawContacts.CONTENT_TYPE
                 putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, t)
             }
-            ClipOffer.Kind.LINK -> android.content.Intent.createChooser(
-                android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            ClipOffer.Kind.LINK -> Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(android.content.Intent.EXTRA_TEXT, t)
+                    putExtra(Intent.EXTRA_TEXT, t)
                 },
                 getString(R.string.clip_share_title),
             )
-            ClipOffer.Kind.EMAIL -> android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + t))
+            ClipOffer.Kind.EMAIL -> Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:$t"))
             else -> return
         }
-        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         clipOffer = null
         bar?.setOffer(null)
         scheduleSuggestions()
@@ -1552,7 +1551,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     private fun vibrateTwice() {
         try {
             val v = vibrator ?: deviceVibrator(this) ?: return
-            v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 90, 110, 90), intArrayOf(0, 255, 0, 255), -1))
+            v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 90, 110, 90), intArrayOf(0, 255, 0, 255), -1))
         } catch (_: Throwable) {
             // bez vibrace
         }

@@ -2,7 +2,6 @@ package cz.reallyfast
 
 import android.graphics.Canvas
 import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
-import cz.reallyfast.KeyboardView.Key
 import org.json.JSONObject
 import kotlin.math.max
 import kotlin.math.min

@@ -5,7 +5,6 @@ import android.graphics.Paint
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
 import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
-import cz.reallyfast.KeyboardView.Companion.T_FAN
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -13,6 +12,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.roundToInt
 
 // Vejir znaku: tah z klavesy na levem (pravem) okraji horni rady po klavesach dovnitr rozvine kolem okraje vejir znaku;
 // pusteni nad znakem ho napise. Jen na vychozich pismenech (v symbolech se nerozvinuje). Kresleni nealokuje.
@@ -48,7 +48,7 @@ internal fun KeyboardView.fanSide(k: Key): Int {
     return if (k.x <= minX + 1f) 1 else if (k.x >= maxX - 1f) -1 else 0
 }
 
-private fun KeyboardView.fanCharsFor(left: Boolean): String {
+private fun fanCharsFor(left: Boolean): String {
     val s = if (left) RustBridge.settings.fanLeft else RustBridge.settings.fanRight
     return s
 }
@@ -110,7 +110,7 @@ internal fun KeyboardView.moveFan(x: Float, y: Float) {
     if (hypot(dx, dy) >= 0.9f * unitW) {
         val a = atan2(dy, dx) / FAN_DEG
         if (a >= FAN_A0 - 25f && a <= FAN_A1 + 25f) {
-            sel = if (n == 1) 0 else Math.round((a - FAN_A0) / (FAN_A1 - FAN_A0) * (n - 1)).coerceIn(0, n - 1)
+            sel = if (n == 1) 0 else ((a - FAN_A0) / (FAN_A1 - FAN_A0) * (n - 1)).roundToInt().coerceIn(0, n - 1)
         }
     }
     if (sel != fanSel) {
@@ -202,7 +202,7 @@ fun KeyboardView.demoFanOpen(left: Boolean) {
     val row = keys.filter { it.kind == KIND_CHAR && abs(it.y - topY) <= 1f }
     val k = (if (left) row.minByOrNull { it.x } else row.maxByOrNull { it.x }) ?: return
     val own = fanCharsFor(left)
-    openFan(k, left, if (own.isEmpty()) (if (left) "+×÷=%" else "()[]&") else own)
+    openFan(k, left, own.ifEmpty { if (left) "+×÷=%" else "()[]&" })
 }
 
 /** Ukazka: zvyrazni znak `i` (prst nad nim); vraci ho, nebo prazdny retezec. */

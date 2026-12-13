@@ -118,7 +118,7 @@ internal fun KeyboardView.loadKeyFont(name: String, weight: Int): Typeface {
 }
 
 /** Kod smeru prechodu: 0 shora, 1 zdola, 2 zleva, 3 zprava. */
-internal fun KeyboardView.gradDirCode(v: String): Int = when (v) {
+private fun gradDirCode(v: String): Int = when (v) {
     "bottom" -> 1
     "left" -> 2
     "right" -> 3
@@ -129,7 +129,7 @@ internal fun KeyboardView.gradDirCode(v: String): Int = when (v) {
  * Prechod vystredeny na nulu (platno se pri kresleni posune na stred klavesy / znaku): prvni barva je tam, odkud
  * prechod zacina (`dir`: 0 shora, 1 zdola, 2 zleva, 3 zprava), `hw` / `hh` jsou pulrozmery.
  */
-internal fun KeyboardView.gradShader(c1: Int, c2: Int, rainbow: Boolean, dir: Int, hw: Float, hh: Float): LinearGradient {
+private fun gradShader(c1: Int, c2: Int, rainbow: Boolean, dir: Int, hw: Float, hh: Float): LinearGradient {
     val x0 = when (dir) { 2 -> -hw; 3 -> hw; else -> 0f }
     val x1 = when (dir) { 2 -> hw; 3 -> -hw; else -> 0f }
     val y0 = when (dir) { 0 -> -hh; 1 -> hh; else -> 0f }
@@ -142,7 +142,7 @@ internal fun KeyboardView.gradShader(c1: Int, c2: Int, rainbow: Boolean, dir: In
  * Systemove pismo dane tloustky (100-900): pojmenovane rodiny (thin, light, regular, medium, bold, black); mezi nimi
  * se tlustsi pismo dokresluje tahem (`weightExtra`), takze se meni i na pristrojich s malo tloustkami.
  */
-internal fun KeyboardView.weightFace(weight: Int): Typeface {
+private fun weightFace(weight: Int): Typeface {
     val family = when {
         weight <= 150 -> "sans-serif-thin"
         weight <= 350 -> "sans-serif-light"
@@ -155,7 +155,7 @@ internal fun KeyboardView.weightFace(weight: Int): Typeface {
 }
 
 /** Dokresleni tahem (podil velikosti znaku) pro tloustky nad 500. */
-internal fun KeyboardView.weightExtra(weight: Int): Float = if (weight <= 500) 0f else (weight - 500) / 400f * 0.05f
+private fun weightExtra(weight: Int): Float = if (weight <= 500) 0f else (weight - 500) / 400f * 0.05f
 
 internal fun KeyboardView.applyAppearance() {
     prepareMenuMasks()
@@ -372,14 +372,14 @@ internal fun KeyboardView.fillMissingFirstColors() {
 }
 
 /** Barva cary jako RGB; 0 = nenastavena. Cista cerna se proto vraci jako 1 (okem stejna). */
-internal fun KeyboardView.trailRgb(hex: String): Int {
+private fun trailRgb(hex: String): Int {
     val color = Theme.parse(hex, 0)
     if (color == 0) return 0
     return max(1, color and 0x00FFFFFF)
 }
 
 /** Vzdalenost dvou barev v RGB (0..441). */
-internal fun KeyboardView.colorDistance(a: Int, b: Int): Float {
+private fun colorDistance(a: Int, b: Int): Float {
     val dr = (Color.red(a) - Color.red(b)).toFloat()
     val dg = (Color.green(a) - Color.green(b)).toFloat()
     val db = (Color.blue(a) - Color.blue(b)).toFloat()
