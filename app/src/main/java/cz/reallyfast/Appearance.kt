@@ -765,6 +765,7 @@ repeat(def.levels.size) {
      * (I zelenosedou, II oranzovosedou, III cervenosedou) do barvy karty.
      */
     private fun categoryIcon(titleRes: Int): Int = when (titleRes) {
+        R.string.cat_fast -> R.drawable.ic_zakladni_nastaveni
         R.string.cat_layout -> R.drawable.ic_velikost_pozice
         R.string.cat_colors -> R.drawable.ic_barvy
         R.string.cat_tap_anim -> R.drawable.ic_po_klepnuti

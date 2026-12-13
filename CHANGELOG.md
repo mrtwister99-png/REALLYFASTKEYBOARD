@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.189 – 2026-12-13
+
+Nové zvuky výstřelu a nabití v úvodu, ikonka u kategorie Základní a doplněné údaje o původu ikon a zvuků.
+
 ## 1.188 – 2026-12-13
 
 Kategorie ve Vzhledu a tlačítka zálohy mají ikonky, obrázky maker piky, kříže a lebka jsou ve stejném stylu jako srdce a čtyřlístek má oddělené lístky.

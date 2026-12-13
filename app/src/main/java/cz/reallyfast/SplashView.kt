@@ -23,8 +23,8 @@ private const val RELOAD_AT_MS = 2700L
 /** Predpazbi: zacatek a konec pohybu dozadu a zpet (podle zvuku nabiti). */
 private const val PUMP_BACK_FROM_MS = 170L
 private const val PUMP_BACK_TO_MS = 360L
-private const val PUMP_FWD_FROM_MS = 520L
-private const val PUMP_FWD_TO_MS = 810L
+private const val PUMP_FWD_FROM_MS = 380L
+private const val PUMP_FWD_TO_MS = 580L
 /** Klepani na klavesy pazby: prvni klepnuti, odstup a delka kruhu. */
 private const val FIRST_TAP_MS = 3650L
 private const val TAP_STEP_MS = 170L

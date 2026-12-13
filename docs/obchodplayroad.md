@@ -1,10 +1,10 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **13. 12. 2026**, verze **1.187** (`versionCode` 218). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **13. 12. 2026**, verze **1.189** (`versionCode` 220). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
-Technicky je aplikace skoro připravená. Vydání teď brání hlavně **zvuky výstřelu a nabití a několik souborů bez jasné licence**; před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
+Technicky je aplikace skoro připravená. Vydání teď brání hlavně **několik souborů bez doložené licence**; před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
 
 ## 1. Co už je hotové (ověřeno)
 
@@ -27,9 +27,10 @@ Technicky je aplikace skoro připravená. Vydání teď brání hlavně **zvuky 
 
 Podrobnosti v [licence.md](licence.md).
 
-- [ ] **`raw/strela.mp3` a `raw/nabiti.mp3`** – stažené z myinstants.com. Podmínky webu dávají jen osobní nekomerční použití stránek a práva k nahrávkám uživatelů nepřevádějí, takže **je v aplikaci použít nejde**. Nahradit zvukem s jasnou licencí (CC0 nebo komerční), např. z freesound.org (filtr CC0), pixabay.com nebo mixkit.co, a uložit si odkaz a licenci. Nebo nahrát vlastní.
+- [ ] **`raw/strela.mp3` a `raw/nabiti.mp3`** – vyměněné za nahrávky z knihoven zvuků (1.189). **Doplnit do [licence.md](licence.md) přesný odkaz a licenci** každé z nich; na freesound.org pozor, licence se liší nahrávku od nahrávky (CC0 je v pořádku, CC BY chce uvést autora, **CC BY-NC komerčně použít nejde**).
 - [ ] `raw/save.mp3` – od kamaráda: vyžádat souhlas písemně.
-- [ ] `drawable-nodpi/guest.png` a ikony `ic_*.png` – zapsat, odkud jsou a za jakých podmínek.
+- [ ] `drawable-nodpi/guest.png` – zapsat, odkud je a za jakých podmínek.
+- [x] Ikony `ic_*.png` – vytvořil autor s pomocí AI a upravil je; u použitého AI nástroje ověřit, že výstupy smí být použité komerčně.
 - [ ] Písma **Matcha Block** a **Super Bopstar** – potvrzení autora, že smí být přibalená v aplikaci, jinak je vyřadit.
 - [ ] Písma **Vectroid** a **You're Gone** – ověřit licenci (údaje v souborech nesedí s naší tabulkou).
 
@@ -111,7 +112,7 @@ Výsledek: `app/build/outputs/bundle/release/app-release.aab`.
 
 ## 7. Doporučené pořadí
 
-1. Zvuky a licence (2.1), licence v *O aplikaci* (2.2), rozhodnutí o příspěvcích (2.3).
+1. Licence a odkazy na zdroje (2.1), licence v *O aplikaci* (2.2), rozhodnutí o příspěvcích (2.3).
 2. Zkouška na telefonech (2.4).
 3. Účet, ověření, sestavení `.aab`.
 4. Grafika, snímky a texty stránky.

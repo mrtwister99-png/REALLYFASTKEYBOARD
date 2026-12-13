@@ -38,9 +38,10 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | `drawable-nodpi/maskot.png` | autorova vlastní tvorba |
 | ikona aplikace, `branding/` | logo dodané autorem aplikace |
 | `drawable-nodpi/face_*.png` (obrázky maker) | nakreslené pro tuto aplikaci |
-| `ic_barvy`, `ic_velikost_pozice`, `ic_po_klepnuti`, `ic_konfigurace_klavesnice`, `ic_waiting`, `ic_ulozit_export`, `ic_obnovit_import` | dodal autor aplikace (doplnit, čím byly vytvořeny) |
+| ikony `drawable-nodpi/ic_*.png` | vytvořil autor aplikace s pomocí AI a sám je upravoval (např. přesýpací hodiny graficky dopracoval) |
 | `raw/save.mp3` | od autorova kamaráda (doporučeno mít souhlas písemně) |
-| `raw/strela.mp3`, `raw/nabiti.mp3` (zvuky úvodu) | stažené z myinstants.com (soundboard „Shotgun READ THE DESCRIPTION“, nahrál Meme_soundssz); podmínky webu povolují jen osobní nekomerční použití a práva k nahrávce nepřevádějí, **před vydáním do obchodu nahradit** zvukem s jasnou licencí |
+| `raw/strela.mp3` (výstřel v úvodu) | stažené autorem z knihovny zvuků; v souboru je uvedeno „filmmakersmanual shotgun firing 1“, stejný autor (FilmmakersManual, Freesound) má výstřely na pixabay.com pod Pixabay Content License (volné i komerčně). **Doplnit přesný odkaz** na staženou nahrávku |
+| `raw/nabiti.mp3` (nabití v úvodu) | stažené autorem z pixabay.com / freesound.org; **doplnit přesný odkaz a licenci** nahrávky |
 | `drawable-nodpi/splash_gun.png`, `splash_pump.png`, `logo_nazev.png` | z loga dodaného autorem aplikace (brokovnice rozdělená na tělo a předpažbí pro úvod) |
 
 ## Ještě ověřit před vydáním do obchodu
@@ -48,6 +49,5 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | Soubory | Co zjistit |
 |---|---|
 | `drawable-nodpi/guest.png` | odkud je a zda ho lze použít |
-| ikony `ic_*.png` | kdo je vytvořil (vlastní tvorba, generátor, stažené) a za jakých podmínek |
 | Matcha Block, Super Bopstar | písemné potvrzení autora, že písmo smí být přibalené v aplikaci |
 | Vectroid, You're Gone | údaje uvnitř souborů neříkají totéž co tabulka výše (Vectroid: „All rights reserved“, You're Gone: „freeware, read attached text file“); stáhnout znovu z <https://typodermicfonts.com> nebo od autora a uložit k nim text licence |
