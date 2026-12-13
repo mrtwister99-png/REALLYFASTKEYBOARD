@@ -13,6 +13,13 @@ import android.widget.TextView
 /** O aplikaci: nazev, strucny popis, soukromi a verze jadra. */
 class AboutActivity : SubScreen() {
     private var tally: TextView? = null
+    /** Prave bezici zkusebni reklama (kvuli zavreni s obrazovkou). */
+    internal var trialAd: android.app.Dialog? = null
+
+    override fun onDestroy() {
+        trialAd?.dismiss()
+        super.onDestroy()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,6 +83,9 @@ class AboutActivity : SubScreen() {
         val info = label(coreInfo(), 12f, dim)
         info.setPadding(dp(6f), dp(16f), dp(6f), 0)
         container.addView(info, rowParams())
+        // Misto pod "?", aby neprekryvalo posledni radek.
+        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
+        addHelpButton(getString(R.string.support_open)) { showSupport() }
     }
 
     /** Stav jadra slozeny z JSON podle jazyka rozhrani. */

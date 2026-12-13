@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.179 – 2026-12-13
+
+V O aplikaci přibylo „?“ s poděkováním a oknem na dobrovolnou podporu; příspěvek i reklama jsou zatím jen nanečisto.
+
 ## 1.178 – 2026-12-13
 
 Po zkopírování označeného textu tlačítkem schránky proběhne v mezerníku „Zkopírováno“ a strany klávesnice krátce zeleně zazáří.
