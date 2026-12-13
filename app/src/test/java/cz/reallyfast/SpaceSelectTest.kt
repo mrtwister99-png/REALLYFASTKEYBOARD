@@ -49,4 +49,19 @@ class SpaceSelectTest {
         assertEquals(1, selectDirection(0.8f, -1))
         assertTrue(selectDelay(3f) < selectDelay(0.7f))
     }
+
+    @Test
+    fun vertical_movement_selects_by_lines() {
+        assertTrue(selectVertical(0.1f, 0.4f, false))
+        assertTrue(selectVertical(0f, -0.4f, false))
+        assertFalse(selectVertical(1f, 0.4f, false))
+        assertFalse(selectVertical(0f, 0.1f, true))
+        assertTrue(selectVertical(0.3f, 0.25f, true))
+        assertFalse(selectVertical(2f, 0.4f, true))
+        assertEquals(1, lineDirection(0.4f, 0))
+        assertEquals(-1, lineDirection(-0.4f, 0))
+        assertEquals(1, lineDirection(0.25f, 1))
+        assertEquals(0, lineDirection(0.25f, 0))
+        assertTrue(lineDelay(1f) < lineDelay(0.35f))
+    }
 }

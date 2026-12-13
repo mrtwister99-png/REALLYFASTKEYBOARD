@@ -18,7 +18,12 @@ internal class SpaceSelecting(
     val base: Int,
 ) {
     var direction = 0
-    var offset = 0f
+    var offsetX = 0f
+    var offsetY = 0f
+    /** Oznacuje se po radcich (nahoru / dolu), ne po slovech. */
+    var vertical = false
+    /** Po radcich se hybalo: pred dalsim slovem se konec vyberu precte z editoru. */
+    var lineMoved = false
 }
 
 private fun KeyboardService.captureSelection(ic: InputConnection): SpaceSelecting {
@@ -35,11 +40,16 @@ private fun KeyboardService.captureSelection(ic: InputConnection): SpaceSelectin
     return SpaceSelecting(inputSerial, words, start - before.length)
 }
 
-/** Prst se po podrzeni mezerniku posunul: `offset` = vychyleni od mista drzeni v sirkach klavesy. */
-internal fun KeyboardService.moveSpaceSelect(offset: Float) {
+/**
+ * Prst se po podrzeni mezerniku posunul: `x` = vychyleni od mista drzeni v sirkach klavesy, `y` ve vyskach rady.
+ * Do stran se oznacuje po slovech, nahoru a dolu po radcich.
+ */
+internal fun KeyboardService.moveSpaceSelect(x: Float, y: Float) {
     if (searchMode || dictating) return
     var s = selecting?.takeIf { it.serial == inputSerial }
-    val direction = selectDirection(offset, s?.direction ?: 0)
+    val vertical = selectVertical(x, y, s?.vertical ?: false)
+    val current = if (s != null && s.vertical == vertical) s.direction else 0
+    val direction = if (vertical) lineDirection(y, current) else selectDirection(x, current)
     if (s == null) {
         if (direction == 0) return
         val ic = currentInputConnection ?: return
@@ -51,32 +61,45 @@ internal fun KeyboardService.moveSpaceSelect(offset: Float) {
         s = captureSelection(ic)
         selecting = s
     }
-    s.offset = offset
-    if (direction == s.direction) return
+    s.offsetX = x
+    s.offsetY = y
+    if (direction == s.direction && vertical == s.vertical) return
     s.direction = direction
+    s.vertical = vertical
     handler.removeCallbacks(selectTick)
     if (direction == 0) return
-    // Prvni slovo hned; druhe az po delsi chvili, aby slo oznacit jen jedno.
+    // Prvni krok hned; druhy az po delsi chvili, aby slo oznacit jen jedno slovo nebo radek.
     stepSpaceSelect(s)
-    handler.postDelayed(selectTick, maxOf(selectDelay(offset), SELECT_FIRST_MS))
+    handler.postDelayed(selectTick, maxOf(stepDelay(s), SELECT_FIRST_MS))
 }
 
-private const val SELECT_FIRST_MS = 380L
+private const val SELECT_FIRST_MS = 420L
+
+private fun stepDelay(s: SpaceSelecting): Long = if (s.vertical) lineDelay(s.offsetY) else selectDelay(s.offsetX)
 
 internal fun KeyboardService.tickSpaceSelect() {
     val s = selecting ?: return
     if (s.serial != inputSerial || s.direction == 0) return
     stepSpaceSelect(s)
-    handler.postDelayed(selectTick, selectDelay(s.offset))
+    handler.postDelayed(selectTick, stepDelay(s))
 }
 
 private fun KeyboardService.stepSpaceSelect(s: SpaceSelecting) {
     val ic = currentInputConnection ?: return
     val words = s.words
-    if (words == null) {
-        val code = if (s.direction < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
-        shiftArrow(ic, code)
-    } else if (words.step(s.direction > 0)) {
+    val forward = s.direction > 0
+    if (words != null && s.lineMoved) {
+        ic.getExtractedText(ExtractedTextRequest(), 0)?.let { words.moveTo(it.startOffset + it.selectionEnd - s.base) }
+        s.lineMoved = false
+    }
+    if (s.vertical) {
+        // Na kraji textu se sipka neposila: pole by ji nemuselo zpracovat a presunulo by se jinam.
+        if (words != null && words.atLimit(forward)) return
+        shiftArrow(ic, if (forward) KeyEvent.KEYCODE_DPAD_DOWN else KeyEvent.KEYCODE_DPAD_UP)
+        s.lineMoved = true
+    } else if (words == null) {
+        shiftArrow(ic, if (forward) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
+    } else if (words.step(forward)) {
         ic.setSelection(s.base + words.anchor, s.base + words.focus)
     }
 }

@@ -160,7 +160,7 @@ class KeyboardView(context: Context) : View(context) {
         fun onCursorSteps(steps: Int)
         fun onSpaceLongPress()
         /** Po podrzeni mezerniku: vychyleni prstu od mista drzeni v sirkach klavesy (oznacovani textu). */
-        fun onSelectMove(offset: Float) {}
+        fun onSelectMove(x: Float, y: Float) {}
         fun onSelectEnd() {}
         /** Pinch zacal: nasleduji prubezne zmeny meritka od vychozi velikosti klavesnice. */
         fun onPinchStart() {}
@@ -272,6 +272,10 @@ class KeyboardView(context: Context) : View(context) {
         internal const val LOCK_ON = 0xFFFFA726.toInt()
         internal const val COPIED_GREEN = 0xFF22C55E.toInt()
         internal const val COPIED_MS = 2600L
+        /** Jedno bliknuti po pridani slova (rozsviceni a zhasnuti); probehnou dve po sobe. */
+        internal const val SAVED_BLINK_MS = 650L
+        internal const val SAVED_YELLOW = 0xFFFFD60A.toInt()
+        internal const val SAVED_BLUE = 0xFF2D8CFF.toInt()
 
         const val KIND_MACRO = 8
 
@@ -846,6 +850,11 @@ class KeyboardView(context: Context) : View(context) {
     internal var savedWordTo = 0
     internal var savedBannerStart = 0L
     internal var savedBannerEndedAt = 0L
+    internal var savedGlowStart = 0L
+    internal var savedYellowLeft: LinearGradient? = null
+    internal var savedYellowRight: LinearGradient? = null
+    internal var savedBlueLeft: LinearGradient? = null
+    internal var savedBlueRight: LinearGradient? = null
     /** Hlaska o zkopirovane citlive informaci: zacatek (0 = nic), zare po stranach a oranzovy zamek ve mezerniku. */
     internal var sensitiveStart = 0L
     internal var sensitiveText = ""
@@ -1740,6 +1749,11 @@ class KeyboardView(context: Context) : View(context) {
     internal var longPressFired = false
     internal var cursorMoved = false
     internal var consumedDx = 0f
+    /** Posledni poloha prstu a misto, kde se podrzel mezernik (od nej se meri vychyleni pri oznacovani). */
+    internal var lastX = 0f
+    internal var lastY = 0f
+    internal var holdX = 0f
+    internal var holdY = 0f
     internal var repeatCount = 0
     /** Natahovaci mazani: tazena klavesa, poloha prstu a smer dovnitr klavesnice; `eraseRefused` = v tomto dotyku uz nezkouset. */
     internal var eraseKey: Key? = null
@@ -2063,6 +2077,10 @@ class KeyboardView(context: Context) : View(context) {
         glowRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
         copiedLeft = LinearGradient(0f, 0f, edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
         copiedRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        savedYellowLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_YELLOW, SAVED_YELLOW and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        savedYellowRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_YELLOW, SAVED_YELLOW and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        savedBlueLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_BLUE, SAVED_BLUE and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        savedBlueRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_BLUE, SAVED_BLUE and 0x00FFFFFF, Shader.TileMode.CLAMP)
         reloadLayout()
     }
 
@@ -2243,6 +2261,8 @@ class KeyboardView(context: Context) : View(context) {
         val now = SystemClock.uptimeMillis()
         frameAnimating = false
         frameWake = Long.MAX_VALUE
+        // Az po vynulovani frameAnimating, at se bliknuti po pridani slova prekresluje samo.
+        drawSavedGlow(canvas, SystemClock.uptimeMillis())
         framePaintLive = false
         if (paintEffect) for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0) framePaintLive = true
         val radius = keyRadius

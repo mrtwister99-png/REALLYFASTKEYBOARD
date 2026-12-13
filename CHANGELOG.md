@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.184 – 2026-12-13
+
+Podržený mezerník označuje i po řádcích nahoru a dolů, po přidání slova strany dvakrát bliknou (žlutě a modře), načtený model řeči má tlačítko „Model je načtený“ se zeleným obrysem a upravené ukázky v Hlasu, Slovníku a Psaní.
+
 ## 1.183 – 2026-12-13
 
 Zvětšování a zmenšování klávesnice dvěma prsty funguje plynule (výška kláves 40–72 dp), profily 1–5 mají nové výchozí vzhledy (Default, Amber, Paper, Black&white, No way!) a vypadají jako skutečné klávesy, upravené ukázky v Psaní a Swipe.

@@ -176,7 +176,7 @@
 
     <string name="sec_gestures">Gestures</string>
     <string name="gesture_delete_word">Swipe left from ⌫ deletes a word</string>
-    <string name="gesture_space_cursor">Swiping on space moves the cursor, holding then swiping selects text</string>
+    <string name="gesture_space_cursor">Swiping on space moves the cursor, holding then swiping selects text (also line by line, up and down)</string>
     <string name="gesture_swipe_up_caps">Flick up turns on Caps Lock</string>
     <string name="gesture_swipe_down_hide">Flick down hides the keyboard</string>
     <string name="gesture_pinch_resize">Pinch resizes the keyboard</string>
@@ -519,7 +519,7 @@
     <string name="swipe_help_tab_write">Demo I</string>
     <string name="swipe_help_tab_erase">Demo II</string>
     <string name="swipe_help_tab_space">Demo III</string>
-    <string name="swipe_help_space_intro">Select text with the space bar: hold it until it vibrates, then drag left or right. Words get selected from the cursor in that direction while you hold.</string>
+    <string name="swipe_help_space_intro">Select text with the space bar: hold it still until it vibrates, then drag. Left and right select by words, up and down by lines, while you hold.</string>
     <string name="swipe_help_space_hold">Hold the space bar, then drag left.</string>
     <string name="swipe_help_space_select">Word by word – this selects a whole sentence.</string>
     <string name="swipe_help_space_paragraph">The farther your finger, the faster. This takes the whole paragraph.</string>
@@ -783,7 +783,7 @@
     <string name="waiting_word_hint_color">Hint color of a finished word</string>
     <string name="about_fonts">Fonts: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid and You\'re Gone (Ray Larabie, public domain).</string>
     <string name="voice_help_title">I. How do I start dictating?</string>
-    <string name="voice_help_intro">Want a fully offline keyboard with dictation too? Download a speech model into it. The keyboard then works completely on the phone and no audio leaves it.</string>
+    <string name="voice_help_intro">Want a fully offline keyboard with dictation too? Download a speech model into it. Dictation then works completely on the phone and no audio leaves it.</string>
     <string name="voice_help_notes">Keep in mind:\n\n• It is a free model that understands Czech. It may not be one hundred percent accurate.\n\n• Dictation works like this: you talk and talk, and only when you finish is everything transcribed.</string>
     <string name="voice_help_pick">Choose “Offline model on the phone”.</string>
     <string name="voice_help_mic">The phone asks about the microphone: confirm “While using the app”.</string>

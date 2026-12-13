@@ -607,6 +607,8 @@ fun KeyboardView.stopDemos() {
     glowCount = 0
     flyCount = 0
     spotUntil = 0L
+    savedBannerStart = 0L
+    savedGlowStart = 0L
     previewKey = null
     hideAltsDemo()
     invalidate()

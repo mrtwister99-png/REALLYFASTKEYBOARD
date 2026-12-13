@@ -8,6 +8,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
@@ -50,6 +51,7 @@ class VoiceActivity : SubScreen() {
     private val engineRows = ArrayList<TextView>()
     private var modelStatus: TextView? = null
     private var modelDelete: TextView? = null
+    private var modelLoad: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -168,7 +170,7 @@ class VoiceActivity : SubScreen() {
         hintText(box, getString(R.string.voice_model_steps))
         buttonRow(box, getString(R.string.voice_model_get_base), accent) { browse(SpeechModel.URL_BASE) }
         buttonRow(box, getString(R.string.voice_model_get_small), accent) { browse(SpeechModel.URL_SMALL) }
-        buttonRow(box, getString(R.string.voice_model_load), accent) { pickModel() }
+        modelLoad = buttonRow(box, getString(R.string.voice_model_load), accent) { pickModel() }
         modelDelete = buttonRow(box, getString(R.string.voice_model_delete), danger) {
             AlertDialog.Builder(this)
                 .setMessage(R.string.voice_model_delete_confirm)
@@ -190,6 +192,18 @@ class VoiceActivity : SubScreen() {
             getString(R.string.voice_model_none)
         }
         modelDelete?.visibility = if (installed) View.VISIBLE else View.GONE
+        modelLoad?.let { b ->
+            b.setText(if (installed) R.string.voice_model_loaded else R.string.voice_model_load)
+            // Zeleny obrys = model uz v aplikaci je; klepnutim jde dal nahrat jiny.
+            b.foreground = if (installed) {
+                GradientDrawable().apply {
+                    cornerRadius = dp(12f).toFloat()
+                    setStroke(dp(2f), KeyboardView.COPIED_GREEN)
+                }
+            } else {
+                null
+            }
+        }
     }
 
     /** Stahuje prohlizec, aplikace sama internet nema. */

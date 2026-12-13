@@ -68,8 +68,9 @@ private fun DictionaryActivity.buildNewWord(s: DemoStageView, word: String, hint
     s.at(enterAt + 1700L) {
         s.caption.text = getString(R.string.dict_help_done)
         s.bar.setStatus(getString(R.string.word_added, word))
+        s.keyboard.showSavedWord(word)
     }
-    s.endAt = enterAt + 4200L
+    s.endAt = enterAt + 7200L
 }
 
 /** II.: v poli je rozepsana veta, dopise se posledni slovo a bod pojede z posledniho pismene na plus. */
@@ -95,13 +96,14 @@ private fun DictionaryActivity.buildWrittenWord(s: DemoStageView, prefix: String
         s.tapDot(plusAt)
         s.bar.spinPlus()
         s.bar.setStatus(getString(R.string.word_added, word))
+        s.keyboard.showSavedWord(word)
         s.caption.text = getString(R.string.dict_help_done_written)
     }
     // Druha cast: stejna veta, bod ze stredu pojede na slovo, klepne do nej a plusem se prida cele slovo.
     val picked = getString(R.string.dict_help_pick_word)
     val sentence = prefix + word
     val at = sentence.indexOf(picked).coerceAtLeast(0)
-    val second = plusAt + 3200L
+    val second = plusAt + 5600L
     s.at(second) {
         s.bar.setSuggestions(listOf("", "", ""))
         s.field.cursor = -1
@@ -123,9 +125,10 @@ private fun DictionaryActivity.buildWrittenWord(s: DemoStageView, prefix: String
         s.tapDot(plus2)
         s.bar.spinPlus()
         s.bar.setStatus(getString(R.string.word_added, picked))
+        s.keyboard.showSavedWord(picked)
         s.caption.text = getString(R.string.dict_help_done_pick)
     }
-    s.endAt = plus2 + 3200L
+    s.endAt = plus2 + 5600L
 }
 
 /** III.: veta je napsana, kurzor stoji na jejim konci; klepnuti do drive napsaneho slova ho podtrhne a plus ho prida. */
@@ -156,9 +159,10 @@ private fun DictionaryActivity.buildPrevWord(s: DemoStageView) {
         s.tapDot(plusAt)
         s.bar.spinPlus()
         s.bar.setStatus(getString(R.string.word_added, picked))
+        s.keyboard.showSavedWord(picked)
         s.field.underStart = 0
         s.field.underEnd = 0
         s.caption.text = getString(R.string.dict_help_prev_done)
     }
-    s.endAt = plusAt + 3200L
+    s.endAt = plusAt + 5600L
 }

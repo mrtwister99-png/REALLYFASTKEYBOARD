@@ -240,6 +240,8 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
     longPressFired = false
     cursorMoved = false
     consumedDx = 0f
+    lastX = x
+    lastY = y
     repeatCount = 0
     sampleCount = 0
     addSample(x, y, time)
@@ -327,6 +329,8 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
     val x = e.getX(idx)
     val y = e.getY(idx)
     addSample(x, y, e.eventTime)
+    lastX = x
+    lastY = y
     val dx = x - downX
     val dy = y - downY
     val slop = 0.4f * unitW
@@ -381,7 +385,8 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
             trailCount = sampleCount
             invalidate()
         }
-        T_SPACE -> if (abs(dx) > slop) {
+        // Podrzeni plati jen na miste: prst musi zustat v kruhu kolem zacatku.
+        T_SPACE -> if (hypot(dx, dy) > slop) {
             moved = true
             handler.removeCallbacks(longPress)
             // Pomaly tah = posun po znacich; rychly svih (do 220 ms) se vyhodnoti az po zvednuti.
@@ -407,9 +412,10 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
         }
         T_ERASE -> moveErase(x)
         T_SELECT -> {
-            val offset = dx / unitW
-            if (abs(offset) >= SELECT_START) cursorMoved = true
-            listener?.onSelectMove(offset)
+            val sx = (x - holdX) / unitW
+            val sy = (y - holdY) / rowH
+            if (abs(sx) >= SELECT_START || abs(sy) >= LINE_START) cursorMoved = true
+            listener?.onSelectMove(sx, sy)
         }
     }
 }
@@ -487,7 +493,9 @@ internal fun KeyboardView.onLongPress() {
         return
     }
     if (touchMode == T_SPACE && !moved && RustBridge.settings.gestureSpaceCursor) {
-        // Podrzeny mezernik: od ted tah do strany oznacuje text. Vibrace ohlasi, ze je pripraveno.
+        // Podrzeny mezernik: od ted tah do stran, nahoru i dolu oznacuje text. Vibrace ohlasi, ze je pripraveno.
+        holdX = lastX
+        holdY = lastY
         longPressFired = true
         touchMode = T_SELECT
         listener?.onPressFeedback(k)

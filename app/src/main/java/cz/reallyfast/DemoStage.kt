@@ -462,6 +462,7 @@ internal class DemoStageView(
         group.addView(bar, 2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barPx))
         bar.setSuggestions(listOf("", "", ""))
         keyboard.stopDemos()
+        hideDemoMore()
         field.selStart = 0
         field.selEnd = 0
         field.bubble = null
@@ -620,10 +621,57 @@ internal class DemoStageView(
         keyboard.press(k, false)
     }
 
-    /** Svisla poloha prvni polozky nabidky dalsich navrhu nad listou (priblizne). */
-    fun morePos(slot: Int): Pair<Float, Float> {
-        val p = barPos(slot)
-        return p.first to (p.second - barPx / 2f - 44f * d * 2f + 22f * d + 5f * d)
+    private var moreList: LinearLayout? = null
+
+    /**
+     * Nabidka dalsich navrhu nad polickem `slot` (1 az 3), nakreslena primo ve scene pod bodem: skutecne okno
+     * listy by bod prekrylo.
+     */
+    fun showDemoMore(slot: Int) {
+        hideDemoMore()
+        val col = LinearLayout(context)
+        col.orientation = LinearLayout.VERTICAL
+        col.background = GradientDrawable().apply {
+            cornerRadius = 12f * d
+            setColor(theme.background)
+            setStroke(d.toInt().coerceAtLeast(1), theme.divider)
+        }
+        for (word in moreWords) {
+            val item = TextView(context)
+            item.gravity = Gravity.CENTER
+            item.isSingleLine = true
+            item.textSize = 17f
+            item.setTextColor(theme.barText)
+            item.text = word
+            col.addView(item, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (MORE_ROW_DP * d).toInt()))
+        }
+        val w = maxOf(bar.slotPx(slot - 1), (120f * d).toInt())
+        val lp = LayoutParams(w, (MORE_ROW_DP * d).toInt() * moreWords.size)
+        lp.leftMargin = (barPos(slot).first - w / 2f).toInt()
+        lp.topMargin = moreTop()
+        addView(col, indexOfChild(dot2), lp)
+        moreList = col
+    }
+
+    private fun moreTop(): Int = group.top + bar.top - (4f * d).toInt() - (MORE_ROW_DP * d).toInt() * moreWords.size
+
+    /** Stred polozky `index` otevrene nabidky nad polickem `slot`. */
+    fun morePos(slot: Int, index: Int): Pair<Float, Float> {
+        val row = (MORE_ROW_DP * d).toInt()
+        return barPos(slot).first to (moreTop() + row * index + row / 2f)
+    }
+
+    /** Polozka se pri klepnuti rozsviti. */
+    fun pickDemoMore(index: Int) {
+        moreList?.getChildAt(index)?.background = GradientDrawable().apply {
+            cornerRadius = 10f * d
+            setColor(theme.keyPressed)
+        }
+    }
+
+    fun hideDemoMore() {
+        moreList?.let { removeView(it) }
+        moreList = null
     }
 
     /** Zmeni vysku klavesnice ukazky na `f`-nasobek (skutecne prepocitani klaves); okno ukazky zustava stejne velke. */
@@ -665,6 +713,7 @@ internal class DemoStageView(
         private const val CHAR_MS = 22L
         private const val LOOP_PAUSE_MS = 700L
         private const val KEY_MS = 160L
+        private const val MORE_ROW_DP = 44f
         private const val TAP_MS = 450L
     }
 }

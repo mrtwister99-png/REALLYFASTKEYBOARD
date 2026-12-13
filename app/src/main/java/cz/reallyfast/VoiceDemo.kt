@@ -47,6 +47,7 @@ internal class VoiceDemoView(context: Context, private val colors: MacroTutorial
     private val ready = context.getString(R.string.voice_model_ready, "small", 190)
     private val download = context.getString(R.string.voice_model_get_small)
     private val load = context.getString(R.string.voice_model_load)
+    private val loaded = context.getString(R.string.voice_model_loaded)
     private val question = context.getString(R.string.voice_help_perm)
     private val allow = context.getString(R.string.voice_help_perm_while)
     private val once = context.getString(R.string.voice_help_perm_once)
@@ -109,7 +110,15 @@ internal class VoiceDemoView(context: Context, private val colors: MacroTutorial
                 box(canvas, 14f * d, 241f, 14f * d + (w - 76f * d) * p, 249f, colors.accent, 4f)
                 line(canvas, percents[(p * 100f).toInt()], w - 54f * d, 250f, 12f, colors.text)
             }
-            button(canvas, load, 279f, t in T_LOAD..(T_LOAD + PULSE_MS))
+            button(canvas, if (t >= T_DONE) loaded else load, 279f, t in T_LOAD..(T_LOAD + PULSE_MS))
+            if (t >= T_DONE) {
+                rect.set(14f * d, 279f * d, w - 14f * d, 313f * d)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2f * d
+                paint.color = KeyboardView.COPIED_GREEN
+                canvas.drawRoundRect(rect, 10f * d, 10f * d, paint)
+                paint.style = Paint.Style.FILL
+            }
         }
         if (t >= T_ASK && t < T_ALLOW + 300L) {
             box(canvas, 0f, 0f, w, 330f, 0xAA000000.toInt(), 14f)

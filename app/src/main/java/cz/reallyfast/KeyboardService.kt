@@ -619,7 +619,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onEraseCancel() = cancelEraser()
 
-    override fun onSelectMove(offset: Float) = moveSpaceSelect(offset)
+    override fun onSelectMove(x: Float, y: Float) = moveSpaceSelect(x, y)
 
     override fun onSelectEnd() = endSpaceSelect()
 

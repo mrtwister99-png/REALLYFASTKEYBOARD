@@ -9,6 +9,7 @@ import cz.reallyfast.KeyboardView.Companion.COPIED_MS
 import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
 import cz.reallyfast.KeyboardView.Companion.LOCK_ON
 import cz.reallyfast.KeyboardView.Companion.SAVED_BANNER_MS
+import cz.reallyfast.KeyboardView.Companion.SAVED_BLINK_MS
 import cz.reallyfast.KeyboardView.Companion.SENSITIVE_MS
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.min
@@ -22,7 +23,35 @@ fun KeyboardView.showSavedWord(word: String) {
     savedWordFrom = savedBannerText.indexOf(word).coerceAtLeast(0)
     savedWordTo = if (savedBannerText.indexOf(word) >= 0) savedWordFrom + word.length else 0
     savedBannerStart = SystemClock.uptimeMillis()
+    savedGlowStart = savedBannerStart
     invalidate()
+}
+
+/**
+ * Nove slovo: po stranach dvakrat blikne zare a zhasne, nejdriv zluta, potom modra. Stejny tvar jako u ostatnich
+ * zari po stranach, shadery se pripravuji v onSizeChanged. Bez alokace.
+ */
+internal fun KeyboardView.drawSavedGlow(canvas: Canvas, now: Long) {
+    if (savedGlowStart == 0L) return
+    val dt = now - savedGlowStart
+    if (dt >= 2L * SAVED_BLINK_MS) {
+        savedGlowStart = 0L
+        return
+    }
+    frameAnimating = true
+    if (dt < 0L || sensitiveStart != 0L) return
+    val second = dt >= SAVED_BLINK_MS
+    val q = (dt % SAVED_BLINK_MS) / SAVED_BLINK_MS.toFloat()
+    // Rychle rozsviceni, potom pozvolne zhasnuti.
+    val a = if (q < 0.25f) q / 0.25f else 1f - (q - 0.25f) / 0.75f
+    var top = height.toFloat()
+    for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
+    glowPaint.alpha = (255f * a).toInt().coerceIn(0, 255)
+    glowPaint.shader = if (second) savedBlueLeft else savedYellowLeft
+    canvas.drawRect(0f, top, width * 0.15f, height.toFloat(), glowPaint)
+    glowPaint.shader = if (second) savedBlueRight else savedYellowRight
+    canvas.drawRect(width * 0.85f, top, width.toFloat(), height.toFloat(), glowPaint)
+    glowPaint.shader = null
 }
 
 /** Enter / Mazat navzdy: znak jede za klavesu do strany, pak 2 mini pulzy nahoru + 2 dolu. */

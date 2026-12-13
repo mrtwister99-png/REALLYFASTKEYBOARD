@@ -217,14 +217,17 @@ private fun TypingActivity.buildBar(s: DemoStageView) {
     s.at(holdAt) {
         s.holdDot(true)
         s.caption.text = getString(R.string.typing_help_bar_more)
-        s.bar.longPressSlot(1)
+        s.showDemoMore(2)
     }
     s.at(holdAt + 900L) { s.holdDot(false) }
     val pickAt = holdAt + 2300L
-    s.at(pickAt - 1000L) { s.moveDot(s.morePos(2), pickAt - 1000L, 800L) }
+    s.at(pickAt - 1000L) { s.moveDot(s.morePos(2, 0), pickAt - 1000L, 800L) }
     s.at(pickAt) {
         s.tapDot(pickAt)
-        s.bar.hideMore()
+        s.pickDemoMore(0)
+    }
+    s.at(pickAt + 300L) {
+        s.hideDemoMore()
         s.field.text = prefix + right + " "
         s.bar.setSuggestions(listOf("", "", ""))
         s.caption.text = getString(R.string.typing_help_bar_done)

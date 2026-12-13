@@ -172,7 +172,7 @@
 
     <string name="sec_gestures">Gesta</string>
     <string name="gesture_delete_word">Tah vlevo z ⌫ smaže slovo</string>
-    <string name="gesture_space_cursor">Tah po mezerníku posouvá kurzor, po podržení označuje text</string>
+    <string name="gesture_space_cursor">Tah po mezerníku posouvá kurzor, po podržení označuje text (i po řádcích nahoru a dolů)</string>
     <string name="gesture_swipe_up_caps">Švih nahoru zapne Caps Lock</string>
     <string name="gesture_swipe_down_hide">Švih dolů schová klávesnici</string>
     <string name="gesture_pinch_resize">Pinch mění výšku klávesnice</string>
@@ -519,7 +519,7 @@
     <string name="swipe_help_tab_write">Ukázka I</string>
     <string name="swipe_help_tab_erase">Ukázka II</string>
     <string name="swipe_help_tab_space">Ukázka III</string>
-    <string name="swipe_help_space_intro">Mezerníkem označíš text: podrž ho, dokud nezavibruje, a táhni doleva nebo doprava. Od kurzoru se na tu stranu po slovech označuje, dokud držíš.</string>
+    <string name="swipe_help_space_intro">Mezerníkem označíš text: podrž ho na místě, dokud nezavibruje, a táhni. Doleva a doprava označuje po slovech, nahoru a dolů po řádcích, dokud držíš.</string>
     <string name="swipe_help_space_hold">Podrž mezerník a pak táhni doleva.</string>
     <string name="swipe_help_space_select">Slovo po slově – takhle označíš celou větu.</string>
     <string name="swipe_help_space_paragraph">Čím dál prst je, tím rychleji. Takhle vezmeš celý odstavec.</string>
@@ -785,7 +785,7 @@
     <string name="waiting_word_hint_color">Barva nápovědy u úspěšného slova</string>
     <string name="about_fonts">Písma: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid a You\'re Gone (Ray Larabie, volná díla).</string>
     <string name="voice_help_title">I. Jak začnu diktovat?</string>
-    <string name="voice_help_intro">Chceš klávesnici úplně offline i s diktováním? Stáhni si do ní model řeči. Klávesnice je pak plně funkční přímo v telefonu a zvuk nikam neodchází.</string>
+    <string name="voice_help_intro">Chceš klávesnici úplně offline i s diktováním? Stáhni si do ní model řeči. Diktování je pak plně funkční přímo v telefonu a zvuk nikam neodchází.</string>
     <string name="voice_help_notes">Měj na paměti:\n\n• Je to bezplatný model, který umí česky. Nemusí být stoprocentně přesný.\n\n• Diktování funguje tak, že mluvíš a mluvíš, a teprve až domluvíš, všechno se přepíše.</string>
     <string name="voice_help_pick">Vyber „Offline model v telefonu“.</string>
     <string name="voice_help_mic">Telefon se zeptá na mikrofon: potvrď „Při používání aplikace“.</string>

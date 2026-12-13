@@ -66,6 +66,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | podržet Shift + klepat na ⌫ druhým prstem | **Zpět**: každé klepnutí vrátí další krok mazání (jen v paměti, v heslech ne) |
 | tah po mezerníku | posouvá kurzor (rychlý švih = o slovo) |
 | podržený mezerník + tah do strany | označuje text po slovech |
+| podržený mezerník + tah nahoru / dolů | označuje text po řádcích |
 | rychlý švih nahoru | Caps |
 | rychlý švih dolů | schová klávesnici |
 | dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Swipe → ? → IV*) |
@@ -188,7 +189,7 @@ Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se míst
 
 Ukázku najdeš v *Nastavení → Swipe → ? → Ukázka III*.
 
-Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni doleva nebo doprava: od kurzoru se na tu stranu po slovech označuje text, dokud prst
+Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích, dokud prst
 držíš. Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
 výběr nejdřív zmenší. Puštěním prstu výběr zůstane. Podržení a puštění bez tahu přepíná jazyk, rychlý tah bez podržení dál hýbe kurzorem.
 V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znacích. Vypíná se volbou posunu kurzoru mezerníkem v nastavení Psaní.
