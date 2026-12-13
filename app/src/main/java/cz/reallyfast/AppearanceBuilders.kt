@@ -328,6 +328,7 @@ private fun AppearanceActivity.notWordText(box: LinearLayout, build: (LinearLayo
 /** Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
 internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     val modes = listOf(KeyboardView.MODE_LETTERS to R.string.layout_mode_letters, KeyboardView.MODE_SYMBOLS to R.string.layout_mode_symbols, KeyboardView.MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
+    hintText(box, getString(R.string.cat_keys_intro))
     val row = LinearLayout(this)
     for ((i, m) in modes.withIndex()) {
         val p = label(getString(m.second), 14f); p.gravity = Gravity.CENTER; p.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))

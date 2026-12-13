@@ -69,31 +69,32 @@ internal fun KeyboardView.drawPopup(canvas: Canvas) {
         drawStackPopup(canvas)
         return
     }
-    val n = popupAlts.size
-    val radius = keyRadius * 1.3f
-    if (drawShadow) {
-        fill.color = theme.keyShadow
-        rect.set(popupLeft, popupTop + shadowOffset, popupLeft + popupCell * n, popupTop + rowH + shadowOffset)
-        canvas.drawRoundRect(rect, radius, radius, fill)
-    }
-    rect.set(popupLeft, popupTop, popupLeft + popupCell * n, popupTop + rowH)
-    fill.color = altsFill
-    canvas.drawRoundRect(rect, radius, radius, fill)
+    val n = min(popupAlts.size, popupCellX.size)
+    val radius = keyRadius
+    val inset = 2f * density
     textPaint.textSize = min(rowH * 0.42f, unitW * 0.55f)
     textPaint.typeface = labelFace
-    val baseline = popupTop + rowH / 2f - (textPaint.ascent() + textPaint.descent()) / 2f
     for (i in 0 until n) {
-        val cx = popupLeft + popupCell * (i + 0.5f)
+        val left = popupCellX[i] + inset
+        val top = popupCellY[i] + inset
+        val right = popupCellX[i] + popupCell - inset
+        val bottom = popupCellY[i] + rowH - inset
+        if (drawShadow) {
+            fill.color = theme.keyShadow
+            rect.set(left, top + shadowOffset, right, bottom + shadowOffset)
+            canvas.drawRoundRect(rect, radius, radius, fill)
+        }
+        rect.set(left, top, right, bottom)
+        fill.color = altsFill
+        canvas.drawRoundRect(rect, radius, radius, fill)
         if (i == popupSel) {
-            rect.set(popupLeft + popupCell * i + 3 * density, popupTop + 3 * density,
-                popupLeft + popupCell * (i + 1) - 3 * density, popupTop + rowH - 3 * density)
             fill.color = altsSelFill
-            canvas.drawRoundRect(rect, radius * 0.75f, radius * 0.75f, fill)
+            canvas.drawRoundRect(rect, radius, radius, fill)
             textPaint.color = altsSelFg
         } else {
             textPaint.color = altsFg
         }
-        canvas.drawText(popupAlts[i], cx, baseline, textPaint)
+        canvas.drawText(popupAlts[i], (left + right) / 2f, (top + bottom) / 2f - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
     }
     textPaint.typeface = baseFace
 }

@@ -21,6 +21,7 @@ import android.widget.TextView
 import android.widget.Toast
 import cz.reallyfast.AppearanceActivity.Companion.MACRO_MAPS
 import cz.reallyfast.AppearanceActivity.Companion.MAX_ALTS_EDIT
+import cz.reallyfast.AppearanceActivity.Companion.MAX_PUNCT_ALTS
 import kotlin.math.max
 import org.json.JSONObject
 
@@ -158,7 +159,8 @@ internal fun AppearanceActivity.keyRectInWindow(key: KeyboardView.Key): Rect {
 
 internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     val theme = preview.theme
-    val preAlts = key.alts.take(MAX_ALTS_EDIT)
+    val maxAlts = if (key.src == ','.code || key.src == '.'.code) MAX_PUNCT_ALTS else MAX_ALTS_EDIT
+    val preAlts = key.alts.take(maxAlts)
 
     // Levy sloupec: "Klik" + pole vypadajici jako klavesa.
     val keyW = max(dp(44f), (key.vw - dp(5f)).toInt())
@@ -188,7 +190,7 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     altsEdit.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
     altsEdit.isSingleLine = true
     altsEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-    altsEdit.filters = arrayOf(InputFilter.LengthFilter(MAX_ALTS_EDIT))
+    altsEdit.filters = arrayOf(InputFilter.LengthFilter(maxAlts))
     altsEdit.setText(preAlts)
     val right = LinearLayout(this)
     right.orientation = LinearLayout.VERTICAL

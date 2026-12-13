@@ -37,9 +37,9 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | `raw/key2_*.wav` (zvuky kláves) | nahrál je autor aplikace |
 | `drawable-nodpi/maskot.png` | malá brokovnice z ikony aplikace (logo autora) |
 | ikona aplikace, `branding/` | logo dodané autorem aplikace |
-| `drawable-nodpi/face_*.png` (obrázky maker) | karty a čtyřlístek nakreslené pro tuto aplikaci; obličeje (`face_skeptical`, `face_coco`, `face_wink`, `face_smug`, `face_fuu`, `face_facepalm`) dodal autor aplikace (doplnit, čím vznikly) |
+| `drawable-nodpi/face_*.png` (obrázky maker) | karty a čtyřlístek nakreslené pro tuto aplikaci; obličeje (`face_skeptical`, `face_coco`, `face_wink`, `face_smug`, `face_fuu`, `face_facepalm`, `face_youdontsay`) vytvořil autor aplikace s pomocí AI |
 | ikony `drawable-nodpi/ic_*.png` | vytvořil autor aplikace s pomocí AI a sám je upravoval (např. přesýpací hodiny graficky dopracoval) |
-| `raw/save.mp3` | od autorova kamaráda (doporučeno mít souhlas písemně) |
+| `raw/save.mp3` | původní nahrávka od autorova kamaráda, kterou autor několikrát upravil; považuje ji za svou tvorbu |
 | `raw/strela.mp3` (výstřel v úvodu) | „Shotgun Blast“, Universfield, <https://pixabay.com/sound-effects/film-special-effects-shotgun-blast-352038/>; Pixabay Content License (zdarma i komerčně, uvedení autora se nevyžaduje; uvádíme ho). Oříznuté ticho na začátku |
 | `raw/nabiti.wav` (nabití v úvodu) | „Shotgun Shoot and Reload“, PieTheAnimator45, <https://freesound.org/people/PieTheAnimator45/sounds/608946/>; **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>) – autora **je nutné uvést** (je v *O aplikaci*) i to, že byl zvuk zkrácen |
 | `drawable-nodpi/splash_gun.png`, `splash_pump.png`, `logo_nazev.png` | z loga dodaného autorem aplikace (brokovnice rozdělená na tělo a předpažbí pro úvod) |
@@ -48,7 +48,8 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 
 | Soubory | Co zjistit |
 |---|---|
-| `drawable-nodpi/guest.png` | odkud je a zda ho lze použít |
+
+`drawable-nodpi/guest.png` dodal autor aplikace (doplnit, čím vznikl).
 
 ## Licence v aplikaci
 

@@ -21,7 +21,7 @@ Po spuštění z plochy se ukáže krátký úvod: brokovnice, výstřel a nabit
 ## 2. Psaní klepáním
 
 - **Shift:** jedno klepnutí = jedno velké písmeno, dvojité klepnutí = Caps Lock.
-- **Diakritika:** podrž písmeno (např. `a` → á, `e` → é, ě, `u` → ú, ů). Prodleva dlouhého stisku se dá změnit v *Psaní*.
+- **Diakritika:** podrž písmeno (např. `a` → á, `e` → é, ě, `u` → ú, ů). Kolem klávesy se ukážou nejvýš 3 znaky: první nahoře (vybraný, když prstem nehneš), druhý vlevo nahoře, třetí vpravo nahoře; u krajních kláves míří dovnitř klávesnice. Čárka a tečka mají svislou nabídku s 5 znaky. Prodleva dlouhého stisku se dá změnit v *Psaní*.
 - **Mazání:** ⌫ maže a při držení zrychluje.
 - **Dvojitá mezera** vloží tečku a mezeru (lze vypnout).
 - **Jazyk:** podrž mezerník a pusť ho bez tahu – přepíná se Čeština → English → Čeština · English.
@@ -142,7 +142,7 @@ Dokud je neupravíš, jsou to vzhledy Default, Amber, Paper, Black&white a No wa
 
 ### Úprava kláves
 
-V *Vzhled a rozložení* → **Konfigurace klávesnice** klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, co se nabídne **při podržení**, nebo na něj dej **makro**.
+V *Vzhled a rozložení* → **Konfigurace klávesnice** klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, které znaky se nabídnou **při podržení** (nejvýš 3, u čárky a tečky 5), nebo na něj dej **makro**.
 Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zeptá **Ano / Ne**). *Obnovit původní rozložení* vrátí všechno zpět.
 
 ## 10. Záloha a obnova

@@ -198,6 +198,15 @@ fn describe(c: char) -> String {
     }
 }
 
+/// Kolik znaku se vejde na podrzeni klavesy; carka a tecka (svisla nabidka) jich maji pet.
+pub const MAX_HOLD_ALTS: usize = 3;
+pub const MAX_PUNCT_ALTS: usize = 5;
+
+/// Nejvetsi pocet znaku pri podrzeni klavesy s puvodnim znakem `src`.
+pub fn hold_limit(src: &str) -> usize {
+    if src == "," || src == "." { MAX_PUNCT_ALTS } else { MAX_HOLD_ALTS }
+}
+
 /// Varianty s diakritikou pro dlouhy stisk pismene.
 pub fn letter_alts(c: char) -> &'static str {
     match c {
@@ -229,6 +238,7 @@ fn letter_row(letters: &str, digits: Option<&str>) -> Vec<Def> {
                 alts.push(d);
             }
             alts.push_str(letter_alts(c));
+            let alts: String = alts.chars().take(MAX_HOLD_ALTS).collect();
             ch(c, &alts)
         })
         .collect()
@@ -490,7 +500,7 @@ impl Layout {
             let Some(new) = map.get(old.to_string().as_str()).and_then(|v| v.chars().next()) else { continue };
             let digit = k.alts.chars().next().filter(char::is_ascii_digit);
             let alts: String = if new.is_ascii_lowercase() {
-                digit.into_iter().chain(letter_alts(new).chars()).collect()
+                digit.into_iter().chain(letter_alts(new).chars()).take(MAX_HOLD_ALTS).collect()
             } else if old.is_ascii_lowercase() {
                 digit.into_iter().collect()
             } else {
@@ -957,7 +967,7 @@ mod tests {
         let alts = |l: &Layout, c: char| l.keys.iter().find(|k| k.src == c as i32).unwrap().alts.clone();
         assert_eq!(alts(&l, 'a'), "xy");
         assert_eq!(alts(&l, 'e'), "");
-        assert_eq!(alts(&l, 'o'), "9óöô"); // nedotcene klavesy zustavaji
+        assert_eq!(alts(&l, 'o'), "9óö"); // nedotcene klavesy zustavaji
         assert!(l.keys.iter().filter(|k| k.kind != KIND_CHAR).all(|k| k.alts.is_empty()));
     }
 

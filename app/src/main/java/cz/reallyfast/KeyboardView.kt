@@ -1405,6 +1405,9 @@ class KeyboardView(context: Context) : View(context) {
     internal var popupSel = 0
     internal var popupLeft = 0f
     internal var popupTop = 0f
+    /** Bunky nabidky znaku do smeru: levy horni roh kazde z nich. */
+    internal val popupCellX = FloatArray(3)
+    internal val popupCellY = FloatArray(3)
     internal var popupCell = 0f
     /** Svisla nabidka (klavesy , a .): bunky nad sebou od klavesy nahoru, `popupCell` je vyska bunky. */
     internal var popupVertical = false

@@ -879,4 +879,5 @@
     <string name="macro_button_on">Key: %1$s (hold)</string>
     <string name="macro_button_full">At most 16 macros fit on keys.</string>
     <string name="glow_style_pixel">Pixelious</string>
+    <string name="cat_keys_intro">Adjust single keys the way you need: the character typed on tap and up to 3 characters on hold (comma and period take 5). You can also put a macro on holding a key!\n\nThe characters on hold appear around the key: the first above, the second up to the left, the third up to the right. On edge keys they point into the keyboard.</string>
 </resources>

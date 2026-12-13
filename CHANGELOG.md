@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.193 – 2026-12-13
+
+Znaky při podržení (nejvýš 3) se ukazují kolem klávesy do tří směrů, popis v Konfiguraci klávesnice, nový obrázek v O aplikaci, obrázek makra youdontsay a nová ikonka Po klepnutí.
+
 ## 1.192 – 2026-12-13
 
 Nová animace úspěšného slova Pixelious, šest nových obrázků maker a u makra jde rovnou vybrat klávesu, na které bude.

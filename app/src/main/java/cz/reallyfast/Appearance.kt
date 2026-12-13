@@ -879,7 +879,9 @@ repeat(def.levels.size) {
         const val AUTOSAVE_MS = 900L
         const val UI_PREFS = "appearance_ui"
         const val KEY_CHOSEN_SLOT = "chosen_slot"
-        const val MAX_ALTS_EDIT = 5
+        /** Znaky pri podrzeni; musi sedet s MAX_HOLD_ALTS a MAX_PUNCT_ALTS v layout.rs. */
+        const val MAX_ALTS_EDIT = 3
+        const val MAX_PUNCT_ALTS = 5
 
         const val CAT_TAP = 3
         const val CAT_SWIPE = 4

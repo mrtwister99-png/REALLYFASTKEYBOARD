@@ -881,4 +881,5 @@
     <string name="macro_button_on">Tlačítko: %1$s (podržet)</string>
     <string name="macro_button_full">Na klávesy se vejde nejvýš 16 maker.</string>
     <string name="glow_style_pixel">Pixelious</string>
+    <string name="cat_keys_intro">Tady si upravíš jednotlivé klávesy podle potřeby: znak po klepnutí a až 3 znaky při podržení (čárka a tečka jich mají 5). Na podržení klávesy můžeš dát i makro!\n\nZnaky při podržení se ukážou kolem klávesy: první nahoře, druhý vlevo nahoře, třetí vpravo nahoře. U krajních kláves míří dovnitř klávesnice.</string>
 </resources>

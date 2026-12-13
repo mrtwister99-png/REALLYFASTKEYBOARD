@@ -345,7 +345,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
         T_POPUP -> {
             val stack = popupKey
             val sel = if (popupVertical && stack != null) (((stack.y + rowH) - y) / popupCell).toInt().coerceIn(0, popupAlts.size - 1)
-            else ((x - popupLeft) / popupCell).toInt().coerceIn(0, popupAlts.size - 1)
+            else altAt(x, y)
             if (sel != popupSel) {
                 popupSel = sel
                 invalidate()
@@ -591,9 +591,44 @@ internal fun KeyboardView.openPopup(k: Key, altsText: String) {
     popupKey = k
     popupAlts = alts
     popupCell = max(unitW, 44f * density)
-    val total = popupCell * alts.size
-    popupLeft = (k.vx + k.vw / 2f - total / 2f).coerceIn(0f, max(0f, width - total))
-    popupTop = max(-overflowTop.toFloat(), k.y - rowH)
+    placeAlts(k)
+}
+
+/**
+ * Az tri znaky kolem klavesy: prvni nahore, druhy sikmo vlevo, treti sikmo vpravo. U krajnich klaves, kde by
+ * bunka vylezla z obrazovky, miri druhy sikmo dovnitr a treti primo do strany (dovnitr klavesnice).
+ */
+private fun KeyboardView.placeAlts(k: Key) {
+    val cell = popupCell
+    val mid = k.vx + k.vw / 2f
+    val cx = mid.coerceIn(cell / 2f, max(cell / 2f, width - cell / 2f))
+    val above = max(-overflowTop.toFloat(), k.y - rowH)
+    val edge = if (mid - 1.5f * cell < 0f) 1 else if (mid + 1.5f * cell > width) -1 else 0
+    popupCellX[0] = cx - cell / 2f
+    popupCellY[0] = above
+    popupCellX[1] = popupCellX[0] + if (edge == 0) -cell else edge * cell
+    popupCellY[1] = above
+    popupCellX[2] = popupCellX[0] + if (edge == 0) cell else edge * cell
+    popupCellY[2] = if (edge == 0) above else k.y
+    popupLeft = popupCellX[0]
+    popupTop = above
+}
+
+/** Ktery znak je pod prstem: bez posunu prvni, jinak ten s nejblizsi bunkou. */
+internal fun KeyboardView.altAt(x: Float, y: Float): Int {
+    val k = popupKey ?: return 0
+    val count = min(popupAlts.size, popupCellX.size)
+    if (hypot(x - (k.vx + k.vw / 2f), y - (k.y + k.h / 2f)) < 0.45f * min(popupCell, rowH)) return 0
+    var best = 0
+    var distance = Float.MAX_VALUE
+    for (i in 0 until count) {
+        val d = hypot(x - (popupCellX[i] + popupCell / 2f), y - (popupCellY[i] + rowH / 2f))
+        if (d < distance) {
+            distance = d
+            best = i
+        }
+    }
+    return best
 }
 
 // ------------------------------------------------------------------ S Pen / hover / TalkBack

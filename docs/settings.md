@@ -236,12 +236,12 @@ Seznam níž je to, co uživatel nastavuje, a klíč, který za tím stojí. Zko
 |---|---|---|---|---|
 | `key_map` | `{}` | mapa, nejvýše 64 záznamů | Přemapování kláves: původní znak pozice → znak, který tam je. | Konfigurace klávesnice |
 | `fan_left`, `fan_right` | `+×÷=%`, `()[]&` | až 8 znaků, mezery se zahodí; prázdné = vějíř z dané strany vypnutý | Znaky vějíře: tah z krajní klávesy horní řady po klávesách dovnitř (jen na základní klávesnici s písmeny). | Swipe → Vějíř znaků |
-| `key_alts` | `{}` | mapa, nejvýše 64 záznamů, 12 variant | Znaky pro dlouhý stisk: původní znak pozice → řetězec variant (prázdný = žádné). | Konfigurace klávesnice |
+| `key_alts` | `{}` | mapa znak klávesy → znaky při podržení (nejvýš 3, u `,` a `.` 5) | Vlastní znaky při podržení klávesy. | Vzhled → Konfigurace klávesnice |
 | `swap_mode_enter` | `false` | zap / vyp | Prohozené pozice ?123/ABC a Enter. | Konfigurace klávesnice (s potvrzením) |
 | `swap_shift_delete` | `false` | zap / vyp | Prohozené pozice Shift (nebo přepínače symbolů) a ⌫. | Konfigurace klávesnice (s potvrzením) |
 | `key_macros` | `{}` | mapa, nejvýše 16 záznamů | Jen ze starších nastavení (makro na klik); při ověření se přesune do `key_macros_hold`. | – |
 | `key_macros_hold` | `{}` | mapa, nejvýše 16 záznamů | Makro přiřazené klávese na podržení: původní znak pozice → id makra. | Konfigurace klávesnice → Makro |
-| `macro_faces` | `{}` | mapa, nejvýše 256 záznamů, hodnoty 0 – 13 | Obrázek makra (zvolený při jeho tvorbě): id makra → číslo obrázku v pořadí `MacroFaces.IMAGES` (`Manage.kt`). | Makra a zkratky |
+| `macro_faces` | `{}` | mapa, nejvýše 256 záznamů, hodnoty 0 – 14 | Obrázek makra (zvolený při jeho tvorbě): id makra → číslo obrázku v pořadí `MacroFaces.IMAGES` (`Manage.kt`). | Makra a zkratky |
 
 ## Interní
 

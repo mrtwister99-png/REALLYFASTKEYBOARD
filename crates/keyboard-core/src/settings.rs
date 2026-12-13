@@ -808,14 +808,12 @@ fn round_weight(w: u32) -> u32 {
 pub const MAX_KEY_MAP: usize = 64;
 /// Nejvyse tolik klaves s vlastnimi znaky pro dlouhy stisk.
 pub const MAX_KEY_ALTS: usize = 64;
-/// Nejvyse tolik variant na klavesu.
-pub const MAX_ALTS_LEN: usize = 12;
 /// Nejvyse tolik znaku ma vejir (z kazde strany).
 pub const MAX_FAN_LEN: usize = 8;
 /// Nejvyse tolik klaves s prirazenym makrem.
 pub const MAX_KEY_MACROS: usize = 16;
 /// Pocet obrazku makra (ctyrlistek, srdce, kary, piky, krize, vlocka, diamant, lebka); musi sedet s MacroFaces.COUNT v Kotlinu.
-pub const MACRO_FACES: u32 = 14;
+pub const MACRO_FACES: u32 = 15;
 /// Nejvyse tolik maker ma v nastaveni zvoleny obrazek.
 pub const MAX_MACRO_FACES: usize = 256;
 pub const HINT_POSITIONS: [&str; 6] =
@@ -1086,7 +1084,8 @@ impl Settings {
             .into_iter()
             .filter(|(k, _)| single_char(k).is_some())
             .map(|(k, v)| {
-                let v: String = v.chars().filter(|c| !c.is_whitespace() && !c.is_control()).take(MAX_ALTS_LEN).collect();
+                let limit = crate::layout::hold_limit(&k);
+                let v: String = v.chars().filter(|c| !c.is_whitespace() && !c.is_control()).take(limit).collect();
                 (k, v)
             })
             .take(MAX_KEY_ALTS)
@@ -1625,14 +1624,16 @@ mod tests {
     #[test]
     fn key_alts_validation() {
         let s = Settings::from_json(
-            r#"{"key_alts":{"a":" á ä\n","b":"","cc":"x"," ":"x","":"y","d":"123456789012345"}}"#,
+            r#"{"key_alts":{"a":" á ä\n","b":"","cc":"x"," ":"x","":"y","d":"123456789012345",".":"123456789"}}"#,
         )
         .unwrap();
         let keys: Vec<&str> = s.key_alts.keys().map(String::as_str).collect();
-        assert_eq!(keys, vec!["a", "b", "d"]);
+        assert_eq!(keys, vec![".", "a", "b", "d"]);
         assert_eq!(s.key_alts["a"], "áä");
         assert_eq!(s.key_alts["b"], "");
-        assert_eq!(s.key_alts["d"].chars().count(), MAX_ALTS_LEN);
+        // obycejna klavesa tri znaky, carka a tecka pet
+        assert_eq!(s.key_alts["d"], "123");
+        assert_eq!(s.key_alts["."], "12345");
         let many: BTreeMap<String, String> =
             (0..100u32).map(|i| (char::from_u32(0x4E00 + i).unwrap().to_string(), "x".to_string())).collect();
         let mut s = Settings { key_alts: many, ..Settings::default() };
@@ -1951,9 +1952,9 @@ mod tests {
         assert!(moved.key_macros.is_empty());
         assert_eq!(moved.key_macros_hold.get("q"), Some(&5));
         // obrazek patri makru (klic = id makra): neciselne klice a hodnoty mimo rozsah se zahodi
-        let s = Settings::from_json(r#"{"macro_faces":{"1":0,"2":1,"3":2,"4":13,"5":14,"x":1}}"#).unwrap();
+        let s = Settings::from_json(r#"{"macro_faces":{"1":0,"2":1,"3":2,"4":14,"5":15,"x":1}}"#).unwrap();
         let faces: Vec<(&str, u32)> = s.macro_faces.iter().map(|(k, v)| (k.as_str(), *v)).collect();
-        assert_eq!(faces, vec![("1", 0), ("2", 1), ("3", 2), ("4", 13)]);
+        assert_eq!(faces, vec![("1", 0), ("2", 1), ("3", 2), ("4", 14)]);
         let many: BTreeMap<String, u32> = (0..40u32).map(|i| (char::from_u32(0x100 + i).unwrap().to_string(), i + 1)).collect();
         let faces: BTreeMap<String, u32> = (0..300u32).map(|i| (i.to_string(), i % 2)).collect();
         let mut s = Settings { key_macros_hold: many, macro_faces: faces, ..Settings::default() };

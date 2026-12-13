@@ -296,7 +296,7 @@ object MacroFaces {
         R.drawable.face_clover, R.drawable.face_heart, R.drawable.face_diamond, R.drawable.face_spade,
         R.drawable.face_club, R.drawable.face_snow, R.drawable.face_gem, R.drawable.face_skull,
         R.drawable.face_skeptical, R.drawable.face_coco, R.drawable.face_wink, R.drawable.face_smug, R.drawable.face_fuu,
-        R.drawable.face_facepalm,
+        R.drawable.face_facepalm, R.drawable.face_youdontsay,
     )
 
     /** Pocet obrazku; musi sedet s MACRO_FACES v settings.rs. */

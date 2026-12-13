@@ -1,10 +1,10 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **13. 12. 2026**, verze **1.192** (`versionCode` 223). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **13. 12. 2026**, verze **1.193** (`versionCode` 224). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
-Technicky je aplikace skoro připravená. Vydání teď brání hlavně **pár souborů bez doložené licence** (`guest.png`, původ obličejů u maker); před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
+Technicky je aplikace skoro připravená. Vydání teď brání hlavně **pár souborů bez doložené licence** (obličeje u maker, které připomínají skutečné lidi); před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
 
 ## 1. Co už je hotové (ověřeno)
 
@@ -28,11 +28,12 @@ Technicky je aplikace skoro připravená. Vydání teď brání hlavně **pár s
 Podrobnosti v [licence.md](licence.md).
 
 - [x] Zvuky úvodu – mají doložený zdroj a licenci (Pixabay Content License a CC BY 4.0 s uvedením autora v *O aplikaci*), viz [licence.md](licence.md).
-- [ ] `raw/save.mp3` – od kamaráda: vyžádat souhlas písemně.
-- [ ] `drawable-nodpi/guest.png` – zapsat, odkud je a za jakých podmínek.
+- [x] `raw/save.mp3` – autor ho po úpravách považuje za svou tvorbu.
+- [x] `drawable-nodpi/guest.png` – vyměněný za obrázek dodaný autorem.
 - [x] Ikony `ic_*.png` – vytvořil autor s pomocí AI a upravil je; u použitého AI nástroje ověřit, že výstupy smí být použité komerčně.
 - [x] Písma **Matcha Block**, **Vectroid** a **You're Gone** – licence ověřené na stránkách písem.
-- [ ] Obličeje u maker (`face_skeptical`, `face_coco`, `face_wink`, `face_smug`, `face_fuu`, `face_facepalm`) – zapsat, čím vznikly; vycházejí ze známých internetových memů, tak ověřit, že nejde o převzaté kresby ani podobu skutečného člověka.
+- [x] Obličeje u maker – vytvořené s pomocí AI.
+- [ ] Obrázky, které připomínají známé memy nebo skutečné lidi (hlavně `face_youdontsay` – karikatura herce z memu), před vydáním zvážit: podoba skutečného člověka může být v obchodě problém.
 - [x] Písmo **Super Bopstar** – licence ověřená na stránce písma.
 
 ### 2.2 GPL a uvedení autorů
