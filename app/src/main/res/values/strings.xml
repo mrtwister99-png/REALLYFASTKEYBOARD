@@ -783,7 +783,6 @@
     <string name="waiting_tap_hint_color">Barva nápovědy po klepnutí</string>
     <string name="waiting_trace_hint_color">Barva nápovědy na stopě</string>
     <string name="waiting_word_hint_color">Barva nápovědy u úspěšného slova</string>
-    <string name="about_fonts">Písma: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid a You\'re Gone (Ray Larabie, volná díla).\n\nZvuky: výstřel „Shotgun Blast“ od Universfield (pixabay.com), nabití „Shotgun Shoot and Reload“ od PieTheAnimator45 (freesound.org, CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno).</string>
     <string name="voice_help_title">I. Jak začnu diktovat?</string>
     <string name="voice_help_intro">Chceš klávesnici úplně offline i s diktováním? Stáhni si do ní model řeči. Diktování je pak plně funkční přímo v telefonu a zvuk nikam neodchází.</string>
     <string name="voice_help_notes">Měj na paměti:\n\n• Je to bezplatný model, který umí česky. Nemusí být stoprocentně přesný.\n\n• Diktování funguje tak, že mluvíš a mluvíš, a teprve až domluvíš, všechno se přepíše.</string>
@@ -872,7 +871,6 @@
     <string name="swipe_word_place">Pozice</string>
     <string name="word_adjust">Nastavit pozici textu</string>
     <string name="word_adjust_hint">Přetáhni rámeček tam, kam má slovo doletět: nejvýš do poloviny obrazovky, na lištu návrhů už ne.</string>
-    <string name="about_data">Data: Hunspell cs_CZ (GPL-2.0), frekvenční seznam ČNK a Leipzig Corpora (CC BY 4.0), rozpoznávání řeči whisper.cpp (MIT).\nSvobodný software pod GPL-2.0-or-later, bez záruky.</string>
     <string name="about_source">Zdrojový kód</string>
     <string name="about_licenses">Licence</string>
     <string name="macro_button_title">Tlačítko na klávesnici</string>
@@ -882,4 +880,13 @@
     <string name="macro_button_full">Na klávesy se vejde nejvýš 16 maker.</string>
     <string name="glow_style_pixel">Pixelious</string>
     <string name="cat_keys_intro">Tady si upravíš jednotlivé klávesy podle potřeby: znak po klepnutí a až 3 znaky při podržení (čárka a tečka jich mají 5). Na podržení klávesy můžeš dát i makro!\n\nZnaky při podržení se ukážou kolem klávesy: první nahoře, druhý vlevo nahoře, třetí vpravo nahoře. U krajních kláves míří dovnitř klávesnice.</string>
+    <string name="about_sources_title">Zdroje a licence</string>
+    <string name="about_fonts_title">Písma</string>
+    <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
+    <string name="about_sounds_title">Zvuky</string>
+    <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno</string>
+    <string name="about_images_title">Obrázky a ikony</string>
+    <string name="about_images">Obličeje u maker, obrázek na této stránce a ikony vznikly s pomocí AI a upravil je autor aplikace.</string>
+    <string name="about_data_title">Slovníky a knihovny</string>
+    <string name="about_data">• Hunspell cs_CZ (GPL-2.0)\n• Frekvenční seznam ČNK a Leipzig Corpora (CC BY 4.0)\n• whisper.cpp pro rozpoznávání řeči (MIT)\n\nSvobodný software pod GPL-2.0-or-later, bez záruky.</string>
 </resources>

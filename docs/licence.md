@@ -53,4 +53,4 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 
 ## Licence v aplikaci
 
-*O aplikaci → Licence* ukazuje `app/src/main/assets/licenses.txt` (NOTICE, MIT pro whisper.cpp a knihovny v Rustu, OFL písem, GPL-2.0). Po změně `NOTICE` nebo přidání knihovny je potřeba soubor doplnit. Každé vydané verzi patří tag `vX.Y`, na který vede tlačítko *Zdrojový kód*.
+*O aplikaci → Zdroje a licence* vypisuje autory přímo na stránce a tlačítko *Licence* rozbalí `app/src/main/assets/licenses.txt` (NOTICE, MIT pro whisper.cpp a knihovny v Rustu, OFL písem, GPL-2.0). Po změně `NOTICE` nebo přidání knihovny je potřeba soubor doplnit. Každé vydané verzi patří tag `vX.Y`, na který vede tlačítko *Zdrojový kód*.

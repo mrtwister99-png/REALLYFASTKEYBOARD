@@ -1,6 +1,6 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **13. 12. 2026**, verze **1.194** (`versionCode` 225). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **13. 12. 2026**, verze **1.195** (`versionCode` 226). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 

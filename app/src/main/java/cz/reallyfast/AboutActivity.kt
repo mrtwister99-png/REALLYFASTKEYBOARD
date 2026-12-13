@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import org.json.JSONObject
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -48,19 +49,7 @@ class AboutActivity : SubScreen() {
         val privacy = label(getString(R.string.about_privacy), 14f)
         privacy.setPadding(0, dp(10f), 0, dp(10f))
         box.addView(privacy, rowParams())
-        // Autori pisem klaves.
-        val fonts = label(getString(R.string.about_fonts), 13f, dim)
-        fonts.setLineSpacing(0f, 1.15f)
-        fonts.setPadding(0, dp(4f), 0, dp(10f))
-        box.addView(fonts, rowParams())
-        // Svobodny software: zdroje dat, odkaz na zdrojovy kod teto verze a plne zneni licenci.
-        val data = label(getString(R.string.about_data), 13f, dim)
-        data.setLineSpacing(0f, 1.15f)
-        data.setPadding(0, 0, 0, dp(10f))
-        box.addView(data, rowParams())
-        buttonRow(box, getString(R.string.about_source), accent) { openSource(version) }
-        buttonRow(box, getString(R.string.about_licenses), accent) { showLicenses() }
-
+        // Obrazek s pocitadlem hned pod hlavnimi informacemi.
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
@@ -68,17 +57,30 @@ class AboutActivity : SubScreen() {
         val face = ImageView(this)
         face.setImageResource(R.drawable.guest)
         face.scaleType = ImageView.ScaleType.FIT_CENTER
-        face.setOnClickListener { if (Lantern.face(this)) startActivity(Intent(this, AppearanceActivity::class.java)) }
+        face.setOnClickListener {
+            // Kazde klepnuti je videt: obrazek se zavrti.
+            android.animation.ObjectAnimator.ofFloat(face, View.ROTATION, 0f, -12f, 12f, -7f, 7f, 0f).setDuration(320L).start()
+            if (Lantern.face(this)) startActivity(Intent(this, AppearanceActivity::class.java))
+        }
         face.setOnLongClickListener {
             Tide.moon(this)
             true
         }
-        row.addView(face, LinearLayout.LayoutParams(dp(28f), dp(28f)))
+        row.addView(face, LinearLayout.LayoutParams(dp(64f), dp(64f)))
         val count = label(Tide.tally(this), 14f, dim)
-        count.setPadding(dp(10f), 0, 0, 0)
+        count.setPadding(dp(14f), 0, 0, 0)
         row.addView(count, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         tally = count
         container.addView(row, rowParams())
+
+        // Zdroje a licence
+        val sources = section(container, getString(R.string.about_sources_title))
+        credit(sources, R.string.about_fonts_title, R.string.about_fonts)
+        credit(sources, R.string.about_sounds_title, R.string.about_sounds)
+        credit(sources, R.string.about_images_title, R.string.about_images)
+        credit(sources, R.string.about_data_title, R.string.about_data)
+        buttonRow(sources, getString(R.string.about_source), accent) { openSource(version) }
+        addLicenses(sources)
 
         val info = label(coreInfo(), 12f, dim)
         info.setPadding(dp(6f), dp(16f), dp(6f), 0)
@@ -119,20 +121,33 @@ class AboutActivity : SubScreen() {
         }
     }
 
-    /** Plne zneni licenci ze souboru v aplikaci. */
-    private fun showLicenses() {
-        val body = try {
-            assets.open("licenses.txt").bufferedReader().use { it.readText() }
-        } catch (_: Throwable) {
-            SOURCE_URL
+    /** Jedna skupina zdroju: nadpis a pod nim vypis. */
+    private fun credit(box: LinearLayout, title: Int, body: Int) {
+        val head = label(getString(title), 14f, accent)
+        head.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        head.setPadding(0, dp(12f), 0, dp(2f))
+        box.addView(head, rowParams())
+        val v = label(getString(body), 13f, dim)
+        v.setLineSpacing(0f, 1.2f)
+        box.addView(v, rowParams())
+    }
+
+    /** Plne zneni licenci se rozbali primo na strance; soubor se nacte az pri prvnim rozbaleni. */
+    private fun addLicenses(box: LinearLayout) {
+        val view = label("", 11f, dim)
+        view.visibility = View.GONE
+        buttonRow(box, getString(R.string.about_licenses), accent) {
+            if (view.text.isEmpty()) {
+                view.text = try {
+                    assets.open("licenses.txt").bufferedReader().use { it.readText() }
+                } catch (_: Throwable) {
+                    SOURCE_URL
+                }
+            }
+            view.visibility = if (view.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
-        val view = label(body, 11f, dim)
-        view.setPadding(dp(18f), dp(8f), dp(18f), dp(8f))
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.about_licenses)
-            .setView(android.widget.ScrollView(this).apply { addView(view) })
-            .setPositiveButton(R.string.notice_ok, null)
-            .show()
+        view.setPadding(0, dp(8f), 0, dp(8f))
+        box.addView(view, rowParams())
     }
 
     private companion object {

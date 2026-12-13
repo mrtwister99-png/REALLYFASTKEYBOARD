@@ -213,4 +213,4 @@ V nastavení **Swipe** jde zapnout *Záznam tahů pro ladění* (ve výchozím s
 
 ## O aplikaci a licence
 
-*Nastavení → O aplikaci* ukazuje verzi, autory písem a zvuků, zdroje dat, tlačítko **Zdrojový kód** (otevře v prohlížeči kód právě této verze na GitHubu) a **Licence** (plné znění včetně GPL).
+*Nastavení → O aplikaci* má nahoře verzi a hlavní informace o aplikaci. Dole je část **Zdroje a licence**: písma, zvuky, obrázky, slovníky a knihovny, tlačítko **Zdrojový kód** (otevře v prohlížeči kód právě této verze na GitHubu) a **Licence**, které plné znění (včetně GPL) rozbalí přímo na stránce.

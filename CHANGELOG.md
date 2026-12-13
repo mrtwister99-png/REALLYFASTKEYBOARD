@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.195 – 2026-12-13
+
+Klávesa makra vypadá jako klávesa pod příkazem, O aplikaci má přehledné zdroje a licence na jedné stránce a obrázek v něm na klepnutí reaguje.
+
 ## 1.194 – 2026-12-13
 
 Pixelious umí dvě barvy půl na půl, záloha nese i otevření kategorie IV, tlačítko TEST je průhledné s obrysem a Kreslení zase kreslí jen na klávesách.

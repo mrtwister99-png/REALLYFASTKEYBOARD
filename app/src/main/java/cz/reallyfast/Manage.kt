@@ -400,17 +400,16 @@ class MacrosActivity : SubScreen() {
                 head.addView(chip)
             }
             item.addView(head, rowParams())
-            val keys = keysOfMacro(m.id)
-            if (keys.isNotEmpty()) {
-                val where = label(getString(R.string.macro_button_on, keys.joinToString(", ") { keyName(it) }), 13f, accent)
-                where.setPadding(0, dp(4f), 0, 0)
-                item.addView(where, rowParams())
-            }
+            // Text makra a vpravo, pod prikazem, jeho klavesa (nebo krizek).
+            val below = LinearLayout(this)
+            below.gravity = Gravity.CENTER_VERTICAL
+            below.setPadding(0, dp(6f), 0, 0)
             val body = label(m.text, 14f, dim)
             body.maxLines = 2
             body.ellipsize = TextUtils.TruncateAt.END
-            body.setPadding(0, dp(4f), 0, 0)
-            item.addView(body, rowParams())
+            below.addView(body, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            below.addView(keyBadge(keysOfMacro(m.id)), LinearLayout.LayoutParams(dp(40f), dp(40f)).also { it.leftMargin = dp(12f) })
+            item.addView(below, rowParams())
             item.setOnClickListener { edit(m) }
             val lp = rowParams()
             lp.topMargin = dp(10f)
@@ -462,6 +461,28 @@ class MacrosActivity : SubScreen() {
         RustBridge.setSettings(j)
     }
 
+    /** Klavesa makra: znak v obrysu akcentu, bez klavesy seda s krizkem. */
+    private fun keyBadge(keys: List<String>): android.widget.TextView {
+        val v = label("", 18f)
+        v.gravity = Gravity.CENTER
+        v.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        paintBadge(v, keys)
+        return v
+    }
+
+    private fun paintBadge(v: android.widget.TextView, keys: List<String>) {
+        val first = keys.firstOrNull()
+        v.text = when {
+            first == null -> "\u2715"
+            keys.size == 1 -> keyName(first)
+            else -> keyName(first) + "+" + (keys.size - 1)
+        }
+        v.setTextColor(if (first == null) dim else text)
+        v.background = rounded(field, dp(10f).toFloat()).apply { setStroke(dp(1.5f), if (first == null) dim else accent) }
+        v.contentDescription = if (first == null) getString(R.string.macro_button_none)
+        else getString(R.string.macro_button_on, keys.joinToString(", ") { keyName(it) })
+    }
+
     private fun edit(existing: RustBridge.Macro?) {
         val form = LinearLayout(this)
         form.orientation = LinearLayout.VERTICAL
@@ -483,21 +504,24 @@ class MacrosActivity : SubScreen() {
         val assigned = existing?.let { keysOfMacro(it.id) } ?: emptyList()
         var chosen = assigned.firstOrNull()
         var keyChanged = false
-        form.addView(label(getString(R.string.macro_button_title), 13f, dim).also { it.setPadding(0, dp(14f), 0, dp(2f)) }, rowParams())
-        lateinit var keyButton: android.widget.TextView
-        fun keyText(): String = when {
-            !keyChanged && assigned.size > 1 -> assigned.joinToString(", ") { keyName(it) }
-            else -> chosen?.let { keyName(it) } ?: getString(R.string.macro_button_none)
-        }
-        keyButton = buttonView(keyText(), accent) {
+        val keyRow = LinearLayout(this)
+        keyRow.gravity = Gravity.CENTER_VERTICAL
+        keyRow.setPadding(0, dp(10f), 0, 0)
+        val about = LinearLayout(this)
+        about.orientation = LinearLayout.VERTICAL
+        about.addView(label(getString(R.string.macro_button_title), 14f))
+        about.addView(label(getString(R.string.macro_button_hint), 12f, dim))
+        keyRow.addView(about, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val keyFace = keyBadge(if (keyChanged) listOfNotNull(chosen) else assigned)
+        keyFace.setOnClickListener {
             pickKey(existing?.id ?: 0L) { picked ->
                 chosen = picked
                 keyChanged = true
-                keyButton.text = keyText()
+                paintBadge(keyFace, listOfNotNull(picked))
             }
         }
-        form.addView(keyButton, rowParams())
-        form.addView(label(getString(R.string.macro_button_hint), 12f, dim), rowParams())
+        keyRow.addView(keyFace, LinearLayout.LayoutParams(dp(52f), dp(52f)).also { it.leftMargin = dp(12f) })
+        form.addView(keyRow, rowParams())
         // Obrazek makra (pod klavesou): ukaze se na klavese, kam makro prirazime; u noveho makra je predvybrany nahodny.
         form.addView(label(getString(R.string.key_macro_face_title), 13f, dim).also { it.setPadding(0, dp(14f), 0, dp(6f)) }, rowParams())
         var face = if (existing != null) RustBridge.settings.macroFaces.get(existing.id.toInt(), 0).coerceIn(0, MacroFaces.COUNT - 1)

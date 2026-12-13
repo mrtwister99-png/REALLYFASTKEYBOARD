@@ -781,7 +781,6 @@
     <string name="waiting_tap_hint_color">Hint color after a tap</string>
     <string name="waiting_trace_hint_color">Hint color on the trace</string>
     <string name="waiting_word_hint_color">Hint color of a finished word</string>
-    <string name="about_fonts">Fonts: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid and You\'re Gone (Ray Larabie, public domain).\n\nSounds: shot “Shotgun Blast” by Universfield (pixabay.com), reload “Shotgun Shoot and Reload” by PieTheAnimator45 (freesound.org, CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened).</string>
     <string name="voice_help_title">I. How do I start dictating?</string>
     <string name="voice_help_intro">Want a fully offline keyboard with dictation too? Download a speech model into it. Dictation then works completely on the phone and no audio leaves it.</string>
     <string name="voice_help_notes">Keep in mind:\n\n• It is a free model that understands Czech. It may not be one hundred percent accurate.\n\n• Dictation works like this: you talk and talk, and only when you finish is everything transcribed.</string>
@@ -870,7 +869,6 @@
     <string name="swipe_word_place">Position</string>
     <string name="word_adjust">Set text position</string>
     <string name="word_adjust_hint">Drag the box to where the word should land: up to half the screen, not onto the suggestion bar.</string>
-    <string name="about_data">Data: Hunspell cs_CZ (GPL-2.0), ČNK frequency list and Leipzig Corpora (CC BY 4.0), speech recognition by whisper.cpp (MIT).\nFree software under GPL-2.0-or-later, without warranty.</string>
     <string name="about_source">Source code</string>
     <string name="about_licenses">Licenses</string>
     <string name="macro_button_title">Key on the keyboard</string>
@@ -880,4 +878,13 @@
     <string name="macro_button_full">At most 16 macros fit on keys.</string>
     <string name="glow_style_pixel">Pixelious</string>
     <string name="cat_keys_intro">Adjust single keys the way you need: the character typed on tap and up to 3 characters on hold (comma and period take 5). You can also put a macro on holding a key!\n\nThe characters on hold appear around the key: the first above, the second up to the left, the third up to the right. On edge keys they point into the keyboard.</string>
+    <string name="about_sources_title">Sources and licenses</string>
+    <string name="about_fonts_title">Fonts</string>
+    <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
+    <string name="about_sounds_title">Sounds</string>
+    <string name="about_sounds">• Shot “Shotgun Blast” – Universfield (pixabay.com)\n• Reload “Shotgun Shoot and Reload” – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened</string>
+    <string name="about_images_title">Images and icons</string>
+    <string name="about_images">Macro faces, the picture on this page and the icons were made with the help of AI and edited by the author.</string>
+    <string name="about_data_title">Dictionaries and libraries</string>
+    <string name="about_data">• Hunspell cs_CZ (GPL-2.0)\n• ČNK frequency list and Leipzig Corpora (CC BY 4.0)\n• whisper.cpp for speech recognition (MIT)\n\nFree software under GPL-2.0-or-later, without warranty.</string>
 </resources>
