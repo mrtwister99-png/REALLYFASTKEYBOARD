@@ -53,6 +53,13 @@ class AboutActivity : SubScreen() {
         fonts.setLineSpacing(0f, 1.15f)
         fonts.setPadding(0, dp(4f), 0, dp(10f))
         box.addView(fonts, rowParams())
+        // Svobodny software: zdroje dat, odkaz na zdrojovy kod teto verze a plne zneni licenci.
+        val data = label(getString(R.string.about_data), 13f, dim)
+        data.setLineSpacing(0f, 1.15f)
+        data.setPadding(0, 0, 0, dp(10f))
+        box.addView(data, rowParams())
+        buttonRow(box, getString(R.string.about_source), accent) { openSource(version) }
+        buttonRow(box, getString(R.string.about_licenses), accent) { showLicenses() }
 
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
@@ -100,5 +107,35 @@ class AboutActivity : SubScreen() {
     override fun onResume() {
         super.onResume()
         tally?.text = Tide.tally(this)
+    }
+
+    /** Zdrojovy kod prave teto verze otevre prohlizec (aplikace sama internet nema). */
+    private fun openSource(version: String) {
+        val url = if (version.isEmpty()) SOURCE_URL else "$SOURCE_URL/tree/v$version"
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        } catch (_: Throwable) {
+            android.widget.Toast.makeText(this, url, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Plne zneni licenci ze souboru v aplikaci. */
+    private fun showLicenses() {
+        val body = try {
+            assets.open("licenses.txt").bufferedReader().use { it.readText() }
+        } catch (_: Throwable) {
+            SOURCE_URL
+        }
+        val view = label(body, 11f, dim)
+        view.setPadding(dp(18f), dp(8f), dp(18f), dp(8f))
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.about_licenses)
+            .setView(android.widget.ScrollView(this).apply { addView(view) })
+            .setPositiveButton(R.string.notice_ok, null)
+            .show()
+    }
+
+    private companion object {
+        const val SOURCE_URL = "https://github.com/mrtwister99-png/REALLYFASTKEYBOARD"
     }
 }

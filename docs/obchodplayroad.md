@@ -1,10 +1,10 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **13. 12. 2026**, verze **1.190** (`versionCode` 221). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **13. 12. 2026**, verze **1.191** (`versionCode` 222). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
-Technicky je aplikace skoro připravená. Vydání teď brání hlavně **několik souborů bez doložené licence**; před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
+Technicky je aplikace skoro připravená. Vydání teď brání hlavně **pár souborů bez doložené licence** (`guest.png`, odkaz k písmu Super Bopstar); před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
 
 ## 1. Co už je hotové (ověřeno)
 
@@ -19,7 +19,7 @@ Technicky je aplikace skoro připravená. Vydání teď brání hlavně **někol
 | Veřejná adresa zásad ochrany soukromí | ✅ <https://mrtwister99-png.github.io/tomovnice-privacy/> odpovídá (obsah porovnej s [privacy.md](privacy.md)) |
 | Testy | ✅ 276 testů Rustu, 62 JVM testů |
 | Texty česky a anglicky | ✅ |
-| Ikona 512 × 512 | ⚠️ `branding/play-store-512.png` existuje, ale je bez průhlednosti (RGB); Play uvádí 32bit PNG s alfou – ulož ji znovu |
+| Ikona 512 × 512 | ✅ `branding/play-store-512.png`, 32bit PNG s alfou |
 
 ## 2. Musí se vyřešit před nahráním
 
@@ -31,15 +31,15 @@ Podrobnosti v [licence.md](licence.md).
 - [ ] `raw/save.mp3` – od kamaráda: vyžádat souhlas písemně.
 - [ ] `drawable-nodpi/guest.png` – zapsat, odkud je a za jakých podmínek.
 - [x] Ikony `ic_*.png` – vytvořil autor s pomocí AI a upravil je; u použitého AI nástroje ověřit, že výstupy smí být použité komerčně.
-- [ ] Písma **Matcha Block** a **Super Bopstar** – potvrzení autora, že smí být přibalená v aplikaci, jinak je vyřadit.
-- [ ] Písma **Vectroid** a **You're Gone** – ověřit licenci (údaje v souborech nesedí s naší tabulkou).
+- [x] Písma **Matcha Block**, **Vectroid** a **You're Gone** – licence ověřené na stránkách písem.
+- [ ] Písmo **Super Bopstar** – uložit odkaz na stránku právě tohoto písma s licencí.
 
 ### 2.2 GPL a uvedení autorů
 
 Jádro je `GPL-2.0-or-later` (kvůli slovníku z Hunspell), takže s každou vydanou verzí musí být dostupný zdrojový kód a licence.
 
-- [ ] Repozitář nech veřejný a každou vydanou verzi **označ tagem** (`git tag v1.187`).
-- [ ] Do *O aplikaci* doplnit: odkaz na zdrojový kód, text licence GPL a uvedení zdrojů dat (ČNK, Leipzig Corpora – CC BY 4.0, Hunspell, whisper.cpp). Dnes tam jsou jen autoři písem.
+- [x] Repozitář je veřejný a vydané verze se **označují tagem** (od `v1.191`). Před každým vydáním tag přidej, vede na něj tlačítko *Zdrojový kód*.
+- [x] *O aplikaci* má odkaz na zdrojový kód, plné znění licencí (i GPL) a zdroje dat (ČNK, Leipzig Corpora, Hunspell, whisper.cpp).
 
 ### 2.3 Sekce Podpořit
 
@@ -86,7 +86,7 @@ Výsledek: `app/build/outputs/bundle/release/app-release.aab`.
 | Název | nejvýše 30 znaků | „Tomovnice“ (ověř, že nekoliduje s cizí značkou) |
 | Krátký popis | nejvýše 80 znaků | návrh níže |
 | Úplný popis | nejvýše 4000 znaků | napsat (osnova níže) |
-| Ikona | 512 × 512, PNG s alfou | upravit (viz výše) |
+| Ikona | 512 × 512, PNG s alfou | ✅ `branding/play-store-512.png` |
 | Hlavní grafika | **1024 × 500**, JPEG nebo PNG bez alfy | ❌ chybí |
 | Snímky obrazovky telefonu | nejméně 2, doporučeně 4–8; delší strana nejvýše dvojnásobek kratší | ❌ chybí (snímky ze S25 Ultra jsou vyšší než 2 : 1, ořízni je) |
 | Kategorie | Nástroje (Tools) | |

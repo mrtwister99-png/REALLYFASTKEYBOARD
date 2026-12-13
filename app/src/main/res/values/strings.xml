@@ -23,7 +23,7 @@
     <string name="macros">Makra</string>
     <string name="macros_edit">Upravit makra…</string>
     <string name="macros_open">Makra a zkratky</string>
-    <string name="macros_hint">Makro vložíš tlačítkem maker (s maskotem) na klávesnici. Když vyplníš příkaz, stačí ho napsat a dát mezeru. V textu můžeš použít {datum} a {cas}.</string>
+    <string name="macros_hint">Makro vložíš tlačítkem maker (s brokovnicí) na klávesnici. Když vyplníš příkaz, stačí ho napsat a dát mezeru. V textu můžeš použít {datum} a {cas}.</string>
     <string name="macros_empty">Zatím žádná makra.</string>
     <string name="macro_new">Nové makro</string>
     <string name="macro_edit">Upravit makro</string>
@@ -872,4 +872,7 @@
     <string name="swipe_word_place">Pozice</string>
     <string name="word_adjust">Nastavit pozici textu</string>
     <string name="word_adjust_hint">Přetáhni rámeček tam, kam má slovo doletět: nejvýš do poloviny obrazovky, na lištu návrhů už ne.</string>
+    <string name="about_data">Data: Hunspell cs_CZ (GPL-2.0), frekvenční seznam ČNK a Leipzig Corpora (CC BY 4.0), rozpoznávání řeči whisper.cpp (MIT).\nSvobodný software pod GPL-2.0-or-later, bez záruky.</string>
+    <string name="about_source">Zdrojový kód</string>
+    <string name="about_licenses">Licence</string>
 </resources>

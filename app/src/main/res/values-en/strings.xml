@@ -27,7 +27,7 @@
     <string name="macros">Macros</string>
     <string name="macros_edit">Edit macros…</string>
     <string name="macros_open">Macros and shortcuts</string>
-    <string name="macros_hint">Insert a macro with the macro key (with the mascot) on the keyboard. If you set a command, just type it and press space. You can use {date} and {time} in the text.</string>
+    <string name="macros_hint">Insert a macro with the macro key (with the shotgun) on the keyboard. If you set a command, just type it and press space. You can use {date} and {time} in the text.</string>
     <string name="macros_empty">No macros yet.</string>
     <string name="macro_new">New macro</string>
     <string name="macro_edit">Edit macro</string>
@@ -870,4 +870,7 @@
     <string name="swipe_word_place">Position</string>
     <string name="word_adjust">Set text position</string>
     <string name="word_adjust_hint">Drag the box to where the word should land: up to half the screen, not onto the suggestion bar.</string>
+    <string name="about_data">Data: Hunspell cs_CZ (GPL-2.0), ČNK frequency list and Leipzig Corpora (CC BY 4.0), speech recognition by whisper.cpp (MIT).\nFree software under GPL-2.0-or-later, without warranty.</string>
+    <string name="about_source">Source code</string>
+    <string name="about_licenses">Licenses</string>
 </resources>

@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.191 – 2026-12-13
+
+O aplikaci ukazuje zdroje dat, odkaz na zdrojový kód a licence, místo maskota je malá brokovnice, ikona pro Play má průhlednost a doplněné licence písem.
+
 ## 1.190 – 2026-12-13
 
 Správné zvuky výstřelu a nabití s doloženou licencí, autoři uvedení v O aplikaci a pohyb předpažbí sladěný s novým zvukem.

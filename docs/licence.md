@@ -11,10 +11,10 @@ Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-lat
 | Oxanium | The Oxanium Project Authors | SIL Open Font License 1.1 (`Oxanium-OFL.txt`) | přibalení do aplikace je povolené |
 | Chango | Fontstage | SIL Open Font License 1.1 (`Chango-OFL.txt`) | přibalení do aplikace je povolené |
 | Gameplay | GeronimoFonts | CC BY-SA 3.0 (uvedeno v souboru písma) | autora je nutné uvést |
-| Vectroid | Ray Larabie | public domain (stránka písma) | |
-| You're Gone | Raymond Larabie | CC0 1.0 | |
-| Matcha Block | Khurasan | „100% FREE for Personal & Commercial Use“ (DaFont), součást bezplatných písem Creative Fabrica | o přibalení do aplikace se prohlášení nezmiňuje |
-| Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (DaFont) | o přibalení do aplikace se prohlášení nezmiňuje |
+| Vectroid | Ray Larabie | public domain; stránka písma uvádí volné osobní i komerční použití (ověřil autor aplikace 13. 12. 2026) | |
+| You're Gone | Raymond Larabie | CC0 1.0 (poznámka autora na DaFont, ověřil autor aplikace 13. 12. 2026) | |
+| Matcha Block | Khurasan | „100% FREE for Personal & Commercial Use“ (DaFont, ověřil autor aplikace 13. 12. 2026) | o přibalení do aplikace se prohlášení výslovně nezmiňuje |
+| Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (DaFont); autor aplikace ho považuje za v pořádku | odkaz na stránku právě tohoto písma zatím uložený nemáme (vyhledávač nabízí podobně pojmenované „Super Popstar“) |
 
 Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají).
 
@@ -35,7 +35,7 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | Soubory | Původ |
 |---|---|
 | `raw/key2_*.wav` (zvuky kláves) | nahrál je autor aplikace |
-| `drawable-nodpi/maskot.png` | autorova vlastní tvorba |
+| `drawable-nodpi/maskot.png` | malá brokovnice z ikony aplikace (logo autora) |
 | ikona aplikace, `branding/` | logo dodané autorem aplikace |
 | `drawable-nodpi/face_*.png` (obrázky maker) | nakreslené pro tuto aplikaci |
 | ikony `drawable-nodpi/ic_*.png` | vytvořil autor aplikace s pomocí AI a sám je upravoval (např. přesýpací hodiny graficky dopracoval) |
@@ -49,5 +49,8 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | Soubory | Co zjistit |
 |---|---|
 | `drawable-nodpi/guest.png` | odkud je a zda ho lze použít |
-| Matcha Block, Super Bopstar | písemné potvrzení autora, že písmo smí být přibalené v aplikaci |
-| Vectroid, You're Gone | údaje uvnitř souborů neříkají totéž co tabulka výše (Vectroid: „All rights reserved“, You're Gone: „freeware, read attached text file“); stáhnout znovu z <https://typodermicfonts.com> nebo od autora a uložit k nim text licence |
+| Super Bopstar | uložit odkaz na stránku písma (a ideálně snímek s licencí) |
+
+## Licence v aplikaci
+
+*O aplikaci → Licence* ukazuje `app/src/main/assets/licenses.txt` (NOTICE, MIT pro whisper.cpp a knihovny v Rustu, OFL písem, GPL-2.0). Po změně `NOTICE` nebo přidání knihovny je potřeba soubor doplnit. Každé vydané verzi patří tag `vX.Y`, na který vede tlačítko *Zdrojový kód*.

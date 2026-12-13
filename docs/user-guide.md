@@ -82,7 +82,7 @@ Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějí
 Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 
 1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant nebo lebka). Kulaté **?** vpravo dole ukáže animovaný návod.
-2. **Vložení:** klepni na tlačítko maker (s maskotem) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
+2. **Vložení:** klepni na tlačítko maker (s brokovnicí) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
 3. V textu můžeš použít `{datum}` a `{cas}`, které se při vložení nahradí aktuálním datem a časem.
 4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a vyber ho ze seznamu. Vloží se **na podržení** klávesy (klávesa zůstane, jak je,
    a v rohu má malý obrázek makra). Na klávesy jde dát nejvýše 16 maker.
@@ -210,3 +210,7 @@ Když chceš písmeno s háčkem nebo čárkou, nebo dvě stejná za sebou (`mý
 ## Záznam tahů
 
 V nastavení **Swipe** jde zapnout *Záznam tahů pro ladění* (ve výchozím stavu vypnutý). Další tahy se pak ukládají i s tvými opravami: swipneš slovo, napíše se jiné, v liště návrhů ho opravíš a tah se zapamatuje. Pod *Zapomenout přizpůsobení swipe* jsou tlačítka pro **export**, **import** a **smazání** záznamu. Záznam zůstává jen v telefonu.
+
+## O aplikaci a licence
+
+*Nastavení → O aplikaci* ukazuje verzi, autory písem a zvuků, zdroje dat, tlačítko **Zdrojový kód** (otevře v prohlížeči kód právě této verze na GitHubu) a **Licence** (plné znění včetně GPL).
