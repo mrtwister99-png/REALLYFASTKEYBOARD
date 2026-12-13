@@ -12,9 +12,9 @@ internal object ProfilePlan {
         if (kept.size != skipped.size || (kept + skipped).any { it !in 0 until count }) return null
         val displaced = kept.filter { it !in skipped }.sorted().iterator()
         return IntArray(count) {
-            when {
-                it in kept -> MINE
-                it in skipped -> displaced.next()
+            when (it) {
+                in kept -> MINE
+                in skipped -> displaced.next()
                 else -> it
             }
         }

@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.185.5 – 2026-12-13
+
+U efektu Barvy se v Po klepnutí III neukazuje druhá barva klávesy a proběhl další úklid varování z vývojového prostředí.
+
 ## 1.185.4 – 2026-12-13
 
 Další úklid varování z vývojového prostředí, beze změny chování.

@@ -83,7 +83,7 @@ internal class WordSelection(
         val n = jump(chunk, forward).coerceIn(0, chunk.length)
         if (n == 0) return false
         var next = if (forward) focus + n else focus - n
-        if ((focus < anchor && next > anchor) || (focus > anchor && next < anchor)) next = anchor
+        if (anchor in focus + 1 until next || anchor in next + 1 until focus) next = anchor
         focus = next
         return true
     }

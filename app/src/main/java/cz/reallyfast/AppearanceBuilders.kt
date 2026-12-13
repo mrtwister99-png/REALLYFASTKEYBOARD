@@ -138,14 +138,15 @@ internal fun AppearanceActivity.buildTap2(box: LinearLayout) {
 /** Po klepnuti III.: druha barva klavesy (efektu), znaku a obrysu. */
 internal fun AppearanceActivity.buildTap3(box: LinearLayout) {
     val s = section(box, getString(R.string.cat_tap_3))
-    // Druha barva efektu: Neon ji strida, Duch ji losuje po vlnach, Glitch losuje; Barvy maji dalsi tri barvy; Rez zadnou barvu nema.
+    // Druha barva efektu: Neon ji strida, Duch ji losuje po vlnach, Glitch losuje. Barvy (maji dalsi tri barvy) a Rez ji nemaji.
     val neon2Row = LinearLayout(this)
     neon2Row.orientation = LinearLayout.VERTICAL
     s.addView(neon2Row, rowParams())
     colorRow(neon2Row, R.string.tap_key_color2, "neon_color2", allowAuto = true, allowRainbow = true)
     val applyNeon2Row = {
         val j = RustBridge.settings.json
-        neon2Row.visibility = if (j.optBoolean("key_glow") && j.optString("tap_effect") == "cut") View.GONE else View.VISIBLE
+        val effect = j.optString("tap_effect")
+        neon2Row.visibility = if (j.optBoolean("key_glow") && (effect == "cut" || effect == "paint")) View.GONE else View.VISIBLE
     }
     applyNeon2Row()
     fontPainters.add { applyNeon2Row() }

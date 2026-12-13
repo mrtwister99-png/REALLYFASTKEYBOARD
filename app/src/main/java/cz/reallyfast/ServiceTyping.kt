@@ -35,10 +35,8 @@ internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = fals
     } else {
         val punctuation = out.length == 1 && out[0] in ".,!?:;"
         ic.beginBatchEdit()
-        val typed = composing.toString()
         fixAccents(ic)
         if (punctuation) autoReplace(ic)
-        val changed = composing.toString()
         commitComposing(ic)
         // Po automaticke mezere (swipe / navrh) patri interpunkce tesne za slovo.
         if (punctuation && autoSpace && ic.endsWithBefore(" ")) {
@@ -171,10 +169,8 @@ internal fun KeyboardService.space() {
     }
     ic.beginBatchEdit()
     if (composing.isNotEmpty()) {
-        val typed = composing.toString()
         fixAccents(ic)
         autoReplace(ic)
-        val changed = composing.toString()
         commitComposing(ic)
         ic.commitText(" ", 1)
         finishFix(" ")

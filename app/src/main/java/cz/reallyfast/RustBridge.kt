@@ -117,9 +117,11 @@ object RustBridge {
     /** Volano na hlavnim vlakne po kazde zmene nastaveni a po nacteni slovniku. */
     val listeners = CopyOnWriteArrayList<() -> Unit>()
 
+    @Suppress("KotlinJniMissingFunction")
     @JvmStatic
     private external fun nativeCall(op: Int, a: ByteArray?, b: ByteArray?, num: Long): ByteArray?
 
+    @Suppress("KotlinJniMissingFunction")
     @JvmStatic
     private external fun nativeSwipe(points: FloatArray, count: Int, flags: Int): ByteArray?
 
@@ -256,6 +258,8 @@ object RustBridge {
 
     fun cycleLanguage() = settingsChanged(call(OP_CYCLE_LANGUAGE))
 
+    // Zmenu velikosti dnes pocita Kotlin; operace v jadre zustava.
+    @Suppress("unused")
     fun pinch(scale: Float) = settingsChanged(call(OP_PINCH, scale.toString()))
 
     /** Ulozi soucasny vzhled do slotu stylu 0..4 (Rust drzi sloty v nastaveni, takze jsou i v zaloze). */
@@ -549,7 +553,7 @@ object RustBridge {
     }
 
     /** Profily 1-5 ze zalohy (overene v jadru); null = zaloha zadne nema. Nic nemeni. */
-    fun backupSlots(json: String): org.json.JSONArray? = try {
+    fun backupSlots(json: String): JSONArray? = try {
         org.json.JSONArray(call(OP_BACKUP_SLOTS, json))
     } catch (_: Throwable) {
         null

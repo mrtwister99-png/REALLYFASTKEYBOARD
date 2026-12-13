@@ -295,7 +295,7 @@ private fun SwipeActivity.fanRound(s: DemoStageView, t0: Long, left: Boolean, pi
     s.at(releaseAt - 500L) { s.caption.text = getString(R.string.swipe_help_fan_release) }
     s.at(releaseAt) {
         s.releaseKey(s.edgeKey(left))
-        s.field.text = s.field.text + chosen[0]
+        s.field.text += chosen[0]
         s.keyboard.demoFanClose()
     }
     return releaseAt
@@ -306,7 +306,7 @@ private fun SwipeActivity.buildFan(s: DemoStageView) {
     s.at(0L) { s.moveDot(s.centerPos(), 0L, 1L, jump = true) }
     val leftEnd = fanRound(s, 300L, true, 2)
     val rightStart = leftEnd + 1500L
-    s.at(rightStart - 100L) { s.field.text = s.field.text + " " }
+    s.at(rightStart - 100L) { s.field.text += " " }
     val rightEnd = fanRound(s, rightStart, false, 1)
     s.at(rightEnd + 600L) { s.caption.text = getString(R.string.swipe_help_fan_done) }
     s.endAt = rightEnd + 3600L

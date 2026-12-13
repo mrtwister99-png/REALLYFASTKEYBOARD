@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Outline
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 
@@ -29,7 +28,7 @@ internal class RowSampleView(context: Context, part: Int) : FrameLayout(context)
         voiceAllowed = false
         sampleRow = SAMPLE_WORD
         sampleOnly = part
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
     var part: Int
@@ -42,7 +41,7 @@ internal class RowSampleView(context: Context, part: Int) : FrameLayout(context)
 
     private val tick = object : Runnable {
         override fun run() {
-            if (isShown && windowVisibility == View.VISIBLE) {
+            if (isShown && windowVisibility == VISIBLE) {
                 if (!keyboard.fingerRunning && keyboard.width > 0) {
                     if (part == SAMPLE_TAP) keyboard.demoFingerPeck(PECKS) {} else keyboard.demoFingerSwipe(SAMPLE_WORD.lowercase()) {}
                 }
@@ -60,7 +59,7 @@ internal class RowSampleView(context: Context, part: Int) : FrameLayout(context)
                 outline.setRoundRect(0, 0, view.width, view.height, 14f * d)
             }
         }
-        addView(keyboard, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(keyboard, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         refresh()
     }
 

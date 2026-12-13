@@ -102,7 +102,7 @@ class SettingsActivity : SettingsScreen() {
         frameDialog(dialog, HELP_YELLOW)
     }
 
-    private var swipeCount: android.widget.TextView? = null
+    private var swipeCount: TextView? = null
 
     private fun showSwipeCount() {
         swipeCount?.text = getString(R.string.swipe_count_badge, SwipeStats.count(this))
@@ -132,6 +132,7 @@ class SettingsActivity : SettingsScreen() {
 
     // ------------------------------------------------------------------ obsah
 
+    @android.annotation.SuppressLint("ClickableViewAccessibility") // dotyk jen posune pole nad klavesnici, klepnuti zpracuje samo
     private fun build(container: LinearLayout) {
         // Nadpis: jen nazev bez pozadi, jehoz casti pri spusteni prijedou z ruznych stran.
         val logoW = dp(220f)
