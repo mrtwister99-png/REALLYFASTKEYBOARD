@@ -760,6 +760,22 @@ class KeyboardView(context: Context) : View(context) {
     internal val lockRect = RectF()
     internal val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     internal var charOutlineCol = 0
+    /** Barva obrysu znaku po klepnuti, na stope a u uspesneho slova (0 = beze zmeny). */
+    internal var tapCharOutlineCol = 0
+    internal var traceCharOutlineCol = 0
+    internal var doneCharOutlineCol = 0
+    /** Zacatky prechodu druhych barev v jednotlivych stavech. */
+    internal var tapKeyDir = 0
+    internal var tapTextDir = 0
+    internal var tapOutlineDir = 0
+    internal var traceKeyDir = 0
+    internal var traceTextDir = 0
+    internal var traceOutlineDir = 0
+    internal var doneKeyDir = 0
+    internal var doneTextDir = 0
+    internal var doneOutlineDir = 0
+    /** Pruhlednost cary "Kresleni" v tomto snimku (0 = nekreslit). */
+    internal var frameDrawnA = 0f
     internal var keyWidthDp = 0
     internal var cutEffect = false
     internal val fontCache = HashMap<String, Typeface>()

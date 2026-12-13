@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.196 – 2026-12-13
+
+Kreslení je pod znakem, ve Waiting jde nastavit obrys znaku po klepnutí, na stopě i u úspěšného slova a začátek přechodu zvlášť pro každý stav.
+
 ## 1.195 – 2026-12-13
 
 Klávesa makra vypadá jako klávesa pod příkazem, O aplikaci má přehledné zdroje a licence na jedné stránce a obrázek v něm na klepnutí reaguje.

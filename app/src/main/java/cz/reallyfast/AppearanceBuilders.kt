@@ -361,12 +361,21 @@ internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
     colorRow(s, R.string.waiting_tap_hint_color, "tap_hint_color", allowAuto = true)
     colorRow(s, R.string.waiting_trace_hint_color, "trace_hint_color", allowAuto = true)
     colorRow(s, R.string.waiting_word_hint_color, "passed_hint_color", allowAuto = true)
-    s = section(box, getString(R.string.sec_waiting_second))
+    s = section(box, getString(R.string.sec_waiting_state_outline))
+    colorRow(s, R.string.waiting_tap_char_outline, "tap_char_outline_color", allowAuto = true, allowRainbow = false)
+    colorRow(s, R.string.waiting_trace_char_outline, "trace_char_outline_color", allowAuto = true, allowRainbow = false)
+    colorRow(s, R.string.waiting_word_char_outline, "passed_char_outline_color", allowAuto = true, allowRainbow = false)
     val dirValues = listOf("top", "bottom", "left", "right")
     val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
-    choiceRow(s, R.string.grad_dir_bg, "bg_grad_dir", dirValues, dirLabels)
-    choiceRow(s, R.string.grad_dir_text, "text_grad_dir", dirValues, dirLabels)
-    choiceRow(s, R.string.grad_dir_key, "key_grad_dir", dirValues, dirLabels)
+    // Zacatek prechodu druhe barvy zvlast pro kazdy stav: zaklad, po klepnuti, na stope, uspesne slovo.
+    fun starts(title: Int, rows: List<Pair<Int, String>>) {
+        val group = section(box, getString(R.string.sec_waiting_second) + " – " + getString(title))
+        for ((label, key) in rows) choiceRow(group, label, key, dirValues, dirLabels)
+    }
+    starts(R.string.grad_state_rest, listOf(R.string.grad_part_bg to "bg_grad_dir", R.string.grad_part_key to "key_grad_dir", R.string.grad_part_text to "text_grad_dir", R.string.grad_part_outline to "outline_grad_dir"))
+    starts(R.string.grad_state_tap, listOf(R.string.grad_part_key to "tap_key_grad_dir", R.string.grad_part_text to "tap_text_grad_dir", R.string.grad_part_outline to "tap_outline_grad_dir"))
+    starts(R.string.grad_state_trace, listOf(R.string.grad_part_key to "trace_key_grad_dir", R.string.grad_part_text to "trace_text_grad_dir", R.string.grad_part_outline to "trace_outline_grad_dir"))
+    starts(R.string.grad_state_done, listOf(R.string.grad_part_key to "done_key_grad_dir", R.string.grad_part_text to "done_text_grad_dir", R.string.grad_part_outline to "done_outline_grad_dir"))
 }
 
 /** Tlacitko s popiskem, ktere zapne nastavovani polohy (znaku nebo napovedy) nad klavesnici. */

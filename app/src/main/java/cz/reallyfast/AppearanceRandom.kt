@@ -37,6 +37,7 @@ internal fun AppearanceActivity.randomStyle() {
  "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
         "popup_color", "alts_color", "hint_color", "digit_key_color", "digit_text_color", "char_outline_color", "digit_char_outline_color",
         "tap_hint_color", "trace_hint_color", "passed_hint_color",
+        "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color",
     )) m[k] = ""
     // Waiting: zpusob druhych barev a obrys znaku se vrati na vychozi, pripadne se nize vylosuji znovu.
     m["color2_rest"] = "grad"
@@ -46,7 +47,8 @@ internal fun AppearanceActivity.randomStyle() {
     m["char_outline"] = false
     m["digit_char_outline"] = false
     m["swipe_glow"] = true
-    for (k in listOf("bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir")) m[k] = "top"
+    for (k in listOf("bg_grad_dir", "key_grad_dir", "digit_key_grad_dir", "text_grad_dir", "digit_text_grad_dir", "outline_grad_dir",
+        "tap_key_grad_dir", "tap_text_grad_dir", "tap_outline_grad_dir", "trace_key_grad_dir", "trace_text_grad_dir", "trace_outline_grad_dir", "done_key_grad_dir", "done_text_grad_dir", "done_outline_grad_dir")) m[k] = "top"
     m["theme"] = "custom"
     m["accent_color"] = hex()
     m["custom_background"] = bgc

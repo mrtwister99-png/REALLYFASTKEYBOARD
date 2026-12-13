@@ -460,6 +460,7 @@ abstract class SettingsScreen : BaseScreen() {
             "trail_color" -> t.accent
             "custom_key" -> t.key
             "hint_color", "tap_hint_color", "trace_hint_color", "passed_hint_color" -> t.hint
+            "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color" -> t.accent
             "tap_text_color" -> t.accent
             "digit_key_color", "key_color2" -> t.key
             "background_color2" -> t.background

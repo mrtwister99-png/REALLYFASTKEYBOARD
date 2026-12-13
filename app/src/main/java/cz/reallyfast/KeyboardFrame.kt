@@ -135,8 +135,9 @@ internal fun KeyboardView.buildDrawnPath() {
     for (i in 1 until n) drawnPath.lineTo(samples[i * 3], samples[i * 3 + 1])
 }
 
-/** Cara "Kresleni" jen na klavesach (mezery a pozadi zustanou cisty): drzi DRAWN_HOLD_MS po zvednuti prstu a pak vybledne. */
-internal fun KeyboardView.drawDrawnLine(canvas: Canvas, now: Long) {
+/** Cara "Kresleni": drzi DRAWN_HOLD_MS po zvednuti prstu a pak vybledne. Spocita jeji pruhlednost pro snimek. */
+internal fun KeyboardView.prepareDrawn(now: Long) {
+    frameDrawnA = 0f
     if (!(traceOn && traceDraw)) return
     var a = 1f
     if (!drawnLive) {
@@ -152,15 +153,17 @@ internal fun KeyboardView.drawDrawnLine(canvas: Canvas, now: Long) {
             frameAnimating = true
         }
     }
-    val full = drawnPaint.alpha
-    drawnPaint.alpha = (full * a).toInt().coerceIn(0, 255)
-    if (rbMask and RB_TRACE_KEY != 0L) drawnPaint.shader = drawnRainbow
+    frameDrawnA = a.coerceIn(0f, 1f)
+}
+
+/** Cast cary, ktera lezi na klavese; znak se kresli az potom, takze zustava navrchu. */
+internal fun KeyboardView.drawDrawnInKey(canvas: Canvas, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float) {
     drawnClip.rewind()
-    for (i in keys.indices) {
-        val k = keys[i]
-        rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
-        drawnClip.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
-    }
+    rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
+    drawnClip.addRoundRect(rect, radius, radius, Path.Direction.CW)
+    val full = drawnPaint.alpha
+    drawnPaint.alpha = (full * frameDrawnA).toInt().coerceIn(0, 255)
+    if (rbMask and RB_TRACE_KEY != 0L) drawnPaint.shader = drawnRainbow
     canvas.save()
     canvas.clipPath(drawnClip)
     canvas.drawPath(drawnPath, drawnPaint)
@@ -223,10 +226,10 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
         }
     }
 
+    prepareDrawn(now)
     drawHalos(canvas, now, radius)
 
     for (ki in keys.indices) drawKey(canvas, ki, keys[ki], now, radius, upper)
-    drawDrawnLine(canvas, now)
 
     drawGhosts(canvas, now, radius)
     drawHintPass(canvas, now, radius)

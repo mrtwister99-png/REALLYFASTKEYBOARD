@@ -889,4 +889,16 @@
     <string name="about_images">Obličeje u maker, obrázek na této stránce a ikony vznikly s pomocí AI a upravil je autor aplikace.</string>
     <string name="about_data_title">Slovníky a knihovny</string>
     <string name="about_data">• Hunspell cs_CZ (GPL-2.0)\n• Frekvenční seznam ČNK a Leipzig Corpora (CC BY 4.0)\n• whisper.cpp pro rozpoznávání řeči (MIT)\n\nSvobodný software pod GPL-2.0-or-later, bez záruky.</string>
+    <string name="sec_waiting_state_outline">Barva obrysu znaku</string>
+    <string name="waiting_tap_char_outline">Po klepnutí</string>
+    <string name="waiting_trace_char_outline">Na stopě</string>
+    <string name="waiting_word_char_outline">U úspěšného slova</string>
+    <string name="grad_state_rest">základ</string>
+    <string name="grad_state_tap">po klepnutí</string>
+    <string name="grad_state_trace">na stopě</string>
+    <string name="grad_state_done">úspěšné slovo</string>
+    <string name="grad_part_bg">Pozadí</string>
+    <string name="grad_part_key">Klávesy</string>
+    <string name="grad_part_text">Znak</string>
+    <string name="grad_part_outline">Obrys</string>
 </resources>

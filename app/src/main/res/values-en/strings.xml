@@ -887,4 +887,16 @@
     <string name="about_images">Macro faces, the picture on this page and the icons were made with the help of AI and edited by the author.</string>
     <string name="about_data_title">Dictionaries and libraries</string>
     <string name="about_data">• Hunspell cs_CZ (GPL-2.0)\n• ČNK frequency list and Leipzig Corpora (CC BY 4.0)\n• whisper.cpp for speech recognition (MIT)\n\nFree software under GPL-2.0-or-later, without warranty.</string>
+    <string name="sec_waiting_state_outline">Character outline color</string>
+    <string name="waiting_tap_char_outline">After a tap</string>
+    <string name="waiting_trace_char_outline">On the trace</string>
+    <string name="waiting_word_char_outline">On a finished word</string>
+    <string name="grad_state_rest">default</string>
+    <string name="grad_state_tap">after a tap</string>
+    <string name="grad_state_trace">on the trace</string>
+    <string name="grad_state_done">finished word</string>
+    <string name="grad_part_bg">Background</string>
+    <string name="grad_part_key">Keys</string>
+    <string name="grad_part_text">Character</string>
+    <string name="grad_part_outline">Outline</string>
 </resources>

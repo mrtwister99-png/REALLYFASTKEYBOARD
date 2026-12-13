@@ -38,6 +38,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
     "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "digit_char_outline", "digit_char_outline_color", "tap_hint_color", "trace_hint_color", "passed_hint_color", "trail_lift", "trail_extra", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
+    "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color", "tap_key_grad_dir", "tap_text_grad_dir", "tap_outline_grad_dir", "trace_key_grad_dir", "trace_text_grad_dir", "trace_outline_grad_dir", "done_key_grad_dir", "done_text_grad_dir", "done_outline_grad_dir",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "row_locks", "macro_key",
@@ -395,6 +396,20 @@ pub struct Settings {
     pub trail_extra: String,
     /// Barva obrysu znaku (prazdna = barva obrysu klavesy, jinak akcent).
     pub char_outline_color: String,
+    /** Barva obrysu znaku po klepnuti, na stope a u uspesneho slova; prazdna = beze zmeny. */
+    pub tap_char_outline_color: String,
+    pub trace_char_outline_color: String,
+    pub passed_char_outline_color: String,
+    /** Zacatek prechodu druhe barvy po klepnuti, na stope a u uspesneho slova (klavesa, znak, obrys). */
+    pub tap_key_grad_dir: String,
+    pub tap_text_grad_dir: String,
+    pub tap_outline_grad_dir: String,
+    pub trace_key_grad_dir: String,
+    pub trace_text_grad_dir: String,
+    pub trace_outline_grad_dir: String,
+    pub done_key_grad_dir: String,
+    pub done_text_grad_dir: String,
+    pub done_outline_grad_dir: String,
     pub trail_width_dp: u32,
     /// Delka ocasu za prstem v procentech vychozi delky (30 az 200).
     pub trail_length_percent: u32,
@@ -568,6 +583,18 @@ impl Settings {
             trail_lift: false,
             trail_extra: "none".into(),
             char_outline_color: String::new(),
+            tap_char_outline_color: String::new(),
+            trace_char_outline_color: String::new(),
+            passed_char_outline_color: String::new(),
+            tap_key_grad_dir: "top".into(),
+            tap_text_grad_dir: "top".into(),
+            tap_outline_grad_dir: "top".into(),
+            trace_key_grad_dir: "top".into(),
+            trace_text_grad_dir: "top".into(),
+            trace_outline_grad_dir: "top".into(),
+            done_key_grad_dir: "top".into(),
+            done_text_grad_dir: "top".into(),
+            done_outline_grad_dir: "top".into(),
             trail_width_dp: 4,
             trail_length_percent: 100,
             key_font: "system".into(),
@@ -1156,6 +1183,36 @@ impl Settings {
         fix_optional_color_or_rainbow(&mut self.trail_color2);
         fix_optional_color_or_rainbow(&mut self.glow_color2);
         fix_optional_color_or_rainbow(&mut self.char_outline_color);
+        fix_optional_color(&mut self.tap_char_outline_color);
+        fix_optional_color(&mut self.trace_char_outline_color);
+        fix_optional_color(&mut self.passed_char_outline_color);
+        if !GRAD_DIRS.contains(&self.tap_key_grad_dir.as_str()) {
+            self.tap_key_grad_dir = "top".into();
+        }
+        if !GRAD_DIRS.contains(&self.tap_text_grad_dir.as_str()) {
+            self.tap_text_grad_dir = "top".into();
+        }
+        if !GRAD_DIRS.contains(&self.tap_outline_grad_dir.as_str()) {
+            self.tap_outline_grad_dir = "top".into();
+        }
+        if !GRAD_DIRS.contains(&self.trace_key_grad_dir.as_str()) {
+            self.trace_key_grad_dir = "top".into();
+        }
+        if !GRAD_DIRS.contains(&self.trace_text_grad_dir.as_str()) {
+            self.trace_text_grad_dir = "top".into();
+        }
+        if !GRAD_DIRS.contains(&self.trace_outline_grad_dir.as_str()) {
+            self.trace_outline_grad_dir = "top".into();
+        }
+        if !GRAD_DIRS.contains(&self.done_key_grad_dir.as_str()) {
+            self.done_key_grad_dir = "top".into();
+        }
+        if !GRAD_DIRS.contains(&self.done_text_grad_dir.as_str()) {
+            self.done_text_grad_dir = "top".into();
+        }
+        if !GRAD_DIRS.contains(&self.done_outline_grad_dir.as_str()) {
+            self.done_outline_grad_dir = "top".into();
+        }
         fix_optional_color_or_rainbow(&mut self.digit_char_outline_color);
         fix_optional_color_or_rainbow(&mut self.tap_hint_color);
         fix_optional_color_or_rainbow(&mut self.trace_hint_color);
@@ -2266,6 +2323,18 @@ mod tests {
         "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "vibration_ms",
         "voice_button", "voice_engine", "voice_input", "voice_silence_ds",
     ];
+
+    #[test]
+    fn state_outline_colors_and_gradient_starts() {
+        let d = Settings::default();
+        assert_eq!((d.tap_char_outline_color.as_str(), d.done_text_grad_dir.as_str()), ("", "top"));
+        let s = Settings::from_json(r##"{"trace_char_outline_color":"#112233","passed_char_outline_color":"nic","tap_key_grad_dir":"left","done_outline_grad_dir":"sikmo"}"##).unwrap();
+        assert_eq!(s.trace_char_outline_color, "#112233");
+        assert_eq!(s.passed_char_outline_color, "");
+        assert_eq!((s.tap_key_grad_dir.as_str(), s.done_outline_grad_dir.as_str()), ("left", "top"));
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        assert!(STYLE_KEYS.contains(&"tap_char_outline_color") && STYLE_KEYS.contains(&"trace_text_grad_dir"));
+    }
 
     #[test]
     fn fan_characters_are_validated() {

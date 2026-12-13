@@ -219,7 +219,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
             val second = if (glowCol2 == 0) 0 else (if (glow2Rainbow) rainbow(x01) else glowCol2) or 0xFF000000.toInt()
             drawPixelFill(canvas, ki, fillSide, cx - hw, cy - hh, cx + hw, cy + hh, radius, first or 0xFF000000.toInt(), second, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f))
         }
-        else fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt(), (fillC2 and 0x00FFFFFF) or 0xFF000000.toInt(), keyDir)
+        else fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt(), (fillC2 and 0x00FFFFFF) or 0xFF000000.toInt(), doneKeyDir)
     }
 
     if (!dimKey) keyOverlay(canvas, neonShader, neonA, cx, cy, hw, hh, radius)
@@ -334,6 +334,8 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     if (cutT in 0L until CUT_FLY_MS) {
         drawCutHalves(canvas, k, cx, cy, k.vw / 2f - padX, k.h / 2f - padY, radius, cutT / CUT_FLY_MS.toFloat(), keyColor, fg, upper)
     }
+    // "Kresleni": cara lezi na klavese, znak zustava nad ni.
+    if (frameDrawnA > 0f) drawDrawnInKey(canvas, cx, cy, hw, hh, radius)
     drawKeyFace(canvas, ki, k, now, cx, cy, hw, hh, dimKey, accentKey, fg, baseFg, tapF, charOc, popTime, popS, popA, upper)
     if (k.popAt != 0L && popTime >= 0L) {
         // Vybuch: jiskry a vetsi kusy vyplne klavesy, jeden pruchod shaderu pres plochu s casticemi.
@@ -542,8 +544,21 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
             val n = labelChars(k.label, upper)
             // Cislice mohou mit vlastni obrys (i bez obrysu pismen) a vlastni barvu.
             val digitOwnOutline = k.isDigit && digitCharOutlineOn
-            val outlined = charOutlineOn || digitOwnOutline
-            val outlineColor = if (digitOwnOutline && digitCharOutlineCol != 0) digitCharOutlineCol else charOc
+            var outlined = charOutlineOn || digitOwnOutline
+            var outlineColor = if (digitOwnOutline && digitCharOutlineCol != 0) digitCharOutlineCol else charOc
+            // Obrys znaku jen pro stav (po klepnuti, na stope, u uspesneho slova): prolne se s vychozim, nebo se objevi.
+            if (tapF > 0f && tapCharOutlineCol != 0) {
+                outlineColor = mixArgb(if (outlined) outlineColor else 0, tapCharOutlineCol, tapF)
+                outlined = true
+            }
+            if (keyTraceA > 0f && traceCharOutlineCol != 0) {
+                outlineColor = mixArgb(if (outlined) outlineColor else 0, traceCharOutlineCol, keyTraceA)
+                outlined = true
+            }
+            if (keyDoneA > 0f && doneCharOutlineCol != 0) {
+                outlineColor = mixArgb(if (outlined) outlineColor else 0, doneCharOutlineCol, keyDoneA)
+                outlined = true
+            }
             // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.
             val atX = if (k.labelLockX.isNaN()) labelX else k.labelLockX
             val atY = if (k.labelLockY.isNaN()) labelY else k.labelLockY
