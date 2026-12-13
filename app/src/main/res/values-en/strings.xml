@@ -866,12 +866,13 @@
     <string name="trail_kind_draw">Drawing</string>
     <string name="lock_all">Lock all</string>
     <string name="unlock_all">Unlock all</string>
-    <string name="word_pos_x">Where the text lands – horizontal</string>
-    <string name="word_pos_y">Where the text lands – vertical</string>
     <string name="typing_help_bar_side1">apply</string>
     <string name="typing_help_bar_side2">applied</string>
     <string name="typing_help_bar_rest">and cookies.</string>
     <string name="typing_help_bar_finish">Then finish the sentence.</string>
     <string name="preview_word">hello</string>
     <string name="profiles_preview_mine">Your profile %1$d (on the phone now)</string>
+    <string name="swipe_word_place">Position</string>
+    <string name="word_adjust">Set text position</string>
+    <string name="word_adjust_hint">Drag the box to where the word should land: up to half the screen, not onto the suggestion bar.</string>
 </resources>

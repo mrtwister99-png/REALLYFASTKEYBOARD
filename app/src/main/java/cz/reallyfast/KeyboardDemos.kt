@@ -606,6 +606,7 @@ fun KeyboardView.stopDemos() {
     trailCount = 0
     glowCount = 0
     flyCount = 0
+    hideWordOverlay()
     spotUntil = 0L
     savedBannerStart = 0L
     savedGlowStart = 0L

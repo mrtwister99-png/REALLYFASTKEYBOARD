@@ -3,7 +3,6 @@ package cz.reallyfast
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
@@ -227,7 +226,7 @@ class VoiceActivity : SubScreen() {
     @Deprecated("bez AndroidX zustava starsi zpusob")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQ_MODEL || resultCode != Activity.RESULT_OK) return
+        if (requestCode != REQ_MODEL || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         val wait = AlertDialog.Builder(this).setMessage(R.string.voice_model_loading).setCancelable(false).show()
         val app = applicationContext

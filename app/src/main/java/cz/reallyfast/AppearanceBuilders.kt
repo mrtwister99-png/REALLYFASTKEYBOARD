@@ -290,19 +290,24 @@ internal fun AppearanceActivity.buildWord2(box: LinearLayout) {
     colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
 }
 
-/** Swipe, uspesne slovo III: druhe barvy obrysu a znaku. */
+/** Swipe, uspesne slovo III: druhe barvy obrysu a znaku; u stylu Text misto nich pozice, kam slovo doleti. */
 internal fun AppearanceActivity.buildWord3(box: LinearLayout) {
-    val s = dimmed(section(box, getString(R.string.swipe_word_3)), ::wordOn)
-    notWordText(s) {
-        colorRow(it, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true)
-        colorRow(it, R.string.passed_text_color2, "passed_text_color2", allowAuto = true)
-    }
+    val colors = LinearLayout(this)
+    colors.orientation = LinearLayout.VERTICAL
+    box.addView(colors, rowParams())
+    val s = dimmed(section(colors, getString(R.string.swipe_word_3)), ::wordOn)
+    colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true)
+    colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true)
     val place = LinearLayout(this)
     place.orientation = LinearLayout.VERTICAL
-    s.addView(place, rowParams())
-    sliderRow(place, R.string.word_pos_x, "word_x", 0, 100, 100) { getString(R.string.unit_percent, it) }
-    sliderRow(place, R.string.word_pos_y, "word_y", 0, 100, 100) { getString(R.string.unit_percent, it) }
-    val apply = { place.visibility = if (wordText()) View.VISIBLE else View.GONE }
+    box.addView(place, rowParams())
+    val p = dimmed(section(place, getString(R.string.swipe_word_place)), ::wordOn)
+    hintText(p, getString(R.string.word_adjust_hint))
+    buttonRow(p, getString(R.string.word_adjust), accent) { adjustWordPlace() }
+    val apply = {
+        colors.visibility = if (wordText()) View.GONE else View.VISIBLE
+        place.visibility = if (wordText()) View.VISIBLE else View.GONE
+    }
     apply()
     fontPainters.add { apply() }
 }

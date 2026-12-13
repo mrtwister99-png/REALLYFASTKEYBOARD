@@ -100,7 +100,7 @@ private fun TypingActivity.pickResult(s: DemoStageView, pickAt: Long) {
     s.at(pickAt) {
         s.tapDot(pickAt)
         val hit = RustBridge.calc(s.field.text, UiLang.get(this) == UiLang.CS)
-        if (hit != null) s.field.text = s.field.text + hit.insert
+        if (hit != null) s.field.text += hit.insert
         s.bar.setSuggestions(listOf("", "", ""))
     }
 }
@@ -118,7 +118,7 @@ private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
     // Pod prvni priklad se pripravi druhy radek a pise se dal.
     val secondAt = firstPick + 1200L
     s.at(secondAt - 100L) {
-        s.field.text = s.field.text + percentText
+        s.field.text += percentText
         s.caption.text = getString(R.string.typing_help_percent_write)
     }
     val base2 = start + "66,6x10 = 666" + percentText
@@ -228,7 +228,7 @@ private fun TypingActivity.buildBar(s: DemoStageView) {
     }
     s.at(pickAt + 300L) {
         s.hideDemoMore()
-        s.field.text = prefix + right + " "
+        s.field.text = "$prefix$right "
         s.bar.setSuggestions(listOf("", "", ""))
         s.caption.text = getString(R.string.typing_help_bar_done)
     }
@@ -241,7 +241,7 @@ private fun TypingActivity.buildBar(s: DemoStageView) {
         s.at(t + BAR_LETTER_MS * 6 / 10) {
             s.pressKey(s.keyFor(rest[i]))
             val so = rest.substring(0, i + 1)
-            s.field.text = prefix + right + " " + so
+            s.field.text = "$prefix$right $so"
             s.bar.setSuggestions(RustBridge.suggest(so.trimEnd('.'), right, false))
         }
     }

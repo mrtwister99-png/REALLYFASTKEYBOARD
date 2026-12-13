@@ -26,7 +26,7 @@ object UiLang {
     /** Kontext se zvolenym jazykem pro obrazovky (attachBaseContext). */
     fun wrap(base: Context): Context {
         val cfg = Configuration(base.resources.configuration)
-        cfg.setLocale(Locale(get(base)))
+        cfg.setLocale(Locale.forLanguageTag(get(base)))
         return base.createConfigurationContext(cfg)
     }
 
@@ -36,7 +36,7 @@ object UiLang {
         val lang = get(service)
         if (lang == applied) return false
         val cfg = Configuration(service.resources.configuration)
-        cfg.setLocale(Locale(lang))
+        cfg.setLocale(Locale.forLanguageTag(lang))
         service.resources.updateConfiguration(cfg, service.resources.displayMetrics)
         return true
     }

@@ -74,8 +74,8 @@ Ve struktuře `Settings` je **141 klíčů**; v tabulkách níže jsou ta, kter�
 | `row_gap_dp` | `8` | 0 – 16 | Svislá mezera mezi řadami (dp); menší mezera zmenší i celkovou výšku klávesnice (řada = `key_height_dp` + `row_gap_dp` − 8); u starého souboru se odvodí z `key_gap_dp`. | Velikosti a pozice → I |
 | `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a sousední řady se k sobě přiblíží nejvýš o desetinu výšky řady a nikdy o víc než o mezeru `row_gap_dp`, takže se klávesy nepřekryjí. | Velikosti a pozice → IIII → Upravit polohu řad (patří do profilu 1–5) |
 | `row_locks` | `[false ×5]` | pole 5 hodnot true / false | Zamčené řady (od spodní řady): drží svou polohu a ostatní řady je netlačí; v úpravě mají oranžový obrys. Pokud si zamčené polohy odporují (např. z cizího profilu), posune se řada jen o nutný kus a přednost má ta spodní. | Rozložení a písmo → III → Upravit polohu řad |
-| `word_x` | `0.5` | 0 – 1 | Kam vodorovně doletí slovo u animace Text (0,5 = střed; slovo zůstane celé na obrazovce). | Swipe → Úspěšné slovo III |
-| `word_y` | `0` | 0 – 1 | Kam svisle doletí slovo u animace Text (0 = nad klávesnicí, 1 = u spodní hrany). | Swipe → Úspěšné slovo III |
+| `word_x` | `0.5` | 0 – 1 | Kam vodorovně doletí slovo u animace Text (0,5 = střed; slovo zůstane celé na obrazovce). Nastavuje se přetažením rámečku. | Swipe → Úspěšné slovo III |
+| `word_y` | `0` | 0 – 1 | Jak vysoko nad klávesnicí slovo u animace Text skončí (0 = těsně nad lištou návrhů, 1 = v polovině obrazovky). | Swipe → Úspěšné slovo III |
 | `key_label_x` | `0.5` | 0 – 1 | Vodorovná poloha hlavního znaku na klávese (0,5 = uprostřed). | Velikosti a pozice → III |
 | `key_label_y` | `0.5` | 0 – 1 | Svislá poloha hlavního znaku na klávese (0,5 = uprostřed). | Velikosti a pozice → III |
 | `label_weight` | `400` | 100 – 900 po 100 | Tloušťka písma znaků na písmenech. | Velikosti a pozice → II |

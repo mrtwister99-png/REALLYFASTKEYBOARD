@@ -513,6 +513,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var flyPosY = 0f
     internal var flyCenterX = 0f
     internal var flyShader: Shader? = null
+    /** Kam slovo doleti (svisle, v souradnicich klavesnice) a pruhledna vrstva nad klavesnici, do ktere se kresli. */
+    internal var flyTargetY = 0f
+    internal var wordPopup: android.widget.PopupWindow? = null
+    internal val wordClose = Runnable { hideWordOverlay() }
     /** Bod ukazky kresleny primo na klavesnici (nahled v nastaveni). */
     internal var fingerRunning = false
     internal var fingerShown = false
@@ -1773,7 +1777,13 @@ class KeyboardView(context: Context) : View(context) {
 
     override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = nodeProvider
 
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE) hideWordOverlay()
+    }
+
     override fun onDetachedFromWindow() {
+        hideWordOverlay()
         handler.removeCallbacks(wake)
         cancelTouch()
         // Zadne zbytkove casovace (opakovani mazani, dlouhy stisk) po odpojeni pohledu.

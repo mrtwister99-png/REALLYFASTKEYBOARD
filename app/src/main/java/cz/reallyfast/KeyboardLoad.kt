@@ -46,6 +46,7 @@ internal fun KeyboardView.reloadLayoutInner() {
     trailCount = 0
     glowCount = 0
     flyCount = 0
+    hideWordOverlay()
     clearGlitch()
     popupKey = null
     altsDemo = false

@@ -22,7 +22,7 @@ internal fun KeyboardService.noteDeletedBefore(ic: InputConnection, deleted: Str
     val chained = single && top != null && top.last.isNotEmpty() && pre.endsWith(top.pre.dropLast(top.last.length)) &&
         // Po smazane mezere zacina dalsim znakem novy krok (predchozi slovo).
         !(top.before.first().isWhitespace() && !deleted.last().isWhitespace())
-    if (chained && top != null) {
+    if (chained) {
         top.before = deleted + top.before
         top.pre = pre
         top.last = deleted

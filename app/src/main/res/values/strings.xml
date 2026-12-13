@@ -868,12 +868,13 @@
     <string name="trail_kind_draw">Kreslení</string>
     <string name="lock_all">Zamknout vše</string>
     <string name="unlock_all">Odemknout vše</string>
-    <string name="word_pos_x">Kam text doletí – vodorovně</string>
-    <string name="word_pos_y">Kam text doletí – svisle</string>
     <string name="typing_help_bar_side1">jablkovou</string>
     <string name="typing_help_bar_side2">jablková</string>
     <string name="typing_help_bar_rest">koláčky.</string>
     <string name="typing_help_bar_finish">A dopíšeš zbytek věty.</string>
     <string name="preview_word">ahoj</string>
     <string name="profiles_preview_mine">Tvůj profil %1$d (teď v telefonu)</string>
+    <string name="swipe_word_place">Pozice</string>
+    <string name="word_adjust">Nastavit pozici textu</string>
+    <string name="word_adjust_hint">Přetáhni rámeček tam, kam má slovo doletět: nejvýš do poloviny obrazovky, na lištu návrhů už ne.</string>
 </resources>

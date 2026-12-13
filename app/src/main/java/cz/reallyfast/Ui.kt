@@ -20,7 +20,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /** Zluta pro obrysy kulatych otazniku a okna s ukazkami. */
-internal val HELP_YELLOW = 0xFFFFD60A.toInt()
+internal const val HELP_YELLOW = 0xFFFFD60A.toInt()
 
 /** Spolecny helper: int barva -> "#RRGGBB". Pouzivaji SettingsScreen i Appearance. */
 internal fun hex(c: Int): String = String.format("#%06X", c and 0xFFFFFF)
@@ -60,9 +60,11 @@ abstract class BaseScreen : Activity() {
         val bottom = if (mainScreen) red else grey
         // Nejdriv dekorace okna (nacte pozadi z motivu), az pak vlastni pozadi.
         window.decorView
-        window.setBackgroundDrawable(android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)))
+        window.setBackgroundDrawable(GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)))
         // Starsi Android barvi listy zvlast.
+        @Suppress("DEPRECATION") // na Androidu pred 15 jina cesta k barve list neni
         window.statusBarColor = top
+        @Suppress("DEPRECATION")
         window.navigationBarColor = bottom
     }
 
@@ -151,9 +153,9 @@ abstract class BaseScreen : Activity() {
         val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         val help = label("?", 24f, onAccent)
         help.gravity = Gravity.CENTER
-        help.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        help.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
+        help.typeface = Typeface.DEFAULT_BOLD
+        help.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
             setColor(accent)
             setStroke(dp(2f), HELP_YELLOW)
         }

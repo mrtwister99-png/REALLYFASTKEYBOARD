@@ -98,9 +98,7 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
     val body = if (pop > 0f) Theme.blend(glowColor, flyFlash, pop) else glowColor
     flyFill.color = (body and 0x00FFFFFF) or (alpha shl 24)
     flyOutline.color = ((alpha * 0.6f).toInt().coerceIn(0, 255) shl 24)
-    // Kam slovo doleti: svisle od mista nad klavesnici (0) po spodni hranu (1), vodorovne podle nastaveni.
-    val topY = if (flyLandY >= 0f) flyLandY else if (overflowTop > 0) -overflowTop / 2f else flyEndSize * 0.75f
-    val landY = topY + (max(topY, height - flyEndSize * 0.75f) - topY) * flyPosY
+    val landY = if (flyLandY >= 0f) flyLandY else flyTargetY
     val dy = -(flyFill.ascent() + flyFill.descent()) / 2f
     for (j in 0 until flyCount) {
         val tx = flyCenterX + (flyToX[j] - flyCenterX) * scale
@@ -183,7 +181,20 @@ internal fun KeyboardView.startFly(word: String) {
     flyCount = n
     flyStart = SystemClock.uptimeMillis()
     glowCount = 0
+    if (flyLandY < 0f) placeFly()
     invalidate()
+}
+
+/**
+ * Svisly cil slova nad klavesnici (nastaveni word_y) a vrstva, do ktere se tam da kreslit. Kdyz vrstvu nejde
+ * otevrit, zustane slovo v mezich klavesnice jako drive.
+ */
+private fun KeyboardView.placeFly() {
+    val at = IntArray(2)
+    getLocationOnScreen(at)
+    val y = skipTopPx + wordLandY(at[1] + skipTopPx, resources.displayMetrics.heightPixels, wordBarPx(density), flyEndSize, flyPosY)
+    val reach = max(0f, -y + flyEndSize * 1.5f).toInt()
+    flyTargetY = if (showWordOverlay(reach)) y else if (overflowTop > 0) -overflowTop / 2f else flyEndSize * 0.75f
 }
 
 /**
