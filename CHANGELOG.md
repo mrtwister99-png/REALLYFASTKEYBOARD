@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.177 – 2026-12-13
+
+Nový výchozí vzhled profilu 1; tlačítko schránky zkopíruje označený text; v konfiguraci klávesnice otevírá čárka a tečka svislou nabídku nahoru jako při psaní.
+
 ## 1.176 – 2026-12-13
 
 Při drženém Shiftu se znak smazání poskládá v šipku Zpět, která po klepnutí zčervená a obloukem odletí; změna barvy při výběru už nezastavuje ukázky v náhledu.

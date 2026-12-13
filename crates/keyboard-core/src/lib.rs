@@ -1161,7 +1161,7 @@ mod tests {
         assert_eq!(slot["key_radius_dp"], 20);
         assert!(slot.get("language").is_none());
         e.load_style(0);
-        assert_eq!(e.settings().custom_background.as_str(), "#949494");
+        assert_eq!(e.settings().custom_background.as_str(), "#111113");
         assert_eq!(e.settings().language, "en");
         e.load_style(2);
         assert_eq!((e.settings().custom_background.as_str(), e.settings().key_radius_dp), ("#123456", 20));

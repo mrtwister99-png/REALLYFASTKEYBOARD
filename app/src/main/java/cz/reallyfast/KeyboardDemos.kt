@@ -636,7 +636,16 @@ fun KeyboardView.showAltsDemo(key: Key, alts: String) {
         hideAltsDemo()
         return
     }
-    openPopup(key, alts)
+    // Carka a tecka ve spodni rade oteviraji nabidku svisle nahoru, stejne jako pri skutecnem podrzeni.
+    if (key.kind == KIND_CHAR && (key.src == ','.code || key.src == '.'.code) && isBottomRow(key)) {
+        val shown = altsDemo && popupVertical && popupKey === key
+        val since = popupStart
+        openStackPopup(key, alts)
+        // Pri psani do pole Podrz se uz otevrena nabidka znovu nenatahuje.
+        if (shown) popupStart = since
+    } else {
+        openPopup(key, alts)
+    }
     popupSel = 0
     altsDemo = true
     previewKey = null

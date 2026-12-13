@@ -563,6 +563,7 @@ internal fun KeyboardView.openStackPopup(k: Key, altsText: String) {
     popupAlts = popupAlts.take(n)
     popupVertical = true
     popupCell = rowH
+    popupTop = k.y + rowH - popupAlts.size * popupCell // horni hrana (nad ni se stavi editor klavesy)
     popupStart = SystemClock.uptimeMillis()
 }
 

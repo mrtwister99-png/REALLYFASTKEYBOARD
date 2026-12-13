@@ -1403,6 +1403,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             showKeyboard()
             return
         }
+        // Je-li neco oznaceneho, tlacitko schranky to zkopiruje; panel se otevira jen bez vyberu.
+        if (copySelection()) return
         calmShoal()
         currentInputConnection?.let {
             flushSwipeLearning()
@@ -1419,6 +1421,17 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         emojiPanel?.visibility = View.GONE
         panel.visibility = View.VISIBLE
         panel.reveal()
+    }
+
+    /** Zkopiruje oznaceny text do schranky; false = nic oznaceneho (nebo pole pro heslo). */
+    private fun copySelection(): Boolean {
+        if (passwordField) return false
+        val selected = currentInputConnection?.getSelectedText(0)
+        if (selected.isNullOrEmpty()) return false
+        val manager = clipboard ?: return false
+        manager.setPrimaryClip(android.content.ClipData.newPlainText("", selected.toString()))
+        bar?.setStatus(getString(R.string.clip_copied))
+        return true
     }
 
     override fun onPanelBack() = showKeyboard()

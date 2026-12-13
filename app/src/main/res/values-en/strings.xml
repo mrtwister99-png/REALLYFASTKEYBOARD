@@ -848,4 +848,5 @@
     <string name="backup_help_cap_paste">Paste the code from your friend and apply it.</string>
     <string name="backup_help_cap_slot">Choose which profile to save it to.</string>
     <string name="backup_help_cap_code_done">Done, the look is set.</string>
+    <string name="clip_copied">Copied</string>
 </resources>
