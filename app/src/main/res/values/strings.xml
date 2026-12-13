@@ -918,4 +918,11 @@
     <string name="fx_tap_pop">Písmeno vyroste, rozprskne se na jiskry a znovu se narodí.</string>
     <string name="fx_tap_cut">Klávesa se rozřízne na dvě půlky, ty odpadnou a narodí se nová.</string>
     <string name="fx_tap_plasma">Od místa dotyku se přes klávesu přelije vlna plazmy.</string>
+    <string name="intro_page1">Ahoj ahoj,\n\nděkuji ti za stažení mé aplikace. Účel je prostý – rychlá, offline, bezpečná a zálohovatelná klávesnice.\n\nPři procházení aplikací, které jsou ke stažení, jsem nikde nemohl najít klávesnici, která by mi vyhovovala. A když už ano, tak tam bylo 1000 reklam.\n\nTak jsem řekl DOST!</string>
+    <string name="intro_page2">Udělal jsem klávesnici, která je plně konfigurovatelná – barvy, efekty, znaky, makra, diktování, povely, schránka, zabudovaná kalkulačka a mnoho dalších funkcí pro rychlé psaní.</string>
+    <string name="intro_page3">Klávesnice se postupně učí z tvých slov, která si můžeš sám přidávat.\n\nDále je zaměřená na swipe psaní (tahem), které se i ty můžeš naučit.\n\nV aplikaci uvidíš otazník v kolečku:</string>
+    <string name="intro_page3_after">Pod ním by mělo být vše vysvětleno.</string>
+    <string name="intro_page4">Je to jednoduché: čím déle píšeš, tím se ti bude psát lépe a budeš psát rychleji.\n\nA když budeš využívat vymoženosti klávesnice, můžeš psát neskutečně rychle.</string>
+    <string name="intro_next">Další</string>
+    <string name="intro_back">Zpět</string>
 </resources>

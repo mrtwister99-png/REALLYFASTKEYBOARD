@@ -916,4 +916,11 @@
     <string name="fx_tap_pop">The letter grows, bursts into sparks and is born again.</string>
     <string name="fx_tap_cut">The key is sliced in two, the halves fall away and a new one appears.</string>
     <string name="fx_tap_plasma">A wave of plasma washes across the key from where you touched it.</string>
+    <string name="intro_page1">Hi there,\n\nthank you for downloading my app. The goal is simple – a fast, offline, safe keyboard that you can back up.\n\nI looked through the apps you can download and could not find a keyboard that suited me. And when one did, it had 1000 ads.\n\nSo I said ENOUGH!</string>
+    <string name="intro_page2">I made a keyboard you can configure completely – colors, effects, characters, macros, dictation, commands, clipboard, a built-in calculator and many more features for fast typing.</string>
+    <string name="intro_page3">The keyboard gradually learns from your words, and you can add your own.\n\nIt also focuses on swipe typing, which you can learn too.\n\nIn the app you will see a question mark in a circle:</string>
+    <string name="intro_page3_after">Everything should be explained there.</string>
+    <string name="intro_page4">It is simple: the longer you type, the easier it gets and the faster you type.\n\nAnd if you use what the keyboard offers, you can type incredibly fast.</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_back">Back</string>
 </resources>

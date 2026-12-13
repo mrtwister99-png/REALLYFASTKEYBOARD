@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.200 – 2026-12-13
+
+Po aktivaci klávesnice se jednou ukáže čtyřstránkové uvítání a potom ztmavená obrazovka s otazníkem novinek; po potvrzení novinek se vše odtmaví.
+
 ## 1.199 – 2026-12-13
 
 Úklid kódu beze změny chování: služba klávesnice a nastavení v jádře jsou rozdělené do menších souborů a zmizela nepoužitá operace pinch.

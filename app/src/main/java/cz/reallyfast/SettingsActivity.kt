@@ -57,6 +57,13 @@ class SettingsActivity : SettingsScreen() {
     private var selectMark: StepMark? = null
     private var markReady = false
     private var logoSlide: ValueAnimator? = null
+    private var splash: View? = null
+    private var scrollView: ScrollView? = null
+    private var newsDot: View? = null
+    /** Uvitani: okno se strankami a ztmaveni s otaznikem novinek. */
+    private var introDialog: android.app.AlertDialog? = null
+    private var spotlight: View? = null
+    private val introLater = Runnable { if (!isFinishing) updateStatus() }
 
     // ------------------------------------------------------------------ zivotni cyklus
 
@@ -79,10 +86,13 @@ class SettingsActivity : SettingsScreen() {
         val container = contentColumn()
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(scroll)
+        scrollView = scroll
         build(container)
         // Uvod jen po spusteni z plochy (ne po navratu, otoceni nebo otevreni z klavesnice).
         if (savedInstanceState == null && intent?.action == Intent.ACTION_MAIN) {
-            addContentView(SplashView(this), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            val intro = SplashView(this)
+            splash = intro
+            addContentView(intro, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
     }
@@ -92,14 +102,56 @@ class SettingsActivity : SettingsScreen() {
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
     }
 
-    /** Okno "Co je noveho". */
-    private fun showNews() {
+    /** Okno "Co je noveho"; s `onOk` ho zavre jen tlacitko OK. */
+    private fun showNews(onOk: (() -> Unit)? = null) {
         val dialog = android.app.AlertDialog.Builder(this)
             .setTitle(R.string.news_title)
             .setMessage(R.string.news_body)
-            .setPositiveButton(R.string.notice_ok, null)
+            .setPositiveButton(R.string.notice_ok) { _, _ -> onOk?.invoke() }
+            .setCancelable(onOk == null)
             .show()
         frameDialog(dialog, HELP_YELLOW)
+    }
+
+    /** Po aktivaci klavesnice: nejdriv stranky uvitani, potom otaznik s novinkami. Kazde jen jednou. */
+    private fun maybeIntro(active: Boolean) {
+        window.decorView.removeCallbacks(introLater)
+        if (!active || introDialog != null || spotlight != null) return
+        val stage = Intro.stage(this)
+        if (stage == Intro.DONE) return
+        // Az dobehne uvodni obrazek.
+        if (splash?.parent != null) {
+            window.decorView.postDelayed(introLater, 300L)
+            return
+        }
+        if (stage == Intro.PAGES) {
+            introDialog = showIntroPages {
+                introDialog = null
+                Intro.reach(this, Intro.NEWS)
+                showSpotlight()
+            }
+        } else {
+            showSpotlight()
+        }
+    }
+
+    private fun showSpotlight() {
+        val target = newsDot ?: return
+        if (spotlight != null) return
+        testField?.let {
+            (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(it.windowToken, 0)
+            it.clearFocus()
+        }
+        scrollView?.scrollTo(0, 0)
+        val cover = Spotlight(this, target) {
+            showNews {
+                Intro.reach(this, Intro.DONE)
+                spotlight?.let { (it.parent as? ViewGroup)?.removeView(it) }
+                spotlight = null
+            }
+        }
+        spotlight = cover
+        addContentView(cover, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     private var swipeCount: TextView? = null
@@ -121,6 +173,9 @@ class SettingsActivity : SettingsScreen() {
     }
 
     override fun onDestroy() {
+        window.decorView.removeCallbacks(introLater)
+        introDialog?.dismiss()
+        introDialog = null
         stopLogo()
         super.onDestroy()
     }
@@ -193,6 +248,7 @@ class SettingsActivity : SettingsScreen() {
         val news = HelpDot(this)
         news.contentDescription = getString(R.string.news_title)
         news.setOnClickListener { showNews() }
+        newsDot = news
         langRow.addView(news, LinearLayout.LayoutParams(dp(34f), dp(34f)))
         langRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         for ((code, caption) in listOf(UiLang.CS to "CZ", UiLang.EN to "EN")) {
@@ -417,6 +473,7 @@ class SettingsActivity : SettingsScreen() {
         markReady = true
         // Zbyvajici krok nastaveni bliká obrysem: 1. povolit klavesnici v systemu, 2. vybrat ji; kdyz je vse hotove, zhasne.
         blinkOutline(if (active) (if (typedOnce) null else testField) else if (enabled) selectButton else enableButton)
+        maybeIntro(active)
     }
 
     /** Obrys `target` bliká (plynule pulzuje); null = nic nebliká. Pri vypnutych animacich obrys jen svítí. */
