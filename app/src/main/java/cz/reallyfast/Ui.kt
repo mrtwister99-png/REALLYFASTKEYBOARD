@@ -150,16 +150,7 @@ abstract class BaseScreen : Activity() {
         (scroll.parent as? ViewGroup)?.removeView(scroll)
         val frame = android.widget.FrameLayout(this)
         frame.addView(scroll, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-        val help = label("?", 24f, onAccent)
-        help.gravity = Gravity.CENTER
-        help.typeface = Typeface.DEFAULT_BOLD
-        help.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(accent)
-            setStroke(dp(2f), HELP_YELLOW)
-        }
-        help.elevation = dp(6f).toFloat()
+        val help = HelpDot(this)
         help.contentDescription = description
         help.setOnClickListener { onClick() }
         val lp = android.widget.FrameLayout.LayoutParams(dp(54f), dp(54f), Gravity.BOTTOM or Gravity.END)

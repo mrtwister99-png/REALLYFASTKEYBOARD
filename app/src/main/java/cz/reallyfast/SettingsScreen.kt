@@ -186,17 +186,7 @@ abstract class SettingsScreen : BaseScreen() {
         row.minimumHeight = dp(52f)
         row.addView(label(getString(labelRes)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (helpRes != 0) {
-            val circle = TextView(this)
-            circle.text = "?"
-            circle.gravity = Gravity.CENTER
-            circle.setTextColor(dim)
-            circle.textSize = 13f
-            circle.typeface = Typeface.DEFAULT_BOLD
-            circle.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0)
-                setStroke(dp(1.5f), HELP_YELLOW)
-            }
+            val circle = HelpDot(this)
             val hit = FrameLayout(this)
             hit.contentDescription = getString(helpRes)
             hit.addView(circle, FrameLayout.LayoutParams(dp(24f), dp(24f), Gravity.CENTER))

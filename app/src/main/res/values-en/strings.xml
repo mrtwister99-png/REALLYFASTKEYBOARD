@@ -595,7 +595,6 @@
     <string name="voice_model_no_browser">No browser found</string>
     <string name="voice_choose">Dictation is off. Choose how you want to dictate.</string>
     <string name="voice_model_missing">The offline model is missing. Download and load it.</string>
-    <string name="trail_kind_hint">What the keys under a swipe do (one choice at a time). No trace: nothing is highlighted. Classic: they are only colored. Lift: they rise and then drop. Press: they sink in. Wave: a bump flows behind the finger. Domino: after you lift your finger they hop in swipe order.</string>
     <string name="waiting_digit_outline">Outline digits</string>
     <string name="waiting_digit_outline_hint">Digits get a thin outline even when the character outline is off.</string>
     <string name="waiting_digit_outline_color">Digit outline color</string>
@@ -710,7 +709,6 @@
     <string name="trail_length">Tail length</string>
     <string name="trail_style_wavy">Wavy</string>
     <string name="trail_kind_off">No trace</string>
-    <string name="word_anim_hint">What happens after a word is swiped successfully. No animation: nothing. Neon: the keys of the word light up one by one. Fill: the keys fill with color. Text: the letters fly off the keys and spell the word above the keyboard. Letter flip: the letters on the keys rotate. Pixelious: the keys fill with squares, a different size on each.</string>
     <string name="font_has_weights">%1$s · weight can be changed</string>
     <string name="weight_fonts_hint">Weight can be changed for the system font and for Oxanium (it has several weights). Other fonts have a fixed weight.</string>
     <string name="backup_choose">What to save</string>
@@ -795,7 +793,7 @@
     <string name="layout_pick_first">Tap a key in the preview first.</string>
     <string name="layout_test_off_first">Turn TEST off and tap a key first.</string>
     <string name="news_title">What\'s new</string>
-    <string name="news_body">• New logo\n\n• Reorganized look and layout settings\n\n• Safer stored data</string>
+    <string name="news_body">• New logo\n\n• Upgraded settings\n\n• New effect after a word: Pixelious\n\n• New trace effect: Drawing</string>
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">tap a letter to lock it</string>
     <string name="profiles_title">Profiles in the backup</string>
@@ -896,4 +894,26 @@
     <string name="grad_part_key">Keys</string>
     <string name="grad_part_text">Character</string>
     <string name="grad_part_outline">Outline</string>
+    <string name="fx_trace_off">Keys under a swipe are not highlighted at all.</string>
+    <string name="fx_trace_classic">The keys you pass are just colored with the trace color.</string>
+    <string name="fx_trace_lift">The keys you pass lift up and then settle back.</string>
+    <string name="fx_trace_press">The keys you pass sink in, as if pressed.</string>
+    <string name="fx_trace_wave">A bump flows across the keys behind your finger.</string>
+    <string name="fx_trace_domino">After you lift your finger the keys hop one by one in swipe order.</string>
+    <string name="fx_trace_draw">A thin line follows your exact finger path across the keys, under the characters. It stays for 3 s after you lift your finger and then fades.</string>
+    <string name="fx_word_none">Nothing happens on the keys after a word.</string>
+    <string name="fx_word_neon">The keys of the word light up one by one and then fade together.</string>
+    <string name="fx_word_paint">All keys of the word fill with color at once, each from a random side.</string>
+    <string name="fx_word_ghost">The letters fly off the keys and spell the word above the keyboard. Set where it lands in III.</string>
+    <string name="fx_word_flip">The letters on the keys of the word rotate one after another.</string>
+    <string name="fx_word_pixel">The keys of the word turn into pixels: squares of a different size on each key. With a second color they are half and half.</string>
+    <string name="fx_tap_none">No animation. The key can just take the chosen color and fade back.</string>
+    <string name="fx_tap_neon">The key lights up in the effect color and fades smoothly.</string>
+    <string name="fx_tap_glitch">A shifted, tilted outline flickers around the key, like a broken picture.</string>
+    <string name="fx_tap_paint">Tapped keys get random colors from your set and fade slowly.</string>
+    <string name="fx_tap_ghost">Two waves of echoes spread sideways from the key.</string>
+    <string name="fx_tap_orbit">A glowing line runs around the key, waits and runs back.</string>
+    <string name="fx_tap_pop">The letter grows, bursts into sparks and is born again.</string>
+    <string name="fx_tap_cut">The key is sliced in two, the halves fall away and a new one appears.</string>
+    <string name="fx_tap_plasma">A wave of plasma washes across the key from where you touched it.</string>
 </resources>

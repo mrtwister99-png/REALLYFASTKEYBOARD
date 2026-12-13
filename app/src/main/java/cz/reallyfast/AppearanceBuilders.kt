@@ -103,6 +103,7 @@ internal fun AppearanceActivity.tapEffects(): Pair<List<String>, List<String>> =
 internal fun AppearanceActivity.buildTap1(box: LinearLayout) {
     val s = section(box, getString(R.string.cat_tap_1))
     effectRow(s)
+    effectNote(s, TAP_NOTES) { val j = RustBridge.settings.json; if (j.optBoolean("key_glow")) j.optString("tap_effect") else "none" }
     colorDotsRow(s, listOf(R.string.paint_color1 to "paint_color1", R.string.paint_color2 to "paint_color2", R.string.paint_color3 to "paint_color3")) {
         val j = RustBridge.settings.json
         j.optBoolean("key_glow") && j.optString("tap_effect") == "paint"
@@ -239,7 +240,7 @@ internal fun AppearanceActivity.buildTrace1(box: LinearLayout) {
         KeyboardView.ONLY_TRACE,
         { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" },
         { if (it == "classic" || it == "lift") updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) else updateAll("trail_extra" to it, "trail_lift" to false) })
-    hintText(s, getString(R.string.trail_kind_hint))
+    effectNote(s, TRACE_NOTES) { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" }
     colorRow(dimmed(s, ::traceOn), R.string.trace_key_color, "trace_key_color", allowAuto = true)
 }
 
@@ -273,7 +274,7 @@ internal fun AppearanceActivity.buildWord1(box: LinearLayout) {
     pickerRow(s, R.string.glow_style_label, values, labels, KeyboardView.ONLY_WORD,
         { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
         { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) })
-    hintText(s, getString(R.string.word_anim_hint))
+    effectNote(s, WORD_NOTES) { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" }
     val rest = dimmed(s, ::wordOn)
     colorRow(rest, R.string.glow_color, "glow_color", allowRainbow = extraOpen)
     hintText(rest, getString(R.string.glow_color_hint))
@@ -390,4 +391,23 @@ internal fun AppearanceActivity.adjustRow(box: LinearLayout, labelRes: Int, butt
     col.addView(button, lp)
     box.addView(col, rowParams())
     return button
+}
+
+/** Popisy voleb: pod vyberem je vzdy jen popis te, ktera je prave zvolena. */
+private val TRACE_NOTES = mapOf("off" to R.string.fx_trace_off, "classic" to R.string.fx_trace_classic, "lift" to R.string.fx_trace_lift, "press" to R.string.fx_trace_press, "wave" to R.string.fx_trace_wave, "domino" to R.string.fx_trace_domino, "draw" to R.string.fx_trace_draw)
+private val WORD_NOTES = mapOf("none" to R.string.fx_word_none, "neon" to R.string.fx_word_neon, "paint" to R.string.fx_word_paint, "ghost" to R.string.fx_word_ghost, "flip" to R.string.fx_word_flip, "pixel" to R.string.fx_word_pixel)
+private val TAP_NOTES = mapOf("none" to R.string.fx_tap_none, "neon" to R.string.fx_tap_neon, "glitch" to R.string.fx_tap_glitch, "paint" to R.string.fx_tap_paint, "ghost" to R.string.fx_tap_ghost, "orbit" to R.string.fx_tap_orbit, "pop" to R.string.fx_tap_pop, "cut" to R.string.fx_tap_cut, "plasma" to R.string.fx_tap_plasma)
+
+private fun AppearanceActivity.effectNote(box: LinearLayout, notes: Map<String, Int>, current: () -> String) {
+    val note = label("", 13f, dim)
+    note.setLineSpacing(0f, 1.15f)
+    note.setPadding(0, dp(4f), 0, dp(8f))
+    box.addView(note, rowParams())
+    val apply = {
+        val res = notes[current()]
+        note.visibility = if (res == null) View.GONE else View.VISIBLE
+        if (res != null) note.setText(res)
+    }
+    apply()
+    fontPainters.add { apply() }
 }

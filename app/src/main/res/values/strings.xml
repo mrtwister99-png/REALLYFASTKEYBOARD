@@ -597,7 +597,6 @@
     <string name="voice_model_no_browser">Nenašel se prohlížeč</string>
     <string name="voice_choose">Diktování je vypnuté. Vyber, čím chceš diktovat.</string>
     <string name="voice_model_missing">Chybí offline model. Stáhni ho a načti.</string>
-    <string name="trail_kind_hint">Co dělají klávesy projeté tahem (platí vždy jedna volba). Bez stopy: nic se nezvýrazní. Klasická: jen se obarví. Zdvih: nadzvednou se a pak klesnou. Zamáčknutí: zapadnou. Vlna: za prstem se přelévá hrb. Domino: po puštění prstu poskočí v pořadí tahu.</string>
     <string name="waiting_digit_outline">Obrys čísel</string>
     <string name="waiting_digit_outline_hint">Číslice mají tenký obrys, i když je obrys znaků vypnutý.</string>
     <string name="waiting_digit_outline_color">Barva obrysu čísel</string>
@@ -712,7 +711,6 @@
     <string name="trail_length">Délka ocasu</string>
     <string name="trail_style_wavy">Vlnitá</string>
     <string name="trail_kind_off">Bez stopy</string>
-    <string name="word_anim_hint">Co se stane po úspěšně napsaném slově. Bez animace: nic. Neon: klávesy slova se postupně rozsvítí. Výplň: klávesy se zaplní barvou. Text: písmena vyletí z kláves a nad klávesnicí složí slovo. Otočení písmen: písmena na klávesách se otočí. Pixelious: klávesy se zaplní čtverečky, každá jinak velkými.</string>
     <string name="font_has_weights">%1$s · jde měnit tloušťku</string>
     <string name="weight_fonts_hint">Tloušťku jde měnit u systémového písma a u písma Oxanium (má více řezů). Ostatní písma mají tloušťku pevnou.</string>
     <string name="backup_choose">Co uložit</string>
@@ -797,7 +795,7 @@
     <string name="layout_pick_first">Nejdřív klepni na klávesu v náhledu.</string>
     <string name="layout_test_off_first">Nejdřív vypni TEST a klepni na klávesu.</string>
     <string name="news_title">Co je nového</string>
-    <string name="news_body">• Nové logo\n\n• Přeorganizované nastavení vzhledu a rozložení\n\n• Bezpečnější uložená data</string>
+    <string name="news_body">• Nové logo\n\n• Upgrade nastavení\n\n• Nový efekt úspěšného slova: Pixelious\n\n• Nový efekt stopy: Kreslení</string>
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">klikni na písmenko a tím zamkneš písmenko</string>
     <string name="profiles_title">Profily ze zálohy</string>
@@ -898,4 +896,26 @@
     <string name="grad_part_key">Klávesy</string>
     <string name="grad_part_text">Znak</string>
     <string name="grad_part_outline">Obrys</string>
+    <string name="fx_trace_off">Klávesy projeté tahem se nijak nezvýrazní.</string>
+    <string name="fx_trace_classic">Projeté klávesy se jen obarví barvou stopy.</string>
+    <string name="fx_trace_lift">Projeté klávesy se nadzvednou a pak zase klesnou.</string>
+    <string name="fx_trace_press">Projeté klávesy zapadnou dovnitř, jako když je zmáčkneš.</string>
+    <string name="fx_trace_wave">Za prstem se přes klávesy přelévá hrb.</string>
+    <string name="fx_trace_domino">Po puštění prstu klávesy poskočí jedna po druhé v pořadí tahu.</string>
+    <string name="fx_trace_draw">Po klávesách zůstane tenká čára přesně po dráze prstu, znaky jsou nad ní. Po zvednutí prstu 3 s vydrží a vybledne.</string>
+    <string name="fx_word_none">Po úspěšném slově se na klávesách nic neděje.</string>
+    <string name="fx_word_neon">Klávesy slova se postupně rozsvítí a pak společně zhasnou.</string>
+    <string name="fx_word_paint">Všechny klávesy slova se naráz zaplní barvou, každá z náhodné strany.</string>
+    <string name="fx_word_ghost">Písmena vyletí z kláves a nad klávesnicí složí slovo. Kam doletí, nastavíš ve III.</string>
+    <string name="fx_word_flip">Písmena na klávesách slova se postupně otočí.</string>
+    <string name="fx_word_pixel">Klávesy slova se vypixelují: zaplní se čtverečky, na každé klávese jinak velkými. S druhou barvou jsou půl na půl.</string>
+    <string name="fx_tap_none">Žádná animace. Klávesa se může jen přebarvit na vybranou barvu a zase vybledne.</string>
+    <string name="fx_tap_neon">Klávesa se rozsvítí barvou efektu a plynule zhasne.</string>
+    <string name="fx_tap_glitch">Kolem klávesy několikrát problikne posunutý a natočený obrys, jako porucha obrazu.</string>
+    <string name="fx_tap_paint">Klepnuté klávesy se obarví náhodně tvými barvami a pomalu vyblednou.</string>
+    <string name="fx_tap_ghost">Z klávesy se do stran rozlétnou dvě vlny dozvuků.</string>
+    <string name="fx_tap_orbit">Po obvodu klávesy oběhne zářící čára, počká a vrátí se.</string>
+    <string name="fx_tap_pop">Písmeno vyroste, rozprskne se na jiskry a znovu se narodí.</string>
+    <string name="fx_tap_cut">Klávesa se rozřízne na dvě půlky, ty odpadnou a narodí se nová.</string>
+    <string name="fx_tap_plasma">Od místa dotyku se přes klávesu přelije vlna plazmy.</string>
 </resources>

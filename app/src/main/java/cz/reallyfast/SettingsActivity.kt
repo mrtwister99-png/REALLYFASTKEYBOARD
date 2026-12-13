@@ -190,17 +190,7 @@ class SettingsActivity : SettingsScreen() {
         val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         val curLang = UiLang.get(this)
         // Zlute "?" vlevo: co je noveho.
-        val news = TextView(this)
-        news.text = "?"
-        news.gravity = Gravity.CENTER
-        news.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        news.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-        news.setTextColor(HELP_YELLOW)
-        news.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(0)
-            setStroke(dp(2f), HELP_YELLOW)
-        }
+        val news = HelpDot(this)
         news.contentDescription = getString(R.string.news_title)
         news.setOnClickListener { showNews() }
         langRow.addView(news, LinearLayout.LayoutParams(dp(34f), dp(34f)))

@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.198 – 2026-12-13
+
+Kulaté otazníky jsou žluté s pulzujícím obrysem, pod výběrem efektu je popis jen zvolené možnosti a okno Co je nového je aktualizované.
+
 ## 1.197 – 2026-12-13
 
 Tah z mezerníku nahoru a dolů posouvá kurzor po řádcích, klávesa s makrem i znaky ukáže při podržení všechno, makro je vidět v Konfiguraci klávesnice, Náhodně losuje i nová nastavení a proběhl úklid nepoužitého kódu.
