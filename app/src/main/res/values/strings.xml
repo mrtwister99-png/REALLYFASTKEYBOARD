@@ -893,7 +893,7 @@
     <string name="fx_trace_press">Projeté klávesy zapadnou dovnitř, jako když je zmáčkneš.</string>
     <string name="fx_trace_wave">Za prstem se přes klávesy přelévá hrb.</string>
     <string name="fx_trace_domino">Po puštění prstu klávesy poskočí jedna po druhé v pořadí tahu.</string>
-    <string name="fx_trace_draw">Po klávesách zůstane tenká čára přesně po dráze prstu, znaky jsou nad ní. Po zvednutí prstu 3 s vydrží a vybledne.</string>
+    <string name="fx_trace_draw">Po klávesách zůstane tenká čára přesně po dráze prstu, znaky jsou nad ní. 2,5 s po zvednutí prstu celá odjede do klávesy Smazat a za okrajem zmizí.</string>
     <string name="fx_word_none">Po úspěšném slově se na klávesách nic neděje.</string>
     <string name="fx_word_neon">Klávesy slova se postupně rozsvítí a pak společně zhasnou.</string>
     <string name="fx_word_paint">Všechny klávesy slova se naráz zaplní barvou, každá z náhodné strany.</string>

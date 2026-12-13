@@ -234,7 +234,7 @@ internal fun KeyboardView.applyAppearance() {
     trailLength = s.trailLengthPercent / 100f
     traceOn = s.trailExtra != "off"
     traceDraw = s.trailExtra == "draw"
-    if (!traceDraw) { drawnLive = false; drawnEndAt = 0L }
+    if (!traceDraw) { drawnLive = false; drawnEndAt = 0L; drawnRideMs = 0L }
     drawnPaint.color = Theme.parse(s.traceKeyColor, 0).let { if (it == 0) theme.accent else it }
     drawnPaint.strokeWidth = (1.5f + s.trailWidthDp * 1.1f) * density
     if (sampleOnly != 0) applySampleOnly()

@@ -8,8 +8,11 @@ import cz.reallyfast.KeyboardView.Companion.BLINK_FADE_MS
 import cz.reallyfast.KeyboardView.Companion.BLINK_HOLD_MS
 import cz.reallyfast.KeyboardView.Companion.BLINK_RISE_MS
 import cz.reallyfast.KeyboardView.Companion.BLINK_STEP_MS
-import cz.reallyfast.KeyboardView.Companion.DRAWN_FADE_MS
 import cz.reallyfast.KeyboardView.Companion.DRAWN_HOLD_MS
+import kotlin.random.Random
+import cz.reallyfast.KeyboardView.Key
+import cz.reallyfast.KeyboardView.Companion.DRAWN_RIDE_MIN_MS
+import cz.reallyfast.KeyboardView.Companion.DRAWN_RIDE_MAX_MS
 import cz.reallyfast.KeyboardView.Companion.ERASE_BLUE
 import cz.reallyfast.KeyboardView.Companion.ERASE_HOLD
 import cz.reallyfast.KeyboardView.Companion.ERASE_IN
@@ -130,30 +133,64 @@ internal fun KeyboardView.buildDrawnPath() {
         return
     }
     drawnLive = true
+    drawnRideMs = 0L
     drawnPath.rewind()
     drawnPath.moveTo(samples[0], samples[1])
     for (i in 1 until n) drawnPath.lineTo(samples[i * 3], samples[i * 3 + 1])
 }
 
-/** Cara "Kresleni": drzi DRAWN_HOLD_MS po zvednuti prstu a pak vybledne. Spocita jeji pruhlednost pro snimek. */
+/**
+ * Cara "Kresleni": po zvednuti prstu drzi DRAWN_HOLD_MS a pak cela odjede po sve draze do klavesy Smazat a dal za
+ * okraj. Pripravi caru pro tento snimek (frameDrawnA > 0 = kreslit).
+ */
 internal fun KeyboardView.prepareDrawn(now: Long) {
     frameDrawnA = 0f
     if (!(traceOn && traceDraw)) return
-    var a = 1f
     if (!drawnLive) {
         if (drawnEndAt == 0L) return
         val t = now - drawnEndAt
-        if (t >= DRAWN_HOLD_MS + DRAWN_FADE_MS) {
+        if (t < DRAWN_HOLD_MS) frameWake = min(frameWake, DRAWN_HOLD_MS - t)
+        else if (!rideDrawn(t - DRAWN_HOLD_MS)) {
             drawnEndAt = 0L
+            drawnRideMs = 0L
             return
         }
-        if (t < DRAWN_HOLD_MS) frameWake = min(frameWake, DRAWN_HOLD_MS - t)
-        else {
-            a = 1f - (t - DRAWN_HOLD_MS) / DRAWN_FADE_MS.toFloat()
-            frameAnimating = true
-        }
     }
-    frameDrawnA = a.coerceIn(0f, 1f)
+    frameDrawnA = 1f
+}
+
+/** Jeden snimek odjezdu `t` ms po jeho zacatku; false = cara uz je pryc (nebo neni kam jet). */
+private fun KeyboardView.rideDrawn(t: Long): Boolean {
+    if (!animate) return false
+    if (drawnRideMs == 0L && !startRide()) return false
+    if (t >= drawnRideMs) return false
+    val q = t / drawnRideMs.toFloat()
+    // Rozjezd: zacina pomalu a zrychluje.
+    val from = drawnMeasure.length * q * q
+    drawnPath.rewind()
+    drawnMeasure.getSegment(from, from + drawnLength, drawnPath, true)
+    frameAnimating = true
+    return true
+}
+
+/** Slozi trasu: nakreslena cara, stred klavesy Smazat a misto za blizsim okrajem. Doba podle drahy a nahody. */
+private fun KeyboardView.startRide(): Boolean {
+    var back: Key? = null
+    for (i in keys.indices) if (keys[i].kind == KIND_BACKSPACE) { back = keys[i]; break }
+    val key = back ?: return false
+    drawnMeasure.setPath(drawnPath, false)
+    drawnLength = drawnMeasure.length
+    val x = key.vx + key.vw / 2f
+    val y = key.y + key.h / 2f
+    drawnRoute.set(drawnPath)
+    drawnRoute.lineTo(x, y)
+    val beyond = drawnPaint.strokeWidth + 8f * density
+    drawnRoute.lineTo(if (x > width / 2f) width + beyond else -beyond, y)
+    drawnMeasure.setPath(drawnRoute, false)
+    val far = (drawnMeasure.length / (2f * width)).coerceIn(0f, 1f)
+    val mix = 0.5f * far + 0.5f * Random.nextFloat()
+    drawnRideMs = DRAWN_RIDE_MIN_MS + ((DRAWN_RIDE_MAX_MS - DRAWN_RIDE_MIN_MS) * mix).toLong()
+    return true
 }
 
 /** Cast cary, ktera lezi na klavese; znak se kresli az potom, takze zustava navrchu. */

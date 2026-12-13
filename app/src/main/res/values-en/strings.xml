@@ -891,7 +891,7 @@
     <string name="fx_trace_press">The keys you pass sink in, as if pressed.</string>
     <string name="fx_trace_wave">A bump flows across the keys behind your finger.</string>
     <string name="fx_trace_domino">After you lift your finger the keys hop one by one in swipe order.</string>
-    <string name="fx_trace_draw">A thin line follows your exact finger path across the keys, under the characters. It stays for 3 s after you lift your finger and then fades.</string>
+    <string name="fx_trace_draw">A thin line follows your exact finger path across the keys, under the characters. 2.5 s after you lift your finger it rides into the Delete key and disappears past the edge.</string>
     <string name="fx_word_none">Nothing happens on the keys after a word.</string>
     <string name="fx_word_neon">The keys of the word light up one by one and then fade together.</string>
     <string name="fx_word_paint">All keys of the word fill with color at once, each from a random side.</string>

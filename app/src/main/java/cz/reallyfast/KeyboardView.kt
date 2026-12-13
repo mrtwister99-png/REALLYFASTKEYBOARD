@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -325,8 +326,10 @@ class KeyboardView(context: Context) : View(context) {
         /** Druha vlna Ducha zacne o tolik po prvni. */
         internal const val GHOST_SECOND_MS = 550L
         // Efekt Obvod: obrys o 2 dp tlustsi probehne obvodem od nahodneho bodu (RUN), chvili drzi (HOLD) a zhasne (FADE).
-        internal const val DRAWN_HOLD_MS = 3000L
-        internal const val DRAWN_FADE_MS = 400L
+        internal const val DRAWN_HOLD_MS = 2500L
+        /** Odjezd cary do klavesy Smazat: nejkratsi a nejdelsi doba. */
+        internal const val DRAWN_RIDE_MIN_MS = 500L
+        internal const val DRAWN_RIDE_MAX_MS = 1000L
         internal const val RB_KEY = 1L
         internal const val RB_TEXT = 1L shl 1
         internal const val RB_ACCENT = 1L shl 2
@@ -800,6 +803,11 @@ class KeyboardView(context: Context) : View(context) {
     /** "Kresleni": cara prstu je jeste ziva; po zvednuti od kdy (ms) dobiha jeji vydrz. */
     internal var drawnLive = false
     internal var drawnEndAt = 0L
+    /** Odjezd cary: trasa (cara + cesta pres Smazat za okraj), jeji mereni, delka cary a doba jizdy (0 = nejede). */
+    internal val drawnRoute = Path()
+    internal val drawnMeasure = PathMeasure()
+    internal var drawnLength = 0f
+    internal var drawnRideMs = 0L
     internal val drawnClip = Path()
     internal val drawnPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE

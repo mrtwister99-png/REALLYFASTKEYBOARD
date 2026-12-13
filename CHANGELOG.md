@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.204 – 2026-12-14
+
+Stopa Kreslení drží 2,5 s a potom celá odjede do klávesy Smazat a za okraj (0,5 až 1 s, pokaždé trochu jinak).
+
 ## 1.203 – 2026-12-14
 
 Nové efekty v okně Co je nového jsou klepací: nastaví efekt a otevřou jeho výběr s ukázkou.
