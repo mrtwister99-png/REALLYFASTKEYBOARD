@@ -1147,6 +1147,34 @@ mod tests {
     }
 
     #[test]
+    fn share_code_carries_every_shared_setting() {
+        let mut source = Engine::in_memory();
+        // Kazdy sdileny klic dostane jinou hodnotu, nez ma vychozi (podle typu); neplatne ubere validace.
+        let mut all = serde_json::to_value(source.settings()).unwrap();
+        for k in settings::STYLE_KEYS.iter().chain(settings::SHARE_EXTRA_KEYS.iter()) {
+            let v = all[*k].clone();
+            all[*k] = match (*k, &v) {
+                ("label_locks" | "hint_locks", _) => serde_json::json!({"a": [0.25, 0.75]}),
+                ("row_offsets", _) => serde_json::json!([0.0, 0.05, 0.0, 0.0, 0.0]),
+                ("row_locks", _) => serde_json::json!([true, false, true, false, false]),
+                (_, serde_json::Value::Bool(b)) => serde_json::json!(!b),
+                (_, serde_json::Value::Number(n)) if n.is_u64() => serde_json::json!(n.as_u64().unwrap() + 1),
+                (_, serde_json::Value::Number(n)) => serde_json::json!(n.as_f64().unwrap() + 0.1),
+                (k, serde_json::Value::String(_)) if k.contains("color") => serde_json::json!("#123456"),
+                _ => v,
+            };
+        }
+        source.set_settings_json(&all.to_string());
+        let code = source.share_export();
+
+        let mut target = Engine::in_memory();
+        assert_ne!(target.settings().share_snapshot(), source.settings().share_snapshot());
+        assert!(target.share_import(&code, 2));
+        assert_eq!(target.settings().share_snapshot(), source.settings().share_snapshot());
+        assert_eq!(target.settings().style_slots[2], serde_json::Value::Object(source.settings().style_snapshot()));
+    }
+
+    #[test]
     fn style_slots_save_load_and_backup() {
         let mut e = Engine::with_storage(Storage::in_memory(), NOW);
         let mut s = e.settings().clone();

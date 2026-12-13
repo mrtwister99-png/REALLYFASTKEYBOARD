@@ -138,7 +138,7 @@
     <string name="share_copied">Design code copied. Send it to a friend: they enter it under Backup and restore → Enter code.</string>
     <string name="share_failed">Couldn\'t create the code.</string>
     <string name="share_code_title">Enter code</string>
-    <string name="share_code_info">A design code from a friend (the Share button next to the dice in Appearance and layout). It sets Quick, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
+    <string name="share_code_info">A design code from a friend (the Share button next to the dice in Appearance and layout). It sets Quick settings, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
     <string name="share_code_hint">Paste the code here (FAZT1-…)</string>
     <string name="share_code_apply">Apply code</string>
     <string name="share_code_invalid">The code isn\'t valid</string>
@@ -358,7 +358,7 @@
     <string name="paint_color5">Color 5</string>
     <string name="paint_color6">Color 6</string>
     <string name="style_random">Random style</string>
-    <string name="style_random_confirm">A random style overwrites all colors and effects of this look. Your layout stays. Continue\?</string>
+    <string name="style_random_confirm">A random style overwrites all colors, effects and the font of this look. Your layout stays. Continue\?</string>
     <string name="style_random_do">Shuffle</string>
     <string name="paint_color2">Color 2</string>
     <string name="paint_color3">Color 3</string>
@@ -386,7 +386,7 @@
     <string name="cat_colors">Colors</string>
     <string name="cat_tap_anim">After tap</string>
     <string name="cat_swipe">Swipe</string>
-    <string name="cat_keys">5. Key setup</string>
+    <string name="cat_keys">Key setup</string>
     <string name="cat_waiting">Waiting</string>
     <string name="cat_colors_1">I. Basic colors</string>
     <string name="cat_colors_2">II. Bubble, outline, hint and digits</string>
@@ -584,7 +584,7 @@
     <string name="sec_voice_model">Offline model</string>
     <string name="voice_model_none">No model loaded yet.</string>
     <string name="voice_model_ready">Loaded model: %1$s (%2$d MB)</string>
-    <string name="voice_model_steps">1. Download the file (the browser opens). 2. Come back and tap Load model. 3. You can then delete the downloaded original. Base is smaller and faster, small is more accurate and slower.</string>
+    <string name="voice_model_steps">1. Download the file (the browser opens). 2. Come back and tap Load model from file. 3. You can then delete the downloaded original. Base is smaller and faster, small is more accurate and slower.</string>
     <string name="voice_model_get_base">Download base (60 MB)</string>
     <string name="voice_model_get_small">Download small (190 MB)</string>
     <string name="voice_model_load">Load model from file</string>
@@ -627,7 +627,7 @@
     <string name="typing_name_3">III. Adding a contact</string>
     <string name="typing_help_intro1">When you drag your finger along the space bar to the left or right, the cursor moves letter by letter. A quick flick without holding it moves the cursor by a whole word.</string>
     <string name="typing_help_intro2">The keyboard has a built-in calculator: addition, subtraction, multiplication, division and percentages. Multiply with an asterisk, the letter x or the × sign, divide with a slash. Writing 10%250 means ten percent of 250. The result shows in the bar: you can copy it or insert it right away.</string>
-    <string name="typing_help_intro3">When you copy a phone number, the bar shows all of it and offers To contacts; the small button on the left pastes the number.</string>
+    <string name="typing_help_intro3">When you copy a phone number, the bar shows all of it and offers Add contact; the small button on the left pastes the number.</string>
     <string name="typing_help_sample">I will be late today, I will call you.</string>
     <string name="typing_help_calc_text">Multiplication example =</string>
     <string name="typing_help_space_hold">Hold the space bar.</string>
@@ -638,7 +638,7 @@
     <string name="typing_help_calc_done">The result is inserted.</string>
     <string name="typing_help_contact_write">Type or copy a phone number.</string>
     <string name="typing_help_contact_hold">Hold the number and choose Copy.</string>
-    <string name="typing_help_contact_offer">The bar offers To contacts.</string>
+    <string name="typing_help_contact_offer">The bar offers Add contact.</string>
     <string name="typing_help_contact_form">Fill in the name and save.</string>
     <string name="typing_help_copy">Copy</string>
     <string name="demo_contact_name">Name</string>
@@ -788,7 +788,7 @@
     <string name="voice_help_pick">Choose “Offline model on the phone”.</string>
     <string name="voice_help_mic">The phone asks about the microphone: confirm “While using the app”.</string>
     <string name="voice_help_download">Tap Download small. The browser downloads the file, wait for 100 %.</string>
-    <string name="voice_help_load">Come back and tap Load model from a file.</string>
+    <string name="voice_help_load">Come back and tap Load model from file.</string>
     <string name="voice_help_file">Pick the downloaded file. It may be named like a long code, for example f4a8c6ba84184…</string>
     <string name="voice_help_done">Done. Turn on starting with Enter or the microphone button and dictate.</string>
     <string name="voice_help_perm">Allow Tomovnice to record audio?</string>
@@ -799,16 +799,16 @@
     <string name="layout_pick_first">Tap a key in the preview first.</string>
     <string name="layout_test_off_first">Turn TEST off and tap a key first.</string>
     <string name="news_title">What\'s new</string>
-    <string name="news_body">• New logo\n\n• Reorganised look and layout settings\n\n• Safer stored data</string>
+    <string name="news_body">• New logo\n\n• Reorganized look and layout settings\n\n• Safer stored data</string>
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">tap a letter to lock it</string>
     <string name="profiles_title">Profiles in the backup</string>
-    <string name="profiles_info">Restoring overwrites your profiles 1–5 with those from the backup. Want to keep any of yours? Tick it.</string>
+    <string name="profiles_info">Restoring overwrites your profiles 1–5 with those from the backup. Want to keep any of yours? Tick it. Tap a square to have a look.</string>
     <string name="profiles_theirs">Profiles in the backup: tap a square to have a look.</string>
     <string name="profiles_need">Under the backup profiles, tick those that will not be loaded. Needed: %1$d, chosen: %2$d.</string>
     <string name="profiles_result">After restoring you will have:</string>
     <string name="profiles_result_mine">Profile %1$d: yours, unchanged</string>
-    <string name="profiles_result_theirs">Profile %1$d: backup no. %2$d</string>
+    <string name="profiles_result_theirs">Profile %1$d: backup profile %2$d</string>
     <string name="profiles_keep_n">Keep my profile %1$d</string>
     <string name="profiles_skip_n">Backup profile %1$d</string>
     <string name="backup_help">Demos: backup and restore</string>
@@ -861,8 +861,8 @@
     <string name="support_ad_title">Test ad</string>
     <string name="support_ad_note">An ad will run here one day. For now we just count to fifteen.</string>
     <string name="support_ad_done">Thank you for your support!</string>
-    <string name="tap_plain_color">Key colour after a tap</string>
-    <string name="tip_tap_plain_color">Without an effect: the key turns this colour after a tap and fades back. No colour by default.</string>
+    <string name="tap_plain_color">Key color after a tap</string>
+    <string name="tip_tap_plain_color">Without an effect: the key turns this color after a tap and fades back. No color by default.</string>
     <string name="trail_kind_draw">Drawing</string>
     <string name="lock_all">Lock all</string>
     <string name="unlock_all">Unlock all</string>
@@ -872,4 +872,6 @@
     <string name="typing_help_bar_side2">applied</string>
     <string name="typing_help_bar_rest">and cookies.</string>
     <string name="typing_help_bar_finish">Then finish the sentence.</string>
+    <string name="preview_word">hello</string>
+    <string name="profiles_preview_mine">Your profile %1$d (on the phone now)</string>
 </resources>

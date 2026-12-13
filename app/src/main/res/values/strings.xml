@@ -142,7 +142,7 @@
     <string name="swipe_log_import">Importovat záznam tahů</string>
     <string name="swipe_log_imported">Přidáno tahů: %1$d</string>
     <string name="swipe_log_import_failed">Soubor se nepodařilo načíst</string>
-    <string name="share_message">Můj design klávesnice Tomovnice Zadáš ho v aplikaci: Záloha a obnovení → Zadat kód.\n\n%1$s</string>
+    <string name="share_message">Můj design klávesnice Tomovnice. Zadáš ho v aplikaci: Záloha a obnovení → Zadat kód.\n\n%1$s</string>
     <string name="share_caption">Tomovnice · design klávesnice</string>
     <string name="share_code_pick">Do kterého profilu design uložit?</string>
     <string name="share_code_overwrite">Opravdu chceš přepsat profil číslo %1$d?</string>
@@ -358,7 +358,7 @@
     <string name="paint_color5">Barva 5</string>
     <string name="paint_color6">Barva 6</string>
     <string name="style_random">Náhodný styl</string>
-    <string name="style_random_confirm">Náhodný styl přepíše všechny barvy a efekty tohoto vzhledu. Rozložení zůstane. Pokračovat?</string>
+    <string name="style_random_confirm">Náhodný styl přepíše všechny barvy, efekty a písmo tohoto vzhledu. Rozložení zůstane. Pokračovat?</string>
     <string name="style_random_do">Zamíchat</string>
     <string name="paint_color2">Barva 2</string>
     <string name="paint_color3">Barva 3</string>
@@ -805,7 +805,7 @@
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">klikni na písmenko a tím zamkneš písmenko</string>
     <string name="profiles_title">Profily ze zálohy</string>
-    <string name="profiles_info">Nahrání přepíše tvoje profily 1–5 profily ze zálohy. Chceš si nějaký svůj ponechat? Zaškrtni ho.</string>
+    <string name="profiles_info">Nahrání přepíše tvoje profily 1–5 profily ze zálohy. Chceš si nějaký svůj ponechat? Zaškrtni ho. Klepnutím na čtverec si ho prohlédneš.</string>
     <string name="profiles_theirs">Profily v záloze: klepnutím na čtverec si profil prohlédneš.</string>
     <string name="profiles_need">Zaškrtni pod profily zálohy ty, které se nenahrají. Potřeba: %1$d, vybráno: %2$d.</string>
     <string name="profiles_result">Po nahrání budeš mít:</string>
@@ -874,4 +874,6 @@
     <string name="typing_help_bar_side2">jablková</string>
     <string name="typing_help_bar_rest">koláčky.</string>
     <string name="typing_help_bar_finish">A dopíšeš zbytek věty.</string>
+    <string name="preview_word">ahoj</string>
+    <string name="profiles_preview_mine">Tvůj profil %1$d (teď v telefonu)</string>
 </resources>

@@ -8,6 +8,9 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +23,8 @@ import android.widget.ScrollView
 private const val MOVE_MS = 700L
 private const val PULSE_MS = 450L
 private const val STAGE_DP = 330f
+private const val LOOP_PAUSE_MS = 700L
+private const val CHAR_MS = 22L
 
 private const val TITLE = 0
 private const val NOTE = 1
@@ -115,9 +120,14 @@ private class BackupDemoView(context: Context, private val colors: MacroTutorial
     }
 
     fun restart() {
+        finished = false
+        rewind()
+    }
+
+    /** Dalsi kolo opakovani: od zacatku, ale uz bez noveho ohlaseni konce. */
+    private fun rewind() {
         startAt = SystemClock.uptimeMillis()
         caption = -1
-        finished = false
         invalidate()
     }
 
@@ -196,7 +206,8 @@ private class BackupDemoView(context: Context, private val colors: MacroTutorial
 
     override fun onDraw(canvas: Canvas) {
         if (frames.isEmpty()) return
-        val t = (SystemClock.uptimeMillis() - startAt).coerceAtMost(total)
+        val elapsed = SystemClock.uptimeMillis() - startAt
+        val t = elapsed.coerceAtMost(total)
         var i = 0
         var from = 0L
         while (i < frames.size - 1 && t >= from + frames[i].duration) {
@@ -224,12 +235,11 @@ private class BackupDemoView(context: Context, private val colors: MacroTutorial
             val c = caption
             post { onCaption?.invoke(c) }
         }
-        if (t < total) {
-            postInvalidateOnAnimation()
-        } else if (!finished) {
+        if (t >= total && !finished) {
             finished = true
             post { onFinished?.invoke() }
         }
+        if (elapsed >= total + LOOP_PAUSE_MS) rewind() else postInvalidateOnAnimation()
     }
 }
 
@@ -503,7 +513,22 @@ internal fun BackupActivity.showBackupHelp() {
     val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
     val blink = TutorialBlink(next, accent)
     demo.onFinished = { blink.start() }
-    dialog.setOnDismissListener { blink.stop() }
+    // Uvodni text a shrnuti se pisou po znacich; nedopsany zbytek je pruhledny, aby se okno pod textem nehybalo.
+    var full = ""
+    var typedFrom = 0L
+    val typing = object : Runnable {
+        override fun run() {
+            val n = minOf(full.length.toLong(), (SystemClock.uptimeMillis() - typedFrom) / CHAR_MS).toInt()
+            val shown = SpannableString(full)
+            if (n < full.length) shown.setSpan(ForegroundColorSpan(0), n, full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            words.text = shown
+            if (n < full.length) words.postDelayed(this, 16L) else blink.start()
+        }
+    }
+    dialog.setOnDismissListener {
+        words.removeCallbacks(typing)
+        blink.stop()
+    }
 
     var part = 0
     /** 0 = uvod, 1 = prubeh, 2 = shrnuti. */
@@ -511,13 +536,18 @@ internal fun BackupActivity.showBackupHelp() {
     fun last() = if (parts[part].outro == 0) 1 else 2
     fun show() {
         blink.stop()
+        words.removeCallbacks(typing)
         val p = parts[part]
         val animated = page == 1
         dialog.setTitle(p.name)
         words.visibility = if (animated) View.GONE else View.VISIBLE
         demo.visibility = if (animated) View.VISIBLE else View.GONE
         say.visibility = demo.visibility
-        if (!animated) words.setText(if (page == 0) p.intro else p.outro)
+        if (!animated) {
+            full = getString(if (page == 0) p.intro else p.outro)
+            typedFrom = SystemClock.uptimeMillis()
+            typing.run()
+        }
         replay.visibility = if (animated) View.VISIBLE else View.GONE
         next.setText(if (page == last()) R.string.macro_help_finish else R.string.macro_help_next)
         for ((i, tab) in tabs.withIndex()) {

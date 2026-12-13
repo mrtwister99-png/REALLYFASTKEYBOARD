@@ -61,6 +61,17 @@ internal fun AppearanceActivity.randomStyle() {
     m["glow_color"] = hex()
     m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy")
     m["trail_color"] = hex()
+    m["swipe_trail"] = true
+    val fonts = listOf("system") + KeyFonts.list(assets)
+    m["key_font"] = fonts[r.nextInt(fonts.size)]
+    m["label_weight"] = pick(400, 500, 600, 700, 800)
+    m["digit_weight"] = pick(400, 500, 600, 700, 800)
+    m["trail_width_dp"] = int(3, 8)
+    m["trail_length_percent"] = int(60, 160)
+    // Vzhled stopy: klasicka a zdvih drzi trail_lift, ostatni trail_extra.
+    val trace = pick("classic", "lift", "press", "wave", "domino", "draw")
+    m["trail_extra"] = if (trace == "classic" || trace == "lift") "none" else trace
+    m["trail_lift"] = trace == "lift"
     // Kazda uprava zvlast (kazda druha barva i kazdy smer prechodu); sance na zarazeni je nahodna: od jedne po vsechny.
     val items = ArrayList<() -> Unit>()
     // Rozlozeni (velikosti, mezery, zaobleni, cislicova rada, oddelovac) se nenahodi: zustava podle uzivatele.
@@ -74,6 +85,10 @@ internal fun AppearanceActivity.randomStyle() {
     items.add { m["digit_key_color"] = hex() }
     items.add { m["digit_text_color"] = readable() }
     items.add { m["char_outline"] = true; m["char_outline_color"] = hex() }
+    items.add { m["digit_char_outline"] = true; m["digit_char_outline_color"] = hex() }
+    items.add { m["tap_hint_color"] = hex() }
+    items.add { m["trace_hint_color"] = hex() }
+    items.add { m["passed_hint_color"] = hex() }
     items.add { m["color2_rest"] = pick("grad", "next") }
     items.add { m["color2_tap"] = pick("grad", "next") }
     items.add { m["color2_swipe"] = pick("grad", "next") }

@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.185 – 2026-12-13
+
+Opravená angličtina, ukázky zálohy píšou text postupně a opakují se, při nahrání zálohy jsou vidět i moje profily, záloha nese i jazyk aplikace a Náhodný styl losuje také písmo, tloušťky, ocas a vzhled stopy.
+
 ## 1.184 – 2026-12-13
 
 Podržený mezerník označuje i po řádcích nahoru a dolů, po přidání slova strany dvakrát bliknou (žlutě a modře), načtený model řeči má tlačítko „Model je načtený“ se zeleným obrysem a upravené ukázky v Hlasu, Slovníku a Psaní.

@@ -18,10 +18,10 @@ import kotlin.random.Random
 // Zive ukazky a zablikani v nahledu k upravovanemu radku, napoveda k radkum.
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
-/** Slovo do ukazek: TOM nebo ahoj, jednou za cas (2 %) NEČUM. */
+/** Slovo do ukazek: TOM nebo pozdrav (ahoj / hello), jednou za cas (2 %) NEČUM. */
 internal fun AppearanceActivity.demoWord(): String {
     val r = Random.nextInt(100)
-    return if (r < 2) "NE\u010cUM" else if (r % 2 == 0) "TOM" else "ahoj"
+    return if (r < 2) "NE\u010cUM" else if (r % 2 == 0) "TOM" else getString(R.string.preview_word)
 }
 
 /** Zakladni pismena slova (bez diakritiky, malymi). */

@@ -30,7 +30,7 @@ object SealedBackup {
 
     /** Casti zalohy, ktere si uzivatel vybira, a jejich pole v JSON. */
     val PARTS: Map<String, List<String>> = linkedMapOf(
-        "settings" to listOf("settings"),
+        "settings" to listOf("settings", "ui_language"),
         "dictionary" to listOf("user", "corrections"),
         "swipes" to listOf("swipe_log", "calibration"),
         "clips" to listOf("pinned_clips"),

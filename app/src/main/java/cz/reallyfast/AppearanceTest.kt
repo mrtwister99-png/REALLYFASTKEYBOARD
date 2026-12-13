@@ -87,11 +87,11 @@ internal fun AppearanceActivity.loopWanted(): Boolean =
 /** Dve slova za sebou dokola: TOM a ahoj (98 %), jednou za cas NEČUM (2 %). */
 internal fun AppearanceActivity.loopWord(): String {
     if (Random.nextInt(100) < 2) return "NE\u010cUM"
-    return if (loopIdx++ % 2 == 0) "TOM" else "ahoj"
+    return if (loopIdx++ % 2 == 0) "TOM" else getString(R.string.preview_word)
 }
 
 /** Slovo ukazky swipu: ahoj, jednou ze sta (1 %) NECUM. */
-internal fun AppearanceActivity.swipeWord(): String = if (Random.nextInt(100) < 1) "NE\u010cUM" else "ahoj"
+internal fun AppearanceActivity.swipeWord(): String = if (Random.nextInt(100) < 1) "NE\u010cUM" else getString(R.string.preview_word)
 
 internal fun AppearanceActivity.runLoopStep() {
     if (!loopWanted()) return

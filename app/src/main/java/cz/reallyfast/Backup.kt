@@ -183,6 +183,26 @@ class BackupActivity : SubScreen() {
 
     // ------------------------------------------------------------------ export
 
+    /** Zaloha z jadra doplnena o to, co drzi jen Kotlin: jazyk aplikace. */
+    private fun fullBackup(): String {
+        val json = RustBridge.exportBackup()
+        return try {
+            org.json.JSONObject(json).put("ui_language", UiLang.get(this)).toString()
+        } catch (_: Throwable) {
+            json
+        }
+    }
+
+    /** Jazyk aplikace ze zalohy; kdyz ho soubor nema (starsi zaloha), zustane soucasny. */
+    private fun applyUiLang(json: String) {
+        val lang = try {
+            org.json.JSONObject(json).optString("ui_language")
+        } catch (_: Throwable) {
+            ""
+        }
+        if (lang == UiLang.CS || lang == UiLang.EN) UiLang.set(this, lang)
+    }
+
     /** Postup: bez hesla / s heslem, vse / jednotlive, pak (s heslem: heslo, 12 slov, kontrola) a vyber mista. */
     private fun askProtection() {
         AlertDialog.Builder(this)
@@ -221,7 +241,7 @@ class BackupActivity : SubScreen() {
             Toast.makeText(this, R.string.backup_nothing, Toast.LENGTH_SHORT).show()
             return
         }
-        val selected = SealedBackup.select(RustBridge.exportBackup(), parts)
+        val selected = SealedBackup.select(fullBackup(), parts)
         val sensitive = SealedBackup.hasSealable(selected)
         when {
             protect && sensitive -> sealAndSave(selected)
@@ -451,6 +471,7 @@ class BackupActivity : SubScreen() {
             ""
         }
         val undone = RustBridge.replaceBackup(json) >= 0
+        if (undone) applyUiLang(json)
         snapshotFile().delete()
         Toast.makeText(this, if (undone) R.string.backup_undone else R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
         finishRestore()
@@ -533,7 +554,7 @@ class BackupActivity : SubScreen() {
             .setView(scrollOf(view))
             .setPositiveButton(R.string.backup_restore) { _, _ ->
                 val saved = try {
-                    snapshotFile().writeText(RustBridge.exportBackup())
+                    snapshotFile().writeText(fullBackup())
                     true
                 } catch (_: Throwable) {
                     false
@@ -541,6 +562,7 @@ class BackupActivity : SubScreen() {
                 // Bez snimku by import nesel vratit.
                 val n = if (saved) RustBridge.importBackup(json) else -1
                 if (n >= 0) {
+                    applyUiLang(json)
                     Toast.makeText(this, getString(R.string.backup_restored, n), Toast.LENGTH_SHORT).show()
                     if (kept != null) settleProfile(kept)
                     imported()

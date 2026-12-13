@@ -89,19 +89,23 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
 
     note(getString(R.string.profiles_info), text)
     val own = cells(mine, R.string.profiles_keep_n)
+    val ownTitle = note("", dim)
+    val ownHolder = FrameLayout(this)
+    column.addView(ownHolder, rowParams())
     note(getString(R.string.profiles_theirs), text)
     val other = cells(theirs, R.string.profiles_skip_n)
-    val need = note("", accent)
     val holder = FrameLayout(this)
     column.addView(holder, rowParams())
+    val need = note("", accent)
     val result = note("", dim)
 
+    var shownMine = -1
     var shown = -1
     var refreshing = false
     fun refresh() {
         refreshing = true
         for (i in 0 until SLOTS) {
-            own[i].square.chosen = i in kept
+            own[i].square.chosen = i == shownMine
             own[i].check.isChecked = i in kept
             other[i].square.chosen = i == shown
             other[i].check.isChecked = i in skipped
@@ -128,6 +132,14 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
         }
         refresh()
     }
+    fun lookMine(i: Int) {
+        val slot = mine.optJSONObject(i) ?: return
+        shownMine = i
+        ownTitle.text = getString(R.string.profiles_preview_mine, i + 1)
+        ownHolder.removeAllViews()
+        ownHolder.addView(profilePreview(this, lookOf(slot)))
+        refresh()
+    }
     fun look(i: Int) {
         val slot = theirs.optJSONObject(i) ?: return
         shown = i
@@ -136,7 +148,7 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
         refresh()
     }
     for (i in 0 until SLOTS) {
-        own[i].square.setOnClickListener { keep(i, i !in kept) }
+        own[i].square.setOnClickListener { lookMine(i) }
         own[i].check.setOnCheckedChangeListener { _, on -> if (!refreshing) keep(i, on) }
         other[i].square.setOnClickListener { look(i) }
         other[i].check.setOnCheckedChangeListener { _, on ->
@@ -151,6 +163,7 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
         }
     }
     refresh()
+    lookMine(0)
     look(0)
 
     val scroll = ScrollView(this)
@@ -191,7 +204,7 @@ private fun profilePreview(activity: BackupActivity, s: Settings): View {
     val res = activity.resources
     kv.desiredHeight = minOf(
         keyboardKeysHeight(res, s, activity.dp(s.barHeightDp.toFloat())),
-        (res.displayMetrics.heightPixels * 0.24f).toInt(),
+        (res.displayMetrics.heightPixels * 0.2f).toInt(),
     )
     kv.setOnTouchListener { _, _ -> true }
     return kv
