@@ -30,6 +30,7 @@ class BackupActivity : SubScreen() {
             i.type = "*/*"
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
         }
+        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
         // Snimek z minuleho nahrani uz neni k cemu pouzit (vraceni se nabizi jen hned po nahrani).
         if (savedInstanceState == null) snapshotFile().delete()
 
@@ -59,6 +60,7 @@ class BackupActivity : SubScreen() {
             p.setPadding(0, dp(10f), 0, dp(10f))
             info.addView(p, rowParams())
         }
+        addHelpButton(getString(R.string.backup_help)) { showBackupHelp() }
     }
 
     @Suppress("DEPRECATION") // bez AndroidX neni jina cesta k vysledku aktivity
@@ -516,7 +518,9 @@ class BackupActivity : SubScreen() {
     }
 
     /** Pred obnovou se ukaze, co soubor prinese; soucasny stav se ulozi, aby sel import vratit. */
-    private fun confirmRestore(json: String) {
+    private fun confirmRestore(json: String) = chooseProfiles(json, ::showRestore)
+
+    private fun showRestore(json: String, kept: Set<Int>?) {
         val preview = importPreview(this, json)
         if (preview == null) {
             Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
@@ -538,7 +542,8 @@ class BackupActivity : SubScreen() {
                 val n = if (saved) RustBridge.importBackup(json) else -1
                 if (n >= 0) {
                     Toast.makeText(this, getString(R.string.backup_restored, n), Toast.LENGTH_SHORT).show()
-                    askPendingStyles()
+                    if (kept != null) settleProfile(kept)
+                    imported()
                 } else {
                     Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
                 }
@@ -551,41 +556,6 @@ class BackupActivity : SubScreen() {
     private fun finishRestore() {
         startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
         finish()
-    }
-
-    /**
-     * Styly ze zalohy, pro ktere nezbylo misto (vsech 5 slotu je obsazeno): zepta se, ktery slot smazat a nahradit.
-     * Kazdy cekajici styl se vyridi zvlast.
-     */
-    private fun askPendingStyles() {
-        if (RustBridge.pendingStyleCount() == 0) {
-            imported()
-            return
-        }
-        var picked = 0
-        val names = Array(5) { getString(R.string.style_slot_n, it + 1) }
-        AlertDialog.Builder(this)
-            // Dotaz je v nadpisu: zprava (setMessage) by seznam slotu schovala.
-            .setCustomTitle(TextView(this).apply {
-                setText(R.string.style_import_full)
-                setTextColor(this@BackupActivity.text)
-                textSize = 15f
-                setPadding(dp(24f), dp(20f), dp(24f), dp(8f))
-            })
-            .setSingleChoiceItems(names, 0) { _, which -> picked = which }
-            .setPositiveButton(R.string.style_import_replace) { _, _ ->
-                RustBridge.placePendingStyle(picked)
-                askPendingStyles()
-            }
-            .setNegativeButton(R.string.style_import_skip) { _, _ ->
-                RustBridge.discardPendingStyles()
-                imported()
-            }
-            .setOnCancelListener {
-                RustBridge.discardPendingStyles()
-                imported()
-            }
-            .show()
     }
 }
 

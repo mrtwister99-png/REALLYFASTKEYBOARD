@@ -9,8 +9,8 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.173** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 274 testy Rustu
-a 55 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
+**Stav:** verze **1.174** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 272 testy Rustu
+a 60 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
 
@@ -90,7 +90,7 @@ takže nic odeslat nemůže.
 | Schránka | historie 100 položek, automatické mazání (výchozí 60 min), připnutí, smazání všeho, hesla a kódy se neukládají |
 | Emoji | podržením tlačítka maker; nedávné, smajlíci, zvířata, jídlo, aktivity, symboly + hledání podle názvu (česky i anglicky) |
 | Úprava kláves | v nastavení lze na libovolnou klávesu dát jiný znak, nabídku znaků pro dlouhý stisk nebo makro a prohodit ?123/Enter a Shift/⌫ (vždy s potvrzením Ano/Ne) |
-| Záloha a obnova | s heslem (citlivé šifrované, heslo nebo 12 slov) nebo bez hesla, vše nebo jednotlivě, náhled a vrácení |
+| Záloha a obnova | s heslem (citlivé šifrované, heslo nebo 12 slov) nebo bez hesla, vše nebo jednotlivě, volba které profily ponechat, náhled a vrácení, ukázky pod „?“ |
 | Záznam tahů | volitelný, ve výchozím stavu vypnutý; ukládá dráhy tahů s potvrzenými slovy pro ladění vah (nástroj `tune`) |
 | Přístupnost | TalkBack (popis každé klávesy), S Pen (hover nic nestiskne), landscape, split screen |
 
@@ -182,9 +182,9 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (274 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (272 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 55 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
+gradlew.bat :app:testDebugUnitTest # 60 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):
@@ -216,7 +216,7 @@ změřené nejsou.
 Hlavní obrazovka → **Záloha a obnovení** → *Uložit (export)*: s heslem nebo bez, vše nebo jednotlivě. **S heslem** se slovník s opravami,
 tahy, **připnuté** položky schránky, hlasové povely a makra šifrují (AES-256-GCM); nastavení a vzhled zůstávají čitelné. Data zamyká náhodný
 klíč, který je v souboru dvakrát: pod heslem (Argon2id, 32 MiB, 3 průchody) a pod 12 slovy. **Bez hesla** je čitelné všechno (po varování).
-Nepřipnutá historie schránky a nedávná emoji se do zálohy **nedávají**. Před nahráním je náhled a hned po něm jde vrátit. Formát popisuje
+Nepřipnutá historie schránky a nedávná emoji se do zálohy **nedávají**. Profily vzhledu ze zálohy přepíší ty v telefonu, vybrané vlastní si můžeš ponechat. Před nahráním je náhled a hned po něm jde vrátit. Formát popisuje
 [architecture.md](docs/architecture.md).
 
 ### Záznam tahů a ladění vah swipe

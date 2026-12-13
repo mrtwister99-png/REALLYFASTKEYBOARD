@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.174 – 2026-12-13
+
+Obnova zálohy profily 1–5 přepisuje a předtím nabídne, které vlastní ponechat, s náhledem profilů ze zálohy; v Záloze a obnovení přibylo „?“ se třemi ukázkami (uložení, nahrání, kód od kamaráda).
+
 ## 1.173 – 2026-12-12
 
 Odstraněna účtenka opravy (štítek nad klávesnicí po samočinné opravě) i její nastavení; klepnutí na klávesy pažby v úvodu přehrává zvuk kláves 2.

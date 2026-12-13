@@ -80,9 +80,7 @@ object RustBridge {
     private const val OP_BACKUP_KEY = 65
     private const val OP_BACKUP_REPLACE = 66
     private const val OP_AUTO_ACCENT = 51
-    private const val OP_PENDING_STYLES = 52
-    private const val OP_PLACE_STYLE = 53
-    private const val OP_DISCARD_STYLES = 54
+    private const val OP_BACKUP_SLOTS = 52
 
     const val FLAG_CAPITALIZE = 1
     const val FLAG_PREVIEW = 2
@@ -550,19 +548,11 @@ object RustBridge {
         return key?.takeIf { it.size == 32 }
     }
 
-    /** Kolik stylu ze zalohy ceka na misto (vsech 5 slotu bylo obsazeno). */
-    fun pendingStyleCount(): Int = try {
-        org.json.JSONArray(call(OP_PENDING_STYLES)).length()
+    /** Profily 1-5 ze zalohy (overene v jadru); null = zaloha zadne nema. Nic nemeni. */
+    fun backupSlots(json: String): org.json.JSONArray? = try {
+        org.json.JSONArray(call(OP_BACKUP_SLOTS, json))
     } catch (_: Throwable) {
-        0
-    }
-
-    /** Prvni cekajici styl ulozi do slotu 0..4 (puvodni obsah se prepise). */
-    fun placePendingStyle(slot: Int) = settingsChanged(call(OP_PLACE_STYLE, null, null, slot.toLong()))
-
-    /** Zahodi cekajici styly ze zalohy. */
-    fun discardPendingStyles() {
-        call(OP_DISCARD_STYLES)
+        null
     }
 
     /** Zaznamenane tahy (jen kdyz je zapnuty swipe_log) jako JSON pro nastroj tune. */

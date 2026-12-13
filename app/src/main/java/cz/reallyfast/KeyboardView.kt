@@ -524,6 +524,9 @@ class KeyboardView(context: Context) : View(context) {
                 invalidate()
             }
         }
+    /** Jiny vzhled nez ulozene nastaveni (nahled profilu ze zalohy); null = bezne nastaveni. */
+    var look: Settings? = null
+
     var theme: Theme = Theme.from(RustBridge.settings)
         set(value) {
             field = value
@@ -971,7 +974,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun applyAppearance() {
         prepareMenuMasks()
-        val s = RustBridge.settings
+        val s = look ?: RustBridge.settings
         animate = s.animations
         drawShadow = s.keyShadow
         drawHints = s.keyHints
