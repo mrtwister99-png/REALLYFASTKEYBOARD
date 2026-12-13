@@ -784,7 +784,7 @@
     <string name="layout_pick_first">Tap a key in the preview first.</string>
     <string name="layout_test_off_first">Turn TEST off and tap a key first.</string>
     <string name="news_title">What\'s new</string>
-    <string name="news_body">• New logo\n\n• Upgraded settings\n\n• New effect after a word: Pixelious\n\n• New trace effect: Drawing</string>
+    <string name="news_body">• New logo\n\n• Upgraded settings</string>
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">tap a letter to lock it</string>
     <string name="profiles_title">Profiles in the backup</string>
@@ -926,4 +926,6 @@
     <string name="swipe_help_cursor_touch">The space bar again: hold it and drag without waiting.</string>
     <string name="swipe_help_cursor_up">Above this point: the cursor moves up line by line.</string>
     <string name="swipe_help_cursor_down">Keep holding and go back below the point: it moves down.</string>
+    <string name="news_word">• New effect after a word: Pixelious</string>
+    <string name="news_trace">• New trace effect: Drawing</string>
 </resources>

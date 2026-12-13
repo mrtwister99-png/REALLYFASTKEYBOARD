@@ -21,6 +21,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 
+private const val NEWS_TEXT = 0xFFF2F2F5.toInt()
+
 /** Klavesnice zada o povoleni mikrofonu (sluzba o nej pozadat nemuze). */
 const val EXTRA_REQUEST_MIC = "request_mic"
 
@@ -104,12 +106,32 @@ class SettingsActivity : SettingsScreen() {
 
     /** Okno "Co je noveho"; s `onOk` ho zavre jen tlacitko OK. */
     private fun showNews(onOk: (() -> Unit)? = null) {
+        val column = LinearLayout(this)
+        column.orientation = LinearLayout.VERTICAL
+        column.setPadding(dp(24f), dp(12f), dp(24f), 0)
+        column.addView(label(getString(R.string.news_body), 16f, NEWS_TEXT))
+        val scroll = ScrollView(this)
+        scroll.addView(column)
         val dialog = android.app.AlertDialog.Builder(this)
             .setTitle(R.string.news_title)
-            .setMessage(R.string.news_body)
+            .setView(scroll)
             .setPositiveButton(R.string.notice_ok) { _, _ -> onOk?.invoke() }
             .setCancelable(onOk == null)
-            .show()
+            .create()
+        // Nove efekty: cely radek vede na jejich vyber s ukazkou.
+        for ((caption, effect) in listOf(R.string.news_word to AppearanceActivity.EFFECT_PIXEL, R.string.news_trace to AppearanceActivity.EFFECT_DRAW)) {
+            val line = label(getString(caption) + "  \u203A", 16f, HELP_YELLOW)
+            line.gravity = Gravity.CENTER_VERTICAL
+            line.minHeight = dp(48f)
+            line.paintFlags = line.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+            line.setOnClickListener {
+                dialog.dismiss()
+                onOk?.invoke()
+                startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_EFFECT, effect))
+            }
+            column.addView(line, rowParams())
+        }
+        dialog.show()
         frameDialog(dialog, HELP_YELLOW)
     }
 

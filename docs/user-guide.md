@@ -16,7 +16,7 @@ Po spuštění z plochy se ukáže krátký úvod: brokovnice, výstřel a nabit
    - **červený ✕** – zatím není povolená.
 5. Jakmile je Tomovnice aktivní, blok Aktivace se přesune úplně dolů pod nabídku nastavení.
 
-Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom ztmavená obrazovka, na které svítí jen otazník s novinkami. Žluté **?** vedle přepínače jazyka ukáže, co je v aplikaci nového. Ve Vzhledu je pod výběrem efektu po klepnutí, stopy i animace slova vždy popis právě zvolené možnosti.
+Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom ztmavená obrazovka, na které svítí jen otazník s novinkami. Žluté **?** vedle přepínače jazyka ukáže, co je v aplikaci nového; klepnutí na nový efekt ho nastaví a otevře jeho výběr s ukázkou. Ve Vzhledu je pod výběrem efektu po klepnutí, stopy i animace slova vždy popis právě zvolené možnosti.
 
 ## 2. Psaní klepáním
 

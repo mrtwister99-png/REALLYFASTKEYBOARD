@@ -35,6 +35,10 @@ import kotlin.math.max
  */
 class AppearanceActivity : SettingsScreen() {
 
+    /** Radky s vyberem stopy a animace slova (pro otevreni primo z novinek). */
+    internal var traceKindRow: View? = null
+    internal var wordKindRow: View? = null
+
     /** Jedna kategorie: nazev, zamcena?, builder pro kazdou uroven a popisky tlacitek urovni. */
     private class CatDef(
         val titleRes: Int,
@@ -325,6 +329,9 @@ class AppearanceActivity : SettingsScreen() {
 
         setContentView(root)
         build(container)
+        // Z novinek: rovnou na vyber noveho efektu (jen pri prvnim vytvoreni obrazovky).
+        val wanted = intent?.getStringExtra(EXTRA_EFFECT)
+        if (savedInstanceState == null && wanted != null) window.decorView.post { if (!isFinishing) openEffect(wanted) }
     }
 
     /** Odchod z obrazovky: nahled nejdriv plynule zajede dolu a az potom se obrazovka zavre. */
@@ -750,6 +757,20 @@ repeat(def.levels.size) {
         }
     }
 
+    /**
+     * Otevre Swipe na prislusne casti, nastavi dany efekt a ukaze okno s vyberem, ve kterem hned bezi ukazka.
+     */
+    private fun openEffect(which: String) {
+        val index = catDefs.indexOfFirst { it.titleRes == R.string.cat_swipe }
+        if (index < 0) return
+        val trace = which == EFFECT_DRAW
+        expandCat(index)
+        catPart[index] = if (trace) 1 else 2
+        showLevel(index, 0)
+        if (trace) updateAll("trail_extra" to "draw", "trail_lift" to false) else updateAll("swipe_glow" to true, "glow_style" to "pixel")
+        (if (trace) traceKindRow else wordKindRow)?.performClick()
+    }
+
     /** Zobrazi uroven `lv` kategorie `index` (obsah se postavi pri prvnim zobrazeni). */
     private fun showLevel(index: Int, lv: Int) {
         catLevel[index] = lv
@@ -879,6 +900,9 @@ repeat(def.levels.size) {
     }
 
     internal companion object {
+        const val EXTRA_EFFECT = "show_effect"
+        const val EFFECT_DRAW = "draw"
+        const val EFFECT_PIXEL = "pixel"
         const val STYLE_SLOTS = 5
         const val TEST_WORDS = 3
         const val AUTOSAVE_MS = 900L

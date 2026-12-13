@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.203 – 2026-12-14
+
+Nové efekty v okně Co je nového jsou klepací: nastaví efekt a otevřou jeho výběr s ukázkou.
+
 ## 1.202 – 2026-12-13
 
 Ukázka posunu kurzoru mezerníkem nově ukazuje i chození po řádcích nahoru a dolů od místa, kde prst začal.

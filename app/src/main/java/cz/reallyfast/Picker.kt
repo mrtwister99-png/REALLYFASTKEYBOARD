@@ -2,6 +2,7 @@ package cz.reallyfast
 
 import android.app.AlertDialog
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -14,7 +15,7 @@ import android.widget.TextView
 internal fun AppearanceActivity.pickerRow(
     box: LinearLayout, labelRes: Int, values: List<String>, labels: List<String>, part: Int,
     current: () -> String, onPick: (String) -> Unit,
-) {
+): View {
     val row = LinearLayout(this)
     row.gravity = Gravity.CENTER_VERTICAL
     row.minimumHeight = dp(52f)
@@ -32,6 +33,7 @@ internal fun AppearanceActivity.pickerRow(
     fontPainters.add { paint() }
     row.setOnClickListener { showPicker(labelRes, values, labels, part, current, onPick) }
     box.addView(row, rowParams())
+    return row
 }
 
 private fun AppearanceActivity.showPicker(

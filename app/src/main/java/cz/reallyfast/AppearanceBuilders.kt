@@ -235,7 +235,7 @@ internal fun AppearanceActivity.buildTail3(box: LinearLayout) {
 internal fun AppearanceActivity.buildTrace1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_trace_1))
     // Zdvih drzi trail_lift, ostatni vcetne vypnuti trail_extra.
-    pickerRow(s, R.string.trail_kind, listOf("off", "classic", "lift", "press", "wave", "domino", "draw"),
+    traceKindRow = pickerRow(s, R.string.trail_kind, listOf("off", "classic", "lift", "press", "wave", "domino", "draw"),
         listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino), getString(R.string.trail_kind_draw)),
         KeyboardView.ONLY_TRACE,
         { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" },
@@ -271,7 +271,7 @@ internal fun AppearanceActivity.buildWord1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_word_1))
     val values = listOf("none", "neon", "paint", "ghost", "flip", "pixel")
     val labels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip), getString(R.string.glow_style_pixel))
-    pickerRow(s, R.string.glow_style_label, values, labels, KeyboardView.ONLY_WORD,
+    wordKindRow = pickerRow(s, R.string.glow_style_label, values, labels, KeyboardView.ONLY_WORD,
         { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
         { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) })
     effectNote(s, WORD_NOTES) { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" }
