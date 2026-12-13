@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.182 – 2026-12-13
+
+Kreslení barví přes celou klávesnici a drží 3 s, v nastavení polohy je Zamknout vše, v Rychlém nastavení barva akcentu, přerovnané a obnovené připravené styly (nově No way!), duha u všech barev (i u druhých barev číslic) a u animace Text nastavitelné místo dopadu a druhá barva jako přechod.
+
 ## 1.181 – 2026-12-13
 
 Ve Stopě přibylo Kreslení (tenká čára přesně po dráze prstu), Duch dělá dvě vlny po sobě, Obvod po dojetí počká a vrátí se a efekt Barvy v ukázce už nebarví stejná písmena najednou.

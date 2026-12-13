@@ -89,7 +89,6 @@ internal fun KeyboardView.drawTrail(canvas: Canvas, now: Long): Boolean {
 private fun KeyboardView.drawLineTrail(canvas: Canvas) {
     val first = trailStart(TRAIL_POINTS)
     val span = max(1f, (trailCount - first - 1).toFloat())
-    val rgb = trailCol
     stroke.style = Paint.Style.STROKE
     var px = trailTailX
     var py = trailTailY
@@ -97,14 +96,14 @@ private fun KeyboardView.drawLineTrail(canvas: Canvas) {
         val f = (i - first) / span
         val x = samples[i * 3]
         val y = samples[i * 3 + 1]
-        val segRgb = if (trailCol2 != 0) Theme.blend(trailCol2, rgb, f) and 0x00FFFFFF else rgb
+        val segRgb = trailSeg(f, x)
         stroke.color = segRgb or ((200f * f).toInt().coerceIn(0, 255) shl 24)
         stroke.strokeWidth = (1.5f + 5f * f) * density * (trailWidthDp / 4f)
         canvas.drawLine(px, py, x, y, stroke)
         px = x
         py = y
     }
-    fill.color = rgb or (255 shl 24)
+    fill.color = trailSeg(1f, px) or (255 shl 24)
     canvas.drawCircle(samples[(trailCount - 1) * 3], samples[(trailCount - 1) * 3 + 1], 4.5f * density * (trailWidthDp / 4f), fill)
 }
 
@@ -116,7 +115,7 @@ private fun KeyboardView.drawPixelTrail(canvas: Canvas) {
         val f = (i - first + 1) / max(1f, (trailCount - first).toFloat())
         val x = if (i == first) trailTailX else samples[i * 3]
         val y = if (i == first) trailTailY else samples[i * 3 + 1]
-        val c = if (trailCol2 != 0) Theme.blend(trailCol2, trailCol, f) and 0x00FFFFFF else trailCol
+        val c = trailSeg(f, x)
         fill.color = c or ((230f * f).toInt().coerceIn(0, 255) shl 24)
         canvas.drawRect(x - s / 2f, y - s / 2f, x + s / 2f, y + s / 2f, fill)
     }
@@ -139,7 +138,7 @@ private fun KeyboardView.drawDashedTrail(canvas: Canvas) {
             py = y
             continue
         }
-        val c = if (trailCol2 != 0) Theme.blend(trailCol2, trailCol, f) and 0x00FFFFFF else trailCol
+        val c = trailSeg(f, x)
         stroke.color = c or ((200f * f).toInt().coerceIn(0, 255) shl 24)
         stroke.strokeWidth = (1.5f + trailWidthDp * 0.8f) * density
         canvas.drawLine(px, py, x, y, stroke)
@@ -196,7 +195,7 @@ private fun KeyboardView.drawWavyTrail(canvas: Canvas) {
                 val ox = bx - dy / len * off
                 val oy = by + dx / len * off
                 val f = (next / max(1f, total)).coerceIn(0f, 1f)
-                val c = if (trailCol2 != 0) Theme.blend(trailCol2, trailCol, f) and 0x00FFFFFF else trailCol
+                val c = trailSeg(f, ox)
                 stroke.color = c or ((70f + 160f * f).toInt().coerceIn(0, 255) shl 24)
                 canvas.drawLine(outX, outY, ox, oy, stroke)
                 outX = ox
@@ -210,11 +209,11 @@ private fun KeyboardView.drawWavyTrail(canvas: Canvas) {
         px = x
         py = y
     }
-    stroke.color = trailCol or (230 shl 24)
+    stroke.color = trailSeg(1f, px) or (230 shl 24)
     canvas.drawLine(outX, outY, px, py, stroke)
     // Hlavicka vlnite stopy: stejny bod jako v ukazkach (drzeny prst) v barve ocasu.
     val head = (7f + trailWidthDp * 0.8f) * (2f / 3f) / 11.3f
-    drawFinger(canvas, fingerPaint, px, py, density * head, trailCol or (0xFF shl 24), true, 0f)
+    drawFinger(canvas, fingerPaint, px, py, density * head, trailSeg(1f, px) or (0xFF shl 24), true, 0f)
 }
 
 /**

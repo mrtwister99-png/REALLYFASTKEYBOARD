@@ -864,4 +864,8 @@
     <string name="tap_plain_color">Key colour after a tap</string>
     <string name="tip_tap_plain_color">Without an effect: the key turns this colour after a tap and fades back. No colour by default.</string>
     <string name="trail_kind_draw">Drawing</string>
+    <string name="lock_all">Lock all</string>
+    <string name="unlock_all">Unlock all</string>
+    <string name="word_pos_x">Where the text lands – horizontal</string>
+    <string name="word_pos_y">Where the text lands – vertical</string>
 </resources>

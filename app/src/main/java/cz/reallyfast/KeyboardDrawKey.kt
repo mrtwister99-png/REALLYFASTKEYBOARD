@@ -67,6 +67,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         applyMotion(canvas, k)
     }
 
+    applyRainbow(k.vx + k.vw / 2f)
     val hintText = if (k === hintSample) "1" else k.hint
     val dimKey = (hintFocus && !(k.kind == KIND_CHAR && hintText.isNotEmpty())) ||
         (frameSpotDims && !inSpot(k.vx + k.vw / 2f, k.y + k.h / 2f))
@@ -108,9 +109,9 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     val digitOwn = k.isDigit && (digitKeyCol != 0 || digitKeyCol2 != 0)
     val base = when {
-        accentKey -> theme.accent
-        digitOwn -> if (restNext && k.odd && digitKeyCol2 != 0) digitKeyCol2 else if (digitKeyCol != 0) digitKeyCol else theme.key
-        k.kind == KIND_CHAR || k.kind == KIND_SPACE -> if (restNext && k.odd && keyCol2 != 0 && !keyRainbow) keyCol2 else theme.key
+        accentKey -> keyAccent
+        digitOwn -> if (restNext && k.odd && digitKeyCol2 != 0) digitKeyCol2 else if (digitKeyCol != 0) digitKeyCol else baseKey
+        k.kind == KIND_CHAR || k.kind == KIND_SPACE -> if (restNext && k.odd && keyCol2 != 0 && !keyRainbow) keyCol2 else baseKey
         else -> theme.keySpecial
     }
     val shader = if (digitOwn) digitKeyShader else keyShader
@@ -148,18 +149,18 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     var keyColor = base
     if (p > 0f) keyColor = tint(keyColor, if (accentKey) theme.text else theme.keyPressed, if (accentKey) 0.25f * p else p)
-    // Pri "Kresleni" se klavesa nevybarvuje cela, caru prida az drawDrawnLine.
+    // Pri "Kresleni" se klavesa nevybarvuje, cara se kresli pres celou klavesnici.
     val drawing = traceOn && traceDraw
     if (drawing) {
         // nic
     } else if (k.passed) {
         val pk = passAlt(k, passedKeyCol, traceKeyCol2)
-        keyColor = if (pk != 0) tint(keyColor, pk, 1f) else tint(keyColor, theme.accent, 0.55f)
+        keyColor = if (pk != 0) tint(keyColor, pk, 1f) else tint(keyColor, keyAccent, 0.55f)
     } else if (k.passedFadeAt != 0L) {
         val pk = passAlt(k, passedKeyCol, traceKeyCol2)
         val pkf = 1f - (now - k.passedFadeAt) / PASSED_FADE_MS
         // Bez vlastni barvy stopy se stejne plynule ztraci vychozi zvyrazneni akcentem.
-        if (pkf > 0f) keyColor = if (pk != 0) tint(keyColor, pk, pkf) else tint(keyColor, theme.accent, 0.55f * pkf)
+        if (pkf > 0f) keyColor = if (pk != 0) tint(keyColor, pk, pkf) else tint(keyColor, keyAccent, 0.55f * pkf)
     }
     val glow = if (frameGlowActive && !glowFill) glowAmount(ki, now) else 0f
     val fillSide = if (frameGlowActive && glowFill) glowSide[ki] else -1
@@ -208,7 +209,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     if (paintA > 0f && !accentKey && pIdx >= 0) {
         // Barvy: vlna barvy se rozleje po klavese (shader), po case vybledne.
-        paintFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, paintFlood, paintA, paintSeed, paintCols[pIdx], paintCols[(pIdx + 1) % paintCount])
+        paintFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, paintFlood, paintA, paintSeed, paintColor(pIdx, paintSeed), paintColor((pIdx + 1) % paintCount, paintSeed))
     }
     if (fillSide >= 0 && frameFillAlpha > 0f) {
         // Vybarveni (shader): klavesa se zleva / zprava / zdola / shora zaplni barvou z 0 na 100 %, pak vybledne.
@@ -231,7 +232,6 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
             frameAnimating = true
         }
     }
-    if (drawing && (k.passed || passedFade > 0f)) drawDrawnLine(canvas, cx, cy, hw, hh, radius, if (k.passed) 1f else passedFade)
     var tapF = 0f
     if (k.tapAt != 0L) {
         val t = now - k.tapAt
@@ -256,15 +256,15 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     drawKeyEffects(canvas, k, now, cx, cy, hw, hh, radius, tapF, cutS, nc)
     val baseFg = when {
         // Bez vyplne je Enter a Caps Lock poznat podle znaku v barve akcentu.
-        accentKey -> if (curFill) theme.onAccent else theme.accent
+        accentKey -> if (curFill) theme.onAccent else keyAccent
         k.isDigit && digitTextCol != 0 -> digitTextCol
-        else -> theme.text
+        else -> baseText
     }
     var fg = baseFg
     if (restNext && k.odd && !accentKey && k.kind == KIND_CHAR) {
         if (k.isDigit && digitTextCol2 != 0) fg = digitTextCol2 else if (textCol2 != 0 && !textRainbow && !(k.isDigit && digitTextCol != 0)) fg = textCol2
     }
-    if (paintA > 0f && !accentKey) fg = Theme.blend(fg, textOn(paintCols[pIdx]), paintA)
+    if (paintA > 0f && !accentKey) fg = Theme.blend(fg, textOn(paintColor(pIdx, paintSeed)), paintA)
     if (k.passed) {
         if (!(traceOn && traceDraw)) fg = Theme.blend(fg, theme.onAccent, 0.55f)
         // Znak stopy: vsechny projete klavesy, ne jen ta pod prstem.
@@ -334,25 +334,11 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         // Vybuch: jiskry a vetsi kusy vyplne klavesy, jeden pruchod shaderu pres plochu s casticemi.
         val pfx = popFx
         if (pfx != null) {
-            val baseCol = if (k.isDigit && digitKeyCol != 0) digitKeyCol else theme.key
+            val baseCol = if (k.isDigit && digitKeyCol != 0) digitKeyCol else baseKey
             pfx.draw(canvas, cx, cy, popTime.toFloat(), k.popSeed * 1000f, hw, hh, density, radius, nc, baseCol)
         }
     }
     if (moving) canvas.restore()
-}
-
-/** Cast nakreslene drahy, ktera lezi na klavese. */
-internal fun KeyboardView.drawDrawnLine(canvas: Canvas, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, a: Float) {
-    rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-    drawnClip.rewind()
-    drawnClip.addRoundRect(rect, radius, radius, Path.Direction.CW)
-    canvas.save()
-    canvas.clipPath(drawnClip)
-    val full = drawnPaint.alpha
-    drawnPaint.alpha = (full * a).toInt().coerceIn(0, 255)
-    canvas.drawPath(drawnPath, drawnPaint)
-    drawnPaint.alpha = full
-    canvas.restore()
 }
 
 /** Prechod druhe barvy pres plochu klavesy (shader je vystredeny na nulu). */
@@ -387,7 +373,7 @@ internal fun KeyboardView.outlineOverlay(canvas: Canvas, shader: Shader?, a: Flo
 /** Obrys klavesy; vraci barvu obrysu znaku. */
 internal fun KeyboardView.drawKeyOutline(canvas: Canvas, k: Key, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, tapF: Float, passedFade: Float, succAmt: Float, glow: Float, cutS: Float, dimKey: Boolean): Int {
     // Barva obrysu znaku (Waiting): stejna jako aktualni obrys klavesy, bez nej barva akcentu.
-    var charOc = if (charOutlineCol != 0) charOutlineCol else if (outlineCol != 0) outlineCol else theme.accent
+    var charOc = if (charOutlineCol != 0) charOutlineCol else if (outlineCol != 0) outlineCol else keyAccent
     if (outlineOn) {
         // Obrys: zakladni barva (pripadne prechod), po projeti, po klepnuti, pod prstem (posledni vyhrava).
         val specialKind = k.kind == KIND_SHIFT || k.kind == KIND_MODE || k.kind == KIND_BACKSPACE || k.kind == KIND_EMOJI || k.kind == KIND_MACRO || k.kind == KIND_ENTER
@@ -398,7 +384,7 @@ internal fun KeyboardView.drawKeyOutline(canvas: Canvas, k: Key, cx: Float, cy: 
         if (restNext && k.odd && baseOc != 0) {
             if (k.isDigit && digitOutlineCol2 != 0) baseOc = digitOutlineCol2 else if (outlineCol2 != 0 && !outlineRainbow) baseOc = outlineCol2
         }
-        var oc = if (special) theme.accent else baseOc
+        var oc = if (special) keyAccent else baseOc
         // Obrys stopy: klavesy oznacene pri pruchodu prstem (po tahu doznivaji).
         val toc = passAlt(k, traceOutCol, traceOutCol2)
         if (k.passed && toc != 0) {
@@ -413,7 +399,7 @@ internal fun KeyboardView.drawKeyOutline(canvas: Canvas, k: Key, cx: Float, cy: 
             if (soc != 0) oc = mixArgb(oc, soc, succAmt)
         }
         // Obrys specialnich klaves je pevne v barve akcentu (zadny efekt ho neprebarvuje).
-        if (special) oc = theme.accent
+        if (special) oc = keyAccent
         if (noOutline) oc = 0
         if (oc != 0 && charOutlineCol == 0) charOc = oc
         if (oc != 0 && cutS > 0f) {

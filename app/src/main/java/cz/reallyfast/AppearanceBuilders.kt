@@ -281,16 +281,42 @@ internal fun AppearanceActivity.buildWord1(box: LinearLayout) {
 /** Swipe, uspesne slovo II: obrys, znak a druha barva. */
 internal fun AppearanceActivity.buildWord2(box: LinearLayout) {
     val s = dimmed(section(box, getString(R.string.swipe_word_2)), ::wordOn)
-    colorRow(s, R.string.outline_passed_color, "outline_passed_color", allowAuto = true)
-    colorRow(s, R.string.passed_text_color, "passed_text_color", allowAuto = true)
+    // Styl Text leti nad klavesnici: barvy znaku a obrysu klaves se ho netykaji.
+    notWordText(s) {
+        colorRow(it, R.string.outline_passed_color, "outline_passed_color", allowAuto = true)
+        colorRow(it, R.string.passed_text_color, "passed_text_color", allowAuto = true)
+    }
     colorRow(s, R.string.glow_color2, "glow_color2", allowAuto = true)
 }
 
 /** Swipe, uspesne slovo III: druhe barvy obrysu a znaku. */
 internal fun AppearanceActivity.buildWord3(box: LinearLayout) {
     val s = dimmed(section(box, getString(R.string.swipe_word_3)), ::wordOn)
-    colorRow(s, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true)
-    colorRow(s, R.string.passed_text_color2, "passed_text_color2", allowAuto = true)
+    notWordText(s) {
+        colorRow(it, R.string.outline_passed_color2, "outline_passed_color2", allowAuto = true)
+        colorRow(it, R.string.passed_text_color2, "passed_text_color2", allowAuto = true)
+    }
+    val place = LinearLayout(this)
+    place.orientation = LinearLayout.VERTICAL
+    s.addView(place, rowParams())
+    sliderRow(place, R.string.word_pos_x, "word_x", 0, 100, 100) { getString(R.string.unit_percent, it) }
+    sliderRow(place, R.string.word_pos_y, "word_y", 0, 100, 100) { getString(R.string.unit_percent, it) }
+    val apply = { place.visibility = if (wordText()) View.VISIBLE else View.GONE }
+    apply()
+    fontPainters.add { apply() }
+}
+
+private fun wordText() = RustBridge.settings.json.optString("glow_style") == "ghost"
+
+/** Radky, ktere styl Text nepouziva: u nej se skryji. */
+private fun AppearanceActivity.notWordText(box: LinearLayout, build: (LinearLayout) -> Unit) {
+    val rows = LinearLayout(this)
+    rows.orientation = LinearLayout.VERTICAL
+    box.addView(rows, rowParams())
+    build(rows)
+    val apply = { rows.visibility = if (wordText()) View.GONE else View.VISIBLE }
+    apply()
+    fontPainters.add { apply() }
 }
 
 /** Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */

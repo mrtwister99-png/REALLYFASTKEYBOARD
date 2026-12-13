@@ -35,7 +35,7 @@ private class Preset(val name: String, val bg: String, val key: String, val text
 
 /** Miniatura klavesnice v barvach stylu. */
 @SuppressLint("ViewConstructor")
-private class PresetTile(context: Context, private val colors: Theme) : View(context) {
+private class PresetTile(context: Context, private val colors: Theme, private val filled: Boolean) : View(context) {
     var selectedStyle = false
         set(value) {
             field = value
@@ -57,15 +57,18 @@ private class PresetTile(context: Context, private val colors: Theme) : View(con
         val gap = 3f * d
         val kw = (w - 2 * pad - 3 * gap) / 4f
         val kh = (h - 2 * pad - 2 * gap) / 3f
-        paint.color = colors.key
+        // Bez vyplne klaves jsou videt jen znaky: misto klavesy kratka carka v barve pisma.
+        paint.color = if (filled) colors.key else colors.text
         for (row in 0 until 2) for (col in 0 until 4) {
             val x = pad + col * (kw + gap)
             val y = pad + row * (kh + gap)
-            rect.set(x, y, x + kw, y + kh)
+            if (filled) rect.set(x, y, x + kw, y + kh)
+            else rect.set(x + kw * 0.32f, y + kh * 0.28f, x + kw * 0.68f, y + kh * 0.72f)
             canvas.drawRoundRect(rect, 3f * d, 3f * d, paint)
         }
         val y = pad + 2 * (kh + gap)
-        rect.set(pad, y, pad + 3 * kw + 2 * gap, y + kh)
+        if (filled) rect.set(pad, y, pad + 3 * kw + 2 * gap, y + kh)
+        else rect.set(pad + kw * 0.6f, y + kh * 0.42f, pad + 3 * kw + 2 * gap - kw * 0.6f, y + kh * 0.58f)
         canvas.drawRoundRect(rect, 3f * d, 3f * d, paint)
         paint.color = colors.accent
         rect.set(pad + 3 * (kw + gap), y, w - pad, y + kh)
@@ -91,15 +94,16 @@ abstract class SettingsScreen : BaseScreen() {
         /** Zakladni styl, ze ktereho vychazeji pripravene styly bez vlastniho slotu. */
         private const val BASE_SLOT = 2
         val PRESETS = listOf(
-            // Se `slot` nacitaji cely vzhled z jadra (0 az 4 = vychozi profily, 5 az 8 = styly navic), ostatni meni jen barvy.
-            Preset("Default", "#101012", "", "#F5F5F7", "#34D399", slot = 2),
-            Preset("Black&white", "#446169", "#FFFFFF", "#000000", "#FF3100", slot = 8),
-            Preset("Amber", "#101012", "#2A2A30", "#F5F5F7", "#F59E0B"),
+            // Se `slot` nacitaji cely vzhled z jadra (0 az 4 = vychozi profily, 5 az 10 = styly navic), ostatni meni jen barvy.
+            Preset("Default", "#101012", "", "#F5F5F7", "#1C70FF", slot = 0),
+            Preset("Amber", "#101012", "", "#F5F5F7", "#F59E0B"),
             Preset("Paper", "#E6E8EC", "#FFFFFF", "#15151A", "#2563EB"),
+            Preset("Black&white", "#446169", "#FFFFFF", "#000000", "#FF3100", slot = 8),
             Preset("Easy", "#E9E9E9", "", "#030373", "#2563EB", slot = 6),
+            Preset("Night", "#1B161C", "#33027D", "#B3B3B3", "#AFC43A", slot = 9),
             Preset("We cute", "#DBDBDB", "#7C050D", "#FCFCFC", "#007EFF", slot = 5),
             Preset("Go for it!", "#2929BB", "#959595", "#000000", "#FF0000", slot = 7),
-            Preset("Night", "#446169", "#4316A1", "#29DCAC", "#7F4FB2", slot = 1),
+            Preset("No way!", "#080808", "", "#515151", "#07F800", slot = 10),
         )
         /** Klice tri barev motivu: pri zmene se motiv prepne na "custom" (viz writeColor). */
         val THEME_COLOR_KEYS = listOf("custom_background", "custom_key", "custom_text")
@@ -572,7 +576,7 @@ abstract class SettingsScreen : BaseScreen() {
     }
 
     /** Barevny radek: popisek a vpravo kulaty vzorek aktualni barvy; klepnuti otevre vyber barvy nahore. */
-    internal fun colorRow(box: LinearLayout, labelRes: Int, key: String, allowAuto: Boolean = false, allowRainbow: Boolean = false, dependsOn: String = "") {
+    internal fun colorRow(box: LinearLayout, labelRes: Int, key: String, allowAuto: Boolean = false, allowRainbow: Boolean = true, dependsOn: String = "") {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         row.minimumHeight = dp(52f)
@@ -647,7 +651,8 @@ abstract class SettingsScreen : BaseScreen() {
                     onRevert = { revertColor(key, before) },
                     onCommit = { c -> commitColor(key, hex(c)) },
                     onLive = { c -> if (!hex(c).equals(shownColor(key), ignoreCase = true)) writeColor(key, hex(c), quiet = true) },
-                    onAuto = {})
+                    onAuto = {},
+                    onRainbow = { if (shownColor(key) != Theme.RAINBOW) update(key, Theme.RAINBOW) })
             }
         }
         fun paint() {
@@ -655,7 +660,11 @@ abstract class SettingsScreen : BaseScreen() {
             for ((i, d) in dots.withIndex()) {
                 d.background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(Theme.parse(shownColor(items[i].second), 0xFF000000.toInt()))
+                    val value = shownColor(items[i].second)
+                    if (value == Theme.RAINBOW) {
+                        gradientType = GradientDrawable.SWEEP_GRADIENT
+                        colors = Theme.RAINBOW_COLORS + Theme.RAINBOW_COLORS[0]
+                    } else setColor(Theme.parse(value, 0xFF000000.toInt()))
                     setStroke(dp(1.5f), 0x66FFFFFF)
                 }
             }
@@ -845,7 +854,7 @@ abstract class SettingsScreen : BaseScreen() {
         // Styl je vybrany, kdyz se skutecne barvy (z Theme) shoduji s jeho barvami.
         fun isCurrent(p: Preset): Boolean {
             val t = Theme.from(RustBridge.settings)
-            val keys = if (p.slot < 0) !RustBridge.settings.keyFill else RustBridge.settings.customKey.equals(p.key, ignoreCase = true)
+            val keys = RustBridge.settings.customKey.equals(p.key, ignoreCase = true)
             return t.background == Theme.parse(p.bg, 0) && keys &&
                 t.text == Theme.parse(p.text, 0) && t.accent == Theme.parse(p.accent, 0)
         }
@@ -853,9 +862,9 @@ abstract class SettingsScreen : BaseScreen() {
             val col = LinearLayout(this)
             col.orientation = LinearLayout.VERTICAL
             col.gravity = Gravity.CENTER_HORIZONTAL
-            // Styl bez vyplne klaves ma v miniature jen naznacene klavesy.
+            // Styl bez vyplne klaves ma v miniature jen naznacene znaky.
             val colors = Theme.of(Theme.parse(p.bg, 0), Theme.parse(p.key.ifEmpty { "#A8A8AE" }, 0), Theme.parse(p.text, 0), Theme.parse(p.accent, 0))
-            val tile = PresetTile(this, colors)
+            val tile = PresetTile(this, colors, p.key.isNotEmpty())
             tile.contentDescription = p.name
             tiles.add(tile)
             col.addView(tile, LinearLayout.LayoutParams(dp(92f), dp(62f)))
@@ -877,7 +886,7 @@ abstract class SettingsScreen : BaseScreen() {
                 j.put("theme", "custom")
                 j.put("accent_color", p.accent)
                 j.put("custom_background", p.bg)
-                j.put("custom_key", "")
+                j.put("custom_key", p.key)
                 j.put("custom_text", p.text)
                 // Pripraveny styl ma vzdy neon a barvy efektu podle sveho akcentu.
                 j.put("key_glow", true)

@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.181** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 274 testy Rustu
+**Stav:** verze **1.182** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 275 testy Rustu
 a 60 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -100,7 +100,7 @@ takže nic odeslat nemůže.
 
 | Kategorie | Co v ní je |
 |---|---|
-| Rychlé nastavení | připravené styly (Default, Black&white, Amber, Paper, Easy, We cute, Go for it!, Night), výška kláves, řada čísel, velikost znaků, barva kláves a pozadí; nad ním automatické ukládání |
+| Rychlé nastavení | připravené styly (Default, Amber, Paper, Black&white, Easy, Night, We cute, Go for it!, No way!), výška kláves, řada čísel, velikost znaků, barva kláves, pozadí a akcentu; nad ním automatické ukládání |
 | Základní | jazyk, rozložení, oddělovač, stín, obrys speciálních kláves, tlačítko maker + smajlíci, písmo |
 | Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, polohy a posun řad |
 | Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
@@ -182,7 +182,7 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (274 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (275 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
 gradlew.bat :app:testDebugUnitTest # 60 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```

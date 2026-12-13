@@ -27,7 +27,7 @@ pub const STYLE_SLOTS: usize = 5;
 pub const STYLE_KEYS: &[&str] = &[
     "theme", "accent_color", "custom_background", "custom_key", "custom_text",
     "key_height_dp", "bar_height_dp", "key_width_dp", "key_radius_dp", "key_text_percent", "key_gap_dp", "row_gap_dp", "key_font", "trail_width_dp", "trail_length_percent",
-    "key_label_x", "key_label_y", "key_hint_x", "key_hint_y", "key_hint_pos", "label_locks", "hint_locks",
+    "key_label_x", "key_label_y", "word_x", "word_y", "key_hint_x", "key_hint_y", "key_hint_pos", "label_locks", "hint_locks",
     "key_popup", "key_hints", "key_shadow", "animations", "swipe_trail", "swipe_glow", "key_glow",
     "hint_color", "hint_percent", "tap_effect", "tap_key_color", "neon_color", "glow_color", "glow_style",
     "popup_color", "alts_color", "number_divider", "trail_color", "trail_style", "text_color2",
@@ -432,6 +432,10 @@ pub struct Settings {
     /// Poloha hlavniho znaku na klavese: x, y v 0..1 (0,5 = uprostred).
     pub key_label_x: f32,
     pub key_label_y: f32,
+    /// Kam doleti slovo po uspesnem tahu (styl "ghost" = text): vodorovne 0..1 (0,5 = stred) a svisle
+    /// 0..1 (0 = nad klavesnici, 1 = u spodni hrany).
+    pub word_x: f32,
+    pub word_y: f32,
     /// Barva znaku uspesneho slova (animace po tahu) ("" = automaticka).
     pub passed_text_color: String,
     /// Barva znaku po klepnuti ("" = vypnuto).
@@ -626,6 +630,8 @@ impl Settings {
             paint_color6: "#EC4899".into(),
             key_label_x: 0.5,
             key_label_y: 0.5,
+            word_x: 0.5,
+            word_y: 0.0,
             passed_text_color: String::new(),
             tap_text_color: String::new(),
             hover_text_color: String::new(),
@@ -1186,18 +1192,18 @@ impl Settings {
         if !KEY_PLACES.contains(&self.macro_key.as_str()) {
             self.macro_key = d.macro_key.clone();
         }
-        fix_optional_color(&mut self.popup_color);
-        fix_optional_color(&mut self.alts_color);
-        fix_optional_color(&mut self.hint_color);
-        fix_optional_color(&mut self.passed_text_color);
-        fix_optional_color(&mut self.tap_text_color);
-        fix_optional_color(&mut self.hover_text_color);
+        fix_optional_color_or_rainbow(&mut self.popup_color);
+        fix_optional_color_or_rainbow(&mut self.alts_color);
+        fix_optional_color_or_rainbow(&mut self.hint_color);
+        fix_optional_color_or_rainbow(&mut self.passed_text_color);
+        fix_optional_color_or_rainbow(&mut self.tap_text_color);
+        fix_optional_color_or_rainbow(&mut self.hover_text_color);
         self.label_weight = round_weight(self.label_weight);
         self.digit_weight = round_weight(self.digit_weight);
-        fix_optional_color(&mut self.trail_color);
+        fix_optional_color_or_rainbow(&mut self.trail_color);
         fix_optional_color_or_rainbow(&mut self.text_color2);
-        fix_optional_color(&mut self.digit_text_color);
-        fix_optional_color(&mut self.digit_key_color);
+        fix_optional_color_or_rainbow(&mut self.digit_text_color);
+        fix_optional_color_or_rainbow(&mut self.digit_key_color);
         fix_optional_color_or_rainbow(&mut self.digit_key_color2);
         fix_optional_color_or_rainbow(&mut self.digit_text_color2);
         fix_grad_dir(&mut self.bg_grad_dir);
@@ -1208,40 +1214,42 @@ impl Settings {
         fix_grad_dir(&mut self.outline_grad_dir);
         fix_optional_color_or_rainbow(&mut self.key_color2);
         fix_optional_color_or_rainbow(&mut self.background_color2);
-        fix_color(&mut self.paint_color1, &d.paint_color1);
-        fix_color(&mut self.paint_color2, &d.paint_color2);
-        fix_color(&mut self.paint_color3, &d.paint_color3);
-        fix_color(&mut self.paint_color4, &d.paint_color4);
-        fix_color(&mut self.paint_color5, &d.paint_color5);
-        fix_color(&mut self.paint_color6, &d.paint_color6);
-        fix_color(&mut self.neon_color, &d.neon_color);
+        fix_color_or_rainbow(&mut self.paint_color1, &d.paint_color1);
+        fix_color_or_rainbow(&mut self.paint_color2, &d.paint_color2);
+        fix_color_or_rainbow(&mut self.paint_color3, &d.paint_color3);
+        fix_color_or_rainbow(&mut self.paint_color4, &d.paint_color4);
+        fix_color_or_rainbow(&mut self.paint_color5, &d.paint_color5);
+        fix_color_or_rainbow(&mut self.paint_color6, &d.paint_color6);
+        fix_color_or_rainbow(&mut self.neon_color, &d.neon_color);
         fix_optional_color_or_rainbow(&mut self.neon_color2);
-        fix_optional_color(&mut self.tap_key_color);
-        fix_optional_color(&mut self.outline_color);
+        fix_optional_color_or_rainbow(&mut self.tap_key_color);
+        fix_optional_color_or_rainbow(&mut self.outline_color);
         fix_optional_color_or_rainbow(&mut self.outline_color2);
-        fix_optional_color(&mut self.digit_outline_color);
+        fix_optional_color_or_rainbow(&mut self.digit_outline_color);
         fix_optional_color_or_rainbow(&mut self.digit_outline_color2);
-        fix_optional_color(&mut self.outline_tap_color);
-        fix_optional_color(&mut self.outline_hover_color);
-        fix_optional_color(&mut self.outline_passed_color);
-        fix_optional_color(&mut self.trace_key_color);
-        fix_optional_color(&mut self.trace_key_color2);
-        fix_optional_color(&mut self.trace_outline_color);
-        fix_optional_color(&mut self.trace_outline_color2);
-        fix_optional_color(&mut self.trace_text_color);
-        fix_optional_color(&mut self.trace_text_color2);
-        fix_optional_color(&mut self.hover_text_color2);
-        fix_optional_color(&mut self.outline_hover_color2);
-        fix_optional_color(&mut self.passed_text_color2);
-        fix_optional_color(&mut self.outline_passed_color2);
+        fix_optional_color_or_rainbow(&mut self.outline_tap_color);
+        fix_optional_color_or_rainbow(&mut self.outline_hover_color);
+        fix_optional_color_or_rainbow(&mut self.outline_passed_color);
+        fix_optional_color_or_rainbow(&mut self.trace_key_color);
+        fix_optional_color_or_rainbow(&mut self.trace_key_color2);
+        fix_optional_color_or_rainbow(&mut self.trace_outline_color);
+        fix_optional_color_or_rainbow(&mut self.trace_outline_color2);
+        fix_optional_color_or_rainbow(&mut self.trace_text_color);
+        fix_optional_color_or_rainbow(&mut self.trace_text_color2);
+        fix_optional_color_or_rainbow(&mut self.hover_text_color2);
+        fix_optional_color_or_rainbow(&mut self.outline_hover_color2);
+        fix_optional_color_or_rainbow(&mut self.passed_text_color2);
+        fix_optional_color_or_rainbow(&mut self.outline_passed_color2);
         self.outline_width_dp = self.outline_width_dp.clamp(1, 6);
-        fix_optional_color(&mut self.trail_color2);
-        fix_optional_color(&mut self.glow_color2);
-        fix_optional_color(&mut self.char_outline_color);
-        fix_optional_color(&mut self.digit_char_outline_color);
-        fix_optional_color(&mut self.tap_hint_color);
-        fix_optional_color(&mut self.trace_hint_color);
-        fix_optional_color(&mut self.passed_hint_color);
+        self.word_x = if self.word_x.is_finite() { self.word_x.clamp(0.0, 1.0) } else { d.word_x };
+        self.word_y = if self.word_y.is_finite() { self.word_y.clamp(0.0, 1.0) } else { d.word_y };
+        fix_optional_color_or_rainbow(&mut self.trail_color2);
+        fix_optional_color_or_rainbow(&mut self.glow_color2);
+        fix_optional_color_or_rainbow(&mut self.char_outline_color);
+        fix_optional_color_or_rainbow(&mut self.digit_char_outline_color);
+        fix_optional_color_or_rainbow(&mut self.tap_hint_color);
+        fix_optional_color_or_rainbow(&mut self.trace_hint_color);
+        fix_optional_color_or_rainbow(&mut self.passed_hint_color);
         // Vzdy plati jen jedna stopa: jina stopa (i vypnuta, "off") vypina zdvih.
         if !["none", "off", "press", "wave", "domino", "draw"].contains(&self.trail_extra.as_str()) {
             self.trail_extra = "none".into();
@@ -1262,14 +1270,14 @@ impl Settings {
         if self.sound_style != "1" && self.sound_style != "2" {
             self.sound_style = "1".into();
         }
-        fix_optional_color(&mut self.tap_text_color2);
-        fix_optional_color(&mut self.outline_tap_color2);
+        fix_optional_color_or_rainbow(&mut self.tap_text_color2);
+        fix_optional_color_or_rainbow(&mut self.outline_tap_color2);
         fix_color_or_rainbow(&mut self.glow_color, &d.glow_color);
-        fix_color(&mut self.accent_color, &d.accent_color);
-        fix_color(&mut self.custom_background, &d.custom_background);
+        fix_color_or_rainbow(&mut self.accent_color, &d.accent_color);
+        fix_color_or_rainbow(&mut self.custom_background, &d.custom_background);
         // Prazdna barva klaves = klavesy bez vyplne.
-        fix_optional_color(&mut self.custom_key);
-        fix_color(&mut self.custom_text, &d.custom_text);
+        fix_optional_color_or_rainbow(&mut self.custom_key);
+        fix_color_or_rainbow(&mut self.custom_text, &d.custom_text);
     }
 
     /// Nacte nastaveni z JSON. Chybejici pole dostanou vychozi hodnoty,
@@ -1418,7 +1426,7 @@ mod tests {
 
     #[test]
     fn extra_ready_looks_load_without_changes() {
-        for i in STYLE_SLOTS..STYLE_SLOTS + 4 {
+        for i in STYLE_SLOTS..STYLE_SLOTS + 6 {
             let look = ready_look(i).expect("styl navic");
             assert_eq!(look.len(), STYLE_KEYS.len(), "styl {i}");
             // Validace nesmi zadnou hodnotu tise zmenit, jinak by styl vypadal jinak, nez byl ulozen.
@@ -1429,7 +1437,7 @@ mod tests {
                 assert_eq!(&look[&k], &v, "styl {i}, klic {k}");
             }
         }
-        assert!(ready_look(STYLE_SLOTS + 4).is_none());
+        assert!(ready_look(STYLE_SLOTS + 6).is_none());
     }
 
     #[test]
@@ -2063,8 +2071,8 @@ mod tests {
             (s.key_color2.as_str(), s.background_color2.as_str(), s.text_color2.as_str(), s.glow_color.as_str()),
             ("rainbow", "rainbow", "rainbow", "rainbow")
         );
-        // jinde duha neni povolena
-        assert_eq!((s.neon_color.as_str(), s.hint_color.as_str()), (DEFAULT_ACCENT, ""));
+        // duha je povolena u vsech barev, i prvnich
+        assert_eq!((s.neon_color.as_str(), s.hint_color.as_str()), ("rainbow", "rainbow"));
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
     }
 
@@ -2183,14 +2191,25 @@ mod tests {
         assert_eq!((s.outline_color.as_str(), s.outline_color2.as_str()), ("#FF0000", "rainbow"));
         assert_eq!(
             (s.outline_tap_color.as_str(), s.outline_hover_color.as_str(), s.outline_passed_color.as_str()),
-            ("", "#00FF00", "")
+            ("rainbow", "#00FF00", "")
         );
         assert_eq!(s.outline_width_dp, 6);
         assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
         let s = Settings::from_json(r##"{"neon_color2":"#abcdef","outline_color":"rainbow","outline_width_dp":0}"##).unwrap();
-        assert_eq!((s.neon_color2.as_str(), s.outline_color.as_str(), s.outline_width_dp), ("#ABCDEF", "", 1));
+        assert_eq!((s.neon_color2.as_str(), s.outline_color.as_str(), s.outline_width_dp), ("#ABCDEF", "rainbow", 1));
         let old = Settings::from_json(r#"{"theme":"light"}"#).unwrap();
         assert_eq!((old.neon_color2.as_str(), old.outline_color.as_str(), old.outline_width_dp), ("", "", 2));
+    }
+
+    #[test]
+    fn word_landing_position() {
+        let d = Settings::default();
+        assert_eq!((d.word_x, d.word_y), (0.5, 0.0));
+        let s = Settings::from_json(r#"{"word_x":7.0,"word_y":-1.0}"#).unwrap();
+        assert_eq!((s.word_x, s.word_y), (1.0, 0.0));
+        let s = Settings::from_json(r#"{"word_x":0.25,"word_y":0.75}"#).unwrap();
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        assert!(STYLE_KEYS.contains(&"word_x") && STYLE_KEYS.contains(&"word_y"));
     }
 
     #[test]
@@ -2279,7 +2298,7 @@ mod tests {
         assert!(s.special_outline && s.custom_key == "#26262B");
         assert_eq!(
             (s.trail_color2.as_str(), s.glow_color2.as_str(), s.tap_text_color2.as_str(), s.outline_tap_color2.as_str()),
-            ("#ABCDEF", "", "", "#00FF00")
+            ("#ABCDEF", "rainbow", "", "#00FF00")
         );
         for k in ["special_outline", "custom_key", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2"] {
             assert!(STYLE_KEYS.contains(&k), "{k}");

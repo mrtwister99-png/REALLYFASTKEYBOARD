@@ -3,11 +3,11 @@
 Přehled všech nastavení Tomovnice (`settings.json`). **Jediný zdroj pravdy je struktura `Settings` v `crates/keyboard-core/src/settings.rs`**, kde se hodnoty při načtení i zápisu ořezávají (`validate`). Tenhle soubor vznikl ze zdrojů; po přidání nastavení ho udržuj v souladu (postup je v [architecture.md](architecture.md), kapitola „Jak přidat nové nastavení“).
 
 - **Prázdná barva** znamená „automatická“ nebo „vypnuto“, podle řádku.
-- **`rainbow`** je zvláštní hodnota barvy (duha); povolená je jen tam, kde je to v tabulce uvedeno.
+- **`rainbow`** je zvláštní hodnota barvy (duha), povolená u všech barev. U první barvy dostane každá klávesa odstín podle své vodorovné polohy (barva efektu po klepnutí náhodný), u druhé barvy vznikne přechod z první barvy do duhy. Barva úspěšného slova (`glow_color`) nabízí duhu v aplikaci jen po dokončení Waiting.
 - **Kde v aplikaci:** *Vzhled a rozložení* má kategorie **0–5** (a poslední zamčenou IV, „Waiting“), každá až se třemi úrovněmi **I–III**. Ostatní volby jsou na obrazovkách Psaní, Hlas a Makra.
 - **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **139 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **141 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -74,6 +74,8 @@ Ve struktuře `Settings` je **139 klíčů**; v tabulkách níže jsou ta, kter�
 | `row_gap_dp` | `8` | 0 – 16 | Svislá mezera mezi řadami (dp); menší mezera zmenší i celkovou výšku klávesnice (řada = `key_height_dp` + `row_gap_dp` − 8); u starého souboru se odvodí z `key_gap_dp`. | Velikosti a pozice → I |
 | `row_offsets` | `[0,0,0,0,0]` | 5 čísel −1 – 1 | Posun jednotlivých řad nahoru (−) a dolů (+) v násobcích výšky řady, číslováno od spodní řady (0 = mezerník, 4 = číslice). Při použití se omezí: nejvyšší řada jde jen kousek nahoru, spodní kousek dolů a sousední řady se k sobě přiblíží nejvýš o desetinu výšky řady a nikdy o víc než o mezeru `row_gap_dp`, takže se klávesy nepřekryjí. | Velikosti a pozice → IIII → Upravit polohu řad (patří do profilu 1–5) |
 | `row_locks` | `[false ×5]` | pole 5 hodnot true / false | Zamčené řady (od spodní řady): drží svou polohu a ostatní řady je netlačí; v úpravě mají oranžový obrys. Pokud si zamčené polohy odporují (např. z cizího profilu), posune se řada jen o nutný kus a přednost má ta spodní. | Rozložení a písmo → III → Upravit polohu řad |
+| `word_x` | `0.5` | 0 – 1 | Kam vodorovně doletí slovo u animace Text (0,5 = střed; slovo zůstane celé na obrazovce). | Swipe → Úspěšné slovo III |
+| `word_y` | `0` | 0 – 1 | Kam svisle doletí slovo u animace Text (0 = nad klávesnicí, 1 = u spodní hrany). | Swipe → Úspěšné slovo III |
 | `key_label_x` | `0.5` | 0 – 1 | Vodorovná poloha hlavního znaku na klávese (0,5 = uprostřed). | Velikosti a pozice → III |
 | `key_label_y` | `0.5` | 0 – 1 | Svislá poloha hlavního znaku na klávese (0,5 = uprostřed). | Velikosti a pozice → III |
 | `label_weight` | `400` | 100 – 900 po 100 | Tloušťka písma znaků na písmenech. | Velikosti a pozice → II |
@@ -141,7 +143,7 @@ Ve struktuře `Settings` je **139 klíčů**; v tabulkách níže jsou ta, kter�
 
 ## Vzhled po instalaci
 
-Po první instalaci (a po „Obnovit“ u profilu 1) platí vzhled profilu 1 (`FIRST_SLOT_LOOK` v `settings.rs`). Profil 2 má vlastní hotový vzhled (`SECOND_SLOT_LOOK`), který je i posledním připraveným stylem „Night“. Sloupec „Výchozí“ v tabulkách uvádí základní hodnoty, kterými se doplňují chybějící klíče a ze kterých vycházejí profily 3–5.
+Po první instalaci (a po „Obnovit“ u profilu 1) platí vzhled profilu 1 (`FIRST_SLOT_LOOK` v `settings.rs`). Profil 2 má vlastní hotový vzhled (`SECOND_SLOT_LOOK`), Připravené styly navíc (Black&white, Easy, Night, We cute, Go for it!, No way!) jsou v `looks.rs`. Sloupec „Výchozí“ v tabulkách uvádí základní hodnoty, kterými se doplňují chybějící klíče a ze kterých vycházejí profily 3–5.
 
 ## Druhé barvy
 
@@ -155,9 +157,9 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `tap_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Bez efektu: klávesa se po klepnutí přebarví na tuto barvu a zase vybledne; prázdné = nic. Druhá barva (`neon_color2`) s ní tvoří přechod. | Po klepnutí → I |
 | `neon_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva efektu po klepnutí: Neon, Výbuch a Řez střídají obě barvy, Glitch losuje barvu u každého záblesku, Duch střídá barvu dozvuků; Obvod ji má jako přechod uvnitř klávesy. `rainbow` = náhodný odstín. | Po klepnutí → III |
 | `trail_lift` | `false` | zap / vyp | Stopa: Klasická (vyp), nebo Zdvih (zap): klávesy projeté swipem se nadzvednou a po chvíli klesnou. | Swipe → Stopa I |
-| `trail_extra` | `none` | `none` / `off` / `press` / `wave` / `domino` / `draw` | Vzhled stopy: Bez vzhledu (`off`, klávesy se při tahu nezvýrazní), Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí Klasickou i Zdvih (`trail_lift` se vypne). Barvy stopy platí pro všechny stejně.  `draw` = po prstu zůstává na klávesách tenká čára v barvě stopy. | Swipe → Stopa I |
+| `trail_extra` | `none` | `none` / `off` / `press` / `wave` / `domino` / `draw` | Vzhled stopy: Bez vzhledu (`off`, klávesy se při tahu nezvýrazní), Zamáčknutí, Vlna nebo Domino. Platí vždy jen jedna stopa: nahradí Klasickou i Zdvih (`trail_lift` se vypne). Barvy stopy platí pro všechny stejně.  `draw` = po prstu zůstává tenká čára v barvě stopy přes klávesy i pozadí; po zvednutí prstu drží 3 s a vybledne. | Swipe → Stopa I |
 | `trail_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva ocasu: konec přechází do této barvy. | Swipe → Ocas II |
-| `glow_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva písmen po tahu: písmena slova se střídají mezi `glow_color` a touto barvou (1., 3. … první barva, 2., 4. … druhá). | Swipe → Úspěšné slovo II |
+| `glow_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva písmen po tahu: s `color2_done` = `grad` přechod z `glow_color` do této barvy (u animace Text přes celé slovo), s `next` se barvy po písmenech střídají. | Swipe → Úspěšné slovo II |
 | `tap_text_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva znaku po klepnutí: klepnutí střídají obě barvy. | Po klepnutí → III |
 | `outline_color2` | *(prázdné)* | `#RRGGBB`, `rainbow` nebo prázdné | Druhá barva obrysu: přechod shora (barva obrysu) dolů. | Barvy → III |
 | `outline_tap_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu po klepnutí: klepnutí střídají obě barvy. | Po klepnutí → III |

@@ -32,6 +32,7 @@ internal fun AppearanceActivity.startAdjust(label: Boolean) {
         preview.hintFocus = true
     }
     preview.applyLocks()
+    updateLockAllButton()
     showPad()
     adjX = if (label) s.keyLabelX else s.keyHintX
     adjY = if (label) s.keyLabelY else s.keyHintY
@@ -113,6 +114,7 @@ internal fun AppearanceActivity.startRowEdit() {
     rowEditButton?.text = getString(R.string.cancel)
     hintPad.visibility = View.GONE
     hintTip.visibility = View.GONE
+    lockAllButton.visibility = View.GONE
     // Napoveda je nad nahledem (misto popisku), panel zustane jen pro tlacitko Ulozit.
     captionView.visibility = View.GONE
     testView.visibility = View.GONE
@@ -165,6 +167,7 @@ internal fun AppearanceActivity.finishAdjust() {
         preview.onRowEdited = null
         hintPad.visibility = View.VISIBLE
         hintTip.visibility = View.VISIBLE
+        lockAllButton.visibility = View.VISIBLE
         rowHint.visibility = View.GONE
         captionView.visibility = View.VISIBLE
         hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(170f) }
@@ -201,12 +204,35 @@ internal fun AppearanceActivity.showPad() {
     if (sample != null) hintPad.show(sample, adjLabel, preview.theme)
 }
 
+/** Klavesy, kterym jde polohu zamknout (znak vsem, napovedu jen tem, ktere ji maji). */
+private fun AppearanceActivity.lockableKeys(): List<KeyboardView.Key> =
+    preview.keys.filter { it.kind == KeyboardView.KIND_CHAR && (adjLabel || it.hint.isNotEmpty() || it.holdMacro != null) }
+
+private fun AppearanceActivity.allLocked(): Boolean = lockableKeys().let { keys -> keys.isNotEmpty() && keys.all { adjLocks.containsKey(it.src) } }
+
+internal fun AppearanceActivity.updateLockAllButton() {
+    lockAllButton.text = getString(if (allLocked()) R.string.unlock_all else R.string.lock_all)
+}
+
+/** "Zamknout vse": nezamcene dostanou soucasnou polohu, zamcene si nechaji svou; "Odemknout vse" je vsechny uvolni. */
+internal fun AppearanceActivity.toggleAllLocks() {
+    if (!adjusting || adjRows || saving) return
+    val unlock = allLocked()
+    for (k in lockableKeys()) {
+        if (unlock) adjLocks.remove(k.src)
+        else if (!adjLocks.containsKey(k.src)) adjLocks[k.src] = floatArrayOf(adjX, adjY)
+    }
+    preview.applyLocks()
+    updateLockAllButton()
+}
+
 /** Klepnuti na klavesu pri nastavovani polohy: zamkne ji tam, kde je, nebo odemkne (pak se srovna s ostatnimi). */
 internal fun AppearanceActivity.toggleLock(key: KeyboardView.Key) {
     if (!adjusting || adjRows || saving || key.kind != KeyboardView.KIND_CHAR) return
     if (!adjLabel && key.hint.isEmpty() && key.holdMacro == null) return
     if (adjLocks.remove(key.src) == null) adjLocks[key.src] = floatArrayOf(adjX, adjY)
     preview.applyLocks()
+    updateLockAllButton()
 }
 
 internal fun AppearanceActivity.saveAdjust() {

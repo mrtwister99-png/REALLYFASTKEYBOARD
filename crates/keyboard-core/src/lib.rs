@@ -1196,7 +1196,7 @@ mod tests {
         assert_eq!(e.settings().language, "en");
         assert_eq!(e.settings().style_slots[1]["custom_background"], "#123456");
         let before = e.settings().clone();
-        e.load_default_style(9);
+        e.load_default_style(99);
         e.load_default_style(-1);
         assert_eq!(e.settings(), &before);
     }
@@ -1633,7 +1633,7 @@ mod tests {
         assert_eq!(e.settings().accent_color, "#FF3100");
         assert_eq!(e.settings().style_slots, slots);
         let before = e.settings().accent_color.clone();
-        e.load_default_style(9);
+        e.load_default_style(99);
         e.load_default_style(-1);
         assert_eq!(e.settings().accent_color, before);
     }

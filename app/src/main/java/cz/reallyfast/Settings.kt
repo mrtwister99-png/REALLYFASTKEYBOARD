@@ -133,6 +133,8 @@ class Settings(val json: JSONObject) {
     /** Poloha hlavniho znaku na klavese: 0..1, 0,5 = uprostred. */
     val keyLabelX: Float get() = json.optDouble("key_label_x", 0.5).toFloat().coerceIn(0f, 1f)
     val keyLabelY: Float get() = json.optDouble("key_label_y", 0.5).toFloat().coerceIn(0f, 1f)
+    val wordX: Float get() = json.optDouble("word_x", 0.5).toFloat().coerceIn(0f, 1f)
+    val wordY: Float get() = json.optDouble("word_y", 0.0).toFloat().coerceIn(0f, 1f)
     /** Prazdny retezec = automaticka barva znaku pri prejeti tahem / vypnuta barva znaku po klepnuti. */
     val passedTextColor: String get() = json.optString("passed_text_color", "")
     val tapTextColor: String get() = json.optString("tap_text_color", "")

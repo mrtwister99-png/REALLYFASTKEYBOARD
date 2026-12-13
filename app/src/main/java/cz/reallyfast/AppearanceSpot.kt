@@ -48,7 +48,7 @@ internal fun AppearanceActivity.demoKind(key: String): Int = when (key) {
     "swipe_trail", "trail_lift", "trail_extra", "trail_style", "trail_color", "trail_color2", "trail_width_dp", "trail_length_percent", "trace_text_color", "trace_text_color2", "trace_hint_color",
     "passed_text_color", "outline_passed_color",
     "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
-    "glow_style", "glow_color", "glow_color2", "swipe_glow", "passed_hint_color" -> DEMO_GLOW
+    "glow_style", "glow_color", "glow_color2", "swipe_glow", "word_x", "word_y", "passed_hint_color" -> DEMO_GLOW
     else -> DEMO_NONE
 }
 

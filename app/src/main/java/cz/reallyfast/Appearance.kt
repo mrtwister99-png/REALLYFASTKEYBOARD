@@ -88,6 +88,7 @@ class AppearanceActivity : SettingsScreen() {
     internal lateinit var hintPanel: LinearLayout
     internal lateinit var hintPad: KeyPad
     internal lateinit var hintTip: TextView
+    internal lateinit var lockAllButton: TextView
 
     /** Rozpracovane zamky poloh (kod pozice -> [x, y]) behem nastavovani. */
     internal var adjLocks = HashMap<Int, FloatArray>()
@@ -255,7 +256,16 @@ class AppearanceActivity : SettingsScreen() {
         tip.text = tipText
         tip.gravity = Gravity.CENTER
         tip.setPadding(dp(8f), 0, dp(4f), 0)
-        panel.addView(tip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val tipColumn = LinearLayout(this)
+        tipColumn.orientation = LinearLayout.VERTICAL
+        tipColumn.gravity = Gravity.CENTER_HORIZONTAL
+        tipColumn.addView(tip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val lockAll = buttonView(getString(R.string.lock_all), accent) { toggleAllLocks() }
+        val lockAllLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lockAllLp.topMargin = dp(8f)
+        tipColumn.addView(lockAll, lockAllLp)
+        lockAllButton = lockAll
+        panel.addView(tipColumn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val pad = KeyPad(this) { x, y ->
             adjX = x
             adjY = y
@@ -645,6 +655,7 @@ class AppearanceActivity : SettingsScreen() {
         sliderRow(quick, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
         colorRow(quick, R.string.custom_key, "custom_key", allowAuto = true)
         colorRow(quick, R.string.custom_background, "custom_background")
+        colorRow(quick, R.string.accent_color, "accent_color")
         for ((i, d) in catDefs.withIndex()) buildCategory(container, i, d)
         for (i in catDefs.indices) paintCatCard(i)
         updateActions()

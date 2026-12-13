@@ -866,4 +866,8 @@
     <string name="tap_plain_color">Barva klávesy po klepnutí</string>
     <string name="tip_tap_plain_color">Bez efektu: klávesa se po klepnutí přebarví na tuto barvu a zase vybledne. Výchozí je bez barvy.</string>
     <string name="trail_kind_draw">Kreslení</string>
+    <string name="lock_all">Zamknout vše</string>
+    <string name="unlock_all">Odemknout vše</string>
+    <string name="word_pos_x">Kam text doletí – vodorovně</string>
+    <string name="word_pos_y">Kam text doletí – svisle</string>
 </resources>

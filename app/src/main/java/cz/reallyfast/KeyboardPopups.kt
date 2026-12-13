@@ -33,6 +33,7 @@ internal fun KeyboardView.drawPreview(canvas: Canvas, now: Long): Boolean {
         previewKey = null
         return false
     }
+    tintBubbles(k.vx + k.vw / 2f)
     val w = max(k.vw * 1.25f, 44f * density)
     val h = rowH * 1.02f
     val cx = (k.vx + k.vw / 2f).coerceIn(w / 2f + density, width - w / 2f - density)
@@ -61,7 +62,9 @@ internal fun KeyboardView.drawPreview(canvas: Canvas, now: Long): Boolean {
 }
 
 internal fun KeyboardView.drawPopup(canvas: Canvas) {
-    if (popupKey == null || popupAlts.isEmpty()) return
+    val source = popupKey ?: return
+    if (popupAlts.isEmpty()) return
+    tintBubbles(source.vx + source.vw / 2f)
     if (popupVertical) {
         drawStackPopup(canvas)
         return

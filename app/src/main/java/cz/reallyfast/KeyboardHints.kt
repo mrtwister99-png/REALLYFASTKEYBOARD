@@ -78,6 +78,7 @@ internal fun KeyboardView.drawCutHint(canvas: Canvas, k: Key, text: String, now:
 }
 
 internal fun KeyboardView.drawHint(canvas: Canvas, k: Key, text: String, p: Float, radius: Float, bitmap: Bitmap? = null) {
+    applyRainbow(k.vx + k.vw / 2f)
     val scale = 1f - 0.04f * p
     val cx = k.vx + k.vw / 2f
     val cy = k.y + k.h / 2f

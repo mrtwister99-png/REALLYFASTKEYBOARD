@@ -1,6 +1,8 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Paint
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Companion.FLY_FADE_MS
@@ -45,6 +47,7 @@ internal fun KeyboardView.drawGhosts(canvas: Canvas, now: Long, radius: Float) {
             frameAnimating = true
             if (gt < 0L) continue
             val gcx = k.vx + k.vw / 2f
+            applyRainbow(gcx)
             val gcy = k.y + k.h / 2f
             val ghw = k.vw / 2f - padX
             val ghh = k.h / 2f - padY
@@ -96,10 +99,12 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
     val body = if (pop > 0f) Theme.blend(glowColor, flyFlash, pop) else glowColor
     flyFill.color = (body and 0x00FFFFFF) or (alpha shl 24)
     flyOutline.color = ((alpha * 0.6f).toInt().coerceIn(0, 255) shl 24)
-    val landY = if (flyLandY >= 0f) flyLandY else if (overflowTop > 0) -overflowTop / 2f else flyEndSize * 0.75f
+    // Kam slovo doleti: svisle od mista nad klavesnici (0) po spodni hranu (1), vodorovne podle nastaveni.
+    val topY = if (flyLandY >= 0f) flyLandY else if (overflowTop > 0) -overflowTop / 2f else flyEndSize * 0.75f
+    val landY = topY + (max(topY, height - flyEndSize * 0.75f) - topY) * flyPosY
     val dy = -(flyFill.ascent() + flyFill.descent()) / 2f
     for (j in 0 until flyCount) {
-        val tx = width / 2f + (flyToX[j] - width / 2f) * scale
+        val tx = flyCenterX + (flyToX[j] - flyCenterX) * scale
         val x = flyFromX[j] + (tx - flyFromX[j]) * e
         val y = flyFromY[j] + (landY - flyFromY[j]) * e + dy
         if (glowRainbow) {
@@ -107,13 +112,17 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
             val c = rainbow(if (flyCount > 1) j / (flyCount - 1f) else 0f)
             val b = if (pop > 0f) Theme.blend(c, flyFlash, pop) else c
             flyFill.color = (b and 0x00FFFFFF) or (alpha shl 24)
-        } else if (glowCol2 != 0) {
+        } else if (glowCol2 != 0 && !doneGrad) {
             val c = if (j % 2 == 0) glowColor else glowCol2
             val b = if (pop > 0f) Theme.blend(c, flyFlash, pop) else c
             flyFill.color = (b and 0x00FFFFFF) or (alpha shl 24)
         }
+        // Druha barva jako prechod pres cele slovo (pri probliknuti plati barva probliknuti).
+        flyFill.shader = if (pop <= 0f && !glowRainbow) flyShader else null
+        if (flyFill.shader != null) flyFill.alpha = alpha
         canvas.drawText(flyChars, j, 1, x, y, flyOutline)
         canvas.drawText(flyChars, j, 1, x, y, flyFill)
+        flyFill.shader = null
     }
 }
 
@@ -150,7 +159,14 @@ internal fun KeyboardView.startFly(word: String) {
     // Zvetsene slovo se musi vejit na sirku; barva probliknuti musi byt jina nez barva slova.
     flyPopScale = if (total > 0f) min(FLY_POP_SCALE, max(1f, width * 0.98f / total)) else FLY_POP_SCALE
     flyFlash = if (Theme.luminance(glowColor) > 0.6f) FLY_FLASH_ALT else FLY_FLASH
-    var x = (width - total) / 2f
+    // Stred slova podle nastaveni, ale cele slovo zustane na obrazovce.
+    val half = total * flyPopScale / 2f
+    flyCenterX = if (half * 2f >= width) width / 2f else (width * flyPosX).coerceIn(half, width - half)
+    var x = flyCenterX - total / 2f
+    flyShader = if (doneGrad && !glowRainbow && glowCol2 != 0 && total > 0f) {
+        if (glow2Rainbow) LinearGradient(x, 0f, x + total, 0f, Theme.rainbowFrom(glowColor), null, Shader.TileMode.CLAMP)
+        else LinearGradient(x, 0f, x + total, 0f, glowColor, glowCol2, Shader.TileMode.CLAMP)
+    } else null
     for (j in 0 until n) {
         flyToX[j] = x + flyWidths[j] / 2f
         x += flyWidths[j]
