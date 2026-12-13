@@ -3,6 +3,7 @@ package cz.reallyfast
 import android.animation.ValueAnimator
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
@@ -668,6 +669,12 @@ class AppearanceActivity : SettingsScreen() {
         head.setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         val titleView = label(getString(def.titleRes), 16f)
         if (def.titleRes == R.string.cat_waiting) waitingTitle = titleView
+        // Ikona kategorie (bila carova, barvi se jako text); bez ikony zustane volne misto, at nazvy stoji pod sebou.
+        val icon = ImageView(this)
+        val picture = categoryIcon(def.titleRes)
+        if (picture != 0) icon.setImageResource(picture)
+        icon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
+        head.addView(icon, LinearLayout.LayoutParams(dp(38f), dp(38f)).also { it.rightMargin = dp(8f) })
         head.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val arrow = ChevronView(this, true, dim)
         head.addView(arrow, LinearLayout.LayoutParams(dp(28f), dp(28f)))
@@ -757,6 +764,16 @@ repeat(def.levels.size) {
      * liche z tmave modre do svetle sede); otevrena kategorie s urovnemi (1.-4.) = prechod shora dolu podle urovne
      * (I zelenosedou, II oranzovosedou, III cervenosedou) do barvy karty.
      */
+    private fun categoryIcon(titleRes: Int): Int = when (titleRes) {
+        R.string.cat_layout -> R.drawable.ic_velikost_pozice
+        R.string.cat_colors -> R.drawable.ic_barvy
+        R.string.cat_tap_anim -> R.drawable.ic_po_klepnuti
+        R.string.cat_swipe -> R.drawable.ic_nav_swipe
+        R.string.cat_keys -> R.drawable.ic_konfigurace_klavesnice
+        R.string.cat_waiting -> R.drawable.ic_waiting
+        else -> 0
+    }
+
     private fun paintCatCard(index: Int) {
         val open = expandedCat == index
         val def = catDefs[index]

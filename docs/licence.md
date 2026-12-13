@@ -38,6 +38,7 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | `drawable-nodpi/maskot.png` | autorova vlastní tvorba |
 | ikona aplikace, `branding/` | logo dodané autorem aplikace |
 | `drawable-nodpi/face_*.png` (obrázky maker) | nakreslené pro tuto aplikaci |
+| `ic_barvy`, `ic_velikost_pozice`, `ic_po_klepnuti`, `ic_konfigurace_klavesnice`, `ic_waiting`, `ic_ulozit_export`, `ic_obnovit_import` | dodal autor aplikace (doplnit, čím byly vytvořeny) |
 | `raw/save.mp3` | od autorova kamaráda (doporučeno mít souhlas písemně) |
 | `raw/strela.mp3`, `raw/nabiti.mp3` (zvuky úvodu) | stažené z myinstants.com (soundboard „Shotgun READ THE DESCRIPTION“, nahrál Meme_soundssz); podmínky webu povolují jen osobní nekomerční použití a práva k nahrávce nepřevádějí, **před vydáním do obchodu nahradit** zvukem s jasnou licencí |
 | `drawable-nodpi/splash_gun.png`, `splash_pump.png`, `logo_nazev.png` | z loga dodaného autorem aplikace (brokovnice rozdělená na tělo a předpažbí pro úvod) |

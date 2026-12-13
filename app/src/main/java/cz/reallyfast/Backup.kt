@@ -23,13 +23,14 @@ class BackupActivity : SubScreen() {
         super.onCreate(savedInstanceState)
         setUp(R.string.backup_open)
         val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
-        buttonRow(box, getString(R.string.backup_export), accent) { askProtection() }
-        buttonRow(box, getString(R.string.backup_import), accent) {
+        buttonRow(box, getString(R.string.backup_export), accent) { askProtection() }.leadingIcon(R.drawable.ic_ulozit_export)
+        val load = buttonRow(box, getString(R.string.backup_import), accent) {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
             i.addCategory(Intent.CATEGORY_OPENABLE)
             i.type = "*/*"
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
         }
+        load.leadingIcon(R.drawable.ic_obnovit_import)
         container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
         // Snimek z minuleho nahrani uz neni k cemu pouzit (vraceni se nabizi jen hned po nahrani).
         if (savedInstanceState == null) snapshotFile().delete()
@@ -96,6 +97,14 @@ class BackupActivity : SubScreen() {
             val msg = if (requestCode == REQ_IMPORT) R.string.backup_restore_failed else R.string.backup_export_failed
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Ikona na levem kraji tlacitka v barve jeho textu. */
+    private fun TextView.leadingIcon(res: Int) {
+        val picture = getDrawable(res)!!.mutate()
+        picture.setTint(accent)
+        picture.setBounds(0, 0, dp(32f), dp(32f))
+        setCompoundDrawablesRelative(picture, null, null, null)
     }
 
     private fun writeBackup(uri: android.net.Uri, text: String) {

@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.188 – 2026-12-13
+
+Kategorie ve Vzhledu a tlačítka zálohy mají ikonky, obrázky maker piky, kříže a lebka jsou ve stejném stylu jako srdce a čtyřlístek má oddělené lístky.
+
 ## 1.187 – 2026-12-13
 
 Zkušební reklama je pryč, DONATE oznámí připravovanou platební stránku a doplněná dokumentace včetně cesty do Google Play (docs/obchodplayroad.md).
