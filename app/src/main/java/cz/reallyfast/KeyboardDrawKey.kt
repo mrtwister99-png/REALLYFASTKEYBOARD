@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Shader
 import cz.reallyfast.KeyboardView.Companion.CUT_BORN_MS
 import cz.reallyfast.KeyboardView.Companion.CUT_FLY_MS
@@ -18,7 +19,7 @@ import cz.reallyfast.KeyboardView.Companion.KIND_MACRO
 import cz.reallyfast.KeyboardView.Companion.KIND_MODE
 import cz.reallyfast.KeyboardView.Companion.KIND_SHIFT
 import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
-import cz.reallyfast.KeyboardView.Companion.ORBIT_FADE_MS
+import cz.reallyfast.KeyboardView.Companion.ORBIT_BACK_MS
 import cz.reallyfast.KeyboardView.Companion.ORBIT_HOLD_MS
 import cz.reallyfast.KeyboardView.Companion.ORBIT_RUN_MS
 import cz.reallyfast.KeyboardView.Companion.ORBIT_TOTAL_MS
@@ -77,7 +78,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     var paintSeed = 0f
     if (framePaintLive && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
         var slot = -1
-        for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0 && paintSrc[i] == k.src) {
+        for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0 && paintSrc[i] == k.paintId) {
             slot = i
             break
         }
@@ -147,7 +148,11 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     var keyColor = base
     if (p > 0f) keyColor = tint(keyColor, if (accentKey) theme.text else theme.keyPressed, if (accentKey) 0.25f * p else p)
-    if (k.passed) {
+    // Pri "Kresleni" se klavesa nevybarvuje cela, caru prida az drawDrawnLine.
+    val drawing = traceOn && traceDraw
+    if (drawing) {
+        // nic
+    } else if (k.passed) {
         val pk = passAlt(k, passedKeyCol, traceKeyCol2)
         keyColor = if (pk != 0) tint(keyColor, pk, 1f) else tint(keyColor, theme.accent, 0.55f)
     } else if (k.passedFadeAt != 0L) {
@@ -212,7 +217,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
 
     if (!dimKey) keyOverlay(canvas, neonShader, neonA, cx, cy, hw, hh, radius)
-    keyOverlay(canvas, traceKeyShader, keyTraceA, cx, cy, hw, hh, radius)
+    if (!drawing) keyOverlay(canvas, traceKeyShader, keyTraceA, cx, cy, hw, hh, radius)
     if (fillSide < 0) keyOverlay(canvas, doneKeyShader, keyDoneA, cx, cy, hw, hh, radius)
 
     // Doznivani barvy po projeti tahem a po klepnuti: spolecne pro znak i obrys (bez alokace).
@@ -226,6 +231,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
             frameAnimating = true
         }
     }
+    if (drawing && (k.passed || passedFade > 0f)) drawDrawnLine(canvas, cx, cy, hw, hh, radius, if (k.passed) 1f else passedFade)
     var tapF = 0f
     if (k.tapAt != 0L) {
         val t = now - k.tapAt
@@ -260,13 +266,13 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     if (paintA > 0f && !accentKey) fg = Theme.blend(fg, textOn(paintCols[pIdx]), paintA)
     if (k.passed) {
-        fg = Theme.blend(fg, theme.onAccent, 0.55f)
+        if (!(traceOn && traceDraw)) fg = Theme.blend(fg, theme.onAccent, 0.55f)
         // Znak stopy: vsechny projete klavesy, ne jen ta pod prstem.
         val ttc = passAlt(k, traceTextCol, traceTextCol2)
         if (ttc != 0) fg = ttc
     } else if (passedFade > 0f) {
         // Doznivani znaku stopy po zvednuti prstu, stejne jako u klavesy a obrysu.
-        fg = Theme.blend(fg, theme.onAccent, 0.55f * passedFade)
+        if (!(traceOn && traceDraw)) fg = Theme.blend(fg, theme.onAccent, 0.55f * passedFade)
         val ttc = passAlt(k, traceTextCol, traceTextCol2)
         if (ttc != 0) fg = Theme.blend(fg, ttc, passedFade)
     }
@@ -333,6 +339,20 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         }
     }
     if (moving) canvas.restore()
+}
+
+/** Cast nakreslene drahy, ktera lezi na klavese. */
+internal fun KeyboardView.drawDrawnLine(canvas: Canvas, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, a: Float) {
+    rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
+    drawnClip.rewind()
+    drawnClip.addRoundRect(rect, radius, radius, Path.Direction.CW)
+    canvas.save()
+    canvas.clipPath(drawnClip)
+    val full = drawnPaint.alpha
+    drawnPaint.alpha = (full * a).toInt().coerceIn(0, 255)
+    canvas.drawPath(drawnPath, drawnPaint)
+    drawnPaint.alpha = full
+    canvas.restore()
 }
 
 /** Prechod druhe barvy pres plochu klavesy (shader je vystredeny na nulu). */
@@ -450,14 +470,15 @@ internal fun KeyboardView.drawKeyEffects(canvas: Canvas, k: Key, now: Long, cx: 
         } else {
             frameAnimating = true
             val run = min(1f, ot / ORBIT_RUN_MS.toFloat())
-            val prog = 1f - (1f - run) * (1f - run)
-            val fade = if (ot <= ORBIT_RUN_MS + ORBIT_HOLD_MS) 1f else 1f - (ot - ORBIT_RUN_MS - ORBIT_HOLD_MS) / ORBIT_FADE_MS.toFloat()
+            // Po dojeti chvili pocka a pak se obrys vrati zpatky, az klavesa zustane jako predtim.
+            val back = ((ot - ORBIT_RUN_MS - ORBIT_HOLD_MS) / ORBIT_BACK_MS.toFloat()).coerceIn(0f, 1f)
+            val prog = (1f - (1f - run) * (1f - run)) * (1f - back * back * (3f - 2f * back))
             val sw = max(outlineW, density) + 2f * density
             val ofx = orbitFx
             if (ofx != null && ot >= 0L) {
                 val oc2 = if (neon2 != 0 && !neon2Rainbow) neon2 else Theme.blend(nc, WHITE, 0.5f)
                 // Svit zustava uvnitr klavesy.
-                ofx.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, 0f, sw, fade.coerceIn(0f, 1f), k.orbitStart, prog, nc, oc2)
+                if (prog > 0.005f) ofx.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, 0f, sw, 1f, k.orbitStart, prog, nc, oc2)
             }
         }
     }

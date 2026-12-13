@@ -863,4 +863,5 @@
     <string name="support_ad_done">Thank you for your support!</string>
     <string name="tap_plain_color">Key colour after a tap</string>
     <string name="tip_tap_plain_color">Without an effect: the key turns this colour after a tap and fades back. No colour by default.</string>
+    <string name="trail_kind_draw">Drawing</string>
 </resources>

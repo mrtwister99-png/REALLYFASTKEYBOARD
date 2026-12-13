@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.181 – 2026-12-13
+
+Ve Stopě přibylo Kreslení (tenká čára přesně po dráze prstu), Duch dělá dvě vlny po sobě, Obvod po dojetí počká a vrátí se a efekt Barvy v ukázce už nebarví stejná písmena najednou.
+
 ## 1.180 – 2026-12-13
 
 Bez efektu lze zvolit barvu klávesy po klepnutí (i s druhou barvou); druhé barvy stopy a úspěšného slova tvoří přechod místo střídání po klávesách.

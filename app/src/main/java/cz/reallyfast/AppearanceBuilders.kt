@@ -233,8 +233,8 @@ internal fun AppearanceActivity.buildTail3(box: LinearLayout) {
 internal fun AppearanceActivity.buildTrace1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_trace_1))
     // Zdvih drzi trail_lift, ostatni vcetne vypnuti trail_extra.
-    pickerRow(s, R.string.trail_kind, listOf("off", "classic", "lift", "press", "wave", "domino"),
-        listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino)),
+    pickerRow(s, R.string.trail_kind, listOf("off", "classic", "lift", "press", "wave", "domino", "draw"),
+        listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino), getString(R.string.trail_kind_draw)),
         KeyboardView.ONLY_TRACE,
         { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" },
         { if (it == "classic" || it == "lift") updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) else updateAll("trail_extra" to it, "trail_lift" to false) })
@@ -247,7 +247,14 @@ internal fun AppearanceActivity.buildTrace2(box: LinearLayout) {
     val s = dimmed(section(box, getString(R.string.swipe_trace_2)), ::traceOn)
     colorRow(s, R.string.trace_outline_color, "trace_outline_color", allowAuto = true)
     colorRow(s, R.string.trace_text_color, "trace_text_color", allowAuto = true)
-    colorRow(s, R.string.trace_key_color2, "trace_key_color2", allowAuto = true)
+    // Kresleni ma jen jednu barvu stopy.
+    val second = LinearLayout(this)
+    second.orientation = LinearLayout.VERTICAL
+    s.addView(second, rowParams())
+    colorRow(second, R.string.trace_key_color2, "trace_key_color2", allowAuto = true)
+    val applySecond = { second.visibility = if (RustBridge.settings.json.optString("trail_extra") == "draw") View.GONE else View.VISIBLE }
+    applySecond()
+    fontPainters.add { applySecond() }
 }
 
 /** Swipe, stopa III: druhe barvy obrysu a znaku. */

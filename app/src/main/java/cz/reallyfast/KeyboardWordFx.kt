@@ -13,6 +13,7 @@ import cz.reallyfast.KeyboardView.Companion.FLY_POP_SCALE
 import cz.reallyfast.KeyboardView.Companion.FLY_SETTLE_MS
 import cz.reallyfast.KeyboardView.Companion.GHOST_ECHOES
 import cz.reallyfast.KeyboardView.Companion.GHOST_MS
+import cz.reallyfast.KeyboardView.Companion.GHOST_SECOND_MS
 import cz.reallyfast.KeyboardView.Companion.GHOST_STEP_MS
 import cz.reallyfast.KeyboardView.Companion.GLITCH_MAX_FLASHES
 import cz.reallyfast.KeyboardView.Companion.GLITCH_ON_MS
@@ -37,7 +38,7 @@ internal fun KeyboardView.drawGhosts(canvas: Canvas, now: Long, radius: Float) {
             val k = keys[gi]
             if (k.ghostAt == 0L) continue
             val gt = now - k.ghostAt
-            if (gt >= GHOST_MS + (GHOST_ECHOES - 1) * GHOST_STEP_MS) {
+            if (gt >= GHOST_SECOND_MS + GHOST_MS + (GHOST_ECHOES - 1) * GHOST_STEP_MS) {
                 k.ghostAt = 0L
                 continue
             }
@@ -50,6 +51,8 @@ internal fun KeyboardView.drawGhosts(canvas: Canvas, now: Long, radius: Float) {
             val gn = if (k.neonCol != 0) k.neonCol else neon
             val gc2 = if (k.ghostCol2 != 0) k.ghostCol2 else gn
             gfx2.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, gt.toFloat(), GHOST_MS.toFloat(), GHOST_STEP_MS.toFloat(), gn, gc2, density, k.ghostMask.toFloat())
+            // Druha, stejne velka vlna.
+            if (gt > GHOST_SECOND_MS) gfx2.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, (gt - GHOST_SECOND_MS).toFloat(), GHOST_MS.toFloat(), GHOST_STEP_MS.toFloat(), gn, gc2, density, k.ghostMask.toFloat())
         }
     }
 }

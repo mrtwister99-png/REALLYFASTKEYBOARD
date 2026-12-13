@@ -487,7 +487,7 @@ pub struct Settings {
     pub color2_done: String,
     /// Zdvih: klavesy projete tahem se nadzvednou a po chvili klesnou.
     pub trail_lift: bool,
-    /// Jina stopa misto zdvihu: "none", "press", "wave", "domino".
+    /// Jina stopa misto zdvihu: "none", "press", "wave", "domino", "draw" (tenka cara po draze prstu).
     pub trail_extra: String,
     /// Barva obrysu znaku (prazdna = barva obrysu klavesy, jinak akcent).
     pub char_outline_color: String,
@@ -1243,7 +1243,7 @@ impl Settings {
         fix_optional_color(&mut self.trace_hint_color);
         fix_optional_color(&mut self.passed_hint_color);
         // Vzdy plati jen jedna stopa: jina stopa (i vypnuta, "off") vypina zdvih.
-        if !["none", "off", "press", "wave", "domino"].contains(&self.trail_extra.as_str()) {
+        if !["none", "off", "press", "wave", "domino", "draw"].contains(&self.trail_extra.as_str()) {
             self.trail_extra = "none".into();
         }
         if self.trail_extra != "none" {
@@ -1384,7 +1384,7 @@ mod tests {
     #[test]
     fn trail_extra_is_validated_and_replaces_lift() {
         assert_eq!(Settings::default().trail_extra, "none");
-        for v in ["off", "press", "wave", "domino"] {
+        for v in ["off", "press", "wave", "domino", "draw"] {
             let s = Settings::from_json(&format!(r#"{{"trail_extra":"{v}","trail_lift":true}}"#)).unwrap();
             let back = Settings::from_json(&s.to_json()).unwrap();
             assert_eq!((back.trail_extra.as_str(), back.trail_lift), (v, false));

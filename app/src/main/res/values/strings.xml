@@ -865,4 +865,5 @@
     <string name="support_ad_done">Děkuji za podporu!</string>
     <string name="tap_plain_color">Barva klávesy po klepnutí</string>
     <string name="tip_tap_plain_color">Bez efektu: klávesa se po klepnutí přebarví na tuto barvu a zase vybledne. Výchozí je bez barvy.</string>
+    <string name="trail_kind_draw">Kreslení</string>
 </resources>

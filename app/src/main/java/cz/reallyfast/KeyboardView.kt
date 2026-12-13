@@ -56,6 +56,9 @@ class KeyboardView(context: Context) : View(context) {
         /** Prst pres klavesu prejel behem aktualniho swipe. */
         var passed = false
 
+        /** Podle ceho si klavesu pamatuje efekt Barvy (v ukazkove rade ma kazda vlastni, i se stejnym pismenem). */
+        var paintId = src
+
         /** Poradi, v jakem klavesa pri tahu prejela (jen parita se pouziva: druhe barvy se strida). */
         var passSeq = 0
 
@@ -318,11 +321,13 @@ class KeyboardView(context: Context) : View(context) {
         internal const val GHOST_MS = 800L
         internal const val GHOST_STEP_MS = 110L
         internal const val GHOST_ECHOES = 4
+        /** Druha vlna Ducha zacne o tolik po prvni. */
+        internal const val GHOST_SECOND_MS = 550L
         // Efekt Obvod: obrys o 2 dp tlustsi probehne obvodem od nahodneho bodu (RUN), chvili drzi (HOLD) a zhasne (FADE).
         internal const val ORBIT_RUN_MS = 1000L
-        internal const val ORBIT_HOLD_MS = 200L
-        internal const val ORBIT_FADE_MS = 350L
-        internal const val ORBIT_TOTAL_MS = ORBIT_RUN_MS + ORBIT_HOLD_MS + ORBIT_FADE_MS
+        internal const val ORBIT_HOLD_MS = 250L
+        internal const val ORBIT_BACK_MS = 600L
+        internal const val ORBIT_TOTAL_MS = ORBIT_RUN_MS + ORBIT_HOLD_MS + ORBIT_BACK_MS
         internal const val PLASMA_MS = 650L
         internal const val RING_MS = 450L
         internal const val RING_BAD_MS = 800L
@@ -657,6 +662,15 @@ class KeyboardView(context: Context) : View(context) {
     internal var trailTailY = 0f
     /** Stopa na projetych klavesach (vzhled stopy neni "off"). */
     internal var traceOn = true
+    /** Stopa "Kresleni": misto vybarveni celych klaves zustava po prstu tenka cara jen na klavesach. */
+    internal var traceDraw = false
+    internal val drawnPath = Path()
+    internal val drawnClip = Path()
+    internal val drawnPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
     internal var enterSlideStart = 0L
     internal var enterSlideKey: Key? = null
     internal var savedBannerText = ""
@@ -1037,6 +1051,9 @@ class KeyboardView(context: Context) : View(context) {
         wavyTrail = s.trailStyle == "wavy"
         trailLength = s.trailLengthPercent / 100f
         traceOn = s.trailExtra != "off"
+        traceDraw = s.trailExtra == "draw"
+        drawnPaint.color = Theme.parse(s.traceKeyColor, 0).let { if (it == 0) theme.accent else it }
+        drawnPaint.strokeWidth = (1.5f + s.trailWidthDp * 1.1f) * density
         if (sampleOnly != 0) applySampleOnly()
         fireTrail = s.trailStyle == "fire"
         paintEffect = s.tapEffect == "paint" && s.keyGlow
@@ -1767,7 +1784,10 @@ class KeyboardView(context: Context) : View(context) {
         }
         rowCount = 1
         rowTops[0] = rowH / 2f
-        for ((i, k) in keys.withIndex()) k.odd = i % 2 == 1
+        for ((i, k) in keys.withIndex()) {
+            k.odd = i % 2 == 1
+            k.paintId = -2 - i
+        }
         if (glowSide.size != keys.size) glowSide = IntArray(keys.size) { -1 }
         updateMetrics()
         updateHintInfo()
@@ -1968,7 +1988,17 @@ class KeyboardView(context: Context) : View(context) {
         return (rowTops[0] + rowTops[1] + rowH) / 2f + shift
     }
 
+    /** Draha prstu pro "Kresleni"; po zvednuti prstu zustava posledni a doznivaji s ni klavesy. */
+    private fun buildDrawnPath() {
+        val n = if (touchMode == T_SWIPE) sampleCount else if (trailHeld) trailCount else 0
+        if (n < 2) return
+        drawnPath.rewind()
+        drawnPath.moveTo(samples[0], samples[1])
+        for (i in 1 until n) drawnPath.lineTo(samples[i * 3], samples[i * 3 + 1])
+    }
+
     private fun drawKeys(canvas: Canvas) {
+        if (traceOn && traceDraw) buildDrawnPath()
         drawBackdrop(canvas)
         drawSensitiveGlow(canvas, SystemClock.uptimeMillis())
         drawCopiedGlow(canvas, SystemClock.uptimeMillis())
@@ -2202,7 +2232,7 @@ class KeyboardView(context: Context) : View(context) {
         for (i in 0 until PAINT_SLOTS) {
             if (paintIdx[i] < 0) {
                 if (free < 0) free = i
-            } else if (paintSrc[i] == k.src) {
+            } else if (paintSrc[i] == k.paintId) {
                 slot = i
                 break
             } else if (oldest < 0 || paintAt[i] < paintAt[oldest]) {
@@ -2216,7 +2246,7 @@ class KeyboardView(context: Context) : View(context) {
         paintUndoAt = paintAt[slot]
         paintUndoHold = paintHold[slot]
         paintUndoNext = paintNext
-        paintSrc[slot] = k.src
+        paintSrc[slot] = k.paintId
         paintIdx[slot] = paintNext
         paintAt[slot] = now
         paintHold[slot] = PAINT_MIN_MS + random.nextInt(PAINT_SPAN_MS + 1)
@@ -2241,7 +2271,7 @@ class KeyboardView(context: Context) : View(context) {
     /** Tah misto klepnuti: vrati posledni obarveni. */
     internal fun undoPaint(k: Key) {
         val slot = paintUndoSlot
-        if (slot < 0 || paintSrc[slot] != k.src || paintIdx[slot] < 0) return
+        if (slot < 0 || paintSrc[slot] != k.paintId || paintIdx[slot] < 0) return
         paintSrc[slot] = paintUndoSrc
         paintIdx[slot] = paintUndoIdx
         paintAt[slot] = paintUndoAt
