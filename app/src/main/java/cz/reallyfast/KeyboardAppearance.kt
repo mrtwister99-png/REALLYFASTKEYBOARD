@@ -177,6 +177,7 @@ internal fun KeyboardView.applyAppearance() {
     showDivider = s.numberDivider
     textPercent = s.keyTextPercent
     glowFillStyle = s.glowStyle == "paint"
+    glowPixelStyle = s.glowStyle == "pixel"
     glowFlyStyle = s.glowStyle == "ghost"
     flyPosX = s.wordX
     flyPosY = s.wordY

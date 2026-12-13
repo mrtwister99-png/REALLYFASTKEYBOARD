@@ -14,7 +14,7 @@ Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-lat
 | Vectroid | Ray Larabie | public domain; stránka písma uvádí volné osobní i komerční použití (ověřil autor aplikace 13. 12. 2026) | |
 | You're Gone | Raymond Larabie | CC0 1.0 (poznámka autora na DaFont, ověřil autor aplikace 13. 12. 2026) | |
 | Matcha Block | Khurasan | „100% FREE for Personal & Commercial Use“ (DaFont, ověřil autor aplikace 13. 12. 2026) | o přibalení do aplikace se prohlášení výslovně nezmiňuje |
-| Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (DaFont); autor aplikace ho považuje za v pořádku | odkaz na stránku právě tohoto písma zatím uložený nemáme (vyhledávač nabízí podobně pojmenované „Super Popstar“) |
+| Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (poznámka autora na stránce písma na DaFont, ověřil autor aplikace 13. 12. 2026) | |
 
 Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají).
 
@@ -37,7 +37,7 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | `raw/key2_*.wav` (zvuky kláves) | nahrál je autor aplikace |
 | `drawable-nodpi/maskot.png` | malá brokovnice z ikony aplikace (logo autora) |
 | ikona aplikace, `branding/` | logo dodané autorem aplikace |
-| `drawable-nodpi/face_*.png` (obrázky maker) | nakreslené pro tuto aplikaci |
+| `drawable-nodpi/face_*.png` (obrázky maker) | karty a čtyřlístek nakreslené pro tuto aplikaci; obličeje (`face_skeptical`, `face_coco`, `face_wink`, `face_smug`, `face_fuu`, `face_facepalm`) dodal autor aplikace (doplnit, čím vznikly) |
 | ikony `drawable-nodpi/ic_*.png` | vytvořil autor aplikace s pomocí AI a sám je upravoval (např. přesýpací hodiny graficky dopracoval) |
 | `raw/save.mp3` | od autorova kamaráda (doporučeno mít souhlas písemně) |
 | `raw/strela.mp3` (výstřel v úvodu) | „Shotgun Blast“, Universfield, <https://pixabay.com/sound-effects/film-special-effects-shotgun-blast-352038/>; Pixabay Content License (zdarma i komerčně, uvedení autora se nevyžaduje; uvádíme ho). Oříznuté ticho na začátku |
@@ -49,7 +49,6 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | Soubory | Co zjistit |
 |---|---|
 | `drawable-nodpi/guest.png` | odkud je a zda ho lze použít |
-| Super Bopstar | uložit odkaz na stránku písma (a ideálně snímek s licencí) |
 
 ## Licence v aplikaci
 

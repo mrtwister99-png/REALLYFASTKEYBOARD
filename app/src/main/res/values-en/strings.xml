@@ -713,7 +713,7 @@
     <string name="trail_length">Tail length</string>
     <string name="trail_style_wavy">Wavy</string>
     <string name="trail_kind_off">No trace</string>
-    <string name="word_anim_hint">What happens after a word is swiped successfully. No animation: nothing. Neon: the keys of the word light up one by one. Fill: the keys fill with color. Text: the letters fly off the keys and spell the word above the keyboard. Letter flip: the letters on the keys rotate.</string>
+    <string name="word_anim_hint">What happens after a word is swiped successfully. No animation: nothing. Neon: the keys of the word light up one by one. Fill: the keys fill with color. Text: the letters fly off the keys and spell the word above the keyboard. Letter flip: the letters on the keys rotate. Pixelious: the keys fill with squares, a different size on each.</string>
     <string name="font_has_weights">%1$s · weight can be changed</string>
     <string name="weight_fonts_hint">Weight can be changed for the system font and for Oxanium (it has several weights). Other fonts have a fixed weight.</string>
     <string name="backup_choose">What to save</string>
@@ -873,4 +873,10 @@
     <string name="about_data">Data: Hunspell cs_CZ (GPL-2.0), ČNK frequency list and Leipzig Corpora (CC BY 4.0), speech recognition by whisper.cpp (MIT).\nFree software under GPL-2.0-or-later, without warranty.</string>
     <string name="about_source">Source code</string>
     <string name="about_licenses">Licenses</string>
+    <string name="macro_button_title">Key on the keyboard</string>
+    <string name="macro_button_none">No key</string>
+    <string name="macro_button_hint">Hold that key to insert the macro (instead of its accented letters).</string>
+    <string name="macro_button_on">Key: %1$s (hold)</string>
+    <string name="macro_button_full">At most 16 macros fit on keys.</string>
+    <string name="glow_style_pixel">Pixelious</string>
 </resources>

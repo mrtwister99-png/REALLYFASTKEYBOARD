@@ -283,6 +283,10 @@ class DictionaryActivity : SubScreen() {
     }
 }
 
+private const val FACES_IN_ROW = 5
+/** Musi sedet s MAX_KEY_MACROS v settings.rs. */
+private const val MAX_KEY_MACROS = 16
+
 /** Nejvetsi importovany soubor slovniku. */
 private const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
 
@@ -291,6 +295,8 @@ object MacroFaces {
     val IMAGES = intArrayOf(
         R.drawable.face_clover, R.drawable.face_heart, R.drawable.face_diamond, R.drawable.face_spade,
         R.drawable.face_club, R.drawable.face_snow, R.drawable.face_gem, R.drawable.face_skull,
+        R.drawable.face_skeptical, R.drawable.face_coco, R.drawable.face_wink, R.drawable.face_smug, R.drawable.face_fuu,
+        R.drawable.face_facepalm,
     )
 
     /** Pocet obrazku; musi sedet s MACRO_FACES v settings.rs. */
@@ -394,6 +400,12 @@ class MacrosActivity : SubScreen() {
                 head.addView(chip)
             }
             item.addView(head, rowParams())
+            val keys = keysOfMacro(m.id)
+            if (keys.isNotEmpty()) {
+                val where = label(getString(R.string.macro_button_on, keys.joinToString(", ") { keyName(it) }), 13f, accent)
+                where.setPadding(0, dp(4f), 0, 0)
+                item.addView(where, rowParams())
+            }
             val body = label(m.text, 14f, dim)
             body.maxLines = 2
             body.ellipsize = TextUtils.TruncateAt.END
@@ -404,6 +416,50 @@ class MacrosActivity : SubScreen() {
             lp.topMargin = dp(10f)
             list.addView(item, lp)
         }
+    }
+
+    /** Klavesy (puvodni znak pozice), na kterych makro `id` lezi. */
+    private fun keysOfMacro(id: Long): List<String> {
+        val o = RustBridge.settings.json.optJSONObject("key_macros_hold") ?: return emptyList()
+        return o.keys().asSequence().filter { o.optLong(it) == id }.sorted().toList()
+    }
+
+    /** Znak, ktery je na klavese videt (muze byt premapovany). */
+    private fun keyName(src: String): String {
+        val map = RustBridge.settings.json.optJSONObject("key_map")
+        return (map?.optString(src)?.ifEmpty { null } ?: src).uppercase()
+    }
+
+    /** Nabidka klaves: zadna, pismena a cisla; u obsazenych je videt, ktere makro tam je. */
+    private fun pickKey(id: Long, done: (String?) -> Unit) {
+        val keys = ('a'..'z').map { it.toString() } + ('0'..'9').map { it.toString() }
+        val macros = RustBridge.macros().associateBy { it.id }
+        val o = RustBridge.settings.json.optJSONObject("key_macros_hold")
+        val names = ArrayList<String>()
+        names.add(getString(R.string.macro_button_none))
+        for (k in keys) {
+            val other = o?.optLong(k)?.takeIf { it != 0L && it != id }?.let { macros[it] }
+            names.add(if (other == null) keyName(k) else "${keyName(k)}  (${other.name})")
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.macro_button_title)
+            .setItems(names.toTypedArray()) { _, which -> done(if (which == 0) null else keys[which - 1]) }
+            .show()
+    }
+
+    /** Makro `id` bude jen na klavese `src` (null = na zadne); jadro drzi nejvys 16 klaves s makrem. */
+    private fun assignKey(id: Long, src: String?) {
+        val j = RustBridge.settings.edit()
+        val o = j.optJSONObject("key_macros_hold") ?: org.json.JSONObject().also { j.put("key_macros_hold", it) }
+        for (k in o.keys().asSequence().toList()) if (o.optLong(k) == id) o.remove(k)
+        if (src != null) {
+            if (!o.has(src) && o.length() >= MAX_KEY_MACROS) {
+                Toast.makeText(this, R.string.macro_button_full, Toast.LENGTH_LONG).show()
+                return
+            }
+            o.put(src, id)
+        }
+        RustBridge.setSettings(j)
     }
 
     private fun edit(existing: RustBridge.Macro?) {
@@ -423,7 +479,26 @@ class MacrosActivity : SubScreen() {
             if (i > 0) lp.topMargin = dp(10f)
             form.addView(v, lp)
         }
-        // Obrazek makra (pod zkratkou): ukaze se na klavese, kam makro prirazime; u noveho makra je predvybrany nahodny.
+        // Klavesa makra (pod zkratkou): na podrzeni vlozi makro; nemusi byt zadna.
+        val assigned = existing?.let { keysOfMacro(it.id) } ?: emptyList()
+        var chosen = assigned.firstOrNull()
+        var keyChanged = false
+        form.addView(label(getString(R.string.macro_button_title), 13f, dim).also { it.setPadding(0, dp(14f), 0, dp(2f)) }, rowParams())
+        lateinit var keyButton: android.widget.TextView
+        fun keyText(): String = when {
+            !keyChanged && assigned.size > 1 -> assigned.joinToString(", ") { keyName(it) }
+            else -> chosen?.let { keyName(it) } ?: getString(R.string.macro_button_none)
+        }
+        keyButton = buttonView(keyText(), accent) {
+            pickKey(existing?.id ?: 0L) { picked ->
+                chosen = picked
+                keyChanged = true
+                keyButton.text = keyText()
+            }
+        }
+        form.addView(keyButton, rowParams())
+        form.addView(label(getString(R.string.macro_button_hint), 12f, dim), rowParams())
+        // Obrazek makra (pod klavesou): ukaze se na klavese, kam makro prirazime; u noveho makra je predvybrany nahodny.
         form.addView(label(getString(R.string.key_macro_face_title), 13f, dim).also { it.setPadding(0, dp(14f), 0, dp(6f)) }, rowParams())
         var face = if (existing != null) RustBridge.settings.macroFaces.get(existing.id.toInt(), 0).coerceIn(0, MacroFaces.COUNT - 1)
         else kotlin.random.Random.nextInt(MacroFaces.COUNT)
@@ -451,19 +526,24 @@ class MacrosActivity : SubScreen() {
                 paintFaces()
             }
             faceViews.add(img)
-            if (i % 4 == 0) {
+            if (i % FACES_IN_ROW == 0) {
                 faceLine = LinearLayout(this)
                 faceRow.addView(faceLine, rowParams().also { if (i > 0) it.topMargin = dp(6f) })
             }
-            val lp = LinearLayout.LayoutParams(0, dp(56f), 1f)
-            if (i % 4 > 0) lp.leftMargin = dp(6f)
+            val lp = LinearLayout.LayoutParams(0, dp(52f), 1f)
+            if (i % FACES_IN_ROW > 0) lp.leftMargin = dp(6f)
             faceLine.addView(img, lp)
+        }
+        // Posledni rada se doplni prazdnymi misty, at maji obrazky stejnou sirku.
+        for (i in faceViews.size % FACES_IN_ROW until FACES_IN_ROW) {
+            if (faceViews.size % FACES_IN_ROW == 0) break
+            faceLine.addView(android.view.View(this), LinearLayout.LayoutParams(0, dp(52f), 1f).also { it.leftMargin = dp(6f) })
         }
         paintFaces()
         form.addView(faceRow, rowParams())
         val dialog = AlertDialog.Builder(this)
             .setTitle(if (existing == null) R.string.macro_new else R.string.macro_edit)
-            .setView(form)
+            .setView(android.widget.ScrollView(this).apply { addView(form) })
             .setPositiveButton(R.string.save, null)
             .setNegativeButton(R.string.cancel, null)
         if (existing != null) {
@@ -488,6 +568,7 @@ class MacrosActivity : SubScreen() {
                 Toast.makeText(this, R.string.macro_save_failed, Toast.LENGTH_LONG).show()
             } else {
                 RustBridge.setMacroFace(id, face)
+                if (keyChanged) assignKey(id, chosen)
                 shown.dismiss()
                 refresh()
             }

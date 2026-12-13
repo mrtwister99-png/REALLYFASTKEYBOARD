@@ -113,7 +113,7 @@ Ve struktuře `Settings` je **152 klíčů**; v tabulkách níže jsou ta, kter�
 | `key_glow` | `true` | zap / vyp | Efekt po klepnutí (zapíná se výběrem efektu). | Po klepnutí → I (Žádný = vypnuto) |
 | `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (obrys proběhne kolem klávesy) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (ozvěny), Barvy (vlna barvy) i Plazma jsou od Androidu 13 shadery (AGSL); na Androidu 8 až 12 je kreslí jednodušší náhrada z obyčejných tvarů. | Po klepnutí → I |
 | `neon_color` | `#0080FF` | `#RRGGBB` | Barva efektu po klepnutí (Neon, Glitch, Duch). | Po klepnutí → I |
-| `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | Swipe → Úspěšné slovo I |
+| `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip`, `pixel` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | Swipe → Úspěšné slovo I |
 | `glow_color` | `#0080FF` | `#RRGGBB` nebo `rainbow` | Barva písmen po úspěšném tahu. Smí být `rainbow`. | Swipe → Úspěšné slovo I |
 
 ## Další barvy a obrys
@@ -241,7 +241,7 @@ Seznam níž je to, co uživatel nastavuje, a klíč, který za tím stojí. Zko
 | `swap_shift_delete` | `false` | zap / vyp | Prohozené pozice Shift (nebo přepínače symbolů) a ⌫. | Konfigurace klávesnice (s potvrzením) |
 | `key_macros` | `{}` | mapa, nejvýše 16 záznamů | Jen ze starších nastavení (makro na klik); při ověření se přesune do `key_macros_hold`. | – |
 | `key_macros_hold` | `{}` | mapa, nejvýše 16 záznamů | Makro přiřazené klávese na podržení: původní znak pozice → id makra. | Konfigurace klávesnice → Makro |
-| `macro_faces` | `{}` | mapa, nejvýše 256 záznamů, hodnoty 0 – 3 | Obrázek makra (zvolený při jeho tvorbě): id makra → 0 trol, 1 chocho, 2 dollo, 3 maskot. | Makra a zkratky → editor makra |
+| `macro_faces` | `{}` | mapa, nejvýše 256 záznamů, hodnoty 0 – 13 | Obrázek makra (zvolený při jeho tvorbě): id makra → číslo obrázku v pořadí `MacroFaces.IMAGES` (`Manage.kt`). | Makra a zkratky |
 
 ## Interní
 

@@ -213,7 +213,8 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     if (fillSide >= 0 && frameFillAlpha > 0f) {
         // Vybarveni (shader): klavesa se zleva / zprava / zdola / shora zaplni barvou z 0 na 100 %, pak vybledne.
         val fillC2 = if (doneGrad && !glowRainbow && glowCol2 != 0) glowCol2 else gCol
-        fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt(), (fillC2 and 0x00FFFFFF) or 0xFF000000.toInt(), keyDir)
+        if (glowPixel) drawPixelFill(canvas, ki, fillSide, cx - hw, cy - hh, cx + hw, cy + hh, radius, gCol or 0xFF000000.toInt(), frameFillProgress, frameFillAlpha.coerceIn(0f, 1f))
+        else fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt(), (fillC2 and 0x00FFFFFF) or 0xFF000000.toInt(), keyDir)
     }
 
     if (!dimKey) keyOverlay(canvas, neonShader, neonA, cx, cy, hw, hh, radius)

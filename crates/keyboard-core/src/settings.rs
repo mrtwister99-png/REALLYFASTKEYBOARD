@@ -9,7 +9,7 @@ pub const LANGUAGES: [&str; 3] = ["cs", "en", "cs+en"];
 pub const LAYOUTS: [&str; 2] = ["qwertz", "qwerty"];
 pub const KEY_PLACES: [&str; 3] = ["left", "right", "hidden"];
 pub const THEMES: [&str; 4] = ["dark", "light", "oled_black", "custom"];
-pub const GLOW_STYLES: [&str; 4] = ["neon", "paint", "ghost", "flip"];
+pub const GLOW_STYLES: [&str; 5] = ["neon", "paint", "ghost", "flip", "pixel"];
 pub const TAP_EFFECTS: [&str; 8] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma"];
 /// Vzhled stopy za prstem pri tahu: cara, nebo horici cara (ohen a dohorivajici stopy).
 pub const TRAIL_STYLES: [&str; 5] = ["line", "dashed", "fire", "pixel", "wavy"];
@@ -815,7 +815,7 @@ pub const MAX_FAN_LEN: usize = 8;
 /// Nejvyse tolik klaves s prirazenym makrem.
 pub const MAX_KEY_MACROS: usize = 16;
 /// Pocet obrazku makra (ctyrlistek, srdce, kary, piky, krize, vlocka, diamant, lebka); musi sedet s MacroFaces.COUNT v Kotlinu.
-pub const MACRO_FACES: u32 = 8;
+pub const MACRO_FACES: u32 = 14;
 /// Nejvyse tolik maker ma v nastaveni zvoleny obrazek.
 pub const MAX_MACRO_FACES: usize = 256;
 pub const HINT_POSITIONS: [&str; 6] =
@@ -1951,9 +1951,9 @@ mod tests {
         assert!(moved.key_macros.is_empty());
         assert_eq!(moved.key_macros_hold.get("q"), Some(&5));
         // obrazek patri makru (klic = id makra): neciselne klice a hodnoty mimo rozsah se zahodi
-        let s = Settings::from_json(r#"{"macro_faces":{"1":0,"2":1,"3":2,"4":7,"5":8,"x":1}}"#).unwrap();
+        let s = Settings::from_json(r#"{"macro_faces":{"1":0,"2":1,"3":2,"4":13,"5":14,"x":1}}"#).unwrap();
         let faces: Vec<(&str, u32)> = s.macro_faces.iter().map(|(k, v)| (k.as_str(), *v)).collect();
-        assert_eq!(faces, vec![("1", 0), ("2", 1), ("3", 2), ("4", 7)]);
+        assert_eq!(faces, vec![("1", 0), ("2", 1), ("3", 2), ("4", 13)]);
         let many: BTreeMap<String, u32> = (0..40u32).map(|i| (char::from_u32(0x100 + i).unwrap().to_string(), i + 1)).collect();
         let faces: BTreeMap<String, u32> = (0..300u32).map(|i| (i.to_string(), i % 2)).collect();
         let mut s = Settings { key_macros_hold: many, macro_faces: faces, ..Settings::default() };

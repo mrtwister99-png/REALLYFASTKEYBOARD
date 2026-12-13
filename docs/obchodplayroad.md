@@ -1,10 +1,10 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **13. 12. 2026**, verze **1.191** (`versionCode` 222). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **13. 12. 2026**, verze **1.192** (`versionCode` 223). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
-Technicky je aplikace skoro připravená. Vydání teď brání hlavně **pár souborů bez doložené licence** (`guest.png`, odkaz k písmu Super Bopstar); před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
+Technicky je aplikace skoro připravená. Vydání teď brání hlavně **pár souborů bez doložené licence** (`guest.png`, původ obličejů u maker); před zapojením platební brány je navíc potřeba vyřešit pravidla pro příspěvky (2.3). Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
 
 ## 1. Co už je hotové (ověřeno)
 
@@ -32,7 +32,8 @@ Podrobnosti v [licence.md](licence.md).
 - [ ] `drawable-nodpi/guest.png` – zapsat, odkud je a za jakých podmínek.
 - [x] Ikony `ic_*.png` – vytvořil autor s pomocí AI a upravil je; u použitého AI nástroje ověřit, že výstupy smí být použité komerčně.
 - [x] Písma **Matcha Block**, **Vectroid** a **You're Gone** – licence ověřené na stránkách písem.
-- [ ] Písmo **Super Bopstar** – uložit odkaz na stránku právě tohoto písma s licencí.
+- [ ] Obličeje u maker (`face_skeptical`, `face_coco`, `face_wink`, `face_smug`, `face_fuu`, `face_facepalm`) – zapsat, čím vznikly; vycházejí ze známých internetových memů, tak ověřit, že nejde o převzaté kresby ani podobu skutečného člověka.
+- [x] Písmo **Super Bopstar** – licence ověřená na stránce písma.
 
 ### 2.2 GPL a uvedení autorů
 

@@ -56,7 +56,7 @@ internal fun AppearanceActivity.randomStyle() {
     m["tap_effect"] = pick("neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma")
     m["neon_color"] = hex()
     for (i in 1..6) m["paint_color$i"] = hex()
-    m["glow_style"] = pick("neon", "paint", "ghost", "flip")
+    m["glow_style"] = pick("neon", "paint", "ghost", "flip", "pixel")
     m["glow_color"] = hex()
     m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy")
     m["trail_color"] = hex()

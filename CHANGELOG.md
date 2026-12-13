@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.192 – 2026-12-13
+
+Nová animace úspěšného slova Pixelious, šest nových obrázků maker a u makra jde rovnou vybrat klávesu, na které bude.
+
 ## 1.191 – 2026-12-13
 
 O aplikaci ukazuje zdroje dat, odkaz na zdrojový kód a licence, místo maskota je malá brokovnice, ikona pro Play má průhlednost a doplněné licence písem.

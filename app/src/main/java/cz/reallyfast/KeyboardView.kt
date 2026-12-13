@@ -820,6 +820,9 @@ class KeyboardView(context: Context) : View(context) {
     internal var showDivider = true
     internal var textPercent = 100
     internal var glowFillStyle = false
+    /** Styl Pixelious: klavesy slova se zaplni ctverecky; kresli se s casovanim Vyplne. */
+    internal var glowPixelStyle = false
+    internal var glowPixel = false
     internal var glitchEffect = false
     internal var ghostEffect = false
     internal var orbitEffect = false

@@ -278,8 +278,14 @@ fun KeyboardView.glowWord(word: String) {
         if (i >= 0) glowSeq[n++] = i
     }
     if (n == 0) return
-    glowFill = glowFillStyle
-    if (glowFill) {
+    glowPixel = glowPixelStyle
+    glowFill = glowFillStyle || glowPixel
+    if (glowPixel) {
+        // Kazde pismeno slova dostane jinou velikost ctverecku (strana vyplne tu znamena velikost).
+        java.util.Arrays.fill(glowSide, -1)
+        val start = random.nextInt(PIXEL_COLUMNS.size)
+        for (j in 0 until n) glowSide[glowSeq[j]] = (start + j) % PIXEL_COLUMNS.size
+    } else if (glowFill) {
         // Vybarveni: kazde klavese slova se nahodne urci strana, ze ktere se zaplni.
         java.util.Arrays.fill(glowSide, -1)
         for (j in 0 until n) glowSide[glowSeq[j]] = random.nextInt(4)
@@ -287,4 +293,43 @@ fun KeyboardView.glowWord(word: String) {
     glowCount = n
     glowStart = SystemClock.uptimeMillis()
     invalidate()
+}
+
+/** Kolik ctverecku je na sirku klavesy. */
+internal val PIXEL_COLUMNS = intArrayOf(3, 4, 6, 8)
+
+/**
+ * Klavesa se zaplni ctverecky v nahodnem poradi (`progress` 0..1) a kazdy ma trochu jiny odstin. Poradi i odstin
+ * jsou z cisla klavesy, takze se mezi snimky nemeni. Bez alokace.
+ */
+internal fun KeyboardView.drawPixelFill(
+    canvas: Canvas, key: Int, size: Int, left: Float, top: Float, right: Float, bottom: Float, radius: Float,
+    color: Int, progress: Float, alpha: Float,
+) {
+    val columns = PIXEL_COLUMNS[size]
+    val cell = (right - left) / columns
+    if (cell <= 0f) return
+    val a = (255f * alpha).toInt().coerceIn(0, 255)
+    canvas.save()
+    rect.set(left, top, right, bottom)
+    path.reset()
+    path.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW)
+    canvas.clipPath(path)
+    var row = 0
+    var y = top
+    while (y < bottom) {
+        for (col in 0 until columns) {
+            if (sparkRand(key, row * columns + col, 21) > progress) continue
+            val tone = sparkRand(key, row * columns + col, 22)
+            val shade = if (tone < 0.5f) Theme.blend(color, 0xFF000000.toInt(), (0.5f - tone) * 0.5f)
+            else Theme.blend(color, 0xFFFFFFFF.toInt(), (tone - 0.5f) * 0.5f)
+            fill.color = (shade and 0x00FFFFFF) or (a shl 24)
+            val x = left + col * cell
+            // O vlas vetsi, at mezi ctverecky neprosvita pozadi.
+            canvas.drawRect(x, y, x + cell + 0.5f, y + cell + 0.5f, fill)
+        }
+        row++
+        y += cell
+    }
+    canvas.restore()
 }

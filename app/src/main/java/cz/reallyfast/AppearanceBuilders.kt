@@ -268,8 +268,8 @@ internal fun AppearanceActivity.buildTrace3(box: LinearLayout) {
 /** Swipe, uspesne slovo I: animace a barva klavesy. */
 internal fun AppearanceActivity.buildWord1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_word_1))
-    val values = listOf("none", "neon", "paint", "ghost", "flip")
-    val labels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip))
+    val values = listOf("none", "neon", "paint", "ghost", "flip", "pixel")
+    val labels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip), getString(R.string.glow_style_pixel))
     pickerRow(s, R.string.glow_style_label, values, labels, KeyboardView.ONLY_WORD,
         { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
         { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) })

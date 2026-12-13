@@ -81,7 +81,7 @@ Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějí
 
 Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 
-1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant nebo lebka). Kulaté **?** vpravo dole ukáže animovaný návod.
+1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`), volitelné **tlačítko na klávesnici** (podržením té klávesy se makro vloží) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant, lebka nebo jeden ze šesti obličejů). Kulaté **?** vpravo dole ukáže animovaný návod.
 2. **Vložení:** klepni na tlačítko maker (s brokovnicí) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
 3. V textu můžeš použít `{datum}` a `{cas}`, které se při vložení nahradí aktuálním datem a časem.
 4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a vyber ho ze seznamu. Vloží se **na podržení** klávesy (klávesa zůstane, jak je,
@@ -119,7 +119,7 @@ takže každá změna je vidět hned. Možností je hodně, proto má každá ka
   - **Ocas** (čára za prstem): I vzhled (bez ocasu, čára, čárkovaná, vlnitá, pixelová, oheň), šířka a barva; II druhá barva; III délka. Konec ocasu dojíždí za prstem.
   - **Stopa** (projeté klávesy): I vzhled (bez stopy, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
   - Když u části zvolíš *bez*, ostatní její volby se zatmaví.
-  - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku. U animace **Text** je ve III místo nich **Pozice**: tlačítko *Nastavit pozici textu* ukáže nad náhledem rámeček, který přetáhneš tam, kam má slovo doletět (od místa nad lištou návrhů po polovinu obrazovky). Slovo letí vybraným písmem i nad klávesnici.
+  - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen, Pixelious) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku. U animace **Text** je ve III místo nich **Pozice**: tlačítko *Nastavit pozici textu* ukáže nad náhledem rámeček, který přetáhneš tam, kam má slovo doletět (od místa nad lištou návrhů po polovinu obrazovky). Slovo letí vybraným písmem i nad klávesnici.
 - **Poloha znaku a nápovědy**: nastavuje se tahem po zvětšené klávese T. Klepnutím na písmeno v náhledu ho zamkneš na místě (dostane zámeček), dalším klepnutím ho odemkneš a srovná se s ostatními. Platí po *Uložit*.
 - **Konfigurace klávesnice**: úprava písmen a maker na klávesách. Nahoře přepínáš písmena a symboly a můžeš obnovit rozložení; nad náhledem jsou tlačítka *Prohodit*, *Původní*, *Uložit* a *Makro* pro klávesu, na kterou klepneš.
 - **IV** je poslední, zamčená kategorie.
