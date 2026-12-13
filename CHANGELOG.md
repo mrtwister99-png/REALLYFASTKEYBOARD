@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.185.2 – 2026-12-13
+
+Úklid kódu bez změny chování: zobrazení klávesnice je rozdělené do samostatných souborů a ukázka v Hlasu má stejné okraje jako ostatní.
+
 ## 1.185.1 – 2026-12-13
 
 Úklid kódu bez změny chování: okna ukázek mají jeden společný základ a lišta s panely je rozdělená do samostatných souborů.

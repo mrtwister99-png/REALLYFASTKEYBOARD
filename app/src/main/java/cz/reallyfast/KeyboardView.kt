@@ -9,29 +9,22 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
-import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
-import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
-import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sqrt
 
 /**
  * Vykresleni klaves pres Canvas a zpracovani dotyku.
@@ -199,7 +192,7 @@ class KeyboardView(context: Context) : View(context) {
         }
 
         /** Znaky se slovnim popisem pro TalkBack, ve stejnem poradi jako pole key_desc_punct. */
-        private const val PUNCT_CHARS = ".,?!:;-_()/@#&+*\"'=%"
+        internal const val PUNCT_CHARS = ".,?!:;-_()/@#&+*\"'=%"
 
         const val KIND_CHAR = 0
         const val KIND_SHIFT = 1
@@ -263,11 +256,11 @@ class KeyboardView(context: Context) : View(context) {
         /** Vejir znaku z okraje horni rady. */
         internal const val T_FAN = 11
         /** Podil vlny gumy: nabihani a vydrz (zbytek je vyblednuti), jako u vyplne po slovu. */
-        private const val ERASE_IN = 0.5f
-        private const val ERASE_HOLD = 0.67f
-        private const val ERASE_ORANGE = 0xFFFF9F1C.toInt()
-        private const val ERASE_RED = 0xFFFF2D2D.toInt()
-        private const val ERASE_BLUE = 0xFF2D8CFF.toInt()
+        internal const val ERASE_IN = 0.5f
+        internal const val ERASE_HOLD = 0.67f
+        internal const val ERASE_ORANGE = 0xFFFF9F1C.toInt()
+        internal const val ERASE_RED = 0xFFFF2D2D.toInt()
+        internal const val ERASE_BLUE = 0xFF2D8CFF.toInt()
         /** Barva zamceneho zamku a obrysu zamcene rady v uprave radku. */
         internal const val LOCK_ON = 0xFFFFA726.toInt()
         internal const val COPIED_GREEN = 0xFF22C55E.toInt()
@@ -297,10 +290,10 @@ class KeyboardView(context: Context) : View(context) {
         internal const val GLOW_MAX_LETTERS = 48
         // Styl "postupne": pismeno i startuje v i * STEP, plynule se rozsviti za RISE a zustane svitit;
         // po rozsviceni posledniho a prodleve HOLD zhasnou vsechna naraz behem FADE (kratke casy = svizny prubeh).
-        private const val BLINK_STEP_MS = 280L
-        private const val BLINK_RISE_MS = 520L
-        private const val BLINK_HOLD_MS = 400L
-        private const val BLINK_FADE_MS = 300L
+        internal const val BLINK_STEP_MS = 280L
+        internal const val BLINK_RISE_MS = 520L
+        internal const val BLINK_HOLD_MS = 400L
+        internal const val BLINK_FADE_MS = 300L
         const val HINT_MIN = -1f
         const val HINT_MAX = 2f
         // Efekt "glitch": 2-4 zablesky (55 ms svit, 45 ms pauza) dvou obrysu klavesy; nahodne hodnoty se losuji pri klepnuti.
@@ -328,8 +321,8 @@ class KeyboardView(context: Context) : View(context) {
         /** Druha vlna Ducha zacne o tolik po prvni. */
         internal const val GHOST_SECOND_MS = 550L
         // Efekt Obvod: obrys o 2 dp tlustsi probehne obvodem od nahodneho bodu (RUN), chvili drzi (HOLD) a zhasne (FADE).
-        private const val DRAWN_HOLD_MS = 3000L
-        private const val DRAWN_FADE_MS = 400L
+        internal const val DRAWN_HOLD_MS = 3000L
+        internal const val DRAWN_FADE_MS = 400L
         internal const val RB_KEY = 1L
         internal const val RB_TEXT = 1L shl 1
         internal const val RB_ACCENT = 1L shl 2
@@ -424,9 +417,9 @@ class KeyboardView(context: Context) : View(context) {
         internal const val FLY_POP_SCALE = 1.5f
         internal const val FLY_FLASH = 0xFFFFE600.toInt()
         internal const val FLY_FLASH_ALT = 0xFFFF2D55.toInt()
-        private const val FILL_IN_MS = 450L
-        private const val FILL_HOLD_MS = 150L
-        private const val FILL_OUT_MS = 300L
+        internal const val FILL_IN_MS = 450L
+        internal const val FILL_HOLD_MS = 150L
+        internal const val FILL_OUT_MS = 300L
         internal const val DEMO_POPUP_MS = 700L
         internal const val DEMO_FONT_MS = 1800L
         internal const val DEMO_TRAIL_POINTS = 36
@@ -548,7 +541,7 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Zavola se po sestaveni rozlozeni, kdyz se zmeni volne misto nad prvni radou (px). */
     var onTopGap: ((Int) -> Unit)? = null
-    private var lastGap = -1
+    internal var lastGap = -1
 
     /** Volne misto nad prvni radou (px, 0 = zadne). */
     fun topGap(): Int = lastGap.coerceAtLeast(0)
@@ -604,12 +597,12 @@ class KeyboardView(context: Context) : View(context) {
     /** Ktere prvni barvy jsou duha (RB_*): kazda klavesa pak dostane odstin podle sve vodorovne polohy. */
     internal var rbMask = 0L
     /** Druhe barvy s duhou (RB2_*): prechod z prvni barvy do duhy. */
-    private var rb2Mask = 0L
+    internal var rb2Mask = 0L
     /** Barvy klavesy, pisma a zvyrazneni prave kreslene klavesy. */
     internal var baseKey = 0
     internal var baseText = 0
     internal var keyAccent = 0
-    private var drawnRainbow: LinearGradient? = null
+    internal var drawnRainbow: LinearGradient? = null
 
     /** Nastavi barvy pro klavesu se stredem `cx` (bez alokace). */
     internal fun applyRainbow(cx: Float) {
@@ -653,60 +646,6 @@ class KeyboardView(context: Context) : View(context) {
         val c = rainbow(cx / max(1f, width.toFloat()))
         if (rbMask and RB_POPUP != 0L) { popupFill = c; popupFg = textOn(c) }
         if (rbMask and RB_ALTS != 0L) { altsFill = c; altsFg = textOn(c) }
-    }
-
-    private fun readRainbow(s: Settings) {
-        var m = 0L
-        var m2 = 0L
-        val j = s.json
-        fun on(key: String) = j.optString(key) == Theme.RAINBOW
-        fun first(key: String, bit: Long): Boolean = on(key).also { if (it) m = m or bit }
-        fun second(key: String, bit: Long): Boolean = on(key).also { if (it) m2 = m2 or bit }
-        val one = Theme.RAINBOW_COLORS[0]
-        val two = Theme.RAINBOW_COLORS[3]
-        if (j.optString("theme") == "custom") {
-            first("custom_key", RB_KEY)
-            first("custom_text", RB_TEXT)
-            if (on("custom_background")) bgRainbow = true
-        }
-        first("accent_color", RB_ACCENT)
-        if (first("outline_color", RB_OUTLINE)) outlineCol = one
-        if (first("digit_key_color", RB_DIGIT_KEY)) digitKeyCol = one
-        if (first("digit_text_color", RB_DIGIT_TEXT)) digitTextCol = one
-        if (first("digit_outline_color", RB_DIGIT_OUTLINE)) digitOutlineCol = one
-        if (first("neon_color", RB_NEON)) neon = one
-        if (s.keyGlow.not() && first("tap_key_color", RB_PLAIN)) plainTap = one
-        if (first("tap_text_color", RB_TAP_TEXT)) tapTextCol = one
-        if (first("outline_tap_color", RB_TAP_OUTLINE)) outlineTapCol = one
-        if (first("trace_key_color", RB_TRACE_KEY)) passedKeyCol = one
-        if (first("trace_outline_color", RB_TRACE_OUTLINE)) traceOutCol = one
-        if (first("trace_text_color", RB_TRACE_TEXT)) traceTextCol = one
-        if (first("outline_passed_color", RB_DONE_OUTLINE)) outlinePassedCol = one
-        if (first("passed_text_color", RB_DONE_TEXT)) passedTextCol = one
-        if (first("hint_color", RB_HINT)) hintColor = one
-        if (first("tap_hint_color", RB_TAP_HINT)) tapHintCol = one
-        if (first("trace_hint_color", RB_TRACE_HINT)) traceHintCol = one
-        if (first("passed_hint_color", RB_DONE_HINT)) doneHintCol = one
-        if (first("char_outline_color", RB_CHAR_OUTLINE)) charOutlineCol = one
-        if (first("digit_char_outline_color", RB_DIGIT_CHAR_OUTLINE)) digitCharOutlineCol = one
-        first("popup_color", RB_POPUP)
-        first("alts_color", RB_ALTS)
-        first("trail_color", RB_TRAIL)
-        for (i in 0 until 6) first("paint_color${i + 1}", RB_PAINT shl i)
-        if (second("digit_key_color2", RB2_DIGIT_KEY)) digitKeyCol2 = two
-        if (second("digit_text_color2", RB2_DIGIT_TEXT)) digitTextCol2 = two
-        if (second("digit_outline_color2", RB2_DIGIT_OUTLINE)) digitOutlineCol2 = two
-        if (second("tap_text_color2", RB2_TAP_TEXT)) tapTextCol2 = two
-        if (second("outline_tap_color2", RB2_TAP_OUTLINE)) outlineTapCol2 = two
-        if (second("trace_key_color2", RB2_TRACE_KEY)) traceKeyCol2 = two
-        if (second("trace_outline_color2", RB2_TRACE_OUTLINE)) traceOutCol2 = two
-        if (second("trace_text_color2", RB2_TRACE_TEXT)) traceTextCol2 = two
-        if (second("passed_text_color2", RB2_DONE_TEXT)) passedTextCol2 = two
-        if (second("outline_passed_color2", RB2_DONE_OUTLINE)) outlinePassedCol2 = two
-        if (second("glow_color2", RB2_GLOW)) glowCol2 = two
-        if (second("trail_color2", RB2_TRAIL)) trailCol2 = two and 0x00FFFFFF
-        rbMask = m
-        rb2Mask = m2
     }
 
     /** Ma druha barva uspesneho slova duhu? */
@@ -762,8 +701,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var digitCharOutlineCol = 0
     /** Druha barva po stavech: stridani klaves, nebo prechod uvnitr klavesy. */
     internal var restNext = false
-    private var tapNext = false
-    private var swipeGrad = false
+    internal var tapNext = false
+    internal var swipeGrad = false
     internal var doneGrad = false
     private var tapCount = 0
     internal var traceKeyShader: Shader? = null
@@ -817,9 +756,9 @@ class KeyboardView(context: Context) : View(context) {
     internal val lockRect = RectF()
     internal val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     internal var charOutlineCol = 0
-    private var keyWidthDp = 0
+    internal var keyWidthDp = 0
     internal var cutEffect = false
-    private val fontCache = HashMap<String, Typeface>()
+    internal val fontCache = HashMap<String, Typeface>()
     internal var dashedTrail = false
     internal var pixelTrail = false
     internal var trailWidthDp = 4
@@ -835,8 +774,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var traceDraw = false
     internal val drawnPath = Path()
     /** "Kresleni": cara prstu je jeste ziva; po zvednuti od kdy (ms) dobiha jeji vydrz. */
-    private var drawnLive = false
-    private var drawnEndAt = 0L
+    internal var drawnLive = false
+    internal var drawnEndAt = 0L
     internal val drawnPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -868,14 +807,14 @@ class KeyboardView(context: Context) : View(context) {
     internal var drawShadow = true
     internal var drawHints = true
     internal var drawTrailEnabled = true
-    private var showPreview = true
+    internal var showPreview = true
     internal var keyRadius = 10f * density
     internal val shadowOffset = 1.5f * density
     internal var fontScale = 1f
-    private var gapDp = 5
-    private var rowGapDp = 8
-    private var showDivider = true
-    private var textPercent = 100
+    internal var gapDp = 5
+    internal var rowGapDp = 8
+    internal var showDivider = true
+    internal var textPercent = 100
     internal var glowFillStyle = false
     internal var glitchEffect = false
     internal var ghostEffect = false
@@ -883,7 +822,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var plasmaEffect = false
     internal var plasma: PlasmaFx? = null
     /** Shadery Neon (zare) a Vybuch (jiskry a kusy); vytvori se jednou, selze-li preklad, efekt se tise nekresli. */
-    private var glowFx: GlowFx? = null
+    internal var glowFx: GlowFx? = null
     internal var popFx: PopFx? = null
     internal var orbitFx: OrbitFx? = null
     internal var ghostFx: GhostFx? = null
@@ -911,7 +850,7 @@ class KeyboardView(context: Context) : View(context) {
     internal val paintAt = LongArray(PAINT_SLOTS)
     internal val paintHold = IntArray(PAINT_SLOTS)
     internal var paintNext = 0
-    private var effectSig = ""
+    internal var effectSig = ""
     internal var paintUndoSlot = -1
     private var paintUndoSrc = 0
     private var paintUndoIdx = -1
@@ -921,14 +860,14 @@ class KeyboardView(context: Context) : View(context) {
     // Barva znaku uspesneho slova (animace po tahu) a po klepnuti (0 = automaticky / vypnuto).
     internal var passedTextCol = 0
     internal var tapTextCol = 0
-    private val wake = Runnable { invalidate() }
+    internal val wake = Runnable { invalidate() }
     // Barvy cislic, druha barva klaves a pozadi (0 = vypnuto / automaticky); shadery se stavi jen pri zmene.
     internal var digitTextCol = 0
     internal var digitKeyCol = 0
     internal var keyCol2 = 0
-    private var bgCol2 = 0
+    internal var bgCol2 = 0
     internal var keyRainbow = false
-    private var bgRainbow = false
+    internal var bgRainbow = false
     internal var textRainbow = false
     // Druha barva efektu po klepnuti (0 = vypnuto) a prepinac stridani; barva se vybira pri klepnuti, ne v onDraw.
     internal var neon2 = 0
@@ -938,10 +877,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var outlineCol = 0
     internal var outlineCol2 = 0
     internal var outlineRainbow = false
-    private var digitOutlineRainbow = false
+    internal var digitOutlineRainbow = false
     internal var outlineTapCol = 0
-    private var outlineTapCol2 = 0
-    private var tapTextCol2 = 0
+    internal var outlineTapCol2 = 0
+    internal var tapTextCol2 = 0
     internal var specialOutline = false
     internal var keyFill = false
     /** Ma prave kreslena klavesa vypln (obecna barva klaves, u cislic i jejich vlastni). */
@@ -983,13 +922,13 @@ class KeyboardView(context: Context) : View(context) {
     internal var shiftScale = 0.75f
     internal var shiftNeedsFrame = false
     // Zacatek prechodu druhe barvy: 0 shora, 1 zdola, 2 zleva, 3 zprava (pozadi, klavesy, cisla, znaky, obrysy).
-    private var bgDir = 0
+    internal var bgDir = 0
     internal var keyDir = 0
-    private var digitKeyDir = 0
-    private var textDir = 0
-    private var digitTextDir = 0
-    private var outlineDir = 0
-    private var bgShader: LinearGradient? = null
+    internal var digitKeyDir = 0
+    internal var textDir = 0
+    internal var digitTextDir = 0
+    internal var outlineDir = 0
+    internal var bgShader: LinearGradient? = null
     // Prekryti stisku / neonu / zare pres prechod klavesy: barva a pruhlednost slozena z kroku `tint`.
     internal var gradKey = false
     internal var ovA = 0f
@@ -1007,15 +946,15 @@ class KeyboardView(context: Context) : View(context) {
     internal var padY = 4f * density
     internal var labelSize = 1f
     // Prvni radek je rada cislic: pod ni se kresli deliciska.
-    private var numberRow = false
+    internal var numberRow = false
     // Poloha male napovedy: x 0 = vlevo .. 1 = vpravo, y 0 = nahore .. 1 = dole.
     internal var hintX = 1f
     internal var hintY = 0f
-    private var hintOverride = false
+    internal var hintOverride = false
     // Poloha hlavniho znaku na klavese: 0..1, 0,5 = uprostred.
     internal var labelX = 0.5f
     internal var labelY = 0.5f
-    private var labelOverride = false
+    internal var labelOverride = false
 
     // Rezim nastavovani napovedy: ukazuje napovedy i kdyz jsou vypnute, klavesy bez napovedy ztlumi.
     private var anyHint = false
@@ -1080,19 +1019,13 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /** Pocita se pri zmene klaves / rezimu, ne v onDraw. */
-    private fun updateHintInfo() {
+    internal fun updateHintInfo() {
         anyHint = false
         hintSample = null
         for (k in keys) if (k.hint.isNotEmpty() && k.holdMacro == null) anyHint = true
         if (hintFocus && !anyHint) hintSample = keys.firstOrNull { it.kind == KIND_CHAR }
     }
 
-    private fun loadKeyFont(name: String, weight: Int): Typeface {
-        if (name == "system" || name.isBlank()) return weightFace(weight)
-        val file = KeyFonts.file(context.assets, name, weight)
-        fontCache[file]?.let { return it }
-        return try { Typeface.createFromAsset(context.assets, "fonts/$file").also { fontCache[file] = it } } catch (_: Throwable) { weightFace(weight) }
-    }
     /** Sila barvy otaceneho pismene: pri otaceni zpet plynule mizi do vychozi barvy. */
     internal fun flipStrength(k: Key, now: Long): Float {
         val up = abs(k.flipTarget) / 10f * 30L
@@ -1119,356 +1052,12 @@ class KeyboardView(context: Context) : View(context) {
         }
     }
 
-    /** Kod smeru prechodu: 0 shora, 1 zdola, 2 zleva, 3 zprava. */
-    private fun gradDirCode(v: String): Int = when (v) {
-        "bottom" -> 1
-        "left" -> 2
-        "right" -> 3
-        else -> 0
-    }
-
-    /**
-     * Prechod vystredeny na nulu (platno se pri kresleni posune na stred klavesy / znaku): prvni barva je tam, odkud
-     * prechod zacina (`dir`: 0 shora, 1 zdola, 2 zleva, 3 zprava), `hw` / `hh` jsou pulrozmery.
-     */
-    private fun gradShader(c1: Int, c2: Int, rainbow: Boolean, dir: Int, hw: Float, hh: Float): LinearGradient {
-        val x0 = when (dir) { 2 -> -hw; 3 -> hw; else -> 0f }
-        val x1 = when (dir) { 2 -> hw; 3 -> -hw; else -> 0f }
-        val y0 = when (dir) { 0 -> -hh; 1 -> hh; else -> 0f }
-        val y1 = when (dir) { 0 -> hh; 1 -> -hh; else -> 0f }
-        return if (rainbow) LinearGradient(x0, y0, x1, y1, Theme.rainbowFrom(c1), null, Shader.TileMode.CLAMP)
-        else LinearGradient(x0, y0, x1, y1, c1, c2, Shader.TileMode.CLAMP)
-    }
-
     /** Barva pismene pri otoceni po uspesnem tahu: barva pismen po tahu (a druha barva se s ni strida po pismenech). */
     internal fun flipColor(k: Key): Int = when {
         glowRainbow -> rainbow(k.flipMix)
         glowCol2 != 0 && doneGrad -> if (glow2Rainbow) rainbow(k.flipMix) else mixArgb(glowColor, glowCol2, k.flipMix)
         glowCol2 != 0 -> if (k.flipIdx % 2 == 0) glowColor else glowCol2
         else -> glowColor
-    }
-
-    /**
-     * Systemove pismo dane tloustky (100-900): pojmenovane rodiny (thin, light, regular, medium, bold, black); mezi nimi
-     * se tlustsi pismo dokresluje tahem (`weightExtra`), takze se meni i na pristrojich s malo tloustkami.
-     */
-    private fun weightFace(weight: Int): Typeface {
-        val family = when {
-            weight <= 150 -> "sans-serif-thin"
-            weight <= 350 -> "sans-serif-light"
-            weight <= 450 -> "sans-serif"
-            weight <= 550 -> "sans-serif-medium"
-            weight <= 750 -> "sans-serif"
-            else -> "sans-serif-black"
-        }
-        return Typeface.create(family, if (weight in 551..750) Typeface.BOLD else Typeface.NORMAL)
-    }
-
-    /** Dokresleni tahem (podil velikosti znaku) pro tloustky nad 500. */
-    private fun weightExtra(weight: Int): Float = if (weight <= 500) 0f else (weight - 500) / 400f * 0.05f
-
-    private fun applyAppearance() {
-        prepareMenuMasks()
-        val s = look ?: RustBridge.settings
-        animate = s.animations
-        drawShadow = s.keyShadow
-        drawHints = s.keyHints
-        drawTrailEnabled = s.swipeTrail
-        trailCol = trailRgb(s.trailColor)
-        if (trailCol == 0) trailCol = theme.accent and 0x00FFFFFF
-        textCol2 = Theme.parse(s.textColor2, 0)
-        textRainbow = s.textColor2 == Theme.RAINBOW
-        glowEnabled = s.swipeGlow
-        neonEnabled = s.keyGlow
-        showPreview = s.keyPopup
-        keyRadius = s.keyRadiusDp * density
-        gapDp = s.keyGapDp
-        rowGapDp = s.rowGapDp
-        showDivider = s.numberDivider
-        textPercent = s.keyTextPercent
-        glowFillStyle = s.glowStyle == "paint"
-        glowFlyStyle = s.glowStyle == "ghost"
-        flyPosX = s.wordX
-        flyPosY = s.wordY
-        glitchEffect = s.tapEffect == "glitch"
-        ghostEffect = s.tapEffect == "ghost"
-        cutEffect = s.tapEffect == "cut"
-        orbitEffect = s.tapEffect == "orbit"
-        // Plazma je shader (Android 13+); na starsim systemu nebo kdyz se shader nepodari prelozit se chova jako Neon.
-        plasmaEffect = s.tapEffect == "plasma"
-        if (plasmaEffect && plasma == null) plasma = makePlasma()
-        if (plasma == null) plasmaEffect = false
-        if (glowFx == null) glowFx = try { GlowFx() } catch (_: Throwable) { null }
-        if (popFx == null) popFx = try { PopFx() } catch (_: Throwable) { null }
-        if (orbitFx == null) orbitFx = try { OrbitFx() } catch (_: Throwable) { null }
-        if (ghostFx == null) ghostFx = try { GhostFx() } catch (_: Throwable) { null }
-        if (paintFx == null) paintFx = try { PaintFx() } catch (_: Throwable) { null }
-        if (ringFx == null) ringFx = try { RingFx() } catch (_: Throwable) { null }
-        if (burstFx == null) burstFx = try { BurstFx() } catch (_: Throwable) { null }
-        if (fillFx == null) fillFx = try { FillFx() } catch (_: Throwable) { null }
-        popEffect = s.tapEffect == "pop"
-        glowFlipStyle = s.glowStyle == "flip"
-        bgDir = gradDirCode(s.bgGradDir)
-        keyDir = gradDirCode(s.keyGradDir)
-        digitKeyDir = gradDirCode(s.digitKeyGradDir)
-        textDir = gradDirCode(s.textGradDir)
-        digitTextDir = gradDirCode(s.digitTextGradDir)
-        outlineDir = gradDirCode(s.outlineGradDir)
-        charOutlineOn = s.charOutline
-        digitCharOutlineOn = s.digitCharOutline
-        digitCharOutlineCol = Theme.parse(s.digitCharOutlineColor, 0)
-        restNext = s.color2Rest == "next"
-        tapNext = s.color2Tap == "next"
-        swipeGrad = s.color2Swipe == "grad"
-        doneGrad = s.color2Done == "grad"
-        applyTrailMotion(s.trailExtra, s.trailLift)
-        charOutlineCol = Theme.parse(s.charOutlineColor, 0)
-        keyWidthDp = s.keyWidthDp
-        dashedTrail = s.trailStyle == "dashed"
-        pixelTrail = s.trailStyle == "pixel"
-        trailWidthDp = s.trailWidthDp
-        wavyTrail = s.trailStyle == "wavy"
-        trailLength = s.trailLengthPercent / 100f
-        traceOn = s.trailExtra != "off"
-        traceDraw = s.trailExtra == "draw"
-        if (!traceDraw) { drawnLive = false; drawnEndAt = 0L }
-        drawnPaint.color = Theme.parse(s.traceKeyColor, 0).let { if (it == 0) theme.accent else it }
-        drawnPaint.strokeWidth = (1.5f + s.trailWidthDp * 1.1f) * density
-        if (sampleOnly != 0) applySampleOnly()
-        fireTrail = s.trailStyle == "fire"
-        paintEffect = s.tapEffect == "paint" && s.keyGlow
-        val sig = s.tapEffect + s.keyGlow
-        if (sig != effectSig) {
-            effectSig = sig
-            java.util.Arrays.fill(paintIdx, -1)
-            paintNext = 0
-            paintUndoSlot = -1
-        }
-        // passedTextCol = znak uspesneho slova, ne znak pri pruchodu (ten je traceTextCol).
-        passedTextCol = Theme.parse(s.passedTextColor, 0)
-        val cf = loadKeyFont(s.keyFont, s.labelWeight)
-        labelFace = cf
-        digitFace = loadKeyFont(s.keyFont, s.digitWeight)
-        // Rodina pisem ma pro tloustku vlastni rezy, nic se nedokresluje.
-        val realWeights = KeyFonts.isFamily(context.assets, s.keyFont)
-        labelExtra = if (realWeights) 0f else weightExtra(s.labelWeight)
-        digitExtra = if (realWeights) 0f else weightExtra(s.digitWeight)
-        // Barva stopy je samostatna (barva cary klavesy neobarvuje); prazdna = akcent.
-         passedKeyCol = Theme.parse(s.traceKeyColor, 0)
-        traceOutCol = Theme.parse(s.traceOutlineColor, 0)
-        traceOutCol2 = Theme.parse(s.traceOutlineColor2, 0)
-        traceKeyCol2 = Theme.parse(s.traceKeyColor2, 0)
-        traceTextCol = Theme.parse(s.traceTextColor, 0)
-        traceTextCol2 = Theme.parse(s.traceTextColor2, 0)
-        passedTextCol2 = Theme.parse(s.passedTextColor2, 0)
-        outlinePassedCol2 = Theme.parse(s.outlinePassedColor2, 0)
-        hintFace = cf // napoveda ma stejne pismo jako znaky
-        tapTextCol = Theme.parse(s.tapTextColor, 0)
-        paintCols[0] = Theme.parse(s.paintColor1, 0xFF0080FF.toInt())
-        paintCols[1] = Theme.parse(s.paintColor2, 0xFFFF5100.toInt())
-        paintCols[2] = Theme.parse(s.paintColor3, 0xFF6A02E8.toInt())
-        paintCols[3] = Theme.parse(s.paintColor4, 0xFF22C55E.toInt())
-        paintCols[4] = Theme.parse(s.paintColor5, 0xFFFFD60A.toInt())
-        paintCols[5] = Theme.parse(s.paintColor6, 0xFFEC4899.toInt())
-        paintCount = if (s.paintMore) 6 else 3
-        digitTextCol = Theme.parse(s.digitTextColor, 0)
-        digitKeyCol = Theme.parse(s.digitKeyColor, 0)
-        digitKeyCol2 = Theme.parse(s.digitKeyColor2, 0)
-        digitTextCol2 = Theme.parse(s.digitTextColor2, 0)
-        keyCol2 = Theme.parse(s.keyColor2, 0)
-        bgCol2 = Theme.parse(s.backgroundColor2, 0)
-        keyRainbow = s.keyColor2 == Theme.RAINBOW
-        bgRainbow = s.backgroundColor2 == Theme.RAINBOW
-        hintScale = s.hintPercent / 100f
-        val hc = Theme.parse(s.hintColor, 0)
-        hintColor = if (s.hintColor.isEmpty() || hc == 0) theme.hint else hc
-        tapHintCol = Theme.parse(s.tapHintColor, 0)
-        traceHintCol = Theme.parse(s.traceHintColor, 0)
-        doneHintCol = Theme.parse(s.passedHintColor, 0)
-        fontScale = resources.configuration.fontScale
-        if (!hintOverride) {
-            hintX = s.keyHintX
-            hintY = s.keyHintY
-        }
-        if (!labelOverride) {
-            labelX = s.keyLabelX
-            labelY = s.keyLabelY
-        }
-        neon = Theme.parse(s.neonColor, 0xFF0080FF.toInt())
-        neonText = textOn(neon)
-        neon2 = Theme.parse(s.neonColor2, 0)
-        neon2Rainbow = s.neonColor2 == Theme.RAINBOW
-        // Bez efektu plati vlastni barva klavesy; druha barva funguje i bez ni (nenapadny zaklad).
-        plainTap = if (s.keyGlow) 0 else Theme.parse(s.tapKeyColor, 0)
-        if (!s.keyGlow && plainTap == 0 && (neon2 != 0 || neon2Rainbow)) plainTap = Theme.blend(theme.background, theme.text, 0.2f)
-        outlineCol = Theme.parse(s.outlineColor, 0)
-        outlineCol2 = Theme.parse(s.outlineColor2, 0)
-        outlineRainbow = s.outlineColor2 == Theme.RAINBOW
-        digitOutlineCol = Theme.parse(s.digitOutlineColor, 0)
-        digitOutlineCol2 = Theme.parse(s.digitOutlineColor2, 0)
-        digitOutlineRainbow = s.digitOutlineColor2 == Theme.RAINBOW
-        outlineTapCol = Theme.parse(s.outlineTapColor, 0)
-        outlineTapCol2 = Theme.parse(s.outlineTapColor2, 0)
-        tapTextCol2 = Theme.parse(s.tapTextColor2, 0)
-        specialOutline = s.specialOutline
-        keyFill = s.keyFill
-        glowCol2 = Theme.parse(s.glowColor2, 0)
-        trailCol2 = trailRgb(s.trailColor2)
-        outlinePassedCol = Theme.parse(s.outlinePassedColor, 0)
-        outlineW = s.outlineWidthDp * density
-        readRainbow(s)
-        fillMissingFirstColors()
-         outlineOn = outlineCol != 0 || digitOutlineCol != 0 || outlineTapCol != 0 || outlinePassedCol != 0 || outlinePassedCol2 != 0 || traceOutCol != 0 || traceOutCol2 != 0 || specialOutline
-        glowRainbow = s.glowColor == Theme.RAINBOW
-        glowColor = if (glowRainbow) Theme.RAINBOW_COLORS[0] else Theme.parse(s.glowColor, 0xFF0080FF.toInt())
-        glowText = textOn(glowColor)
-        // Prazdna barva = automaticka (podle motivu), jinak vlastni barva s automatickym kontrastem textu.
-        val pc = Theme.parse(s.popupColor, 0)
-        if (s.popupColor.isEmpty() || pc == 0) {
-            popupFill = Theme.autoPopup(theme.key)
-            popupFg = textOn(popupFill)
-        } else {
-            popupFill = pc
-            popupFg = textOn(pc)
-        }
-        val ac = Theme.parse(s.altsColor, 0)
-        if (s.altsColor.isEmpty() || ac == 0) {
-            altsFill = Theme.autoPopup(theme.key)
-            altsFg = textOn(altsFill)
-        } else {
-            altsFill = ac
-            altsFg = textOn(ac)
-        }
-        // Zvyrazneni vybrane polozky: accent; kdyz je moc blizko barve listy, kontrastni (barva textu listy).
-        if (colorDistance(altsFill, theme.accent) < 90f) {
-            altsSelFill = altsFg
-            altsSelFg = altsFill
-        } else {
-            altsSelFill = theme.accent
-            altsSelFg = theme.onAccent
-        }
-        baseKey = theme.key
-        baseText = theme.text
-        keyAccent = theme.accent
-        updateMetrics()
-    }
-
-    /** Vypne casti tahu, ktere ukazka zrovna nepredvadi. */
-    private fun applySampleOnly() {
-        if (sampleOnly != ONLY_TAIL) drawTrailEnabled = false
-        if (sampleOnly != ONLY_TRACE) {
-            traceOn = false
-            trailMotion = MOTION_NONE
-        }
-        if (sampleOnly != ONLY_WORD) glowEnabled = false
-    }
-
-    /**
-     * Druha barva funguje i bez prvni: misto chybejici prvni se doplni nenapadny zaklad (stejne jako u barvy
-     * klaves cislic), takze vysledek je jen o neco slabsi.
-     */
-    private fun fillMissingFirstColors() {
-        val soft = Theme.blend(theme.background, theme.text, 0.2f)
-        // Obrys cislic drive nez obecny obrys: bez vlastniho si ho bere z obecneho, jen kdyz ten je zadany.
-        if (digitOutlineCol == 0 && outlineCol == 0 && (digitOutlineCol2 != 0 || digitOutlineRainbow)) digitOutlineCol = soft
-        if (outlineCol == 0 && (outlineCol2 != 0 || outlineRainbow)) outlineCol = soft
-        if (outlineTapCol == 0 && outlineTapCol2 != 0) outlineTapCol = soft
-        if (traceOutCol == 0 && traceOutCol2 != 0) traceOutCol = soft
-        if (outlinePassedCol == 0 && outlinePassedCol2 != 0) outlinePassedCol = soft
-        if (tapTextCol == 0 && tapTextCol2 != 0) tapTextCol = theme.text
-        if (traceTextCol == 0 && traceTextCol2 != 0) traceTextCol = theme.text
-        if (passedTextCol == 0 && passedTextCol2 != 0) passedTextCol = theme.text
-        if (passedKeyCol == 0 && traceKeyCol2 != 0) passedKeyCol = Theme.blend(theme.key, theme.accent, 0.55f)
-    }
-
-    /** Barva cary jako RGB; 0 = nenastavena. Cista cerna se proto vraci jako 1 (okem stejna). */
-    private fun trailRgb(hex: String): Int {
-        val color = Theme.parse(hex, 0)
-        if (color == 0) return 0
-        return max(1, color and 0x00FFFFFF)
-    }
-
-    /** Vzdalenost dvou barev v RGB (0..441). */
-    private fun colorDistance(a: Int, b: Int): Float {
-        val dr = (Color.red(a) - Color.red(b)).toFloat()
-        val dg = (Color.green(a) - Color.green(b)).toFloat()
-        val db = (Color.blue(a) - Color.blue(b)).toFloat()
-        return sqrt(dr * dr + dg * dg + db * db)
-    }
-
-    /**
-     * Mezery mezi klavesami a velikost znaku. Vodorovna mezera = key_gap_dp, svisla = row_gap_dp.
-     * Velikost znaku (key_text_percent) a napovedy (hint_percent) nezavisi na rozmerech klaves: meni se jen tim jednim nastavenim.
-     */
-    private fun updateMetrics() {
-        padX = gapDp * 0.5f * density
-        padY = rowGapDp * 0.5f * density
-        if (rowH > 1f) padY = min(padY, rowH * 0.3f)
-        val effUnitW = if (keyWidthDp > 0) min(keyWidthDp * density, unitW) else unitW
-        labelSize = LABEL_BASE_DP * density * textPercent / 100f
-        // Prechod klavesy je vystredeny na stred klavesy (onDraw posune platno), pozadi pokryva cely pohled.
-        // Prechody jsou vystredene na nulu; kresleni posune platno na stred klavesy (zadna matice, zadny novy shader pri kresleni).
-        val kw = max(1f, effUnitW - 2f * padX) / 2f
-        val kh = max(1f, rowH - 2f * padY) / 2f
-        val tw = max(1f, labelSize * 0.45f)
-        val th = max(1f, labelSize * 0.4f)
-        keyShader = when {
-            keyRainbow -> gradShader(theme.key, 0, true, keyDir, kw, kh)
-            keyCol2 != 0 && !restNext -> gradShader(theme.key, keyCol2, false, keyDir, kw, kh)
-            else -> null
-        }
-        outlineShader = when {
-            outlineCol == 0 -> null
-            outlineRainbow -> gradShader(outlineCol, 0, true, outlineDir, kw, kh)
-            outlineCol2 != 0 && !restNext -> gradShader(outlineCol, outlineCol2, false, outlineDir, kw, kh)
-            else -> null
-        }
-        val digitOutBase = if (digitOutlineCol != 0) digitOutlineCol else outlineCol
-        digitOutlineShader = when {
-            digitOutBase == 0 -> null
-            digitOutlineRainbow -> gradShader(digitOutBase, 0, true, outlineDir, kw, kh)
-            digitOutlineCol2 != 0 && !restNext -> gradShader(digitOutBase, digitOutlineCol2, false, outlineDir, kw, kh)
-            else -> null
-        }
-        textShader = when {
-            labelSize <= 0f -> null
-            textRainbow -> gradShader(theme.text, 0, true, textDir, tw, th)
-            textCol2 != 0 && !restNext -> gradShader(theme.text, textCol2, false, textDir, tw, th)
-            else -> null
-        }
-        digitKeyShader = if (digitKeyCol2 != 0 && !restNext) gradShader(if (digitKeyCol != 0) digitKeyCol else theme.key, digitKeyCol2, rb2Mask and RB2_DIGIT_KEY != 0L, digitKeyDir, kw, kh) else null
-        digitTextShader = if (digitTextCol2 != 0 && !restNext && labelSize > 0f) gradShader(if (digitTextCol != 0) digitTextCol else theme.text, digitTextCol2, rb2Mask and RB2_DIGIT_TEXT != 0L, digitTextDir, tw, th) else null
-        // Druhe barvy po klepnuti a neonu: prechod uvnitr jedne klavesy (shora dolu).
-        tapTextShader = if (tapTextCol2 != 0 && !tapNext && labelSize > 0f) gradShader(if (tapTextCol != 0) tapTextCol else theme.text, tapTextCol2, rb2Mask and RB2_TAP_TEXT != 0L, 0, tw, th) else null
-        tapOutShader = if (outlineTapCol2 != 0 && !tapNext) gradShader(if (outlineTapCol != 0) outlineTapCol else theme.accent, outlineTapCol2, rb2Mask and RB2_TAP_OUTLINE != 0L, 0, kw, kh) else null
-        val plainNeon = !(paintEffect || glitchEffect || ghostEffect || orbitEffect || popEffect || plasmaEffect || cutEffect)
-        neonShader = when {
-            neon2 == 0 || neon2Rainbow || tapNext -> null
-            !neonEnabled -> if (plainTap != 0) gradShader(plainTap, neon2, false, 0, kw, kh) else null
-            plainNeon -> gradShader(neon, neon2, false, 0, kw, kh)
-            else -> null
-        }
-        // Prechod pri tahu a po uspesnem tahu: jen kdyz jsou zadane obe barvy daneho prvku.
-        traceKeyShader = if (swipeGrad && passedKeyCol != 0 && traceKeyCol2 != 0) gradShader(passedKeyCol, traceKeyCol2, rb2Mask and RB2_TRACE_KEY != 0L, keyDir, kw, kh) else null
-        traceOutShader = if (swipeGrad && traceOutCol != 0 && traceOutCol2 != 0) gradShader(traceOutCol, traceOutCol2, rb2Mask and RB2_TRACE_OUTLINE != 0L, outlineDir, kw, kh) else null
-        traceTextShader = if (swipeGrad && traceTextCol != 0 && traceTextCol2 != 0 && labelSize > 0f) gradShader(traceTextCol, traceTextCol2, rb2Mask and RB2_TRACE_TEXT != 0L, textDir, tw, th) else null
-        doneKeyShader = if (doneGrad && !glowRainbow && glowCol2 != 0) gradShader(glowColor, glowCol2, rb2Mask and RB2_GLOW != 0L, keyDir, kw, kh) else null
-        doneOutShader = if (doneGrad && outlinePassedCol != 0 && outlinePassedCol2 != 0) gradShader(outlinePassedCol, outlinePassedCol2, rb2Mask and RB2_DONE_OUTLINE != 0L, outlineDir, kw, kh) else null
-        doneTextShader = if (doneGrad && passedTextCol != 0 && passedTextCol2 != 0 && labelSize > 0f) gradShader(passedTextCol, passedTextCol2, rb2Mask and RB2_DONE_TEXT != 0L, textDir, tw, th) else null
-        // Prechod uvnitr klavesy jen u obvodu; ostatni efekty druhou barvu strida / losuje (nextNeon).
-        drawnRainbow = if (rbMask and RB_TRACE_KEY != 0L) LinearGradient(0f, 0f, max(1f, width.toFloat()), 0f, Theme.RAINBOW_COLORS, null, Shader.TileMode.CLAMP) else null
-        val bw = width.toFloat()
-        val bh = height.toFloat()
-        val bx0 = if (bgDir == 3) bw else 0f
-        val bx1 = if (bgDir == 2) bw else if (bgDir == 3) 0f else 0f
-        val by0 = if (bgDir == 1) bh else 0f
-        val by1 = if (bgDir == 0) bh else if (bgDir == 1) 0f else 0f
-        bgShader = when {
-            width <= 0 || height <= 0 -> null
-            bgRainbow -> LinearGradient(bx0, by0, bx1, by1, Theme.rainbowFrom(theme.background), null, Shader.TileMode.CLAMP)
-            bgCol2 != 0 -> LinearGradient(bx0, by0, bx1, by1, theme.background, bgCol2, Shader.TileMode.CLAMP)
-            else -> null
-        }
     }
 
     /** Smisi barvu `x` v mire `t` do aktualni barvy klavesy; u prechodu navic sklada prekryti (ovA, ovR..B). */
@@ -1512,7 +1101,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /** Druha barva k `first` (barva efektu <-> druha barva); u duhy nahodny odstin. */
-    private fun makePlasma(): PlasmaFx? = try {
+    internal fun makePlasma(): PlasmaFx? = try {
         PlasmaFx()
     } catch (_: Throwable) {
         null
@@ -1560,21 +1149,6 @@ class KeyboardView(context: Context) : View(context) {
     internal var gearMask: Bitmap? = null
     internal val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
-    private fun prepareMenuMasks() {
-        if (clipMask != null && gearMask != null) return
-        val size = (48f * density * 0.2f * 2.8f * 1.2f).toInt().coerceAtLeast(16)
-        clipMask = clipMask ?: maskOf(R.drawable.ic_bar_schranka, size)
-        gearMask = gearMask ?: maskOf(R.drawable.ic_menu_nastaveni, size)
-    }
-
-    private fun maskOf(id: Int, size: Int): Bitmap? = try {
-        var b = BitmapFactory.decodeResource(resources, id)
-        while (b.width / 2 >= size) b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
-        if (b.width != size) b = Bitmap.createScaledBitmap(b, size, size, true)
-        b.extractAlpha()
-    } catch (_: Throwable) {
-        null
-    }
     internal var menuItems: List<String> = emptyList()
     internal var menuIcons: IntArray = IntArray(0)
     internal var menuKind = MENU_KIND_QUICK
@@ -1764,7 +1338,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var eraseRefused = false
     /** Barva a sila linky uvnitr natazene klavesy (LOOK_*). */
     internal var eraseLook = LOOK_NONE
-    private var eraseStrength = 0f
+    internal var eraseStrength = 0f
 
     /** Ukazka: natazena klavesa mazani bez skutecneho dotyku. */
     private var demoErase = false
@@ -1864,7 +1438,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /** Podoba naposledy nactenych klaves nahledu (viz reloadLayoutInner). */
-    private var layoutShape: String? = null
+    internal var layoutShape: String? = null
 
     /** Nacte geometrii klaves z Rustu pro aktualni velikost a rezim. */
     fun reloadLayout() {
@@ -1872,195 +1446,6 @@ class KeyboardView(context: Context) : View(context) {
         Perf.count("reloadLayout")
         reloadLayoutInner()
         Perf.end("reloadLayout", t0)
-    }
-
-    private fun reloadLayoutInner() {
-        applyAppearance()
-        RustBridge.settings.json.optJSONArray("row_locks").let { a -> for (i in 0 until 5) rowLocked[i] = a?.optBoolean(i, false) ?: false }
-        if (width <= 0 || height <= 0) return
-        // Nahled: kdyz se meni jen vzhled (barvy, obrysy, pismo...) a klavesy zustavaji na mistech, rozehrana
-        // ukazka bezi dal; jinak by ji kazda zmena barvy pri vyberu zastavila v pulce.
-        var layoutJson: String? = null
-        if (preview && !rowEditMode) {
-            val t = sampleKey
-            if (sampleRow.isEmpty() && t == null) {
-                layoutJson = try {
-                    RustBridge.layout(width, height, mode, !previewTouch, null)
-                } catch (_: Throwable) {
-                    null
-                }
-            }
-            val key = if (t == null) "" else "${t.w},${t.h},${t.vw},${t.vx - t.x},${t.label},${t.alts},$sampleMargin"
-            val shape = "$width,$height,$mode,$previewTouch,$keyWidthDp,$sampleRow,$key,$layoutJson"
-            if (shape == layoutShape && keys.isNotEmpty()) {
-                resolveMacros()
-                applyLocks()
-                updateMetrics()
-                updateHintInfo()
-                invalidate()
-                return
-            }
-            layoutShape = shape
-        } else {
-            layoutShape = null
-        }
-        // Zmena velikosti dvema prsty prestavuje klavesy behem gesta: to se zrusit nesmi.
-        if (!pinching) cancelTouch()
-        previewKey = null
-        trailCount = 0
-        glowCount = 0
-        flyCount = 0
-        clearGlitch()
-        popupKey = null
-        altsDemo = false
-        handler.removeCallbacksAndMessages(demoToken)
-        // Zruseny snimek ukazky s bodem uz nepobezi: bez tohoto by fingerRunning zustal true a ukazka se nikdy znovu nespustila.
-        fingerRunning = false
-        fingerShown = false
-        fingerHeld = false
-        closeMenu()
-        if (sampleRow.isNotEmpty()) {
-            loadSampleRow()
-            return
-        }
-        if (sampleKey != null) {
-            loadSampleKey()
-            return
-        }
-        val parsed = ArrayList<Key>(48)
-        numberRow = false
-        try {
-            // Zkusebni rezim nahledu registruje geometrii pro swipe (preview = false -> Rust si ji zapamatuje).
-            val root = JSONObject(layoutJson ?: RustBridge.layout(width, height, mode, preview && !previewTouch, if (rowEditMode) editOffsets else null))
-            numberRow = root.optBoolean("number_row", false)
-            root.optJSONArray("row_offsets")?.let { a ->
-                // Bez rady cislic vraci Rust jen 4 posuny: paty slot si drzi svou hodnotu.
-                val kept = (if (rowEditMode) editOffsets else null) ?: RustBridge.settings.rowOffsets
-                for (i in 0 until 5) effOffsets[i] = if (i < a.length()) a.optDouble(i, 0.0).toFloat() else kept.getOrElse(i) { 0f }
-            }
-            val arr = root.getJSONArray("keys")
-            val rows = max(1, root.optInt("rows", 5))
-            unitW = width / 10f
-            rowH = height / rows.toFloat()
-            for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                parsed.add(
-                    Key(
-                        o.getDouble("x").toFloat(), o.getDouble("y").toFloat(),
-                        o.getDouble("w").toFloat(), o.getDouble("h").toFloat(),
-                        o.getDouble("vx").toFloat(), o.getDouble("vw").toFloat(),
-                        o.getInt("code"), o.getInt("kind"),
-                        o.getString("label"), o.getString("alts"), o.getString("desc"),
-                        o.optInt("src", o.getInt("code")),
-                    )
-                )
-            }
-        } catch (_: Throwable) {
-            // Jadro neni k dispozici: klavesnice zustane prazdna, ale nespadne.
-        }
-        val adjusted = if (keyWidthDp > 0 && parsed.isNotEmpty()) {
-            val unit = width / 10f; val fixed = min(keyWidthDp * density, unit)
-            parsed.map { k -> val units = if (unit > 0f) k.vw / unit else 1f; val newVw = fixed * units.coerceIn(1f, 5f); val centre = k.vx + k.vw / 2f; val newVx = (centre - newVw / 2f).coerceIn(k.x, maxOf(k.x, k.x + k.w - newVw)); Key(k.x, k.y, k.w, k.h, newVx, newVw, k.code, k.kind, k.label, k.alts, k.desc, k.src) }
-        } else parsed
-        keys = adjusted
-        // Horni okraje radku (od nejvyssiho) pro ovladaci sipky upravy radku.
-        rowCount = 0
-        for (k in adjusted) {
-            var known = false
-            for (i in 0 until rowCount) if (abs(rowTops[i] - k.y) < 1f) known = true
-            if (!known && rowCount < 5) rowTops[rowCount++] = k.y
-        }
-        java.util.Arrays.sort(rowTops, 0, rowCount)
-        val gap = if (rowCount > 0) max(0f, rowTops[0]).toInt() else 0
-        if (gap != lastGap) {
-            lastGap = gap
-            onTopGap?.let { cb -> post { cb(gap) } }
-        }
-        resolveMacros()
-        applyLocks()
-        var inRow = 0
-        var rowY = -1f
-        for (k in keys) {
-            if (k.y != rowY) {
-                rowY = k.y
-                inRow = 0
-            }
-            k.odd = inRow % 2 == 1
-            inRow++
-        }
-        if (glowSide.size != parsed.size) glowSide = IntArray(parsed.size) { -1 }
-        updateMetrics()
-        updateHintInfo()
-        invalidate()
-    }
-
-    /** Jedna rada klaves pres celou sirku, uprostred vysky (pohled je vysoky jako dve klavesy); bez maker a napoved. */
-    private fun loadSampleRow() {
-        numberRow = false
-        unitW = width / sampleRow.length.toFloat()
-        rowH = height / 2f
-        keys = sampleRow.mapIndexed { i, c ->
-            Key(i * unitW, rowH / 2f, unitW, rowH, i * unitW, unitW, c.lowercaseChar().code, KIND_CHAR, c.uppercase(), "", c.toString())
-        }
-        rowCount = 1
-        rowTops[0] = rowH / 2f
-        for ((i, k) in keys.withIndex()) {
-            k.odd = i % 2 == 1
-            k.paintId = -2 - i
-        }
-        if (glowSide.size != keys.size) glowSide = IntArray(keys.size) { -1 }
-        updateMetrics()
-        updateHintInfo()
-        invalidate()
-    }
-
-    private fun loadSampleKey() {
-        val t = sampleKey ?: return
-        val m = sampleMargin.toFloat()
-        numberRow = false
-        unitW = t.w
-        rowH = t.h
-        keys = listOf(Key(m, m, t.w, t.h, m + (t.vx - t.x), t.vw, t.code, KIND_CHAR, t.label, t.alts, t.desc, t.src))
-        rowCount = 1
-        rowTops[0] = m
-        if (glowSide.size != 1) glowSide = IntArray(1) { -1 }
-        updateMetrics()
-        updateHintInfo()
-        invalidate()
-    }
-
-    /** Klavesa pismene `code` na `position`-tem miste slova (v ukazkove rade se pismena opakuji), jinak prvni s nim; -1. */
-    internal fun wordKeyIndex(code: Int, position: Int): Int {
-        if (sampleRow.isNotEmpty() && position < keys.size && keys[position].code == code) return position
-        for (i in keys.indices) if (keys[i].kind == KIND_CHAR && keys[i].code == code) return i
-        return -1
-    }
-
-    /**
-     * Prida klavesam makra z `key_macros_hold` (podrzeni, s obrazkem makra z `macro_faces`);
-     * makro, ktere uz neexistuje, klavesu nechava obycejnou.
-     * Vola se jen pri nacteni rozlozeni (to bezi pri kazde zmene nastaveni i pri zobrazeni klavesnice), ne pri
-     * kresleni ani klepnuti.
-     */
-    private fun resolveMacros() {
-        val s = RustBridge.settings
-        val hold = s.keyMacrosHold
-        if (hold.size() == 0) {
-            for (k in keys) {
-                k.holdMacro = null
-                k.macroFace = 0
-            }
-        } else {
-            val list = RustBridge.macros()
-            val faces = s.macroFaces
-            for (k in keys) {
-                val holdId = if (k.kind == KIND_CHAR) hold.get(k.src, 0) else 0
-                k.holdMacro = if (holdId > 0) list.firstOrNull { it.id == holdId.toLong() } else null
-                // Obrazek patri makru (zvoleny pri jeho tvorbe).
-                val shown = k.holdMacro
-                k.macroFace = if (shown == null) 0 else faces.get(shown.id.toInt(), 0).coerceIn(0, faceBitmaps.size - 1)
-            }
-        }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -2121,77 +1506,11 @@ class KeyboardView(context: Context) : View(context) {
         Perf.end("onDraw", t0)
     }
 
-    private val erasePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val eraseRect = RectF()
-    private var eraseFx: FillFx? = null
-    private var erasePhase = 0f
-    private var eraseFrameAt = 0L
-
-    /** Pripravi shader gumy na zacatku gesta (ne pri kresleni). */
-    internal fun prepareErase() {
-        if (eraseFx == null) eraseFx = try { FillFx() } catch (_: Throwable) { null }
-        erasePhase = 0f
-        eraseFrameAt = SystemClock.uptimeMillis()
-    }
-
-    /** Natazena klavesa smazani nad pismeny: vnejsi okraj zustava, vnitrni vede prst o 5 dp. Kresli se jen behem gesta. */
-    private fun drawErase(canvas: Canvas) {
-        val k = eraseKey ?: return
-        val lead = 5f * density
-        val l = k.vx + padX
-        val r = k.vx + k.vw - padX
-        eraseRect.set(
-            if (eraseInwardLeft) max(0f, min(l, eraseX - lead)) else l,
-            k.y + padY,
-            if (eraseInwardLeft) r else min(width.toFloat(), max(r, eraseX + lead)),
-            k.y + k.h - padY,
-        )
-        erasePaint.style = Paint.Style.FILL
-        erasePaint.color = theme.keySpecial or 0xFF000000.toInt()
-        canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
-        // Vlny vyplne jako po uspesnem slovu: tempo i barva sleduji rychlost mazani, pri navratu opacny smer.
-        val q = eraseStrength.coerceIn(0f, 1f)
-        // Barva sleduje rychlost: akcent, oranzova, cervena; turbo cervena, navrat modra.
-        val color = when (eraseLook) {
-            LOOK_SLOW -> if (q < 0.5f) Theme.blend(theme.accent, ERASE_ORANGE, q * 2f) else Theme.blend(ERASE_ORANGE, ERASE_RED, q * 2f - 1f)
-            LOOK_FAST -> ERASE_RED
-            LOOK_BACK -> Theme.blend(theme.accent, ERASE_BLUE, 0.45f + 0.55f * q)
-            else -> theme.accent or 0xFF000000.toInt()
-        }
-        val strength = when (eraseLook) {
-            LOOK_NONE -> 0.35f
-            LOOK_FAST -> 1f
-            else -> 0.45f + 0.55f * q
-        }
-        var progress = 1f
-        var fade = 1f
-        if (animate) {
-            val now = SystemClock.uptimeMillis()
-            val period = when (eraseLook) {
-                LOOK_SLOW -> 1200f - 350f * q
-                LOOK_FAST -> 750f
-                LOOK_BACK -> 700f - 200f * q
-                else -> 1200f
-            }
-            // Faze v poctu vln, aby zmena rychlosti neposkocila.
-            erasePhase = (erasePhase + (now - eraseFrameAt).coerceIn(0L, 50L) / period) % 1f
-            eraseFrameAt = now
-            val f = min(1f, erasePhase / ERASE_IN)
-            progress = 1f - (1f - f) * (1f - f)
-            fade = if (erasePhase < ERASE_HOLD) 1f else 1f - (erasePhase - ERASE_HOLD) / (1f - ERASE_HOLD)
-            // Bezi po celou dobu gesta, i kdyz prst stoji.
-            postInvalidateOnAnimation()
-        }
-        // Pri mazani vlna nabiha od klavesy smazani dovnitr, pri navratu opacne.
-        val fromRight = eraseInwardLeft != (eraseLook == LOOK_BACK)
-        eraseFx?.draw(canvas, eraseRect.left, eraseRect.top, eraseRect.width(), eraseRect.height(), keyRadius, progress,
-            (fade * strength).coerceIn(0f, 1f), if (fromRight) 1 else 0, color, Theme.blend(color, WHITE, 0.3f), 2)
-        erasePaint.style = Paint.Style.STROKE
-        erasePaint.strokeWidth = max(outlineW, 1.5f * density)
-        erasePaint.color = color
-        canvas.drawRoundRect(eraseRect, keyRadius, keyRadius, erasePaint)
-        drawIcon(canvas, KIND_BACKSPACE, k.vx + k.vw / 2f, k.y + k.h / 2f, min(k.vw, k.h) * 0.2f, theme.text)
-    }
+    internal val erasePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    internal val eraseRect = RectF()
+    internal var eraseFx: FillFx? = null
+    internal var erasePhase = 0f
+    internal var eraseFrameAt = 0L
 
     // Stav prave kresleneho snimku (jen pro drawKeys a jeho casti).
     internal var frameAnimating = false
@@ -2205,242 +1524,6 @@ class KeyboardView(context: Context) : View(context) {
     internal var frameSpotDims = false
     internal var frameShadowMul = 1f
     internal var frameShadowSpot = 0f
-
-    /** Svisla poloha delici cary mezi radou cislic a pismeny (stejna pro kresleni i pro blikani ukazky). */
-    internal fun dividerY(): Float {
-        val shift = (labelY - 0.5f) * 2f * max(0f, (rowH - 2f * padY) / 2f - labelSize * 0.36f - 2f * density)
-        return (rowTops[0] + rowTops[1] + rowH) / 2f + shift
-    }
-
-    /** Draha prstu pro "Kresleni"; po zvednuti prstu zustava posledni a doznivaji s ni klavesy. */
-    private fun buildDrawnPath() {
-        val n = if (touchMode == T_SWIPE) sampleCount else if (trailHeld) trailCount else 0
-        if (n < 2) {
-            if (drawnLive) {
-                drawnLive = false
-                drawnEndAt = SystemClock.uptimeMillis()
-            }
-            return
-        }
-        drawnLive = true
-        drawnPath.rewind()
-        drawnPath.moveTo(samples[0], samples[1])
-        for (i in 1 until n) drawnPath.lineTo(samples[i * 3], samples[i * 3 + 1])
-    }
-
-    /** Cara "Kresleni" pres cele pozadi i klavesy: drzi DRAWN_HOLD_MS po zvednuti prstu a pak vybledne. */
-    private fun drawDrawnLine(canvas: Canvas, now: Long) {
-        if (!(traceOn && traceDraw)) return
-        var a = 1f
-        if (!drawnLive) {
-            if (drawnEndAt == 0L) return
-            val t = now - drawnEndAt
-            if (t >= DRAWN_HOLD_MS + DRAWN_FADE_MS) {
-                drawnEndAt = 0L
-                return
-            }
-            if (t < DRAWN_HOLD_MS) frameWake = min(frameWake, DRAWN_HOLD_MS - t)
-            else {
-                a = 1f - (t - DRAWN_HOLD_MS) / DRAWN_FADE_MS.toFloat()
-                frameAnimating = true
-            }
-        }
-        val full = drawnPaint.alpha
-        drawnPaint.alpha = (full * a).toInt().coerceIn(0, 255)
-        if (rbMask and RB_TRACE_KEY != 0L) drawnPaint.shader = drawnRainbow
-        canvas.drawPath(drawnPath, drawnPaint)
-        drawnPaint.shader = null
-        drawnPaint.alpha = full
-    }
-
-    private fun drawKeys(canvas: Canvas) {
-        if (traceOn && traceDraw) buildDrawnPath()
-        drawBackdrop(canvas)
-        drawSensitiveGlow(canvas, SystemClock.uptimeMillis())
-        drawCopiedGlow(canvas, SystemClock.uptimeMillis())
-        val now = SystemClock.uptimeMillis()
-        frameAnimating = false
-        frameWake = Long.MAX_VALUE
-        // Az po vynulovani frameAnimating, at se bliknuti po pridani slova prekresluje samo.
-        drawSavedGlow(canvas, SystemClock.uptimeMillis())
-        framePaintLive = false
-        if (paintEffect) for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0) framePaintLive = true
-        val radius = keyRadius
-        val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS
-
-        if (numberRow && showDivider && rowCount > 1) {
-            // Delici cara mezi znaky cislic a prvni rady pismen: podle skutecne polohy radku i znaku na klavese.
-            val line = dividerY()
-            fill.color = theme.divider
-            canvas.drawRect(0f, line - 0.5f * density, width.toFloat(), line + 0.5f * density, fill)
-        }
-
-        prepareSpot(canvas, now)
-        frameGlowActive = false
-        if (glowCount > 0) {
-            val total = if (glowFill) FILL_IN_MS + FILL_HOLD_MS + FILL_OUT_MS
-            else (glowCount - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS + BLINK_FADE_MS
-            if (now - glowStart >= total) glowCount = 0 else frameGlowActive = true
-        }
-        if (frameGlowActive) frameAnimating = true
-        // Styl "vybarveni": postup a pruhlednost jsou pro vsechny klavesy stejne (zacinaji naraz).
-        frameFillProgress = 0f
-        frameFillAlpha = 0f
-        if (frameGlowActive && glowFill) {
-            val t = now - glowStart
-            val f = min(1f, t / FILL_IN_MS.toFloat())
-            frameFillProgress = 1f - (1f - f) * (1f - f) // zpomalovani
-            frameFillAlpha = if (t < FILL_IN_MS + FILL_HOLD_MS) 1f else 1f - (t - FILL_IN_MS - FILL_HOLD_MS) / FILL_OUT_MS.toFloat()
-        }
-
-        // Styl "slovo": pismena slova mizi z klaves, po dolozeni slova se vraci.
-        frameFlyLabel = 1f
-        if (flyCount > 0) {
-            val ft = now - flyStart
-            val hold = FLY_HOLD_MS
-            val fadeMs = FLY_FADE_MS
-            if (ft >= FLY_MS + hold + fadeMs) {
-                flyCount = 0
-            } else {
-                frameAnimating = true
-                frameFlyLabel = if (ft < FLY_MS + hold) 0f else (ft - FLY_MS - hold) / fadeMs.toFloat()
-            }
-        }
-
-        drawHalos(canvas, now, radius)
-
-        for (ki in keys.indices) drawKey(canvas, ki, keys[ki], now, radius, upper)
-        drawDrawnLine(canvas, now)
-
-        drawGhosts(canvas, now, radius)
-        drawHintPass(canvas, now, radius)
-        drawPositionLocks(canvas)
-        drawOverlays(canvas, now, radius)
-        if (frameAnimating) {
-            postInvalidateOnAnimation()
-        } else if (frameWake != Long.MAX_VALUE) {
-            // Barva drzi bez animace: staci jeden zpozdeny prekres na zacatek vybledani.
-            handler.removeCallbacks(wake)
-            handler.postDelayed(wake, frameWake + 1L)
-        }
-    }
-
-    /** Pozadi pod klavesami. */
-    private fun drawBackdrop(canvas: Canvas) {
-        // Pozadi jen v ramci teto plochy: rodic neorezava (kvuli bublinam), takze drawColor
-        // by prekreslil i listu navrhu nad klavesami.
-        val bs = bgShader
-        if (bs != null) {
-            fill.color = WHITE
-            fill.shader = bs
-            canvas.drawRect(0f, skipTopPx.toFloat(), width.toFloat(), height.toFloat(), fill)
-            fill.shader = null
-        } else {
-            fill.color = theme.background
-            canvas.drawRect(0f, skipTopPx.toFloat(), width.toFloat(), height.toFloat(), fill)
-        }
-    }
-
-    /** Ukazka v nastaveni: priprava ztlumeni, stinu a pozadi. */
-    private fun prepareSpot(canvas: Canvas, now: Long) {
-        // Ukazka v nastaveni: klavesy mimo vybranou skupinu jsou ztlumene, vybrane blikaji v barve akcentu.
-        frameSpotOn = now < spotUntil
-        if (!frameSpotOn && spotCount > 0) spotCount = 0
-        if (frameSpotOn) frameAnimating = true
-        if (frameSpotOn && spotMode == SPOT_GAPS) spotCount = fillGapRects()
-        if (frameSpotOn && spotMode == SPOT_ROWGAPS) spotCount = fillRowGapRects()
-        if (frameSpotOn && (spotMode == SPOT_FILL || spotMode == SPOT_OUTLINE || spotMode == SPOT_SIDES || spotMode == SPOT_TEXT ||
-                spotMode == SPOT_SIDES_X || spotMode == SPOT_CORNERS)) {
-            // Pri zmene rozmeru klaves se blikajici obdelniky prepocitaji z aktualnich klaves (zmizela-li klavesa, zustane stara poloha).
-            val pk = spotPick
-            if (pk != null) {
-                val sn = fillSpotRects(pk)
-                if (sn > 0) spotCount = sn
-            }
-        }
-        if (frameSpotOn && spotMode == SPOT_LINE) {
-            val line = dividerY()
-            spotRects[1] = line - 1.5f * density
-            spotRects[3] = line + 1.5f * density
-        }
-        frameSpotDims = frameSpotOn && spotCount > 0 && spotMode != SPOT_SHADOW && spotMode != SPOT_BG &&
-            spotMode != SPOT_GAPS && spotMode != SPOT_ROWGAPS
-        // Stin: pri ukazce se na chvili zvetsi az na 200 % a zabarvi se akcentem.
-        frameShadowMul = 1f
-        frameShadowSpot = 0f
-        if (frameSpotOn && spotMode == SPOT_SHADOW) {
-            frameShadowSpot = spotAlpha(now)
-            // Pri ukazce se stin odsune az na 4x dal, aby byl dobre videt.
-            frameShadowMul = 1f + 3f * frameShadowSpot
-        }
-        if (frameSpotOn && spotMode == SPOT_BG) {
-            val a = spotAlpha(now)
-            fill.color = (theme.accent and 0x00FFFFFF) or ((150f * a).toInt().coerceIn(0, 255) shl 24)
-            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
-        }
-    }
-
-    /** Zare kolem klaves pod vsemi klavesami. */
-    private fun drawHalos(canvas: Canvas, now: Long, radius: Float) {
-        // Neon: zare kolem klaves (shader) se kresli pod vsemi klavesami, aby sousedni klavesy nebyly kryty nerovnomerne.
-        val gfx = glowFx
-        if (gfx != null) {
-            val gpad = 10f * density
-            for (gi in keys.indices) {
-                val gk = keys[gi]
-                // Bez efektu se klavesa jen prebarvi, zadna zare kolem.
-                if (!neonEnabled || gk.neonAt == 0L || (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE)) continue
-                val ga = neonAmount(gk, now)
-                if (ga <= 0f) continue
-                val gcx = gk.vx + gk.vw / 2f
-                applyRainbow(gcx)
-                val gcy = gk.y + gk.h / 2f
-                val ghw = gk.vw / 2f - padX
-                val ghh = gk.h / 2f - padY
-                gfx.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, ga, if (gk.neonCol != 0) gk.neonCol else neon)
-            }
-            if (frameGlowActive && !glowFill) {
-                // Neon po tahu: zare kolem klaves slova (stejny shader), barvy jako u rozsviceni klaves.
-                for (ki in keys.indices) {
-                    val gk = keys[ki]
-                    if (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE) continue
-                    val ga = glowAmount(ki, now)
-                    if (ga <= 0f) continue
-                    val gcx = gk.vx + gk.vw / 2f
-                applyRainbow(gcx)
-                    val gcy = gk.y + gk.h / 2f
-                    val ghw = gk.vw / 2f - padX
-                    val ghh = gk.h / 2f - padY
-                    val gc = (swipeGlowCol(ga, -1, gcx) and 0x00FFFFFF) or 0xFF000000.toInt()
-                    gfx.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, ga, gc)
-                }
-            }
-        }
-    }
-
-    /** Vrstvy nad klavesami: stopa, bublina, nabidka, diktovani. */
-    private fun drawOverlays(canvas: Canvas, now: Long, radius: Float) {
-        if (frameSpotOn) drawSpot(canvas, now, radius)
-        if (drawGlitch(canvas, now)) frameAnimating = true
-        if (drawTrail(canvas, now)) frameAnimating = true
-        if (drawBurst(canvas, now)) frameAnimating = true
-        if (drawPreview(canvas, now)) frameAnimating = true
-        drawArrowFlight(canvas, now, theme.text)
-        drawPopup(canvas)
-        drawMenu(canvas)
-        drawFan(canvas)
-        if (shiftNeedsFrame) {
-            frameAnimating = true
-            shiftNeedsFrame = false
-        }
-        if (drawEnterSlide(canvas, now)) frameAnimating = true
-        if (drawSavedBanner(canvas, now)) frameAnimating = true
-        if (drawSensitiveNotice(canvas, now)) frameAnimating = true
-        if (drawCopiedNotice(canvas, now)) frameAnimating = true
-        if (fingerShown) drawFinger(canvas, fingerPaint, fingerX, fingerY, density * fingerScale, theme.accent, fingerHeld, fingerTap)
-        drawFly(canvas, now)
-        if (drawVoice(canvas)) frameAnimating = true
-    }
 
     internal val burstDx = floatArrayOf(0.866f, 0.5f, -0.866f, -0.5f)
     internal val burstDy = floatArrayOf(-0.5f, 0.866f, 0.5f, -0.866f)
@@ -2674,287 +1757,19 @@ class KeyboardView(context: Context) : View(context) {
         }
     }
 
-    private var voiceTouch = false
-    private var voicePlayTouch = false
-    private var voiceAgainTouch2 = false
+    internal var voiceTouch = false
+    internal var voicePlayTouch = false
+    internal var voiceAgainTouch2 = false
 
     @SuppressLint("ClickableViewAccessibility") // klavesnice ma vlastni virtualni uzly pro TalkBack
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (rowEditMode) return rowEditTouch(e)
-        // Nahled: volne misto nad prvni radou prekryva radek s popiskem, klepnuti tam patri jemu.
-        if (preview && e.actionMasked == MotionEvent.ACTION_DOWN && e.y < skipTopPx) return false
-        if (preview && previewTouch && e.actionMasked == MotionEvent.ACTION_DOWN) {
-            stopDemos()
-            onUserTouch?.invoke()
-        }
-        if (preview && !previewTouch) {
-            val pick = onKeyPick ?: return false
-            if (e.actionMasked == MotionEvent.ACTION_UP) keyAt(e.x, e.y)?.let(pick)
-            return true
-        }
-        if (dictating) {
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    voiceTouch = true
-                    voicePlayTouch = voicePaused && inPlayButton(e.x, e.y)
-                    voiceAgainTouch2 = inVoiceAgainButton(e.x, e.y)
-                    if (inVoiceButton(e.x, e.y, 32 * density)) {
-                        // Smazani: hned jednou, pri drzeni se opakuje.
-                        voiceDeleting = true
-                        listener?.onVoiceDelete()
-                        handler.postDelayed(voiceDeleteRepeat, 450)
-                    }
-                }
-                MotionEvent.ACTION_UP -> {
-                    stopVoiceDelete()
-                    // prst, ktery diktovani spustil dlouhym stiskem, muze byt stale dole: jen dokoncit gesto
-                    if (touchMode != T_NONE) cancelTouch()
-                    if (voiceAgainTouch2 && inVoiceAgainButton(e.x, e.y)) listener?.onVoiceSend()
-                    else if (voiceTouch && inVoiceButton(e.x, e.y, width - 32 * density)) listener?.onVoiceStop()
-                    else if (voicePlayTouch && voicePaused && inPlayButton(e.x, e.y)) listener?.onVoiceResume()
-                    voiceTouch = false
-                    voicePlayTouch = false
-                    voiceAgainTouch2 = false
-                }
-                MotionEvent.ACTION_CANCEL -> {
-                    stopVoiceDelete()
-                    cancelTouch()
-                    voiceTouch = false
-                    voicePlayTouch = false
-                    voiceAgainTouch2 = false
-                }
-            }
-            return true
-        }
-        if (menuKey != null && menuSticky) {
-            // Otevrena nabidka: klepnuti na polozku ji spusti, klepnuti mimo nabidku zavre.
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                    val sel = menuAt(e.x, e.y)
-                    if (sel != menuSel) {
-                        menuSel = sel
-                        invalidate()
-                    }
-                }
-                MotionEvent.ACTION_UP -> {
-                    val sel = menuAt(e.x, e.y)
-                    val kind = menuKind
-                    closeMenu()
-                    if (sel >= 0) listener?.onMenuAction(kind, sel)
-                }
-                MotionEvent.ACTION_CANCEL -> closeMenu()
-            }
-            return true
-        }
-        when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                cancelTouch()
-                startPrimary(e.getPointerId(0), e.x, e.y, e.eventTime)
-            }
-            MotionEvent.ACTION_POINTER_DOWN -> {
-                // Druhy prst: bud krok Zpet (drzeny Shift), rychle psani dvema palci, nebo pinch.
-                if (!undoTap(e) && e.pointerCount == 2 && secondId == -1 && activeId != -1 &&
-                    touchMode != T_SWIPE && touchMode != T_POPUP && touchMode != T_CONSUMED && touchMode != T_MENU && touchMode != T_ERASE && touchMode != T_SELECT && touchMode != T_FAN) {
-                    val i = e.actionIndex
-                    handler.removeCallbacks(longPress)
-                    handler.removeCallbacks(repeat)
-                    secondId = e.getPointerId(i)
-                    secondKey = keyAt(e.getX(i), e.getY(i))
-                    press(secondKey, true)
-                    secondKey?.let { startPreview(it) }
-                    secondKey?.let { listener?.onPressFeedback(it) }
-                    span0 = span(e)
-                    lastSpan = span0
-                    pinching = false
-                }
-            }
-            MotionEvent.ACTION_MOVE -> {
-                if (secondId != -1) {
-                    if (e.pointerCount >= 2) {
-                        lastSpan = span(e)
-                        if (!pinching && RustBridge.settings.gesturePinchResize && span0 > 0f &&
-                            abs(lastSpan / span0 - 1f) > 0.10f) {
-                            pinching = true
-                            press(downKey, false)
-                            press(secondKey, false)
-                            listener?.onPinchStart()
-                        }
-                        // Velikost se meni zive, uz behem pohybu prstu.
-                        if (pinching && span0 > 0f) listener?.onPinchScale(lastSpan / span0)
-                    }
-                } else {
-                    val idx = e.findPointerIndex(activeId)
-                    if (idx >= 0) movePrimary(e, idx)
-                }
-            }
-            MotionEvent.ACTION_POINTER_UP -> {
-                val id = e.getPointerId(e.actionIndex)
-                if (undoHeld && (id == undoId || id == activeId)) {
-                    // Zvednuti prstu ze smazani nechava Shift drzeny pro dalsi krok.
-                    if (id == undoId) {
-                        press(secondKey, false)
-                        secondKey = null
-                        undoId = -1
-                    } else {
-                        press(downKey, false)
-                        handler.removeCallbacks(arrowRun)
-                        hideUndoArrow()
-                    }
-                } else if (secondId != -1 && (id == activeId || id == secondId)) {
-                    if (pinching) {
-                        finishPinch()
-                    } else if (id == activeId) {
-                        // Prvni prst nahoru driv: potvrdit jeho klavesu, druhy prst pokracuje jako tap.
-                        commitSimple(downKey)
-                        press(downKey, false)
-                        val idx = e.findPointerIndex(secondId)
-                        activeId = secondId
-                        downKey = secondKey
-                        if (idx >= 0) {
-                            downX = e.getX(idx)
-                            downY = e.getY(idx)
-                        }
-                        downTime = e.eventTime
-                        sampleCount = 0
-                        moved = false
-                        longPressFired = false
-                        repeatCount = 0
-                        touchMode = T_TAP
-                        secondId = -1
-                        secondKey = null
-                    } else {
-                        // Druhy prst nahoru driv: zachovat poradi stisku.
-                        commitSimple(downKey)
-                        commitSimple(secondKey)
-                        press(downKey, false)
-                        press(secondKey, false)
-                        touchMode = T_CONSUMED
-                        secondId = -1
-                        secondKey = null
-                    }
-                }
-            }
-            MotionEvent.ACTION_UP -> {
-                if (pinching) finishPinch() else upPrimary(e)
-                cancelTouch()
-            }
-            MotionEvent.ACTION_CANCEL -> cancelTouch()
-        }
-        return true
-    }
+    override fun onTouchEvent(e: MotionEvent): Boolean = handleTouch(e)
 
-    private val accessibility = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
-    private var hoveredIndex = -1
+    internal val accessibility = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+    internal var hoveredIndex = -1
 
-    /**
-     * Hover (S Pen nad displejem, mys) nesmi nic stisknout. Vyjimka je TalkBack
-     * (explore-by-touch): hover oznamuje klavesy a zvednuti prstu klavesu potvrdi.
-     */
-    override fun dispatchHoverEvent(e: MotionEvent): Boolean {
-        val am = accessibility
-        if (preview || am == null || !am.isEnabled || !am.isTouchExplorationEnabled) return false
-        val k = keyAt(e.x, e.y)
-        val index = if (k == null) -1 else keys.indexOf(k)
-        when (e.actionMasked) {
-            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> if (index != hoveredIndex) {
-                if (hoveredIndex >= 0) sendVirtualEvent(hoveredIndex, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT)
-                hoveredIndex = index
-                if (index >= 0) sendVirtualEvent(index, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER)
-            }
-            MotionEvent.ACTION_HOVER_EXIT -> {
-                if (hoveredIndex >= 0) {
-                    sendVirtualEvent(hoveredIndex, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT)
-                    keys.getOrNull(hoveredIndex)?.let {
-                        listener?.onPressFeedback(it)
-                        listener?.onKeyTap(it)
-                    }
-                }
-                hoveredIndex = -1
-            }
-        }
-        return true
-    }
+    override fun dispatchHoverEvent(e: MotionEvent): Boolean = handleHover(e)
 
-    /** Popis klavesy pro TalkBack v jazyce aplikace; pismena a ostatni znaky se ctou tak, jak jsou. */
-    private fun spokenName(k: Key): String {
-        val id = when (k.kind) {
-            KIND_SHIFT -> R.string.key_desc_shift
-            KIND_BACKSPACE -> R.string.key_desc_delete
-            KIND_MODE -> when (k.code) {
-                CODE_LETTERS -> R.string.key_desc_letters
-                CODE_SYMBOLS2 -> R.string.key_desc_more_symbols
-                else -> R.string.key_desc_symbols
-            }
-            KIND_ENTER -> R.string.key_desc_enter
-            KIND_SPACE -> R.string.key_desc_space
-            KIND_MACRO -> R.string.key_desc_macros
-            else -> 0
-        }
-        if (id != 0) return context.getString(id)
-        val at = if (k.code in 1..0xFFFF) PUNCT_CHARS.indexOf(k.code.toChar()) else -1
-        return if (at >= 0) context.resources.getStringArray(R.array.key_desc_punct).getOrElse(at) { k.desc } else k.desc
-    }
-
-    @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 33
-    private fun sendVirtualEvent(index: Int, type: Int) {
-        val k = keys.getOrNull(index) ?: return
-        val event = AccessibilityEvent.obtain(type)
-        event.packageName = context.packageName
-        event.className = "android.widget.Button"
-        event.contentDescription = spokenName(k)
-        event.setSource(this, index)
-        parent?.requestSendAccessibilityEvent(this, event)
-    }
-
-    private val nodeProvider = object : AccessibilityNodeProvider() {
-        private val tmp = IntArray(2)
-
-        @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 33
-        override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? {
-            if (virtualViewId == HOST_VIEW_ID) {
-                val info = AccessibilityNodeInfo.obtain(this@KeyboardView)
-                onInitializeAccessibilityNodeInfo(info)
-                for (i in keys.indices) info.addChild(this@KeyboardView, i)
-                return info
-            }
-            val k = keys.getOrNull(virtualViewId) ?: return null
-            val info = AccessibilityNodeInfo.obtain()
-            info.setSource(this@KeyboardView, virtualViewId)
-            info.setParent(this@KeyboardView)
-            info.packageName = context.packageName
-            info.className = "android.widget.Button"
-            info.contentDescription = spokenName(k)
-            val r = Rect(k.x.toInt(), k.y.toInt(), (k.x + k.w).toInt(), (k.y + k.h).toInt())
-            @Suppress("DEPRECATION")
-            info.setBoundsInParent(r)
-            getLocationOnScreen(tmp)
-            r.offset(tmp[0], tmp[1])
-            info.setBoundsInScreen(r)
-            info.isEnabled = true
-            info.isVisibleToUser = true
-            info.isClickable = true
-            info.isFocusable = true
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS)
-            return info
-        }
-
-        override fun performAction(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
-            val k = keys.getOrNull(virtualViewId) ?: return false
-            return when (action) {
-                AccessibilityNodeInfo.ACTION_CLICK -> {
-                    listener?.onPressFeedback(k)
-                    listener?.onKeyTap(k)
-                    true
-                }
-                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> {
-                    sendVirtualEvent(virtualViewId, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
-                    true
-                }
-                else -> false
-            }
-        }
-    }
+    private val nodeProvider = buildNodeProvider()
 
     override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = nodeProvider
 

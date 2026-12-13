@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.185.1** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 276 testy Rustu
+**Stav:** verze **1.185.2** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 276 testy Rustu
 a 60 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -119,6 +119,7 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     KeyboardService.kt             InputMethodService, InputConnection, haptika, diktování
     KeyboardView.kt                vykreslení kláves (Canvas), efekty, TalkBack
     Keyboard{Touch,Trail,Icons,Voice,Demos}.kt   dotyk, ocas za prstem, ikony a nabídka, diktování, ukázky s bodem
+    Keyboard{Appearance,Frame,Load,Pointers,Access}.kt   vzhled z nastavení, kreslení snímku, načtení kláves, prsty, TalkBack
     Keyboard{DrawKey,Hints,Popups,Banners,WordFx,Motion,RowEdit}.kt   kreslení kláves, nápověd, bublin, upozornění, efektů
     SuggestionBar.kt               horní lišta návrhů
     {Emoji,Clipboard,Command}Panel.kt  panely emoji, schránky a nového povelu (společné: PanelCommon.kt, IconView.kt)

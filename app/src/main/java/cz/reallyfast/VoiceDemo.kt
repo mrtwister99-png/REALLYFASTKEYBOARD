@@ -176,7 +176,6 @@ internal fun VoiceActivity.showVoiceHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val column = LinearLayout(this)
     column.orientation = LinearLayout.VERTICAL
-    column.setPadding(dp(6f), 0, dp(6f), 0)
     val words = label("", 16f)
     words.setLineSpacing(0f, 1.15f)
     column.addView(words, rowParams())
