@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.186.1 – 2026-12-13
+
+Výsledné slovo u stylu Text je vybraným písmem kláves.
+
 ## 1.186 – 2026-12-13
 
 U stylu Text se pozice slova nastavuje přetažením rámečku nad náhledem (od místa nad lištou návrhů po polovinu obrazovky) a slovo tam doletí i nad klávesnici; proběhl i zbytek úklidu varování.

@@ -238,6 +238,9 @@ internal fun KeyboardView.applyAppearance() {
     passedTextCol = Theme.parse(s.passedTextColor, 0)
     val cf = loadKeyFont(s.keyFont, s.labelWeight)
     labelFace = cf
+    // Vysledne slovo stylu Text je stejnym pismem jako klavesy.
+    flyFill.typeface = labelFace
+    flyOutline.typeface = labelFace
     digitFace = loadKeyFont(s.keyFont, s.digitWeight)
     // Rodina pisem ma pro tloustku vlastni rezy, nic se nedokresluje.
     val realWeights = KeyFonts.isFamily(context.assets, s.keyFont)
