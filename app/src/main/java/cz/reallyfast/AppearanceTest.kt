@@ -81,7 +81,8 @@ internal fun AppearanceActivity.userTouched() {
 
 /** Ukazka bezi dokola jen v kategoriich animaci, kdyz je nahled otevreny a nic jineho se nedeje. */
 internal fun AppearanceActivity.loopWanted(): Boolean =
-    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE) && previewOpen && !leaving && !adjusting && editor == null && !testOff && !explicitTest() && !imeVisible
+    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE) && previewOpen && !leaving && !adjusting && editor == null && !testOff && !explicitTest() && !imeVisible &&
+        pickerKey != "popup_color" && pickerKey != "alts_color"
 
 /** Dve slova za sebou dokola: TOM a ahoj (98 %), jednou za cas NEČUM (2 %). */
 internal fun AppearanceActivity.loopWord(): String {

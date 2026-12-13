@@ -237,12 +237,12 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     form.setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
     form.addView(top, rowParams())
     // Prirazena makra klavesy: male tlumene radky pod polem.
-    key.macro?.let { m -> form.addView(macroLine(R.string.key_editor_macro_click, m), rowParams()) }
     key.holdMacro?.let { m -> form.addView(macroLine(R.string.key_editor_macro_hold, m), rowParams()) }
     // Fokus drzi nepsaci pohled, aby se skutecna klavesnice neotevrela sama.
     form.isFocusableInTouchMode = true
 
     val bubble = Bubble(this, form, passThrough = false, widthDp = 300)
+    bubble.outline(accent)
     bubble.passViews = listOf(editBar) // tlacitka v radku nahledu zustavaji pouzitelna
     editor = bubble
     editorKey = key
@@ -283,8 +283,8 @@ internal fun AppearanceActivity.macroLine(fmtRes: Int, m: RustBridge.Macro): Tex
     }
 
 /**
- * Seznam ulozenych maker (nazev + zkratka) a "Bez makra". Zvolene makro se pak priradi na klik nebo na podrzeni
- * (druhy dialog); pri klepnuti se klavese nahodne vybere jeden z obrazku. Po zapisu se editor zavre.
+ * Seznam ulozenych maker (nazev + zkratka) a "Bez makra". Zvolene makro se rovnou priradi vybrane klavese
+ * na podrzeni (klavesa si drzi znak) a editor se zavre.
  */
 internal fun AppearanceActivity.pickMacro(key: KeyboardView.Key) {
     val macros = RustBridge.macros()
@@ -297,39 +297,17 @@ internal fun AppearanceActivity.pickMacro(key: KeyboardView.Key) {
     for (m in macros) names.add(if (m.shortcut.isEmpty()) m.name else "${m.name}  (${m.shortcut})")
     AlertDialog.Builder(this)
         .setTitle(R.string.key_macro_title)
-        .setItems(names.toTypedArray()) { _, which ->
-            if (which == 0) writeKeyMacro(key, 0, hold = false) else pickMacroPlace(key, macros[which - 1].id)
-        }
+        .setItems(names.toTypedArray()) { _, which -> writeKeyMacro(key, if (which == 0) 0L else macros[which - 1].id) }
         .show()
 }
 
-/** Kam s makrem: na klik (klavesa ukaze obrazek) nebo na podrzeni (klavesa zustane, jak je). */
-internal fun AppearanceActivity.pickMacroPlace(key: KeyboardView.Key, id: Long) {
-    AlertDialog.Builder(this)
-        .setTitle(R.string.key_macro_place_title)
-        .setItems(arrayOf(getString(R.string.key_macro_on_click), getString(R.string.key_macro_on_hold))) { _, which ->
-            writeKeyMacro(key, id, hold = which == 1)
-        }
-        .setNegativeButton(R.string.cancel, null)
-        .show()
-}
-
-/** Zapise makro klavese (`id` 0 = smazat obe makra klavesy i s obrazkem) a zavre editor. */
-internal fun AppearanceActivity.writeKeyMacro(key: KeyboardView.Key, id: Long, hold: Boolean) {
+/** Zapise makro klavese na podrzeni (`id` 0 = smazat) a zavre editor. */
+internal fun AppearanceActivity.writeKeyMacro(key: KeyboardView.Key, id: Long) {
     closeEditor()
     val src = srcString(key)
     val j = RustBridge.settings.edit()
-    for (name in MACRO_MAPS) {
-        val o = j.optJSONObject(name) ?: JSONObject().also { j.put(name, it) }
-        if (id == 0L) o.remove(src)
-    }
-    if (id != 0L) {
-        if (hold) {
-            j.getJSONObject("key_macros_hold").put(src, id)
-        } else {
-            j.getJSONObject("key_macros").put(src, id)
-        }
-    }
+    val o = j.optJSONObject("key_macros_hold") ?: JSONObject().also { j.put("key_macros_hold", it) }
+    if (id == 0L) o.remove(src) else o.put(src, id)
     RustBridge.setSettings(j)
 }
 

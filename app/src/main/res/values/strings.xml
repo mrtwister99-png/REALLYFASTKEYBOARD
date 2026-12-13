@@ -377,12 +377,8 @@
     <string name="key_macro_empty">Nejdřív si vytvoř makro v Makra a zkratky</string>
     <string name="effect_none">Bez efektu</string>
     <string name="anim_none">Bez animace</string>
-    <string name="key_macro_place_title">Kdy se makro vloží?</string>
-    <string name="key_macro_on_click">Na klik</string>
     <string name="key_macro_face_title">Obrázek makra</string>
     <string name="key_macro_face_n">Obrázek %1$d</string>
-    <string name="key_macro_on_hold">Na podržení</string>
-    <string name="key_editor_macro_click">Klik: %1$s</string>
     <string name="key_editor_macro_hold">Podržení: %1$s</string>
     <string name="word_saved_banner">slovo %1$s je uloženo!</string>
     <string name="cat_fast">Základní</string>

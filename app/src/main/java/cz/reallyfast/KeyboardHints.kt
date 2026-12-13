@@ -24,7 +24,7 @@ internal fun KeyboardView.drawHintPass(canvas: Canvas, now: Long, radius: Float)
     if (drawHints || hintFocus) {
         for (ki in keys.indices) {
             val k = keys[ki]
-            if (k.kind != KIND_CHAR || k.macro != null || k.holdMacro != null) continue
+            if (k.kind != KIND_CHAR || k.holdMacro != null) continue
             val hintText = if (k === hintSample) "1" else k.hint
             if (hintText.isEmpty()) continue
             if (drawCutHint(canvas, k, hintText, now, radius)) continue
@@ -37,7 +37,7 @@ internal fun KeyboardView.drawHintPass(canvas: Canvas, now: Long, radius: Float)
     // Makro na podrzeni: obrazek makra na pozici napovedy. Skryje se s napovedami.
     if (drawHints || hintFocus) for (hi in keys.indices) {
         val k = keys[hi]
-        if (k.kind != KIND_CHAR || k.macro != null || k.holdMacro == null) continue
+        if (k.kind != KIND_CHAR || k.holdMacro == null) continue
         drawHint(canvas, k, "", if (k.changedAt == 0L) 0f else pressAmount(k, now), radius, faceBitmaps[k.macroFace])
     }
 }

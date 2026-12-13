@@ -1111,11 +1111,10 @@ impl Settings {
         for v in [&mut self.key_label_x, &mut self.key_label_y] {
             *v = if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.5 };
         }
-        self.key_macros = std::mem::take(&mut self.key_macros)
-            .into_iter()
-            .filter(|(k, v)| single_char(k).is_some() && *v > 0)
-            .take(MAX_KEY_MACROS)
-            .collect();
+        // Makro jde dat jen na podrzeni: starsi prirazeni na klik se tam presunou (co uz na podrzeni je, ma prednost).
+        for (k, v) in std::mem::take(&mut self.key_macros) {
+            self.key_macros_hold.entry(k).or_insert(v);
+        }
         self.key_macros_hold = std::mem::take(&mut self.key_macros_hold)
             .into_iter()
             .filter(|(k, v)| single_char(k).is_some() && *v > 0)
@@ -1975,12 +1974,12 @@ mod tests {
         let s = Settings::from_json(r#"{"key_label_x":-3.0}"#).unwrap();
         assert_eq!((s.key_label_x, s.key_label_y), (0.0, 0.5));
         let s = Settings::from_json(r#"{"key_macros":{"a":3,"bb":4,"c":0," ":5,"d":7}}"#).unwrap();
-        let keys: Vec<(&str, u32)> = s.key_macros.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+        let keys: Vec<(&str, u32)> = s.key_macros_hold.iter().map(|(k, v)| (k.as_str(), *v)).collect();
         assert_eq!(keys, vec![("a", 3), ("d", 7)]);
         let many: BTreeMap<String, u32> = (0..40u32).map(|i| (char::from_u32(0x100 + i).unwrap().to_string(), i + 1)).collect();
         let mut s = Settings { key_macros: many, ..Settings::default() };
         s.validate();
-        assert_eq!(s.key_macros.len(), MAX_KEY_MACROS);
+        assert_eq!(s.key_macros_hold.len(), MAX_KEY_MACROS);
         let back = Settings::from_json(&s.to_json()).unwrap();
         assert_eq!(back, s);
     }
@@ -1992,7 +1991,12 @@ mod tests {
         let s = Settings::from_json(r#"{"key_macros_hold":{"a":3,"bb":4,"c":0," ":5,"d":7},"key_macros":{"a":1}}"#).unwrap();
         let keys: Vec<(&str, u32)> = s.key_macros_hold.iter().map(|(k, v)| (k.as_str(), *v)).collect();
         assert_eq!(keys, vec![("a", 3), ("d", 7)]);
-        assert_eq!(s.key_macros.len(), 1);
+        assert!(s.key_macros.is_empty());
+        // prirazeni na klik se presunulo na podrzeni; obsazene podrzeni ma prednost
+        assert_eq!(s.key_macros_hold.get("a"), Some(&3));
+        let moved = Settings::from_json(r#"{"key_macros":{"q":5}}"#).unwrap();
+        assert!(moved.key_macros.is_empty());
+        assert_eq!(moved.key_macros_hold.get("q"), Some(&5));
         // obrazek patri makru (klic = id makra): neciselne klice a hodnoty mimo rozsah se zahodi
         let s = Settings::from_json(r#"{"macro_faces":{"1":0,"2":1,"3":2,"4":7,"5":8,"x":1}}"#).unwrap();
         let faces: Vec<(&str, u32)> = s.macro_faces.iter().map(|(k, v)| (k.as_str(), *v)).collect();

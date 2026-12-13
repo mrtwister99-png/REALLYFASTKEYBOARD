@@ -252,7 +252,7 @@ abstract class SettingsScreen : BaseScreen() {
      * Posuvnik. `scale` = delitel (100 pro float hodnoty typu 0.5-1.5).
      * Hodnota se zapisuje uz behem tazeni, aby nahled reagoval okamzite.
      */
-    internal fun sliderRow(box: LinearLayout, labelRes: Int, key: String, min: Int, max: Int, scale: Int, step: Int = 1, enabledWhen: (() -> Boolean)? = null, format: (Int) -> String) {
+    internal fun sliderRow(box: LinearLayout, labelRes: Int, key: String, min: Int, max: Int, scale: Int, step: Int = 1, enabledWhen: (() -> Boolean)? = null, unset: Int = min, format: (Int) -> String) {
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
         col.setPadding(0, dp(10f), 0, dp(6f))
@@ -279,7 +279,8 @@ abstract class SettingsScreen : BaseScreen() {
         seek.max = (max - min) / step
         fun current(): Int {
             val j = RustBridge.settings.json
-            // Hodnota pod rozsahem (0 = automaticky) patri na levy doraz.
+            // Hodnota pod rozsahem (0 = automaticky) patri na levy doraz, pripadne na misto `unset`.
+            if (scale == 1 && unset != min && j.optInt(key, 0) == 0) return unset
             return (if (scale == 1) j.optInt(key, min) else (j.optDouble(key, min.toDouble() / scale) * scale).roundToInt()).coerceAtLeast(min)
         }
         seek.progress = (current() - min) / step

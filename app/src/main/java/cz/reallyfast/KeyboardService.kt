@@ -627,8 +627,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (dictating) cancelDictation() // psani behem diktovani poslech ukonci
         when (key.kind) {
             KeyboardView.KIND_CHAR -> {
-                val macro = key.macro
-                if (macro != null && !searchMode) insertMacro(macro) else typeText(String(Character.toChars(key.code)))
+                typeText(String(Character.toChars(key.code)))
             }
             KeyboardView.KIND_SHIFT -> {
                 val now = SystemClock.uptimeMillis()

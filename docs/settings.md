@@ -64,7 +64,7 @@ Ve struktuře `Settings` je **138 klíčů**; v tabulkách níže jsou ta, kter�
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `key_height_dp` | `56` | 48 – 72 | Výška kláves (dp). | Velikosti a pozice → I |
-| `key_width_dp` | `0` | 0 nebo 24 – 48 | Pevná šířka kláves (dp); 0 = klávesy se roztáhnou na šířku (na posuvníku levá poloha „Výchozí“). | Velikosti a pozice → I |
+| `key_width_dp` | `0` | 0 nebo 24 – 48 | Pevná šířka kláves (dp); 0 = klávesy se roztáhnou na šířku (na posuvníku pravá poloha „Výchozí“, levá je nejužší). | Velikosti a pozice → I |
 | `bar_height_dp` | `44` | 36 – 64 | Výška lišty návrhů nad klávesami (dp). | Velikosti a pozice → IIII → Upravit polohu řad |
 | `keyboard_height_percent` | `38` | 30 – 50 | Celková výška klávesnice v % výšky obrazovky; mění se gestem pinch. | gesto pinch |
 | `key_radius_dp` | `10` | 2 – 22 | Zaoblení kláves (dp). | Velikosti a pozice → I |
@@ -236,7 +236,7 @@ Seznam níž je to, co uživatel nastavuje, a klíč, který za tím stojí. Zko
 | `key_alts` | `{}` | mapa, nejvýše 64 záznamů, 12 variant | Znaky pro dlouhý stisk: původní znak pozice → řetězec variant (prázdný = žádné). | Konfigurace klávesnice |
 | `swap_mode_enter` | `false` | zap / vyp | Prohozené pozice ?123/ABC a Enter. | Konfigurace klávesnice (s potvrzením) |
 | `swap_shift_delete` | `false` | zap / vyp | Prohozené pozice Shift (nebo přepínače symbolů) a ⌫. | Konfigurace klávesnice (s potvrzením) |
-| `key_macros` | `{}` | mapa, nejvýše 16 záznamů | Makro přiřazené klávese na klik: původní znak pozice → id makra. | Konfigurace klávesnice → Makro |
+| `key_macros` | `{}` | mapa, nejvýše 16 záznamů | Jen ze starších nastavení (makro na klik); při ověření se přesune do `key_macros_hold`. | – |
 | `key_macros_hold` | `{}` | mapa, nejvýše 16 záznamů | Makro přiřazené klávese na podržení: původní znak pozice → id makra. | Konfigurace klávesnice → Makro |
 | `macro_faces` | `{}` | mapa, nejvýše 256 záznamů, hodnoty 0 – 3 | Obrázek makra (zvolený při jeho tvorbě): id makra → 0 trol, 1 chocho, 2 dollo, 3 maskot. | Makra a zkratky → editor makra |
 

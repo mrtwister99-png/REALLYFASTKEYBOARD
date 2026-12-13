@@ -1412,7 +1412,7 @@ mod tests {
         for _ in 0..2 {
             assert!(phone.import_backup(&backup) >= 0);
             let id = |name: &str| phone.macros().iter().find(|m| m.name == name).unwrap().id as u32;
-            assert_eq!(phone.settings().key_macros.get("q"), Some(&id("B")));
+            assert_eq!(phone.settings().key_macros_hold.get("q"), Some(&id("B")));
             assert_eq!(phone.settings().key_macros_hold.get("w"), Some(&id("C")));
             assert_eq!(phone.settings().macro_faces.get(&id("C").to_string()), Some(&2));
             assert_eq!(phone.macros().len(), 2);

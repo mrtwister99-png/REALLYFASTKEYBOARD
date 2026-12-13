@@ -110,7 +110,7 @@ Náhradní hodnoty v `Settings.kt` (pro čtení JSON) musí být stejné jako v�
 
 ## Makra a obrázky
 
-- Texty maker jsou v SQLite (`macros`), na klávesy se přiřazují přes `key_macros` (klik) a `key_macros_hold` (podržení) – klíč je původní znak pozice, hodnota id makra.
+- Texty maker jsou v SQLite (`macros`), na klávesy se přiřazují jen na podržení přes `key_macros_hold` – klíč je původní znak pozice, hodnota id makra (starší `key_macros` na klik se při ověření nastavení přesunou na podržení).
 - Obrázek makra patří **makru**, ne klávese: mapa `macro_faces` (id makra → 0 čtyřlístek, 1 srdce, 2 káry, 3 piky, 4 kříže, 5 vločka, 6 diamant, 7 lebka), volí se v editoru makra. Číslo i pořadí
   musí sedět mezi `MACRO_FACES` (`settings.rs`), `MacroFaces.IMAGES` (`Manage.kt`) a `faceBitmaps` (`KeyboardView.kt`).
 - Smazání makra (`RustBridge.deleteMacro`) smaže i jeho přiřazení klávesám a jeho obrázek.

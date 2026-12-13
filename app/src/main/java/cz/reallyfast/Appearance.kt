@@ -396,6 +396,8 @@ class AppearanceActivity : SettingsScreen() {
         updateActions()
         updatePreview()
         holdPickerDemo()
+        // Zmena, ktera prestavela klavesy (mezery, vyska...), rozehranou ukazku zrusila: rozbehne se znovu.
+        if (::preview.isInitialized && loopWanted() && !preview.fingerRunning) restartLoop(250L)
         updateStatus()
         paintPills()
         paintSlots()
@@ -429,6 +431,11 @@ class AppearanceActivity : SettingsScreen() {
 
     override fun onColorPickerState(key: String, open: Boolean) {
         if (open) pickerKey = key else if (pickerKey == key) pickerKey = ""
+        // U barvy bubliny a listy ukazka s bodem stoji (drzi se bublina); po zavreni se zase rozbehne.
+        if (::preview.isInitialized) {
+            if (open && (key == "popup_color" || key == "alts_color")) preview.stopFinger()
+            if (!open) restartLoop(400L)
+        }
         if (::previewHost.isInitialized && !explicitTest() && !adjusting && previewOpen) {
             if (key == "popup_color") preview.holdPopup(open)
             if (key == "alts_color") preview.holdAlts(open)
@@ -558,9 +565,8 @@ class AppearanceActivity : SettingsScreen() {
         override fun onKeyTap(key: KeyboardView.Key) {
             when (key.kind) {
                 KeyboardView.KIND_CHAR -> {
-                    val macro = key.macro
                     val upper = preview.shiftState != KeyboardView.SHIFT_OFF && preview.mode == KeyboardView.MODE_LETTERS
-                    testAppend(macro?.text ?: if (upper) key.label.uppercase() else key.label)
+                    testAppend(if (upper) key.label.uppercase() else key.label)
                     afterLetter()
                 }
                 KeyboardView.KIND_SPACE -> testAppend(" ")
@@ -937,7 +943,7 @@ repeat(def.levels.size) {
         )
 
 
-        /** Mapy maker na klavesach (klik, podrzeni) a obrazku maker na klik; vsechny se rusi spolecne. */
+        /** Mapy maker na klavesach (podrzeni; `key_macros` je jen ze starsich nastaveni); rusi se spolecne. */
         val MACRO_MAPS = arrayOf("key_macros", "key_macros_hold")
         const val BLUE = 0xFF3B82F6.toInt()
         const val ORANGE = 0xFFF59E0B.toInt()

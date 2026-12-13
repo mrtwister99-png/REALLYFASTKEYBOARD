@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.174** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 272 testy Rustu
+**Stav:** verze **1.176** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 272 testy Rustu
 a 60 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -84,7 +84,7 @@ takže nic odeslat nemůže.
 | Gesta | tah vlevo z ⌫ = smazat slovo, tah po mezerníku = kurzor (rychlý švih = o slovo), švih nahoru = Caps, švih dolů = schovat, pinch = výška; vše vypínatelné |
 | Jazyk | dlouhý stisk mezerníku: Čeština → English → Čeština · English |
 | Rychlé přidání slova | tlačítko + vlevo v liště návrhů přidá rozepsané nebo poslední slovo do osobního slovníku |
-| Makra a zkratky | tlačítko makra (maskot) otevře seznam vlastních textových bloků; makro se zkratkou se vloží i napsáním zkratky a mezery (`mfg` → „S pozdravem“); v textu lze použít `{datum}` a `{cas}`; makro lze přiřadit i přímo klávese (na klik nebo na podržení) a každé má vlastní obrázek |
+| Makra a zkratky | tlačítko makra (maskot) otevře seznam vlastních textových bloků; makro se zkratkou se vloží i napsáním zkratky a mezery (`mfg` → „S pozdravem“); v textu lze použít `{datum}` a `{cas}`; makro lze přiřadit i přímo klávese (na podržení) a každé má vlastní obrázek |
 | Diktování | ve výchozím stavu vypnuté, zapíná se v nastavení Hlas (offline model Whisper, nebo služba telefonu); spouští ho podržení Enteru nebo tlačítko s mikrofonem; po každé promluvě se pozastaví a pokračuje se ▶; křížek ho ukončí; vlastní hlasové povely (smazat slovo, nový řádek, vložit text …) |
 | Rychlá nabídka | podržení `?123`: schránka, nastavení klávesnice |
 | Schránka | historie 100 položek, automatické mazání (výchozí 60 min), připnutí, smazání všeho, hesla a kódy se neukládají |

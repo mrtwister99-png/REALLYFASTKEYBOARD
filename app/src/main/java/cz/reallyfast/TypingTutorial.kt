@@ -236,6 +236,7 @@ private fun TypingActivity.buildUndo(s: DemoStageView) {
     val word = text.indexOf(' ') + 1
     val wordEnd = text.indexOf(' ', word).let { if (it < 0) text.length else it }
     s.at(0L) {
+        s.keyboard.hideUndoArrow()
         s.caption.text = getString(R.string.typing_help_undo_select)
         s.moveDot(s.fieldPos(s.field.spanCenterX(word, wordEnd)), 0L, 1L, jump = true)
     }
@@ -287,14 +288,16 @@ private fun TypingActivity.buildUndo(s: DemoStageView) {
     val secondAt = holdAt + 500L
     s.at(secondAt) { s.posOf(del())?.let { s.moveDot2(s.centerPos(), it, secondAt, 900L) } }
     val undoAt = secondAt + 1300L
+    s.at(holdAt + 350L) { s.keyboard.showUndoArrow() }
     s.at(undoAt) {
         s.tapDot2(undoAt)
-        s.pressKey(del())
+        s.keyboard.flyUndoArrow(false)
         s.field.text = text
         s.caption.text = getString(R.string.typing_help_undo_done)
     }
     s.at(undoAt + 900L) {
         s.releaseKey(shift())
+        s.keyboard.hideUndoArrow()
         s.hideDot2()
     }
     s.endAt = undoAt + 3000L

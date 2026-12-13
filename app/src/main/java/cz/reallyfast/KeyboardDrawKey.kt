@@ -509,11 +509,8 @@ internal fun KeyboardView.textOverlay(canvas: Canvas, shader: Shader?, a: Float,
 /** Znak nebo ikona na klavese. */
 internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long, cx: Float, cy: Float, hw: Float, hh: Float, dimKey: Boolean, accentKey: Boolean, fg: Int, baseFg: Int, tapF: Float, charOc: Int, popTime: Long, popS: Float, popA: Float, upper: Boolean) {
     val tapGradA = if (tapF > 0f && tapTextShader != null) tapF else 0f
-    val face = if (k.macro != null) faceBitmaps[k.macroFace] else null
     when (k.kind) {
-        KIND_CHAR -> if (face != null && (drawHints || hintFocus)) {
-            drawMacroImage(canvas, face, cx, cy, hw, hh, dimKey, 0.85f)
-        } else {
+        KIND_CHAR -> {
             textPaint.color = fg
             textPaint.typeface = if (k.isDigit) digitFace else labelFace
             val wExtra = (if (k.isDigit) digitExtra else labelExtra) * labelSize
@@ -619,7 +616,9 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
         } else {
             drawIcon(canvas, k.kind, cx, cy, min(k.vw, k.h) * 0.2f, fg)
         }
-        else -> if (k.kind == KIND_BACKSPACE && deleteFillStart != 0L && deleteKey === k) {
+        else -> if (k.kind == KIND_BACKSPACE && drawArrowFace(canvas, cx, cy, min(k.vw, k.h) * 0.2f, fg, now)) {
+            // znak kresli sipka Zpet
+        } else if (k.kind == KIND_BACKSPACE && deleteFillStart != 0L && deleteKey === k) {
             drawBackspaceBurst(canvas, cx, cy, min(k.vw, k.h) * 0.2f, fg, now - deleteFillStart)
         } else if (k.kind == KIND_ENTER && enterSlideKey === k && enterSlideStart != 0L && now - enterSlideStart < ENTER_SPIN_MS) {
             val sq = (now - enterSlideStart) / ENTER_SPIN_MS.toFloat()

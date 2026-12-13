@@ -135,6 +135,8 @@ internal fun KeyboardView.cancelTouch() {
     if (!menuSticky) closeMenu()
     handler.removeCallbacks(longPress)
     handler.removeCallbacks(repeat)
+    handler.removeCallbacks(arrowRun)
+    hideUndoArrow()
     stopVoiceDelete()
     endPreview()
     val endAt = SystemClock.uptimeMillis()
@@ -214,7 +216,9 @@ internal fun KeyboardView.undoTap(e: MotionEvent): Boolean {
     secondKey = k
     press(k, true)
     l.onPressFeedback(k)
+    val had = l.onUndoAvailable()
     l.onMenuAction(MENU_KIND_UNDO, 0)
+    if (had) flyUndoArrow(l.onUndoAvailable())
     return true
 }
 
@@ -255,9 +259,10 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
         handler.postDelayed(repeat, 350)
     }
     val delay = RustBridge.settings.longPressDelayMs.toLong()
+    if (k.kind == KIND_SHIFT) handler.postDelayed(arrowRun, maxOf(delay, 250L))
     if (k.kind == KIND_CHAR && k.holdMacro != null) {
         handler.postDelayed(longPress, delay)
-    } else if (k.alts.isNotEmpty() && k.macro == null) {
+    } else if (k.alts.isNotEmpty()) {
         handler.postDelayed(longPress, delay)
     } else if (k.kind == KIND_MODE && (k.code == CODE_SYMBOLS || k.code == CODE_LETTERS)) {
         handler.postDelayed(longPress, maxOf(delay, 300L))
@@ -521,7 +526,7 @@ internal fun KeyboardView.onLongPress() {
         listener?.onKeyHold(k)
         return
     }
-    if (touchMode != T_TAP || k.alts.isEmpty() || k.macro != null) return
+    if (touchMode != T_TAP || k.alts.isEmpty()) return
     val stack = stackAlts(k)
     if (stack != null) openStackPopup(k, stack) else openPopup(k, k.alts)
     popupSel = 0

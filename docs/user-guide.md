@@ -86,8 +86,8 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant nebo lebka). Kulaté **?** vpravo dole ukáže animovaný návod.
 2. **Vložení:** klepni na tlačítko maker (s maskotem) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
 3. V textu můžeš použít `{datum}` a `{cas}`, které se při vložení nahradí aktuálním datem a časem.
-4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a zvol, zda se vloží **na klik** (klávesa pak ukáže obrázek makra místo znaku),
-   nebo **na podržení** (klávesa zůstane, jak je, a v rohu má malý obrázek makra). Na klávesy jde dát nejvýše 16 maker.
+4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a vyber ho ze seznamu. Vloží se **na podržení** klávesy (klávesa zůstane, jak je,
+   a v rohu má malý obrázek makra). Na klávesy jde dát nejvýše 16 maker.
 
 **Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nastavení → Slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty.
 

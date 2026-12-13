@@ -177,10 +177,8 @@ class Settings(val json: JSONObject) {
     val tapTextColor2: String get() = json.optString("tap_text_color2", "")
     val outlineTapColor2: String get() = json.optString("outline_tap_color2", "")
 
-    /** Makra prirazena klavesam: puvodni kod pozice (`Key.src`) -> id makra. Sestavi se jednou pro kazde nastaveni. */
-    val keyMacros: SparseIntArray by lazy { intMap("key_macros") }
 
-    /** Makra na podrzeni klavesy (klavesa si drzi znak i vzhled): stejny tvar jako `keyMacros`. */
+    /** Makra na podrzeni klavesy (klavesa si drzi znak i vzhled): puvodni znak pozice -> id makra. */
     val keyMacrosHold: SparseIntArray by lazy { intMap("key_macros_hold") }
 
     /** Obrazek makra: id makra -> poradi v MacroFaces (0 az 7); chybejici = 0. */

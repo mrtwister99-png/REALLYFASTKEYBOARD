@@ -256,6 +256,7 @@ internal fun KeyboardView.drawSpot(canvas: Canvas, now: Long, radius: Float) {
 fun KeyboardView.demoPopup() {
     if (touchMode != T_NONE) return
     val k = demoLetter('g') ?: keys.firstOrNull { it.kind == KIND_CHAR } ?: return
+    stopFinger() // jinak by zrusena ukazka s bodem vypadala, ze porad bezi
     handler.removeCallbacksAndMessages(demoToken)
     previewKey = null
     startPreview(k)
@@ -282,6 +283,7 @@ fun KeyboardView.demoSwipe(word: String = "ahoj") {
 /** Lomena cara pres klavesy `pts`; postupne se oznacuji prejete klavesy a po konci doznivaji. */
 internal fun KeyboardView.runDemoPath(pts: List<Key>) {
     if (pts.size < 2) return
+    stopFinger()
     handler.removeCallbacksAndMessages(demoToken)
     for (k in keys) { k.passed = false; k.liftAt = 0L }
     motionStart()
@@ -612,6 +614,7 @@ fun KeyboardView.stopDemos() {
 /** Ukazka stisku (nahled v nastaveni): za sebou se stisknou a pusti 4 klavesy. */
 fun KeyboardView.demoPress(word: String = "ahoj") {
     if (touchMode != T_NONE) return
+    stopFinger()
     handler.removeCallbacksAndMessages(demoToken)
     for (k in keys) press(k, false)
     var step = 0
@@ -644,6 +647,7 @@ fun KeyboardView.showAltsDemo(key: Key, alts: String) {
 fun KeyboardView.demoAlts() {
     if (touchMode != T_NONE) return
     val k = demoLetter('a')?.takeIf { it.alts.isNotEmpty() } ?: keys.firstOrNull { it.kind == KIND_CHAR && it.alts.isNotEmpty() } ?: return
+    stopFinger()
     handler.removeCallbacksAndMessages(demoToken)
     showAltsDemo(k, k.alts)
     if (!altsHeld) handler.postAtTime({ hideAltsDemo() }, demoToken, SystemClock.uptimeMillis() + DEMO_ALTS_MS)
@@ -662,6 +666,7 @@ fun KeyboardView.demoFont() {
     if (touchMode != T_NONE) return
     val ka = demoLetter('a')?.takeIf { it.alts.isNotEmpty() } ?: keys.firstOrNull { it.kind == KIND_CHAR && it.alts.isNotEmpty() }
     val kb = demoLetter('g') ?: keys.firstOrNull { it.kind == KIND_CHAR && it !== ka }
+    stopFinger()
     handler.removeCallbacksAndMessages(demoToken)
     previewKey = null
     if (ka != null) showAltsDemo(ka, ka.alts)

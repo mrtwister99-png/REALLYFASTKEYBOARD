@@ -59,6 +59,11 @@ class Bubble(
 
     private fun dp(v: Float) = dpOf(d, v)
 
+    /** Obrys bubliny jinou barvou (editor klavesy ma barvu akcentu). */
+    fun outline(color: Int) {
+        (box.background as GradientDrawable).setStroke(dp(2f), color)
+    }
+
     init {
         box.background = GradientDrawable().apply {
             setColor(0xFF1B1B1F.toInt())

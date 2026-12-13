@@ -377,12 +377,8 @@
     <string name="key_macro_empty">Create a macro first in Macros and shortcuts</string>
     <string name="effect_none">No effect</string>
     <string name="anim_none">No animation</string>
-    <string name="key_macro_place_title">When should the macro be inserted?</string>
-    <string name="key_macro_on_click">On tap</string>
     <string name="key_macro_face_title">Macro image</string>
     <string name="key_macro_face_n">Image %1$d</string>
-    <string name="key_macro_on_hold">On hold</string>
-    <string name="key_editor_macro_click">Tap: %1$s</string>
     <string name="key_editor_macro_hold">Hold: %1$s</string>
     <string name="word_saved_banner">word %1$s saved!</string>
     <string name="cat_fast">Basics</string>

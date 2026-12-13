@@ -2,6 +2,14 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.176 – 2026-12-13
+
+Při drženém Shiftu se znak smazání poskládá v šipku Zpět, která po klepnutí zčervená a obloukem odletí; změna barvy při výběru už nezastavuje ukázky v náhledu.
+
+## 1.175 – 2026-12-13
+
+Makro jde na klávesu dát už jen na podržení (starší na klik se tam přesunou), posuvník šířky klávesy má vlevo nejužší klávesy a okénko Klik/Podrž má obrys v barvě akcentu.
+
 ## 1.174 – 2026-12-13
 
 Obnova zálohy profily 1–5 přepisuje a předtím nabídne, které vlastní ponechat, s náhledem profilů ze zálohy; v Záloze a obnovení přibylo „?“ se třemi ukázkami (uložení, nahrání, kód od kamaráda).

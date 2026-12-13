@@ -111,13 +111,11 @@ class KeyboardView(context: Context) : View(context) {
         /** Poradi pismene ve slove pri otoceni po tahu (stridani prvni a druhe barvy). */
         var flipIdx = 0
 
-        /** Makro prirazene klavese (null = obycejna znakova klavesa); nastavuje reloadLayout. */
-        var macro: RustBridge.Macro? = null
 
         /** Makro na podrzeni klavesy (klavesa si drzi znak i vzhled; null = zadne); nastavuje reloadLayout. */
         var holdMacro: RustBridge.Macro? = null
 
-        /** Ktery obrazek (index do `faceBitmaps`) je na klavese s makrem na klik; nastavuje reloadLayout. */
+        /** Ktery obrazek (index do `faceBitmaps`) je na klavese s makrem na podrzeni; nastavuje reloadLayout. */
         var macroFace = 0
 
         /** Zamcena poloha znaku a napovedy (NaN = ridi se spolecnou); nastavuje applyLocks. */
@@ -889,7 +887,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun updateHintInfo() {
         anyHint = false
         hintSample = null
-        for (k in keys) if (k.hint.isNotEmpty() && k.macro == null && k.holdMacro == null) anyHint = true
+        for (k in keys) if (k.hint.isNotEmpty() && k.holdMacro == null) anyHint = true
         if (hintFocus && !anyHint) hintSample = keys.firstOrNull { it.kind == KIND_CHAR }
     }
 
@@ -1494,7 +1492,7 @@ class KeyboardView(context: Context) : View(context) {
     } catch (_: Throwable) {
         null
     }
-    /** Obrazky na klavese s makrem na klik (poradi jako MacroFaces); dekoduji se jednou (null = nepodarilo se, kresli se znak). */
+    /** Obrazky na klavese s makrem (poradi jako MacroFaces); dekoduji se jednou (null = nepodarilo se, kresli se znak). */
     internal val faceBitmaps: Array<Bitmap?> = MacroFaces.IMAGES.map { id ->
         try {
             BitmapFactory.decodeResource(resources, id)
@@ -1539,6 +1537,20 @@ class KeyboardView(context: Context) : View(context) {
     }
     internal var secondId = -1
     internal var secondKey: Key? = null
+    /** Sipka Zpet na klavese smazani (viz UndoArrow.kt). */
+    internal var arrowOn = false
+    internal var arrowMore = false
+    internal var arrowMorphAt = 0L
+    internal var arrowBackAt = 0L
+    internal var arrowFlyAt = 0L
+    internal var arrowX = 0f
+    internal var arrowY = 0f
+    internal var arrowSize = 0f
+    /** Shift se drzi dost dlouho a je co vracet: smazani se zmeni v sipku. */
+    internal val arrowRun = Runnable {
+        if (downKey?.kind == KIND_SHIFT && (touchMode == T_TAP || undoHeld) && listener?.onUndoAvailable() == true) showUndoArrow()
+    }
+
     /** Drzeny Shift uz vracel kroky; `undoId` = prst prave stisknuty na smazani. */
     internal var undoHeld = false
     internal var undoId = -1
@@ -1591,6 +1603,9 @@ class KeyboardView(context: Context) : View(context) {
         }
     }
 
+    /** Podoba naposledy nactenych klaves nahledu (viz reloadLayoutInner). */
+    private var layoutShape: String? = null
+
     /** Nacte geometrii klaves z Rustu pro aktualni velikost a rezim. */
     fun reloadLayout() {
         val t0 = Perf.now()
@@ -1603,6 +1618,32 @@ class KeyboardView(context: Context) : View(context) {
         applyAppearance()
         RustBridge.settings.json.optJSONArray("row_locks").let { a -> for (i in 0 until 5) rowLocked[i] = a?.optBoolean(i, false) ?: false }
         if (width <= 0 || height <= 0) return
+        // Nahled: kdyz se meni jen vzhled (barvy, obrysy, pismo...) a klavesy zustavaji na mistech, rozehrana
+        // ukazka bezi dal; jinak by ji kazda zmena barvy pri vyberu zastavila v pulce.
+        var layoutJson: String? = null
+        if (preview && !rowEditMode) {
+            val t = sampleKey
+            if (sampleRow.isEmpty() && t == null) {
+                layoutJson = try {
+                    RustBridge.layout(width, height, mode, !previewTouch, null)
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+            val key = if (t == null) "" else "${t.w},${t.h},${t.vw},${t.vx - t.x},${t.label},${t.alts},$sampleMargin"
+            val shape = "$width,$height,$mode,$previewTouch,$keyWidthDp,$sampleRow,$key,$layoutJson"
+            if (shape == layoutShape && keys.isNotEmpty()) {
+                resolveMacros()
+                applyLocks()
+                updateMetrics()
+                updateHintInfo()
+                invalidate()
+                return
+            }
+            layoutShape = shape
+        } else {
+            layoutShape = null
+        }
         cancelTouch()
         previewKey = null
         trailCount = 0
@@ -1629,7 +1670,7 @@ class KeyboardView(context: Context) : View(context) {
         numberRow = false
         try {
             // Zkusebni rezim nahledu registruje geometrii pro swipe (preview = false -> Rust si ji zapamatuje).
-            val root = JSONObject(RustBridge.layout(width, height, mode, preview && !previewTouch, if (rowEditMode) editOffsets else null))
+            val root = JSONObject(layoutJson ?: RustBridge.layout(width, height, mode, preview && !previewTouch, if (rowEditMode) editOffsets else null))
             numberRow = root.optBoolean("number_row", false)
             root.optJSONArray("row_offsets")?.let { a ->
                 // Bez rady cislic vraci Rust jen 4 posuny: paty slot si drzi svou hodnotu.
@@ -1732,18 +1773,16 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /**
-     * Prida klavesam makra z `key_macros` (klik, s obrazkem makra z `macro_faces`) a `key_macros_hold` (podrzeni);
+     * Prida klavesam makra z `key_macros_hold` (podrzeni, s obrazkem makra z `macro_faces`);
      * makro, ktere uz neexistuje, klavesu nechava obycejnou.
      * Vola se jen pri nacteni rozlozeni (to bezi pri kazde zmene nastaveni i pri zobrazeni klavesnice), ne pri
      * kresleni ani klepnuti.
      */
     private fun resolveMacros() {
         val s = RustBridge.settings
-        val map = s.keyMacros
         val hold = s.keyMacrosHold
-        if (map.size() == 0 && hold.size() == 0) {
+        if (hold.size() == 0) {
             for (k in keys) {
-                k.macro = null
                 k.holdMacro = null
                 k.macroFace = 0
             }
@@ -1751,12 +1790,10 @@ class KeyboardView(context: Context) : View(context) {
             val list = RustBridge.macros()
             val faces = s.macroFaces
             for (k in keys) {
-                val id = if (k.kind == KIND_CHAR) map.get(k.src, 0) else 0
                 val holdId = if (k.kind == KIND_CHAR) hold.get(k.src, 0) else 0
-                k.macro = if (id > 0) list.firstOrNull { it.id == id.toLong() } else null
                 k.holdMacro = if (holdId > 0) list.firstOrNull { it.id == holdId.toLong() } else null
-                // Obrazek patri makru (zvoleny pri jeho tvorbe), na klik i na podrzeni.
-                val shown = k.macro ?: k.holdMacro
+                // Obrazek patri makru (zvoleny pri jeho tvorbe).
+                val shown = k.holdMacro
                 k.macroFace = if (shown == null) 0 else faces.get(shown.id.toInt(), 0).coerceIn(0, faceBitmaps.size - 1)
             }
         }
@@ -2069,6 +2106,7 @@ class KeyboardView(context: Context) : View(context) {
         if (drawTrail(canvas, now)) frameAnimating = true
         if (drawBurst(canvas, now)) frameAnimating = true
         if (drawPreview(canvas, now)) frameAnimating = true
+        drawArrowFlight(canvas, now, theme.text)
         drawPopup(canvas)
         drawMenu(canvas)
         drawFan(canvas)
@@ -2436,6 +2474,8 @@ class KeyboardView(context: Context) : View(context) {
                         undoId = -1
                     } else {
                         press(downKey, false)
+                        handler.removeCallbacks(arrowRun)
+                        hideUndoArrow()
                     }
                 } else if (secondId != -1 && (id == activeId || id == secondId)) {
                     if (pinching) {
