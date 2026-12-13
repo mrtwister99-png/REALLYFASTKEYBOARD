@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.190 – 2026-12-13
+
+Správné zvuky výstřelu a nabití s doloženou licencí, autoři uvedení v O aplikaci a pohyb předpažbí sladěný s novým zvukem.
+
 ## 1.189 – 2026-12-13
 
 Nové zvuky výstřelu a nabití v úvodu, ikonka u kategorie Základní a doplněné údaje o původu ikon a zvuků.

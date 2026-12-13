@@ -781,7 +781,7 @@
     <string name="waiting_tap_hint_color">Hint color after a tap</string>
     <string name="waiting_trace_hint_color">Hint color on the trace</string>
     <string name="waiting_word_hint_color">Hint color of a finished word</string>
-    <string name="about_fonts">Fonts: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid and You\'re Gone (Ray Larabie, public domain).</string>
+    <string name="about_fonts">Fonts: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid and You\'re Gone (Ray Larabie, public domain).\n\nSounds: shot “Shotgun Blast” by Universfield (pixabay.com), reload “Shotgun Shoot and Reload” by PieTheAnimator45 (freesound.org, CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened).</string>
     <string name="voice_help_title">I. How do I start dictating?</string>
     <string name="voice_help_intro">Want a fully offline keyboard with dictation too? Download a speech model into it. Dictation then works completely on the phone and no audio leaves it.</string>
     <string name="voice_help_notes">Keep in mind:\n\n• It is a free model that understands Czech. It may not be one hundred percent accurate.\n\n• Dictation works like this: you talk and talk, and only when you finish is everything transcribed.</string>

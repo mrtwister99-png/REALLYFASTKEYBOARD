@@ -3,7 +3,7 @@ package cz.reallyfast
 import android.content.Context
 import android.media.MediaPlayer
 
-/** Zvuky uvodu: vystrel (res/raw/strela.mp3) a nabiti (res/raw/nabiti.mp3). Prehravace se pripravi dopredu a po uvodu uvolni. */
+/** Zvuky uvodu: vystrel (res/raw/strela.mp3) a nabiti (res/raw/nabiti.wav). Prehravace se pripravi dopredu a po uvodu uvolni. */
 internal class IntroSound(context: Context) {
     private val ctx = context.applicationContext
     private val players = arrayOfNulls<MediaPlayer>(2)

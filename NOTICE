@@ -22,6 +22,10 @@ Pisma (app/src/main/assets/fonts):
   Podrobnosti a co jeste overit: docs/licence.md
 - Super Bopstar (autor na DaFont: fsuarez913) - podle autora zdarma pro osobni i komercni pouziti
 
+Zvuky uvodu:
+- Shotgun Blast, Universfield (pixabay.com) - Pixabay Content License
+- Shotgun Shoot and Reload, PieTheAnimator45 (freesound.org) - CC BY 4.0, zkraceno
+
 Zaloha:
 - argon2 (RustCrypto) - MIT nebo Apache-2.0
 - app/src/main/assets/recovery-words.txt: seznam slov vybrany z frekvencniho seznamu lemmat CNK - CC BY 4.0

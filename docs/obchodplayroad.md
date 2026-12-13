@@ -1,6 +1,6 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **13. 12. 2026**, verze **1.189** (`versionCode` 220). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **13. 12. 2026**, verze **1.190** (`versionCode` 221). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
@@ -27,7 +27,7 @@ Technicky je aplikace skoro připravená. Vydání teď brání hlavně **někol
 
 Podrobnosti v [licence.md](licence.md).
 
-- [ ] **`raw/strela.mp3` a `raw/nabiti.mp3`** – vyměněné za nahrávky z knihoven zvuků (1.189). **Doplnit do [licence.md](licence.md) přesný odkaz a licenci** každé z nich; na freesound.org pozor, licence se liší nahrávku od nahrávky (CC0 je v pořádku, CC BY chce uvést autora, **CC BY-NC komerčně použít nejde**).
+- [x] Zvuky úvodu – mají doložený zdroj a licenci (Pixabay Content License a CC BY 4.0 s uvedením autora v *O aplikaci*), viz [licence.md](licence.md).
 - [ ] `raw/save.mp3` – od kamaráda: vyžádat souhlas písemně.
 - [ ] `drawable-nodpi/guest.png` – zapsat, odkud je a za jakých podmínek.
 - [x] Ikony `ic_*.png` – vytvořil autor s pomocí AI a upravil je; u použitého AI nástroje ověřit, že výstupy smí být použité komerčně.

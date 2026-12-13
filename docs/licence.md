@@ -40,8 +40,8 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | `drawable-nodpi/face_*.png` (obrázky maker) | nakreslené pro tuto aplikaci |
 | ikony `drawable-nodpi/ic_*.png` | vytvořil autor aplikace s pomocí AI a sám je upravoval (např. přesýpací hodiny graficky dopracoval) |
 | `raw/save.mp3` | od autorova kamaráda (doporučeno mít souhlas písemně) |
-| `raw/strela.mp3` (výstřel v úvodu) | stažené autorem z knihovny zvuků; v souboru je uvedeno „filmmakersmanual shotgun firing 1“, stejný autor (FilmmakersManual, Freesound) má výstřely na pixabay.com pod Pixabay Content License (volné i komerčně). **Doplnit přesný odkaz** na staženou nahrávku |
-| `raw/nabiti.mp3` (nabití v úvodu) | stažené autorem z pixabay.com / freesound.org; **doplnit přesný odkaz a licenci** nahrávky |
+| `raw/strela.mp3` (výstřel v úvodu) | „Shotgun Blast“, Universfield, <https://pixabay.com/sound-effects/film-special-effects-shotgun-blast-352038/>; Pixabay Content License (zdarma i komerčně, uvedení autora se nevyžaduje; uvádíme ho). Oříznuté ticho na začátku |
+| `raw/nabiti.wav` (nabití v úvodu) | „Shotgun Shoot and Reload“, PieTheAnimator45, <https://freesound.org/people/PieTheAnimator45/sounds/608946/>; **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>) – autora **je nutné uvést** (je v *O aplikaci*) i to, že byl zvuk zkrácen |
 | `drawable-nodpi/splash_gun.png`, `splash_pump.png`, `logo_nazev.png` | z loga dodaného autorem aplikace (brokovnice rozdělená na tělo a předpažbí pro úvod) |
 
 ## Ještě ověřit před vydáním do obchodu

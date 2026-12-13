@@ -783,7 +783,7 @@
     <string name="waiting_tap_hint_color">Barva nápovědy po klepnutí</string>
     <string name="waiting_trace_hint_color">Barva nápovědy na stopě</string>
     <string name="waiting_word_hint_color">Barva nápovědy u úspěšného slova</string>
-    <string name="about_fonts">Písma: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid a You\'re Gone (Ray Larabie, volná díla).</string>
+    <string name="about_fonts">Písma: Super Bopstar (fsuarez913, DaFont), Matcha Block (Khurasan), Gameplay (GeronimoFonts, CC BY-SA 3.0), Oxanium (The Oxanium Project Authors, OFL), Chango (Fontstage, OFL), Vectroid a You\'re Gone (Ray Larabie, volná díla).\n\nZvuky: výstřel „Shotgun Blast“ od Universfield (pixabay.com), nabití „Shotgun Shoot and Reload“ od PieTheAnimator45 (freesound.org, CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno).</string>
     <string name="voice_help_title">I. Jak začnu diktovat?</string>
     <string name="voice_help_intro">Chceš klávesnici úplně offline i s diktováním? Stáhni si do ní model řeči. Diktování je pak plně funkční přímo v telefonu a zvuk nikam neodchází.</string>
     <string name="voice_help_notes">Měj na paměti:\n\n• Je to bezplatný model, který umí česky. Nemusí být stoprocentně přesný.\n\n• Diktování funguje tak, že mluvíš a mluvíš, a teprve až domluvíš, všechno se přepíše.</string>
