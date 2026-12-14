@@ -41,6 +41,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     internal companion object {
         const val BACKEND_ON_DEVICE = 0
+        /** Jak dlouho po zkopirovani se zare ukaze jeste pri zobrazeni klavesnice. */
+        const val COPIED_PENDING_MS = 30_000L
         const val BACKEND_GOOGLE = 1
         const val BACKEND_DEFAULT = 2
         const val BACKEND_OFFLINE = 3
@@ -119,6 +121,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Nabidka je citliva (heslo, kod): v liste je jen zamek s teckami, nikam se neuklada a nabizi se i v poli hesla. */
     internal var clipOfferSensitive = false
     internal var lastClipStamp = 0L
+    /** Zkopirovano, kdyz klavesnice nebyla videt (cas, 0 = nic). */
+    internal var copiedPendingAt = 0L
     /** Posledni zachyceny text: kdyz telefon neda casove razitko, pozna se podle nej, ze je ve schrance neco noveho. */
     internal var lastClipText = ""
     internal var lastSensitiveStamp = 0L
@@ -298,6 +302,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
      */
     override fun onWindowShown() {
         super.onWindowShown()
+        if (copiedPendingAt != 0L && SystemClock.uptimeMillis() - copiedPendingAt < COPIED_PENDING_MS) keyboard?.showCopiedNotice()
+        copiedPendingAt = 0L
         keyboard?.reloadLayout()
     }
 

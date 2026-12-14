@@ -2,8 +2,8 @@ package cz.reallyfast
 
 import java.text.Normalizer
 
-// Ukazky ve Swipe ("?"): I. psani tahem, II. mazani tahem, III. posun kurzoru, IV. oznacovani,
-// V. velikost, VI. vejir znaku; skutecna klavesnice a bod, ktery tahne.
+// Ukazky ve Swipe ("?"): I. psani tahem, II. tah s diakritikou a zdvojenymi pismeny, III. mazani tahem,
+// IV. posun kurzoru, V. oznacovani, VI. velikost, VII. vejir znaku; skutecna klavesnice a bod, ktery tahne.
 
 internal fun SwipeActivity.showSwipeHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
@@ -13,23 +13,34 @@ internal fun SwipeActivity.showSwipeHelp() {
     val view = DemoStageView(
         this, colors,
         listOf(
-            getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro), getString(R.string.swipe_help_cursor_intro), getString(R.string.swipe_help_space_intro),
+            getString(R.string.swipe_help_classic_intro), getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro),
+            getString(R.string.swipe_help_cursor_intro), getString(R.string.swipe_help_space_intro),
             getString(R.string.swipe_help_pinch_intro), getString(R.string.swipe_help_fan_intro),
         ),
-        { if (it == 1) erase else if (it == 2) move else if (it == 3) select else "" },
+        { if (it == 2) erase else if (it == 3) move else if (it == 4) select else "" },
     ) { s, demo ->
         when (demo) {
-            0 -> buildWords(s)
-            1 -> buildErase(s, erase)
-            2 -> buildCursor(s, move)
-            3 -> buildSelect(s, select)
-            4 -> buildPinch(s)
+            0 -> buildClassic(s)
+            1 -> buildWords(s)
+            2 -> buildErase(s, erase)
+            3 -> buildCursor(s, move)
+            4 -> buildSelect(s, select)
+            5 -> buildPinch(s)
             else -> buildFan(s)
         }
     }
+    // Za posledni ukazkou jeste stranka s poznamkou o rozlozeni bez rady cisel.
+    view.outro = getString(R.string.swipe_help_fan_outro)
     showDemoDialog(
-        view, listOf(R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3, R.string.swipe_name_4, R.string.swipe_name_5, R.string.swipe_name_6),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv, R.string.swipe_help_tab_v, R.string.swipe_help_tab_vi),
+        view,
+        listOf(
+            R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3, R.string.swipe_name_4, R.string.swipe_name_5,
+            R.string.swipe_name_6, R.string.swipe_name_7,
+        ),
+        listOf(
+            R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv,
+            R.string.swipe_help_tab_v, R.string.swipe_help_tab_vi, R.string.swipe_help_tab_vii,
+        ),
     )
 }
 
@@ -38,6 +49,8 @@ private const val SEGMENT_MS = 650L
 private const val WAIT_MS = 1600L
 private const val CHANGE_MS = 900L
 private const val STEP_MS = 16L
+/** Doba jednoho useku u klasickeho tahu (bez zastavovani). */
+private const val CLASSIC_SEGMENT_MS = 330L
 /** Prodleva mezi radky pri chozeni kurzoru nahoru a dolu. */
 private const val LINE_STEP_MS = 600L
 
@@ -45,8 +58,60 @@ private const val LINE_STEP_MS = 600L
 private fun center(s: DemoStageView, c: Char): Pair<Float, Float>? =
     s.keyFor(c)?.let { (it.vx + it.vw / 2f) to (it.y + it.h / 2f) }
 
+/** I.: klasicky tah, dve slova jednim plynulym tahem bez zastaveni; slovo se napise po zvednuti prstu. */
+private fun SwipeActivity.buildClassic(s: DemoStageView) {
+    val words = listOf(getString(R.string.swipe_help_classic_word1), getString(R.string.swipe_help_classic_word2))
+    s.at(0L) {
+        s.caption.text = getString(R.string.swipe_help_swiping)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    var t = 1400L
+    var written = ""
+    for (word in words) {
+        val approach = t - 800L
+        s.at(approach) {
+            s.caption.text = getString(R.string.swipe_help_swiping)
+            s.posOf(s.keyFor(word[0]))?.let { s.moveDot(it, approach, 700L) }
+        }
+        val down = t
+        s.at(down) {
+            s.tapDot(down)
+            center(s, word[0])?.let { s.keyboard.demoStrokeStart(it.first, it.second) }
+        }
+        val total = CLASSIC_SEGMENT_MS * (word.length - 1)
+        var step = STEP_MS
+        while (step < total + STEP_MS) {
+            val e = minOf(step, total)
+            val at = down + step
+            val i = minOf((e / CLASSIC_SEGMENT_MS).toInt(), word.length - 2)
+            val f = (e - i * CLASSIC_SEGMENT_MS) / CLASSIC_SEGMENT_MS.toFloat()
+            s.at(at) {
+                val from = s.posOf(s.keyFor(word[i]))
+                val to = s.posOf(s.keyFor(word[i + 1]))
+                if (from != null && to != null) {
+                    s.moveDot((from.first + (to.first - from.first) * f) to (from.second + (to.second - from.second) * f), at, 1L, jump = true)
+                }
+                val a = center(s, word[i])
+                val b = center(s, word[i + 1])
+                if (a != null && b != null) s.keyboard.demoStrokeTo(a.first + (b.first - a.first) * f, a.second + (b.second - a.second) * f)
+            }
+            step += STEP_MS
+        }
+        written = if (written.isEmpty()) word else "$written $word"
+        val done = written
+        t += total + 200L
+        s.at(t) {
+            s.keyboard.demoStrokeEnd()
+            s.field.text = done
+            s.caption.text = getString(R.string.swipe_help_classic_written)
+        }
+        t += 2400L
+    }
+    s.endAt = t
+}
+
 /**
- * I.: dve slova tahem po skutecne klavesnici. Tah je pomaly a v poli pribyvaji pismena; na pismenu s diakritikou
+ * II.: dve slova tahem po skutecne klavesnici. Tah je pomaly a v poli pribyvaji pismena; na pismenu s diakritikou
  * se bod prepne do drzeni, pocka a pismeno se pred ocima zmeni (y na y s carkou).
  */
 private fun SwipeActivity.buildWords(s: DemoStageView) {
@@ -136,7 +201,7 @@ private fun SwipeActivity.buildWords(s: DemoStageView) {
     s.endAt = t
 }
 
-/** II.: dot drzi smazani a tahne doleva (text mizi zrychlene), pak zpet (text se vraci). */
+/** III.: dot drzi smazani a tahne doleva (text mizi zrychlene), pak zpet (text se vraci). */
 private fun SwipeActivity.buildErase(s: DemoStageView, sample: String) {
     val back = { s.keyOfKind(KeyboardView.KIND_BACKSPACE) }
     val d = resources.displayMetrics.density
@@ -202,7 +267,7 @@ private fun nextWordEnd(text: String, from: Int): Int {
 }
 
 /**
- * III.: tah po mezerniku doleva (kurzor po znacich), rychly svih doprava (o cele slovo) a nakonec tah od mezerniku
+ * IV.: tah po mezerniku doleva (kurzor po znacich), rychly svih doprava (o cele slovo) a nakonec tah od mezerniku
  * nahoru a zpatky dolu pod vychozi bod (kurzor po radcich).
  */
 private fun SwipeActivity.buildCursor(s: DemoStageView, sample: String) {
@@ -285,7 +350,7 @@ private fun SwipeActivity.buildCursor(s: DemoStageView, sample: String) {
     s.endAt = liftAt + 2200L
 }
 
-/** IV.: drzeny mezernik a tah doleva oznacuje po slovech (veta, pak cely odstavec rychleji). */
+/** V.: drzeny mezernik a tah doleva oznacuje po slovech (veta, pak cely odstavec rychleji). */
 private fun SwipeActivity.buildSelect(s: DemoStageView, sample: String) {
     val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
     val d = resources.displayMetrics.density
@@ -330,7 +395,7 @@ private fun SwipeActivity.buildSelect(s: DemoStageView, sample: String) {
     s.endAt = paragraphEnd + 2800L
 }
 
-/** V.: dva prsty dal od sebe se pritahnou a klavesnice se zmensi; pak naopak roztahnou a klavesnice naroste (zive). */
+/** VI.: dva prsty dal od sebe se pritahnou a klavesnice se zmensi; pak naopak roztahnou a klavesnice naroste (zive). */
 private fun SwipeActivity.buildPinch(s: DemoStageView) {
     val steps = 48
     val stepMs = 50L
@@ -398,7 +463,7 @@ private fun SwipeActivity.fanRound(s: DemoStageView, t0: Long, left: Boolean, pi
     return releaseAt
 }
 
-/** VI.: vejir z leveho okraje (znak se vybere a napise), pak z praveho; nakonec poznamka, ze znaky jdou zvolit. */
+/** VII.: vejir z leveho okraje (znak se vybere a napise), pak z praveho; nakonec poznamka, ze znaky jdou zvolit. */
 private fun SwipeActivity.buildFan(s: DemoStageView) {
     s.at(0L) { s.moveDot(s.centerPos(), 0L, 1L, jump = true) }
     val leftEnd = fanRound(s, 300L, true, 2)

@@ -273,7 +273,21 @@ internal class DemoStageView(
     /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
     var onFinished: (() -> Unit)? = null
 
-    val pages: Int get() = intros.size * 2
+    /** Zaverecny text za posledni ukazkou (dalsi stranka); null = zadny. */
+    var outro: String? = null
+
+    val pages: Int get() = intros.size * 2 + (if (outro != null) 1 else 0)
+
+    /** Cislo ukazky, ke ktere stranka patri. */
+    val demoIndex: Int get() = min(page / 2, intros.size - 1)
+
+    /** Stranka s animovanym prubehem (ne uvodni ani zaverecny text). */
+    private val animatedPage: Boolean get() = page % 2 == 1
+
+    /** Posledni stranka sve ukazky (tlacitko dal ukazky zavre). */
+    val lastOfDemo: Boolean get() = if (outro != null && demoIndex == intros.size - 1) page == intros.size * 2 else animatedPage
+
+    private fun pageText(): String = if (page == intros.size * 2) outro.orEmpty() else intros[demoIndex]
 
     var page = 0
         set(value) {
@@ -354,8 +368,8 @@ internal class DemoStageView(
         dot2.shown = false
         dot2.held = false
         setKeyboardScale(1f)
-        val demo = page / 2
-        val animated = page % 2 == 1
+        val demo = demoIndex
+        val animated = animatedPage
         intro.visibility = if (animated) GONE else VISIBLE
         group.visibility = if (animated) VISIBLE else GONE
         dot.visibility = if (animated) VISIBLE else GONE
@@ -363,7 +377,7 @@ internal class DemoStageView(
         if (!animated) {
             intro.text = ""
             events = emptyList()
-            endAt = intros[demo].length * CHAR_MS + 400L
+            endAt = pageText().length * CHAR_MS + 400L
             ready = true
         } else {
             resetStage(demo)
@@ -402,8 +416,8 @@ internal class DemoStageView(
 
     private fun frame(t: Long) {
         if (!ready) return
-        if (page % 2 == 0) {
-            val full = intros[page / 2]
+        if (!animatedPage) {
+            val full = pageText()
             val n = min(full.length.toLong(), t / CHAR_MS).toInt()
             if (intro.text.length != n) intro.text = full.substring(0, n)
             if (t >= endAt && !announced) {
@@ -710,11 +724,11 @@ internal fun BaseScreen.showDemoDialog(view: DemoStageView, names: List<Int>, ta
     val window = DemoWindow(this, names[0], tabs, view)
     fun show(page: Int) {
         view.page = page
-        window.show(names[page / 2], page / 2, finish = page % 2 == 1, replay = true)
+        window.show(names[view.demoIndex], view.demoIndex, finish = view.lastOfDemo, replay = true)
     }
     view.onFinished = { window.finished() }
     window.onTab = { show(it * 2) }
-    window.onNext = { if (view.page % 2 == 1) window.dismiss() else show(view.page + 1) }
+    window.onNext = { if (view.lastOfDemo) window.dismiss() else show(view.page + 1) }
     window.onReplay = { view.restart() }
     show(0)
 }

@@ -67,7 +67,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | podržený mezerník + tah nahoru / dolů | označuje text po řádcích |
 | rychlý švih nahoru | Caps |
 | rychlý švih dolů | schová klávesnici |
-| dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Swipe → ? → V*) |
+| dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Swipe → ? → VI*) |
 
 Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše; po puštění se vějíř plynule zatáhne a vybraný znak zmizí jako poslední.
 
@@ -179,13 +179,13 @@ Označený text zkopíruješ klepnutím na schránku v liště, nemusíš ho dr�
 
 ## Kalkulačka v liště
 
-Ukázku najdeš v *Nastavení → Psaní → ? → I. Kalkulačka*; ukázky tam jsou i pro kopírování s rychlými akcemi, lištu predikcí (podržení návrhu ukáže další dva) a krok zpět. Posun kurzoru mezerníkem ukazuje *Swipe → ? → III*. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
+Ukázku najdeš v *Nastavení → Psaní → ? → I. Kalkulačka*; ukázky tam jsou i pro kopírování s rychlými akcemi, lištu predikcí (podržení návrhu ukáže další dva) a krok zpět. Posun kurzoru mezerníkem ukazuje *Swipe → ? → IV*. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
 
 Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se místo návrhů slov ukáže ikona pro zkopírování a **= výsledek**. Klepnutím na výsledek se doplní za výraz (`2+2 = 4`), ikona ho zkopíruje; když píšeš dál, nic se nevkládá. Umí + − × ÷ (násobit jde i `*` nebo písmenem `x`, dělit i `/`) a procenta (`10%250` = deset procent z 250), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
 
 ## Označování textu mezerníkem
 
-Ukázku najdeš v *Nastavení → Swipe → ? → Ukázka IV*.
+Ukázku najdeš v *Nastavení → Swipe → ? → Ukázka V*.
 
 Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích, dokud prst
 držíš. Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
@@ -206,7 +206,7 @@ S označeným textem tah smaže jen výběr. Se ⌫ vlevo se gesto zrcadlí. V h
 
 ## Psaní tahem: háčky, čárky a zdvojená písmena
 
-Když chceš písmeno s háčkem nebo čárkou, nebo dvě stejná za sebou (`mýdlo`, `panna`), chvilku (asi pětinu vteřiny) na něm počkej. Klávesnice pak takové slovo upřednostní. Kulaté **?** v nastavení **Swipe** ukáže animované příklady. Vedle položky Swipe na hlavní obrazovce je počet slov napsaných tahem.
+Když chceš písmeno s háčkem nebo čárkou, nebo dvě stejná za sebou (`mýdlo`, `panna`), chvilku (asi pětinu vteřiny) na něm počkej. Klávesnice pak takové slovo upřednostní. Kulaté **?** v nastavení **Swipe** ukáže animované příklady (I klasický tah, II diakritika a zdvojená písmena). Vedle položky Swipe na hlavní obrazovce je počet slov napsaných tahem.
 
 ## Záznam tahů
 

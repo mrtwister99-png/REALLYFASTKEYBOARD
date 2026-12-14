@@ -2,6 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.210 – 2026-12-14
+
+- Ukázky ve Swipe: nová **I. Psaní tahem** (klasický tah), dosavadní je **II. diakritika a zdvojená písmena**, ostatní se posunuly; **VII. Vějíř znaků** má nový úvod a na konci poznámku pro klávesnici bez řady čísel.
+- Po běžném zkopírování textu v libovolné aplikaci zazáří strany klávesnice zeleně (dřív jen po kopírování tlačítkem klávesnice).
+
 ## 1.209 – 2026-12-14
 
 Ve Vzhledu a rozložení svítí zapnuté tlačítko Test žlutě a v Konfiguraci klávesnice zhasne; šipka zpět je stejná jako jinde, bez výplně a obrysu.

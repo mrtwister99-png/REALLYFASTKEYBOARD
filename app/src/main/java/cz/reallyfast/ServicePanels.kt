@@ -202,8 +202,18 @@ internal fun KeyboardService.offerSensitive(text: String?) {
     scheduleSuggestions()
 }
 
+/** Po zkopirovani: zare po stranach; kdyz klavesnice zrovna neni videt, ukaze se pri pristim zobrazeni. */
+internal fun KeyboardService.noticeCopied() {
+    if (isInputViewShown) keyboard?.showCopiedNotice() else copiedPendingAt = SystemClock.uptimeMillis()
+}
+
 internal fun KeyboardService.captureClipboard(changed: Boolean = true) {
-    if (!settings.clipboardEnabled) return
+    if (!settings.clipboardEnabled) {
+        // Historie je vypnuta: obsah se necte, jen se ukaze, ze se neco zkopirovalo.
+        val sensitive = clipboard?.primaryClipDescription?.extras?.getBoolean("android.content.extra.IS_SENSITIVE", false) == true
+        if (changed && !sensitive) handler.post { noticeCopied() }
+        return
+    }
     try {
         val clip = clipboard?.primaryClip ?: return
         if (clip.itemCount == 0) return
@@ -234,6 +244,7 @@ internal fun KeyboardService.captureClipboard(changed: Boolean = true) {
         // Co jadro nevzalo (heslo, kod), se nenabizi; jinak se text nabidne k vlozeni primo v liste.
         val fresh = changed || stamp == 0L || System.currentTimeMillis() - stamp < 120_000L
         val stored = RustBridge.clipAdd(text)
+        if (stored && changed) handler.post { noticeCopied() }
         if (stored && ClipOffer.usable(text) && fresh) {
             clipOffer = text
             clipOfferSensitive = false
