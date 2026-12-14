@@ -97,7 +97,10 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
     flyOutline.strokeWidth = size * 0.14f
     val body = if (pop > 0f) Theme.blend(glowColor, flyFlash, pop) else glowColor
     flyFill.color = (body and 0x00FFFFFF) or (alpha shl 24)
-    flyOutline.color = ((alpha * 0.6f).toInt().coerceIn(0, 255) shl 24)
+    // Obrys leticiho slova: barva obrysu u uspesneho slova, jinak obrys znaku, jinak tmavy.
+    val ownCol = if (doneCharOutlineCol != 0) doneCharOutlineCol else if (charOutlineOn) (if (charOutlineCol != 0) charOutlineCol else keyAccent) else 0
+    val ownRainbow = doneCharOutlineCol == 0 && charOutlineOn && rbMask and KeyboardView.RB_CHAR_OUTLINE != 0L
+    flyOutline.color = if (ownCol != 0) (ownCol and 0x00FFFFFF) or (alpha shl 24) else ((alpha * 0.6f).toInt().coerceIn(0, 255) shl 24)
     val landY = if (flyLandY >= 0f) flyLandY else flyTargetY
     val dy = -(flyFill.ascent() + flyFill.descent()) / 2f
     for (j in 0 until flyCount) {
@@ -117,6 +120,7 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
         // Druha barva jako prechod pres cele slovo (pri probliknuti plati barva probliknuti).
         flyFill.shader = if (pop <= 0f && !glowRainbow) flyShader else null
         if (flyFill.shader != null) flyFill.alpha = alpha
+        if (ownRainbow) flyOutline.color = (rainbow(if (flyCount > 1) j / (flyCount - 1f) else 0f) and 0x00FFFFFF) or (alpha shl 24)
         canvas.drawText(flyChars, j, 1, x, y, flyOutline)
         canvas.drawText(flyChars, j, 1, x, y, flyFill)
         flyFill.shader = null

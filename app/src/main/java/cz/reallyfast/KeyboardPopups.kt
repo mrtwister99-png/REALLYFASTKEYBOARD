@@ -57,7 +57,19 @@ internal fun KeyboardView.drawPreview(canvas: Canvas, now: Long): Boolean {
     textPaint.textSize = min(rowH * 0.56f, unitW * 0.72f)
     val n = labelChars(k.label, shiftState != SHIFT_OFF && mode == MODE_LETTERS)
     textPaint.typeface = if (k.isDigit) digitFace else labelFace
-    canvas.drawText(charBuf, 0, n, cx, mid - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+    // Obrys znaku ma i bublina po klepnuti: barva po klepnuti, jinak vychozi.
+    val digitOwn = k.isDigit && digitCharOutlineOn
+    var outline = if (digitOwn && digitCharOutlineCol != 0) digitCharOutlineCol
+        else if (charOutlineOn || digitOwn) (if (charOutlineCol != 0) charOutlineCol else if (outlineCol != 0) outlineCol else keyAccent)
+        else 0
+    // Duha: odstin podle klavesy (bez prepsani ostatnich barev snimku).
+    if (outline != 0 && !(digitOwn && digitCharOutlineCol != 0) && rbMask and KeyboardView.RB_CHAR_OUTLINE != 0L) {
+        outline = rainbow((k.vx + k.vw / 2f) / max(1f, width.toFloat()))
+    }
+    if (tapCharOutlineCol != 0) outline = tapCharOutlineCol
+    val baseline = mid - (textPaint.ascent() + textPaint.descent()) / 2f
+    if (outline != 0) drawCharOutline(canvas, cx, baseline, n, outline)
+    canvas.drawText(charBuf, 0, n, cx, baseline, textPaint)
     textPaint.typeface = baseFace
     return running
 }

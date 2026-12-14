@@ -333,7 +333,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         popA = cutS.coerceIn(0f, 1f)
     }
     if (cutT in 0L until CUT_FLY_MS) {
-        drawCutHalves(canvas, k, cx, cy, k.vw / 2f - padX, k.h / 2f - padY, radius, cutT / CUT_FLY_MS.toFloat(), keyColor, fg, upper)
+        drawCutHalves(canvas, k, cx, cy, k.vw / 2f - padX, k.h / 2f - padY, radius, cutT / CUT_FLY_MS.toFloat(), keyColor, fg, charOutlineColor(k, now, tapF, charOc), upper)
     }
     // "Kresleni": cara lezi na klavese, znak zustava nad ni. Klavesy uspesneho slova jsou nad carou.
     if (frameDrawnA > 0f) {
@@ -524,6 +524,15 @@ internal fun KeyboardView.textOverlay(canvas: Canvas, shader: Shader?, a: Float,
     canvas.restore()
 }
 
+/** Barva obrysu znaku klavesy v jejim prave stavu (0 = bez obrysu). */
+internal fun KeyboardView.charOutlineColor(k: Key, now: Long, tapF: Float, charOc: Int): Int {
+    // Cislice mohou mit vlastni obrys (i bez obrysu pismen) a vlastni barvu.
+    val digitOwn = k.isDigit && digitCharOutlineOn
+    val base = if (digitOwn && digitCharOutlineCol != 0) digitCharOutlineCol else if (charOutlineOn || digitOwn) charOc else 0
+    val doneA = if (k.flipAt != 0L && now >= k.flipAt) max(keyDoneA, flipStrength(k, now)) else keyDoneA
+    return CharOutline.color(base, tapCharOutlineCol, tapF, traceCharOutlineCol, keyTraceA, doneCharOutlineCol, doneA)
+}
+
 /** Znak nebo ikona na klavese. */
 internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long, cx: Float, cy: Float, hw: Float, hh: Float, dimKey: Boolean, accentKey: Boolean, fg: Int, baseFg: Int, tapF: Float, charOc: Int, popTime: Long, popS: Float, popA: Float, upper: Boolean) {
     val tapGradA = if (tapF > 0f && tapTextShader != null) tapF else 0f
@@ -546,24 +555,8 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
             val grad = gShader != null && fg == baseFg && !accentKey && (dts || !(k.isDigit && digitTextCol != 0)) &&
                 !(flyCount > 0 && frameFlyLabel < 1f && isFlying(ki))
             val n = labelChars(k.label, upper)
-            // Cislice mohou mit vlastni obrys (i bez obrysu pismen) a vlastni barvu.
-            val digitOwnOutline = k.isDigit && digitCharOutlineOn
-            var outlined = charOutlineOn || digitOwnOutline
-            var outlineColor = if (digitOwnOutline && digitCharOutlineCol != 0) digitCharOutlineCol else charOc
-            // Obrys znaku jen pro stav (po klepnuti, na stope, u uspesneho slova): prolne se s vychozim, nebo se objevi.
-            if (tapF > 0f && tapCharOutlineCol != 0) {
-                outlineColor = mixArgb(if (outlined) outlineColor else 0, tapCharOutlineCol, tapF)
-                outlined = true
-            }
-            if (keyTraceA > 0f && traceCharOutlineCol != 0) {
-                outlineColor = mixArgb(if (outlined) outlineColor else 0, traceCharOutlineCol, keyTraceA)
-                outlined = true
-            }
-            val doneA = if (k.flipAt != 0L && now >= k.flipAt) max(keyDoneA, flipStrength(k, now)) else keyDoneA
-            if (doneA > 0f && doneCharOutlineCol != 0) {
-                outlineColor = mixArgb(if (outlined) outlineColor else 0, doneCharOutlineCol, doneA)
-                outlined = true
-            }
+            val outlineColor = charOutlineColor(k, now, tapF, charOc)
+            val outlined = outlineColor != 0
             // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.
             val atX = if (k.labelLockX.isNaN()) labelX else k.labelLockX
             val atY = if (k.labelLockY.isNaN()) labelY else k.labelLockY
@@ -677,7 +670,7 @@ internal fun KeyboardView.drawCharOutline(canvas: Canvas, x: Float, y: Float, n:
     val keepWidth = textPaint.strokeWidth
     textPaint.shader = null
     textPaint.style = Paint.Style.STROKE
-    textPaint.strokeWidth = 1.5f * density
+    textPaint.strokeWidth = CharOutline.strokeWidth(if (keepStyle == Paint.Style.FILL_AND_STROKE) keepWidth else 0f, density)
     textPaint.color = color
     textPaint.alpha = (Color.alpha(color) * keepAlpha / 255).coerceIn(0, 255)
     canvas.drawText(charBuf, 0, n, x, y, textPaint)
@@ -701,7 +694,7 @@ internal fun cutScale(t: Long): Float {
 }
 
 /** Dve pulky klavesy (se znakem) se rozletí do stran, padaji a miznou. Bez alokace. */
-internal fun KeyboardView.drawCutHalves(canvas: Canvas, k: Key, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, q: Float, color: Int, fg: Int, upper: Boolean) {
+internal fun KeyboardView.drawCutHalves(canvas: Canvas, k: Key, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, q: Float, color: Int, fg: Int, outline: Int, upper: Boolean) {
     val ease = q * q
     val reach = hw * 0.9f * q
     val fall = hh * 2.2f * ease
@@ -729,6 +722,7 @@ internal fun KeyboardView.drawCutHalves(canvas: Canvas, k: Key, cx: Float, cy: F
             textPaint.typeface = labelFace
             textPaint.textSize = labelSize
             val n = labelChars(k.label, upper)
+            if (outline != 0) drawCharOutline(canvas, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, n, outline)
             canvas.drawText(charBuf, 0, n, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
             textPaint.typeface = baseFace
         }

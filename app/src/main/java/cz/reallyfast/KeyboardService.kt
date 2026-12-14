@@ -787,6 +787,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onClipPaste(text: String) = handleClipPaste(text)
 
+    override fun onClipDragText(): String? = clipDragText()
+
     // ------------------------------------------------------------------ hledani emoji
 
     override fun onEmojiSearch() = handleEmojiSearch()

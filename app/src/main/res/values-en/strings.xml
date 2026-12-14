@@ -418,7 +418,7 @@
     <string name="sec_waiting_char">Character</string>
     <string name="waiting_char_outline_color">Character outline color</string>
     <string name="waiting_char_outline">Character outline</string>
-    <string name="waiting_char_outline_hint">The character on each key gets a thin outline. Without its own color it uses the key outline color (or the accent).</string>
+    <string name="waiting_char_outline_hint">The character on each key gets a thin outline. Without its own color it uses the key outline color (or the accent). Picking a color turns the outline on.</string>
     <string name="tap_effect_plasma">Plasma</string>
     <string name="font_sample">Tomovnice Hello 123</string>
     <string name="tip_number_row">Number row above the letters. Turning it off makes the keyboard shorter.</string>
@@ -936,4 +936,5 @@
     <string name="swipe_help_cursor_down">Keep holding and go back below the point: it moves down.</string>
     <string name="news_word">• New effect after a word: Pixelious</string>
     <string name="news_trace">• New trace effect: Drawing</string>
+    <string name="clip_drag_empty">The clipboard is empty.</string>
 </resources>

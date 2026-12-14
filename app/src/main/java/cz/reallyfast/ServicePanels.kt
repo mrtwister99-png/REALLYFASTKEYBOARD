@@ -139,6 +139,26 @@ internal fun KeyboardService.handleClipPaste(text: String) {
     scheduleSuggestions()
 }
 
+/** Text ze schranky pro pretazeni do textu; rozepsane slovo se pred tim potvrdi, aby se vlozeni nepletlo s psanim. */
+internal fun KeyboardService.clipDragText(): String? {
+    val text = try {
+        clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.let { item ->
+            item.text?.toString() ?: item.uri?.takeIf { it.scheme == "http" || it.scheme == "https" }?.toString()
+        }
+    } catch (_: Throwable) {
+        null
+    }
+    if (text.isNullOrEmpty()) return null
+    currentInputConnection?.let {
+        flushSwipeLearning()
+        commitComposing(it)
+    }
+    clipOffer = null
+    bar?.setOffer(null)
+    onPressFeedback(keyboardSpaceKey)
+    return text
+}
+
 internal fun KeyboardService.handlePanelBackspace() {
     onPressFeedback(keyboardSpaceKey)
     backspace()

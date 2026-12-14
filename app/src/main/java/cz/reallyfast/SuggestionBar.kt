@@ -74,6 +74,8 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         fun onClipboardClicked()
         /** Klepnuti na vlozeni polozky z podrzene schranky. */
         fun onClipPaste(text: String)
+        /** Text ze schranky k pretazeni prstem do textu (null = schranka je prazdna). */
+        fun onClipDragText(): String? = null
         /** Chytra akce k zkopirovanemu textu (ulozit telefon do kontaktu, sdilet odkaz, napsat e-mail). */
         fun onClipAction(text: String)
         /** Klepnuti na vysledek vypoctu uprostred listy (samostatna akce, ne slovni navrh). */
@@ -163,9 +165,11 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         clipButton.contentDescription = context.getString(R.string.clipboard)
         clipButton.setOnClickListener { callbacks.onClipboardClicked() }
         clipButton.setOnLongClickListener {
-            showPinned()
+            // Bez pripnutych se hlaska ukaze az po pusteni, aby nerusila podrzeni pred tazenim.
+            if (RustBridge.clipList().any { it.pinned }) showPinned() else pinnedHintPending = true
             true
         }
+        clipButton.setOnTouchListener { v, e -> clipTouch(v, e) }
         normalRow.addView(clipButton, LinearLayout.LayoutParams(dp(48f), LayoutParams.MATCH_PARENT))
         micButton.contentDescription = context.getString(R.string.voice_start)
         micButton.setOnClickListener { callbacks.onVoiceClicked() }
@@ -213,6 +217,83 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         closeButton.color = t.barDim
         queryView.setTextColor(t.barText)
         status?.let { setStatus(it) } ?: setSuggestions(words, highlighted)
+    }
+
+    private var clipDownX = 0f
+    private var clipDownY = 0f
+    private var clipDragged = false
+    private var pinnedHintPending = false
+
+    /** Schranka v liste: podrzet a tahnout nahoru pretahne zkopirovany text prstem na misto, kam patri. */
+    private fun clipTouch(v: View, e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                clipDownX = e.x
+                clipDownY = e.y
+                clipDragged = false
+                pinnedHintPending = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (clipDragged) return true
+                val dx = e.x - clipDownX
+                val dy = e.y - clipDownY
+                if (-dy > dp(10f) && -dy > abs(dx)) {
+                    clipDragged = true
+                    v.cancelLongPress()
+                    v.isPressed = false
+                    pinnedHintPending = false
+                    hideMore()
+                    startClipDrag(v)
+                    return true
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (clipDragged) return true
+                if (pinnedHintPending && e.actionMasked == MotionEvent.ACTION_UP) showPinned()
+                pinnedHintPending = false
+            }
+        }
+        return false
+    }
+
+    private fun startClipDrag(anchor: View) {
+        val text = callbacks.onClipDragText()
+        if (text.isNullOrEmpty()) {
+            Toast.makeText(context, R.string.clip_drag_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            val flags = View.DRAG_FLAG_GLOBAL or View.DRAG_FLAG_OPAQUE
+            anchor.startDragAndDrop(android.content.ClipData.newPlainText("", text), ClipShadow(anchor), null, flags)
+        } catch (_: Throwable) {
+            // tazeni nejde spustit (napr. okno se zrovna zavira)
+        }
+    }
+
+    /** Co jede pod prstem pri pretahovani: kolecko s ikonou schranky, stred presne na prstu. */
+    private inner class ClipShadow(anchor: View) : View.DragShadowBuilder(anchor) {
+        private val size = dp(56f)
+        private val iconSize = dp(40f)
+        private val circle = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        private val icon = IconView(context, IconView.CLIPBOARD).apply {
+            color = clipButton.color
+            val spec = View.MeasureSpec.makeMeasureSpec(iconSize, View.MeasureSpec.EXACTLY)
+            measure(spec, spec)
+            layout(0, 0, iconSize, iconSize)
+        }
+
+        override fun onProvideShadowMetrics(outShadowSize: android.graphics.Point, outShadowTouchPoint: android.graphics.Point) {
+            outShadowSize.set(size, size)
+            outShadowTouchPoint.set(size / 2, size / 2)
+        }
+
+        override fun onDrawShadow(canvas: android.graphics.Canvas) {
+            circle.color = theme.barBackground or 0xFF000000.toInt()
+            canvas.drawCircle(size / 2f, size / 2f, size / 2f, circle)
+            val off = (size - iconSize) / 2f
+            canvas.translate(off, off)
+            icon.draw(canvas)
+        }
     }
 
     private var morePopup: android.widget.PopupWindow? = null

@@ -160,6 +160,18 @@ abstract class SettingsScreen : BaseScreen() {
         j.put(key, value)
         RustBridge.setSettings(j)
         onSettingUpdated(key, value)
+        enableOutlineFor(key, value)
+    }
+
+    /** Vybrana barva vychoziho obrysu znaku ho zapne (jinak by barva nebyla nikde videt). */
+    private fun enableOutlineFor(key: String, value: Any) {
+        val switch = when (key) {
+            "char_outline_color" -> "char_outline"
+            "digit_char_outline_color" -> "digit_char_outline"
+            else -> return
+        }
+        if ((value as? String).isNullOrEmpty() || RustBridge.settings.json.optBoolean(switch)) return
+        update(switch, true)
     }
 
     /** Zapise vic hodnot jednim volanim (rozlozeni se prepocita jednou); ukazky se pusti pro kazdy klic. */
@@ -463,6 +475,7 @@ abstract class SettingsScreen : BaseScreen() {
     /** Barva vybrana v dialogu: zapise ji; kdyz uz ji zapsal tah, pusti aspon ukazku. */
     private fun commitColor(key: String, color: String) {
         if (!color.equals(shownColor(key), ignoreCase = true)) writeColor(key, color) else onSettingUpdated(key, color)
+        enableOutlineFor(key, color)
     }
 
     /** Barevny radek: popisek a vpravo kulaty vzorek aktualni barvy; klepnuti otevre vyber barvy nahore. */

@@ -2,6 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.211 – 2026-12-14
+
+- Zkopírovaný text jde přetáhnout prstem: podrž ikonu schránky v liště, táhni nahoru a pusť na místě, kam ho chceš vložit.
+- Opraveno: obrys znaku (Waiting) je vidět i na tučnějších písmenech, má ho i bublina po klepnutí, efekt řezu a letící úspěšné slovo; vybrání jeho barvy obrys rovnou zapne.
+
 ## 1.210 – 2026-12-14
 
 - Ukázky ve Swipe: nová **I. Psaní tahem** (klasický tah), dosavadní je **II. diakritika a zdvojená písmena**, ostatní se posunuly; **VII. Vějíř znaků** má nový úvod a na konci poznámku pro klávesnici bez řady čísel.

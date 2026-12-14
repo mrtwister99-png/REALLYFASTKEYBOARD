@@ -1105,21 +1105,6 @@ class KeyboardView(context: Context) : View(context) {
         else -> glowColor
     }
 
-    /** Smisi barvu `x` v mire `t` do aktualni barvy klavesy; u prechodu navic sklada prekryti (ovA, ovR..B). */
-    /** Smichani dvou barev vcetne pruhlednosti; 0 = pruhledna (prechod z / do "zadneho obrysu"). Bez alokace. */
-    internal fun mixArgb(a: Int, b: Int, t: Float): Int {
-        if (t <= 0f) return a
-        if (t >= 1f) return b
-        val a0 = if (a == 0) b and 0x00FFFFFF else a
-        val u = 1f - t
-        return Color.argb(
-            (Color.alpha(a0) * u + Color.alpha(b) * t).toInt(),
-            (Color.red(a0) * u + Color.red(b) * t).toInt(),
-            (Color.green(a0) * u + Color.green(b) * t).toInt(),
-            (Color.blue(a0) * u + Color.blue(b) * t).toInt(),
-        )
-    }
-
     /** Barva dalsiho klepnuti: duha = nahodny odstin, dve barvy = stridani, jinak barva efektu. */
     internal fun nextNeon(): Int {
         val has2 = neon2 != 0 || neon2Rainbow
