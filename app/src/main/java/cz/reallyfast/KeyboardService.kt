@@ -465,7 +465,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     override fun onMacroDoubleTap() {
-        startGhost()
+        toggleGhost()
     }
 
     override fun onSpaceLongPress() {

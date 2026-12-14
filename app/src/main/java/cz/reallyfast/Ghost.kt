@@ -4,7 +4,7 @@ import android.os.SystemClock
 import android.os.VibrationEffect
 
 // Ghost mode: pet minut se z psani nic nezaznamenava (uceni, opravy, zaznam tahu, historie schranky, nedavna emoji,
-// pocitadlo tahu). Zapina se dvojklepem na tlacitko maker; stav zije jen v pameti.
+// pocitadlo tahu). Zapina i vypina se dvojklepem na tlacitko maker; stav zije jen v pameti.
 
 internal object Ghost {
     const val DURATION_MS = 5 * 60_000L
@@ -43,9 +43,10 @@ private fun KeyboardService.settlePending() {
     pendingFix = null
 }
 
-internal fun KeyboardService.startGhost() {
+/** Dvojklep na tlacitko maker: ghost mode zapne, bezici vypne. */
+internal fun KeyboardService.toggleGhost() {
     if (Ghost.active) {
-        keyboard?.showGhostBanner(true)
+        endGhost()
         return
     }
     settlePending()
