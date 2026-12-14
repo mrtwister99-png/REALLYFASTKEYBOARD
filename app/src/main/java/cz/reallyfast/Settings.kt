@@ -256,18 +256,23 @@ class Theme(
     val isLight: Boolean,
     /** Druha barva pozadi (prechod dolu); 0 = vypnuto. */
     val background2: Int = 0,
+    /** Prechod pozadi zacina dole: nahore (lista navrhu) je druha barva, dole prvni. */
+    val fromBottom: Boolean = false,
 ) {
+    /** Barva pozadi u horniho okraje klaves: na ni navazuje lista navrhu. */
+    val barBackground: Int get() = if (fromBottom && background2 != 0) background2 else background
+
     /** Barva pozadi dole (u prechodu druha barva): pod klavesnici a v navigacni liste. */
-    val backgroundBottom: Int get() = if (background2 != 0) background2 else background
+    val backgroundBottom: Int get() = if (background2 != 0 && !fromBottom) background2 else background
 
     /** Text nad klavesnici (lista navrhu, radek nahledu): tmavy nebo svetly podle vetsiho kontrastu s pozadim. */
-    val barText: Int get() = if (contrast(BAR_DARK, background) >= contrast(BAR_LIGHT, background)) BAR_DARK else BAR_LIGHT
+    val barText: Int get() = if (contrast(BAR_DARK, barBackground) >= contrast(BAR_LIGHT, barBackground)) BAR_DARK else BAR_LIGHT
 
     /** Tlumeny text a ikony nad klavesnici. */
-    val barDim: Int get() = blend(barText, background, 0.4f)
+    val barDim: Int get() = blend(barText, barBackground, 0.4f)
 
     /** Zvyrazneni nad klavesnici: accent, jen kdyz je na pozadi citelny (kontrast >= 3), jinak barText. */
-    val barAccent: Int get() = if (contrast(accent, background) >= 3f) accent else barText
+    val barAccent: Int get() = if (contrast(accent, barBackground) >= 3f) accent else barText
 
     companion object {
         private const val BAR_DARK = 0xFF111113.toInt()
@@ -325,7 +330,7 @@ class Theme(
             (0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)) / 255f
 
         /** Barvy z konkretnich hodnot (pouziva i nahled hotovych stylu v nastaveni). */
-        fun of(bg: Int, key: Int, text: Int, accent: Int, special: Int? = null, bg2: Int = 0): Theme {
+        fun of(bg: Int, key: Int, text: Int, accent: Int, special: Int? = null, bg2: Int = 0, fromBottom: Boolean = false): Theme {
             val light = luminance(bg) > 0.5f
             val black = 0xFF000000.toInt()
             return Theme(
@@ -343,6 +348,7 @@ class Theme(
                 onAccent = if (luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt(),
                 isLight = light,
                 background2 = bg2,
+                fromBottom = fromBottom,
             )
         }
 
@@ -359,17 +365,18 @@ class Theme(
             val accent = parse(s.accentColor, 0xFF0080FF.toInt())
             // Duha konci fialovou: ta je dole pod klavesnici a v navigacni liste.
             val bg2 = if (s.backgroundColor2 == RAINBOW) RAINBOW_COLORS[RAINBOW_COLORS.size - 1] else parse(s.backgroundColor2, 0)
+            val up = s.bgGradDir == "bottom"
             return when (s.theme) {
-                "light" -> of(0xFFE6E8EC.toInt(), 0xFFFFFFFF.toInt(), 0xFF15151A.toInt(), accent, 0xFFCBCFD8.toInt(), bg2)
-                "oled_black" -> of(0xFF000000.toInt(), 0xFF17171A.toInt(), 0xFFF5F5F7.toInt(), accent, 0xFF0D0D0F.toInt(), bg2)
+                "light" -> of(0xFFE6E8EC.toInt(), 0xFFFFFFFF.toInt(), 0xFF15151A.toInt(), accent, 0xFFCBCFD8.toInt(), bg2, up)
+                "oled_black" -> of(0xFF000000.toInt(), 0xFF17171A.toInt(), 0xFFF5F5F7.toInt(), accent, 0xFF0D0D0F.toInt(), bg2, up)
                 "custom" -> {
                     val bg = parse(s.customBackground, 0xFF111113.toInt())
                     val text = parse(s.customText, 0xFFF4F4F5.toInt())
                     // Bez barvy klaves: bubliny a panely si ji odvodi z pozadi a textu.
                     val key = parse(s.customKey, blend(bg, text, 0.11f))
-                    of(bg, key, text, accent, legacySpecial(bg, key, text), bg2)
+                    of(bg, key, text, accent, legacySpecial(bg, key, text), bg2, up)
                 }
-                else -> of(0xFF101012.toInt(), 0xFF2A2A30.toInt(), 0xFFF5F5F7.toInt(), accent, 0xFF1C1C21.toInt(), bg2)
+                else -> of(0xFF101012.toInt(), 0xFF2A2A30.toInt(), 0xFFF5F5F7.toInt(), accent, 0xFF1C1C21.toInt(), bg2, up)
             }
         }
     }

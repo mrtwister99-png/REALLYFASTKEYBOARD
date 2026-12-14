@@ -334,8 +334,11 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     if (cutT in 0L until CUT_FLY_MS) {
         drawCutHalves(canvas, k, cx, cy, k.vw / 2f - padX, k.h / 2f - padY, radius, cutT / CUT_FLY_MS.toFloat(), keyColor, fg, upper)
     }
-    // "Kresleni": cara lezi na klavese, znak zustava nad ni.
-    if (frameDrawnA > 0f) drawDrawnInKey(canvas, cx, cy, hw, hh, radius)
+    // "Kresleni": cara lezi na klavese, znak zustava nad ni. Klavesy uspesneho slova jsou nad carou.
+    if (frameDrawnA > 0f) {
+        val top = if (k.flipAt != 0L && now >= k.flipAt) max(succAmt, flipStrength(k, now)) else succAmt
+        if (top < 1f) drawDrawnInKey(canvas, cx, cy, hw, hh, radius, 1f - top.coerceAtLeast(0f))
+    }
     drawKeyFace(canvas, ki, k, now, cx, cy, hw, hh, dimKey, accentKey, fg, baseFg, tapF, charOc, popTime, popS, popA, upper)
     if (k.popAt != 0L && popTime >= 0L) {
         // Vybuch: jiskry a vetsi kusy vyplne klavesy, jeden pruchod shaderu pres plochu s casticemi.
@@ -469,7 +472,7 @@ internal fun KeyboardView.drawKeyEffects(canvas: Canvas, k: Key, now: Long, cx: 
             val sw = max(outlineW, density) + 2f * density
             val ofx = orbitFx
             if (ofx != null && ot >= 0L) {
-                val oc2 = if (neon2 != 0 && !neon2Rainbow) neon2 else Theme.blend(nc, WHITE, 0.5f)
+                val oc2 = if (k.fxCol2 != 0) k.fxCol2 else Theme.blend(nc, WHITE, 0.5f)
                 // Svit zustava uvnitr klavesy.
                 if (prog > 0.005f) ofx.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, 0f, sw, 1f, k.orbitStart, prog, nc, oc2)
             }
@@ -484,7 +487,7 @@ internal fun KeyboardView.drawKeyEffects(canvas: Canvas, k: Key, now: Long, cx: 
             k.plasmaAt = 0L
         } else if (pt >= 0L) {
             frameAnimating = true
-            val pc2 = if (neon2 != 0 && !neon2Rainbow) (if (nc == neon) neon2 else neon) else Theme.blend(nc, WHITE, 0.55f)
+            val pc2 = if (k.fxCol2 != 0) (if (nc == k.fxCol2) neon else k.fxCol2) else Theme.blend(nc, WHITE, 0.55f)
             fx.draw(canvas, cx - hw, cy - hh, hw * 2f, hh * 2f, radius, pt / PLASMA_MS.toFloat(), k.plasmaX, k.plasmaY, nc, pc2)
         }
     }
@@ -555,8 +558,9 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
                 outlineColor = mixArgb(if (outlined) outlineColor else 0, traceCharOutlineCol, keyTraceA)
                 outlined = true
             }
-            if (keyDoneA > 0f && doneCharOutlineCol != 0) {
-                outlineColor = mixArgb(if (outlined) outlineColor else 0, doneCharOutlineCol, keyDoneA)
+            val doneA = if (k.flipAt != 0L && now >= k.flipAt) max(keyDoneA, flipStrength(k, now)) else keyDoneA
+            if (doneA > 0f && doneCharOutlineCol != 0) {
+                outlineColor = mixArgb(if (outlined) outlineColor else 0, doneCharOutlineCol, doneA)
                 outlined = true
             }
             // Poloha znaku: 0,5 / 0,5 = uprostred; jinak se stred pohybuje tam, kde se znak jeste vejde do klavesy.

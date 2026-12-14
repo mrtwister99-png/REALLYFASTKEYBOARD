@@ -70,6 +70,8 @@ class KeyboardView(context: Context) : View(context) {
         /** Efekt Obvod: cas klepnuti (0 = nic) a nahodny bod startu na obrysu (0..1 delky obvodu). */
         var orbitAt = 0L
         var orbitStart = 0f
+        /** Druha barva efektu pro toto klepnuti (duha = nahodny odstin); 0 = odvodit z prvni. */
+        var fxCol2 = 0
         /** Efekt Plazma: cas klepnuti (0 = nic) a bod (0..1 v klavese), odkud se vlna rozbehne. */
         var plasmaAt = 0L
         /** Vlna pri prejeti klavesy / pulz pri spatnem tahu: cas (0 = nic), bod (0..1 v klavese) a priznak spatneho tahu. */
@@ -1153,6 +1155,9 @@ class KeyboardView(context: Context) : View(context) {
         k.ghostAt = at
     }
 
+    /** Druha barva efektu pro jedno klepnuti; u duhy nahodny odstin, bez druhe barvy 0. */
+    private fun secondNeon(): Int = if (neon2Rainbow) rainbow(random.nextFloat()) else neon2
+
     internal fun otherNeon(first: Int): Int {
         if (neon2 == 0 && !neon2Rainbow) return first
         return if (first == neon) (if (neon2Rainbow) rainbow(random.nextFloat()) else neon2) else neon
@@ -1765,6 +1770,7 @@ class KeyboardView(context: Context) : View(context) {
                     startGhost(k, now)
                 } else if (orbitEffect) {
                     k.neonCol = nextNeon()
+                    k.fxCol2 = secondNeon()
                     k.orbitStart = random.nextFloat()
                     k.orbitAt = now
                 } else if (popEffect) {
@@ -1773,6 +1779,7 @@ class KeyboardView(context: Context) : View(context) {
                     k.popAt = now
                 } else if (plasmaEffect) {
                     k.neonCol = nextNeon()
+                    k.fxCol2 = secondNeon()
                     k.plasmaX = 0.15f + random.nextFloat() * 0.7f
                     k.plasmaY = 0.15f + random.nextFloat() * 0.7f
                     k.plasmaAt = now
@@ -1788,7 +1795,7 @@ class KeyboardView(context: Context) : View(context) {
                 k.neonCol = nextPlain()
                 k.neonAt = -1L
             }
-            if ((tapTextCol != 0 || outlineTapCol != 0 || tapTextCol2 != 0 || outlineTapCol2 != 0 || tapHintCol != 0) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
+            if ((tapTextCol != 0 || outlineTapCol != 0 || tapTextCol2 != 0 || outlineTapCol2 != 0 || tapHintCol != 0 || tapCharOutlineCol != 0) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
                 // Druha barva jako "dalsi klavesa": kazde druhe klepnuti dostane druhou barvu.
                 val second = tapNext && (tapCount++ and 1) == 1
                 k.tapTxt = if (second && tapTextCol2 != 0) tapTextCol2 else tapTextCol

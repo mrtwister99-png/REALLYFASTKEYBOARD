@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.207 – 2026-12-14
+
+Opraveno: efekt Obvod umí duhu i jako druhou barvu, barva obrysu znaku po klepnutí a u úspěšného slova se ukáže, lišta návrhů ladí s přechodem pozadí zdola a u stopy Kreslení leží úspěšné slovo nad čarou.
+
 ## 1.206 – 2026-12-14
 
 V Záloze a obnovení je tlačítko Prohlédnout galerii: otevře webovou galerii vzhledů v prohlížeči (aplikace sama internet dál nemá).

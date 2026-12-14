@@ -152,7 +152,10 @@ internal fun KeyboardView.prepareDrawn(now: Long) {
         if (drawnEndAt == 0L) return
         val t = now - drawnEndAt
         if (t < DRAWN_HOLD_MS) frameWake = min(frameWake, DRAWN_HOLD_MS - t)
-        else {
+        else if (frameGlowActive && drawnRideMs == 0L) {
+            // Dokud sviti uspesne slovo, cara stoji (jedouci by ho prekryla).
+            drawnEndAt = now - DRAWN_HOLD_MS
+        } else {
             if (rideDrawn(t - DRAWN_HOLD_MS)) frameDrawnRide = true
             else {
                 drawnEndAt = 0L
@@ -206,12 +209,12 @@ private fun KeyboardView.drawDrawnRide(canvas: Canvas) {
 }
 
 /** Cast cary, ktera lezi na klavese; znak se kresli az potom, takze zustava navrchu. */
-internal fun KeyboardView.drawDrawnInKey(canvas: Canvas, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float) {
+internal fun KeyboardView.drawDrawnInKey(canvas: Canvas, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, under: Float) {
     drawnClip.rewind()
     rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
     drawnClip.addRoundRect(rect, radius, radius, Path.Direction.CW)
     val full = drawnPaint.alpha
-    drawnPaint.alpha = (full * frameDrawnA).toInt().coerceIn(0, 255)
+    drawnPaint.alpha = (full * frameDrawnA * under).toInt().coerceIn(0, 255)
     if (rbMask and RB_TRACE_KEY != 0L) drawnPaint.shader = drawnRainbow
     canvas.save()
     canvas.clipPath(drawnClip)

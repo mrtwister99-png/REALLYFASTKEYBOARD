@@ -199,7 +199,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
 
     fun applyTheme(t: Theme) {
         theme = t
-        setBackgroundColor(t.background)
+        setBackgroundColor(t.barBackground)
         for (d in dividers) d.setBackgroundColor(t.divider)
         for (tv in slots) tv.background = pressable(t.keyPressed, dp(10f).toFloat())
         clipButton.background = pressable(t.keyPressed, dp(10f).toFloat())
@@ -207,7 +207,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         addButton.background = pressable(t.keyPressed, dp(10f).toFloat())
         closeButton.background = pressable(t.keyPressed, dp(10f).toFloat())
         // Schranka ma tenke linky: bila (na svetle liste tmava), aby ladila s mikrofonem.
-        clipButton.color = if (Theme.luminance(t.background) < 0.5f) 0xFFFFFFFF.toInt() else 0xFF111113.toInt()
+        clipButton.color = if (Theme.luminance(t.barBackground) < 0.5f) 0xFFFFFFFF.toInt() else 0xFF111113.toInt()
         micButton.color = t.barDim
         addButton.color = t.barDim
         closeButton.color = t.barDim
@@ -276,7 +276,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         pw.elevation = dp(8f).toFloat()
         pw.setBackgroundDrawable(GradientDrawable().apply {
             cornerRadius = dp(12f).toFloat()
-            setColor(theme.background)
+            setColor(theme.barBackground)
             setStroke(dp(1f), theme.divider)
         })
         try {
@@ -386,7 +386,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         pw.elevation = dp(8f).toFloat()
         pw.setBackgroundDrawable(GradientDrawable().apply {
             cornerRadius = dp(12f).toFloat()
-            setColor(theme.background)
+            setColor(theme.barBackground)
             setStroke(dp(1f), theme.divider)
         })
         try {

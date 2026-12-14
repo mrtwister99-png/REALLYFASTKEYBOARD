@@ -398,7 +398,7 @@ class AppearanceActivity : SettingsScreen() {
         preview.desiredHeight = minOf(real, (resources.displayMetrics.heightPixels * 0.45f).toInt())
         preview.reloadLayout()
         applyPreviewOverlap()
-        previewBox.setBackgroundColor(theme.background)
+        previewBox.setBackgroundColor(theme.barBackground)
         if (adjusting && !adjRows) showPad()
     }
 

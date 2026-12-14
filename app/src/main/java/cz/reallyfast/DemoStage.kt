@@ -621,7 +621,7 @@ internal class DemoStageView(
         col.orientation = LinearLayout.VERTICAL
         col.background = GradientDrawable().apply {
             cornerRadius = 12f * d
-            setColor(theme.background)
+            setColor(theme.barBackground)
             setStroke(d.toInt().coerceAtLeast(1), theme.divider)
         }
         for (word in moreWords) {
