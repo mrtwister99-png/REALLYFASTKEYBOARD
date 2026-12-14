@@ -113,6 +113,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     internal val handler = Handler(Looper.getMainLooper())
     internal val suggestionUpdate = Runnable { refreshSuggestions() }
+    internal val ghostTick = Runnable { syncGhost() }
+    /** Ghost mode skoncil, kdyz klavesnice nebyla videt: konec se ukaze pri zobrazeni. */
+    internal var ghostEndPending = false
     private val settingsListener: () -> Unit = { applySettings() }
     internal var clipboard: ClipboardManager? = null
     /** Prave zkopirovany text nabizeny v liste a kdy se zkopiroval; zmizi po vlozeni, pri psani a po dvou minutach. */
@@ -174,6 +177,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         recognizer = null
         offlineVoice?.release()
         offlineVoice = null
+        handler.removeCallbacks(ghostTick)
         RustBridge.listeners.remove(settingsListener)
         clipboard?.removePrimaryClipChangedListener(clipListener)
         clicks?.release()
@@ -305,6 +309,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (copiedPendingAt != 0L && SystemClock.uptimeMillis() - copiedPendingAt < COPIED_PENDING_MS) keyboard?.showCopiedNotice()
         copiedPendingAt = 0L
         keyboard?.reloadLayout()
+        syncGhost()
     }
 
     override fun onWindowHidden() {
@@ -457,6 +462,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         }
         val macro = key.holdMacro
         if (macro != null && !searchMode) insertMacro(macro)
+    }
+
+    override fun onMacroDoubleTap() {
+        startGhost()
     }
 
     override fun onSpaceLongPress() {

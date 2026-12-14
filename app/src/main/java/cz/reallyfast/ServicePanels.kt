@@ -182,6 +182,11 @@ internal fun KeyboardService.handleAddWordClicked() {
     // V polich pro hesla a bez uceni se z textu nic nebere.
     if (noLearning) return
     onPressFeedback(keyboardSpaceKey)
+    // V ghost modu se do slovniku nic nepridava; hlaska rekne proc.
+    if (Ghost.active) {
+        keyboard?.showGhostBanner(true)
+        return
+    }
     bar?.spinPlus()
     val beforeText = currentInputConnection?.getTextBeforeCursor(48, 0)?.toString() ?: ""
     var word = if (composing.isNotEmpty()) composing.toString() else RustBridge.lastWord(beforeText)
@@ -252,14 +257,18 @@ internal fun KeyboardService.captureClipboard(changed: Boolean = true) {
             }
             return
         }
-        if (!changed && stamp != 0L && stamp == lastClipStamp) return
+        if (!changed && stamp != 0L && (stamp == lastClipStamp || stamp == Ghost.seenStamp)) return
         lastClipStamp = stamp
         // Nektere aplikace davaji odkaz do schranky jako adresu, ne jako text.
         val item = clip.getItemAt(0) ?: return
         val text = item.text?.toString()
             ?: item.uri?.takeIf { it.scheme == "http" || it.scheme == "https" }?.toString() ?: return
         // Bez casoveho razitka se zdrojem noveho textu stava jiny text nez posledne zachyceny.
-        if (!changed && stamp == 0L && text == lastClipText) return
+        if (!changed && stamp == 0L && (text == lastClipText || text == Ghost.seenText)) return
+        if (Ghost.active) {
+            Ghost.seenStamp = stamp
+            Ghost.seenText = text
+        }
         lastClipText = text
         // Co jadro nevzalo (heslo, kod), se nenabizi; jinak se text nabidne k vlozeni primo v liste.
         val fresh = changed || stamp == 0L || System.currentTimeMillis() - stamp < 120_000L

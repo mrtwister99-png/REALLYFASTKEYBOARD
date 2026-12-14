@@ -2,6 +2,7 @@ package cz.reallyfast
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Companion.BURST_MS
 import cz.reallyfast.KeyboardView.Companion.ENTER_DONE
 import cz.reallyfast.KeyboardView.Companion.ENTER_NEXT
@@ -290,6 +291,7 @@ internal fun KeyboardView.openMenu(k: Key, items: List<String>, icons: IntArray,
     menuKey = k
     menuSel = -1
     menuSticky = sticky
+    menuOpenedAt = SystemClock.uptimeMillis()
     menuW = min(max(unitW * 3.8f, 184f * density), width - 8f * density)
     menuLeft = (k.vx + k.vw / 2f - menuW / 2f).coerceIn(4f * density, max(4f * density, width - menuW - 4f * density))
     menuTop = max(-overflowTop + 2f * density, k.y - menuItems.size * menuCell - 4f * density)

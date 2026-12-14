@@ -616,7 +616,7 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
                 textPaint.alpha = (textPaint.alpha * popA).toInt().coerceIn(0, 255)
             }
             // Behem probihajiciho textu (ulozene slovo) je zakladni popisek mezerniku schovany, potom se kratce objevi.
-            val bannerOn = savedBannerStart != 0L || sensitiveStart != 0L || copiedStart != 0L
+            val bannerOn = savedBannerStart != 0L || sensitiveStart != 0L || copiedStart != 0L || ghostBannerStart != 0L
             var reveal = 1f
             if (savedBannerEndedAt != 0L) {
                 reveal = ((now - savedBannerEndedAt) / 350f).coerceIn(0f, 1f)
@@ -626,7 +626,8 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
                 canvas.save()
                 canvas.scale(0.8f + 0.2f * reveal, 0.8f + 0.2f * reveal, cx, cy)
                 textPaint.alpha = (textPaint.alpha * reveal).toInt().coerceIn(0, 255)
-                canvas.drawText(k.label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+                if (ghostClock.isEmpty()) canvas.drawText(k.label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+                else drawGhostSpace(canvas, k, cy)
                 canvas.restore()
             }
             if (popTime >= 0L) canvas.restore()

@@ -842,6 +842,9 @@
     <string name="backup_help_cap_slot">Vybereš, do kterého profilu se uloží.</string>
     <string name="backup_help_cap_code_done">Hotovo, vzhled je nastavený.</string>
     <string name="clip_copied">Zkopírováno</string>
+    <string name="ghost_label">ghost mode</string>
+    <string name="ghost_started">ghost mode aktivní</string>
+    <string name="ghost_ended">ghost mode ukončen</string>
     <string name="support_open">Podpořit</string>
     <string name="support_hello">Óóó, ty jsi se dostal až sem, jo?\nNo tak to jsem tedy nečekal…\n\nToto je tajná sekce, ve které mě můžeš podpořit.</string>
     <string name="support_free">Klávesnice má být pro všechny přístupná, a tím pádem je tento donate absolutně dobrovolný!\n\nZa každou pomoc moc děkuji a vážím si jí!</string>

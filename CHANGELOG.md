@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.212 – 2026-12-14
+
+- Ghost mode: dvojklep na tlačítko maker na 5 minut vypne veškeré zaznamenávání (učení, slovník, historie schránky, nedávná emoji, záznam tahů); mezerník ukazuje odpočet a okraje klávesnice ztmavnou do fialova.
+
 ## 1.211 – 2026-12-14
 
 - Zkopírovaný text jde přetáhnout prstem: podrž ikonu schránky v liště, táhni nahoru a pusť na místě, kam ho chceš vložit.

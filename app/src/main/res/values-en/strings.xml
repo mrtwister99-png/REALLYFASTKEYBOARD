@@ -840,6 +840,9 @@
     <string name="backup_help_cap_slot">Choose which profile to save it to.</string>
     <string name="backup_help_cap_code_done">Done, the look is set.</string>
     <string name="clip_copied">Copied</string>
+    <string name="ghost_label">ghost mode</string>
+    <string name="ghost_started">ghost mode on</string>
+    <string name="ghost_ended">ghost mode ended</string>
     <string name="support_open">Support</string>
     <string name="support_hello">Ooh, you made it all the way here?\nWell, I did not expect that…\n\nThis is a secret section where you can support me.</string>
     <string name="support_free">The keyboard is meant to be available to everyone, so donating is entirely voluntary!\n\nThank you very much for any help, I really appreciate it!</string>

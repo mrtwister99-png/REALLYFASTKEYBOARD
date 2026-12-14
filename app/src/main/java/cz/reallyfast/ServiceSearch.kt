@@ -66,7 +66,7 @@ internal fun KeyboardService.finishEditWord(target: SwipeCommit, query: String) 
         // Nezmenene slovo: dvojklep + ulozit ho prida do osobniho slovniku (neopravuje se) a zavibruje.
         bar?.markConfirmed()
         closeSearch(true)
-        showAddWordResult(RustBridge.addUserWord(query), query)
+        if (!Ghost.active) showAddWordResult(RustBridge.addUserWord(query), query)
         return
     }
     val ic = currentInputConnection ?: return closeSearch(true)
@@ -80,7 +80,7 @@ internal fun KeyboardService.finishEditWord(target: SwipeCommit, query: String) 
         ic.commitText(newText, 1)
         ic.endBatchEdit()
         if (!noLearning) RustBridge.correction(target.word, query)
-        val ok = RustBridge.addUserWord(query)
+        val ok = !Ghost.active && RustBridge.addUserWord(query)
         lastSwipe = null
         autoSpace = true
         updateShift()
@@ -89,13 +89,13 @@ internal fun KeyboardService.finishEditWord(target: SwipeCommit, query: String) 
             vibrateSaved()
             keyboard?.showSavedWord(query)
             showVoiceStatus(getString(R.string.word_corrected, query), 1800)
-        } else {
+        } else if (!Ghost.active) {
             showVoiceStatus(getString(R.string.dictionary_add_failed), 1800)
         }
     } else {
         updateShift()
         scheduleSuggestions()
-        showAddWordResult(RustBridge.addUserWord(query), query)
+        if (!Ghost.active) showAddWordResult(RustBridge.addUserWord(query), query)
     }
 }
 

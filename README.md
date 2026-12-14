@@ -95,6 +95,8 @@ takže nic odeslat nemůže.
 | Záznam tahů | volitelný, ve výchozím stavu vypnutý; ukládá dráhy tahů s potvrzenými slovy pro ladění vah (nástroj `tune`) |
 | Přístupnost | TalkBack (popis každé klávesy), S Pen (hover nic nestiskne), landscape, split screen |
 
+**Ghost mode:** dvojklep na tlačítko maker – 5 minut se z psaní nic nezaznamenává (učení, slovník, historie schránky, nedávná emoji, záznam tahů). V mezerníku běží odpočet, okraje jsou tmavě fialové, začátek i konec ohlásí tři zabrnění.
+
 ### Vzhled a nastavení
 
 *Vzhled a rozložení* má kategorie, každá až se třemi úrovněmi (**I–III**), a pod seznamem živý náhled klávesnice:

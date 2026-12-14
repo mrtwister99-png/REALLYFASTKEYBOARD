@@ -119,7 +119,7 @@ internal fun KeyboardView.drawCopiedGlow(canvas: Canvas, now: Long) {
 internal fun KeyboardView.drawCopiedNotice(canvas: Canvas, now: Long): Boolean {
     if (copiedStart == 0L) return false
     val dt = now - copiedStart
-    if (dt >= COPIED_MS || sensitiveStart != 0L) {
+    if (dt >= COPIED_MS || sensitiveStart != 0L || ghostBannerStart != 0L) {
         copiedStart = 0L
         return true
     }

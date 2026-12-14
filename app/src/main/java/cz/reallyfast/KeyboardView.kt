@@ -151,6 +151,8 @@ class KeyboardView(context: Context) : View(context) {
         fun onAltText(text: String)
         /** Dlouhy stisk klavesy s makrem na podrzeni (`Key.holdMacro`). */
         fun onKeyHold(key: Key)
+        /** Dvojklep na tlacitko maker (druhy klep prijde do otevrene nabidky). */
+        fun onMacroDoubleTap() {}
         fun onSwipeWords(words: List<String>)
         fun onGestureAction(action: Int)
         fun onCursorSteps(steps: Int)
@@ -272,6 +274,12 @@ class KeyboardView(context: Context) : View(context) {
         internal const val LOCK_ON = 0xFFFFA726.toInt()
         internal const val COPIED_GREEN = 0xFF22C55E.toInt()
         internal const val COPIED_MS = 2600L
+        internal const val GHOST_BANNER_MS = 2800L
+        internal const val GHOST_IN_MS = 450L
+        internal const val GHOST_OUT_MS = 700L
+        /** Do kdy po otevreni nabidky maker se klep na jeji tlacitko bere jako dvojklep. */
+        internal const val MACRO_DOUBLE_TAP_MS = 400L
+        private const val GHOST_EDGE = 0xC05B21B6.toInt()
         /** Jedno bliknuti po pridani slova (rozsviceni a zhasnuti); probehnou dve po sobe. */
         internal const val SAVED_BLINK_MS = 650L
         internal const val SAVED_GREEN = 0xFF22C55E.toInt()
@@ -840,6 +848,15 @@ class KeyboardView(context: Context) : View(context) {
     internal var copiedText = ""
     internal var copiedLeft: LinearGradient? = null
     internal var copiedRight: LinearGradient? = null
+    /** Ghost mode: odpocet (prazdny = vypnuto), napis, najezd / zatazeni okraju a bezici hlaska. */
+    internal var ghostClock = ""
+    internal var ghostLabel = ""
+    internal var ghostInAt = 0L
+    internal var ghostOutAt = 0L
+    internal var ghostBannerStart = 0L
+    internal var ghostBannerText = ""
+    internal var ghostLeft: LinearGradient? = null
+    internal var ghostRight: LinearGradient? = null
     internal val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     internal var glowLeft: LinearGradient? = null
     internal var glowRight: LinearGradient? = null
@@ -1278,6 +1295,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var menuSel = -1
     /** Nabidka zustala otevrena po zvednuti prstu - polozka se vybere dalsim klepnutim. */
     internal var menuSticky = false
+    internal var menuOpenedAt = 0L
     internal var menuLeft = 0f
     internal var menuTop = 0f
     internal var menuW = 0f
@@ -1511,6 +1529,8 @@ class KeyboardView(context: Context) : View(context) {
         glowRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
         copiedLeft = LinearGradient(0f, 0f, edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
         copiedRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        ghostLeft = LinearGradient(0f, 0f, edge, 0f, GHOST_EDGE, GHOST_EDGE and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        ghostRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, GHOST_EDGE, GHOST_EDGE and 0x00FFFFFF, Shader.TileMode.CLAMP)
         savedGreenLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_GREEN, SAVED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
         savedGreenRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_GREEN, SAVED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
         savedBlueLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_BLUE, SAVED_BLUE and 0x00FFFFFF, Shader.TileMode.CLAMP)

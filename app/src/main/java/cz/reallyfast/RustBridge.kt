@@ -43,6 +43,7 @@ object RustBridge {
     private const val OP_WORD_JUMP_LEN = 23
     private const val OP_SHOULD_CAPITALIZE = 24
     private const val OP_DOUBLE_SPACE = 25
+    private const val OP_GHOST = 67
     private const val OP_CYCLE_LANGUAGE = 28
     private const val OP_SHIFT_TAP = 29
     private const val OP_LAST_WORD = 30
@@ -607,5 +608,10 @@ object RustBridge {
     }
 
     /** Stav jadra: verze, nactene slovniky, pocet osobnich slov a zda bezi databaze. */
+    /** Ghost mode v jadru: nic se neuci ani neuklada (viz Ghost.kt). */
+    fun setGhost(on: Boolean) {
+        call(OP_GHOST, null, null, if (on) 1L else 0L)
+    }
+
     fun info(): String = call(OP_INFO)
 }

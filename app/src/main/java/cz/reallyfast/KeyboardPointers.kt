@@ -77,6 +77,8 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
                 val kind = menuKind
                 closeMenu()
                 if (sel >= 0) listener?.onMenuAction(kind, sel)
+                else if (kind == KeyboardView.MENU_KIND_MACRO && e.eventTime - menuOpenedAt <= KeyboardView.MACRO_DOUBLE_TAP_MS &&
+                    keyAt(e.x, e.y)?.kind == KeyboardView.KIND_MACRO) listener?.onMacroDoubleTap()
             }
             MotionEvent.ACTION_CANCEL -> closeMenu()
         }

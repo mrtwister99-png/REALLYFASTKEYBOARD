@@ -100,6 +100,8 @@ pub const OP_LOCATE_WORD: i32 = 64;
 pub const OP_BACKUP_KEY: i32 = 65;
 /// Presne obnoveni stavu ze zalohy (vraceni importu): co v ni neni, se smaze.
 pub const OP_BACKUP_REPLACE: i32 = 66;
+/// Ghost mode: `num` > 0 zapne, 0 vypne (jen v pameti, neuklada se).
+pub const OP_GHOST: i32 = 67;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;
@@ -135,6 +137,8 @@ pub struct Engine {
     swipe_pending: Option<PendingSwipe>,
     /// Text pred kurzorem pro pristi tah (kontext dvou slov); tahem se spotrebuje.
     swipe_before: String,
+    /// Ghost mode: z psani se nic nezaznamenava (uceni, zaznam tahu, historie schranky, nedavna emoji).
+    ghost: bool,
 }
 
 fn active<'a>(dicts: &'a [Dictionary], s: &Settings) -> Vec<&'a Dictionary> {
@@ -169,7 +173,14 @@ impl Engine {
             geom: None,
             swipe_pending: None,
             swipe_before: String::new(),
+            ghost: false,
         }
+    }
+
+    /// Zapne / vypne ghost mode; rozdelany zaznam tahu se v obou smerech zahodi.
+    pub fn set_ghost(&mut self, on: bool) {
+        self.ghost = on;
+        self.swipe_pending = None;
     }
 
     pub fn open(dir: &Path) -> Engine {
@@ -336,7 +347,7 @@ impl Engine {
         let (prev2, prev) = gestures::last_two_words(&before);
         self.decoder.context = predict::context_scores(&dicts, &self.user, prev2, prev);
         let res = self.decoder.decode(raw, &geom, &dicts, &self.user, self.settings.swipe_sensitivity, now);
-        if self.settings.swipe_log && raw.iter().all(|v| v.is_finite()) {
+        if !self.ghost && self.settings.swipe_log && raw.iter().all(|v| v.is_finite()) {
             if let Some(first) = res.first() {
                 // Geometrie se uklada pred prizpusobenim, aby sel tah presne prehrat.
                 self.swipe_pending = Some(PendingSwipe { raw: raw.to_vec(), geom: raw_geom, first: first.word.clone() });
@@ -429,6 +440,9 @@ impl Engine {
     /// `before` je text pred slovem (kontext pro bigramy / trigramy a zacatek vety),
     /// `from_swipe` rika, ze slovo vzniklo poslednim swipem (pouzije se k prizpusobeni swipe).
     pub fn learn(&mut self, word: &str, before: &str, from_swipe: bool, now: i64) -> bool {
+        if self.ghost {
+            return false;
+        }
         if from_swipe {
             self.finish_swipe_log(Some(word));
         }
@@ -481,6 +495,9 @@ impl Engine {
     /// Uceni z oprav: uzivatel po swipe nahradil `bad` slovem `good`,
     /// nebo slovo smazal (`good` prazdne).
     pub fn note_correction(&mut self, bad: &str, good: &str) {
+        if self.ghost {
+            return;
+        }
         if good.is_empty() && !bad.is_empty() {
             self.finish_swipe_log(None); // smazano hned po swipe
         }
@@ -856,7 +873,18 @@ impl Engine {
     }
 
     pub fn clip_add(&self, text: &str, now: i64) -> bool {
+        if self.ghost {
+            // Stejny verdikt jako jindy (heslo se nenabidne), jen bez zapisu do historie.
+            return self.settings.clipboard_enabled && clipboard::is_storable(text);
+        }
         self.settings.clipboard_enabled && self.storage.clip_add(text, now)
+    }
+
+    /// Zapamatuje pouzite emoji (v ghost modu ne).
+    pub fn emoji_used(&self, emoji: &str, now: i64) {
+        if !self.ghost {
+            self.storage.emoji_used(emoji, now);
+        }
     }
 
     pub fn clip_list(&self, now: i64) -> Vec<clipboard::ClipItem> {
@@ -1081,8 +1109,12 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
             Vec::new()
         }
         OP_EMOJI_CATEGORY => lines(e.emoji_category(num.max(0) as usize)),
+        OP_GHOST => {
+            e.set_ghost(num > 0);
+            Vec::new()
+        }
         OP_EMOJI_USED => {
-            e.storage.emoji_used(&sa, now);
+            e.emoji_used(&sa, now);
             Vec::new()
         }
         OP_GESTURE => {
@@ -1359,6 +1391,22 @@ mod tests {
         s.language = "cs".into();
         e.set_settings(s);
         assert!(e.suggest("aho", "", false, NOW).contains(&"ahoj".to_string()));
+    }
+
+    #[test]
+    fn ghost_mode_records_nothing() {
+        let mut e = engine_with_dict();
+        e.set_ghost(true);
+        assert!(!e.learn("ahoj", "", true, NOW));
+        e.note_correction("ahoj", "nazdar");
+        // schranka rekne stejne jako jindy, ale nic neulozi; heslo neprojde ani tak
+        assert!(e.clip_add("tajny text v ghost modu", NOW));
+        assert!(e.clip_list(NOW).is_empty());
+        assert!(e.user().get("ahoj").is_none());
+        assert!(e.user().list().is_empty());
+        e.set_ghost(false);
+        assert!(e.learn("ahoj", "", true, NOW));
+        assert!(e.clip_add("po ghost modu", NOW));
     }
 
     #[test]

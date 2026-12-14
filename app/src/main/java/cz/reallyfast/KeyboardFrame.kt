@@ -402,6 +402,7 @@ internal fun KeyboardView.drawHalos(canvas: Canvas, now: Long, radius: Float) {
 /** Vrstvy nad klavesami: stopa, bublina, nabidka, diktovani. */
 internal fun KeyboardView.drawOverlays(canvas: Canvas, now: Long, radius: Float) {
     if (frameSpotOn) drawSpot(canvas, now, radius)
+    drawGhostEdges(canvas, now)
     if (drawGlitch(canvas, now)) frameAnimating = true
     if (drawTrail(canvas, now)) frameAnimating = true
     if (drawBurst(canvas, now)) frameAnimating = true
@@ -418,6 +419,7 @@ internal fun KeyboardView.drawOverlays(canvas: Canvas, now: Long, radius: Float)
     if (drawSavedBanner(canvas, now)) frameAnimating = true
     if (drawSensitiveNotice(canvas, now)) frameAnimating = true
     if (drawCopiedNotice(canvas, now)) frameAnimating = true
+    if (drawGhostNotice(canvas, now)) frameAnimating = true
     if (fingerShown) drawFinger(canvas, fingerPaint, fingerX, fingerY, density * fingerScale, theme.accent, fingerHeld, fingerTap)
     // S otevrenou vrstvou nad klavesnici kresli slovo ona.
     if (wordPopup == null) drawFly(canvas, now)

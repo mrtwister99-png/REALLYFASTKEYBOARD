@@ -307,7 +307,7 @@ internal fun KeyboardService.enter() {
         val target = editTarget
         if (editWordMode && target != null) {
             finishEditWord(target, query)
-        } else if (addWordMode && query.isNotEmpty()) {
+        } else if (addWordMode && query.isNotEmpty() && !Ghost.active) {
             val ok = RustBridge.addUserWord(query)
             if (ok) bar?.markConfirmed()
             closeSearch(true)
