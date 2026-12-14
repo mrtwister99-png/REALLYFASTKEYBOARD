@@ -195,6 +195,7 @@ internal fun KeyboardView.applyAppearance() {
     if (ghostFx == null) ghostFx = try { GhostFx() } catch (_: Throwable) { null }
     if (paintFx == null) paintFx = try { PaintFx() } catch (_: Throwable) { null }
     if (ringFx == null) ringFx = try { RingFx() } catch (_: Throwable) { null }
+    if (pixelFx == null) pixelFx = try { PixelFx() } catch (_: Throwable) { null }
     if (burstFx == null) burstFx = try { BurstFx() } catch (_: Throwable) { null }
     if (fillFx == null) fillFx = try { FillFx() } catch (_: Throwable) { null }
     popEffect = s.tapEffect == "pop"

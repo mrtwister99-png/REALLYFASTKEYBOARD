@@ -429,6 +429,9 @@ class KeyboardView(context: Context) : View(context) {
         internal const val FILL_IN_MS = 450L
         internal const val FILL_HOLD_MS = 150L
         internal const val FILL_OUT_MS = 300L
+        /** Pixelious trva dele nez vybarveni: o tolik se prodlouzi skladani a drzeni. */
+        internal const val PIXEL_IN_EXTRA_MS = 150L
+        internal const val PIXEL_HOLD_EXTRA_MS = 100L
         internal const val DEMO_POPUP_MS = 700L
         internal const val DEMO_FONT_MS = 1800L
         internal const val DEMO_TRAIL_POINTS = 36
@@ -855,6 +858,9 @@ class KeyboardView(context: Context) : View(context) {
     /** Styl Pixelious: klavesy slova se zaplni ctverecky; kresli se s casovanim Vyplne. */
     internal var glowPixelStyle = false
     internal var glowPixel = false
+    internal var pixelFx: PixelFx? = null
+    /** Postup celeho efektu Pixelious 0..1 (pro lesk v shaderu). */
+    internal var frameFillTime = 0f
     internal var glitchEffect = false
     internal var ghostEffect = false
     internal var orbitEffect = false

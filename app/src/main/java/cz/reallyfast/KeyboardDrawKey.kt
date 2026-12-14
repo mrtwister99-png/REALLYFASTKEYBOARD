@@ -217,7 +217,8 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
             val x01 = cx / max(1f, width.toFloat())
             val first = if (glowRainbow) rainbow(x01) else glowColor
             val second = if (glowCol2 == 0) 0 else (if (glow2Rainbow) rainbow(x01) else glowCol2) or 0xFF000000.toInt()
-            drawPixelFill(canvas, ki, fillSide, cx - hw, cy - hh, cx + hw, cy + hh, radius, first or 0xFF000000.toInt(), second, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f))
+            val shaded = pixelFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, PIXEL_COLUMNS[fillSide], ki, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), frameFillTime, first or 0xFF000000.toInt(), second) == true
+            if (!shaded) drawPixelFill(canvas, ki, fillSide, cx - hw, cy - hh, cx + hw, cy + hh, radius, first or 0xFF000000.toInt(), second, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f))
         }
         else fillFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, frameFillProgress, frameFillAlpha.coerceIn(0f, 1f), fillSide, (gCol and 0x00FFFFFF) or 0xFF000000.toInt(), (fillC2 and 0x00FFFFFF) or 0xFF000000.toInt(), doneKeyDir)
     }

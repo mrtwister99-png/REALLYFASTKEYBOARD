@@ -21,6 +21,8 @@ import cz.reallyfast.KeyboardView.Companion.ERASE_RED
 import cz.reallyfast.KeyboardView.Companion.FILL_HOLD_MS
 import cz.reallyfast.KeyboardView.Companion.FILL_IN_MS
 import cz.reallyfast.KeyboardView.Companion.FILL_OUT_MS
+import cz.reallyfast.KeyboardView.Companion.PIXEL_HOLD_EXTRA_MS
+import cz.reallyfast.KeyboardView.Companion.PIXEL_IN_EXTRA_MS
 import cz.reallyfast.KeyboardView.Companion.FLY_FADE_MS
 import cz.reallyfast.KeyboardView.Companion.FLY_HOLD_MS
 import cz.reallyfast.KeyboardView.Companion.FLY_MS
@@ -224,6 +226,10 @@ internal fun KeyboardView.drawDrawnInKey(canvas: Canvas, cx: Float, cy: Float, h
     drawnPaint.alpha = full
 }
 
+private fun KeyboardView.fillInMs(): Long = if (glowPixel) FILL_IN_MS + PIXEL_IN_EXTRA_MS else FILL_IN_MS
+
+private fun KeyboardView.fillHoldMs(): Long = if (glowPixel) FILL_HOLD_MS + PIXEL_HOLD_EXTRA_MS else FILL_HOLD_MS
+
 internal fun KeyboardView.drawKeys(canvas: Canvas) {
     if (traceOn && traceDraw) buildDrawnPath()
     drawBackdrop(canvas)
@@ -249,7 +255,7 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     prepareSpot(canvas, now)
     frameGlowActive = false
     if (glowCount > 0) {
-        val total = if (glowFill) FILL_IN_MS + FILL_HOLD_MS + FILL_OUT_MS
+        val total = if (glowFill) fillInMs() + fillHoldMs() + FILL_OUT_MS
         else (glowCount - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS + BLINK_FADE_MS
         if (now - glowStart >= total) glowCount = 0 else frameGlowActive = true
     }
@@ -259,9 +265,12 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     frameFillAlpha = 0f
     if (frameGlowActive && glowFill) {
         val t = now - glowStart
-        val f = min(1f, t / FILL_IN_MS.toFloat())
+        val fillIn = fillInMs()
+        val fillHold = fillHoldMs()
+        val f = min(1f, t / fillIn.toFloat())
+        frameFillTime = (t / (fillIn + fillHold + FILL_OUT_MS).toFloat()).coerceIn(0f, 1f)
         frameFillProgress = 1f - (1f - f) * (1f - f) // zpomalovani
-        frameFillAlpha = if (t < FILL_IN_MS + FILL_HOLD_MS) 1f else 1f - (t - FILL_IN_MS - FILL_HOLD_MS) / FILL_OUT_MS.toFloat()
+        frameFillAlpha = if (t < fillIn + fillHold) 1f else 1f - (t - fillIn - fillHold) / FILL_OUT_MS.toFloat()
     }
 
     // Styl "slovo": pismena slova mizi z klaves, po dolozeni slova se vraci.
