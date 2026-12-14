@@ -53,6 +53,7 @@ class BackupActivity : SubScreen() {
                 pickSlotForCode(json) { codeInput.setText("") }
             }
         }
+        buttonRow(code, getString(R.string.gallery_open)) { openGallery() }
 
         val info = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         for (id in intArrayOf(R.string.backup_how, R.string.backup_privacy)) {
@@ -62,6 +63,15 @@ class BackupActivity : SubScreen() {
             info.addView(p, rowParams())
         }
         addHelpButton(getString(R.string.backup_help)) { showBackupHelp() }
+    }
+
+    /** Webova galerie vzhledu v prohlizeci; bez prohlizece aspon ukaze adresu. */
+    private fun openGallery() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ShareCode.GALLERY_URL)))
+        } catch (_: Throwable) {
+            Toast.makeText(this, ShareCode.GALLERY_URL, Toast.LENGTH_LONG).show()
+        }
     }
 
     @Suppress("DEPRECATION") // bez AndroidX neni jina cesta k vysledku aktivity

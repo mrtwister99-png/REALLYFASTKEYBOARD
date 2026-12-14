@@ -14,6 +14,9 @@ object ShareCode {
     private const val MAX_JSON = 64 * 1024
     private val TOKEN = Regex("FAZT1-([A-Za-z0-9_-]+)")
 
+    /** Webova galerie vzhledu; otevira ji prohlizec (aplikace sama internet nema). Po nasazeni webu sem patri jeho adresa. */
+    const val GALLERY_URL = "https://github.com/mrtwister99-png/tominice-galerie"
+
     fun encode(json: String): String {
         if (json.isEmpty()) return ""
         return try {

@@ -138,6 +138,7 @@
     <string name="share_code_info">Kód designu od kamaráda (tlačítko Sdílet vedle kostky ve Vzhledu a rozložení). Nastaví Rychle, rozložení a písmo, barvy, animace po kliknutí a swipe. Makra, povely a slovník se nemění.</string>
     <string name="share_code_hint">Sem vlož kód (FAZT1-…)</string>
     <string name="share_code_apply">Použít kód</string>
+    <string name="gallery_open">Prohlédnout galerii</string>
     <string name="share_code_invalid">Kód není platný</string>
     <string name="swipe_log_import">Importovat záznam tahů</string>
     <string name="swipe_log_imported">Přidáno tahů: %1$d</string>

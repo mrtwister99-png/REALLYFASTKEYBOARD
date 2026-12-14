@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.206 – 2026-12-14
+
+V Záloze a obnovení je tlačítko Prohlédnout galerii: otevře webovou galerii vzhledů v prohlížeči (aplikace sama internet dál nemá).
+
 ## 1.205 – 2026-12-14
 
 Stopa Kreslení při odjezdu je vidět celá (i v mezerách mezi klávesami) až za okraj klávesnice.

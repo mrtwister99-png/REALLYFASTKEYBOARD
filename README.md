@@ -112,6 +112,9 @@ takže nic odeslat nemůže.
 Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je zvolená *Barva kláves* (Barvy I). Vzhled i rozložení se ukládají do
 **profilů 1–5** (automaticky, nebo tlačítkem Uložit). Úplný seznam voleb je v [docs/settings.md](docs/settings.md).
 
+Vzhled jde poslat kódem (`FAZT1-…`) a kódy se dají sdílet i ve [veřejné galerii](https://github.com/mrtwister99-png/tominice-galerie);
+otevře ji tlačítko **Prohlédnout galerii** v Záloze a obnovení (v prohlížeči, aplikace sama internet nemá).
+
 ## 6. Struktura
 
 ```

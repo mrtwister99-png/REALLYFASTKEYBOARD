@@ -141,6 +141,7 @@
     <string name="share_code_info">A design code from a friend (the Share button next to the dice in Appearance and layout). It sets Quick settings, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
     <string name="share_code_hint">Paste the code here (FAZT1-…)</string>
     <string name="share_code_apply">Apply code</string>
+    <string name="gallery_open">Browse the gallery</string>
     <string name="share_code_invalid">The code isn\'t valid</string>
     <string name="swipe_log_import">Import swipe log</string>
     <string name="swipe_log_imported">Swipes added: %1$d</string>
