@@ -32,6 +32,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí; veřejně na <https://mrtwister99-png.github.io/tomovnice-privacy/> |
 | [docs/licence.md](docs/licence.md) | Licence cizích písem, dat a knihoven a co ještě ověřit před vydáním |
 | [docs/obchodplayroad.md](docs/obchodplayroad.md) | Cesta do obchodu Google Play: co je hotové, co chybí a v jakém pořadí |
+| [docs/play-store.md](docs/play-store.md) | Texty a grafika pro stránku v Google Play (česky a anglicky) |
 | [CHANGELOG.md](CHANGELOG.md) | Historie verzí, jedna věta za verzi |
 | [CLAUDE.md](CLAUDE.md) | Pravidla projektu pro vývoj (styl kódu, testy, commity) |
 

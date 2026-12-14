@@ -1,6 +1,6 @@
 [package]
 name = "keyboard-core"
-version = "1.213.0"
+version = "1.214.0"
 edition = "2021"
 description = "reallyFAST! - jadro klavesnice (swipe decoder, slovnik, predikce, nastaveni, uceni)"
 license = "GPL-2.0-or-later"
@@ -32,7 +32,8 @@ argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
 [profile.release]
 lto = true
 codegen-units = 1
-strip = true
+# Jen ladici informace pryc: tabulka symbolu zustava pro hlaseni padu (APK ji pri baleni stejne odstrani).
+strip = "debuginfo"
 opt-level = 3
 
 [profile.bench]

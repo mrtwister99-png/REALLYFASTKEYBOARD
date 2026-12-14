@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.214 – 2026-12-14
+
+- Příprava pro Google Play: tlačítko podpory je zatím schované, balíček nese symboly nativních knihoven pro hlášení pádů a přibyly texty a grafika stránky v obchodě.
+
 ## 1.213 – 2026-12-14
 
 - Ghost mode jde vypnout dřív dalším dvojklepem na tlačítko maker.

@@ -24,6 +24,9 @@ private fun AboutActivity.paragraph(text: Int): TextView = label(getString(text)
     it.setPadding(0, dp(10f), 0, dp(4f))
 }
 
+/** Podpora (tlacitko "?" v O aplikaci s DONATE) je zatim schovana: chybi platebni stranka a pravidla Google Play. */
+internal const val SUPPORT_VISIBLE = false
+
 /** Prvni okno: zprava a Pokracovat. */
 internal fun AboutActivity.showSupport() {
     val dialog = AlertDialog.Builder(this)

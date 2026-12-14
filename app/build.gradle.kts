@@ -15,8 +15,8 @@ android {
         applicationId = "cz.reallyfast"
         minSdk = 26
         targetSdk = 36
-        versionCode = 244
-        versionName = "1.213"
+        versionCode = 245
+        versionName = "1.214"
         ndk {
             // 64bit (arm64-v8a) i starsi 32bit telefony (armeabi-v7a); emulator x86_64 se nepodporuje.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -67,6 +67,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // Tabulky symbolu nativnich knihoven jdou do AAB, aby Play ukazal u padu nazvy funkci.
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (hasReleaseKey) {
                 signingConfig = signingConfigs.getByName("release")
