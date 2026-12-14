@@ -53,10 +53,8 @@ internal fun AppearanceActivity.updateActions() {
     val a = accent
     val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
     val canSave = saveEnabled()
-    backArrow.outline = text
     // Sdilet a Obnovit: jen obrys kolecka a ikona ve vlastni barve, vzdy bila, nebo cerna, kdyz je pozadi svetle.
     val ringCol = if (Theme.luminance(bg) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-    backBtn.background = rounded(field, dp(14f).toFloat()).apply { setStroke(dp(1.5f), ringCol) }
     val ringBg = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(0)

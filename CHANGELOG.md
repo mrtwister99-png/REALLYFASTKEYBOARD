@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.209 – 2026-12-14
+
+Ve Vzhledu a rozložení svítí zapnuté tlačítko Test žlutě a v Konfiguraci klávesnice zhasne; šipka zpět je stejná jako jinde, bez výplně a obrysu.
+
 ## 1.208 – 2026-12-14
 
 Pixelious má na Androidu 13 a novějším shader (čtverečky naskakují se zábleskem, přejede je lesk a rozpadnou se), na starších telefonech vypadá jako dřív; efekt trvá o čtvrt sekundy déle.

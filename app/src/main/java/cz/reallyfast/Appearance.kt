@@ -824,6 +824,8 @@ repeat(def.levels.size) {
         // Vzdy se zacina prvni casti a prvni urovni.
         catPart[index] = 0
         showLevel(index, 0)
+        // Konfigurace klaves: test zhasne, klepnuti na klavesu ji upravuje.
+        if (index == CAT_KEYS && testMode) stopTest()
         autoTestIfNeeded()
         applyImeLayout()
         tabScroll.post { tabScroll.smoothScrollTo(0, max(0, catCards[index].top - dp(8f))) }
@@ -885,9 +887,14 @@ repeat(def.levels.size) {
         for ((i, btns) in catPartBtns.withIndex()) {
             for ((j, b) in btns.withIndex()) paint(b, j == catPart[i])
         }
-        // Tlacitko TEST: pruhledny "pill" s bilym obrysem; zapnuty test ma zluty text, vypnuty bily.
-        testButton.background = rounded(0, dp(21f).toFloat()).apply { setStroke(dp(1.5f), 0xFFFFFFFF.toInt()) }
-        testButton.setTextColor(if (testMode && expandedCat != CAT_KEYS) ChevronView.YELLOW else 0xFFFFFFFF.toInt())
+        // Tlacitko TEST: zapnuty test sviti zlute (vypln a mekka zare), vypnuty je zhasnuty (jen tlumeny obrys).
+        testButton.background = if (testMode) {
+            rounded(ChevronView.YELLOW, dp(21f).toFloat()).apply { setStroke(dp(3f), TEST_HALO) }
+        } else {
+            rounded(0, dp(21f).toFloat()).apply { setStroke(dp(1.5f), dim) }
+        }
+        testButton.setTextColor(if (testMode) 0xFF111113.toInt() else dim)
+        testButton.isSelected = testMode
         hintAdjustButton?.setTextColor(a)
         labelAdjustButton?.setTextColor(a)
     }
@@ -905,6 +912,8 @@ repeat(def.levels.size) {
         const val EFFECT_PIXEL = "pixel"
         const val STYLE_SLOTS = 5
         const val TEST_WORDS = 3
+        /** Pruhledna zluta zare kolem rozsviceneho tlacitka TEST. */
+        const val TEST_HALO = 0x66FFD60A
         const val AUTOSAVE_MS = 900L
         const val UI_PREFS = "appearance_ui"
         const val KEY_CHOSEN_SLOT = "chosen_slot"
