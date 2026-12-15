@@ -30,7 +30,7 @@ FAZT(void, nativeAbort)(JNIEnv *, jobject, jboolean stop) {
 }
 
 // Vraci text v UTF-8 jako pole bajtu, nebo null pri chybe ci preruseni.
-FAZT(jbyteArray, nativeTranscribe)(JNIEnv *env, jobject, jlong handle, jfloatArray samples, jstring language, jint threads) {
+FAZT(jbyteArray, nativeTranscribe)(JNIEnv *env, jobject, jlong handle, jfloatArray samples, jstring language, jboolean translate, jint threads) {
     if (handle == 0) return nullptr;
     auto *ctx = reinterpret_cast<whisper_context *>(handle);
     const char *lang = env->GetStringUTFChars(language, nullptr);
@@ -41,7 +41,7 @@ FAZT(jbyteArray, nativeTranscribe)(JNIEnv *env, jobject, jlong handle, jfloatArr
     whisper_full_params params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     params.n_threads = threads;
     params.language = code.c_str();
-    params.translate = false;
+    params.translate = translate == JNI_TRUE; // mluveny jazyk -> anglictina
     params.no_context = true;
     params.no_timestamps = true;
     params.suppress_blank = true;

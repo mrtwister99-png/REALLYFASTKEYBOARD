@@ -736,6 +736,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Klepnuti na Play: znovu spusti poslech ve stejne relaci. */
     override fun onVoiceResume() = handleVoiceResume()
 
+    /** Klepnuti na popisek rezimu nad mikrofonem (Cz->Cz / En->En / Cz->En). */
+    override fun onVoiceMode() = handleVoiceMode()
+
     /**
      * Tlacitko smazani na obrazovce diktovani: je-li videt prubezny prepis, zahodi ho a poslech
      * zacne znovu; jinak smaze posledni slovo pred kurzorem.

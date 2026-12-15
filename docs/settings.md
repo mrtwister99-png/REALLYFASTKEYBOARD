@@ -45,6 +45,7 @@ Ve struktuře `Settings` je **164 klíčů**; v tabulkách níže jsou ta, kter�
 | `voice_engine` | `off` | `off`, `offline`, `system` | Čím se diktuje: vypnuto (podržení Enteru nebo mikrofon otevře nastavení Hlas), model Whisper v telefonu, nebo služba rozpoznávání v telefonu (ta může použít internet). | Hlas |
 | `voice_input` | `true` | zap / vyp | Diktování podržením Enteru. | Hlas |
 | `voice_silence_ds` | `0` | 0 nebo 5 – 50 | Ticho před koncem promluvy při diktování v desetinách sekundy; 0 = výchozí 3 s. Offline diktování hodnotu dodržuje, služby rozpoznávání v telefonu ji mohou ignorovat. | Hlas |
+| *(není v nastavení)* | podle klávesnice | Cz→Cz, En→En, Cz→En | Rezim offline diktování: popisek nahoře uprostřed na obrazovce diktování, klepnutím se přepíná. Cz→En přeloží mluvenou češtinu do angličtiny (jen model Whisper). Ukládá se mimo JSON nastavení (`reallyfast_voice`), do zálohy nejde. | Diktování |
 | `voice_button` | `true` | zapnuto / vypnuto | Diktování tlačítkem s mikrofonem v liště vedle schránky (nezávisle na podržení Enteru, které řídí `voice_input`). | Hlas |
 
 ## Gesta a schránka

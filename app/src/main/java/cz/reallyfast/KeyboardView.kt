@@ -182,6 +182,8 @@ class KeyboardView(context: Context) : View(context) {
         fun onVoiceResume()
         /** Velke tlacitko "Odeslat" vpravo uprostred pri diktovani: dokonci prepis a stiskne Enter. */
         fun onVoiceSend()
+        /** Klepnuti na popisek rezimu nad mikrofonem pri diktovani: prepnout na dalsi rezim. */
+        fun onVoiceMode() {}
     }
 
     companion object {
@@ -1761,6 +1763,15 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Velke tlacitko "Znovu mluvit": vpravo uprostred, velke jako tlacitko Odeslat (Enter). */
     internal val voiceAgainBox = RectF()
+
+    /** Popisek rezimu diktovani nad mikrofonem ("Cz->En"); prazdny = nezobrazuje se. */
+    var voiceModeLabel = ""
+        set(value) {
+            field = value
+            if (dictating) invalidate()
+        }
+    internal val voiceModeBox = RectF()
+    internal var voiceModeTouch = false
     // ------------------------------------------------------------------ dotyk
 
     internal fun press(k: Key?, down: Boolean) {

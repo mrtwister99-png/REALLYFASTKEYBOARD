@@ -34,6 +34,7 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
                 voiceTouch = true
                 voicePlayTouch = voicePaused && inPlayButton(e.x, e.y)
                 voiceAgainTouch2 = inVoiceAgainButton(e.x, e.y)
+                voiceModeTouch = inVoiceMode(e.x, e.y)
                 if (inVoiceButton(e.x, e.y, 32 * density)) {
                     // Smazani: hned jednou, pri drzeni se opakuje.
                     voiceDeleting = true
@@ -45,12 +46,14 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
                 stopVoiceDelete()
                 // prst, ktery diktovani spustil dlouhym stiskem, muze byt stale dole: jen dokoncit gesto
                 if (touchMode != T_NONE) cancelTouch()
-                if (voiceAgainTouch2 && inVoiceAgainButton(e.x, e.y)) listener?.onVoiceSend()
+                if (voiceModeTouch && inVoiceMode(e.x, e.y)) listener?.onVoiceMode()
+                else if (voiceAgainTouch2 && inVoiceAgainButton(e.x, e.y)) listener?.onVoiceSend()
                 else if (voiceTouch && inVoiceButton(e.x, e.y, width - 32 * density)) listener?.onVoiceStop()
                 else if (voicePlayTouch && voicePaused && inPlayButton(e.x, e.y)) listener?.onVoiceResume()
                 voiceTouch = false
                 voicePlayTouch = false
                 voiceAgainTouch2 = false
+                voiceModeTouch = false
             }
             MotionEvent.ACTION_CANCEL -> {
                 stopVoiceDelete()
@@ -58,6 +61,7 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
                 voiceTouch = false
                 voicePlayTouch = false
                 voiceAgainTouch2 = false
+                voiceModeTouch = false
             }
         }
         return true

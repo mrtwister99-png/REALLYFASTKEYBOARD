@@ -44,7 +44,7 @@ class WhisperDictation(
     private val unload = Runnable { worker.execute { free() } }
 
     @SuppressLint("MissingPermission") // opravneni overuje KeyboardService pred spustenim
-    fun start(silenceMillis: Long, language: String) {
+    fun start(silenceMillis: Long, language: String, translate: Boolean) {
         cancel()
         main.removeCallbacks(unload)
         val mine = round
@@ -67,7 +67,7 @@ class WhisperDictation(
             return
         }
         worker.execute { load() } // nacita se uz behem mluveni
-        recording = Thread { record(recorder, mine, silenceMillis, language) }.also { it.start() }
+        recording = Thread { record(recorder, mine, silenceMillis, language, translate) }.also { it.start() }
         listener.onReadyForSpeech(null)
     }
 
@@ -92,7 +92,7 @@ class WhisperDictation(
         worker.shutdown()
     }
 
-    private fun record(recorder: AudioRecord, mine: Int, silenceMillis: Long, language: String) {
+    private fun record(recorder: AudioRecord, mine: Int, silenceMillis: Long, language: String, translate: Boolean) {
         val audio = ShortArray(RATE * MAX_SECONDS)
         var size = 0
         var floor = 0.004f
@@ -141,10 +141,10 @@ class WhisperDictation(
         val samples = FloatArray(max(to - from, RATE * 11 / 10))
         for (i in from until to) samples[i - from] = audio[i] / 32768f
         main.post { if (mine == round) onProcessing() }
-        worker.execute { transcribe(samples, mine, language) }
+        worker.execute { transcribe(samples, mine, language, translate) }
     }
 
-    private fun transcribe(samples: FloatArray, mine: Int, language: String) {
+    private fun transcribe(samples: FloatArray, mine: Int, language: String, translate: Boolean) {
         if (mine != round) return
         val text = try {
             load()
@@ -154,7 +154,7 @@ class WhisperDictation(
                 WhisperNative.nativeAbort(false)
                 if (mine != round) return
                 val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 4)
-                WhisperNative.nativeTranscribe(handle, samples, language, threads)?.let { String(it, Charsets.UTF_8).trim() }
+                WhisperNative.nativeTranscribe(handle, samples, language, translate, threads)?.let { String(it, Charsets.UTF_8).trim() }
             }
         } catch (t: Throwable) {
             Log.w("fAZT", "prepis selhal", t)

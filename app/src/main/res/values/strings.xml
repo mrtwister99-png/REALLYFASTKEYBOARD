@@ -338,6 +338,9 @@
     <string name="about_p3">Vzhled i rozložení kláves si přizpůsobíš podle sebe. Offline klávesnice: nemá přístup k internetu, žádné reklamy ani telemetrii. Internet se může použít jen tehdy, když si pro diktování vybereš službu telefonu (Google).</string>
     <string name="about_p4">Data zůstávají v telefonu a můžeš je zálohovat do souboru.</string>
     <string name="voice_paused">Pozastaveno – klepni na ▶ a mluv dál</string>
+    <string name="voice_mode_cs_cs">Cz→Cz</string>
+    <string name="voice_mode_en_en">En→En</string>
+    <string name="voice_mode_cs_en">Cz→En</string>
     <string name="tab_locked">Zamčeno</string>
     <string name="hint_color">Barva nápovědy</string>
     <string name="hint_size">Velikost nápovědy</string>

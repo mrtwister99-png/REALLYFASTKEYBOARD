@@ -29,6 +29,19 @@ internal fun KeyboardView.inVoiceAgainButton(x: Float, y: Float): Boolean {
     return x >= r.left - 8f * density && x <= r.right + 8f * density && y >= r.top - 8f * density && y <= r.bottom + 8f * density
 }
 
+/** Popisek rezimu diktovani: nahore uprostred, ve vysce tlacitek smazani a zavreni. */
+internal fun KeyboardView.voiceModeRect(): RectF {
+    val w = 96f * density; val h = 32f * density; val cx = width / 2f; val cy = 32f * density
+    voiceModeBox.set(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f)
+    return voiceModeBox
+}
+
+internal fun KeyboardView.inVoiceMode(x: Float, y: Float): Boolean {
+    if (voiceModeLabel.isEmpty()) return false
+    val r = voiceModeRect()
+    return x >= r.left - 6f * density && x <= r.right + 6f * density && y >= r.top - 6f * density && y <= r.bottom + 6f * density
+}
+
 /** Prekryti behem diktovani: mikrofon v kruhu, ktery roste a zmensuje se s hlasem. */
 internal fun KeyboardView.drawVoice(canvas: Canvas): Boolean {
     if (!dictating) {
@@ -78,6 +91,15 @@ internal fun KeyboardView.drawVoice(canvas: Canvas): Boolean {
         textPaint.color = theme.text
         textPaint.textSize = min(rowH * 0.3f, 16f * density * fontScale)
         canvas.drawText(voiceLabel, cx, labelY, textPaint)
+    }
+    if (voiceModeLabel.isNotEmpty()) {
+        val mr = voiceModeRect()
+        fill.color = theme.key
+        canvas.drawRoundRect(mr, mr.height() / 2f, mr.height() / 2f, fill)
+        textPaint.color = theme.text
+        val ts = min(rowH * 0.3f, 14f * density * fontScale)
+        textPaint.textSize = ts
+        canvas.drawText(voiceModeLabel, mr.centerX(), mr.centerY() + ts * 0.35f, textPaint)
     }
     // Tlacitko smazani vlevo nahore.
     val by = 32f * density

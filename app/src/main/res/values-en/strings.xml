@@ -338,6 +338,9 @@
     <string name="about_p3">Customize both the look and the key layout. An offline keyboard: no internet access, no ads and no telemetry. The internet can be used only if you choose the phone\'s service (Google) for dictation.</string>
     <string name="about_p4">Your data stays on the phone and can be backed up to a file.</string>
     <string name="voice_paused">Paused – tap ▶ to continue</string>
+    <string name="voice_mode_cs_cs">Cz→Cz</string>
+    <string name="voice_mode_en_en">En→En</string>
+    <string name="voice_mode_cs_en">Cz→En</string>
     <string name="tab_locked">Locked</string>
     <string name="hint_color">Hint color</string>
     <string name="hint_size">Hint size</string>

@@ -26,5 +26,5 @@ object WhisperNative {
     external fun nativeLoad(path: String): Long
     external fun nativeFree(handle: Long)
     external fun nativeAbort(stop: Boolean)
-    external fun nativeTranscribe(handle: Long, samples: FloatArray, language: String, threads: Int): ByteArray?
+    external fun nativeTranscribe(handle: Long, samples: FloatArray, language: String, translate: Boolean, threads: Int): ByteArray?
 }

@@ -143,6 +143,29 @@ internal fun KeyboardService.offerSpeechModel() {
     }
 }
 
+/** Rezim offline diktovani: ulozena volba, jinak podle jazyka klavesnice. */
+internal fun KeyboardService.currentDictMode(): Int =
+    DictationMode.resolve(voicePrefs.getInt("dict_mode", -1), settings.language)
+
+internal fun KeyboardService.dictModeLabel(mode: Int): String = getString(
+    when (mode) {
+        DictationMode.EN_EN -> R.string.voice_mode_en_en
+        DictationMode.CS_EN -> R.string.voice_mode_cs_en
+        else -> R.string.voice_mode_cs_cs
+    }
+)
+
+/** Klepnuti na popisek nad mikrofonem: dalsi rezim; poslech se spusti znovu, aby ho uz pouzil. */
+internal fun KeyboardService.handleVoiceMode() {
+    if (!dictating || settings.voiceEngine != "offline") return
+    val mode = DictationMode.next(currentDictMode())
+    voicePrefs.edit().putInt("dict_mode", mode).apply()
+    keyboard?.voiceModeLabel = dictModeLabel(mode)
+    // Pauza, zpracovani nebo jednorazovy poslech: novy rezim se pouzije az pri dalsim poslechu.
+    if (voicePaused || !voiceSession) return
+    continueSession()
+}
+
 internal fun KeyboardService.showVoiceStatus(text: String, holdMs: Long = 0) {
     if (searchMode) return // pole hledani / opravy ma prednost, stav by se ukazal jen v neviditelne radce
     voiceStatus = true
@@ -164,7 +187,8 @@ internal fun KeyboardService.startListening(): Boolean {
                 keyboard?.voiceLevel = 0f
                 showVoiceStatus(getString(R.string.voice_processing))
             }.also { offlineVoice = it }
-            offline.start(settings.voiceSilenceMs, if (settings.language.startsWith("cs")) "cs" else "en")
+            val mode = currentDictMode()
+            offline.start(settings.voiceSilenceMs, DictationMode.spoken(mode), DictationMode.translate(mode))
             return true
         }
         val rec = useRecognizer(backend)

@@ -50,6 +50,7 @@ internal fun KeyboardService.handleVoiceStart() {
     voiceSession = true
     dictating = true
     keyboard?.voiceLevel = 0f
+    keyboard?.voiceModeLabel = if (settings.voiceEngine == "offline") dictModeLabel(currentDictMode()) else ""
     keyboard?.dictating = true
     showVoiceStatus(getString(R.string.voice_preparing))
     if (!startListening()) {
