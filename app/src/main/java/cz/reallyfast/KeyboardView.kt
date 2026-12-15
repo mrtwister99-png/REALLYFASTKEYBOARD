@@ -440,7 +440,7 @@ class KeyboardView(context: Context) : View(context) {
         internal const val FILL_HOLD_MS = 150L
         internal const val FILL_OUT_MS = 300L
         /** Pixelious trva dele nez vybarveni: o tolik se prodlouzi skladani a drzeni. */
-        internal const val PIXEL_IN_EXTRA_MS = 150L
+        internal const val PIXEL_IN_EXTRA_MS = 500L
         internal const val PIXEL_HOLD_EXTRA_MS = 100L
         internal const val DEMO_POPUP_MS = 700L
         internal const val DEMO_FONT_MS = 1800L
@@ -816,6 +816,8 @@ class KeyboardView(context: Context) : View(context) {
     /** Stopa "Kresleni": misto vybarveni celych klaves zustava po prstu tenka cara jen na klavesach. */
     internal var traceDraw = false
     internal val drawnPath = Path()
+    /** Cast jedouci cary, ktera uz prejela konec nakreslene drahy: ta jedina lezi nad klavesami. */
+    internal val drawnOverPath = Path()
     /** "Kresleni": cara prstu je jeste ziva; po zvednuti od kdy (ms) dobiha jeji vydrz. */
     internal var drawnLive = false
     internal var drawnEndAt = 0L

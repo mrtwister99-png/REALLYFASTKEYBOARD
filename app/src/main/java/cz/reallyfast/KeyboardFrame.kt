@@ -143,8 +143,8 @@ internal fun KeyboardView.buildDrawnPath() {
 
 /**
  * Cara "Kresleni": po zvednuti prstu drzi DRAWN_HOLD_MS a pak cela odjede po sve draze do klavesy Smazat a dal za
- * okraj. Pripravi caru pro tento snimek: stojici se kresli po klavesach (frameDrawnA > 0), jedouci cela navrch
- * (frameDrawnRide), at je videt i v mezerach a az k okraji.
+ * okraj. Pripravi caru pro tento snimek: po klavesach (frameDrawnA > 0) se kresli stojici cara i ta cast jedouci, ktera
+ * je jeste na puvodni draze; navrch (frameDrawnRide) jde jen cast, ktera uz ji opustila, takze nic nevyskoci naraz.
  */
 internal fun KeyboardView.prepareDrawn(now: Long) {
     frameDrawnA = 0f
@@ -158,8 +158,10 @@ internal fun KeyboardView.prepareDrawn(now: Long) {
             // Dokud sviti uspesne slovo, cara stoji (jedouci by ho prekryla).
             drawnEndAt = now - DRAWN_HOLD_MS
         } else {
-            if (rideDrawn(t - DRAWN_HOLD_MS)) frameDrawnRide = true
-            else {
+            if (rideDrawn(t - DRAWN_HOLD_MS)) {
+                frameDrawnRide = true
+                frameDrawnA = 1f
+            } else {
                 drawnEndAt = 0L
                 drawnRideMs = 0L
             }
@@ -177,8 +179,11 @@ private fun KeyboardView.rideDrawn(t: Long): Boolean {
     val q = t / drawnRideMs.toFloat()
     // Rozjezd: zacina pomalu a zrychluje.
     val from = drawnMeasure.length * q * q
+    // Drazka trasy do delky drawnLength je puvodni nakreslena cara (zustava pod), dal uz je cesta pryc (nad).
     drawnPath.rewind()
-    drawnMeasure.getSegment(from, from + drawnLength, drawnPath, true)
+    if (from < drawnLength) drawnMeasure.getSegment(from, drawnLength, drawnPath, true)
+    drawnOverPath.rewind()
+    if (from > 0f) drawnMeasure.getSegment(max(from, drawnLength), from + drawnLength, drawnOverPath, true)
     frameAnimating = true
     return true
 }
@@ -203,10 +208,10 @@ private fun KeyboardView.startRide(): Boolean {
     return true
 }
 
-/** Jedouci cara: cela pres klavesnici, bez orezu na klavesy. */
+/** Cast jedouci cary za koncem nakreslene drahy: pres klavesnici, bez orezu na klavesy. */
 private fun KeyboardView.drawDrawnRide(canvas: Canvas) {
     if (rbMask and RB_TRACE_KEY != 0L) drawnPaint.shader = drawnRainbow
-    canvas.drawPath(drawnPath, drawnPaint)
+    canvas.drawPath(drawnOverPath, drawnPaint)
     drawnPaint.shader = null
 }
 

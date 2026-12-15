@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.217 – 2026-12-15
+
+- Pixelious se skládá z kostiček o něco pomaleji a už bez přejíždějícího lesku; čára Kreslení se při odjezdu už neobjeví naráz nad klávesami, nad ně se dostává postupně.
+
 ## 1.216 – 2026-12-15
 
 - Oprava profilů vzhledu: obrazovka Vzhled ležící na pozadí už neukládá po přepnutí nový profil do toho předchozího.

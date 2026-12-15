@@ -6,7 +6,7 @@ import android.os.Build
 
 /**
  * Pixelious po tahu (Android 13+): klavesa se sklada ze ctverecku, ktere naskakuji v nahodnem poradi a pri zrodu zablesknou,
- * maji jemnou hranu, pres slozenou klavesu prejede lesk a na konci se ctverecky jeden po druhem zmensi a zmizi.
+ * maji jemnou hranu a na konci se ctverecky jeden po druhem zmensi a zmizi.
  * Na starsim systemu `draw` vrati false a volajici nakresli obycejne ctverecky.
  */
 @TargetApi(Build.VERSION_CODES.TIRAMISU)
@@ -86,10 +86,8 @@ class PixelFx : ShaderFx(SRC) {
                 col = mix(col, float3(1.0), lit * 0.28);
                 col = mix(col, float3(0.0), dark * 0.25);
 
-                // Zablesk pri zrodu a lesk sikmo pres celou klavesu.
+                // Zablesk pri zrodu.
                 col = mix(col, float3(1.0), (1.0 - born) * 0.85);
-                float k = ((fc.x + fc.y) / (size.x + size.y) - (t * 2.2 - 0.6)) / 0.09;
-                col = mix(col, float3(1.0), exp(-k * k) * 0.55);
 
                 float al = inside * mask * (0.4 + 0.6 * a);
                 return half4(half3(col * al), half(al));
