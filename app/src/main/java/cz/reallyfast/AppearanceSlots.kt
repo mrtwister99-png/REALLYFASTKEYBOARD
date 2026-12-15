@@ -89,6 +89,19 @@ internal fun AppearanceActivity.rememberSlot(i: Int) {
     getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_CHOSEN_SLOT, i).apply()
 }
 
+/** Po navratu na obrazovku: mezitim mohl byt vybran jiny profil, prevezme se (nic se do nej neuklada). */
+internal fun AppearanceActivity.adoptChosenSlot() {
+    val i = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).getInt(KEY_CHOSEN_SLOT, -1)
+    if (i !in 0 until STYLE_SLOTS || i == chosenSlot) return
+    ui.removeCallbacks(autosaveRun)
+    chosenSlot = i
+    changedSinceSave = false
+    holdAutosave = false
+    lastSnap = RustBridge.settings.json.toString()
+    paintSlots()
+    updateActions()
+}
+
 internal fun AppearanceActivity.paintSlots() {
     for ((i, v) in slotViews.withIndex()) {
         v.look = slotJson(i)?.let { Settings(it) }
@@ -162,7 +175,8 @@ internal fun AppearanceActivity.flushAutosave() {
 internal fun AppearanceActivity.autosaveNow() {
     val i = chosenSlot
     if (i !in 0 until STYLE_SLOTS || adjusting || autosaving || !RustBridge.settings.autosaveStyle) return
-    if (!changedSinceSave && slotMatches(i)) return
+    // Uklada se jen to, co se zmenilo na teto obrazovce; pouhy nesouhlas s profilem k prepsani nestaci.
+    if (!changedSinceSave) return
     autosaving = true
     try {
         RustBridge.saveStyle(i)

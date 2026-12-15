@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.216 – 2026-12-15
+
+- Oprava profilů vzhledu: obrazovka Vzhled ležící na pozadí už neukládá po přepnutí nový profil do toho předchozího.
+
 ## 1.215 – 2026-12-15
 
 - Offline diktování má nad mikrofonem přepínač Cz→Cz / En→En / Cz→En (mluvíš česky, píše se anglicky); volba se pamatuje a dřív se jazyk bral jen z klávesnice.

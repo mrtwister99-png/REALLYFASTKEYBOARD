@@ -70,6 +70,9 @@ class AppearanceActivity : SettingsScreen() {
     // Zmeny vzhledu od otevreni obrazovky: Ulozit se rozsviti az po zmene.
     internal var lastSnap = ""
     internal var changedSinceSave = false
+
+    /** Obrazovka je prave v popredi; jen tehdy smi zmeny nastaveni ukladat do profilu. */
+    private var inFront = false
     /** Po obnove profilu se do nej automaticky neuklada, dokud uzivatel neco dalsiho nezmeni. */
     internal var holdAutosave = false
     internal var autosaving = false
@@ -346,6 +349,8 @@ class AppearanceActivity : SettingsScreen() {
 
     override fun onResume() {
         super.onResume()
+        inFront = true
+        adoptChosenSlot()
         // Makro prirazene mezitim v Makrech je hned videt i na klavesach nahledu.
         if (::preview.isInitialized) {
             preview.resolveMacros()
@@ -372,6 +377,7 @@ class AppearanceActivity : SettingsScreen() {
         if (adjusting) finishAdjust()
         if (testMode) stopTest()
         flushAutosave()
+        inFront = false
         ui.removeCallbacks(loopRun)
         ui.removeCallbacks(dotsRun)
         Lantern.onLit = null
@@ -403,7 +409,10 @@ class AppearanceActivity : SettingsScreen() {
     }
 
     override fun onSettingsChanged() {
-        if (!autosaving) {
+        if (!inFront) {
+            // Zmena prisla, kdyz byla obrazovka na pozadi (treba prepnuti profilu jinde): nepatri do naseho profilu.
+            lastSnap = RustBridge.settings.json.toString()
+        } else if (!autosaving) {
             trackChange()
             holdAutosave = false
             scheduleAutosave()

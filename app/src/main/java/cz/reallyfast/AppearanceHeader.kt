@@ -154,8 +154,12 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     }
     val remembered = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).getInt(KEY_CHOSEN_SLOT, -1)
     // Vzdy je vybrany nejaky profil (vychozi prvni), aby bylo jasne, co se upravuje.
-    chosenSlot = (0 until STYLE_SLOTS).firstOrNull { slotMatches(it) }
-        ?: remembered.takeIf { it in 0 until STYLE_SLOTS } ?: 0
+    // Naposledy vybrany ma prednost i pred jinym se stejnym vzhledem.
+    val last = remembered.takeIf { it in 0 until STYLE_SLOTS }
+    chosenSlot = last?.takeIf { slotMatches(it) }
+        ?: (0 until STYLE_SLOTS).firstOrNull { slotMatches(it) }
+        ?: last ?: 0
+    rememberSlot(chosenSlot)
     val plp = rowParams()
     plp.topMargin = dp(6f)
     header.addView(bar, plp)
