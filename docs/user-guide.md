@@ -189,7 +189,7 @@ Ukázku najdeš v *Nastavení → Swipe → ? → Ukázka V*.
 
 Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích, dokud prst
 držíš. Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
-výběr nejdřív zmenší. Puštěním prstu výběr zůstane. Podržení a puštění bez tahu přepíná jazyk, rychlý tah bez podržení dál hýbe kurzorem.
+výběr nejdřív zmenší. Puštěním prstu výběr zůstane. Podržení a puštění bez tahu nedělá nic, rychlý tah bez podržení dál hýbe kurzorem.
 V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znacích. Vypíná se volbou posunu kurzoru mezerníkem v nastavení Psaní.
 
 ## Natahovací mazání
