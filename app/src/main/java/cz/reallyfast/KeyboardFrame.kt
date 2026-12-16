@@ -388,6 +388,7 @@ internal fun KeyboardView.drawOverlays(canvas: Canvas, now: Long, radius: Float)
     if (drawSensitiveNotice(canvas, now)) frameAnimating = true
     if (drawCopiedNotice(canvas, now)) frameAnimating = true
     if (drawGhostNotice(canvas, now)) frameAnimating = true
+    if (drawInfoNotice(canvas, now)) frameAnimating = true
     if (fingerShown) drawFinger(canvas, fingerPaint, fingerX, fingerY, density * fingerScale, theme.accent, fingerHeld, fingerTap)
     // S otevrenou vrstvou nad klavesnici kresli slovo ona.
     if (wordPopup == null) drawFly(canvas, now)

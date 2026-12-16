@@ -152,6 +152,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onCreate() {
         super.onCreate()
+        Notice.host = this
         // Jazyk rozhrani (CZ / EN z nastaveni) hned na zacatku, aby se pohled klavesnice postavil ve spravnem jazyce.
         UiLang.applyTo(this, "")
         appliedUiLang = UiLang.get(this)
@@ -170,6 +171,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     override fun onDestroy() {
+        if (Notice.host === this) Notice.host = null
         try {
             recognizer?.destroy()
         } catch (_: Throwable) {
@@ -314,6 +316,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     }
 
     override fun onWindowHidden() {
+        Notice.keyboardHidden()
         calmShoal()
         closeSearch(false)
         super.onWindowHidden()

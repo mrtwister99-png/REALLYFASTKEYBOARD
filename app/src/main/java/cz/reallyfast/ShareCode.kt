@@ -66,6 +66,6 @@ fun android.content.Context.openGallery() {
     try {
         startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(ShareCode.GALLERY_URL)))
     } catch (_: Throwable) {
-        android.widget.Toast.makeText(this, ShareCode.GALLERY_URL, android.widget.Toast.LENGTH_LONG).show()
+        notice(ShareCode.GALLERY_URL, long = true)
     }
 }

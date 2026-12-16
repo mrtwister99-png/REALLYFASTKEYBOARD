@@ -122,7 +122,7 @@ class AboutActivity : SubScreen() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
         } catch (_: Throwable) {
-            android.widget.Toast.makeText(this, url, android.widget.Toast.LENGTH_LONG).show()
+            notice(url, long = true)
         }
     }
 

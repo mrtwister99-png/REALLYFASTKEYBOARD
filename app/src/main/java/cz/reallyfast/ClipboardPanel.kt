@@ -5,7 +5,6 @@ import android.content.Context
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
-import android.widget.Toast
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -114,7 +113,7 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
                 contentDescription = context.getString(if (item.pinned) R.string.unpin else R.string.pin)
                 setOnClickListener {
                     if (!RustBridge.clipPin(item.id, !item.pinned)) {
-                        Toast.makeText(context, R.string.clip_pin_full, Toast.LENGTH_SHORT).show()
+                        context.notice(R.string.clip_pin_full)
                     }
                     refresh()
                 }

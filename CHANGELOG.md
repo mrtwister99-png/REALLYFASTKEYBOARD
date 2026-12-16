@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.229 – 2026-12-16
+
+- Efekt Plazma je delší a hustší; barva a obrys znaku i obrys klávesy po tahu nebo klepnutí doznívají bez probliknutí; hlášky při otevřené klávesnici proběhnou přes mezerník, jinak se ukážou jako dosud.
+
 ## 1.228 – 2026-12-16
 
 - Opravená anglická ukázka tvarů v liště a drobnosti v angličtině; chyby při zálohování a volání jádra se zapisují do systémového logu (jen druh chyby, bez textu).

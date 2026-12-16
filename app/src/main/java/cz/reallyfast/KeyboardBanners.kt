@@ -5,9 +5,10 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Key
+import kotlin.math.max
 import kotlin.math.min
 
-// Pruhy a upozorneni: Enter, ulozene slovo, citliva data.
+// Pruhy a upozorneni: Enter, ulozene slovo, citliva data, obecne informace.
 // Presunuto z KeyboardView.kt (rozsireni tridy), kresleni nealokuje.
 
 /** Banner "slovo X je ulozeno!" - probehne 1x zprava doleva uvnitr mezerniku. */
@@ -16,6 +17,7 @@ fun KeyboardView.showSavedWord(word: String) {
     savedWordFrom = savedBannerText.indexOf(word).coerceAtLeast(0)
     savedWordTo = if (savedBannerText.indexOf(word) >= 0) savedWordFrom + word.length else 0
     savedBannerStart = SystemClock.uptimeMillis()
+    infoStart = 0L
     savedGlowStart = savedBannerStart
     invalidate()
 }
@@ -87,6 +89,7 @@ internal fun KeyboardView.drawEnterSlide(canvas: Canvas, now: Long): Boolean {
 fun KeyboardView.showCopiedNotice() {
     copiedText = context.getString(if (ghostClock.isEmpty()) R.string.clip_copied else R.string.clip_copied_ghost)
     copiedStart = SystemClock.uptimeMillis()
+    infoStart = 0L
     invalidate()
 }
 
@@ -146,6 +149,7 @@ internal fun KeyboardView.drawCopiedNotice(canvas: Canvas, now: Long): Boolean {
 fun KeyboardView.showSensitiveNotice() {
     sensitiveText = context.getString(R.string.clip_sensitive_notice)
     sensitiveStart = SystemClock.uptimeMillis()
+    infoStart = 0L
     invalidate()
 }
 
@@ -242,5 +246,63 @@ internal fun KeyboardView.drawSavedBanner(canvas: Canvas, now: Long): Boolean {
     canvas.drawText(savedBannerText, to, savedBannerText.length, x + w1 + w2, baseY, textPaint)
     textPaint.textAlign = keepAlign
     canvas.restore(); textPaint.typeface = baseFace
+    return true
+}
+
+/**
+ * Obecna informacni hlaska pres mezernik. Prekryje beznejsi hlasky (zkopirovano, ulozene slovo); citliva informace a ghost
+ * mode maji prednost. Vraci false, kdyz ji mezernik ukazat nemuze.
+ */
+fun KeyboardView.showInfoNotice(text: String): Boolean {
+    if (dictating || rowEditMode || sensitiveStart != 0L || ghostBannerStart != 0L) return false
+    var hasSpace = false
+    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { hasSpace = true; break }
+    if (!hasSpace) return false
+    infoText = text.replace('\n', ' ')
+    infoStart = SystemClock.uptimeMillis()
+    infoDur = 0L
+    savedBannerStart = 0L
+    copiedStart = 0L
+    invalidate()
+    return true
+}
+
+/** Informacni text bezi mezernikem zprava doleva; delsi text bezi dele, stejnou rychlosti. Bez alokace. */
+internal fun KeyboardView.drawInfoNotice(canvas: Canvas, now: Long): Boolean {
+    if (infoStart == 0L) return false
+    var space: Key? = null
+    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
+    if (space == null) {
+        infoStart = 0L
+        return true
+    }
+    val left = space.vx + padX
+    val right = space.vx + space.vw - padX
+    val cy = space.y + space.h / 2f
+    textPaint.color = theme.text
+    textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale)
+    textPaint.typeface = labelFace
+    val tw = textPaint.measureText(infoText)
+    val total = (right - left) + tw + 40f * density
+    if (infoDur == 0L) infoDur = max(INFO_MIN_MS, (total / (INFO_DP_PER_MS * density)).toLong())
+    val dt = now - infoStart
+    if (dt >= infoDur) {
+        infoStart = 0L
+        infoText = ""
+        textPaint.typeface = baseFace
+        return true
+    }
+    val x = right + 20f * density - total * (dt / infoDur.toFloat())
+    canvas.save()
+    rect.set(left, space.y + padY, right, space.y + space.h - padY)
+    path.reset()
+    path.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
+    canvas.clipPath(path)
+    val keepAlign = textPaint.textAlign
+    textPaint.textAlign = Paint.Align.LEFT
+    canvas.drawText(infoText, x, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+    textPaint.textAlign = keepAlign
+    canvas.restore()
+    textPaint.typeface = baseFace
     return true
 }

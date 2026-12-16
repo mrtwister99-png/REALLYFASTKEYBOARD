@@ -16,7 +16,6 @@ import android.widget.FrameLayout
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Toast
 
 /** Zaklad podobrazovky: nadpis se sipkou zpet + rolovaci obsah. */
 abstract class SubScreen : BaseScreen() {
@@ -158,7 +157,7 @@ class DictionaryActivity : SubScreen() {
                     vibrateSaved()
                     playAddedAnimation(add)
                 } else {
-                    Toast.makeText(this, R.string.dictionary_add_failed, Toast.LENGTH_SHORT).show()
+                    notice(R.string.dictionary_add_failed)
                 }
             }
         }
@@ -264,7 +263,7 @@ class DictionaryActivity : SubScreen() {
                     contentResolver.openOutputStream(uri, "wt")!!.use {
                         it.write(RustBridge.exportUserDictionary().toByteArray(Charsets.UTF_8))
                     }
-                    Toast.makeText(this, R.string.dictionary_exported, Toast.LENGTH_SHORT).show()
+                    notice(R.string.dictionary_exported)
                 }
                 REQ_IMPORT -> {
                     // Stejny strop jako u zalohy: omylem vybrany velky soubor nesmi zamrznout obrazovku.
@@ -274,12 +273,12 @@ class DictionaryActivity : SubScreen() {
                     } ?: ""
                     val n = RustBridge.importUserDictionary(json)
                     val msg = if (n >= 0) getString(R.string.dictionary_imported, n) else getString(R.string.dictionary_import_failed)
-                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    notice(msg)
                     refresh()
                 }
             }
         } catch (_: Throwable) {
-            Toast.makeText(this, R.string.dictionary_import_failed, Toast.LENGTH_SHORT).show()
+            notice(R.string.dictionary_import_failed)
         }
     }
 }
@@ -470,7 +469,7 @@ class MacrosActivity : SubScreen() {
         for (k in o.keys().asSequence().toList()) if (o.optLong(k) == id) o.remove(k)
         if (src != null) {
             if (!o.has(src) && o.length() >= MAX_KEY_MACROS) {
-                Toast.makeText(this, R.string.macro_button_full, Toast.LENGTH_LONG).show()
+                notice(R.string.macro_button_full, long = true)
                 return
             }
             o.put(src, id)
@@ -606,7 +605,7 @@ class MacrosActivity : SubScreen() {
                 existing?.id ?: 0, name.text.toString(), body.text.toString(), shortcut.text.toString(),
             )
             if (id <= 0) {
-                Toast.makeText(this, R.string.macro_save_failed, Toast.LENGTH_LONG).show()
+                notice(R.string.macro_save_failed, long = true)
             } else {
                 RustBridge.setMacroFace(id, face)
                 if (keyChanged) assignKey(id, chosen)

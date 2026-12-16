@@ -24,7 +24,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.Toast
 import kotlin.math.roundToInt
 
 /**
@@ -224,7 +223,7 @@ abstract class SettingsScreen : BaseScreen() {
             if (blocked != 0) {
                 // Zapnout nejde: prepinac se vrati a ukaze se proc.
                 sw.setChecked(value = false, animate = false)
-                Toast.makeText(this, blocked, Toast.LENGTH_LONG).show()
+                notice(blocked, long = true)
             } else if (RustBridge.settings.json.optBoolean(key) != checked) {
                 update(key, checked)
                 onSettingTouched(key, row)
@@ -652,7 +651,7 @@ abstract class SettingsScreen : BaseScreen() {
             val clipboard = getSystemService(android.content.ClipboardManager::class.java)
             clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.color_hex), value))
             copy.play()
-            Toast.makeText(this, getString(R.string.color_copied, value), Toast.LENGTH_SHORT).show()
+            notice(getString(R.string.color_copied, value))
         }
         val clp = LinearLayout.LayoutParams(dp(44f), dp(44f))
         clp.leftMargin = dp(4f)

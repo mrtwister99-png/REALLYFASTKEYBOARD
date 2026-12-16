@@ -546,6 +546,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var sensitiveStart = 0L
     internal var sensitiveText = ""
     internal var copiedStart = 0L
+    /** Obecna informacni hlaska bezici pres mezernik; delka behu se spocita pri prvnim kresleni (0 = jeste ne). */
+    internal var infoText = ""
+    internal var infoStart = 0L
+    internal var infoDur = 0L
     internal var copiedText = ""
     internal var copiedLeft: LinearGradient? = null
     internal var copiedRight: LinearGradient? = null

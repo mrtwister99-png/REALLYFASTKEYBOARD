@@ -10,7 +10,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.Toast
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -259,7 +258,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private fun startClipDrag(anchor: View) {
         val text = callbacks.onClipDragText()
         if (text.isNullOrEmpty()) {
-            Toast.makeText(context, R.string.clip_drag_empty, Toast.LENGTH_SHORT).show()
+            context.notice(R.string.clip_drag_empty)
             return
         }
         try {
@@ -417,7 +416,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private fun showPinned() {
         val pinned = RustBridge.clipList().filter { it.pinned }.map { it.text }
         if (pinned.isEmpty()) {
-            Toast.makeText(context, R.string.clip_pinned_empty, Toast.LENGTH_SHORT).show()
+            context.notice(R.string.clip_pinned_empty)
             return
         }
         showList(clipButton, pinned, 6, 15f, true) { callbacks.onClipPaste(it) }

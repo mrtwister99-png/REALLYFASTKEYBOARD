@@ -18,7 +18,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.abs
@@ -210,7 +209,7 @@ class VoiceActivity : SubScreen() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Throwable) {
-            Toast.makeText(this, R.string.voice_model_no_browser, Toast.LENGTH_LONG).show()
+            notice(R.string.voice_model_no_browser, long = true)
         }
     }
 
@@ -219,7 +218,7 @@ class VoiceActivity : SubScreen() {
         try {
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_MODEL)
         } catch (_: Throwable) {
-            Toast.makeText(this, R.string.voice_model_failed, Toast.LENGTH_LONG).show()
+            notice(R.string.voice_model_failed, long = true)
         }
     }
 
@@ -240,7 +239,7 @@ class VoiceActivity : SubScreen() {
                     SpeechModel.Result.NO_SPACE -> R.string.voice_model_space
                     SpeechModel.Result.FAILED -> R.string.voice_model_failed
                 }
-                Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+                app.notice(message, long = true)
                 if (isDestroyed) return@runOnUiThread
                 wait.dismiss()
                 showModel()
@@ -460,7 +459,7 @@ class VoiceActivity : SubScreen() {
                 val ok = RustBridge.saveVoiceCommand(
                     existing?.id ?: 0, phrase.text.toString(), action, body.text.toString(),
                 )
-                if (!ok) Toast.makeText(this, R.string.voice_command_save_failed, Toast.LENGTH_LONG).show()
+                if (!ok) notice(R.string.voice_command_save_failed, long = true)
                 refresh()
             }
             .setNegativeButton(R.string.cancel, null)

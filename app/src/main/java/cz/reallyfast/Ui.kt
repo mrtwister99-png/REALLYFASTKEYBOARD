@@ -168,7 +168,7 @@ abstract class BaseScreen : Activity() {
 
     protected fun ensureMicrophone() {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            android.widget.Toast.makeText(this, R.string.voice_permission, android.widget.Toast.LENGTH_SHORT).show()
+            notice(R.string.voice_permission)
             requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 3)
         }
     }

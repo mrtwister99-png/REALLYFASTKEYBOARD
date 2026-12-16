@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 
 /** Zaloha a obnoveni: export a import nastaveni klavesnice do souboru, ktery si uzivatel sam ulozi, kam chce. */
 class BackupActivity : SubScreen() {
@@ -48,7 +47,7 @@ class BackupActivity : SubScreen() {
         buttonRow(code, getString(R.string.share_code_apply), accent) {
             val json = ShareCode.decode(codeInput.text.toString())
             if (json == null) {
-                Toast.makeText(this, R.string.share_code_invalid, Toast.LENGTH_SHORT).show()
+                notice(R.string.share_code_invalid)
             } else {
                 pickSlotForCode(json) { codeInput.setText("") }
             }
@@ -78,7 +77,7 @@ class BackupActivity : SubScreen() {
                     pendingOutput = null
                     if (output == null) {
                         discardExportFile(uri)
-                        Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+                        notice(R.string.backup_export_failed)
                     } else {
                         writeBackup(uri, output)
                     }
@@ -86,7 +85,7 @@ class BackupActivity : SubScreen() {
                 REQ_IMPORT -> {
                     val json = readLimitedJson(uri)
                     if (json == null) {
-                        Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+                        notice(R.string.backup_restore_failed)
                     } else if (SealedBackup.hasSealed(json)) {
                         askUnlock(json, false)
                     } else {
@@ -97,7 +96,7 @@ class BackupActivity : SubScreen() {
         } catch (e: Throwable) {
             logFail("zaloha: soubor", e)
             val msg = if (requestCode == REQ_IMPORT) R.string.backup_restore_failed else R.string.backup_export_failed
-            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            notice(msg)
         }
     }
 
@@ -119,7 +118,7 @@ class BackupActivity : SubScreen() {
                 .show()
         } catch (e: Throwable) {
             logFail("zaloha: zapis", e)
-            Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+            notice(R.string.backup_export_failed)
         }
     }
 
@@ -259,7 +258,7 @@ class BackupActivity : SubScreen() {
 
     private fun prepareExport(parts: Set<String>, protect: Boolean) {
         if (parts.isEmpty()) {
-            Toast.makeText(this, R.string.backup_nothing, Toast.LENGTH_SHORT).show()
+            notice(R.string.backup_nothing)
             return
         }
         val selected = SealedBackup.select(fullBackup(), parts)
@@ -268,7 +267,7 @@ class BackupActivity : SubScreen() {
             protect && sensitive -> sealAndSave(selected)
             // Neni co sifrovat (nastaveni se nesifruje).
             protect -> {
-                Toast.makeText(this, R.string.backup_nothing_to_protect, Toast.LENGTH_LONG).show()
+                notice(R.string.backup_nothing_to_protect, long = true)
                 saveTo(selected, sealed = false)
             }
             sensitive -> confirmDanger(getString(R.string.backup_plain_warning), getString(R.string.backup_plain_go)) { saveTo(selected, sealed = false) }
@@ -287,7 +286,7 @@ class BackupActivity : SubScreen() {
                         password.fill(' ')
                     }
                 }) { sealed ->
-                    if (sealed == null) Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+                    if (sealed == null) notice(R.string.backup_export_failed)
                     else saveTo(sealed, sealed = true)
                 }
             }
@@ -339,8 +338,8 @@ class BackupActivity : SubScreen() {
                 val a = p1.text.toString().toCharArray()
                 val b = p2.text.toString().toCharArray()
                 when {
-                    !PasswordStrength.accepted(PasswordStrength.rate(String(a))) -> Toast.makeText(this, R.string.pw_refused, Toast.LENGTH_SHORT).show()
-                    !a.contentEquals(b) -> Toast.makeText(this, R.string.backup_password_mismatch, Toast.LENGTH_SHORT).show()
+                    !PasswordStrength.accepted(PasswordStrength.rate(String(a))) -> notice(R.string.pw_refused)
+                    !a.contentEquals(b) -> notice(R.string.backup_password_mismatch)
                     else -> {
                         b.fill(' ')
                         dlg.dismiss()
@@ -395,9 +394,9 @@ class BackupActivity : SubScreen() {
             .showChecked(secure = true) { dlg ->
                 val right = asked.indices.all { RecoveryWords.split(fields[it].text.toString()) == listOf(words[asked[it]]) }
                 if (!right) {
-                    Toast.makeText(this, R.string.words_wrong, Toast.LENGTH_SHORT).show()
+                    notice(R.string.words_wrong)
                 } else if (!WordsVault.save(this, entropy)) {
-                    Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+                    notice(R.string.backup_export_failed)
                 } else {
                     dlg.dismiss()
                     next(entropy)
@@ -420,14 +419,14 @@ class BackupActivity : SubScreen() {
             .setNegativeButton(R.string.cancel, null)
             .setNeutralButton(R.string.backup_unlock_skip) { _, _ ->
                 val rest = SealedBackup.strip(json)
-                if (rest == null) Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+                if (rest == null) notice(R.string.backup_restore_failed)
                 else confirmRestore(rest)
             }
             .showChecked(secure = true) { dlg ->
                 if (byWords) {
                     val entropy = RecoveryWords.decode(RecoveryWords.split(entry.text.toString()), RecoveryWords.load(this))
                     if (entropy == null) {
-                        Toast.makeText(this, R.string.words_invalid, Toast.LENGTH_LONG).show()
+                        notice(R.string.words_invalid, long = true)
                     } else {
                         opened(dlg, SealedBackup.openWithWords(json, entropy), entropy)
                     }
@@ -459,12 +458,12 @@ class BackupActivity : SubScreen() {
                 dlg.dismiss()
                 // Na novem telefonu zustane v platnosti stejny papirek.
                 if (entropy != null && !WordsVault.has(this) && WordsVault.save(this, entropy)) {
-                    Toast.makeText(this, R.string.words_kept, Toast.LENGTH_LONG).show()
+                    notice(R.string.words_kept, long = true)
                 }
                 confirmRestore(result.json)
             }
-            SealedBackup.Opened.WrongKey -> Toast.makeText(this, R.string.backup_wrong_password, Toast.LENGTH_SHORT).show()
-            SealedBackup.Opened.Damaged -> Toast.makeText(this, R.string.backup_damaged, Toast.LENGTH_LONG).show()
+            SealedBackup.Opened.WrongKey -> notice(R.string.backup_wrong_password)
+            SealedBackup.Opened.Damaged -> notice(R.string.backup_damaged, long = true)
         }
     }
 
@@ -497,7 +496,7 @@ class BackupActivity : SubScreen() {
             lanternIn(json)?.let { Lantern.set(this, it) }
         }
         snapshotFile().delete()
-        Toast.makeText(this, if (undone) R.string.backup_undone else R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+        notice(if (undone) R.string.backup_undone else R.string.backup_restore_failed)
         finishRestore()
     }
 
@@ -556,9 +555,9 @@ class BackupActivity : SubScreen() {
         if (RustBridge.shareImport(json, slot)) {
             SaveSound.play(this)
             done()
-            Toast.makeText(this, getString(R.string.share_code_applied_slot, slot + 1), Toast.LENGTH_LONG).show()
+            notice(getString(R.string.share_code_applied_slot, slot + 1), long = true)
         } else {
-            Toast.makeText(this, R.string.share_code_invalid, Toast.LENGTH_SHORT).show()
+            notice(R.string.share_code_invalid)
         }
     }
 
@@ -568,7 +567,7 @@ class BackupActivity : SubScreen() {
     private fun showRestore(json: String, kept: Set<Int>?) {
         val preview = importPreview(this, json)
         if (preview == null) {
-            Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+            notice(R.string.backup_restore_failed)
             return
         }
         val view = label(preview, 13f)
@@ -590,11 +589,11 @@ class BackupActivity : SubScreen() {
                     applyUiLang(json)
                     // Zaloha jen pridava: co uz tu sviti, nezhasne.
                     if (lanternIn(json) == true) Lantern.set(this, true)
-                    Toast.makeText(this, getString(R.string.backup_restored, n), Toast.LENGTH_SHORT).show()
+                    notice(getString(R.string.backup_restored, n))
                     if (kept != null) settleProfile(kept)
                     imported()
                 } else {
-                    Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+                    notice(R.string.backup_restore_failed)
                 }
             }
             .setNegativeButton(R.string.cancel, null)

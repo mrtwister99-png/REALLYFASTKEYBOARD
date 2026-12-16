@@ -17,7 +17,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import cz.reallyfast.AppearanceActivity.Companion.MACRO_MAPS
 import cz.reallyfast.AppearanceActivity.Companion.MAX_ALTS_EDIT
 import cz.reallyfast.AppearanceActivity.Companion.MAX_PUNCT_ALTS
@@ -88,7 +87,7 @@ internal fun AppearanceActivity.onPick(key: KeyboardView.Key) {
             else -> null
         }
         if (swapKey == null) {
-            Toast.makeText(this, R.string.layout_not_editable, Toast.LENGTH_SHORT).show()
+            notice(R.string.layout_not_editable)
             return
         }
         val on = !RustBridge.settings.json.optBoolean(swapKey)
@@ -107,7 +106,7 @@ internal fun AppearanceActivity.onPick(key: KeyboardView.Key) {
             } else {
                 if (on) R.string.swap_shift_delete_on else R.string.swap_shift_delete_off
             }
-            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            notice(msg)
         }
         return
     }
@@ -288,7 +287,7 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
 internal fun AppearanceActivity.pickMacro(key: KeyboardView.Key) {
     val macros = RustBridge.macros()
     if (macros.isEmpty()) {
-        Toast.makeText(this, R.string.key_macro_empty, Toast.LENGTH_LONG).show()
+        notice(R.string.key_macro_empty, long = true)
         return
     }
     val names = ArrayList<String>(macros.size + 1)
@@ -371,7 +370,7 @@ internal fun AppearanceActivity.saveChar(key: KeyboardView.Key, typed: String, t
     // Podporuje se jen jeden znak z zakladni roviny (jedna Rust `char` = jeden UTF-16 znak).
     val cp = if (typed.isEmpty()) -1 else typed.codePointAt(0)
     if (cp !in 0..0xFFFF || Character.isWhitespace(cp) || Character.isISOControl(cp)) {
-        Toast.makeText(this, R.string.layout_char_invalid, Toast.LENGTH_SHORT).show()
+        notice(R.string.layout_char_invalid)
         return false
     }
     val map = readMap()

@@ -45,12 +45,14 @@ internal fun KeyboardView.clearGhost() {
     ghostOutAt = 0L
     ghostBannerStart = 0L
     copiedStart = 0L
+    infoStart = 0L
     invalidate()
 }
 
 internal fun KeyboardView.showGhostBanner(on: Boolean) {
     ghostBannerText = context.getString(if (on) R.string.ghost_started else R.string.ghost_ended)
     ghostBannerStart = SystemClock.uptimeMillis()
+    infoStart = 0L
     savedBannerStart = 0L
     sensitiveStart = 0L
     copiedStart = 0L

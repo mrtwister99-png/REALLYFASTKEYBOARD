@@ -410,7 +410,7 @@ class SettingsActivity : SettingsScreen() {
         count.setPadding(dp(8f), dp(10f), dp(12f), dp(10f))
         count.setOnClickListener {
             val n = SwipeStats.count(this)
-            android.widget.Toast.makeText(this, resources.getQuantityString(R.plurals.swipe_count_total, n, n), android.widget.Toast.LENGTH_SHORT).show()
+            notice(resources.getQuantityString(R.plurals.swipe_count_total, n, n))
         }
         swipeCount = count
         showSwipeCount()

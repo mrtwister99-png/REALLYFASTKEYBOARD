@@ -11,7 +11,6 @@ import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -176,7 +175,7 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
         .showChecked(secure = false) { dialog ->
             val plan = ProfilePlan.plan(SLOTS, kept, skipped)
             if (plan == null) {
-                Toast.makeText(this, getString(R.string.profiles_need, kept.size, skipped.size), Toast.LENGTH_SHORT).show()
+                notice(getString(R.string.profiles_need, kept.size, skipped.size))
                 return@showChecked
             }
             val slots = JSONArray()
@@ -187,7 +186,7 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
                 null
             }
             dialog.dismiss()
-            if (out == null) Toast.makeText(this, R.string.backup_restore_failed, Toast.LENGTH_SHORT).show()
+            if (out == null) notice(R.string.backup_restore_failed)
             else done(out, kept.toSet())
         }
 }

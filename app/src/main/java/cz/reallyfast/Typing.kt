@@ -4,7 +4,6 @@ import android.media.AudioManager
 import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.ScrollView
-import android.widget.Toast
 
 /** Psani: opravy a navrhy, odezva (vibrace, zvuk, dlouhy stisk) a schranka. */
 class TypingActivity : SettingsScreen() {
@@ -34,7 +33,7 @@ class TypingActivity : SettingsScreen() {
         if (key == "sound_enabled" && value == true) {
             val am = getSystemService(AUDIO_SERVICE) as? AudioManager
             if (am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
-                Toast.makeText(this, R.string.sound_muted, Toast.LENGTH_LONG).show()
+                notice(R.string.sound_muted, long = true)
             }
         }
     }
@@ -80,7 +79,7 @@ class TypingActivity : SettingsScreen() {
         buttonRow(box, getString(R.string.clipboard_clear), danger) {
             confirmDanger(getString(R.string.clipboard_clear_confirm), getString(R.string.delete)) {
                 RustBridge.clipClear()
-                Toast.makeText(this, R.string.clipboard_cleared, Toast.LENGTH_SHORT).show()
+                notice(R.string.clipboard_cleared)
             }
         }
     }

@@ -8,7 +8,6 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.view.View
 import android.view.inputmethod.InputConnection
-import android.widget.Toast
 import cz.reallyfast.KeyboardService.Companion.BACKEND_DEFAULT
 import cz.reallyfast.KeyboardService.Companion.BACKEND_GOOGLE
 import cz.reallyfast.KeyboardService.Companion.BACKEND_ON_DEVICE
@@ -71,7 +70,7 @@ internal fun KeyboardService.openVoiceScreen(message: Int) {
     try {
         startActivity(Intent(this, VoiceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
         requestHideSelf(0)
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        notice(message, long = true)
     } catch (_: Throwable) {
         showVoiceStatus(getString(message), 3000)
     }
@@ -92,7 +91,7 @@ internal fun KeyboardService.openVoiceSettings() {
     }
     if (ok) {
         requestHideSelf(0)
-        Toast.makeText(this, R.string.voice_open_settings, Toast.LENGTH_LONG).show()
+        notice(R.string.voice_open_settings, long = true)
     } else {
         showVoiceStatus(getString(R.string.voice_error_language), 3500)
     }

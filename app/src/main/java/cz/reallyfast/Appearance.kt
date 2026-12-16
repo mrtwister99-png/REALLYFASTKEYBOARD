@@ -19,7 +19,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import kotlin.math.max
 
 /**
@@ -229,7 +228,7 @@ class AppearanceActivity : SettingsScreen() {
             if (!first) lp.leftMargin = dp(6f)
             // Bez vybrane klavesy tlacitko jen rekne, co udelat.
             bar.addView(filledButton(textRes, color) {
-                action()?.invoke() ?: Toast.makeText(this, if (testMode) R.string.layout_test_off_first else R.string.layout_pick_first, Toast.LENGTH_SHORT).show()
+                action()?.invoke() ?: notice(if (testMode) R.string.layout_test_off_first else R.string.layout_pick_first)
             }, lp)
         }
         editButton(R.string.swap_short, BLUE, true) { editSwap }
@@ -271,7 +270,7 @@ class AppearanceActivity : SettingsScreen() {
             b.background = rounded(accent, dp(12f).toFloat())
             b.contentDescription = getString(if (dir < 0) R.string.row_up else R.string.row_down)
             b.setOnClickListener {
-                if (adjusting && adjRows && !saving && !preview.nudgeRow(dir)) Toast.makeText(this, R.string.row_pick_first, Toast.LENGTH_SHORT).show()
+                if (adjusting && adjRows && !saving && !preview.nudgeRow(dir)) notice(R.string.row_pick_first)
             }
             val lp = LinearLayout.LayoutParams(dp(96f), dp(46f))
             if (dir > 0) lp.topMargin = dp(10f)
@@ -764,7 +763,7 @@ repeat(def.levels.size) {
         catLevelBtns.add(btns)
         catPartBtns.add(partBtns)
         head.setOnClickListener {
-            if (def.locked) { Toast.makeText(this, R.string.tab_locked, Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            if (def.locked) { notice(R.string.tab_locked); return@setOnClickListener }
             if (expandedCat == index) collapseCat(index) else expandCat(index)
         }
     }

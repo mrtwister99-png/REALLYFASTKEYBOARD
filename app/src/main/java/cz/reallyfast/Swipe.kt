@@ -14,7 +14,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import java.util.Locale
 import kotlin.math.abs
 
@@ -42,7 +41,7 @@ class SwipeActivity : SettingsScreen() {
         buttonRow(box, getString(R.string.swipe_adapt_reset), danger) {
             confirmDanger(getString(R.string.swipe_adapt_reset_confirm), getString(R.string.swipe_adapt_reset_do)) {
                 RustBridge.resetCalibration()
-                Toast.makeText(this, R.string.swipe_adapt_reset_done, Toast.LENGTH_SHORT).show()
+                notice(R.string.swipe_adapt_reset_done)
             }
         }
         swipeLogButton = buttonRow(box, getString(R.string.swipe_log_export, RustBridge.swipeLogCount()), accent) {
@@ -62,7 +61,7 @@ class SwipeActivity : SettingsScreen() {
             confirmDanger(getString(R.string.swipe_log_clear_confirm), getString(R.string.delete)) {
                 RustBridge.clearSwipeLog()
                 paintLogCount()
-                Toast.makeText(this, R.string.swipe_log_cleared, Toast.LENGTH_SHORT).show()
+                notice(R.string.swipe_log_cleared)
             }
         }
 
@@ -130,16 +129,16 @@ class SwipeActivity : SettingsScreen() {
         try {
             if (requestCode == REQ_LOG_EXPORT) {
                 contentResolver.openOutputStream(uri, "wt")!!.use { it.write(RustBridge.exportSwipeLog().toByteArray(Charsets.UTF_8)) }
-                Toast.makeText(this, R.string.swipe_log_exported, Toast.LENGTH_SHORT).show()
+                notice(R.string.swipe_log_exported)
             } else if (requestCode == REQ_LOG_IMPORT) {
                 val json = readLimitedJson(uri)
                 val n = if (json == null) -1L else RustBridge.importSwipeLog(json).toLong()
                 paintLogCount()
-                if (n >= 0) Toast.makeText(this, getString(R.string.swipe_log_imported, n), Toast.LENGTH_SHORT).show()
-                else Toast.makeText(this, R.string.swipe_log_import_failed, Toast.LENGTH_SHORT).show()
+                if (n >= 0) notice(getString(R.string.swipe_log_imported, n))
+                else notice(R.string.swipe_log_import_failed)
             }
         } catch (_: Throwable) {
-            Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+            notice(R.string.backup_export_failed)
         }
     }
 

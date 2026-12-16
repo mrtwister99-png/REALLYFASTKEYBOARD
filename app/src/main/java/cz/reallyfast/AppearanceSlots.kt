@@ -9,7 +9,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import cz.reallyfast.AppearanceActivity.Companion.AUTOSAVE_MS
 import cz.reallyfast.AppearanceActivity.Companion.KEY_CHOSEN_SLOT
 import cz.reallyfast.AppearanceActivity.Companion.STYLE_SLOTS
@@ -135,7 +134,7 @@ internal fun AppearanceActivity.switchTo(i: Int) {
 
 internal fun AppearanceActivity.loadSlot(i: Int) {
     RustBridge.loadStyle(i)
-    Toast.makeText(this, getString(R.string.style_loaded, i + 1), Toast.LENGTH_SHORT).show()
+    notice(getString(R.string.style_loaded, i + 1))
 }
 
 /** Obnova vybraneho profilu: po potvrzeni nacte vychozi vzhled; ulozi se az pozdeji. */
@@ -144,7 +143,7 @@ internal fun AppearanceActivity.askRestoreSlot() {
     if (i !in 0 until STYLE_SLOTS) return
     confirmDialog(getString(R.string.style_restore_confirm), getString(R.string.yes), getString(R.string.no), false) {
         RustBridge.loadDefaultStyle(i)
-        Toast.makeText(this, getString(R.string.style_restored_default, i + 1), Toast.LENGTH_SHORT).show()
+        notice(getString(R.string.style_restored_default, i + 1))
         changedSinceSave = true
         // Ulozeny profil se meni az tlacitkem Ulozit nebo dalsi upravou, jak slibuje dotaz.
         ui.removeCallbacks(autosaveRun)
@@ -193,14 +192,14 @@ internal fun AppearanceActivity.autosaveNow() {
 internal fun AppearanceActivity.saveSlot(): Boolean {
     val i = chosenSlot
     if (i !in 0 until STYLE_SLOTS) {
-        Toast.makeText(this, R.string.style_pick_first, Toast.LENGTH_SHORT).show()
+        notice(R.string.style_pick_first)
         return false
     }
     RustBridge.saveStyle(i)
     SaveSound.play(this)
     changedSinceSave = false
     paintSlots()
-    Toast.makeText(this, getString(R.string.style_saved, i + 1), Toast.LENGTH_SHORT).show()
+    notice(getString(R.string.style_saved, i + 1))
     return true
 }
 
@@ -211,7 +210,7 @@ internal fun AppearanceActivity.saveSlot(): Boolean {
 internal fun AppearanceActivity.shareDesign() {
     val code = ShareCode.encode(RustBridge.shareExport())
     if (code.isEmpty()) {
-        Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show()
+        notice(R.string.share_failed)
         return
     }
     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
@@ -230,9 +229,9 @@ internal fun AppearanceActivity.shareDesign() {
     }
     try {
         startActivity(Intent.createChooser(send, getString(R.string.share_design)))
-        Toast.makeText(this, R.string.share_copied, Toast.LENGTH_SHORT).show()
+        notice(R.string.share_copied)
     } catch (_: Throwable) {
-        Toast.makeText(this, R.string.share_copied, Toast.LENGTH_LONG).show()
+        notice(R.string.share_copied, long = true)
     }
 }
 

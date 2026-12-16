@@ -200,7 +200,11 @@ internal const val ORBIT_RUN_MS = 1000L
 internal const val ORBIT_HOLD_MS = 250L
 internal const val ORBIT_BACK_MS = 600L
 internal const val ORBIT_TOTAL_MS = ORBIT_RUN_MS + ORBIT_HOLD_MS + ORBIT_BACK_MS
-internal const val PLASMA_MS = 650L
+internal const val PLASMA_MS = 950L
+
+/** Informacni hlaska v mezerniku: rychlost posunu (dp za ms) a nejkratsi doba behu. */
+internal const val INFO_DP_PER_MS = 0.14f
+internal const val INFO_MIN_MS = 2600L
 internal const val RING_MS = 450L
 internal const val RING_BAD_MS = 800L
 internal const val TRAIL_BURST_MS = 800L
