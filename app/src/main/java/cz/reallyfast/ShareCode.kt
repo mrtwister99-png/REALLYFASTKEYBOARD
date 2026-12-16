@@ -15,7 +15,7 @@ object ShareCode {
     private val TOKEN = Regex("FAZT1-([A-Za-z0-9_-]+)")
 
     /** Webova galerie vzhledu; otevira ji prohlizec (aplikace sama internet nema). Po nasazeni webu sem patri jeho adresa. */
-    const val GALLERY_URL = "https://github.com/mrtwister99-png/tominice-galerie"
+    const val GALLERY_URL = "https://galerie.totujestenebylo.cz"
 
     fun encode(json: String): String {
         if (json.isEmpty()) return ""
@@ -58,5 +58,14 @@ object ShareCode {
         } catch (_: Throwable) {
             null
         }
+    }
+}
+
+/** Webova galerie vzhledu v prohlizeci; bez prohlizece aspon ukaze adresu. */
+fun android.content.Context.openGallery() {
+    try {
+        startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(ShareCode.GALLERY_URL)))
+    } catch (_: Throwable) {
+        android.widget.Toast.makeText(this, ShareCode.GALLERY_URL, android.widget.Toast.LENGTH_LONG).show()
     }
 }

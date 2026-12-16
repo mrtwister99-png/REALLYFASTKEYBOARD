@@ -131,6 +131,13 @@ class SettingsActivity : SettingsScreen() {
             }
             column.addView(line, rowParams())
         }
+        // Odkaz na webovou galerii vzhledu (otevre se v prohlizeci).
+        val gallery = label(getString(R.string.gallery_nav) + "  \u203A", 16f, HELP_YELLOW)
+        gallery.gravity = Gravity.CENTER_VERTICAL
+        gallery.minHeight = dp(48f)
+        gallery.paintFlags = gallery.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+        gallery.setOnClickListener { openGallery() }
+        column.addView(gallery, rowParams())
         dialog.show()
         frameDialog(dialog, HELP_YELLOW)
     }
@@ -396,6 +403,7 @@ class SettingsActivity : SettingsScreen() {
 
         // Podobrazovky nastaveni
         box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(26f) }
+        galleryRow(box)
         navRow(box, getString(R.string.appearance_open), R.drawable.ic_nav_vzhled, tint = true) { startActivity(Intent(this, AppearanceActivity::class.java)) }
         // Vedle "Swipe" pocet slov napsanych tahem; klepnuti na cislo ho na chvili popise.
         val count = label("", 15f, dim)
@@ -415,6 +423,27 @@ class SettingsActivity : SettingsScreen() {
         navRow(box, getString(R.string.sec_about), R.drawable.ic_nav_o_aplikaci, tint = true) { startActivity(Intent(this, AboutActivity::class.java)) }
 
         updateStatus()
+    }
+
+    /** Radek Galerie s obihajicim cervenomodrym obrysem (stejny pohyb jako u nahodneho stylu). */
+    private fun galleryRow(box: LinearLayout) {
+        val at = box.childCount
+        navRow(box, getString(R.string.gallery_nav), R.drawable.ic_nav_galerie, tint = true) { openGallery() }
+        val row = box.getChildAt(at)
+        box.removeViewAt(at)
+        row.setPadding(dp(8f), 0, dp(8f), 0)
+        val frame = FrameLayout(this)
+        frame.addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val red = 0xFFFF3B30.toInt()
+        val blue = 0xFF007AFF.toInt()
+        val ring = RainbowRingView(this, intArrayOf(red, blue, red, blue, red), 14f)
+        frame.addView(ring, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // Obrys presahuje do okraje karty, aby obsah radku zustal zarovnany s ostatnimi.
+        box.clipToPadding = false
+        val lp = rowParams()
+        lp.leftMargin = -dp(8f)
+        lp.rightMargin = -dp(8f)
+        box.addView(frame, lp)
     }
 
     /** Systemove zpet na hlavni obrazovce se nejdriv zepta (bublina se zavira driv, v BaseScreen). */

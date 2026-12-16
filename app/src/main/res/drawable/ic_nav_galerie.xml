@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="38dp"
+    android:height="38dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Obrazek v ramecku: polozka Galerie. -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M6,5.5h12a2,2 0,0 1,2 2v9a2,2 0,0 1,-2 2h-12a2,2 0,0 1,-2 -2v-9a2,2 0,0 1,2 -2z M4.5,16.5l4.5,-4.5 3.5,3.5 2.5,-2.5 4.5,4.5 M14.2,9.2a1.1,1.1 0,1 0,2.2 0a1.1,1.1 0,1 0,-2.2 0" />
+</vector>

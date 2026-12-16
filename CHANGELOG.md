@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.223 – 2026-12-16
+
+- Galerie vzhledů je na adrese galerie.totujestenebylo.cz a otevře se i z hlavní obrazovky (nad Vzhledem a rozložením) a z okna pod otazníkem; řádek Galerie obíhá červenomodrý obrys.
+
 ## 1.222 – 2026-12-16
 
 - Druhá řada karet v ukázkách je vidět, tlačítko maker nejde skrýt, ukázka použití makra běží na klávesnici v ukázce překladu je vidět přepsaný text a tah po mezerníku už nezamyká směr, takže kurzor i označování jdou vést šikmo.

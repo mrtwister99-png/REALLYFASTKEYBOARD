@@ -139,6 +139,7 @@
     <string name="share_code_hint">Sem vlož kód (FAZT1-…)</string>
     <string name="share_code_apply">Použít kód</string>
     <string name="gallery_open">Prohlédnout galerii</string>
+    <string name="gallery_nav">Galerie vzhledů</string>
     <string name="share_code_invalid">Kód není platný</string>
     <string name="swipe_log_import">Importovat záznam tahů</string>
     <string name="swipe_log_imported">Přidáno tahů: %1$d</string>

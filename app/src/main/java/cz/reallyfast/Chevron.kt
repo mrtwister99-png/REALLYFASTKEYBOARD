@@ -577,7 +577,11 @@ class ConfettiView(context: Context, private val ox: Float, private val oy: Floa
  * Duhovy obrys kolem kulateho tlacitka, ktery porad dokola: nabehne cely kolem dokola a pak odbehne zpet do nuly
  * (zadny obrys) a znovu. Cesta, mericka i shader se pripravi pri zmene velikosti; v onDraw se nic nealokuje.
  */
-class RainbowRingView(context: Context) : View(context) {
+class RainbowRingView(
+    context: Context,
+    private val colors: IntArray = intArrayOf(0xFFFF3B30.toInt(), 0xFFFFD60A.toInt(), 0xFF34C759.toInt(), 0xFF00C7FF.toInt(), 0xFF5E5CE6.toInt(), 0xFFFF2D95.toInt(), 0xFFFF3B30.toInt()),
+    private val radiusDp: Float = 0f, // 0 = konce do pulkruhu
+) : View(context) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Path()
@@ -613,14 +617,11 @@ class RainbowRingView(context: Context) : View(context) {
         super.onSizeChanged(w, h, oldw, oldh)
         val ins = paint.strokeWidth / 2f + d
         ring.reset()
-        ring.addRoundRect(ins, ins, w - ins, h - ins, h / 2f, h / 2f, Path.Direction.CW)
+        val r = if (radiusDp > 0f) radiusDp * d else h / 2f
+        ring.addRoundRect(ins, ins, w - ins, h - ins, r, r, Path.Direction.CW)
         measure.setPath(ring, false)
         len = measure.length
-        paint.shader = android.graphics.SweepGradient(
-            w / 2f, h / 2f,
-            intArrayOf(0xFFFF3B30.toInt(), 0xFFFFD60A.toInt(), 0xFF34C759.toInt(), 0xFF00C7FF.toInt(), 0xFF5E5CE6.toInt(), 0xFFFF2D95.toInt(), 0xFFFF3B30.toInt()),
-            null,
-        )
+        paint.shader = android.graphics.SweepGradient(w / 2f, h / 2f, colors, null)
     }
 
     override fun onAttachedToWindow() {

@@ -65,15 +65,6 @@ class BackupActivity : SubScreen() {
         addHelpButton(getString(R.string.backup_help)) { showBackupHelp() }
     }
 
-    /** Webova galerie vzhledu v prohlizeci; bez prohlizece aspon ukaze adresu. */
-    private fun openGallery() {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ShareCode.GALLERY_URL)))
-        } catch (_: Throwable) {
-            Toast.makeText(this, ShareCode.GALLERY_URL, Toast.LENGTH_LONG).show()
-        }
-    }
-
     @Suppress("DEPRECATION") // bez AndroidX neni jina cesta k vysledku aktivity
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
