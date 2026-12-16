@@ -4,7 +4,6 @@ import android.os.SystemClock
 import android.util.Log
 import cz.reallyfast.KeyboardService.Companion.REATTACH_MAX
 import cz.reallyfast.KeyboardService.SwipeCommit
-import kotlin.math.min
 
 // Slova z tahu a z listy navrhu.
 // Presunuto z KeyboardService.kt (rozsireni tridy).

@@ -263,7 +263,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             return
         }
         try {
-            val flags = View.DRAG_FLAG_GLOBAL or View.DRAG_FLAG_OPAQUE
+            val flags = DRAG_FLAG_GLOBAL or DRAG_FLAG_OPAQUE
             anchor.startDragAndDrop(android.content.ClipData.newPlainText("", text), ClipShadow(anchor), null, flags)
         } catch (_: Throwable) {
             // tazeni nejde spustit (napr. okno se zrovna zavira)
@@ -271,13 +271,13 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     }
 
     /** Co jede pod prstem pri pretahovani: kolecko s ikonou schranky, stred presne na prstu. */
-    private inner class ClipShadow(anchor: View) : View.DragShadowBuilder(anchor) {
+    private inner class ClipShadow(anchor: View) : DragShadowBuilder(anchor) {
         private val size = dp(56f)
         private val iconSize = dp(40f)
         private val circle = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         private val icon = IconView(context, IconView.CLIPBOARD).apply {
             color = clipButton.color
-            val spec = View.MeasureSpec.makeMeasureSpec(iconSize, View.MeasureSpec.EXACTLY)
+            val spec = MeasureSpec.makeMeasureSpec(iconSize, MeasureSpec.EXACTLY)
             measure(spec, spec)
             layout(0, 0, iconSize, iconSize)
         }

@@ -151,7 +151,7 @@ private fun MacrosActivity.buildForm(s: ScreenDemoView) {
     }
     say(t + 2200L, R.string.macro_help_s4)
     s.tap(t + 3300L, { save }) {
-        save.animate().alpha(0.3f).setDuration(150L).withEndAction { save.animate().alpha(1f).setDuration(150L) }
+        save.animate().alpha(0.3f).apply { duration = 150L }.withEndAction { save.animate().alpha(1f).apply { duration = 150L } }
     }
     say(t + 4000L, R.string.macro_help_result)
     s.endAt = t + 4600L

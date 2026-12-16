@@ -8,7 +8,6 @@ import android.graphics.drawable.GradientDrawable
 import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
-import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
@@ -281,13 +280,6 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     form.requestFocus()
     rootView.viewTreeObserver.addOnGlobalLayoutListener(editorLayoutListener)
 }
-
-internal fun AppearanceActivity.macroLine(fmtRes: Int, m: RustBridge.Macro): TextView =
-    label(getString(fmtRes, m.name), 12f, dim).also {
-        it.setPadding(0, dp(8f), 0, 0)
-        it.maxLines = 1
-        it.ellipsize = TextUtils.TruncateAt.END
-    }
 
 /**
  * Seznam ulozenych maker (nazev + zkratka) a "Bez makra". Zvolene makro se rovnou priradi vybrane klavese

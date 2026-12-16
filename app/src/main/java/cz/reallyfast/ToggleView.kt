@@ -193,6 +193,8 @@ class ToggleView(context: Context) : View(context) {
         super.onInitializeAccessibilityNodeInfo(info)
         info.className = "android.widget.Switch"
         info.isCheckable = true
+        // Nahrada je az od Androidu 16; starsi verze znaji jen tohle.
+        @Suppress("DEPRECATION")
         info.isChecked = isChecked
     }
 

@@ -42,7 +42,7 @@ internal class ScreenDemoView(
     /** Okno nad obsahem (dotaz telefonu, nabidka). */
     val overlay = FrameLayout(context).apply {
         setBackgroundColor(0xAA000000.toInt())
-        visibility = View.GONE
+        visibility = GONE
     }
     private val dot = DemoDot(context, accent)
 
@@ -93,7 +93,7 @@ internal class ScreenDemoView(
         dot.tap = 0f
         dot.invalidate()
         overlay.removeAllViews()
-        overlay.visibility = View.GONE
+        overlay.visibility = GONE
         content.removeAllViews()
         scroll.scrollTo(0, 0)
         build(this)

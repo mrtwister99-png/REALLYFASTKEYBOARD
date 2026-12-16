@@ -9,6 +9,7 @@ import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
@@ -101,7 +102,7 @@ class DictionaryActivity : SubScreen() {
             tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, add.textSize)
             tv.typeface = add.typeface
             tv.setTextColor(accent)
-            tv.measure(android.view.View.MeasureSpec.UNSPECIFIED, android.view.View.MeasureSpec.UNSPECIFIED)
+            tv.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
             val x = (baseX + add.paint.measureText(text, 0, i)).toInt()
             val y = baseY.toInt()
             tv.layout(x, y, x + tv.measuredWidth, y + tv.measuredHeight)
@@ -346,7 +347,7 @@ class MacrosActivity : SubScreen() {
         holder.addView(use, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.macro_help_title)
-            .setView(android.widget.ScrollView(this).apply { addView(holder) })
+            .setView(ScrollView(this).apply { addView(holder) })
             .setPositiveButton(R.string.macro_help_next, null)
             .setNeutralButton(R.string.macro_help_replay, null)
             .setNegativeButton(R.string.macro_help_close, null)
@@ -364,10 +365,10 @@ class MacrosActivity : SubScreen() {
         fun show(page: Int) {
             blink.stop()
             current = page
-            view.visibility = if (page == 0) android.view.View.VISIBLE else android.view.View.GONE
-            use.visibility = if (page == 2) android.view.View.VISIBLE else android.view.View.GONE
+            view.visibility = if (page == 0) View.VISIBLE else View.GONE
+            use.visibility = if (page == 2) View.VISIBLE else View.GONE
             use.page = if (page == 2) 1 else 0
-            form.visibility = if (page == 1) android.view.View.VISIBLE else android.view.View.GONE
+            form.visibility = if (page == 1) View.VISIBLE else View.GONE
             if (page == 1) form.restart() else form.stop()
             if (page == 0) view.restart()
             dialog.setTitle(getString(R.string.macro_help_title) + " " + (page + 1) + "/" + MacroTutorialView.PAGES)
@@ -575,15 +576,15 @@ class MacrosActivity : SubScreen() {
             faceLine.addView(img, lp)
         }
         // Posledni rada se doplni prazdnymi misty, at maji obrazky stejnou sirku.
-        for (i in faceViews.size % FACES_IN_ROW until FACES_IN_ROW) {
-            if (faceViews.size % FACES_IN_ROW == 0) break
-            faceLine.addView(android.view.View(this), LinearLayout.LayoutParams(0, dp(52f), 1f).also { it.leftMargin = dp(6f) })
+        val used = faceViews.size % FACES_IN_ROW
+        repeat(if (used == 0) 0 else FACES_IN_ROW - used) {
+            faceLine.addView(View(this), LinearLayout.LayoutParams(0, dp(52f), 1f).also { it.leftMargin = dp(6f) })
         }
         paintFaces()
         form.addView(faceRow, rowParams())
         val dialog = AlertDialog.Builder(this)
             .setTitle(if (existing == null) R.string.macro_new else R.string.macro_edit)
-            .setView(android.widget.ScrollView(this).apply { addView(form) })
+            .setView(ScrollView(this).apply { addView(form) })
             .setPositiveButton(R.string.save, null)
             .setNegativeButton(R.string.cancel, null)
         if (existing != null) {

@@ -1,7 +1,10 @@
 @file:Suppress("SpellCheckingInspection")
 
+@file:SuppressLint("UseRequiresApi")
+
 package cz.reallyfast
 
+import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.graphics.Canvas
 import android.graphics.Color

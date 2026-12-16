@@ -615,12 +615,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var glowColor = Theme.parse(RustBridge.settings.glowColor, 0xFF0080FF.toInt())
     internal var glowText = textOn(glowColor)
 
-    // Duha v barve pismen po tahu: odstin se pocita bez alokace do `hsv`; `glowHit` = poradi pismene posledniho glowAmount.
+    // Duha v barve pismen po tahu: odstin se pocita bez alokace; `glowHit` = poradi pismene posledniho glowAmount.
     internal var glowRainbow = false
     private var glowHit = -1
-    private val hsv = FloatArray(3)
 
-    /** Odstin duhy pro f 0..1 (cervena .. fialova), bez alokace. */
     /** Ktere prvni barvy jsou duha (RB_*): kazda klavesa pak dostane odstin podle sve vodorovne polohy. */
     internal var rbMask = 0L
     /** Druhe barvy s duhou (RB2_*): prechod z prvni barvy do duhy. */

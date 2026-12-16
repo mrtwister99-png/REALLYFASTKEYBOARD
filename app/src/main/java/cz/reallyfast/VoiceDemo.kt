@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.annotation.SuppressLint
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
@@ -11,6 +12,7 @@ import android.widget.TextView
 // II. diktovani cesky s prekladem do anglictiny primo na klavesnici.
 
 /** I.: vybrat offline model, povolit mikrofon, "stahnout" a nacist model. */
+@SuppressLint("SetTextI18n")
 private fun VoiceActivity.buildSetup(s: ScreenDemoView, colors: MacroTutorialColors) {
     val box = s.content
     box.background = rounded(colors.bg, dp(14f).toFloat())
@@ -115,6 +117,7 @@ private const val TRANSLATED = "I like my grandma. She often cooks and also watc
 private const val TYPE_MS = 22L
 
 /** II.: podrzet Enter, prepnout na Cz\u2192En, mluvit cesky, po prepisu je text anglicky. */
+@SuppressLint("SetTextI18n")
 private fun VoiceActivity.buildTranslate(s: DemoStageView) {
     val kv = s.keyboard
     val enter = s.keyOfKind(KeyboardView.KIND_ENTER)
@@ -179,7 +182,7 @@ internal fun VoiceActivity.showVoiceHelp() {
     var typedFrom = 0L
     val typing = object : Runnable {
         override fun run() {
-            val n = ((android.os.SystemClock.uptimeMillis() - typedFrom) / TYPE_MS).toInt().coerceAtMost(full.length)
+            val n = ((SystemClock.uptimeMillis() - typedFrom) / TYPE_MS).toInt().coerceAtMost(full.length)
             val shown = android.text.SpannableString(full)
             shown.setSpan(android.text.style.ForegroundColorSpan(0), n, full.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             words.text = shown
@@ -200,7 +203,7 @@ internal fun VoiceActivity.showVoiceHelp() {
             demo.restart()
         } else {
             full = getString(if (page == 0) R.string.voice_help_intro else R.string.voice_help_notes)
-            typedFrom = android.os.SystemClock.uptimeMillis()
+            typedFrom = SystemClock.uptimeMillis()
             typing.run()
         }
     }

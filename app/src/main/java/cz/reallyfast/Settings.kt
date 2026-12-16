@@ -298,8 +298,8 @@ class Theme(
         const val RAINBOW = "rainbow"
 
         /** Zelena a fialova z duhy (kde se bere jedna zastupna barva). */
-        val RAINBOW_GREEN = 0xFF34C759.toInt()
-        val RAINBOW_PURPLE = 0xFFAF52DE.toInt()
+        const val RAINBOW_GREEN = 0xFF34C759.toInt()
+        const val RAINBOW_PURPLE = 0xFFAF52DE.toInt()
 
         /** Odstiny duhy shora dolu: od cervene po fialovou a pak svetle a sede. */
         val RAINBOW_COLORS = intArrayOf(

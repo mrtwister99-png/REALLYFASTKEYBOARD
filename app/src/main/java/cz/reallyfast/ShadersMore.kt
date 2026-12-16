@@ -1,7 +1,10 @@
 @file:Suppress("SpellCheckingInspection")
 
+@file:SuppressLint("UseRequiresApi")
+
 package cz.reallyfast
 
+import android.annotation.SuppressLint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import kotlin.math.cos
