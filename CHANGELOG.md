@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.226 – 2026-12-16
+
+- V O aplikaci je odkaz na zásady ochrany soukromí, v angličtině jsou opravené drobnosti, verze jádra sedí s verzí aplikace a dokumentace je doplněná.
+
 ## 1.225 – 2026-12-16
 
 - Efekt po klepnutí Duch posílá dva pulzy po sobě: první dojede a zmizí, teprve pak vyrazí druhý.

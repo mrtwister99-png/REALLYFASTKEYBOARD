@@ -1,6 +1,6 @@
 # Texty a grafika pro stránku v Google Play
 
-Připraveno pro verzi **1.214**. Text mezi značkami zkopíruj do Play Console (*Růst → Záznam v obchodě*).
+Připraveno pro verzi **1.226**. Text mezi značkami zkopíruj do Play Console (*Růst → Záznam v obchodě*).
 
 ## Grafika
 

@@ -187,10 +187,21 @@ Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se míst
 
 Ukázku najdeš v *Nastavení → Swipe → ? → Ukázka V*.
 
-Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích, dokud prst Směry se dají spojit: táhneš-li do strany a pak vyjedeš nahoru nebo dolů (nebo naopak), jede se oběma najednou, a totéž platí pro posun kurzoru.
-držíš. Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
+Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích.
+Běží vždy jen jeden směr: zřetelným vyjetím nahoru nebo dolů se přepne na řádky, návratem na úroveň mezerníku a tahem do strany zase na slova, bez zvednutí prstu.
+Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
 výběr nejdřív zmenší. Puštěním prstu výběr zůstane. Podržení a puštění bez tahu nedělá nic, rychlý tah bez podržení dál hýbe kurzorem.
 V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znacích. Vypíná se volbou posunu kurzoru mezerníkem v nastavení Psaní.
+
+## Ghost mode
+
+Dvakrát klepni na tlačítko maker: na 5 minut se přestane cokoli zaznamenávat (učení slov, tahy, historie schránky, nedávná emoji). V mezerníku běží odpočet a okraje
+jsou fialové. Dalším dvojklepem ho vypneš dřív.
+
+## Galerie vzhledů
+
+Řádek **Galerie vzhledů** na hlavní obrazovce otevře v prohlížeči <https://galerie.totujestenebylo.cz>. Kód stylu si tam zkopíruješ a v aplikaci vložíš v
+*Záloha a obnovení → Zadat kód*. Aplikace sama přístup k internetu nemá.
 
 ## Natahovací mazání
 

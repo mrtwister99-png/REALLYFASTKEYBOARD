@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí – Tomovnice
 
-*Poslední úprava: 11. 12. 2026. Veřejná adresa pro Google Play a uživatele: <https://mrtwister99-png.github.io/tomovnice-privacy/> (samostatný repozitář `tomovnice-privacy`; po změně tohoto textu je potřeba ji upravit i tam).*
+*Poslední úprava: 16. 12. 2026. Veřejná adresa pro Google Play a uživatele: <https://mrtwister99-png.github.io/tomovnice-privacy/> (samostatný repozitář `tomovnice-privacy`; po změně tohoto textu je potřeba ji upravit i tam).*
 
 ## Stručně
 
@@ -30,6 +30,12 @@ V polích pro hesla a v polích, která si říkají o „no personalized learni
 Mezi opravy se neukládá text vložených maker.
 Počítadlo slov napsaných tahem je jen číslo, žádná slova neobsahuje.
 Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl vrátit; nikam ho neukládá. Kalkulačka v liště čte jen krátký úsek před kurzorem.
+
+## Webová galerie vzhledů
+
+Tlačítko **Galerie vzhledů** jen otevře v prohlížeči web <https://galerie.totujestenebylo.cz>; aplikace na něj sama nic neposílá. Web je samostatná služba: kdo se na něm
+dobrovolně zaregistruje, má tam uloženou přezdívku, otisk hesla a obnovovacího kódu, vložené kódy stylů, obrázky a hvězdičky; kvůli ochraně před zneužitím se ukládá
+i otisk IP adresy. E-mail se nevyžaduje. O smazání účtu požádej na adrese v části Kontakt.
 
 ## Oprávnění
 

@@ -79,10 +79,10 @@
         <item>Symbols</item>
     </string-array>
 
-    <string name="settings_subtitle">Offline fast swipe keyboard</string>
+    <string name="settings_subtitle">Fast offline swipe keyboard</string>
     <string name="sec_setup">Setup</string>
     <string name="setup_enable">1. Enable the keyboard in system settings</string>
-    <string name="setup_select">2. Select Tomovnice as active</string>
+    <string name="setup_select">2. Select Tomovnice as the active keyboard</string>
     <string name="setup_status_disabled">The keyboard is not enabled yet.</string>
     <string name="setup_status_enabled">Enabled. Now select it as the active keyboard.</string>
     <string name="setup_status_active">Tomovnice is the active keyboard.</string>
@@ -331,7 +331,7 @@
     <string name="key_popup_hint">A bubble with the character above the pressed key</string>
     <string name="key_shadow_hint">A subtle dark edge under every key</string>
     <string name="about_title">Tomovnice</string>
-    <string name="about_tagline">Offline fast swipe keyboard</string>
+    <string name="about_tagline">Fast offline swipe keyboard</string>
     <string name="about_p1">A fast Czech and English keyboard with swipe typing across the letters. It learns your words and corrections.</string>
     <string name="about_p2">Dictation is off by default. Turn it on in the Voice settings, then start it by holding Enter or with the microphone, including your own voice commands. Plus macros with shortcuts and a clipboard history.</string>
     <string name="about_p3">Customize both the look and the key layout. An offline keyboard: no internet access, no ads and no telemetry. The internet can be used only if you choose the phone\'s service (Google) for dictation.</string>
@@ -477,14 +477,14 @@
     <string name="sound_style_2">Sound 2</string>
     <string name="macro_help_cd">How to create a macro</string>
     <string name="macro_help_title">How macros work</string>
-    <string name="macro_help_intro">A macro is a piece of text the keyboard types for you: an e-mail, an address or a greeting. Every macro has a name, a text and an optional command. First I\'ll show you how to create one, then how to use it.</string>
+    <string name="macro_help_intro">A macro is a piece of text the keyboard types for you: an email, an address or a greeting. Every macro has a name, a text and an optional command. First I\'ll show you how to create one, then how to use it.</string>
     <string name="macro_help_s1">1. Type what it is into the name.</string>
     <string name="macro_help_s2">2. Type the text to insert.</string>
     <string name="macro_help_s3">3. The command is a short word that calls the macro. Start it with a slash, like /email.</string>
     <string name="macro_help_s4">6. Confirm with Save.</string>
     <string name="macro_help_use">Now use it: type your command anywhere and press space…</string>
     <string name="macro_help_done">…and the command turned into the saved text. It works like this in every app.</string>
-    <string name="macro_help_chat">Hi, please send it to my e-mail. My e-mail is: </string>
+    <string name="macro_help_chat">Hi, please send it to my email. My email is: </string>
     <string name="macro_help_replay">Replay</string>
     <string name="macro_help_close">Close</string>
     <string name="clip_act_phone">Add contact</string>
@@ -500,7 +500,7 @@
     <string name="clip_tab_emails">Emails</string>
     <string name="clip_tab_phones">Phones</string>
     <string name="clip_tab_numbers">Numbers</string>
-    <string name="macro_help_result">The macro is saved. It is named E-mail, has the address as text and the command /email to call it.</string>
+    <string name="macro_help_result">The macro is saved. It is named Email, has the address as text and the command /email to call it.</string>
     <string name="macro_help_next">Continue</string>
     <string name="macro_help_finish">Done</string>
     <string name="swipe_open">Swipe</string>
@@ -625,8 +625,7 @@
     <string name="typing_name_3">I. Prediction bar</string>
     <string name="swipe_help_cursor_intro">Drag your finger along the space bar left or right and the cursor moves by characters. A quick flick moves it by a whole word.\n\nDrag from the space bar straight up or down and keep holding: the cursor walks through the lines. It is measured from where you started: above that point it goes up, below it goes down.</string>
     <string name="typing_help_intro2">The keyboard has a built-in calculator: addition, subtraction, multiplication, division and percentages. Multiply with an asterisk, the letter x or the × sign, divide with a slash. Writing 10%250 means ten percent of 250. The result shows in the bar: you can copy it or insert it right away.</string>
-    <string name="typing_help_intro3">You do not have to hold the selected text. Just tap the clipboard on the prediction bar. And it is copied ;D\n\nThe copied text is ready to use right on the prediction bar.\n\nAnd when you copy a phone number, an e-mail or a link, the keyboard offers you a quick action straight away.</string>
-    <string name="typing_help_sample">I will be late today, I will call you.</string>
+    <string name="typing_help_intro3">You do not have to hold the selected text. Just tap the clipboard on the prediction bar. And it is copied ;D\n\nThe copied text is ready to use right on the prediction bar.\n\nAnd when you copy a phone number, an email or a link, the keyboard offers you a quick action straight away.</string>
     <string name="typing_help_calc_text">Multiplication example =</string>
     <string name="typing_help_space_hold">Put your finger on the space bar.</string>
     <string name="typing_help_space_left">Drag left: the cursor moves.</string>
@@ -747,7 +746,7 @@
     <string name="preview_swipes">Recorded swipes: %1$d</string>
     <string name="preview_more">… and %1$d more</string>
     <string name="preview_empty">The file is empty</string>
-    <string name="preview_links">Careful: the backup contains links or e-mails (%1$d). Check them, especially if the file is not yours.</string>
+    <string name="preview_links">Careful: the backup contains links or emails (%1$d). Check them, especially if the file is not yours.</string>
     <string name="voice_model_unknown">The file does not match the base or small model from the download page (checksum differs). Download it again with the button above.</string>
     <string name="backup_with_password">With a password</string>
     <string name="backup_without_password">No password</string>
@@ -787,7 +786,7 @@
     <string name="layout_pick_first">Tap a key in the preview first.</string>
     <string name="layout_test_off_first">Turn TEST off and tap a key first.</string>
     <string name="news_title">What\'s new</string>
-    <string name="news_body">• New logo\n\n• Upgraded settings</string>
+    <string name="news_body">• New logo\n\n• Improved settings</string>
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">tap a letter to lock it</string>
     <string name="profiles_title">Profiles in the backup</string>
@@ -867,6 +866,7 @@
     <string name="word_adjust">Set text position</string>
     <string name="word_adjust_hint">Drag the box to where the word should land: up to half the screen, not onto the suggestion bar.</string>
     <string name="about_source">Source code</string>
+    <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_licenses">Licenses</string>
     <string name="macro_button_title">Key on the keyboard</string>
     <string name="macro_button_none">No key</string>
@@ -933,7 +933,7 @@
     <string name="typing_help_copy_select">Hold space and drag left: the text gets selected.</string>
     <string name="typing_help_copy_button">Tap the clipboard on the bar.</string>
     <string name="typing_help_copy_phone">Copied. For a number it offers Add contact.</string>
-    <string name="typing_help_copy_mail">For an e-mail it offers to write one.</string>
+    <string name="typing_help_copy_mail">For an email it offers to write one.</string>
     <string name="typing_help_copy_web">For a link it offers sharing.</string>
     <string name="swipe_help_cursor_sample">I will be late today.\nThe bus is delayed.\nI will call you soon.</string>
     <string name="swipe_help_cursor_touch">The space bar again: hold it and drag without waiting.</string>

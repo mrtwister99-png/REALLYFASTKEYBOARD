@@ -80,6 +80,7 @@ class AboutActivity : SubScreen() {
         credit(sources, R.string.about_images_title, R.string.about_images)
         credit(sources, R.string.about_data_title, R.string.about_data)
         buttonRow(sources, getString(R.string.about_source), accent) { openSource(version) }
+        buttonRow(sources, getString(R.string.about_privacy_policy)) { openLink(PRIVACY_URL) }
         addLicenses(sources)
 
         val info = label(coreInfo(), 12f, dim)
@@ -113,7 +114,11 @@ class AboutActivity : SubScreen() {
 
     /** Zdrojovy kod prave teto verze otevre prohlizec (aplikace sama internet nema). */
     private fun openSource(version: String) {
-        val url = if (version.isEmpty()) SOURCE_URL else "$SOURCE_URL/tree/v$version"
+        openLink(if (version.isEmpty()) SOURCE_URL else "$SOURCE_URL/tree/v$version")
+    }
+
+    /** Stranka v prohlizeci; bez prohlizece aspon ukaze adresu. */
+    private fun openLink(url: String) {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
         } catch (_: Throwable) {
@@ -152,5 +157,6 @@ class AboutActivity : SubScreen() {
 
     private companion object {
         const val SOURCE_URL = "https://github.com/mrtwister99-png/REALLYFASTKEYBOARD"
+        const val PRIVACY_URL = "https://mrtwister99-png.github.io/tomovnice-privacy/"
     }
 }

@@ -1,6 +1,6 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **14. 12. 2026**, verze **1.214** (`versionCode` 245). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **16. 12. 2026**, verze **1.226** (`versionCode` 257). Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
@@ -12,12 +12,12 @@ Technická příprava, texty a grafika jsou hotové. Zbývá to, co musíš udě
 |---|---|
 | Cílové API 36 (od 31. 8. 2026 povinné pro nové aplikace i aktualizace) | ✅ `targetSdk = 36` |
 | 64bitová verze | ✅ `arm64-v8a` (k tomu 32bit `armeabi-v7a`) |
-| Stránky paměti 16 KB u 64bit knihoven | ✅ zkontrolováno v APK 1.213 |
+| Stránky paměti 16 KB u 64bit knihoven | ✅ `arm64-v8a` zarovnané na 16 KB (ověřeno 16. 12.) |
 | Podpis vlastním klíčem, bez debug klíče | ✅ release build se sestaví jen s klíčem z `local.properties` |
 | Bez oprávnění `INTERNET`, bez reklamních a analytických knihoven | ✅ |
 | Systémová záloha a přenos dat vypnuté | ✅ |
-| Veřejná adresa zásad ochrany soukromí | ✅ <https://mrtwister99-png.github.io/tomovnice-privacy/> odpovídá (obsah porovnej s [privacy.md](privacy.md)) |
-| Testy | ✅ 277 testů Rustu, 68 JVM testů |
+| Veřejná adresa zásad ochrany soukromí | ✅ <https://mrtwister99-png.github.io/tomovnice-privacy/> odpovídá a aplikace na ni odkazuje v *O aplikaci*; **web je potřeba doplnit o část Webová galerie z [privacy.md](privacy.md)** |
+| Testy | ✅ 277 testů Rustu, 72 JVM testů |
 | Texty česky a anglicky | ✅ |
 | Ikona 512 × 512 | ✅ `branding/play-store-512.png`, 32bit PNG s alfou |
 | Hlavní grafika 1024 × 500 | ✅ `branding/play/feature-graphic-cs.png` a `-en.png`, PNG bez alfy |
@@ -63,9 +63,10 @@ Tlačítko **?** v *O aplikaci* s příspěvkem (**DONATE**) je od verze 1.214 *
 
 ## 3. Účet v Play Console
 
-- [ ] Založit účet vývojáře (jednorázový poplatek 25 USD) a projít ověřením totožnosti.
+- [ ] Založit účet vývojáře (jednorázový poplatek 25 USD, platební kartou) a projít ověřením totožnosti.
+- [ ] Osobní účet: ověřit i **zařízení** – aplikace Play Console na telefonu bez rootu s Androidem 10 a novějším.
 - [ ] Rozhodnout **osobní × firemní** účet:
-  - **Osobní** (založený po 13. 11. 2023): před vydáním do produkce **uzavřený test s nejméně 12 testery, kteří jsou přihlášení 14 dní v kuse**. Sežeň radši 15–20 lidí, ať výpadek jednoho nevadí.
+  - **Osobní** (založený po 13. 11. 2023): před vydáním do produkce **uzavřený test s nejméně 12 testery, kteří jsou přihlášení 14 dní v kuse** (interní test se nepočítá; kdo se odhlásí a vrátí, začíná znovu). Potom se o produkci žádá formulářem a posouzení trvá zhruba týden. Sežeň radši 15–20 lidí, ať výpadek jednoho nevadí.
   - **Firemní**: test povinný není, ale potřebuje registrovanou firmu a číslo D-U-N-S.
 - [ ] Kontaktní e-mail bude na stránce aplikace veřejný – zvaž zvláštní adresu.
 - [ ] Ověření vývojáře a **registrace názvu balíčku** `cz.reallyfast`: nové aplikaci se zaregistruje při založení v Play Console. Zkontroluj, že název nikdo nepoužívá.
@@ -94,7 +95,7 @@ Výsledek: `app/build/outputs/bundle/release/app-release.aab`.
 | Úplný popis | nejvýše 4000 znaků | ✅ CZ i EN |
 | Ikona | 512 × 512, PNG s alfou | ✅ `branding/play-store-512.png` |
 | Hlavní grafika | 1024 × 500, JPEG nebo PNG bez alfy | ✅ CZ i EN v `branding/play/` |
-| Snímky obrazovky telefonu | nejméně 2, doporučeně 4–8; delší strana nejvýše dvojnásobek kratší | ❌ chybí (snímky ze S25 Ultra jsou vyšší než 2 : 1, ořízni je) |
+| Snímky obrazovky telefonu | 2 až 8; strany 320–3840 px, delší nejvýše 2,3× kratší | ❌ chybí (vysoké snímky z telefonu ořízni) |
 | Kategorie | Nástroje (Tools) | |
 | Kontakt a zásady soukromí | e-mail a adresa | ✅ |
 
