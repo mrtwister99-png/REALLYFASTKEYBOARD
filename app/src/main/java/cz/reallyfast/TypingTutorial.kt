@@ -1,6 +1,6 @@
 package cz.reallyfast
 
-// Ukazky v Psani ("?"): I. kalkulacka, II. kopirovani, III. lista predikci, IV. krok zpet.
+// Ukazky v Psani ("?"): I. lista predikci, II. kalkulacka, III. krok zpet, IV. kopirovani, V. vkladani tahem ze schranky.
 
 private const val LETTER_MS = 480L
 private const val BAR_LETTER_MS = 360L
@@ -17,28 +17,31 @@ internal fun TypingActivity.showTypingHelp() {
     val view = DemoStageView(
         this, colors,
         listOf(
-            getString(R.string.typing_help_intro2), getString(R.string.typing_help_intro3),
-            getString(R.string.typing_help_intro4), getString(R.string.typing_help_intro5),
+            getString(R.string.typing_help_intro4), getString(R.string.typing_help_intro2),
+            getString(R.string.typing_help_intro5), getString(R.string.typing_help_intro3),
+            getString(R.string.typing_help_intro_paste),
         ),
         {
             when (it) {
-                0 -> calcText
-                1 -> "$COPY_PHONE\n$COPY_MAIL\n$COPY_WEB"
-                2 -> getString(R.string.typing_help_bar_prefix) + " "
-                else -> getString(R.string.typing_help_undo_text)
+                0 -> getString(R.string.typing_help_bar_prefix) + " "
+                1 -> calcText
+                2 -> getString(R.string.typing_help_undo_text)
+                3 -> "$COPY_PHONE\n$COPY_MAIL\n$COPY_WEB"
+                else -> getString(R.string.typing_help_paste_text)
             }
         },
     ) { s, demo ->
         when (demo) {
-            0 -> buildCalc(s, calcText)
-            1 -> buildCopy(s)
-            2 -> buildBar(s)
-            else -> buildUndo(s)
+            0 -> buildBar(s)
+            1 -> buildCalc(s, calcText)
+            2 -> buildUndo(s)
+            3 -> buildCopy(s)
+            else -> buildPaste(s)
         }
     }
     showDemoDialog(
-        view, listOf(R.string.typing_name_1, R.string.typing_name_2, R.string.typing_name_3, R.string.typing_name_4),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv),
+        view, listOf(R.string.typing_name_3, R.string.typing_name_1, R.string.typing_name_4, R.string.typing_name_2, R.string.typing_name_5),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv, R.string.swipe_help_tab_v),
     )
 }
 
@@ -299,4 +302,74 @@ private fun TypingActivity.buildUndo(s: DemoStageView) {
         s.hideDot2()
     }
     s.endAt = undoAt + 3000L
+}
+
+/** V.: oznacit a zkopirovat, novy radek, a zkopirovany text dvakrat pretahnout prstem z ikony schranky na misto. */
+private fun TypingActivity.buildPaste(s: DemoStageView) {
+    val value = getString(R.string.typing_help_paste_text)
+    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
+    val enter = { s.keyOfKind(KeyboardView.KIND_ENTER) }
+    val d = resources.displayMetrics.density
+    s.at(0L) {
+        s.caption.text = getString(R.string.typing_help_paste_select)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    s.at(600L) { s.moveDot(s.fieldPosAt(value.length), 600L, 800L) }
+    s.at(1500L) {
+        s.tapDot(1500L)
+        s.field.cursor = value.length
+    }
+    s.at(2000L) { s.posOf(space())?.let { s.moveDot(it, 2000L, 800L) } }
+    s.at(2900L) { s.pressKey(space(), hold = true) }
+    s.at(3500L) { s.posOf(space())?.let { s.moveDot((it.first - 110f * d) to it.second, 3500L, 1000L) } }
+    val words = value.indices.filter { it == 0 || value[it - 1] == ' ' }.asReversed()
+    for ((i, word) in words.withIndex()) s.at(3500L + (i + 1) * 1000L / words.size) {
+        s.field.selStart = word
+        s.field.selEnd = value.length
+    }
+    s.at(4900L) { s.releaseKey(space()) }
+    s.at(5200L) { s.moveDot(s.clipPos(), 5200L, 800L) }
+    s.at(6100L) {
+        s.tapDot(6100L)
+        s.keyboard.showCopiedNotice()
+        s.field.selStart = 0
+        s.field.selEnd = 0
+        s.bar.setSuggestions(listOf("", "", ""))
+    }
+    // Za zkopirovany text a Enter na dalsi radek.
+    s.at(7000L) { s.moveDot(s.fieldPosAt(value.length), 7000L, 700L) }
+    s.at(7800L) {
+        s.tapDot(7800L)
+        s.field.cursor = value.length
+    }
+    s.at(8200L) { s.posOf(enter())?.let { s.moveDot(it, 8200L, 700L) } }
+    s.at(9000L) {
+        s.tapDot(9000L)
+        s.pressKey(enter())
+        s.field.text = "$value\n"
+        s.field.cursor = value.length + 1
+    }
+
+    /** Drzet ikonu schranky, pretahnout na misto `at` a pustit. */
+    fun drag(from: Long, at: () -> Pair<Float, Float>, result: String) {
+        s.at(from) {
+            s.caption.text = getString(R.string.typing_help_paste_drag)
+            s.moveDot(s.clipPos(), from, 700L)
+        }
+        s.at(from + 800L) { s.holdDot(true) }
+        s.at(from + 1400L) {
+            s.dragText(value)
+            s.moveDot(at(), from + 1400L, 1400L)
+        }
+        s.at(from + 3100L) {
+            s.holdDot(false)
+            s.dragText(null)
+            s.field.text = result
+            s.field.cursor = result.length
+        }
+    }
+    drag(9700L, { s.fieldPosAt(value.length + 1) }, "$value\n$value")
+    drag(13400L, { s.fieldPosAt(value.length * 2 + 1) }, "$value\n$value $value")
+    s.at(16900L) { s.caption.text = getString(R.string.typing_help_paste_done) }
+    s.endAt = 18500L
 }

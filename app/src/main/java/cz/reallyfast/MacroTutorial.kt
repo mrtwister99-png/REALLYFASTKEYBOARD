@@ -7,15 +7,13 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
 import android.view.View
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
 /** Texty ukazky (preklad se bere ze strings.xml); priklad s e-mailem, text i prikaz jsou zamerne vymyslene. */
 internal class MacroTutorialTexts(
-    val intro: String, val step1: String, val step2: String, val step3: String, val step4: String, val result: String,
-    val use: String, val done: String, val labelName: String, val labelText: String, val labelCmd: String,
-    val ok: String, val labelMsg: String, val chat: String, val cmdHint: String,
+    val intro: String,
+    val use: String, val done: String, val labelMsg: String, val chat: String, val cmdHint: String,
 )
 
 /** Barvy obrazovky maker (stejne jako ostatni obrazovky nastaveni). */
@@ -41,7 +39,6 @@ internal class MacroTutorialView(
     /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
     var onFinished: (() -> Unit)? = null
     private val announce = Runnable { onFinished?.invoke() }
-    private val onAccent = if (Theme.luminance(col.accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
 
     /** Aktualni stranka navodu (0 az 2); zmena ji spusti od zacatku. */
     var page = 0
@@ -104,11 +101,6 @@ internal class MacroTutorialView(
     }
 
     private var wIntro: Wrapped? = null
-    private var wS1: Wrapped? = null
-    private var wS2: Wrapped? = null
-    private var wS3: Wrapped? = null
-    private var wS4: Wrapped? = null
-    private var wResult: Wrapped? = null
     private var wUse: Wrapped? = null
     private var wDone: Wrapped? = null
     private var wBefore: Wrapped? = null
@@ -124,13 +116,6 @@ internal class MacroTutorialView(
         val body = "tomovnice@klavesnice.cz"
         val command = "/email"
     }
-
-    private val labels = arrayOf(tx.labelName, tx.labelText, tx.labelCmd)
-    private val values = arrayOf(example.name, example.body, example.command)
-    private val starts = longArrayOf(NAME_MS, BODY_MS, CMD_MS)
-    private val speeds = longArrayOf(110L, 50L, 130L)
-    private val fieldFrom = longArrayOf(S1_MS, S2_MS, S3_MS)
-    private val fieldTo = longArrayOf(S2_MS, S3_MS, S4_MS)
 
     fun restart() {
         removeCallbacks(announce)
@@ -155,11 +140,6 @@ internal class MacroTutorialView(
         paint.textSize = INTRO_SP * d
         wIntro = Wrapped(tx.intro, paint, inner)
         paint.textSize = CAPTION_SP * d
-        wS1 = Wrapped(tx.step1, paint, inner)
-        wS2 = Wrapped(tx.step2, paint, inner)
-        wS3 = Wrapped(tx.step3, paint, inner)
-        wS4 = Wrapped(tx.step4, paint, inner)
-        wResult = Wrapped(tx.result, paint, inner)
         wUse = Wrapped(tx.use, paint, inner)
         wDone = Wrapped(tx.done, paint, inner)
         wHint = Wrapped(tx.cmdHint, paint, inner)
@@ -179,7 +159,6 @@ internal class MacroTutorialView(
     /** Konec stranky: az se napise posledni text a chvili pocka. */
     private fun endOf(): Long = when (page) {
         0 -> (wIntro?.text?.length ?: 0) * CAPTION_CHAR_MS + 500L
-        1 -> RES_MS + (wResult?.text?.length ?: 0) * CAPTION_CHAR_MS + 400L
         else -> DONE_MS + ((wDone?.text?.length ?: 0) + (wHint?.text?.length ?: 0)) * CAPTION_CHAR_MS + 900L
     }
 
@@ -203,97 +182,17 @@ internal class MacroTutorialView(
             // Uvod: jen text, vetsi pismo.
             paint.textSize = INTRO_SP * d
             wIntro?.let { it.draw(canvas, paint, pad, pad + INTRO_SP * d, INTRO_LINE * d, typed(it.text.length, t, 300L, CAPTION_CHAR_MS), -1, col.text, col.text) }
-        } else {
-            val lineH = CAPTION_LINE * d
+        } else if (page == 2) {
             paint.textSize = CAPTION_SP * d
-            val cap: Wrapped?
-            val capFrom: Long
-            if (page == 1) {
-                when {
-                    t < S2_MS -> { cap = wS1; capFrom = S1_MS }
-                    t < S3_MS -> { cap = wS2; capFrom = S2_MS }
-                    t < S4_MS -> { cap = wS3; capFrom = S3_MS }
-                    t < RES_MS -> { cap = wS4; capFrom = S4_MS }
-                    else -> { cap = wResult; capFrom = RES_MS }
-                }
-            } else if (t < DONE_MS) {
-                cap = wUse; capFrom = USE_MS
-            } else {
-                cap = wDone; capFrom = DONE_MS
-            }
-            cap?.let { it.draw(canvas, paint, pad, pad + CAPTION_SP * d, lineH, typed(it.text.length, t, capFrom, CAPTION_CHAR_MS), -1, col.text, col.text) }
-            val top = pad + 3f * lineH + 12f * d
-            if (page == 1) drawForm(canvas, t, top, w, pad, ramp(t, S1_MS, S1_MS + 400L))
-            else drawChat(canvas, t, top, w, pad, ramp(t, USE_MS, USE_MS + 400L))
+            val cap = if (t < DONE_MS) wUse else wDone
+            val capFrom = if (t < DONE_MS) USE_MS else DONE_MS
+            cap?.let { it.draw(canvas, paint, pad, pad + CAPTION_SP * d, CAPTION_LINE * d, typed(it.text.length, t, capFrom, CAPTION_CHAR_MS), -1, col.text, col.text) }
+            drawChat(canvas, t, pad + 3f * CAPTION_LINE * d + 12f * d, w, pad, ramp(t, USE_MS, USE_MS + 400L))
         }
         if (!finished) postInvalidateOnAnimation()
     }
 
     private fun a(color: Int, f: Float): Int = (color and 0x00FFFFFF) or ((255f * f).toInt().coerceIn(0, 255) shl 24)
-
-    private fun drawForm(canvas: Canvas, t: Long, top: Float, w: Float, pad: Float, alpha: Float) {
-        if (alpha <= 0f) return
-        val fp = FIELD_PAD * d
-        rect.set(pad, top, w - pad, top + 232f * d)
-        paint.style = Paint.Style.FILL
-        paint.color = a(col.card, alpha)
-        canvas.drawRoundRect(rect, 16f * d, 16f * d, paint)
-        val active = if (t < S2_MS) 0 else if (t < S3_MS) 1 else 2
-        for (i in 0 until 3) {
-            val y = top + 14f * d + i * 62f * d
-            paint.textSize = LABEL_SP * d
-            paint.color = a(col.dim, alpha)
-            canvas.drawText(labels[i], pad + 14f * d, y + LABEL_SP * d, paint)
-            rect.set(pad + 12f * d, y + 18f * d, w - pad - 12f * d, y + 54f * d)
-            paint.style = Paint.Style.FILL
-            paint.color = a(col.field, alpha)
-            canvas.drawRoundRect(rect, 10f * d, 10f * d, paint)
-            val on = t >= fieldFrom[i] && t < fieldTo[i]
-            if (on) {
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 2f * d
-                paint.color = a(col.accent, alpha)
-                canvas.drawRoundRect(rect, 10f * d, 10f * d, paint)
-                paint.style = Paint.Style.FILL
-            }
-            val n = typed(values[i].length, t, starts[i], speeds[i])
-            paint.textSize = BODY_SP * d
-            paint.color = a(if (i == 2) col.accent else col.text, alpha)
-            val baseY = rect.centerY() + BODY_SP * d * 0.36f
-            if (n > 0) canvas.drawText(values[i], 0, n, rect.left + fp, baseY, paint)
-            if (i == active && on && (t / 450L) % 2L == 0L) {
-                val cx = rect.left + fp + (if (n > 0) paint.measureText(values[i], 0, n) else 0f) + 2f * d
-                paint.color = a(col.text, alpha)
-                canvas.drawRect(cx, rect.centerY() - 9f * d, cx + 1.5f * d, rect.centerY() + 9f * d, paint)
-            }
-        }
-        // Tlacitko OK: v kroku 4 se stiskne (zmensi a vlnou se rozsiri obrys).
-        val press = if (t in OK_MS..(OK_MS + 300L)) 1f - abs(ramp(t, OK_MS, OK_MS + 300L) * 2f - 1f) else 0f
-        val bw = 88f * d
-        val bh = 38f * d
-        val bx = w - pad - 14f * d - bw
-        val by = top + 232f * d - 12f * d - bh
-        val grow = 1f - 0.07f * press
-        rect.set(bx + bw * (1f - grow) / 2f, by + bh * (1f - grow) / 2f, bx + bw - bw * (1f - grow) / 2f, by + bh - bh * (1f - grow) / 2f)
-        paint.style = Paint.Style.FILL
-        paint.color = a(col.accent, alpha)
-        canvas.drawRoundRect(rect, 12f * d, 12f * d, paint)
-        if (t in OK_MS..(OK_MS + 600L)) {
-            val q = ramp(t, OK_MS, OK_MS + 600L)
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2f * d
-            paint.color = a(col.accent, alpha * (1f - q))
-            val g = 10f * d * q
-            rect.set(bx - g, by - g, bx + bw + g, by + bh + g)
-            canvas.drawRoundRect(rect, 12f * d + g, 12f * d + g, paint)
-            paint.style = Paint.Style.FILL
-        }
-        paint.textAlign = Paint.Align.CENTER
-        paint.textSize = BODY_SP * d
-        paint.color = a(onAccent, alpha)
-        canvas.drawText(tx.ok, bx + bw / 2f, by + bh / 2f + BODY_SP * d * 0.36f, paint)
-        paint.textAlign = Paint.Align.LEFT
-    }
 
     private fun drawChat(canvas: Canvas, t: Long, top: Float, w: Float, pad: Float, alpha: Float) {
         if (alpha <= 0f) return
@@ -378,17 +277,6 @@ internal class MacroTutorialView(
         private const val BODY_SP = 15f
         private const val LABEL_SP = 12f
         private const val CAPTION_CHAR_MS = 22L
-
-        // Casovy plan stranky 1 (ms od jejiho zacatku).
-        private const val S1_MS = 0L
-        private const val NAME_MS = 600L
-        private const val S2_MS = 2400L
-        private const val BODY_MS = 3100L
-        private const val S3_MS = 5300L
-        private const val CMD_MS = 6000L
-        private const val S4_MS = 8100L
-        private const val OK_MS = 8800L
-        private const val RES_MS = 9900L
 
         // Casovy plan stranky 2.
         private const val USE_MS = 0L

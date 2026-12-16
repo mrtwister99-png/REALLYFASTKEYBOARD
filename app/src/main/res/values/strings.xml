@@ -481,13 +481,9 @@
     <string name="macro_help_s1">1. Do názvu napiš, o co jde.</string>
     <string name="macro_help_s2">2. Do textu napiš to, co se má vložit.</string>
     <string name="macro_help_s3">3. Příkaz je krátké slovo, kterým makro zavoláš. Začni ho lomítkem, třeba /email.</string>
-    <string name="macro_help_s4">4. Potvrď tlačítkem OK.</string>
+    <string name="macro_help_s4">6. Potvrď tlačítkem Uložit.</string>
     <string name="macro_help_use">Teď ho použij: kdekoli napiš svůj příkaz a dej mezeru…</string>
     <string name="macro_help_done">…a příkaz se změnil na uložený text. Takhle to funguje ve všech aplikacích.</string>
-    <string name="macro_help_label_name">Název</string>
-    <string name="macro_help_label_text">Text</string>
-    <string name="macro_help_label_cmd">Příkaz</string>
-    <string name="macro_help_ok">OK</string>
     <string name="macro_help_label_msg">Zpráva</string>
     <string name="macro_help_chat">Čau, pošli mi to prosím tě na mail. Můj mail je: </string>
     <string name="macro_help_replay">Znovu</string>
@@ -627,9 +623,9 @@
     <string name="swipe_name_3">III. Mazání tahem</string>
     <string name="dict_name_1">I. Přidání nového slova</string>
     <string name="dict_name_2">II. Přidání napsaného slova</string>
-    <string name="typing_name_1">I. Kalkulačka</string>
-    <string name="typing_name_2">II. Kopírování</string>
-    <string name="typing_name_3">III. Lišta predikcí</string>
+    <string name="typing_name_1">II. Kalkulačka</string>
+    <string name="typing_name_2">IV. Kopírování</string>
+    <string name="typing_name_3">I. Lišta predikcí</string>
     <string name="swipe_help_cursor_intro">Když táhneš prstem po mezerníku doleva nebo doprava, posouvá se kurzor po znacích. Rychlý švih ho posune o celé slovo.\n\nKdyž z mezerníku táhneš hned nahoru nebo dolů a prst držíš, chodí kurzor po řádcích. Počítá se od místa, kde jsi začal: nad ním jede nahoru, pod ním dolů.</string>
     <string name="typing_help_intro2">Klávesnice má vestavěnou kalkulačku: sčítání, odčítání, násobení, dělení a procenta. Násobit jde hvězdičkou, písmenem x i znakem ×, dělit lomítkem. Zápis 10%250 znamená deset procent z 250. Výsledek se ukáže v liště: můžeš ho zkopírovat, nebo rovnou vložit.</string>
     <string name="typing_help_intro3">Označený text držet nemusíš. Stačí na liště predikcí klepnout na schránku. A je to zkopírované ;D\n\nZkopírovaný text máš hned k použití na liště predikcí.\n\nDále když si zkopíruješ telefonní číslo, e-mail nebo odkaz, klávesnice ti rovnou nabídne rychlou akci.</string>
@@ -647,7 +643,7 @@
     <string name="key_shadow_needs_color">Pro stín nejdřív vyber barvu kláves (Barvy I → Barva kláves).</string>
     <string name="swipe_help_erase_intro_short">Polož prst na ⌫.</string>
     <string name="swipe_help_tab_iv">Ukázka IV</string>
-    <string name="typing_name_4">IV. Krok zpět</string>
+    <string name="typing_name_4">III. Krok zpět</string>
     <string name="typing_help_intro4">Když píšeš a žádný ze tří návrhů v liště ti nesedí, podrž jeden z nich: ukážou se další dva návrhy.</string>
     <string name="typing_help_bar_prefix">Pro babičku mám</string>
     <string name="typing_help_bar_partial">jablkový</string>
@@ -807,9 +803,6 @@
     <string name="profiles_keep_n">Ponechat můj profil %1$d</string>
     <string name="profiles_skip_n">Profil %1$d ze zálohy</string>
     <string name="backup_help">Ukázky: záloha a obnovení</string>
-    <string name="backup_help_tab_1">I. Uložení</string>
-    <string name="backup_help_tab_2">II. Nahrání</string>
-    <string name="backup_help_tab_3">III. Kód</string>
     <string name="backup_help_name_1">I. Uložení (export)</string>
     <string name="backup_help_name_2">II. Obnovení zálohy (import)</string>
     <string name="backup_help_name_3">III. Skin od kamaráda</string>
@@ -973,8 +966,6 @@
     <string name="pos_row_drag">Za šipku vlevo ji táhneš nahoru nebo dolů.</string>
     <string name="pos_row_fine">Šipkami ji doladíš po malých krocích.</string>
     <string name="pos_row_lock">Zámečkem řadu zamkneš.</string>
-    <string name="voice_help_tab_1">Začínáme</string>
-    <string name="voice_help_tab_2">Cz→En</string>
     <string name="voice2_title">II. Mluv česky, píše anglicky</string>
     <string name="voice2_intro">!! POZOR, TOTO JE POUZE TESTOVACÍ FUNKCE !!\n\nČeštinu překládá do angličtiny malý model přímo v telefonu, takže to nemusí být stoprocentně přesné. Občas splete slovo nebo kus věty vynechá – text si před odesláním radši přečti.</string>
     <string name="voice2_done">Hotovo. Režim přepneš kdykoli klepnutím na popisek nad mikrofonem.</string>
@@ -983,4 +974,12 @@
     <string name="voice2_cap_done">Česká řeč, anglický text.</string>
     <string name="voice2_listening">Poslouchám…</string>
     <string name="voice2_speaking">MLUVÍTE</string>
+    <string name="macro_help_s_key">4. Chceš-li, vyber klávesu, jejímž podržením se makro vloží.</string>
+    <string name="macro_help_s_face">5. Vyber obrázek makra.</string>
+    <string name="typing_name_5">V. Vkládání</string>
+    <string name="typing_help_intro_paste">Nemusíš vkládat držením prstu někde v textu. Můžeš držet ikonku schránky a táhnout ji na místo, kam chceš vložit.</string>
+    <string name="typing_help_paste_text">Toto vložím</string>
+    <string name="typing_help_paste_select">Označ text mezerníkem a zkopíruj ho schránkou.</string>
+    <string name="typing_help_paste_drag">Podrž schránku a táhni ji tam, kam chceš vložit.</string>
+    <string name="typing_help_paste_done">Hotovo.</string>
 </resources>

@@ -42,11 +42,11 @@ internal fun KeyboardView.inVoiceMode(x: Float, y: Float): Boolean {
     return x >= r.left - 6f * density && x <= r.right + 6f * density && y >= r.top - 6f * density && y <= r.bottom + 6f * density
 }
 
-/** Nastavi tah pro obrys tlacitek diktovani: barva textu, at jsou videt na svetlem i tmavem vzhledu. */
+/** Nastavi tah pro obrys tlacitek diktovani v barve akcentu. */
 private fun KeyboardView.voiceOutline() {
     stroke.style = Paint.Style.STROKE
-    stroke.color = theme.text
-    stroke.strokeWidth = 1.5f * density
+    stroke.color = theme.accent or 0xFF000000.toInt()
+    stroke.strokeWidth = 2f * density
 }
 
 /** Prekryti behem diktovani: mikrofon v kruhu, ktery roste a zmensuje se s hlasem. */

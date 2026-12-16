@@ -481,13 +481,9 @@
     <string name="macro_help_s1">1. Type what it is into the name.</string>
     <string name="macro_help_s2">2. Type the text to insert.</string>
     <string name="macro_help_s3">3. The command is a short word that calls the macro. Start it with a slash, like /email.</string>
-    <string name="macro_help_s4">4. Confirm with OK.</string>
+    <string name="macro_help_s4">6. Confirm with Save.</string>
     <string name="macro_help_use">Now use it: type your command anywhere and press space…</string>
     <string name="macro_help_done">…and the command turned into the saved text. It works like this in every app.</string>
-    <string name="macro_help_label_name">Name</string>
-    <string name="macro_help_label_text">Text</string>
-    <string name="macro_help_label_cmd">Command</string>
-    <string name="macro_help_ok">OK</string>
     <string name="macro_help_label_msg">Message</string>
     <string name="macro_help_chat">Hi, please send it to my e-mail. My e-mail is: </string>
     <string name="macro_help_replay">Replay</string>
@@ -625,9 +621,9 @@
     <string name="swipe_name_3">III. Swipe delete</string>
     <string name="dict_name_1">I. Adding a new word</string>
     <string name="dict_name_2">II. Adding a typed word</string>
-    <string name="typing_name_1">I. Calculator</string>
-    <string name="typing_name_2">II. Copying</string>
-    <string name="typing_name_3">III. Prediction bar</string>
+    <string name="typing_name_1">II. Calculator</string>
+    <string name="typing_name_2">IV. Copying</string>
+    <string name="typing_name_3">I. Prediction bar</string>
     <string name="swipe_help_cursor_intro">Drag your finger along the space bar left or right and the cursor moves by characters. A quick flick moves it by a whole word.\n\nDrag from the space bar straight up or down and keep holding: the cursor walks through the lines. It is measured from where you started: above that point it goes up, below it goes down.</string>
     <string name="typing_help_intro2">The keyboard has a built-in calculator: addition, subtraction, multiplication, division and percentages. Multiply with an asterisk, the letter x or the × sign, divide with a slash. Writing 10%250 means ten percent of 250. The result shows in the bar: you can copy it or insert it right away.</string>
     <string name="typing_help_intro3">You do not have to hold the selected text. Just tap the clipboard on the prediction bar. And it is copied ;D\n\nThe copied text is ready to use right on the prediction bar.\n\nAnd when you copy a phone number, an e-mail or a link, the keyboard offers you a quick action straight away.</string>
@@ -645,7 +641,7 @@
     <string name="key_shadow_needs_color">To use the shadow, first choose a key color (Colors I → Key color).</string>
     <string name="swipe_help_erase_intro_short">Put your finger on ⌫.</string>
     <string name="swipe_help_tab_iv">Demo IV</string>
-    <string name="typing_name_4">IV. Step back</string>
+    <string name="typing_name_4">III. Step back</string>
     <string name="typing_help_intro4">When you type and none of the three suggestions in the bar fits, hold one of them: two more suggestions appear.</string>
     <string name="typing_help_bar_prefix">For grandma I have</string>
     <string name="typing_help_bar_partial">apple</string>
@@ -805,9 +801,6 @@
     <string name="profiles_keep_n">Keep my profile %1$d</string>
     <string name="profiles_skip_n">Backup profile %1$d</string>
     <string name="backup_help">Demos: backup and restore</string>
-    <string name="backup_help_tab_1">I. Saving</string>
-    <string name="backup_help_tab_2">II. Loading</string>
-    <string name="backup_help_tab_3">III. Code</string>
     <string name="backup_help_name_1">I. Saving (export)</string>
     <string name="backup_help_name_2">II. Restoring a backup (import)</string>
     <string name="backup_help_name_3">III. A skin from a friend</string>
@@ -971,8 +964,6 @@
     <string name="pos_row_drag">Drag it up or down by the arrow on the left.</string>
     <string name="pos_row_fine">Fine-tune it with the arrow buttons.</string>
     <string name="pos_row_lock">Lock the row with the padlock.</string>
-    <string name="voice_help_tab_1">Getting started</string>
-    <string name="voice_help_tab_2">Cz→En</string>
     <string name="voice2_title">II. Speak Czech, write English</string>
     <string name="voice2_intro">!! NOTE: THIS IS AN EXPERIMENTAL FEATURE !!\n\nA small model on your phone translates Czech speech into English, so it may not be completely accurate. It can get a word wrong or skip part of a sentence – read the text before you send it.</string>
     <string name="voice2_done">Done. Tap the label above the microphone to change the mode at any time.</string>
@@ -981,4 +972,12 @@
     <string name="voice2_cap_done">Czech speech, English text.</string>
     <string name="voice2_listening">Listening…</string>
     <string name="voice2_speaking">SPEAKING</string>
+    <string name="macro_help_s_key">4. Optionally pick a key: holding it inserts the macro.</string>
+    <string name="macro_help_s_face">5. Pick a picture for the macro.</string>
+    <string name="typing_name_5">V. Pasting</string>
+    <string name="typing_help_intro_paste">You do not have to hold a finger in the text to paste. Hold the clipboard icon and drag it to the place where you want to paste.</string>
+    <string name="typing_help_paste_text">Paste this</string>
+    <string name="typing_help_paste_select">Select the text with the space bar and copy it with the clipboard.</string>
+    <string name="typing_help_paste_drag">Hold the clipboard and drag it where you want to paste.</string>
+    <string name="typing_help_paste_done">Done.</string>
 </resources>

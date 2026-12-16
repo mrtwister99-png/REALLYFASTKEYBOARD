@@ -335,13 +335,36 @@ internal class DemoStageView(
     private var panel: View? = null
 
     /** Misto textoveho pole a listy ukaze vlastni ovladaci panel (ukazka polohy znaku). */
-    fun usePanel(view: View) {
+    fun usePanel(view: View, keepBar: Boolean = false) {
         panel = view
         field.visibility = GONE
         caption.visibility = GONE
-        bar.visibility = GONE
-        group.addView(view, 0, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, ((FIELD_DP + CAPTION_DP) * d).toInt() + barPx))
+        if (!keepBar) bar.visibility = GONE
+        group.addView(view, 0, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, ((FIELD_DP + CAPTION_DP) * d).toInt() + if (keepBar) 0 else barPx))
         applyTopGap()
+    }
+
+    private var ghost: TextView? = null
+
+    /** Text tazeny prstem (vlozeni ze schranky): jede s bodem; null = pustit. */
+    fun dragText(text: String?) {
+        ghost?.let { removeView(it) }
+        ghost = null
+        if (text == null) return
+        val v = TextView(context)
+        v.text = text
+        v.textSize = 15f
+        v.setTextColor(colors.text)
+        v.setPadding((10f * d).toInt(), (6f * d).toInt(), (10f * d).toInt(), (6f * d).toInt())
+        v.background = GradientDrawable().apply {
+            cornerRadius = 10f * d
+            setColor(this@DemoStageView.colors.card)
+            setStroke((1.5f * d).toInt(), this@DemoStageView.colors.accent)
+        }
+        v.translationX = dot.px
+        v.translationY = dot.py - 48f * d
+        addView(v, indexOfChild(dot2), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        ghost = v
     }
 
     /** Bod v souradnicich klavesnice prepocteny na scenu. */
@@ -446,6 +469,7 @@ internal class DemoStageView(
 
     /** Cista scena: nova lista (stary stav se zahodi), puvodni text pole, zadne oznaceni. */
     private fun resetStage(demo: Int) {
+        dragText(null)
         panel?.let { group.removeView(it) }
         panel = null
         field.visibility = VISIBLE
@@ -514,6 +538,10 @@ internal class DemoStageView(
             dot.py = fromY + (toY - fromY) * e
             dot.tap = if (tapAt >= 0L && t - tapAt < TAP_MS) (t - tapAt).toFloat() / TAP_MS else 0f
             dot.invalidate()
+            ghost?.let {
+                it.translationX = (dot.px - it.width / 2f).coerceAtLeast(0f)
+                it.translationY = dot.py - 48f * d
+            }
         }
         if (dot2.shown) {
             if (move2T1 > 0L) {

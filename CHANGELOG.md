@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.220 – 2026-12-16
+
+- Ukázky maker a nastavení hlasu vypadají jako skutečné obrazovky, v Psaní přibylo vkládání tahem ze schránky a ukázky mají nové pořadí, karty v Záloze a Hlasu se jmenují Ukázka I–III a tlačítka diktování mají obrys v barvě akcentu.
+
 ## 1.219 – 2026-12-16
 
 - Přibyly ukázky Poloha řad a Mluv česky, píše anglicky; ukázky v Hlasu mají karty a psaný úvod a tlačítka na obrazovce diktování mají obrys.
