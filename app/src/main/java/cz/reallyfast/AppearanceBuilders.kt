@@ -17,9 +17,9 @@ internal fun AppearanceActivity.buildFastLevel(box: LinearLayout) {
     choiceRow(s, R.string.language, "language", listOf("cs", "en", "cs+en"), listOf(getString(R.string.lang_cs), getString(R.string.lang_en), getString(R.string.lang_both)))
     choiceRow(s, R.string.layout, "layout", listOf("qwertz", "qwerty"), listOf("QWERTZ", "QWERTY"))
     switchRow(s, R.string.number_divider, "number_divider", hintRes = R.string.number_divider_hint, dependsOn = "show_number_row")
-    // Stin je videt jen pod vyplnenymi klavesami, proto k zapnuti potrebuje vybranou barvu klaves.
+    // Stin kopiruje klavesu, proto k zapnuti potrebuje vybranou barvu obrysu.
     switchRow(s, R.string.key_shadow, "key_shadow", hintRes = R.string.key_shadow_hint,
-        blockedMessage = { if (RustBridge.settings.customKey.isEmpty()) R.string.key_shadow_needs_color else 0 })
+        blockedMessage = { if (RustBridge.settings.json.optString("outline_color").isEmpty()) R.string.key_shadow_needs_outline else 0 })
     switchRow(s, R.string.special_outline, "special_outline", hintRes = R.string.special_outline_hint)
     val places = listOf("left", "right", "hidden")
     val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right), getString(R.string.key_place_hidden))

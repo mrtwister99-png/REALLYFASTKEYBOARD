@@ -92,7 +92,7 @@ internal fun KeyboardView.drawEnterSlide(canvas: Canvas, now: Long): Boolean {
 
 /** Zkopirovany oznaceny text: ve mezerniku probehne "Zkopirovano" a po stranach zazari zelena. */
 fun KeyboardView.showCopiedNotice() {
-    copiedText = context.getString(R.string.clip_copied)
+    copiedText = context.getString(if (ghostClock.isEmpty()) R.string.clip_copied else R.string.clip_copied_ghost)
     copiedStart = SystemClock.uptimeMillis()
     invalidate()
 }

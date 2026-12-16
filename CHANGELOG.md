@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.221 – 2026-12-16
+
+- Duha má 16 barev, stín pod klávesami se zapíná k obrysu (ne k barvě kláves), zkopírování v ghost modu blikne zeleně a řekne, že se nic neukládá, v Psaní přibyla ukázka Ghost mode a vějíř ve Swipe je nově VI. ukázka.
+
 ## 1.220 – 2026-12-16
 
 - Ukázky maker a nastavení hlasu vypadají jako skutečné obrazovky, v Psaní přibylo vkládání tahem ze schránky a ukázky mají nové pořadí, karty v Záloze a Hlasu se jmenují Ukázka I–III a tlačítka diktování mají obrys v barvě akcentu.

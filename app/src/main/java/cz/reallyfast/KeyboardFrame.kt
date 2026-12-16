@@ -245,8 +245,9 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     frameWake = Long.MAX_VALUE
     // Az po vynulovani frameAnimating, at se zare a bliknuti po pridani slova prekresluji samy. Vse lezi pod klavesami.
     drawSensitiveGlow(canvas, now)
-    drawCopiedGlow(canvas, now)
     drawGhostEdges(canvas, now)
+    // Zelena po zkopirovani se v ghost modu prolne pres fialovou.
+    drawCopiedGlow(canvas, now)
     drawSavedGlow(canvas, SystemClock.uptimeMillis())
     framePaintLive = false
     if (paintEffect) for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0) framePaintLive = true

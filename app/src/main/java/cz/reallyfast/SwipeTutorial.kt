@@ -3,7 +3,7 @@ package cz.reallyfast
 import java.text.Normalizer
 
 // Ukazky ve Swipe ("?"): I. psani tahem, II. tah s diakritikou a zdvojenymi pismeny, III. mazani tahem,
-// IV. posun kurzoru, V. oznacovani, VI. velikost, VII. vejir znaku; skutecna klavesnice a bod, ktery tahne.
+// IV. posun kurzoru, V. oznacovani, VI. vejir znaku, VII. velikost; skutecna klavesnice a bod, ktery tahne.
 
 internal fun SwipeActivity.showSwipeHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
@@ -15,7 +15,7 @@ internal fun SwipeActivity.showSwipeHelp() {
         listOf(
             getString(R.string.swipe_help_classic_intro), getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro),
             getString(R.string.swipe_help_cursor_intro), getString(R.string.swipe_help_space_intro),
-            getString(R.string.swipe_help_pinch_intro), getString(R.string.swipe_help_fan_intro),
+            getString(R.string.swipe_help_fan_intro), getString(R.string.swipe_help_pinch_intro),
         ),
         { if (it == 2) erase else if (it == 3) move else if (it == 4) select else "" },
     ) { s, demo ->
@@ -25,12 +25,13 @@ internal fun SwipeActivity.showSwipeHelp() {
             2 -> buildErase(s, erase)
             3 -> buildCursor(s, move)
             4 -> buildSelect(s, select)
-            5 -> buildPinch(s)
-            else -> buildFan(s)
+            5 -> buildFan(s)
+            else -> buildPinch(s)
         }
     }
-    // Za posledni ukazkou jeste stranka s poznamkou o rozlozeni bez rady cisel.
+    // Za vejirem jeste stranka s poznamkou o vlastnich znacich.
     view.outro = getString(R.string.swipe_help_fan_outro)
+    view.outroDemo = 5
     showDemoDialog(
         view,
         listOf(
@@ -395,7 +396,7 @@ private fun SwipeActivity.buildSelect(s: DemoStageView, sample: String) {
     s.endAt = paragraphEnd + 2800L
 }
 
-/** VI.: dva prsty dal od sebe se pritahnou a klavesnice se zmensi; pak naopak roztahnou a klavesnice naroste (zive). */
+/** VII.: dva prsty dal od sebe se pritahnou a klavesnice se zmensi; pak naopak roztahnou a klavesnice naroste (zive). */
 private fun SwipeActivity.buildPinch(s: DemoStageView) {
     val steps = 48
     val stepMs = 50L
@@ -463,7 +464,7 @@ private fun SwipeActivity.fanRound(s: DemoStageView, t0: Long, left: Boolean, pi
     return releaseAt
 }
 
-/** VII.: vejir z leveho okraje (znak se vybere a napise), pak z praveho; nakonec poznamka, ze znaky jdou zvolit. */
+/** VI.: vejir z leveho okraje (znak se vybere a napise), pak z praveho; dokola. */
 private fun SwipeActivity.buildFan(s: DemoStageView) {
     s.at(0L) { s.moveDot(s.centerPos(), 0L, 1L, jump = true) }
     val leftEnd = fanRound(s, 300L, true, 2)

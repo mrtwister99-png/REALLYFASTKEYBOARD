@@ -619,7 +619,7 @@
     <string name="sec_quick_setup">Rychlé nastavení</string>
     <string name="macro_help_cmd_hint">Příkaz může začít jak chceš. Třeba: !iban nebo -podpis</string>
     <string name="swipe_name_1">I. Psaní tahem</string>
-    <string name="swipe_name_2">II. Psaní tahem – diakritika a zdvojená písmena</string>
+    <string name="swipe_name_2">II. Diakritika a zdvojená písmena</string>
     <string name="swipe_name_3">III. Mazání tahem</string>
     <string name="dict_name_1">I. Přidání nového slova</string>
     <string name="dict_name_2">II. Přidání napsaného slova</string>
@@ -640,7 +640,7 @@
     <string name="typing_help_space_flick">Rychlý švih doprava: kurzor skočí o celé slovo.</string>
     <string name="typing_help_percent_text">Ukázka procent =</string>
     <string name="typing_help_percent_write">Pod to napiš procenta: 33%650.</string>
-    <string name="key_shadow_needs_color">Pro stín nejdřív vyber barvu kláves (Barvy I → Barva kláves).</string>
+    <string name="key_shadow_needs_outline">Pro stín nejdřív vyber obrys kláves (Barvy I → Barva obrysu).</string>
     <string name="swipe_help_erase_intro_short">Polož prst na ⌫.</string>
     <string name="swipe_help_tab_iv">Ukázka IV</string>
     <string name="typing_name_4">III. Krok zpět</string>
@@ -676,13 +676,13 @@
     <string name="fan_right">Vějíř zprava (5 znaků)</string>
     <string name="swipe_name_5">V. Mezerníkem označuj text</string>
     <string name="swipe_help_tab_v">Ukázka V</string>
-    <string name="swipe_help_fan_intro">Z levé i z pravé strany můžeš roztáhnout vějíř až s 5 znaky, které si můžeš sám navolit.</string>
+    <string name="swipe_help_fan_intro">Z levé i z pravé strany si můžeš roztáhnout vějíř. Táhni z 1 nebo z 0 (když nemáš řadu číslic, tak z Q a P) směrem do středu.</string>
     <string name="swipe_help_fan_left">Z levého okraje táhni doprava.</string>
     <string name="swipe_help_fan_right">A zprava: z pravého okraje táhni doleva.</string>
     <string name="swipe_help_fan_open">Rozvine se vějíř znaků. Jeď prstem ke znaku.</string>
     <string name="swipe_help_fan_release">Pusť prst nad znakem a napíše se.</string>
-    <string name="swipe_help_fan_done">Znaky si můžeš zvolit, jaké chceš: ve Swipe v části Vějíř znaků.</string>
-    <string name="swipe_help_fan_outro">Když ti chybí číselná řada, začínáš na Q a P.</string>
+    <string name="swipe_help_fan_done">A znovu dokola.</string>
+    <string name="swipe_help_fan_outro">Samozřejmě si můžeš zvolit své znaky: ve Swipe v části Vějíř znaků.</string>
     <string name="dict_name_3">III. Přidání předchozího slova</string>
     <string name="dict_help_intro3">Stalo se ti, že sis chtěl přidat slovo, které jsi napsal před chvílí? Jednoduše klikni kamkoliv do něj, nebo na jeho konec. Slovo se podtrhne a pak klasicky klepni na plus. A je to ;)</string>
     <string name="dict_help_prev_text">Pro tetu mám výborný makovec a čaj</string>
@@ -837,6 +837,14 @@
     <string name="backup_help_cap_slot">Vybereš, do kterého profilu se uloží.</string>
     <string name="backup_help_cap_code_done">Hotovo, vzhled je nastavený.</string>
     <string name="clip_copied">Zkopírováno</string>
+    <string name="clip_copied_ghost">Zkopírováno! Nic se neukládá!</string>
+    <string name="typing_name_6">VI. Ghost mode</string>
+    <string name="typing_help_intro_ghost">Dvakrát klepni na tlačítko maker a na 5 minut se zapne ghost mode. Po tu dobu se nic nezapisuje: klávesnice se neučí slova, neukládá tahy, historii schránky ani nedávná emoji. V mezerníku běží odpočet. Dalším dvojklepem ho vypneš dřív.</string>
+    <string name="typing_help_ghost_text">Dárek je pod postelí</string>
+    <string name="typing_help_ghost_tap">Dvakrát klepni na tlačítko maker.</string>
+    <string name="typing_help_ghost_on">Ghost mode běží. Piš normálně.</string>
+    <string name="typing_help_ghost_copy">Zkus si slovo zkopírovat.</string>
+    <string name="typing_help_ghost_done">Hotovo. Nic se neuložilo.</string>
     <string name="ghost_label">ghost mode</string>
     <string name="ghost_started">ghost mode aktivní</string>
     <string name="ghost_ended">ghost mode ukončen</string>
@@ -920,8 +928,8 @@
     <string name="intro_page4">Je to jednoduché: čím déle píšeš, tím se ti bude psát lépe a budeš psát rychleji.\n\nA když budeš využívat vymoženosti klávesnice, můžeš psát neskutečně rychle.</string>
     <string name="intro_next">Další</string>
     <string name="intro_back">Zpět</string>
-    <string name="swipe_name_6">VI. Zvětšit a zmenšit</string>
-    <string name="swipe_name_7">VII. Vějíř znaků</string>
+    <string name="swipe_name_6">VI. Vějíř znaků</string>
+    <string name="swipe_name_7">VII. Zvětšit a zmenšit</string>
     <string name="swipe_help_tab_vi">Ukázka VI</string>
     <string name="swipe_help_tab_vii">Ukázka VII</string>
     <string name="typing_help_copy_tap">Klepni za text, který chceš zkopírovat.</string>

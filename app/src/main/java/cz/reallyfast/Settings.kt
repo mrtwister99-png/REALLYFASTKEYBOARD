@@ -297,10 +297,16 @@ class Theme(
         /** Zvlastni hodnota barvy: duha (prechod pres vsechny odstiny) misto jedne barvy. */
         const val RAINBOW = "rainbow"
 
-        /** Odstiny duhy shora dolu (cervena .. fialova). */
+        /** Zelena a fialova z duhy (kde se bere jedna zastupna barva). */
+        val RAINBOW_GREEN = 0xFF34C759.toInt()
+        val RAINBOW_PURPLE = 0xFFAF52DE.toInt()
+
+        /** Odstiny duhy shora dolu: od cervene po fialovou a pak svetle a sede. */
         val RAINBOW_COLORS = intArrayOf(
-            0xFFFF3B30.toInt(), 0xFFFF9500.toInt(), 0xFFFFCC00.toInt(), 0xFF34C759.toInt(),
-            0xFF32ADE6.toInt(), 0xFF007AFF.toInt(), 0xFFAF52DE.toInt(),
+            0xFFFF3B30.toInt(), 0xFFFF9500.toInt(), 0xFFFFCC00.toInt(), 0xFFFFF700.toInt(),
+            0xFFD1FF03.toInt(), 0xFF00FF77.toInt(), RAINBOW_GREEN, 0xFF74B8A0.toInt(),
+            0xFF00FFF2.toInt(), 0xFF32ADE6.toInt(), 0xFF007AFF.toInt(), RAINBOW_PURPLE,
+            0xFFE0C3C3.toInt(), 0xFFFCFCFC.toInt(), 0xFF787878.toInt(), 0xFF2B2B2B.toInt(),
         )
 
         /** Prechod z barvy `first` do duhy (pro shadery; vola se jen pri zmene nastaveni, ne v onDraw). */
@@ -364,7 +370,7 @@ class Theme(
         fun from(s: Settings): Theme {
             val accent = parse(s.accentColor, 0xFF0080FF.toInt())
             // Duha konci fialovou: ta je dole pod klavesnici a v navigacni liste.
-            val bg2 = if (s.backgroundColor2 == RAINBOW) RAINBOW_COLORS[RAINBOW_COLORS.size - 1] else parse(s.backgroundColor2, 0)
+            val bg2 = if (s.backgroundColor2 == RAINBOW) RAINBOW_PURPLE else parse(s.backgroundColor2, 0)
             val up = s.bgGradDir == "bottom"
             return when (s.theme) {
                 "light" -> of(0xFFE6E8EC.toInt(), 0xFFFFFFFF.toInt(), 0xFF15151A.toInt(), accent, 0xFFCBCFD8.toInt(), bg2, up)

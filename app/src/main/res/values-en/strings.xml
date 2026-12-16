@@ -617,7 +617,7 @@
     <string name="sec_quick_setup">Quick settings</string>
     <string name="macro_help_cmd_hint">A command can start with anything you like. For example: !iban or -signature</string>
     <string name="swipe_name_1">I. Swipe typing</string>
-    <string name="swipe_name_2">II. Swipe typing – accents and double letters</string>
+    <string name="swipe_name_2">II. Accents and double letters</string>
     <string name="swipe_name_3">III. Swipe delete</string>
     <string name="dict_name_1">I. Adding a new word</string>
     <string name="dict_name_2">II. Adding a typed word</string>
@@ -638,7 +638,7 @@
     <string name="typing_help_space_flick">A quick flick to the right: the cursor jumps a whole word.</string>
     <string name="typing_help_percent_text">Percentage example =</string>
     <string name="typing_help_percent_write">Below it, type a percentage: 33%650.</string>
-    <string name="key_shadow_needs_color">To use the shadow, first choose a key color (Colors I → Key color).</string>
+    <string name="key_shadow_needs_outline">To use the shadow, first choose a key outline (Colors I → Outline color).</string>
     <string name="swipe_help_erase_intro_short">Put your finger on ⌫.</string>
     <string name="swipe_help_tab_iv">Demo IV</string>
     <string name="typing_name_4">III. Step back</string>
@@ -674,13 +674,13 @@
     <string name="fan_right">Right fan (5 characters)</string>
     <string name="swipe_name_5">V. Select text with space</string>
     <string name="swipe_help_tab_v">Demo V</string>
-    <string name="swipe_help_fan_intro">From the left and from the right you can pull out a fan of up to 5 characters that you choose yourself.</string>
+    <string name="swipe_help_fan_intro">You can pull out a fan from the left and from the right. Drag from 1 or from 0 (no number row? then from Q and P) towards the middle.</string>
     <string name="swipe_help_fan_left">Drag right from the left edge.</string>
     <string name="swipe_help_fan_right">And from the right: drag left from the right edge.</string>
     <string name="swipe_help_fan_open">The fan opens. Move your finger to a character.</string>
     <string name="swipe_help_fan_release">Lift your finger over a character and it is typed.</string>
-    <string name="swipe_help_fan_done">You can pick any characters you like: in Swipe, in the Character fan section.</string>
-    <string name="swipe_help_fan_outro">No number row? Then you start on Q and P.</string>
+    <string name="swipe_help_fan_done">And round again.</string>
+    <string name="swipe_help_fan_outro">Of course you can pick your own characters: in Swipe, in the Character fan section.</string>
     <string name="dict_name_3">III. Adding the previous word</string>
     <string name="dict_help_intro3">Did you want to add a word you typed a moment ago? Just tap anywhere in it, or at its end. The word gets underlined, then tap plus as usual. That is it ;)</string>
     <string name="dict_help_prev_text">I brought a delicious strudel and tea</string>
@@ -835,6 +835,14 @@
     <string name="backup_help_cap_slot">Choose which profile to save it to.</string>
     <string name="backup_help_cap_code_done">Done, the look is set.</string>
     <string name="clip_copied">Copied</string>
+    <string name="clip_copied_ghost">Copied! Nothing is saved!</string>
+    <string name="typing_name_6">VI. Ghost mode</string>
+    <string name="typing_help_intro_ghost">Double-tap the macro key and ghost mode turns on for 5 minutes. Nothing is recorded during that time: the keyboard does not learn words or keep swipes, clipboard history or recent emoji. A countdown runs in the space bar. Double-tap again to turn it off sooner.</string>
+    <string name="typing_help_ghost_text">The gift is under the bed</string>
+    <string name="typing_help_ghost_tap">Double-tap the macro key.</string>
+    <string name="typing_help_ghost_on">Ghost mode is on. Type as usual.</string>
+    <string name="typing_help_ghost_copy">Try copying a word.</string>
+    <string name="typing_help_ghost_done">Done. Nothing was saved.</string>
     <string name="ghost_label">ghost mode</string>
     <string name="ghost_started">ghost mode on</string>
     <string name="ghost_ended">ghost mode ended</string>
@@ -918,8 +926,8 @@
     <string name="intro_page4">It is simple: the longer you type, the easier it gets and the faster you type.\n\nAnd if you use what the keyboard offers, you can type incredibly fast.</string>
     <string name="intro_next">Next</string>
     <string name="intro_back">Back</string>
-    <string name="swipe_name_6">VI. Enlarge and shrink</string>
-    <string name="swipe_name_7">VII. Character fan</string>
+    <string name="swipe_name_6">VI. Character fan</string>
+    <string name="swipe_name_7">VII. Enlarge and shrink</string>
     <string name="swipe_help_tab_vi">Demo VI</string>
     <string name="swipe_help_tab_vii">Demo VII</string>
     <string name="typing_help_copy_tap">Tap after the text you want to copy.</string>

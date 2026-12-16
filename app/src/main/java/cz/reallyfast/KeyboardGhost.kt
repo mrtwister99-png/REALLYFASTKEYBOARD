@@ -42,6 +42,16 @@ internal fun KeyboardView.hideGhost() {
     showGhostBanner(false)
 }
 
+/** Ukazky: ghost mode zmizi hned, bez zatahovani a hlasek. */
+internal fun KeyboardView.clearGhost() {
+    ghostClock = ""
+    ghostInAt = 0L
+    ghostOutAt = 0L
+    ghostBannerStart = 0L
+    copiedStart = 0L
+    invalidate()
+}
+
 internal fun KeyboardView.showGhostBanner(on: Boolean) {
     ghostBannerText = context.getString(if (on) R.string.ghost_started else R.string.ghost_ended)
     ghostBannerStart = SystemClock.uptimeMillis()

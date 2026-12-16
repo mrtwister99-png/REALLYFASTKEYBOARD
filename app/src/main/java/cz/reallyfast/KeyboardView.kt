@@ -686,11 +686,12 @@ class KeyboardView(context: Context) : View(context) {
         return Theme.blend(c2, c1, f) and 0x00FFFFFF
     }
 
+    /** Barva duhy v miste `f` (0..1): prechod mezi sousednimi barvami. Bez alokace. */
     internal fun rainbow(f: Float): Int {
-        hsv[0] = 280f * f.coerceIn(0f, 1f)
-        hsv[1] = 0.85f
-        hsv[2] = 1f
-        return Color.HSVToColor(hsv)
+        val colors = Theme.RAINBOW_COLORS
+        val x = f.coerceIn(0f, 1f) * (colors.size - 1)
+        val i = x.toInt().coerceAtMost(colors.size - 2)
+        return Theme.blend(colors[i], colors[i + 1], x - i)
     }
 
     internal fun textOn(c: Int) = if (Theme.luminance(c) > 0.6f) 0xFF15151A.toInt() else WHITE

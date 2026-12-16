@@ -64,7 +64,7 @@ internal fun KeyboardView.readRainbow(s: Settings) {
     fun first(key: String, bit: Long): Boolean = on(key).also { if (it) m = m or bit }
     fun second(key: String, bit: Long): Boolean = on(key).also { if (it) m2 = m2 or bit }
     val one = Theme.RAINBOW_COLORS[0]
-    val two = Theme.RAINBOW_COLORS[3]
+    val two = Theme.RAINBOW_GREEN
     if (j.optString("theme") == "custom") {
         first("custom_key", RB_KEY)
         first("custom_text", RB_TEXT)

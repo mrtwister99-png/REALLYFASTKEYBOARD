@@ -3,7 +3,7 @@
 Přehled všech nastavení Tomovnice (`settings.json`). **Jediný zdroj pravdy je struktura `Settings` v `crates/keyboard-core/src/settings.rs`**, kde se hodnoty při načtení i zápisu ořezávají (`validate`). Tenhle soubor vznikl ze zdrojů; po přidání nastavení ho udržuj v souladu (postup je v [architecture.md](architecture.md), kapitola „Jak přidat nové nastavení“).
 
 - **Prázdná barva** znamená „automatická“ nebo „vypnuto“, podle řádku.
-- **`rainbow`** je zvláštní hodnota barvy (duha), povolená u všech barev. U první barvy dostane každá klávesa odstín podle své vodorovné polohy (barva efektu po klepnutí náhodný), u druhé barvy vznikne přechod z první barvy do duhy. Barva úspěšného slova (`glow_color`) nabízí duhu v aplikaci jen po dokončení Waiting.
+- **`rainbow`** je zvláštní hodnota barvy (duha: 16 odstínů od červené přes žlutou, zelenou, modrou a fialovou po světlé a šedé), povolená u všech barev. U první barvy dostane každá klávesa odstín podle své vodorovné polohy (barva efektu po klepnutí náhodný), u druhé barvy vznikne přechod z první barvy do duhy. Barva úspěšného slova (`glow_color`) nabízí duhu v aplikaci jen po dokončení Waiting.
 - **Kde v aplikaci:** *Vzhled a rozložení* má kategorie **0–5** (a poslední zamčenou IV, „Waiting“), každá až se třemi úrovněmi **I–III**. Ostatní volby jsou na obrazovkách Psaní, Hlas a Makra.
 - **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
@@ -50,7 +50,7 @@ Ve struktuře `Settings` je **164 klíčů**; v tabulkách níže jsou ta, kter�
 
 ## Gesta a schránka
 
-**Ghost mode** (nemá nastavení): dvojklep na tlačítko maker na 5 minut zastaví veškeré zaznamenávání z psaní – učení slov a oprav, přizpůsobení swipe, záznam tahů, přidávání do slovníku, historii schránky (zkopírovaný text se dál nabídne v liště, jen z paměti), nedávná emoji i počítadlo tahů. Mezerník ukazuje `ghost mode` a odpočet, okraje klávesnice ztmavnou do fialova, na začátku i na konci klávesnice třikrát zabrní. Dalším dvojklepem se vypne dřív; ukončí ho i nové spuštění služby klávesnice. Je-li tlačítko maker skryté (`macro_key`), ghost mode nejde zapnout.
+**Ghost mode** (nemá nastavení): dvojklep na tlačítko maker na 5 minut (při zkopírování blikne po stranách zelená a v mezerníku proběhne „Zkopírováno! Nic se neukládá!“) zastaví veškeré zaznamenávání z psaní – učení slov a oprav, přizpůsobení swipe, záznam tahů, přidávání do slovníku, historii schránky (zkopírovaný text se dál nabídne v liště, jen z paměti), nedávná emoji i počítadlo tahů. Mezerník ukazuje `ghost mode` a odpočet, okraje klávesnice ztmavnou do fialova, na začátku i na konci klávesnice třikrát zabrní. Dalším dvojklepem se vypne dřív; ukončí ho i nové spuštění služby klávesnice. Je-li tlačítko maker skryté (`macro_key`), ghost mode nejde zapnout.
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
@@ -107,7 +107,7 @@ Ve struktuře `Settings` je **164 klíčů**; v tabulkách níže jsou ta, kter�
 |---|---|---|---|---|
 | `key_popup` | `true` | zap / vyp | Bublina s písmenem nad stisknutou klávesou. | bez ovládání (jen v profilech a sdíleném designu) |
 | `key_hints` | `true` | zap / vyp | Malé nápovědy znaků pro dlouhý stisk v rozích kláves. | bez ovládání (jen v profilech a sdíleném designu) |
-| `key_shadow` | `false` | zap / vyp | Jemný stín pod klávesami. | Vzhled → Základní |
+| `key_shadow` | `false` | zap / vyp | Jemný stín pod klávesami. Přepínač jde zapnout, když je zvolená barva obrysu; u kláves bez výplně je stín pod spodní hranou obrysu. | Vzhled → Základní |
 | `animations` | `true` | zap / vyp | Plynulé animace (stisk, přechody panelů, návrhy). | bez ovládání (jen v profilech a sdíleném designu) |
 | `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫, Enter, tlačítko maker) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | Vzhled → Základní |
 | `swipe_trail` | `true` | zap / vyp | Ocas: čára, která jede za prstem při tahu. | Swipe → Ocas I |

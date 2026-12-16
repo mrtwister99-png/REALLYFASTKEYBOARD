@@ -273,21 +273,30 @@ internal class DemoStageView(
     /** Stranka prave dohrala (dialog rozblika tlacitko dal). */
     var onFinished: (() -> Unit)? = null
 
-    /** Zaverecny text za posledni ukazkou (dalsi stranka); null = zadny. */
+    /** Zaverecny text za ukazkou `outroDemo` (dalsi stranka); null = zadny. */
     var outro: String? = null
+    var outroDemo = 0
+
+    private val outroPage: Int get() = if (outro == null) -1 else outroDemo * 2 + 2
+
+    /** Stranka, kterou ukazka `demo` zacina. */
+    fun startOf(demo: Int): Int = demo * 2 + (if (outro != null && demo > outroDemo) 1 else 0)
+
+    /** Cislo stranky bez zaverecne (suda = uvod, licha = prubeh). */
+    private val pairPage: Int get() = if (outro != null && page > outroPage) page - 1 else page
 
     val pages: Int get() = intros.size * 2 + (if (outro != null) 1 else 0)
 
     /** Cislo ukazky, ke ktere stranka patri. */
-    val demoIndex: Int get() = min(page / 2, intros.size - 1)
+    val demoIndex: Int get() = if (page == outroPage) outroDemo else min(pairPage / 2, intros.size - 1)
 
     /** Stranka s animovanym prubehem (ne uvodni ani zaverecny text). */
-    private val animatedPage: Boolean get() = page % 2 == 1
+    private val animatedPage: Boolean get() = page != outroPage && pairPage % 2 == 1
 
     /** Posledni stranka sve ukazky (tlacitko dal ukazky zavre). */
-    val lastOfDemo: Boolean get() = if (outro != null && demoIndex == intros.size - 1) page == intros.size * 2 else animatedPage
+    val lastOfDemo: Boolean get() = if (outro != null && demoIndex == outroDemo) page == outroPage else animatedPage
 
-    private fun pageText(): String = if (page == intros.size * 2) outro.orEmpty() else intros[demoIndex]
+    private fun pageText(): String = if (page == outroPage) outro.orEmpty() else intros[demoIndex]
 
     var page = 0
         set(value) {
@@ -506,6 +515,8 @@ internal class DemoStageView(
         applyTopGap()
         bar.setSuggestions(listOf("", "", ""))
         keyboard.stopDemos()
+        keyboard.clearGhost()
+        keyboard.demoFanClose()
         hideDemoMore()
         endFlash()
         hideAnchor()
@@ -835,7 +846,7 @@ internal fun BaseScreen.showDemoDialog(view: DemoStageView, names: List<Int>, ta
         window.show(names[view.demoIndex], view.demoIndex, finish = view.lastOfDemo, replay = true)
     }
     view.onFinished = { window.finished() }
-    window.onTab = { show(it * 2) }
+    window.onTab = { show(view.startOf(it)) }
     window.onNext = { if (view.lastOfDemo) window.dismiss() else show(view.page + 1) }
     window.onReplay = { view.restart() }
     show(0)

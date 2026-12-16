@@ -145,6 +145,17 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         fill.color = if (frameShadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, frameShadowSpot) else theme.keyShadow
         rect.set(cx - hw, cy - hh + shadowOffset * frameShadowMul * (1f - p), cx + hw, cy + hh + shadowOffset * frameShadowMul * (1f - p))
         canvas.drawRoundRect(rect, radius, radius, fill)
+    } else if (drawShadow && !curFill && p < 1f && (outlineCol != 0 || (k.isDigit && digitOutlineCol != 0))) {
+        // Klavesa bez vyplne: stin je jen spodni pulka obrysu posunuta dolu, vnitrek zustane pruhledny.
+        val down = shadowOffset * (1f - p)
+        stroke.style = Paint.Style.STROKE
+        stroke.strokeWidth = 2f * density
+        stroke.color = theme.keyShadow
+        rect.set(cx - hw, cy - hh + down, cx + hw, cy + hh + down)
+        canvas.save()
+        canvas.clipRect(cx - hw - stroke.strokeWidth, cy + down, cx + hw + stroke.strokeWidth, cy + hh + down + stroke.strokeWidth)
+        canvas.drawRoundRect(rect, radius, radius, stroke)
+        canvas.restore()
     }
     var keyColor = base
     if (p > 0f) keyColor = tint(keyColor, if (accentKey) theme.text else theme.keyPressed, if (accentKey) 0.25f * p else p)
