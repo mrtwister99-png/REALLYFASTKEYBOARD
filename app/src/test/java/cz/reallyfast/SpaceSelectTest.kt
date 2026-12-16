@@ -52,15 +52,17 @@ class SpaceSelectTest {
 
     @Test
     fun vertical_movement_selects_by_lines() {
-        assertEquals(AXIS_LINES, selectAxes(0.1f, 0.4f, 0))
-        assertEquals(AXIS_LINES, selectAxes(0f, -0.4f, 0))
-        assertEquals(AXIS_SIDE, selectAxes(1f, 0.4f, 0))
-        assertEquals(0, selectAxes(0.3f, 0.2f, 0))
-        // Druha osa se prida az pri zretelnem vyjeti a pak uz zustane.
-        assertEquals(AXIS_SIDE, selectAxes(2f, -0.5f, AXIS_SIDE))
-        assertEquals(AXIS_SIDE or AXIS_LINES, selectAxes(2f, -0.8f, AXIS_SIDE))
-        assertEquals(AXIS_SIDE or AXIS_LINES, selectAxes(1.3f, -1f, AXIS_LINES))
-        assertEquals(AXIS_SIDE or AXIS_LINES, selectAxes(0f, 0f, AXIS_SIDE or AXIS_LINES))
+        assertEquals(AXIS_LINES, selectAxis(0.1f, 0.4f, 0))
+        assertEquals(AXIS_LINES, selectAxis(0f, -0.4f, 0))
+        assertEquals(AXIS_SIDE, selectAxis(1f, 0.4f, 0))
+        assertEquals(0, selectAxis(0.3f, 0.2f, 0))
+        // Doleva a pak nahoru: prepne na radky, i kdyz prst zustal daleko vlevo.
+        assertEquals(AXIS_SIDE, selectAxis(-3f, -0.5f, AXIS_SIDE))
+        assertEquals(AXIS_LINES, selectAxis(-3f, -0.8f, AXIS_SIDE))
+        assertEquals(AXIS_LINES, selectAxis(-3f, -0.8f, AXIS_LINES))
+        // Navrat na uroven mezerniku a vyjeti do strany vrati slova.
+        assertEquals(AXIS_SIDE, selectAxis(-3f, -0.2f, AXIS_LINES))
+        assertEquals(AXIS_LINES, selectAxis(0.5f, -0.2f, AXIS_LINES))
         assertEquals(1, lineDirection(0.4f, 0))
         assertEquals(-1, lineDirection(-0.4f, 0))
         assertEquals(1, lineDirection(0.25f, 1))

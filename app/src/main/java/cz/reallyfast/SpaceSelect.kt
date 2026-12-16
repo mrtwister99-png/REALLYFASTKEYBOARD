@@ -1,7 +1,7 @@
 package cz.reallyfast
 
 // Oznacovani textu podrzenim mezerniku: logika bez Androidu (testuje se na JVM).
-// Do stran po slovech, nahoru a dolu po radcich; oba smery jdou spojit a oznacovat sikmo.
+// Do stran po slovech, nahoru a dolu po radcich; smery jdou stridat bez zvednuti prstu, bezi vzdy jen jeden.
 
 /** Vychyleni prstu od mista drzeni (v sirkach klavesy), od ktereho se oznacuje, a pod kterym se zase zastavi. */
 internal const val SELECT_START = 0.6f
@@ -47,16 +47,19 @@ internal fun joinAxes(x: Float, y: Float, axes: Int): Int {
 }
 
 /**
- * Osy oznacovani: prvni se urci podle prevazujiciho smeru, druha se muze kdykoli pridat (pak se jede sikmo).
- * `x` je v sirkach klavesy, `y` ve vyskach rady; 0 = prst je jeste u mista drzeni.
+ * Smer oznacovani (AXIS_SIDE nebo AXIS_LINES, 0 = prst je jeste u mista drzeni). Vzdy bezi jen jeden: oba najednou
+ * by si v poli prepisovaly vyber. `x` je v sirkach klavesy, `y` ve vyskach rady, `current` dosavadni smer.
+ * Vyrazne vyjeti nahoru nebo dolu prepne na radky, po navratu a vyjeti do strany zase na slova.
  */
-internal fun selectAxes(x: Float, y: Float, axes: Int): Int {
-    if (axes != 0) return joinAxes(x, y, axes)
+internal fun selectAxis(x: Float, y: Float, current: Int): Int {
+    val off = y <= -LINE_JOIN_UP || y >= LINE_JOIN_DOWN
+    if (current == AXIS_SIDE) return if (off) AXIS_LINES else AXIS_SIDE
+    if (current == AXIS_LINES) return if (!off && kotlin.math.abs(x) >= SIDE_JOIN) AXIS_SIDE else AXIS_LINES
     val nx = kotlin.math.abs(x) / SELECT_START
     val ny = kotlin.math.abs(y) / LINE_START
     return when {
-        ny >= 1f && ny > nx * 1.25f -> joinAxes(x, y, AXIS_LINES)
-        nx >= 1f -> joinAxes(x, y, AXIS_SIDE)
+        ny >= 1f && ny > nx * 1.25f -> AXIS_LINES
+        nx >= 1f -> AXIS_SIDE
         else -> 0
     }
 }

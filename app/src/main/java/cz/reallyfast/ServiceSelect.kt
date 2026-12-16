@@ -17,8 +17,8 @@ internal class SpaceSelecting(
     /** Poloha zacatku zachyceneho textu v poli. */
     val base: Int,
 ) {
-    /** Bezici osy (AXIS_SIDE, AXIS_LINES) a smer v kazde z nich (-1, 0, 1). */
-    var axes = 0
+    /** Bezici smer (AXIS_SIDE nebo AXIS_LINES) a krok v nem (-1, 0, 1). */
+    var axis = 0
     var side = 0
     var line = 0
     var offsetX = 0f
@@ -43,14 +43,14 @@ private fun KeyboardService.captureSelection(ic: InputConnection): SpaceSelectin
 
 /**
  * Prst se po podrzeni mezerniku posunul: `x` = vychyleni od mista drzeni v sirkach klavesy, `y` ve vyskach rady.
- * Do stran se oznacuje po slovech, nahoru a dolu po radcich; po pridani druhe osy bezi obe najednou.
+ * Do stran se oznacuje po slovech, nahoru a dolu po radcich; bezi vzdy jen jeden z obou smeru.
  */
 internal fun KeyboardService.moveSpaceSelect(x: Float, y: Float) {
     if (searchMode || dictating) return
     var s = selecting?.takeIf { it.serial == inputSerial }
-    val axes = selectAxes(x, y, s?.axes ?: 0)
-    val side = if (axes and AXIS_SIDE != 0) selectDirection(x, s?.side ?: 0) else 0
-    val line = if (axes and AXIS_LINES != 0) lineDirection(y, s?.line ?: 0) else 0
+    val axis = selectAxis(x, y, s?.axis ?: 0)
+    val side = if (axis == AXIS_SIDE) selectDirection(x, s?.side ?: 0) else 0
+    val line = if (axis == AXIS_LINES) lineDirection(y, s?.line ?: 0) else 0
     if (s == null) {
         if (side == 0 && line == 0) return
         val ic = currentInputConnection ?: return
@@ -62,7 +62,7 @@ internal fun KeyboardService.moveSpaceSelect(x: Float, y: Float) {
         s = captureSelection(ic)
         selecting = s
     }
-    s.axes = axes
+    s.axis = axis
     s.offsetX = x
     s.offsetY = y
     // Prvni krok v ose hned; druhy az po delsi chvili, aby slo oznacit jen jedno slovo nebo radek.
@@ -104,7 +104,11 @@ internal fun KeyboardService.tickSpaceSelectLine() {
 private fun syncAfterLine(ic: InputConnection, s: SpaceSelecting) {
     val words = s.words
     if (words == null || !s.lineMoved) return
-    ic.getExtractedText(ExtractedTextRequest(), 0)?.let { words.moveTo(it.startOffset + it.selectionEnd - s.base) }
+    ic.getExtractedText(ExtractedTextRequest(), 0)?.let {
+        // Nektera pole vraci vyber serazeny: pohyblivy konec je ten, ktery neni kotva.
+        val end = it.startOffset + it.selectionEnd - s.base
+        words.moveTo(if (end == words.anchor) it.startOffset + it.selectionStart - s.base else end)
+    }
     s.lineMoved = false
 }
 
