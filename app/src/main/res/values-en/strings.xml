@@ -101,7 +101,7 @@
     <string name="auto_replace">Automatic corrections</string>
     <string name="auto_replace_hint">Space or punctuation after an unknown word fixes it by itself when the fix is clear. Backspace right after the fix brings back your original word, and it will not be fixed again. To keep a word as typed, tap the first suggestion in the bar. Works only while corrections are on.</string>
     <string name="autosave_style">Autosave</string>
-    <string name="autosave_style_hint">Changes to the look and layout are saved to the selected profile by themselves. Off: you save with the Save button.</string>
+    <string name="autosave_style_hint">Changes to the look and layout are saved to the selected profile automatically. Off: you save with the Save button.</string>
     <string name="auto_diacritics_hint">After a space, an unknown word without accents is fixed (e.g. kdyz → když). Known words stay as typed.</string>
     <string name="predictions">Predict the next word</string>
     <string name="show_suggestions">Show suggestion bar</string>
@@ -126,7 +126,7 @@
     <string name="voice_learn_clip">Send from clipboard</string>
     <string name="voice_learn_macro_empty">You have no macros yet.</string>
     <string name="voice_learn_clip_empty">The clipboard is empty.</string>
-    <string name="voice_learn_heading">You\'re adding a new command!</string>
+    <string name="voice_learn_heading">You are adding a new command!</string>
     <string name="voice_learn_tip">Say 4 words at most!</string>
     <string name="voice_learn_classic">Classic commands</string>
     <string name="paint_more">Three more colors</string>
@@ -136,17 +136,17 @@
     <string name="voice_silence_hint">How long a pause ends listening. Default = 3 seconds; some phone recognition services ignore this value.</string>
     <string name="share_design">Share design</string>
     <string name="share_copied">Design code copied. Send it to a friend: they enter it under Backup and restore → Enter code.</string>
-    <string name="share_failed">Couldn\'t create the code.</string>
+    <string name="share_failed">Could not create the code.</string>
     <string name="share_code_title">Enter code</string>
     <string name="share_code_info">A design code from a friend (the Share button next to the dice in Appearance and layout). It sets Quick settings, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
     <string name="share_code_hint">Paste the code here (FAZT1-…)</string>
     <string name="share_code_apply">Apply code</string>
     <string name="gallery_open">Browse the gallery</string>
     <string name="gallery_nav">Style gallery</string>
-    <string name="share_code_invalid">The code isn\'t valid</string>
+    <string name="share_code_invalid">The code is not valid</string>
     <string name="swipe_log_import">Import swipe log</string>
     <string name="swipe_log_imported">Swipes added: %1$d</string>
-    <string name="swipe_log_import_failed">Couldn\'t read the file</string>
+    <string name="swipe_log_import_failed">Could not read the file</string>
     <string name="share_message">My Tomovnice keyboard design. Enter it in the app: Backup and restore → Enter code.\n\n%1$s</string>
     <string name="share_caption">Tomovnice · keyboard design</string>
     <string name="share_code_pick">Which profile should the design be saved to?</string>
@@ -173,7 +173,7 @@
     <string name="vibration">Vibration on key press</string>
     <string name="sound_enabled">Key sound</string>
     <string name="sound_enabled_hint">Uses the system sound: it is silent in silent and vibrate mode, the volume follows the System slider.</string>
-    <string name="sound_muted">The phone is silent or on vibrate, you won\'t hear the key sound.</string>
+    <string name="sound_muted">The phone is silent or on vibrate, you will not hear the key sound.</string>
     <string name="long_press_delay">Long-press delay</string>
 
     <string name="sec_gestures">Gestures</string>
@@ -270,7 +270,7 @@
     <string name="clipboard_clear_confirm">Really delete the whole clipboard history?</string>
     <string name="fix_word_hint">Fix the word</string>
     <string name="word_corrected">Fixed: %1$s</string>
-    <string name="leave_settings_confirm">Leave settings?</string>
+    <string name="leave_settings_confirm">Do you really want to leave settings?</string>
     <string name="leave">Leave</string>
     <string name="stay">Stay</string>
     <string name="preview_test">TEST</string>
@@ -332,7 +332,7 @@
     <string name="key_shadow_hint">A subtle dark edge under every key</string>
     <string name="about_title">Tomovnice</string>
     <string name="about_tagline">Fast offline swipe keyboard</string>
-    <string name="about_p1">A fast Czech and English keyboard with swipe typing across the letters. It learns your words and corrections.</string>
+    <string name="about_p1">A fast Czech and English keyboard where you type by swiping across the letters. It learns your words and corrections.</string>
     <string name="about_p2">Dictation is off by default. Turn it on in the Voice settings, then start it by holding Enter or with the microphone, including your own voice commands. Plus macros with shortcuts and a clipboard history.</string>
     <string name="about_p3">Customize both the look and the key layout. An offline keyboard: no internet access, no ads and no telemetry. The internet can be used only if you choose the phone\'s service (Google) for dictation.</string>
     <string name="about_p4">Your data stays on the phone and can be backed up to a file.</string>
@@ -641,20 +641,20 @@
     <string name="swipe_help_tab_iv">Demo IV</string>
     <string name="typing_name_4">III. Step back</string>
     <string name="typing_help_intro4">When you type and none of the three suggestions in the bar fits, hold one of them: two more suggestions appear.</string>
-    <string name="typing_help_bar_prefix">For grandma I have</string>
-    <string name="typing_help_bar_partial">apple</string>
+    <string name="typing_help_bar_prefix">For grandma I am</string>
+    <string name="typing_help_bar_partial">bake</string>
     <string name="typing_help_bar_write">Type as usual, the bar shows suggestions.</string>
     <string name="typing_help_bar_none">Need another form? Hold the word in the bar.</string>
     <string name="typing_help_bar_more">Two more suggestions appear.</string>
     <string name="typing_help_bar_done">Tap to correct the word.</string>
-    <string name="typing_help_intro5">Need to bring back what you deleted? No problem: hold Shift and tap Delete. That is all, really. 🙂</string>
+    <string name="typing_help_intro5">Need to bring back what you deleted? No problem: hold Shift and tap Delete. And that is all. 🙂</string>
     <string name="typing_help_undo_text">I will bring this back with undo.</string>
     <string name="typing_help_undo_select">Double-tap selects a word, dragging the handles selects the whole text.</string>
     <string name="typing_help_undo_delete">Delete the selected text.</string>
     <string name="typing_help_undo_combo">Hold Shift and tap Delete with a second finger.</string>
     <string name="typing_help_undo_done">Done. Keep holding Shift and tap again for more steps.</string>
-    <string name="typing_help_bar_fallback1">apples</string>
-    <string name="typing_help_bar_fallback2">applesauce</string>
+    <string name="typing_help_bar_fallback1">baking</string>
+    <string name="typing_help_bar_fallback2">bakes</string>
     <string name="clip_sensitive_notice">Sensitive data copied. Not saved anywhere!</string>
     <string name="sec_layout_gaps">Gaps &amp; weight</string>
     <string name="keyboard_key_width">Key width</string>
@@ -680,7 +680,7 @@
     <string name="swipe_help_fan_done">And round again.</string>
     <string name="swipe_help_fan_outro">Of course you can pick your own characters: in Swipe, in the Character fan section.</string>
     <string name="dict_name_3">III. Adding the previous word</string>
-    <string name="dict_help_intro3">Did you want to add a word you typed a moment ago? Just tap anywhere in it, or at its end. The word gets underlined, then tap plus as usual. That is it ;)</string>
+    <string name="dict_help_intro3">Did you want to add a word you typed a moment ago? Just tap anywhere in it, or at its end. The word gets underlined, then tap plus as usual. That is all ;)</string>
     <string name="dict_help_prev_text">I brought a delicious strudel and tea</string>
     <string name="dict_help_prev_word">strudel</string>
     <string name="dict_help_prev_tap">Tap anywhere in the word you want to add, or at its end.</string>
@@ -718,7 +718,7 @@
     <string name="part_voice">Voice commands</string>
     <string name="part_macros">Macros</string>
     <string name="pw_short">At least %1$d characters</string>
-    <string name="pw_common">A common password, this is guessed at once</string>
+    <string name="pw_common">A common password, it would be guessed right away</string>
     <string name="pw_weak">Weak</string>
     <string name="pw_ok">Good</string>
     <string name="pw_strong">Strong</string>
@@ -806,7 +806,7 @@
     <string name="backup_help_intro_2">Loading a saved file: you pick the file on your phone. If the backup was saved without a password, there is nothing else to enter. If it has one, you will be asked for it.</string>
     <string name="backup_help_intro_3">You can share your keyboard code or get one from a friend and copy their keyboard. Then you can adjust it to your liking.</string>
     <string name="backup_help_outro_1">Saving without a password: right after choosing it you pick everything, or single parts of the keyboard.\n\nWith a password: you enter your own password and write down 12 words (you really have to write them down, screenshots do not work here), confirm, and that is all.\n\nLoading asks for the password. If you forget it, you can use the 12 words.</string>
-    <string name="backup_help_outro_2">If you want to keep a profile of yours, tick it and choose which one from the backup will not be loaded.\n\nThat is it.</string>
+    <string name="backup_help_outro_2">If you want to keep a profile of yours, tick it and choose which one from the backup will not be loaded.\n\nThat is all.</string>
     <string name="backup_help_words">forest,river,stone,bridge,lamp,window,castle,field,cloud,key,owl,apple</string>
     <string name="backup_help_documents">Documents</string>
     <string name="backup_help_place">Where to save</string>
@@ -856,9 +856,9 @@
     <string name="trail_kind_draw">Drawing</string>
     <string name="lock_all">Lock all</string>
     <string name="unlock_all">Unlock all</string>
-    <string name="typing_help_bar_side1">apply</string>
-    <string name="typing_help_bar_side2">applied</string>
-    <string name="typing_help_bar_rest">and cookies.</string>
+    <string name="typing_help_bar_side1">baked</string>
+    <string name="typing_help_bar_side2">baker</string>
+    <string name="typing_help_bar_rest">cookies.</string>
     <string name="typing_help_bar_finish">Then finish the sentence.</string>
     <string name="preview_word">hello</string>
     <string name="profiles_preview_mine">Your profile %1$d (on the phone now)</string>

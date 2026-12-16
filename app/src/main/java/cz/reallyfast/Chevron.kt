@@ -502,7 +502,7 @@ class SaveButton(context: Context) : android.widget.TextView(context) {
 }
 
 /**
- * Duhove konfety: z bodu (ox, oy) vyletí na vsechny strany, padaji a mizi. Pohled se pridava na celou obrazovku
+ * Duhove konfety: z bodu (ox, oy) vyleti na vsechny strany, padaji a mizi. Pohled se pridava na celou obrazovku
  * a po skonceni zase odebira; vse se pripravi v konstruktoru, v onDraw se nealokuje.
  */
 @SuppressLint("ViewConstructor")

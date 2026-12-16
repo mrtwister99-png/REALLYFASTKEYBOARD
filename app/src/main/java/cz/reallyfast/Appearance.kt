@@ -852,7 +852,7 @@ repeat(def.levels.size) {
                 if (expandedCat == index) {
                     a.outline = accent
                     a.animate().scaleX(1.5f).scaleY(1.5f).setDuration(220L).start()
-                    // Sipka se zleva doprava vyplni zlutou a vyletí jiskry (stejne jako u radku na hlavni obrazovce).
+                    // Sipka se zleva doprava vyplni zlutou a vyleti jiskry (stejne jako u radku na hlavni obrazovce).
                     a.fillTo(true, ChevronView.YELLOW, true)
                 }
             }.start()

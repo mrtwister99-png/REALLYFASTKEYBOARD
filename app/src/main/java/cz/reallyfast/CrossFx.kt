@@ -261,7 +261,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         invalidate()
     }
 
-    /** Odchod bez potvrzeni: znak se vcucne do sebe (zmensuje se az na 0 a pritom se tocí), pak se zavola `after`. */
+    /** Odchod bez potvrzeni: znak se vcucne do sebe (zmensuje se az na 0 a pritom se toci), pak se zavola `after`. */
     fun suckIn(after: () -> Unit) {
         anim?.cancel()
         confActive = false

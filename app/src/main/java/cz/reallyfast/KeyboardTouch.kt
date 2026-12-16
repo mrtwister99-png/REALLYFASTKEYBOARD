@@ -47,7 +47,7 @@ internal fun KeyboardView.badPulse(start: Key) {
     invalidate()
 }
 
-/** Rozprsknuti cary: z 32 bodu podel poslednich vzorku cary se rozletí jiskry. */
+/** Rozprsknuti cary: z 32 bodu podel poslednich vzorku cary se rozleti jiskry. */
 internal fun KeyboardView.startBurst(now: Long) {
     if (!animate || !drawTrailEnabled || burstFx == null || trailCount < 2) return
     val first = max(0, trailCount - BURST_POINTS)

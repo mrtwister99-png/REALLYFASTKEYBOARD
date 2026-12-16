@@ -363,7 +363,7 @@ abstract class BaseScreen : Activity() {
         }
         val arrow = chevron(true, 28f)
         row.addView(arrow, LinearLayout.LayoutParams(dp(28f), dp(28f)))
-        // Klepnuti: sipka se zleva doprava vyplni zlutou, vyletí jiskry, odjede doprava a pak se obrazovka otevre.
+        // Klepnuti: sipka se zleva doprava vyplni zlutou, vyleti jiskry, odjede doprava a pak se obrazovka otevre.
         row.setOnClickListener {
             if (!arrow.isEnabled) return@setOnClickListener
             arrow.play(ChevronView.YELLOW, true, dp(18f).toFloat()) {

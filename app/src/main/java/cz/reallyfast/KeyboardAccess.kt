@@ -60,7 +60,7 @@ internal fun KeyboardView.spokenName(k: Key): String {
     return if (at >= 0) context.resources.getStringArray(R.array.key_desc_punct).getOrElse(at) { k.desc } else k.desc
 }
 
-@Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 33
+@Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 26
 
 internal fun KeyboardView.sendVirtualEvent(index: Int, type: Int) {
     val k = keys.getOrNull(index) ?: return
@@ -75,7 +75,7 @@ internal fun KeyboardView.sendVirtualEvent(index: Int, type: Int) {
 internal fun KeyboardView.buildNodeProvider(): AccessibilityNodeProvider = object : AccessibilityNodeProvider() {
     private val tmp = IntArray(2)
 
-    @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 33
+    @Suppress("DEPRECATION") // nahrada obtain() existuje az od API 30, minSdk je 26
     override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? {
         if (virtualViewId == HOST_VIEW_ID) {
             val info = AccessibilityNodeInfo.obtain(this@buildNodeProvider)

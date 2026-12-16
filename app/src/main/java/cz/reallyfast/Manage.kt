@@ -77,8 +77,8 @@ class DictionaryActivity : SubScreen() {
     private var adding = false
 
     /**
-     * Pismena tlacitka Pridat po pridani slova odletí kazde jinam (nahoru na okraj, dolu za obrazovku, doprava) a pak se tlacitko vrati.
-     * Pismena letí v preklopne vrstve okna, aby je nic neorezavalo. Smery se opakuji podle poradi pismene.
+     * Pismena tlacitka Pridat po pridani slova odleti kazde jinam (nahoru na okraj, dolu za obrazovku, doprava) a pak se tlacitko vrati.
+     * Pismena leti v preklopne vrstve okna, aby je nic neorezavalo. Smery se opakuji podle poradi pismene.
      */
     private fun playAddedAnimation(add: android.widget.TextView) {
         if (adding) return

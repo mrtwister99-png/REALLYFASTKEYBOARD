@@ -133,7 +133,8 @@ object RustBridge {
         loaded = try {
             if (hostLibPath != null) System.load(hostLibPath) else System.loadLibrary("keyboard_core")
             true
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            logFail("jadro: nacteni", e)
             false
         }
         return loaded
@@ -146,7 +147,8 @@ object RustBridge {
         return try {
             nativeCall(op, a?.toByteArray(Charsets.UTF_8), b?.toByteArray(Charsets.UTF_8), num)
                 ?.toString(Charsets.UTF_8) ?: ""
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            logFail("jadro: volani", e)
             ""
         }
     }

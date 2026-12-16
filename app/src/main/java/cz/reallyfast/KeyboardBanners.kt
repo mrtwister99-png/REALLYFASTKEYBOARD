@@ -142,7 +142,7 @@ internal fun KeyboardView.drawCopiedNotice(canvas: Canvas, now: Long): Boolean {
     return true
 }
 
-/** Zkopirovana citliva informace: ve mezerniku proběhne hlaska se zamkem a po stranach zazari oranzova. */
+/** Zkopirovana citliva informace: ve mezerniku probehne hlaska se zamkem a po stranach zazari oranzova. */
 fun KeyboardView.showSensitiveNotice() {
     sensitiveText = context.getString(R.string.clip_sensitive_notice)
     sensitiveStart = SystemClock.uptimeMillis()

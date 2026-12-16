@@ -98,7 +98,7 @@ internal fun AppearanceActivity.spotFor(key: String) {
         "custom_background", "background_color2" -> kv.spotBackground()
         // Vyska klaves: blikaji jen svisle strany klaves.
         "key_height_dp" -> kv.spotKeys(mode = SPOT_SIDES) { true }
-        // Sirka kláves: blikaji vodorovne strany; zaobleni: jen rohy; mezery: prazdna mista.
+        // Sirka klaves: blikaji vodorovne strany; zaobleni: jen rohy; mezery: prazdna mista.
         "key_width_dp" -> kv.spotKeys(mode = SPOT_SIDES_X) { true }
         "key_radius_dp" -> kv.spotKeys(mode = SPOT_CORNERS) { true }
         "key_gap_dp" -> kv.spotGaps()

@@ -6,7 +6,7 @@ import android.media.SoundPool
 import kotlin.random.Random
 
 /**
- * Zvuk kláves 2: kratka kliknuti ze vlastni nahravky (res/raw/key2_*.wav). Pri kazdem stisku se vybere jine,
+ * Zvuk klaves 2: kratka kliknuti ze vlastni nahravky (res/raw/key2_*.wav). Pri kazdem stisku se vybere jine,
  * mezernik, Enter a mazani berou nejsilnejsi z nich. SoundPool drzi vzorky v pameti, takze prehrani je bez zpozdeni.
  */
 class KeyClicks(context: Context) {

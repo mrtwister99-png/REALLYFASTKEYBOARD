@@ -81,7 +81,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     // Druha barva klaves (i duha) vyplni pismena a mezernik i bez prvni barvy klaves.
     curFill = keyFill || digitOwn || secondKeyFill(k) || k.kind == KIND_ENTER
     gradKey = curFill && shader != null && !accentKey && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
-    // Rez: klavesa se rozpuli, pulky odletí a po prodleve se klavesa narodi znovu (cutS = meritko klavesy).
+    // Rez: klavesa se rozpuli, pulky odleti a po prodleve se klavesa narodi znovu (cutS = meritko klavesy).
     var cutT = -1L
     var cutS = 1f
     if (k.cutAt != 0L) {

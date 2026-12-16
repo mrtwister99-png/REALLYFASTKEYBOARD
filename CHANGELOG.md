@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.228 – 2026-12-16
+
+- Opravená anglická ukázka tvarů v liště a drobnosti v angličtině; chyby při zálohování a volání jádra se zapisují do systémového logu (jen druh chyby, bez textu).
+
 ## 1.227 – 2026-12-16
 
 - Úklid kódu beze změny chování: panely schránky, povelů a emoji mají společný základ, efekty po klepnutí a konstanty klávesnice vlastní soubory a jádro je rozdělené na menší moduly.

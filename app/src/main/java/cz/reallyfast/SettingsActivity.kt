@@ -52,7 +52,7 @@ class SettingsActivity : SettingsScreen() {
     /** Uzivatel uz do zkusebniho pole psal (blikani pole se pak uz nevraci). */
     private var typedOnce = false
     private var hintAnim: ObjectAnimator? = null
-    /** Tlacitko, jehoz obrys prave bliká (krok nastaveni, ktery zbyva), a jeho animace. */
+    /** Tlacitko, jehoz obrys prave blika (krok nastaveni, ktery zbyva), a jeho animace. */
     private var blinkTarget: View? = null
     private var blinkAnim: ObjectAnimator? = null
     private var enableMark: StepMark? = null
@@ -522,12 +522,12 @@ class SettingsActivity : SettingsScreen() {
         enableMark?.setDone(enabled || active, markReady)
         selectMark?.setDone(active, markReady)
         markReady = true
-        // Zbyvajici krok nastaveni bliká obrysem: 1. povolit klavesnici v systemu, 2. vybrat ji; kdyz je vse hotove, zhasne.
+        // Zbyvajici krok nastaveni blika obrysem: 1. povolit klavesnici v systemu, 2. vybrat ji; kdyz je vse hotove, zhasne.
         blinkOutline(if (active) (if (typedOnce) null else testField) else if (enabled) selectButton else enableButton)
         maybeIntro(active)
     }
 
-    /** Obrys `target` bliká (plynule pulzuje); null = nic nebliká. Pri vypnutych animacich obrys jen svítí. */
+    /** Obrys `target` blika (plynule pulzuje); null = nic neblika. Pri vypnutych animacich obrys jen sviti. */
     private fun blinkOutline(target: View?) {
         if (blinkTarget === target && (target == null || blinkAnim != null || !RustBridge.settings.animations)) return
         stopBlink()

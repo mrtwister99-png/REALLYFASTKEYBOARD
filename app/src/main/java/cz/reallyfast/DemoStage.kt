@@ -726,7 +726,7 @@ internal class DemoStageView(
         tap2At = at
     }
 
-    /** Klavesa se krátce stiskne; `hold` = zustane drzena (uvolni se `release`). */
+    /** Klavesa se kratce stiskne; `hold` = zustane drzena (uvolni se `release`). */
     fun pressKey(k: KeyboardView.Key?, hold: Boolean = false) {
         keyboard.press(k, true)
         if (hold) holdDot(true) else main.postDelayed({ keyboard.press(k, false) }, KEY_MS)

@@ -84,7 +84,7 @@ class RingFx : ShaderFx(SRC) {
 }
 
 /**
- * Rozprsknuti cary: po konci tahu se z 32 bodu podel cary rozletí jiskry (kazda ma nahodny smer, rychlost, zpozdeni a velikost).
+ * Rozprsknuti cary: po konci tahu se z 32 bodu podel cary rozleti jiskry (kazda ma nahodny smer, rychlost, zpozdeni a velikost).
  * Body `pts` jsou v souradnicich plochy (32 dvojic x, y). Jiskry se kresli jako obycejne kruhy: shader pres celou plochu tahu
  * stal 32 pruchodu na kazdy pixel a byl nejdrazsi cast swipu. Bez alokace.
  */

@@ -94,7 +94,8 @@ class BackupActivity : SubScreen() {
                     }
                 }
             }
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            logFail("zaloha: soubor", e)
             val msg = if (requestCode == REQ_IMPORT) R.string.backup_restore_failed else R.string.backup_export_failed
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -116,7 +117,8 @@ class BackupActivity : SubScreen() {
                 .setMessage(if (pendingSealed) R.string.backup_done_sealed else R.string.backup_done_plain)
                 .setPositiveButton(R.string.notice_ok, null)
                 .show()
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            logFail("zaloha: zapis", e)
             Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
         }
     }
@@ -180,7 +182,8 @@ class BackupActivity : SubScreen() {
         Thread {
             val result = try {
                 work()
-            } catch (_: Throwable) {
+            } catch (e: Throwable) {
+                logFail("zaloha: na pozadi", e)
                 null
             }
             runOnUiThread {
@@ -577,7 +580,8 @@ class BackupActivity : SubScreen() {
                 val saved = try {
                     snapshotFile().writeText(fullBackup())
                     true
-                } catch (_: Throwable) {
+                } catch (e: Throwable) {
+                    logFail("zaloha: snimek pred obnovou", e)
                     false
                 }
                 // Bez snimku by import nesel vratit.

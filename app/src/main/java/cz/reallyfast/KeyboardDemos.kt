@@ -149,7 +149,7 @@ fun KeyboardView.spotDivider(ms: Long = SPOT_MS) {
     invalidate()
 }
 
-/** Zablikne jen stinem kláves (zvetsi se a zabarvi). */
+/** Zablikne jen stinem klaves (zvetsi se a zabarvi). */
 fun KeyboardView.spotShadow(ms: Long = SPOT_MS) {
     spotMode = SPOT_SHADOW
     spotPick = null

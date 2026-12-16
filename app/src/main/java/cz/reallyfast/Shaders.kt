@@ -33,7 +33,7 @@ internal fun RuntimeShader.setRgb(name: String, c: Int) {
 
 /**
  * Neon: mekka zare kolem klavesy (vzdalenost od zaobleneho obdelniku), uprostred bile jadro, ven barva efektu.
- * `a` (0..1) je sila zare, ktera po klepnuti doznivá.
+ * `a` (0..1) je sila zare, ktera po klepnuti dozniva.
  */
 @TargetApi(Build.VERSION_CODES.TIRAMISU)
 class GlowFx : ShaderFx(SRC) {

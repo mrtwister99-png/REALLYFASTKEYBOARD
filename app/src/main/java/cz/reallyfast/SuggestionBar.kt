@@ -570,7 +570,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         calc = result
     }
 
-    /** Cela otazka k chytre akci (pro odečitače obrazovky). */
+    /** Cela otazka k chytre akci (pro odecitace obrazovky). */
     private fun clipQuestion(text: String): String = context.getString(when (ClipOffer.kind(text)) {
         ClipOffer.Kind.PHONE -> R.string.clip_q_phone
         ClipOffer.Kind.LINK -> R.string.clip_q_link

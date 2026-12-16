@@ -48,7 +48,7 @@ internal fun KeyboardView.drawIcon(canvas: Canvas, kind: Int, cx: Float, cy: Flo
     }
 }
 
-/** Znak smazani se rozctvrti a ctvrtiny odletí na 2., 5., 8. a 11. hodinu; potom se znak vrati. */
+/** Znak smazani se rozctvrti a ctvrtiny odleti na 2., 5., 8. a 11. hodinu; potom se znak vrati. */
 internal fun KeyboardView.drawBackspaceBurst(canvas: Canvas, cx: Float, cy: Float, s: Float, color: Int, dt: Long) {
     if (dt >= BURST_MS) {
         val a = ((dt - BURST_MS) / 250f).coerceIn(0f, 1f)

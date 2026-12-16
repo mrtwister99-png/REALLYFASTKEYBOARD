@@ -19,7 +19,7 @@ internal fun cutScale(t: Long): Float {
     return 1f + 2.70158f * x * x * x + 1.70158f * x * x
 }
 
-/** Dve pulky klavesy (se znakem) se rozletí do stran, padaji a miznou. Bez alokace. */
+/** Dve pulky klavesy (se znakem) se rozleti do stran, padaji a miznou. Bez alokace. */
 internal fun KeyboardView.drawCutHalves(canvas: Canvas, k: Key, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, q: Float, color: Int, fg: Int, outline: Int, upper: Boolean) {
     val ease = q * q
     val reach = hw * 0.9f * q
