@@ -21,8 +21,8 @@ internal fun AppearanceActivity.buildFastLevel(box: LinearLayout) {
     switchRow(s, R.string.key_shadow, "key_shadow", hintRes = R.string.key_shadow_hint,
         blockedMessage = { if (RustBridge.settings.json.optString("outline_color").isEmpty()) R.string.key_shadow_needs_outline else 0 })
     switchRow(s, R.string.special_outline, "special_outline", hintRes = R.string.special_outline_hint)
-    val places = listOf("left", "right", "hidden")
-    val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right), getString(R.string.key_place_hidden))
+    val places = listOf("left", "right")
+    val placeLabels = listOf(getString(R.string.key_place_left), getString(R.string.key_place_right))
     choiceRow(s, R.string.macro_key_label, "macro_key", places, placeLabels)
     hintText(s, getString(R.string.bottom_row_hint))
     fontRow(s, R.string.key_font_label)

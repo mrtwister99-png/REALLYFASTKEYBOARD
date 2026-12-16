@@ -52,12 +52,15 @@ class SpaceSelectTest {
 
     @Test
     fun vertical_movement_selects_by_lines() {
-        assertTrue(selectVertical(0.1f, 0.4f, false))
-        assertTrue(selectVertical(0f, -0.4f, false))
-        assertFalse(selectVertical(1f, 0.4f, false))
-        assertFalse(selectVertical(0f, 0.1f, true))
-        assertTrue(selectVertical(0.3f, 0.25f, true))
-        assertFalse(selectVertical(2f, 0.4f, true))
+        assertEquals(AXIS_LINES, selectAxes(0.1f, 0.4f, 0))
+        assertEquals(AXIS_LINES, selectAxes(0f, -0.4f, 0))
+        assertEquals(AXIS_SIDE, selectAxes(1f, 0.4f, 0))
+        assertEquals(0, selectAxes(0.3f, 0.2f, 0))
+        // Druha osa se prida az pri zretelnem vyjeti a pak uz zustane.
+        assertEquals(AXIS_SIDE, selectAxes(2f, -0.5f, AXIS_SIDE))
+        assertEquals(AXIS_SIDE or AXIS_LINES, selectAxes(2f, -0.8f, AXIS_SIDE))
+        assertEquals(AXIS_SIDE or AXIS_LINES, selectAxes(1.3f, -1f, AXIS_LINES))
+        assertEquals(AXIS_SIDE or AXIS_LINES, selectAxes(0f, 0f, AXIS_SIDE or AXIS_LINES))
         assertEquals(1, lineDirection(0.4f, 0))
         assertEquals(-1, lineDirection(-0.4f, 0))
         assertEquals(1, lineDirection(0.25f, 1))

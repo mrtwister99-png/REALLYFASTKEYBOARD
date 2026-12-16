@@ -15,8 +15,8 @@ android {
         applicationId = "cz.reallyfast"
         minSdk = 26
         targetSdk = 36
-        versionCode = 252
-        versionName = "1.221"
+        versionCode = 253
+        versionName = "1.222"
         ndk {
             // 64bit (arm64-v8a) i starsi 32bit telefony (armeabi-v7a); emulator x86_64 se nepodporuje.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")

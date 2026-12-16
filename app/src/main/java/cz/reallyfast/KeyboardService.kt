@@ -140,6 +140,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal val eraserTick = Runnable { tickEraser() }
     internal var selecting: SpaceSelecting? = null
     internal val selectTick = Runnable { tickSpaceSelect() }
+    internal val selectLineTick = Runnable { tickSpaceSelectLine() }
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { captureClipboard() }
     internal var vibrator: Vibrator? = null
     private var audio: AudioManager? = null

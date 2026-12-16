@@ -1,7 +1,7 @@
 package cz.reallyfast
 
 // Oznacovani textu podrzenim mezerniku: logika bez Androidu (testuje se na JVM).
-// Do stran po slovech, nahoru a dolu po radcich.
+// Do stran po slovech, nahoru a dolu po radcich; oba smery jdou spojit a oznacovat sikmo.
 
 /** Vychyleni prstu od mista drzeni (v sirkach klavesy), od ktereho se oznacuje, a pod kterym se zase zastavi. */
 internal const val SELECT_START = 0.6f
@@ -26,15 +26,39 @@ private const val LINE_FULL = 1f
 private const val LINE_SLOW_MS = 480L
 private const val LINE_FAST_MS = 140L
 
+/** Osy tahu po mezerniku (bity): do stran a po radcich. */
+internal const val AXIS_SIDE = 1
+internal const val AXIS_LINES = 2
+
 /**
- * Jede prst po radcich (nahoru / dolu), nebo po slovech (do stran)? `x` je v sirkach klavesy, `y` ve vyskach rady,
- * `current` je dosavadni stav; prepnuti chce zretelnou prevahu druheho smeru.
+ * Vychyleni, od ktereho se k uz beziciho smeru prida druhy (vetsi nez prah pro zacatek, at drobne ujeti prstu nic
+ * nespusti). Do stran v sirkach klavesy, po radcich ve vyskach rady; dolu je pod mezernikem malo mista, proto mene.
  */
-internal fun selectVertical(x: Float, y: Float, current: Boolean): Boolean {
+internal const val SIDE_JOIN = 1.2f
+internal const val LINE_JOIN_UP = 0.7f
+internal const val LINE_JOIN_DOWN = 0.45f
+
+/** Prida k bezicim osam `axes` tu, do ktere prst zretelne vyjel. Jednou pridana osa plati do pusteni. */
+internal fun joinAxes(x: Float, y: Float, axes: Int): Int {
+    var out = axes
+    if (kotlin.math.abs(x) >= SIDE_JOIN) out = out or AXIS_SIDE
+    if (y <= -LINE_JOIN_UP || y >= LINE_JOIN_DOWN) out = out or AXIS_LINES
+    return out
+}
+
+/**
+ * Osy oznacovani: prvni se urci podle prevazujiciho smeru, druha se muze kdykoli pridat (pak se jede sikmo).
+ * `x` je v sirkach klavesy, `y` ve vyskach rady; 0 = prst je jeste u mista drzeni.
+ */
+internal fun selectAxes(x: Float, y: Float, axes: Int): Int {
+    if (axes != 0) return joinAxes(x, y, axes)
     val nx = kotlin.math.abs(x) / SELECT_START
     val ny = kotlin.math.abs(y) / LINE_START
-    if (current) return kotlin.math.abs(y) >= LINE_STOP && !(nx >= 1f && nx > ny * 1.25f)
-    return ny >= 1f && ny > nx * 1.25f
+    return when {
+        ny >= 1f && ny > nx * 1.25f -> joinAxes(x, y, AXIS_LINES)
+        nx >= 1f -> joinAxes(x, y, AXIS_SIDE)
+        else -> 0
+    }
 }
 
 /** Smer po radcich (-1 nahoru, 0, 1 dolu). */

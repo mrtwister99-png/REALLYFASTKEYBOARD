@@ -265,8 +265,7 @@
     <string name="macro_key_label">Macro key + emoji</string>
     <string name="key_place_left">Left</string>
     <string name="key_place_right">Right of space</string>
-    <string name="key_place_hidden">Hide</string>
-    <string name="bottom_row_hint">Hold the macro button to open emoji. If you hide it, the space bar gets longer, macros live in settings and emoji cannot be opened.</string>
+    <string name="bottom_row_hint">Hold the macro button to open emoji.</string>
     <string name="clipboard_clear_confirm">Really delete the whole clipboard history?</string>
     <string name="fix_word_hint">Fix the word</string>
     <string name="word_corrected">Fixed: %1$s</string>
@@ -484,7 +483,6 @@
     <string name="macro_help_s4">6. Confirm with Save.</string>
     <string name="macro_help_use">Now use it: type your command anywhere and press space…</string>
     <string name="macro_help_done">…and the command turned into the saved text. It works like this in every app.</string>
-    <string name="macro_help_label_msg">Message</string>
     <string name="macro_help_chat">Hi, please send it to my e-mail. My e-mail is: </string>
     <string name="macro_help_replay">Replay</string>
     <string name="macro_help_close">Close</string>
@@ -979,7 +977,6 @@
     <string name="voice2_cap_mode">Switch to Cz→En at the top.</string>
     <string name="voice2_cap_done">Czech speech, English text.</string>
     <string name="voice2_listening">Listening…</string>
-    <string name="voice2_speaking">SPEAKING</string>
     <string name="macro_help_s_key">4. Optionally pick a key: holding it inserts the macro.</string>
     <string name="macro_help_s_face">5. Pick a picture for the macro.</string>
     <string name="typing_name_5">V. Pasting</string>

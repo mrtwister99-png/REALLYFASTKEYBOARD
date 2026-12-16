@@ -112,7 +112,7 @@ Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod n�
 takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
 
 - Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (Default, Amber, Paper, Black&white, Easy, Night, We cute, Go for it!, No way!), výška kláves, řada čísel, velikost znaků, barva kláves, pozadí a akcentu.
-- **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo, vpravo, skryté) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů. Autory písem najdeš v *O aplikaci*.
+- **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo nebo vpravo) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů. Autory písem najdeš v *O aplikaci*.
 - **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic; III poloha znaku, poloha nápovědy a posun řad.
 - **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
 - **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy (u efektů Barvy a Řez se neukazuje), znaku a obrysu. *Efekt při klepnutí* otevře okno s ukázkou nahoře (řada kláves TOMOVNICE) a seznamem efektů pod ní.
@@ -187,7 +187,7 @@ Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se míst
 
 Ukázku najdeš v *Nastavení → Swipe → ? → Ukázka V*.
 
-Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích, dokud prst
+Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích, dokud prst Směry se dají spojit: táhneš-li do strany a pak vyjedeš nahoru nebo dolů (nebo naopak), jede se oběma najednou, a totéž platí pro posun kurzoru.
 držíš. Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
 výběr nejdřív zmenší. Puštěním prstu výběr zůstane. Podržení a puštění bez tahu nedělá nic, rychlý tah bez podržení dál hýbe kurzorem.
 V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znacích. Vypíná se volbou posunu kurzoru mezerníkem v nastavení Psaní.

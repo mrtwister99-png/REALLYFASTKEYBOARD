@@ -391,12 +391,14 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
         T_SPACE -> if (hypot(dx, dy) > slop || spaceAxis != 0) {
             moved = true
             handler.removeCallbacks(longPress)
-            // Smer se urci jednou, pri prvnim vyjeti z kruhu.
-            if (spaceAxis == 0) spaceAxis = if (abs(dy) > abs(dx) * 1.2f) 2 else 1
-            if (spaceAxis == 2) {
-                moveCursorLines(dy / rowH)
-                return
-            }
+            // Prvni smer se urci pri vyjeti z kruhu; druhy se prida, jakmile do nej prst zretelne vyjede.
+            if (spaceAxis == 0) spaceAxis = if (abs(dy) > abs(dx) * 1.2f) AXIS_LINES else AXIS_SIDE
+            val joined = joinAxes(dx / unitW, dy / rowH, spaceAxis)
+            // Do stran se pocita az od mista, kde se osa pridala, aby kurzor neposkocil.
+            if (joined and AXIS_SIDE != 0 && spaceAxis and AXIS_SIDE == 0) consumedDx = dx
+            spaceAxis = joined
+            if (spaceAxis and AXIS_LINES != 0) moveCursorLines(dy / rowH)
+            if (spaceAxis and AXIS_SIDE == 0) return
             // Pomaly tah = posun po znacich; rychly svih (do 220 ms) se vyhodnoti az po zvednuti.
             val step = 0.4f * unitW
             if (RustBridge.settings.gestureSpaceCursor && e.eventTime - downTime > 220 && abs(dx - consumedDx) >= step) {

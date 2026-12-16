@@ -541,8 +541,11 @@ fn hint_look_and_tap_effect() {
 fn bottom_keys_validation() {
     let s = Settings::default();
     assert_eq!(s.macro_key, "right");
+    let s = Settings::from_json(r#"{"macro_key":"left"}"#).unwrap();
+    assert_eq!(s.macro_key, "left");
+    // skryt uz nejde: starsi ulozena hodnota se vrati na vychozi
     let s = Settings::from_json(r#"{"macro_key":"hidden"}"#).unwrap();
-    assert_eq!(s.macro_key, "hidden");
+    assert_eq!(s.macro_key, "right");
     let s = Settings::from_json(r#"{"macro_key":""}"#).unwrap();
     assert_eq!(s.macro_key, "right");
     // emoji_key uz neexistuje (emoji se otevira podrzenim tlacitka maker), stary klic se ignoruje

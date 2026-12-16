@@ -13,7 +13,7 @@ pub const SETTINGS_VERSION: u32 = 5;
 pub const DEFAULT_ACCENT: &str = "#0080FF";
 pub const LANGUAGES: [&str; 3] = ["cs", "en", "cs+en"];
 pub const LAYOUTS: [&str; 2] = ["qwertz", "qwerty"];
-pub const KEY_PLACES: [&str; 3] = ["left", "right", "hidden"];
+pub const KEY_PLACES: [&str; 2] = ["left", "right"];
 pub const THEMES: [&str; 4] = ["dark", "light", "oled_black", "custom"];
 pub const GLOW_STYLES: [&str; 5] = ["neon", "paint", "ghost", "flip", "pixel"];
 pub const TAP_EFFECTS: [&str; 8] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma"];
@@ -292,7 +292,7 @@ pub struct Settings {
     pub swap_shift_delete: bool,
     /// Velikost znaku na klavesach v procentech (100 = vychozi).
     pub key_text_percent: u32,
-    /// Tlacitko maker ve spodni rade: "left", "right" (vychozi, vedle mezerniku) nebo "hidden"; emoji se otevira jeho podrzenim.
+    /// Tlacitko maker ve spodni rade: "left" nebo "right" (vychozi, vedle mezerniku); emoji se otevira jeho podrzenim.
     pub macro_key: String,
     // --- gesta (kazde lze vypnout) ---
     pub gesture_delete_word: bool,

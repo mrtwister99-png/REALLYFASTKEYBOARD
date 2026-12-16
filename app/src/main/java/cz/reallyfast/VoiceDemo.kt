@@ -1,10 +1,5 @@
 package cz.reallyfast
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
@@ -119,58 +114,11 @@ private const val SPOKEN = "M\u00e1m r\u00e1d svoji babi\u010dku. \u010casto va\
 private const val TRANSLATED = "I like my grandma. She often cooks and also watches a lot on TV."
 private const val TYPE_MS = 22L
 
-/** Pruh prubehu s napisem uprostred (ukazka diktovani). */
-@SuppressLint("ViewConstructor")
-private class VoiceProgressView(context: Context, private val colors: MacroTutorialColors) : View(context) {
-    private val d = resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-    private val rect = RectF()
-    private var label = ""
-    private var part = 0f
-
-    fun set(text: String, value: Float) {
-        label = text
-        part = value.coerceIn(0f, 1f)
-        invalidate()
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        if (label.isEmpty()) return
-        val r = height / 2f
-        rect.set(0f, 0f, width.toFloat(), height.toFloat())
-        paint.color = colors.field
-        canvas.drawRoundRect(rect, r, r, paint)
-        if (part > 0f) {
-            rect.right = width * part
-            paint.color = (colors.accent and 0x00FFFFFF) or (0x80 shl 24)
-            canvas.drawRoundRect(rect, r, r, paint)
-        }
-        paint.color = colors.text
-        paint.textSize = 13f * d
-        canvas.drawText(label, width / 2f, r - (paint.ascent() + paint.descent()) / 2f, paint)
-    }
-}
-
 /** II.: podrzet Enter, prepnout na Cz\u2192En, mluvit cesky, po prepisu je text anglicky. */
-private fun VoiceActivity.buildTranslate(s: DemoStageView, colors: MacroTutorialColors) {
+private fun VoiceActivity.buildTranslate(s: DemoStageView) {
     val kv = s.keyboard
-    val column = LinearLayout(this)
-    column.orientation = LinearLayout.VERTICAL
-    column.setPadding(dp(8f), dp(8f), dp(8f), dp(4f))
-    val result = label("", 15f)
-    result.background = rounded(colors.field, dp(10f).toFloat())
-    result.setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-    column.addView(result, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-    val say = label("", 13f, dim)
-    say.gravity = Gravity.CENTER
-    say.maxLines = 3
-    column.addView(say, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56f)))
-    val progress = VoiceProgressView(this, colors)
-    column.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(24f)))
-    s.usePanel(column, keepBar = true)
-
     val enter = s.keyOfKind(KeyboardView.KIND_ENTER)
-    s.at(0L) { say.text = getString(R.string.voice2_cap_enter) }
+    s.at(0L) { s.caption.text = getString(R.string.voice2_cap_enter) }
     s.at(400L) { s.posOf(enter)?.let { s.moveDot(it, 400L, 900L) } }
     s.at(1500L) { s.pressKey(enter, hold = true) }
     s.at(2300L) {
@@ -181,7 +129,7 @@ private fun VoiceActivity.buildTranslate(s: DemoStageView, colors: MacroTutorial
         kv.dictating = true
     }
     s.at(3000L) {
-        say.text = getString(R.string.voice2_cap_mode)
+        s.caption.text = getString(R.string.voice2_cap_mode)
         s.moveDot(s.keyboardPos(kv.width / 2f, 32f * resources.displayMetrics.density), 3200L, 900L)
     }
     s.at(4500L) {
@@ -189,22 +137,19 @@ private fun VoiceActivity.buildTranslate(s: DemoStageView, colors: MacroTutorial
         kv.voiceModeLabel = getString(R.string.voice_mode_cs_en)
     }
     val speak = 5600L
-    s.at(speak) { say.text = "\u201e$SPOKEN\u201c" }
+    s.at(speak) { s.caption.text = "\u201e$SPOKEN\u201c" }
     for (i in 0..50) s.at(speak + i * 60L) {
-        progress.set(getString(R.string.voice2_speaking), i / 50f)
         kv.voiceLevel = if (i == 50) 0f else 0.25f + 0.6f * kotlin.math.abs(kotlin.math.sin(i * 0.9f))
     }
     s.at(speak + 3200L) {
         kv.voiceLabel = getString(R.string.voice_processing)
         s.bar.setStatus(getString(R.string.voice_processing))
-        progress.set(getString(R.string.voice_processing), 0f)
     }
     s.at(speak + 5200L) {
         kv.dictating = false
         s.bar.setSuggestions(listOf("", "", ""))
-        progress.set("", 0f)
-        result.text = TRANSLATED
-        say.text = getString(R.string.voice2_cap_done)
+        s.field.text = TRANSLATED
+        s.caption.text = getString(R.string.voice2_cap_done)
     }
     s.endAt = speak + 8200L
 }
@@ -221,7 +166,7 @@ internal fun VoiceActivity.showVoiceHelp() {
     column.addView(words, rowParams())
     val demo = ScreenDemoView(this, accent, text, 340) { buildSetup(it, colors) }
     column.addView(demo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-    val translate = DemoStageView(this, colors, listOf(getString(R.string.voice2_intro)), { "" }) { s, _ -> buildTranslate(s, colors) }
+    val translate = DemoStageView(this, colors, listOf(getString(R.string.voice2_intro)), { "" }) { s, _ -> buildTranslate(s) }
     translate.outro = getString(R.string.voice2_done)
     column.addView(translate, rowParams())
     val titles = intArrayOf(R.string.voice_help_title, R.string.voice2_title)

@@ -1388,7 +1388,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var longPressFired = false
     internal var cursorMoved = false
     internal var consumedDx = 0f
-    /** Smer tahu po mezerniku (0 jeste neurceny, 1 do stran, 2 svisle) a prave probihajici posun po radcich. */
+    /** Osy tahu po mezerniku (0 jeste zadna, bity AXIS_SIDE a AXIS_LINES) a prave probihajici posun po radcich. */
     internal var spaceAxis = 0
     internal var lineDir = 0
     internal var lineY = 0f

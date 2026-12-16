@@ -454,15 +454,6 @@ class AppearanceActivity : SettingsScreen() {
         demoFor(key)
     }
 
-    override fun onSettingWillUpdate(key: String, value: Any) {
-        // Zmizi-li kvuli zmene klavesy (rada cislic, tlacitko), zablikne jejich misto jeste pred zapisem.
-        val removed = key == "macro_key" && value == "hidden"
-        if (removed) {
-            spotFor(key)
-            spotDone = key
-        }
-    }
-
     /** Klic nastaveni, jehoz vyber barvy je prave otevreny (prazdny = zadny). */
     internal var pickerKey = ""
 

@@ -48,7 +48,8 @@ internal class DemoWindow(
             tab
         }
         if (rows.size > 1) while (rows.last().childCount < TABS_IN_ROW) {
-            rows.last().addView(View(screen), LinearLayout.LayoutParams(0, 0, 1f).also { it.leftMargin = screen.dp(6f) })
+            // Vyska mezery musi byt MATCH_PARENT: s pevnou nulou by cely radek vysel s vyskou 0.
+            rows.last().addView(View(screen), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).also { it.leftMargin = screen.dp(6f) })
         }
         for (row in rows) column.addView(row, screen.rowParams().also { it.bottomMargin = screen.dp(8f) })
         column.addView(content, screen.rowParams())

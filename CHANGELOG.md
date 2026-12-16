@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.222 – 2026-12-16
+
+- Druhá řada karet v ukázkách je vidět, tlačítko maker nejde skrýt, ukázka použití makra běží na klávesnici v ukázce překladu je vidět přepsaný text a tah po mezerníku už nezamyká směr, takže kurzor i označování jdou vést šikmo.
+
 ## 1.221 – 2026-12-16
 
 - Duha má 16 barev, stín pod klávesami se zapíná k obrysu (ne k barvě kláves), zkopírování v ghost modu blikne zeleně a řekne, že se nic neukládá, v Psaní přibyla ukázka Ghost mode a vějíř ve Swipe je nově VI. ukázka.

@@ -265,8 +265,7 @@
     <string name="macro_key_label">Tlačítko maker + smajlíci</string>
     <string name="key_place_left">Vlevo</string>
     <string name="key_place_right">Vpravo od mezerníku</string>
-    <string name="key_place_hidden">Skrýt</string>
-    <string name="bottom_row_hint">Podržením tlačítka maker se otevřou emoji. Když tlačítko skryješ, mezerník se prodlouží, makra najdeš v nastavení a emoji nepůjdou otevřít.</string>
+    <string name="bottom_row_hint">Podržením tlačítka maker se otevřou emoji.</string>
     <string name="clipboard_clear_confirm">Opravdu smazat celou historii schránky?</string>
     <string name="fix_word_hint">Oprav slovo</string>
     <string name="word_corrected">Opraveno: %1$s</string>
@@ -484,7 +483,6 @@
     <string name="macro_help_s4">6. Potvrď tlačítkem Uložit.</string>
     <string name="macro_help_use">Teď ho použij: kdekoli napiš svůj příkaz a dej mezeru…</string>
     <string name="macro_help_done">…a příkaz se změnil na uložený text. Takhle to funguje ve všech aplikacích.</string>
-    <string name="macro_help_label_msg">Zpráva</string>
     <string name="macro_help_chat">Čau, pošli mi to prosím tě na mail. Můj mail je: </string>
     <string name="macro_help_replay">Znovu</string>
     <string name="macro_help_close">Zavřít</string>
@@ -981,7 +979,6 @@
     <string name="voice2_cap_mode">Nahoře přepni na Cz→En.</string>
     <string name="voice2_cap_done">Česká řeč, anglický text.</string>
     <string name="voice2_listening">Poslouchám…</string>
-    <string name="voice2_speaking">MLUVÍTE</string>
     <string name="macro_help_s_key">4. Chceš-li, vyber klávesu, jejímž podržením se makro vloží.</string>
     <string name="macro_help_s_face">5. Vyber obrázek makra.</string>
     <string name="typing_name_5">V. Vkládání</string>

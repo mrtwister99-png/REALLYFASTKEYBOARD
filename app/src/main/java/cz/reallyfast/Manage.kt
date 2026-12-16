@@ -333,11 +333,7 @@ class MacrosActivity : SubScreen() {
     }
 
     private fun showHelp() {
-        val texts = MacroTutorialTexts(
-            getString(R.string.macro_help_intro), getString(R.string.macro_help_use), getString(R.string.macro_help_done),
-            getString(R.string.macro_help_label_msg), getString(R.string.macro_help_chat), getString(R.string.macro_help_cmd_hint),
-        )
-        val view = MacroTutorialView(this, texts, MacroTutorialColors(bg, card, field, text, dim, accent))
+        val view = MacroTutorialView(this, getString(R.string.macro_help_intro), MacroTutorialColors(bg, card, field, text, dim, accent))
         val holder = LinearLayout(this)
         holder.orientation = LinearLayout.VERTICAL
         holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
@@ -345,6 +341,9 @@ class MacrosActivity : SubScreen() {
         // Druha stranka je kopie skutecneho okna noveho makra.
         val form = macroFormDemo()
         holder.addView(form, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Treti stranka: pouziti makra na klavesnici.
+        val use = macroUseDemo()
+        holder.addView(use, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.macro_help_title)
             .setView(android.widget.ScrollView(this).apply { addView(holder) })
@@ -355,8 +354,9 @@ class MacrosActivity : SubScreen() {
         val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
         val blink = TutorialBlink(next, accent)
         var current = 0
-        view.onFinished = { if (current != 1) blink.start() }
+        view.onFinished = { if (current == 0) blink.start() }
         form.onFinished = { if (current == 1) blink.start() }
+        use.onFinished = { if (current == 2) blink.start() }
         dialog.setOnDismissListener {
             blink.stop()
             form.stop()
@@ -364,14 +364,12 @@ class MacrosActivity : SubScreen() {
         fun show(page: Int) {
             blink.stop()
             current = page
-            view.visibility = if (page == 1) android.view.View.GONE else android.view.View.VISIBLE
+            view.visibility = if (page == 0) android.view.View.VISIBLE else android.view.View.GONE
+            use.visibility = if (page == 2) android.view.View.VISIBLE else android.view.View.GONE
+            use.page = if (page == 2) 1 else 0
             form.visibility = if (page == 1) android.view.View.VISIBLE else android.view.View.GONE
-            if (page == 1) {
-                form.restart()
-            } else {
-                form.stop()
-                view.page = page
-            }
+            if (page == 1) form.restart() else form.stop()
+            if (page == 0) view.restart()
             dialog.setTitle(getString(R.string.macro_help_title) + " " + (page + 1) + "/" + MacroTutorialView.PAGES)
             next.setText(if (page < MacroTutorialView.PAGES - 1) R.string.macro_help_next else R.string.macro_help_finish)
         }
@@ -382,7 +380,11 @@ class MacrosActivity : SubScreen() {
         }
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
             blink.stop()
-            if (current == 1) form.restart() else view.restart()
+            when (current) {
+                0 -> view.restart()
+                1 -> form.restart()
+                else -> use.restart()
+            }
         }
     }
 
