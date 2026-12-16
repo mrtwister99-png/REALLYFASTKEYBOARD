@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.226** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 277 testy Rustu
+**Stav:** verze **1.227** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 277 testy Rustu
 a 62 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -161,7 +161,7 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
   src/test/                        JVM testy (JNI most, kódy operací, sdílení, šifrování a další)
 crates/keyboard-core/              Rust jádro
   src/layout.rs  swipe.rs  dictionary.rs  predict.rs  settings.rs  gestures.rs  storage.rs
-      learning.rs  clipboard.rs  emoji.rs  charmap.rs  macros.rs  voice.rs  backup.rs  jni.rs  lib.rs
+      learning.rs  clipboard.rs  emoji.rs  charmap.rs  macros.rs  voice.rs  backup.rs  jni.rs  lib.rs  ops.rs  dispatch.rs  engine/
   src/bin/build_dict.rs            sestavení dictionary.bin z TSV
   src/bin/tune.rs                  offline ladění vah swipe nad záznamem tahů
   benches/core.rs                  benchmarky

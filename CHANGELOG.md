@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.227 – 2026-12-16
+
+- Úklid kódu beze změny chování: panely schránky, povelů a emoji mají společný základ, efekty po klepnutí a konstanty klávesnice vlastní soubory a jádro je rozdělené na menší moduly.
+
 ## 1.226 – 2026-12-16
 
 - V O aplikaci je odkaz na zásady ochrany soukromí, v angličtině jsou opravené drobnosti, verze jádra sedí s verzí aplikace a dokumentace je doplněná.

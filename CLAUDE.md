@@ -20,7 +20,7 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 - **Kód, který jen uživateli „vykoukne“ nebo se odemyká zvláštním způsobem** (`Lantern`, `Tide`, `Shoal`, `Waiting`): pojmenování zůstává
   neutrální (žádná slova jako secret / unlock / hidden / troll v názvech a komentářích) a způsob odemknutí se **nikde nedokumentuje**
   (ani v README, ani v docs).
-- Mezi Rustem a Kotlinem musí sedět: kódy `OP_*` (`lib.rs` ↔ `RustBridge.kt`), `MACRO_FACES` (`settings.rs` ↔ `MacroFaces.COUNT` v `Manage.kt`),
+- Mezi Rustem a Kotlinem musí sedět: kódy `OP_*` (`ops.rs` ↔ `RustBridge.kt`), `MACRO_FACES` (`settings.rs` ↔ `MacroFaces.COUNT` v `Manage.kt`),
   poměry efektů a hodnoty výběrů (`tap_effect`, `glow_style`, `KEY_PLACES`, `THEMES`).
 
 ## Jak přidat nové nastavení (zkrácený seznam, podrobně v docs/architecture.md)

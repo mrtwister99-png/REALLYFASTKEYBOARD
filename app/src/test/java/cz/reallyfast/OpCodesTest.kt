@@ -6,7 +6,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Hlidani shody kodu operaci mezi Rustem (`lib.rs`) a Kotlinem (`RustBridge.kt`): cisla se opisuji rucne,
+ * Hlidani shody kodu operaci mezi Rustem (`ops.rs`) a Kotlinem (`RustBridge.kt`): cisla se opisuji rucne,
  * preklad by neshodu nepoznal. Cte oba zdrojove soubory, takze bezi i bez nativni knihovny.
  */
 class OpCodesTest {
@@ -23,7 +23,7 @@ class OpCodesTest {
 
     @Test
     fun kotlinAndRustAgreeOnOperationCodes() {
-        val rust = codes(find("crates/keyboard-core/src/lib.rs"), Regex("""pub const OP_([A-Z0-9_]+): i32 = (\d+);"""))
+        val rust = codes(find("crates/keyboard-core/src/ops.rs"), Regex("""pub const OP_([A-Z0-9_]+): i32 = (\d+);"""))
         val kotlin = codes(find("app/src/main/java/cz/reallyfast/RustBridge.kt"), Regex("""const val OP_([A-Z0-9_]+) = (\d+)"""))
         assertTrue("nenacetly se kody z Rustu", rust.size > 40)
         assertTrue("nenacetly se kody z Kotlinu", kotlin.size > 40)
