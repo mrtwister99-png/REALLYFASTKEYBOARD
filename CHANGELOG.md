@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.219 – 2026-12-16
+
+- Přibyly ukázky Poloha řad a Mluv česky, píše anglicky; ukázky v Hlasu mají karty a psaný úvod a tlačítka na obrazovce diktování mají obrys.
+
 ## 1.218 – 2026-12-16
 
 - Jazyk se přepíná v nabídce po podržení ?123 (ne podržením mezerníku); úprava řad umí vybrat řadu a posunout ji šipkami; u polohy znaků přibyla ukázka pod „?“; čára Kreslení jde nejvýš do lišty návrhů, záře po stranách leží pod klávesami a ukázky mají lištu jako skutečná klávesnice.

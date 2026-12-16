@@ -42,6 +42,13 @@ internal fun KeyboardView.inVoiceMode(x: Float, y: Float): Boolean {
     return x >= r.left - 6f * density && x <= r.right + 6f * density && y >= r.top - 6f * density && y <= r.bottom + 6f * density
 }
 
+/** Nastavi tah pro obrys tlacitek diktovani: barva textu, at jsou videt na svetlem i tmavem vzhledu. */
+private fun KeyboardView.voiceOutline() {
+    stroke.style = Paint.Style.STROKE
+    stroke.color = theme.text
+    stroke.strokeWidth = 1.5f * density
+}
+
 /** Prekryti behem diktovani: mikrofon v kruhu, ktery roste a zmensuje se s hlasem. */
 internal fun KeyboardView.drawVoice(canvas: Canvas): Boolean {
     if (!dictating) {
@@ -63,10 +70,14 @@ internal fun KeyboardView.drawVoice(canvas: Canvas): Boolean {
         stroke.color = Theme.blend(theme.onAccent, theme.background, 0.35f)
         stroke.strokeWidth = 2.2f * density
         drawMic(canvas, cx, cy, r * 0.42f)
+        voiceOutline()
+        canvas.drawCircle(cx, cy, r, stroke)
         val py = playCy()
         val pr = 26f * density
         fill.color = theme.accent
         canvas.drawCircle(cx, py, pr, fill)
+        voiceOutline()
+        canvas.drawCircle(cx, py, pr, stroke)
         val s = 13f * density
         path.reset()
         path.moveTo(cx - s * 0.45f, py - s * 0.8f)
@@ -96,6 +107,8 @@ internal fun KeyboardView.drawVoice(canvas: Canvas): Boolean {
         val mr = voiceModeRect()
         fill.color = theme.key
         canvas.drawRoundRect(mr, mr.height() / 2f, mr.height() / 2f, fill)
+        voiceOutline()
+        canvas.drawRoundRect(mr, mr.height() / 2f, mr.height() / 2f, stroke)
         textPaint.color = theme.text
         val ts = min(rowH * 0.3f, 14f * density * fontScale)
         textPaint.textSize = ts
@@ -106,6 +119,8 @@ internal fun KeyboardView.drawVoice(canvas: Canvas): Boolean {
     val dx = 32f * density
     fill.color = theme.key
     canvas.drawCircle(dx, by, 20f * density, fill)
+    voiceOutline()
+    canvas.drawCircle(dx, by, 20f * density, stroke)
     stroke.color = theme.text
     stroke.strokeWidth = 1.7f * density
     stroke.style = Paint.Style.STROKE
@@ -114,6 +129,8 @@ internal fun KeyboardView.drawVoice(canvas: Canvas): Boolean {
     val bx = width - 32f * density
     fill.color = theme.key
     canvas.drawCircle(bx, by, 20f * density, fill)
+    voiceOutline()
+    canvas.drawCircle(bx, by, 20f * density, stroke)
     stroke.color = theme.text
     stroke.strokeWidth = 2f * density
     val d = 7f * density
@@ -122,6 +139,8 @@ internal fun KeyboardView.drawVoice(canvas: Canvas): Boolean {
     val ar = voiceAgainRect()
     fill.color = theme.key
     canvas.drawCircle(ar.centerX(), ar.centerY(), ar.width() / 2f, fill)
+    voiceOutline()
+    canvas.drawCircle(ar.centerX(), ar.centerY(), ar.width() / 2f, stroke)
     // Odeslat: jen zelena sipka doprava (vyplneny trojuhelnik s vykrojem).
     val iconS = 15f * density
     val iconCx = ar.centerX()

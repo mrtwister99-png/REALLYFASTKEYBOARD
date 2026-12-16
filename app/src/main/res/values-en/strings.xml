@@ -952,11 +952,11 @@
     <string name="row_down">Move the row down</string>
     <string name="pos_help_cd">How to set character positions</string>
     <string name="pos_help_name_1">I. Character position</string>
-    <string name="pos_help_name_2">II. Hint position</string>
+    <string name="pos_help_name_2">II. Row position</string>
     <string name="pos_help_tab_1">Characters</string>
-    <string name="pos_help_tab_2">Hints</string>
+    <string name="pos_help_tab_2">Rows</string>
     <string name="pos_help_intro_1">Here you set the exact position of the letters. Then lock it with the padlock and fit the keyboard precisely to you.</string>
-    <string name="pos_help_intro_2">That is how we moved the characters to the bottom of the key, and moved up those that would end up below the edge so they stay visible.\n\nThe small hint characters work the same way.</string>
+    <string name="pos_help_intro_2">That is how we moved the characters to the bottom of the key, and moved up those that would end up below the edge so they stay visible.\n\nHere you can set the position of each row. You can also lock rows to be more precise.</string>
     <string name="pos_help_outro">Done. You can change both positions any time.</string>
     <string name="pos_cap_default">Characters are in their default position.</string>
     <string name="pos_cap_down">Move them all down, just above the bottom edge.</string>
@@ -964,4 +964,21 @@
     <string name="pos_cap_unlock">Unlock the comma and the period.</string>
     <string name="pos_cap_up">Now only the unlocked ones move up.</string>
     <string name="pos_cap_save">And save.</string>
+    <string name="pos_help_name_3">III. Hint position</string>
+    <string name="pos_help_tab_3">Hints</string>
+    <string name="pos_help_intro_3">The small hint characters work just like the letters.</string>
+    <string name="pos_row_pick">Tap a row to select it.</string>
+    <string name="pos_row_drag">Drag it up or down by the arrow on the left.</string>
+    <string name="pos_row_fine">Fine-tune it with the arrow buttons.</string>
+    <string name="pos_row_lock">Lock the row with the padlock.</string>
+    <string name="voice_help_tab_1">Getting started</string>
+    <string name="voice_help_tab_2">Cz→En</string>
+    <string name="voice2_title">II. Speak Czech, write English</string>
+    <string name="voice2_intro">!! NOTE: THIS IS AN EXPERIMENTAL FEATURE !!\n\nA small model on your phone translates Czech speech into English, so it may not be completely accurate. It can get a word wrong or skip part of a sentence – read the text before you send it.</string>
+    <string name="voice2_done">Done. Tap the label above the microphone to change the mode at any time.</string>
+    <string name="voice2_cap_enter">Hold Enter to start dictating.</string>
+    <string name="voice2_cap_mode">Switch to Cz→En at the top.</string>
+    <string name="voice2_cap_done">Czech speech, English text.</string>
+    <string name="voice2_listening">Listening…</string>
+    <string name="voice2_speaking">SPEAKING</string>
 </resources>

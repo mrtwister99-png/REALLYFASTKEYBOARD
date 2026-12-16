@@ -954,11 +954,11 @@
     <string name="row_down">Posunout řadu dolů</string>
     <string name="pos_help_cd">Ukázka nastavení polohy znaků</string>
     <string name="pos_help_name_1">I. Pozice znaků</string>
-    <string name="pos_help_name_2">II. Pozice nápovědy</string>
+    <string name="pos_help_name_2">II. Poloha řad</string>
     <string name="pos_help_tab_1">Znaky</string>
-    <string name="pos_help_tab_2">Nápověda</string>
+    <string name="pos_help_tab_2">Řady</string>
     <string name="pos_help_intro_1">Tady si můžeš nastavit přesnou polohu písmen. Zámečkem si pak polohu zamkneš, a tak si klávesnici přesně přizpůsobíš.</string>
-    <string name="pos_help_intro_2">Takhle jsme znaky posunuli na spodek klávesy a ty, které by byly pod spodní hranou, jsme posunuli nahoru, aby byly dobře vidět.\n\nTotéž jde se znaky nápovědy.</string>
+    <string name="pos_help_intro_2">Takhle jsme znaky posunuli na spodek klávesy a ty, které by byly pod spodní hranou, jsme posunuli nahoru, aby byly dobře vidět.\n\nTady si můžeš nastavit polohu jednotlivých řad. Řady také můžeš zamknout, aby to bylo přesnější.</string>
     <string name="pos_help_outro">Hotovo. Polohu znaků i nápovědy si můžeš kdykoli upravit.</string>
     <string name="pos_cap_default">Znaky jsou ve výchozí poloze.</string>
     <string name="pos_cap_down">Posuneme všechny dolů, kousek nad spodní hranu.</string>
@@ -966,4 +966,21 @@
     <string name="pos_cap_unlock">Odemkneme čárku a tečku.</string>
     <string name="pos_cap_up">Nahoru teď jedou jen odemčené.</string>
     <string name="pos_cap_save">A uložíme.</string>
+    <string name="pos_help_name_3">III. Pozice nápovědy</string>
+    <string name="pos_help_tab_3">Nápověda</string>
+    <string name="pos_help_intro_3">Totéž jako se znaky jde i s malými znaky nápovědy.</string>
+    <string name="pos_row_pick">Klepnutím vybereš řadu.</string>
+    <string name="pos_row_drag">Za šipku vlevo ji táhneš nahoru nebo dolů.</string>
+    <string name="pos_row_fine">Šipkami ji doladíš po malých krocích.</string>
+    <string name="pos_row_lock">Zámečkem řadu zamkneš.</string>
+    <string name="voice_help_tab_1">Začínáme</string>
+    <string name="voice_help_tab_2">Cz→En</string>
+    <string name="voice2_title">II. Mluv česky, píše anglicky</string>
+    <string name="voice2_intro">!! POZOR, TOTO JE POUZE TESTOVACÍ FUNKCE !!\n\nČeštinu překládá do angličtiny malý model přímo v telefonu, takže to nemusí být stoprocentně přesné. Občas splete slovo nebo kus věty vynechá – text si před odesláním radši přečti.</string>
+    <string name="voice2_done">Hotovo. Režim přepneš kdykoli klepnutím na popisek nad mikrofonem.</string>
+    <string name="voice2_cap_enter">Podrž Enter a začne diktování.</string>
+    <string name="voice2_cap_mode">Nahoře přepni na Cz→En.</string>
+    <string name="voice2_cap_done">Česká řeč, anglický text.</string>
+    <string name="voice2_listening">Poslouchám…</string>
+    <string name="voice2_speaking">MLUVÍTE</string>
 </resources>

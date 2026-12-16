@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -171,13 +172,107 @@ internal class VoiceDemoView(context: Context, private val colors: MacroTutorial
     }
 }
 
-/** Okno ukazky: uvod, animace, poznamky. */
+/** Vety diktovane v ukazce prekladu (mluvi se cesky i v anglickem rozhrani). */
+private const val SPOKEN = "M\u00e1m r\u00e1d svoji babi\u010dku. \u010casto va\u0159\u00ed a tak\u00e9 hodn\u011b kouk\u00e1 na televizi."
+private const val TRANSLATED = "I like my grandma. She often cooks and also watches a lot on TV."
+private const val TYPE_MS = 22L
+
+/** Pruh prubehu s napisem uprostred (ukazka diktovani). */
+@SuppressLint("ViewConstructor")
+private class VoiceProgressView(context: Context, private val colors: MacroTutorialColors) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val rect = RectF()
+    private var label = ""
+    private var part = 0f
+
+    fun set(text: String, value: Float) {
+        label = text
+        part = value.coerceIn(0f, 1f)
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        if (label.isEmpty()) return
+        val r = height / 2f
+        rect.set(0f, 0f, width.toFloat(), height.toFloat())
+        paint.color = colors.field
+        canvas.drawRoundRect(rect, r, r, paint)
+        if (part > 0f) {
+            rect.right = width * part
+            paint.color = (colors.accent and 0x00FFFFFF) or (0x80 shl 24)
+            canvas.drawRoundRect(rect, r, r, paint)
+        }
+        paint.color = colors.text
+        paint.textSize = 13f * d
+        canvas.drawText(label, width / 2f, r - (paint.ascent() + paint.descent()) / 2f, paint)
+    }
+}
+
+/** II.: podrzet Enter, prepnout na Cz\u2192En, mluvit cesky, po prepisu je text anglicky. */
+private fun VoiceActivity.buildTranslate(s: DemoStageView, colors: MacroTutorialColors) {
+    val kv = s.keyboard
+    val column = LinearLayout(this)
+    column.orientation = LinearLayout.VERTICAL
+    column.setPadding(dp(8f), dp(8f), dp(8f), dp(4f))
+    val result = label("", 15f)
+    result.background = rounded(colors.field, dp(10f).toFloat())
+    result.setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+    column.addView(result, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    val say = label("", 13f, dim)
+    say.gravity = Gravity.CENTER
+    say.maxLines = 3
+    column.addView(say, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56f)))
+    val progress = VoiceProgressView(this, colors)
+    column.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(24f)))
+    s.usePanel(column)
+
+    val enter = s.keyOfKind(KeyboardView.KIND_ENTER)
+    s.at(0L) { say.text = getString(R.string.voice2_cap_enter) }
+    s.at(400L) { s.posOf(enter)?.let { s.moveDot(it, 400L, 900L) } }
+    s.at(1500L) { s.pressKey(enter, hold = true) }
+    s.at(2300L) {
+        s.releaseKey(enter)
+        kv.voiceModeLabel = getString(R.string.voice_mode_cs_cs)
+        kv.voiceLabel = getString(R.string.voice2_listening)
+        kv.dictating = true
+    }
+    s.at(3000L) {
+        say.text = getString(R.string.voice2_cap_mode)
+        s.moveDot(s.keyboardPos(kv.width / 2f, 32f * resources.displayMetrics.density), 3200L, 900L)
+    }
+    s.at(4500L) {
+        s.tapDot(4500L)
+        kv.voiceModeLabel = getString(R.string.voice_mode_cs_en)
+    }
+    val speak = 5600L
+    s.at(speak) { say.text = "\u201e$SPOKEN\u201c" }
+    for (i in 0..50) s.at(speak + i * 60L) {
+        progress.set(getString(R.string.voice2_speaking), i / 50f)
+        kv.voiceLevel = if (i == 50) 0f else 0.25f + 0.6f * kotlin.math.abs(kotlin.math.sin(i * 0.9f))
+    }
+    s.at(speak + 3200L) {
+        kv.voiceLabel = getString(R.string.voice_processing)
+        progress.set(getString(R.string.voice_processing), 0f)
+    }
+    s.at(speak + 5200L) {
+        kv.dictating = false
+        progress.set("", 0f)
+        result.text = TRANSLATED
+        say.text = getString(R.string.voice2_cap_done)
+    }
+    s.endAt = speak + 8200L
+}
+
+/** Okno ukazek: I. jak zacit diktovat (uvod, nastaveni, popis modelu), II. mluvim cesky a pise se anglicky. */
 internal fun VoiceActivity.showVoiceHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val column = LinearLayout(this)
     column.orientation = LinearLayout.VERTICAL
-    val words = label("", 16f)
+    val words = label("", 17f)
     words.setLineSpacing(0f, 1.15f)
+    words.setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
+    words.background = rounded(colors.bg, dp(14f).toFloat())
     column.addView(words, rowParams())
     val say = label("", 14f, dim)
     say.setPadding(dp(4f), dp(8f), dp(4f), dp(4f))
@@ -185,16 +280,50 @@ internal fun VoiceActivity.showVoiceHelp() {
     val demo = VoiceDemoView(this, colors) { say.setText(it) }
     column.addView(demo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     column.addView(say, rowParams())
-    val window = DemoWindow(this, R.string.voice_help_title, emptyList(), column)
+    val translate = DemoStageView(this, colors, listOf(getString(R.string.voice2_intro)), { "" }) { s, _ -> buildTranslate(s, colors) }
+    translate.outro = getString(R.string.voice2_done)
+    column.addView(translate, rowParams())
+    val titles = intArrayOf(R.string.voice_help_title, R.string.voice2_title)
+    val window = DemoWindow(this, titles[0], listOf(R.string.voice_help_tab_1, R.string.voice_help_tab_2), column)
+    var tab = 0
     var page = 0
+
+    // Text se dopisuje po znacich; nedopsany zbytek je pruhledny, aby se okno pod textem nehybalo.
+    var full = ""
+    var typedFrom = 0L
+    val typing = object : Runnable {
+        override fun run() {
+            val n = ((android.os.SystemClock.uptimeMillis() - typedFrom) / TYPE_MS).toInt().coerceAtMost(full.length)
+            val shown = android.text.SpannableString(full)
+            shown.setSpan(android.text.style.ForegroundColorSpan(0), n, full.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            words.text = shown
+            if (n < full.length) words.postDelayed(this, TYPE_MS) else window.finished()
+        }
+    }
+
     fun show() {
-        val animated = page == 1
-        words.visibility = if (animated) View.GONE else View.VISIBLE
+        words.removeCallbacks(typing)
+        val animated = tab == 0 && page == 1
+        words.visibility = if (tab == 0 && !animated) View.VISIBLE else View.GONE
         demo.visibility = if (animated) View.VISIBLE else View.GONE
         say.visibility = demo.visibility
-        words.setText(if (page == 0) R.string.voice_help_intro else R.string.voice_help_notes)
-        window.show(R.string.voice_help_title, 0, finish = page == 2, replay = animated)
-        if (animated) demo.restart()
+        translate.visibility = if (tab == 1) View.VISIBLE else View.GONE
+        window.show(titles[tab], tab, finish = page == 2, replay = animated || (tab == 1 && page == 1))
+        if (tab == 1) {
+            translate.page = page
+        } else if (animated) {
+            demo.restart()
+        } else {
+            full = getString(if (page == 0) R.string.voice_help_intro else R.string.voice_help_notes)
+            typedFrom = android.os.SystemClock.uptimeMillis()
+            typing.run()
+        }
+    }
+    translate.onFinished = { if (tab == 1) window.finished() }
+    window.onTab = {
+        tab = it
+        page = 0
+        show()
     }
     window.onNext = {
         if (page == 2) {
@@ -204,6 +333,7 @@ internal fun VoiceActivity.showVoiceHelp() {
             show()
         }
     }
-    window.onReplay = { demo.restart() }
+    window.onReplay = { if (tab == 1) translate.restart() else demo.restart() }
+    window.onClose = { words.removeCallbacks(typing) }
     show()
 }

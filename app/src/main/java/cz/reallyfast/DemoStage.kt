@@ -344,6 +344,9 @@ internal class DemoStageView(
         applyTopGap()
     }
 
+    /** Bod v souradnicich klavesnice prepocteny na scenu. */
+    fun keyboardPos(x: Float, y: Float): Pair<Float, Float> = (keyboard.left + x) to (group.top + keyboard.top + y)
+
     /** Stred pohledu uvnitr sceny (pro bod ukazky). */
     fun posIn(v: View): Pair<Float, Float> {
         var x = v.width / 2f
@@ -447,6 +450,21 @@ internal class DemoStageView(
         panel = null
         field.visibility = VISIBLE
         caption.visibility = VISIBLE
+        // Po ukazkach uprav rad a diktovani se klavesnice vrati do bezneho stavu.
+        if (keyboard.rowEditMode) {
+            keyboard.rowEditMode = false
+            keyboard.editOffsets = null
+            keyboard.selectedRow = -1
+            keyboard.dragRow = -1
+            keyboard.rowTip = ""
+            keyboard.reloadLayout()
+        }
+        if (keyboard.dictating) {
+            keyboard.dictating = false
+            keyboard.voiceLevel = 0f
+            keyboard.voiceLabel = ""
+            keyboard.voiceModeLabel = ""
+        }
         // Po ukazce polohy znaku se klavesnice vrati k ulozenemu nastaveni.
         if (keyboard.lockMarks != 0) {
             keyboard.editLabelLocks = null
