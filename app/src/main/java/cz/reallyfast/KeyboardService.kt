@@ -468,11 +468,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         toggleGhost()
     }
 
-    override fun onSpaceLongPress() {
-        onPressFeedback(keyboardSpaceKey)
-        RustBridge.cycleLanguage()
-    }
-
     internal val keyboardSpaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, 32, KeyboardView.KIND_SPACE, "", "", "")
     internal val keyboardBackspaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, -2, KeyboardView.KIND_BACKSPACE, "", "", "")
 

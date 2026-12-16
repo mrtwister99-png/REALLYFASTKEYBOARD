@@ -445,7 +445,13 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
         T_MENU -> if (menuSel >= 0) {
             val sel = menuSel
             val kind = menuKind
-            closeMenu()
+            if (keepsMenuOpen(kind, sel)) {
+                // Jazyk: nabidka zustava otevrena, po zmene rozlozeni se postavi znovu.
+                menuSticky = true
+                menuSel = -1
+            } else {
+                closeMenu()
+            }
             l.onMenuAction(kind, sel)
         } else {
             menuSticky = true // prst zvednut bez vyberu: nabidka ceka na klepnuti
@@ -461,8 +467,8 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
             eraseKey = null
             invalidate()
         }
-        // Podrzeni bez tahu do strany prepina jazyk az pri pusteni; po oznacovani zustane vyber.
-        T_SELECT -> if (cursorMoved) l.onSelectEnd() else l.onSpaceLongPress()
+        // Po oznacovani zustane vyber; podrzeni bez tahu nedela nic.
+        T_SELECT -> if (cursorMoved) l.onSelectEnd()
         T_FAN -> finishFan()
         T_SPACE -> if (!cursorMoved && !longPressFired) {
             val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE
@@ -512,15 +518,8 @@ internal fun KeyboardView.onLongPress() {
         listener?.onPressFeedback(k)
         return
     }
-    if (touchMode == T_SPACE && !moved) {
-        longPressFired = true
-        touchMode = T_CONSUMED
-        press(k, false)
-        listener?.onSpaceLongPress()
-        return
-    }
     if (touchMode == T_TAP && !moved && k.kind == KIND_MODE && (k.code == CODE_SYMBOLS || k.code == CODE_LETTERS)) {
-        openMenu(k, quickLabels, quickIcons, MENU_KIND_QUICK, sticky = false)
+        openMenu(k, quickLabels(), quickIcons, MENU_KIND_QUICK, sticky = false)
         longPressFired = true
         touchMode = T_MENU
         previewKey = null

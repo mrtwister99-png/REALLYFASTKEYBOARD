@@ -14,7 +14,7 @@ Ve struktuře `Settings` je **164 klíčů**; v tabulkách níže jsou ta, kter�
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `language` | `cs+en` | `cs`, `en`, `cs+en` | Jazyk psaní a slovníku. | Vzhled → Základní; dlouhý stisk mezerníku |
+| `language` | `cs+en` | `cs`, `en`, `cs+en` | Jazyk psaní a slovníku. | Vzhled → Základní; nabídka po podržení ?123 |
 | `layout` | `qwertz` | `qwertz`, `qwerty` | Rozložení písmen. | Vzhled → Základní |
 | `show_number_row` | `true` | zap / vyp | Řada čísel nad písmeny. | Vzhled → Rychlé nastavení |
 | `number_divider` | `true` | zap / vyp | Čára mezi řadou čísel a písmeny (jen když je řada čísel zapnutá). | Vzhled → Základní |

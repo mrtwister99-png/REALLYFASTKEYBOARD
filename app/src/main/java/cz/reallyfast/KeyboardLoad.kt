@@ -55,6 +55,7 @@ internal fun KeyboardView.reloadLayoutInner() {
     fingerRunning = false
     fingerShown = false
     fingerHeld = false
+    val reopenQuick = menuKey != null && menuSticky && menuKind == KeyboardView.MENU_KIND_QUICK
     closeMenu()
     if (sampleRow.isNotEmpty()) {
         loadSampleRow()
@@ -128,6 +129,9 @@ internal fun KeyboardView.reloadLayoutInner() {
     if (glowSide.size != parsed.size) glowSide = IntArray(parsed.size) { -1 }
     updateMetrics()
     updateHintInfo()
+    // Zmena jazyka z nabidky prestavi klavesy: nabidka se otevre znovu nad novou klavesou ?123.
+    if (reopenQuick) keys.firstOrNull { it.kind == KeyboardView.KIND_MODE && (it.code == KeyboardView.CODE_SYMBOLS || it.code == KeyboardView.CODE_LETTERS) }
+        ?.let { openMenu(it, quickLabels(), quickIcons, KeyboardView.MENU_KIND_QUICK, sticky = true) }
     invalidate()
 }
 

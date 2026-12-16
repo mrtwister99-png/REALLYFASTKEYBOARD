@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.218 – 2026-12-16
+
+- Jazyk se přepíná v nabídce po podržení ?123 (ne podržením mezerníku); úprava řad umí vybrat řadu a posunout ji šipkami; u polohy znaků přibyla ukázka pod „?“; čára Kreslení jde nejvýš do lišty návrhů, záře po stranách leží pod klávesami a ukázky mají lištu jako skutečná klávesnice.
+
 ## 1.217 – 2026-12-15
 
 - Pixelious se skládá z kostiček o něco pomaleji a už bez přejíždějícího lesku; čára Kreslení se při odjezdu už neobjeví naráz nad klávesami, nad ně se dostává postupně.

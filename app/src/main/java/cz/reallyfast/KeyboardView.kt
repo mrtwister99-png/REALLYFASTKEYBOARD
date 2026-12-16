@@ -158,7 +158,6 @@ class KeyboardView(context: Context) : View(context) {
         fun onCursorSteps(steps: Int)
         /** Tah po mezerniku nahoru (-1) nebo dolu (1): kurzor o radek. */
         fun onCursorLine(direction: Int) {}
-        fun onSpaceLongPress()
         /** Po podrzeni mezerniku: vychyleni prstu od mista drzeni v sirkach klavesy (oznacovani textu). */
         fun onSelectMove(x: Float, y: Float) {}
         fun onSelectEnd() {}
@@ -290,7 +289,8 @@ class KeyboardView(context: Context) : View(context) {
         const val KIND_MACRO = 8
 
         const val MENU_CLIPBOARD = 0
-        const val MENU_SETTINGS = 1
+        const val MENU_LANGUAGE = 1
+        const val MENU_SETTINGS = 2
 
         /** Druh nabidky: rychla (drzeni ?123) nebo seznam maker. */
         const val MENU_KIND_QUICK = 0
@@ -302,6 +302,7 @@ class KeyboardView(context: Context) : View(context) {
         const val ICON_CLIPBOARD = 1
         const val ICON_GEAR = 2
         const val ICON_BOLT = 3
+        const val ICON_LANGUAGE = 4
 
         private const val NEON_FADE_MS = 1000f
         internal const val GLOW_MAX_LETTERS = 48
@@ -752,6 +753,9 @@ class KeyboardView(context: Context) : View(context) {
     // --- uprava vysky radku (nahled v nastaveni): tmava klavesnice bez pismen a u kazde rady sipka, kterou jde tahnout nahoru a dolu
     /** Je zapnuta uprava radku. */
     var rowEditMode = false
+    /** Uprava radku: vybrana rada (od spodni; -1 = zadna) a bezici tip v mezerniku. */
+    internal var selectedRow = -1
+    internal var rowTip = ""
         set(value) {
             if (field != value) {
                 field = value
@@ -1191,11 +1195,16 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     // --- nabidka po dlouhem stisku ?123
-    internal val quickLabels = listOf(
+    internal fun quickLabels(): List<String> = listOf(
         context.getString(R.string.clipboard),
+        context.getString(R.string.menu_language, context.getString(when (RustBridge.settings.language) {
+            "cs" -> R.string.menu_lang_cs
+            "en" -> R.string.menu_lang_en
+            else -> R.string.menu_lang_auto
+        })),
         context.getString(R.string.menu_settings),
     )
-    internal val quickIcons = intArrayOf(ICON_CLIPBOARD, ICON_GEAR)
+    internal val quickIcons = intArrayOf(ICON_CLIPBOARD, ICON_LANGUAGE, ICON_GEAR)
 
     // Ikony schranky a nastaveni v rychle nabidce (podrzeni ?123): obrazky jako alfa masky (barvi se podle stavu polozky),
     // jednou zmensene na velikost ikony; onDraw nealokuje.

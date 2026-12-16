@@ -137,8 +137,10 @@ internal fun KeyboardView.buildDrawnPath() {
     drawnLive = true
     drawnRideMs = 0L
     drawnPath.rewind()
-    drawnPath.moveTo(samples[0], samples[1])
-    for (i in 1 until n) drawnPath.lineTo(samples[i * 3], samples[i * 3 + 1])
+    // Cara smi nanejvys do listy navrhu, nad ni uz ne.
+    val top = drawnPaint.strokeWidth / 2f - overflowTop
+    drawnPath.moveTo(samples[0], max(top, samples[1]))
+    for (i in 1 until n) drawnPath.lineTo(samples[i * 3], max(top, samples[i * 3 + 1]))
 }
 
 /**
@@ -238,12 +240,13 @@ private fun KeyboardView.fillHoldMs(): Long = if (glowPixel) FILL_HOLD_MS + PIXE
 internal fun KeyboardView.drawKeys(canvas: Canvas) {
     if (traceOn && traceDraw) buildDrawnPath()
     drawBackdrop(canvas)
-    drawSensitiveGlow(canvas, SystemClock.uptimeMillis())
-    drawCopiedGlow(canvas, SystemClock.uptimeMillis())
     val now = SystemClock.uptimeMillis()
     frameAnimating = false
     frameWake = Long.MAX_VALUE
-    // Az po vynulovani frameAnimating, at se bliknuti po pridani slova prekresluje samo.
+    // Az po vynulovani frameAnimating, at se zare a bliknuti po pridani slova prekresluji samy. Vse lezi pod klavesami.
+    drawSensitiveGlow(canvas, now)
+    drawCopiedGlow(canvas, now)
+    drawGhostEdges(canvas, now)
     drawSavedGlow(canvas, SystemClock.uptimeMillis())
     framePaintLive = false
     if (paintEffect) for (i in 0 until PAINT_SLOTS) if (paintIdx[i] >= 0) framePaintLive = true
@@ -407,7 +410,6 @@ internal fun KeyboardView.drawHalos(canvas: Canvas, now: Long, radius: Float) {
 /** Vrstvy nad klavesami: stopa, bublina, nabidka, diktovani. */
 internal fun KeyboardView.drawOverlays(canvas: Canvas, now: Long, radius: Float) {
     if (frameSpotOn) drawSpot(canvas, now, radius)
-    drawGhostEdges(canvas, now)
     if (drawGlitch(canvas, now)) frameAnimating = true
     if (drawTrail(canvas, now)) frameAnimating = true
     if (drawBurst(canvas, now)) frameAnimating = true

@@ -291,7 +291,6 @@
     <string name="style_restore_confirm">Vrátit vzhled tohoto profilu na výchozí? Neuložené změny se ztratí (uložený profil se změní až po Uložit).</string>
     <string name="style_restored_default">Profil %1$d: výchozí vzhled</string>
     <string name="row_edit">Upravit polohu řad</string>
-    <string name="row_edit_hint">Táhni šipky nahoru a dolů. Šipka u pruhu nad klávesami mění výšku lišty návrhů. Každá řada má své meze, nejvyšší jde jen kousek nahoru. Zámek vpravo (šedý = volná, oranžový = zamčená) řadu zamkne: má oranžový obrys, nejde s ní hnout a ostatní řady ji netlačí.</string>
     <string name="style_saved">Vzhled uložen do profilu %1$d</string>
     <string name="style_loaded">Načten profil %1$d</string>
     <string name="style_pick_first">Nejdřív nahoře vyber profil 1–5</string>
@@ -945,4 +944,26 @@
     <string name="news_word">• Nový efekt úspěšného slova: Pixelious</string>
     <string name="news_trace">• Nový efekt stopy: Kreslení</string>
     <string name="clip_drag_empty">Schránka je prázdná.</string>
+    <string name="menu_language">Jazyk: %1$s</string>
+    <string name="menu_lang_auto">automaticky</string>
+    <string name="menu_lang_cs">česky</string>
+    <string name="menu_lang_en">english</string>
+    <string name="row_tip">TIP: Šipkami měň pozici a polohu řady si můžeš uzamknout zámečkem.</string>
+    <string name="row_pick_first">Nejdřív klepni na volnou řadu.</string>
+    <string name="row_up">Posunout řadu nahoru</string>
+    <string name="row_down">Posunout řadu dolů</string>
+    <string name="pos_help_cd">Ukázka nastavení polohy znaků</string>
+    <string name="pos_help_name_1">I. Pozice znaků</string>
+    <string name="pos_help_name_2">II. Pozice nápovědy</string>
+    <string name="pos_help_tab_1">Znaky</string>
+    <string name="pos_help_tab_2">Nápověda</string>
+    <string name="pos_help_intro_1">Tady si můžeš nastavit přesnou polohu písmen. Zámečkem si pak polohu zamkneš, a tak si klávesnici přesně přizpůsobíš.</string>
+    <string name="pos_help_intro_2">Takhle jsme znaky posunuli na spodek klávesy a ty, které by byly pod spodní hranou, jsme posunuli nahoru, aby byly dobře vidět.\n\nTotéž jde se znaky nápovědy.</string>
+    <string name="pos_help_outro">Hotovo. Polohu znaků i nápovědy si můžeš kdykoli upravit.</string>
+    <string name="pos_cap_default">Znaky jsou ve výchozí poloze.</string>
+    <string name="pos_cap_down">Posuneme všechny dolů, kousek nad spodní hranu.</string>
+    <string name="pos_cap_lock">Zamkneme všechny klávesy.</string>
+    <string name="pos_cap_unlock">Odemkneme čárku a tečku.</string>
+    <string name="pos_cap_up">Nahoru teď jedou jen odemčené.</string>
+    <string name="pos_cap_save">A uložíme.</string>
 </resources>

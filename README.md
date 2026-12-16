@@ -84,7 +84,7 @@ takže nic odeslat nemůže.
 | Učení z oprav | když po swipe vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a chybné slovo příště nabídne níž |
 | Přizpůsobení swipe | z potvrzených tahů se učí, kudy prstem skutečně jezdíš, a posouvá si středy kláves (lze vypnout a smazat) |
 | Gesta | tah vlevo z ⌫ = smazat slovo, tah po mezerníku = kurzor (rychlý švih = o slovo), podržený mezerník = označování po slovech (do stran) a po řádcích (nahoru a dolů), švih nahoru = Caps, švih dolů = schovat, pinch = výška; vše vypínatelné |
-| Jazyk | dlouhý stisk mezerníku: Čeština → English → Čeština · English |
+| Jazyk | podrž ?123 a klepej na „Jazyk“: čeština → english → automaticky |
 | Rychlé přidání slova | tlačítko + vlevo v liště návrhů přidá rozepsané nebo poslední slovo do osobního slovníku |
 | Makra a zkratky | tlačítko makra (malá brokovnice) otevře seznam vlastních textových bloků; makro se zkratkou se vloží i napsáním zkratky a mezery (`mfg` → „S pozdravem“); v textu lze použít `{datum}` a `{cas}`; makro lze přiřadit i přímo klávese (na podržení, i hned při jeho tvorbě) a každé má vlastní obrázek |
 | Diktování | ve výchozím stavu vypnuté, zapíná se v nastavení Hlas (offline model Whisper, nebo služba telefonu); spouští ho podržení Enteru nebo tlačítko s mikrofonem; po každé promluvě se pozastaví a pokračuje se ▶; křížek ho ukončí; vlastní hlasové povely (smazat slovo, nový řádek, vložit text …) |
@@ -274,7 +274,6 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Offline diktování píše text až po domluvení, jedna promluva má nejvýše 60 s a rychlost závisí na telefonu. Diktování přes službu telefonu závisí na jejím umu češtiny. V polích pro hesla je vypnuté.
 - Švih nahoru/dolů (Caps / schovat) musí být rychlý, dlouhý a téměř svislý; výjimečně se může splést
   se swipe psaním svislého slova. Lze vypnout.
-- Dlouhý stisk mezerníku přepíná jazyk až po delší prodlevě (min. 500 ms), aby nekolidoval s tahem kurzoru.
 - Swipe nezná slova mimo slovník, dokud se je nenaučí tapem; nepíše víceslovné výrazy („na shledanou“).
 - Predikce se dívá nejvýš dvě slova zpět (trigramy); trigramy jsou jen z 300 tisíc vět korpusu, takže řidší spojení nezná.
 - Přizpůsobení swipe neukládá surové tahy – jen průměrný posun pro každé písmeno. Váhy skóre (0,6 / 0,25 / 0,15) se samy nemění.

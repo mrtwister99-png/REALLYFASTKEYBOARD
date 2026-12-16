@@ -365,12 +365,14 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
         paint.style = Paint.Style.FILL
         paint.color = 0xFF101012.toInt()
         canvas.drawRect(0f, 0f, w, h, paint)
-        // Tri siluety navrhu.
+        // Tri siluety navrhu a za nimi dve ikony (schranka, mikrofon) jako na skutecne liste.
         paint.color = 0xFF3A3A40.toInt()
-        val left = 56f * d
-        val gap = 8f * d
-        val cell = (w - left - 16f * d - 2f * gap) / 3f
-        val ph = h * 0.52f
+        val left = 48f * d
+        val gap = 6f * d
+        val cell = (w - left - 100f * d - 2f * gap) / 3f
+        val ph = h * 0.42f
+        canvas.drawCircle(w - 68f * d, h / 2f, h * 0.2f, paint)
+        canvas.drawCircle(w - 26f * d, h / 2f, h * 0.2f, paint)
         for (i in 0 until 3) {
             val x = left + i * (cell + gap)
             rect.set(x, (h - ph) / 2f, x + cell, (h + ph) / 2f)

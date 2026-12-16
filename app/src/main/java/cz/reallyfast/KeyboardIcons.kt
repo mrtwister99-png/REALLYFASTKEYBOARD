@@ -199,6 +199,13 @@ internal fun KeyboardView.drawMenuIcon(canvas: Canvas, icon: Int, cx: Float, cy:
     stroke.style = Paint.Style.STROKE
     stroke.strokeWidth = 1.7f * density
     when (icon) {
+        KeyboardView.ICON_LANGUAGE -> {
+            // Zemekoule: kruh, polednik a rovnik.
+            canvas.drawCircle(cx, cy, s * 1.05f, stroke)
+            rect.set(cx - s * 0.45f, cy - s * 1.05f, cx + s * 0.45f, cy + s * 1.05f)
+            canvas.drawOval(rect, stroke)
+            canvas.drawLine(cx - s * 1.05f, cy, cx + s * 1.05f, cy, stroke)
+        }
         ICON_CLIPBOARD -> {
             rect.set(cx - s * 0.85f, cy - s * 0.9f, cx + s * 0.85f, cy + s * 1.1f)
             canvas.drawRoundRect(rect, s * 0.25f, s * 0.25f, stroke)
@@ -267,6 +274,10 @@ internal fun KeyboardView.menuAt(x: Float, y: Float): Int {
     if (n == 0 || x < menuLeft || x > menuLeft + menuW || y < menuTop || y >= menuTop + menuCell * n) return -1
     return ((y - menuTop) / menuCell).toInt().coerceIn(0, n - 1)
 }
+
+/** Polozka, po ktere nabidka nezmizi (prepinani jazyka). */
+internal fun KeyboardView.keepsMenuOpen(kind: Int, index: Int): Boolean =
+    kind == KeyboardView.MENU_KIND_QUICK && index == KeyboardView.MENU_LANGUAGE
 
 internal fun KeyboardView.closeMenu() {
     if (menuKey != null) {

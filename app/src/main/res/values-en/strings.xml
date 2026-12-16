@@ -291,7 +291,6 @@
     <string name="style_restore_confirm">Reset this profile\'s look to the default\? Unsaved changes will be lost (the saved profile only changes after Save).</string>
     <string name="style_restored_default">Profile %1$d: default look</string>
     <string name="row_edit">Edit row positions</string>
-    <string name="row_edit_hint">Drag the arrows up and down. The arrow on the strip above the keys changes the suggestion bar height. Every row has its own limits, the top row can only go up a little. The lock on the right (gray = free, orange = locked) locks a row: it gets an orange outline, cannot be moved and other rows do not push it.</string>
     <string name="style_saved">Look saved to profile %1$d</string>
     <string name="style_loaded">Profile %1$d loaded</string>
     <string name="style_pick_first">First select profile 1–5 above</string>
@@ -943,4 +942,26 @@
     <string name="news_word">• New effect after a word: Pixelious</string>
     <string name="news_trace">• New trace effect: Drawing</string>
     <string name="clip_drag_empty">The clipboard is empty.</string>
+    <string name="menu_language">Language: %1$s</string>
+    <string name="menu_lang_auto">automatic</string>
+    <string name="menu_lang_cs">česky</string>
+    <string name="menu_lang_en">english</string>
+    <string name="row_tip">TIP: Use the arrows to move a row, and lock its position with the padlock.</string>
+    <string name="row_pick_first">Tap a free row first.</string>
+    <string name="row_up">Move the row up</string>
+    <string name="row_down">Move the row down</string>
+    <string name="pos_help_cd">How to set character positions</string>
+    <string name="pos_help_name_1">I. Character position</string>
+    <string name="pos_help_name_2">II. Hint position</string>
+    <string name="pos_help_tab_1">Characters</string>
+    <string name="pos_help_tab_2">Hints</string>
+    <string name="pos_help_intro_1">Here you set the exact position of the letters. Then lock it with the padlock and fit the keyboard precisely to you.</string>
+    <string name="pos_help_intro_2">That is how we moved the characters to the bottom of the key, and moved up those that would end up below the edge so they stay visible.\n\nThe small hint characters work the same way.</string>
+    <string name="pos_help_outro">Done. You can change both positions any time.</string>
+    <string name="pos_cap_default">Characters are in their default position.</string>
+    <string name="pos_cap_down">Move them all down, just above the bottom edge.</string>
+    <string name="pos_cap_lock">Lock all keys.</string>
+    <string name="pos_cap_unlock">Unlock the comma and the period.</string>
+    <string name="pos_cap_up">Now only the unlocked ones move up.</string>
+    <string name="pos_cap_save">And save.</string>
 </resources>

@@ -56,7 +56,7 @@ private fun smooth(q: Float): Float {
     return t * t * (3f - 2f * t)
 }
 
-/** Tmave fialove okraje pres klavesnici; pri najezdu i zatazeni se posouvaji od / za kraj. Bez alokace. */
+/** Tmave fialove okraje pod klavesami; pri najezdu i zatazeni se posouvaji od / za kraj. Bez alokace. */
 internal fun KeyboardView.drawGhostEdges(canvas: Canvas, now: Long) {
     var shown = 1f
     if (ghostOutAt != 0L) {

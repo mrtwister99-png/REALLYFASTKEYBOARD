@@ -24,6 +24,7 @@ internal fun KeyboardService.handleMenuAction(kind: Int, index: Int) {
     }
     when (index) {
         KeyboardView.MENU_CLIPBOARD -> if (clipPanel?.visibility != View.VISIBLE) onClipboardClicked()
+        KeyboardView.MENU_LANGUAGE -> RustBridge.cycleLanguage()
         KeyboardView.MENU_SETTINGS -> {
             openScreen(SettingsActivity::class.java)
         }

@@ -155,7 +155,7 @@ class AppearanceActivity : SettingsScreen() {
     internal var adjRows = false
     internal var adjOffsets = FloatArray(5)
     internal var rowEditButton: TextView? = null
-    internal lateinit var rowHint: TextView
+    internal lateinit var rowArrows: LinearLayout
     internal lateinit var barEdit: BarEditView
     internal var sharing = false
     internal var adjBarDp = 44
@@ -220,11 +220,6 @@ class AppearanceActivity : SettingsScreen() {
         typed.setPadding(dp(12f), 0, dp(12f), 0)
         captionRow.addView(typed, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         testView = typed
-        // Napoveda k uprave radku (jen v tomto rezimu): nad nahledem, misto popisku.
-        val rh = label(getString(R.string.row_edit_hint), 12f, dim)
-        rh.visibility = View.GONE
-        captionRow.addView(rh, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        rowHint = rh
         // Tlacitka editoru klavesy: vlastni radek, v Konfiguraci klavesnice porad videt.
         val bar = LinearLayout(this)
         bar.visibility = View.GONE
@@ -266,6 +261,24 @@ class AppearanceActivity : SettingsScreen() {
         tipColumn.addView(lockAll, lockAllLp)
         lockAllButton = lockAll
         panel.addView(tipColumn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // Uprava radku: sipky nahoru a dolu posouvaji vybranou radu po malych krocich.
+        val arrows = LinearLayout(this)
+        arrows.orientation = LinearLayout.VERTICAL
+        arrows.visibility = View.GONE
+        for (dir in intArrayOf(-1, 1)) {
+            val b = label(if (dir < 0) "\u25B2" else "\u25BC", 22f, 0xFF111113.toInt())
+            b.gravity = Gravity.CENTER
+            b.background = rounded(accent, dp(12f).toFloat())
+            b.contentDescription = getString(if (dir < 0) R.string.row_up else R.string.row_down)
+            b.setOnClickListener {
+                if (adjusting && adjRows && !saving && !preview.nudgeRow(dir)) Toast.makeText(this, R.string.row_pick_first, Toast.LENGTH_SHORT).show()
+            }
+            val lp = LinearLayout.LayoutParams(dp(96f), dp(46f))
+            if (dir > 0) lp.topMargin = dp(10f)
+            arrows.addView(b, lp)
+        }
+        panel.addView(arrows, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        rowArrows = arrows
         val pad = KeyPad(this) { x, y ->
             adjX = x
             adjY = y
@@ -621,7 +634,6 @@ class AppearanceActivity : SettingsScreen() {
 
         override fun onGestureAction(action: Int) {}
         override fun onCursorSteps(steps: Int) {}
-        override fun onSpaceLongPress() {}
         override fun onPinchScale(scale: Float) {}
         override fun onMenuAction(kind: Int, index: Int) {}
         override fun onBeforeSwipe() {}

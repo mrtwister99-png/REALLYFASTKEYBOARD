@@ -305,10 +305,56 @@ internal class DemoStageView(
         addView(group, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         addView(dot2, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(dot, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // Lista jako na skutecne klavesnici: stejna tlacitka a volne misto nad prvni radou schovane pod ni.
+        keyboard.overflowTop = barPx
+        keyboard.onTopGap = { applyTopGap() }
+        setBarButtons()
         background = GradientDrawable().apply {
             setColor(this@DemoStageView.colors.bg)
             cornerRadius = 14f * d
         }
+    }
+
+    private fun setBarButtons() {
+        bar.setClipboardVisible(settings.clipboardEnabled)
+        bar.setMicVisible(settings.voiceByButton)
+    }
+
+    private fun applyTopGap() {
+        val eff = if (bar.visibility == VISIBLE) minOf(keyboard.topGap(), barPx).coerceAtLeast(0) else 0
+        keyboard.skipTopPx = eff
+        val lp = keyboard.layoutParams as? LinearLayout.LayoutParams ?: return
+        if (lp.topMargin != -eff) {
+            lp.topMargin = -eff
+            keyboard.layoutParams = lp
+        } else {
+            keyboard.invalidate()
+        }
+    }
+
+    private var panel: View? = null
+
+    /** Misto textoveho pole a listy ukaze vlastni ovladaci panel (ukazka polohy znaku). */
+    fun usePanel(view: View) {
+        panel = view
+        field.visibility = GONE
+        caption.visibility = GONE
+        bar.visibility = GONE
+        group.addView(view, 0, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, ((FIELD_DP + CAPTION_DP) * d).toInt() + barPx))
+        applyTopGap()
+    }
+
+    /** Stred pohledu uvnitr sceny (pro bod ukazky). */
+    fun posIn(v: View): Pair<Float, Float> {
+        var x = v.width / 2f
+        var y = v.height / 2f
+        var cur: View = v
+        while (cur !== this) {
+            x += cur.left
+            y += cur.top
+            cur = cur.parent as? View ?: break
+        }
+        return x to y
     }
 
     private fun newBar() = SuggestionBar(context, theme, object : SuggestionBar.Callbacks {
@@ -397,9 +443,25 @@ internal class DemoStageView(
 
     /** Cista scena: nova lista (stary stav se zahodi), puvodni text pole, zadne oznaceni. */
     private fun resetStage(demo: Int) {
+        panel?.let { group.removeView(it) }
+        panel = null
+        field.visibility = VISIBLE
+        caption.visibility = VISIBLE
+        // Po ukazce polohy znaku se klavesnice vrati k ulozenemu nastaveni.
+        if (keyboard.lockMarks != 0) {
+            keyboard.editLabelLocks = null
+            keyboard.editHintLocks = null
+            keyboard.lockMarks = 0
+            keyboard.hintFocus = false
+            keyboard.clearLabelOverride()
+            keyboard.clearHintOverride()
+            keyboard.applyLocks()
+        }
         group.removeView(bar)
         bar = newBar()
         group.addView(bar, 2, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, barPx))
+        setBarButtons()
+        applyTopGap()
         bar.setSuggestions(listOf("", "", ""))
         keyboard.stopDemos()
         hideDemoMore()

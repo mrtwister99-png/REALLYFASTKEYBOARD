@@ -108,6 +108,8 @@ internal fun AppearanceActivity.startRowEdit() {
     preview.editOffsets = adjOffsets.copyOf()
     preview.onRowEdited = { adjOffsets = it }
     preview.onRowLock = { row, on -> setRowLock(row, on) }
+    preview.selectedRow = -1
+    preview.rowTip = getString(R.string.row_tip)
     preview.rowEditMode = true
     testButton.visibility = View.GONE
     testView.visibility = View.INVISIBLE
@@ -115,11 +117,11 @@ internal fun AppearanceActivity.startRowEdit() {
     hintPad.visibility = View.GONE
     hintTip.visibility = View.GONE
     lockAllButton.visibility = View.GONE
-    // Napoveda je nad nahledem (misto popisku), panel zustane jen pro tlacitko Ulozit.
-    captionView.visibility = View.GONE
-    testView.visibility = View.GONE
-    rowHint.visibility = View.VISIBLE
-    hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(64f) }
+    // Nad nahledem jsou jen sipky pro presny posun vybrane rady a tlacitko Ulozit.
+    captionRow.visibility = View.GONE
+    rowArrows.visibility = View.VISIBLE
+    hintPad.visibility = View.GONE
+    hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(116f) }
     adjBarDp = RustBridge.settings.barHeightDp
     barEdit.barDp = adjBarDp
     barEdit.visibility = View.VISIBLE
@@ -168,8 +170,10 @@ internal fun AppearanceActivity.finishAdjust() {
         hintPad.visibility = View.VISIBLE
         hintTip.visibility = View.VISIBLE
         lockAllButton.visibility = View.VISIBLE
-        rowHint.visibility = View.GONE
-        captionView.visibility = View.VISIBLE
+        rowArrows.visibility = View.GONE
+        captionRow.visibility = View.VISIBLE
+        preview.selectedRow = -1
+        preview.rowTip = ""
         hintPanel.layoutParams = hintPanel.layoutParams.also { it.height = dp(170f) }
         barEdit.visibility = View.GONE
         applyPreviewOverlap()

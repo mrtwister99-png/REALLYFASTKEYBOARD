@@ -3,6 +3,7 @@ package cz.reallyfast
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.MotionEvent
+import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Companion.LOCK_ON
 import kotlin.math.abs
 import kotlin.math.max
@@ -61,10 +62,55 @@ internal fun KeyboardView.drawRowEdit(canvas: Canvas) {
         handlePath.lineTo(x0 + w * 0.60f, y0 + h * 0.70f)
         handlePath.lineTo(x0, y0 + h * 0.70f)
         handlePath.close()
-        handlePaint.color = if (dragRow == j) theme.accent or 0xFF000000.toInt() else if (rowLocked.getOrElse(j) { false }) 0xFF77777E.toInt() else 0xFFF4F4F5.toInt()
+        handlePaint.color = if (dragRow == j || selectedRow == j) theme.accent or 0xFF000000.toInt() else if (rowLocked.getOrElse(j) { false }) 0xFF77777E.toInt() else 0xFFF4F4F5.toInt()
         canvas.drawPath(handlePath, handlePaint)
         drawRowLock(canvas, width - lockZone() / 2f, cy, h * 0.62f, rowLocked.getOrElse(j) { false })
+        if (selectedRow == j) {
+            // Vybrana rada: obrys v barve akcentu (posouva se sipkami nad klavesnici).
+            lockPaint.style = Paint.Style.STROKE
+            lockPaint.strokeWidth = 2.5f * density
+            lockPaint.color = theme.accent or 0xFF000000.toInt()
+            lockRect.set(2f * density, rowTops[i] + 2f * density, width - 2f * density, rowTops[i] + rowH - 2f * density)
+            canvas.drawRoundRect(lockRect, keyRadius, keyRadius, lockPaint)
+            lockPaint.style = Paint.Style.FILL
+        }
     }
+    drawRowTip(canvas)
+}
+
+/** Tip bezici mezernikem zprava doleva, porad dokola. Bez alokace. */
+private fun KeyboardView.drawRowTip(canvas: Canvas) {
+    if (rowTip.isEmpty()) return
+    var space: KeyboardView.Key? = null
+    for (i in keys.indices) if (keys[i].kind == KeyboardView.KIND_SPACE) { space = keys[i]; break }
+    val k = space ?: return
+    val left = k.vx + padX
+    val right = k.vx + k.vw - padX
+    textPaint.color = 0xFFF4F4F5.toInt()
+    textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale)
+    val total = (right - left) + textPaint.measureText(rowTip)
+    val period = (total / (55f * density) * 1000f).toLong().coerceAtLeast(1L)
+    val x = right - total * ((SystemClock.uptimeMillis() % period) / period.toFloat())
+    val keepAlign = textPaint.textAlign
+    textPaint.textAlign = Paint.Align.LEFT
+    canvas.save()
+    canvas.clipRect(left, k.y + padY, right, k.y + k.h - padY)
+    canvas.drawText(rowTip, x, k.y + k.h / 2f - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+    canvas.restore()
+    textPaint.textAlign = keepAlign
+    postInvalidateOnAnimation()
+}
+
+/** Posune vybranou radu o 1 dp (`dir` -1 = nahoru, 1 = dolu); false = neni vybrana zadna volna rada. */
+internal fun KeyboardView.nudgeRow(dir: Int): Boolean {
+    val j = selectedRow
+    if (j !in 0 until rowCount || rowH <= 0f || rowLocked.getOrElse(j) { false }) return false
+    val o = effOffsets.copyOf()
+    o[j] += dir * density / rowH
+    editOffsets = o
+    reloadLayout()
+    onRowEdited?.invoke(effOffsets.copyOf())
+    return true
 }
 
 /** Sirka zony se zamky u praveho okraje. */
@@ -106,7 +152,6 @@ internal fun KeyboardView.rowEditTouch(e: MotionEvent): Boolean {
             var best = -1
             // Klepnuti na zamek u praveho okraje: zamkne / odemkne radu.
             val onLock = e.x > width - lockZone()
-            if (!onLock && e.x > handleZone() + 20f * density) return true
             var bestD = Float.MAX_VALUE
             for (i in 0 until rowCount) {
                 val d = abs(e.y - (rowTops[i] + rowH / 2f))
@@ -115,7 +160,14 @@ internal fun KeyboardView.rowEditTouch(e: MotionEvent): Boolean {
                     best = rowCount - 1 - i
                 }
             }
-            if (best >= 0 && onLock) {
+            if (best < 0) return true
+            // Klepnuti kamkoli do rady ji vybere; tahnout se da jen za sipku.
+            selectedRow = best
+            if (!onLock && e.x > handleZone() + 20f * density) {
+                invalidate()
+                return true
+            }
+            if (onLock) {
                 // Zamyka se poloha, ktera je videt (ne ta, o kterou se predtim tahlo).
                 editOffsets = effOffsets.copyOf()
                 onRowEdited?.invoke(effOffsets.copyOf())
@@ -123,10 +175,10 @@ internal fun KeyboardView.rowEditTouch(e: MotionEvent): Boolean {
                 rowLocked[best] = on
                 onRowLock?.invoke(best, on)
                 invalidate()
-            } else if (best >= 0 && rowLocked[best]) {
+            } else if (rowLocked[best]) {
                 // Zamcena rada se tahem nehybe.
                 invalidate()
-            } else if (best >= 0) {
+            } else {
                 // Kazdy tah zacina od poloh, ktere jsou videt.
                 editOffsets = effOffsets.copyOf()
                 dragRow = best

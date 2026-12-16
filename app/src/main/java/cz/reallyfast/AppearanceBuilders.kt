@@ -53,6 +53,15 @@ internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
 
 /** 1. III. Poloha: znaku, napovedy a radku. */
 internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
+    // Kulaty otaznik vpravo nahore: ukazka, jak nastavit polohu znaku a napovedy.
+    val hit = android.widget.FrameLayout(this)
+    hit.contentDescription = getString(R.string.pos_help_cd)
+    hit.addView(HelpDot(this), android.widget.FrameLayout.LayoutParams(dp(28f), dp(28f), android.view.Gravity.CENTER))
+    hit.setOnClickListener { showPositionHelp() }
+    val helpRow = LinearLayout(this)
+    helpRow.gravity = android.view.Gravity.END
+    helpRow.addView(hit, LinearLayout.LayoutParams(dp(48f), dp(48f)))
+    box.addView(helpRow, rowParams())
     val s = section(box, getString(R.string.sec_layout_pos))
     labelAdjustButton = adjustRow(s, R.string.label_pos, R.string.label_adjust, true)
     hintAdjustButton = adjustRow(s, R.string.layout_hint_pos, R.string.hint_adjust, false)

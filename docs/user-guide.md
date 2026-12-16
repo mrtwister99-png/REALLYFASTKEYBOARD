@@ -24,7 +24,7 @@ Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom z
 - **Diakritika:** podrž písmeno (např. `a` → á, `e` → é, ě, `u` → ú, ů). Kolem klávesy se ukážou nejvýš 3 znaky: první nahoře (vybraný, když prstem nehneš), druhý vlevo nahoře, třetí vpravo nahoře; u krajních kláves míří dovnitř klávesnice. Čárka a tečka mají svislou nabídku s 5 znaky. Prodleva dlouhého stisku se dá změnit v *Psaní*.
 - **Mazání:** ⌫ maže a při držení zrychluje.
 - **Dvojitá mezera** vloží tečku a mezeru (lze vypnout).
-- **Jazyk:** podrž mezerník a pusť ho bez tahu – přepíná se Čeština → English → Čeština · English.
+- **Jazyk:** podrž ?123 a klepni na položku „Jazyk“ – nabídka zůstane otevřená a přepíná se čeština → english → automaticky.
 - **Čísla a symboly:** `?123` přepne na čísla a symboly (dvě stránky), `ABC` zpět na písmena.
 - **Rychlá nabídka:** podrž `?123` – schránka, nastavení klávesnice.
 - **Emoji:** podrž tlačítko maker ve spodní řadě.

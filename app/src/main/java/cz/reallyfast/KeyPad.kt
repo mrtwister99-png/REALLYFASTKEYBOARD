@@ -14,7 +14,7 @@ import kotlin.math.min
 // klavesnici). Znak se posouva tahem po ni, o tolik, o kolik se pohne prst.
 
 @SuppressLint("ViewConstructor")
-internal class KeyPad(context: Context, private val onChange: (Float, Float) -> Unit) : FrameLayout(context) {
+internal class KeyPad(context: Context, private val padDp: Float = 150f, private val onChange: (Float, Float) -> Unit) : FrameLayout(context) {
     private val d = resources.displayMetrics.density
     private val key = KeyboardView(context).apply {
         preview = true
@@ -49,7 +49,7 @@ internal class KeyPad(context: Context, private val onChange: (Float, Float) -> 
         val margin = (6f * d).toInt()
         val w = template.w.toInt() + 2 * margin
         val h = template.h.toInt() + 2 * margin
-        zoom = min(PAD_DP * d / w, PAD_DP * d / h)
+        zoom = min(padDp * d / w, padDp * d / h)
         key.theme = theme
         key.sampleKey = template
         key.sampleMargin = margin
@@ -94,9 +94,5 @@ internal class KeyPad(context: Context, private val onChange: (Float, Float) -> 
         lastX = e.x
         lastY = e.y
         return true
-    }
-
-    private companion object {
-        const val PAD_DP = 150f
     }
 }
