@@ -115,7 +115,7 @@ class AppearanceActivity : SettingsScreen() {
     private val catPartBtns = ArrayList<ArrayList<TextView>>()
     private var swipeSample: RowSampleView? = null
     internal val pills = ArrayList<TextView>()
-    internal var shownMode = KeyboardView.MODE_LETTERS
+    internal var shownMode = MODE_LETTERS
     internal val hintRange = FloatArray(4)
     internal val fontPainters = ArrayList<() -> Unit>()
     internal val fontFaces = HashMap<String, Typeface>()
@@ -585,25 +585,25 @@ class AppearanceActivity : SettingsScreen() {
      */
     internal val testListener = object : KeyboardView.Listener {
         private fun afterLetter() {
-            if (preview.shiftState == KeyboardView.SHIFT_ONCE) preview.shiftState = KeyboardView.SHIFT_OFF
+            if (preview.shiftState == SHIFT_ONCE) preview.shiftState = SHIFT_OFF
         }
 
         override fun onPressFeedback(key: KeyboardView.Key) {}
 
         override fun onKeyTap(key: KeyboardView.Key) {
             when (key.kind) {
-                KeyboardView.KIND_CHAR -> {
-                    val upper = preview.shiftState != KeyboardView.SHIFT_OFF && preview.mode == KeyboardView.MODE_LETTERS
+                KIND_CHAR -> {
+                    val upper = preview.shiftState != SHIFT_OFF && preview.mode == MODE_LETTERS
                     testAppend(if (upper) key.label.uppercase() else key.label)
                     afterLetter()
                 }
-                KeyboardView.KIND_SPACE -> testAppend(" ")
-                KeyboardView.KIND_BACKSPACE -> if (testTyped.isNotEmpty()) {
+                KIND_SPACE -> testAppend(" ")
+                KIND_BACKSPACE -> if (testTyped.isNotEmpty()) {
                     testTyped.setLength(testTyped.length - Character.charCount(Character.codePointBefore(testTyped, testTyped.length)))
                     testView.text = testTyped.toString()
                 }
-                KeyboardView.KIND_SHIFT -> preview.shiftState =
-                    if (preview.shiftState == KeyboardView.SHIFT_OFF) KeyboardView.SHIFT_ONCE else KeyboardView.SHIFT_OFF
+                KIND_SHIFT -> preview.shiftState =
+                    if (preview.shiftState == SHIFT_OFF) SHIFT_ONCE else SHIFT_OFF
             }
         }
 
@@ -722,7 +722,7 @@ class AppearanceActivity : SettingsScreen() {
                 row.addView(b, lp)
             }
             body.addView(row, rowParams())
-            val sample = RowSampleView(this, KeyboardView.ONLY_TAIL)
+            val sample = RowSampleView(this, ONLY_TAIL)
             swipeSample = sample
             fontPainters.add { if (sample.isShown) sample.refresh() }
             val slp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -788,7 +788,7 @@ repeat(def.levels.size) {
         catLevel[index] = lv
         val def = catDefs[index]
         val shown = if (def.parts.isEmpty()) lv else catPart[index] * def.labels.size + lv
-        if (def.parts.isNotEmpty()) swipeSample?.part = KeyboardView.ONLY_TAIL + catPart[index]
+        if (def.parts.isNotEmpty()) swipeSample?.part = ONLY_TAIL + catPart[index]
         for ((j, b) in catLevelBoxes[index].withIndex()) {
             b.visibility = if (j == shown) View.VISIBLE else View.GONE
             if (j == shown && b.childCount == 0) def.levels[j](b)
@@ -891,7 +891,7 @@ repeat(def.levels.size) {
             p.background = if (on) selectedPill(a, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
             p.setTextColor(if (on) onA else text)
         }
-        val order = listOf(KeyboardView.MODE_LETTERS, KeyboardView.MODE_SYMBOLS, KeyboardView.MODE_SYMBOLS2)
+        val order = listOf(MODE_LETTERS, MODE_SYMBOLS, MODE_SYMBOLS2)
         for ((i, p) in pills.withIndex()) paint(p, order[i] == shownMode)
         for ((i, btns) in catLevelBtns.withIndex()) {
             for ((j, b) in btns.withIndex()) paint(b, j == catLevel[i])

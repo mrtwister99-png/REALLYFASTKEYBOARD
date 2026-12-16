@@ -5,22 +5,6 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.Paint
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.FLY_FADE_MS
-import cz.reallyfast.KeyboardView.Companion.FLY_FLASH
-import cz.reallyfast.KeyboardView.Companion.FLY_FLASH_ALT
-import cz.reallyfast.KeyboardView.Companion.FLY_HOLD_MS
-import cz.reallyfast.KeyboardView.Companion.FLY_MS
-import cz.reallyfast.KeyboardView.Companion.FLY_POP_MS
-import cz.reallyfast.KeyboardView.Companion.FLY_POP_SCALE
-import cz.reallyfast.KeyboardView.Companion.FLY_SETTLE_MS
-import cz.reallyfast.KeyboardView.Companion.GHOST_MS
-import cz.reallyfast.KeyboardView.Companion.GHOST_SECOND_MS
-import cz.reallyfast.KeyboardView.Companion.GLITCH_MAX_FLASHES
-import cz.reallyfast.KeyboardView.Companion.GLITCH_ON_MS
-import cz.reallyfast.KeyboardView.Companion.GLITCH_PERIOD_MS
-import cz.reallyfast.KeyboardView.Companion.GLITCH_SLOTS
-import cz.reallyfast.KeyboardView.Companion.GLOW_MAX_LETTERS
-import cz.reallyfast.KeyboardView.Companion.baseCode
 import kotlin.math.max
 import kotlin.math.min
 
@@ -101,7 +85,7 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
     flyFill.color = (body and 0x00FFFFFF) or (alpha shl 24)
     // Obrys leticiho slova: barva obrysu u uspesneho slova, jinak obrys znaku, jinak tmavy.
     val ownCol = if (doneCharOutlineCol != 0) doneCharOutlineCol else if (charOutlineOn) (if (charOutlineCol != 0) charOutlineCol else keyAccent) else 0
-    val ownRainbow = doneCharOutlineCol == 0 && charOutlineOn && rbMask and KeyboardView.RB_CHAR_OUTLINE != 0L
+    val ownRainbow = doneCharOutlineCol == 0 && charOutlineOn && rbMask and RB_CHAR_OUTLINE != 0L
     flyOutline.color = if (ownCol != 0) (ownCol and 0x00FFFFFF) or (alpha shl 24) else ((alpha * 0.6f).toInt().coerceIn(0, 255) shl 24)
     val landY = if (flyLandY >= 0f) flyLandY else flyTargetY
     val dy = -(flyFill.ascent() + flyFill.descent()) / 2f

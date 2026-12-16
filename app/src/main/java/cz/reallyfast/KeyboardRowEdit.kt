@@ -4,7 +4,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.MotionEvent
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.LOCK_ON
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -82,7 +81,7 @@ internal fun KeyboardView.drawRowEdit(canvas: Canvas) {
 private fun KeyboardView.drawRowTip(canvas: Canvas) {
     if (rowTip.isEmpty()) return
     var space: KeyboardView.Key? = null
-    for (i in keys.indices) if (keys[i].kind == KeyboardView.KIND_SPACE) { space = keys[i]; break }
+    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
     val k = space ?: return
     val left = k.vx + padX
     val right = k.vx + k.vw - padX

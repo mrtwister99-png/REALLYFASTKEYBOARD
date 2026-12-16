@@ -204,7 +204,7 @@ private fun SwipeActivity.buildWords(s: DemoStageView) {
 
 /** III.: dot drzi smazani a tahne doleva (text mizi zrychlene), pak zpet (text se vraci). */
 private fun SwipeActivity.buildErase(s: DemoStageView, sample: String) {
-    val back = { s.keyOfKind(KeyboardView.KIND_BACKSPACE) }
+    val back = { s.keyOfKind(KIND_BACKSPACE) }
     val d = resources.displayMetrics.density
     val n = sample.length
     s.at(0L) {
@@ -272,7 +272,7 @@ private fun nextWordEnd(text: String, from: Int): Int {
  * nahoru a zpatky dolu pod vychozi bod (kurzor po radcich).
  */
 private fun SwipeActivity.buildCursor(s: DemoStageView, sample: String) {
-    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
+    val space = { s.keyOfKind(KIND_SPACE) }
     val d = resources.displayMetrics.density
     val steps = 17
     s.at(0L) {
@@ -353,7 +353,7 @@ private fun SwipeActivity.buildCursor(s: DemoStageView, sample: String) {
 
 /** V.: drzeny mezernik a tah doleva oznacuje po slovech (veta, pak cely odstavec rychleji). */
 private fun SwipeActivity.buildSelect(s: DemoStageView, sample: String) {
-    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
+    val space = { s.keyOfKind(KIND_SPACE) }
     val d = resources.displayMetrics.density
     val starts = sample.indices.filter { it == 0 || sample[it - 1] == ' ' }
     val sentenceFrom = sample.lastIndexOf(". ", sample.length - 2) + 2

@@ -1,13 +1,7 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
-import cz.reallyfast.KeyboardView.Companion.MACRO_ITEM
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
-import cz.reallyfast.KeyboardView.Companion.PREVIEW_IN_MS
-import cz.reallyfast.KeyboardView.Companion.PREVIEW_OUT_MS
-import cz.reallyfast.KeyboardView.Companion.SHIFT_OFF
-import cz.reallyfast.KeyboardView.Companion.STACK_MS
 import kotlin.math.max
 import kotlin.math.min
 
@@ -63,7 +57,7 @@ internal fun KeyboardView.drawPreview(canvas: Canvas, now: Long): Boolean {
         else if (charOutlineOn || digitOwn) (if (charOutlineCol != 0) charOutlineCol else if (outlineCol != 0) outlineCol else keyAccent)
         else 0
     // Duha: odstin podle klavesy (bez prepsani ostatnich barev snimku).
-    if (outline != 0 && !(digitOwn && digitCharOutlineCol != 0) && rbMask and KeyboardView.RB_CHAR_OUTLINE != 0L) {
+    if (outline != 0 && !(digitOwn && digitCharOutlineCol != 0) && rbMask and RB_CHAR_OUTLINE != 0L) {
         outline = rainbow((k.vx + k.vw / 2f) / max(1f, width.toFloat()))
     }
     if (tapCharOutlineCol != 0) outline = tapCharOutlineCol

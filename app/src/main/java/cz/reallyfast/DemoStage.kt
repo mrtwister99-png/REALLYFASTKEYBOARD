@@ -583,14 +583,14 @@ internal class DemoStageView(
 
     /** Klavesa se znakem `c` (pismeno, cislice i carka); null, kdyz na rozlozeni neni. */
     fun keyFor(c: Char): KeyboardView.Key? {
-        if (c == ' ') return keyOfKind(KeyboardView.KIND_SPACE)
-        val base = KeyboardView.baseCode(c).toChar().lowercaseChar()
-        return keyboard.keys.firstOrNull { it.code == base.code && it.kind == KeyboardView.KIND_CHAR }
+        if (c == ' ') return keyOfKind(KIND_SPACE)
+        val base = baseCode(c).toChar().lowercaseChar()
+        return keyboard.keys.firstOrNull { it.code == base.code && it.kind == KIND_CHAR }
     }
 
     /** Klavesa na levem / pravem okraji horni rady (pro ukazku vejiru). */
     fun edgeKey(left: Boolean): KeyboardView.Key? {
-        val chars = keyboard.keys.filter { it.kind == KeyboardView.KIND_CHAR }
+        val chars = keyboard.keys.filter { it.kind == KIND_CHAR }
         val top = chars.minOfOrNull { it.y } ?: return null
         val row = chars.filter { kotlin.math.abs(it.y - top) <= 1f }
         return if (left) row.minByOrNull { it.x } else row.maxByOrNull { it.x }

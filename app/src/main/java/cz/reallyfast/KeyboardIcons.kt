@@ -3,23 +3,6 @@ package cz.reallyfast
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.BURST_MS
-import cz.reallyfast.KeyboardView.Companion.ENTER_DONE
-import cz.reallyfast.KeyboardView.Companion.ENTER_NEXT
-import cz.reallyfast.KeyboardView.Companion.ENTER_SEARCH
-import cz.reallyfast.KeyboardView.Companion.ENTER_SEND
-import cz.reallyfast.KeyboardView.Companion.ICON_BOLT
-import cz.reallyfast.KeyboardView.Companion.ICON_CLIPBOARD
-import cz.reallyfast.KeyboardView.Companion.ICON_GEAR
-import cz.reallyfast.KeyboardView.Companion.ICON_NONE
-import cz.reallyfast.KeyboardView.Companion.KIND_BACKSPACE
-import cz.reallyfast.KeyboardView.Companion.KIND_EMOJI
-import cz.reallyfast.KeyboardView.Companion.KIND_ENTER
-import cz.reallyfast.KeyboardView.Companion.KIND_MACRO
-import cz.reallyfast.KeyboardView.Companion.KIND_SHIFT
-import cz.reallyfast.KeyboardView.Companion.SHIFT_CAPS
-import cz.reallyfast.KeyboardView.Companion.SHIFT_OFF
-import cz.reallyfast.KeyboardView.Companion.SHIFT_ONCE
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.abs
 import kotlin.math.max
@@ -199,7 +182,7 @@ internal fun KeyboardView.drawMenuIcon(canvas: Canvas, icon: Int, cx: Float, cy:
     stroke.style = Paint.Style.STROKE
     stroke.strokeWidth = 1.7f * density
     when (icon) {
-        KeyboardView.ICON_LANGUAGE -> {
+        ICON_LANGUAGE -> {
             // Zemekoule: kruh, polednik a rovnik.
             canvas.drawCircle(cx, cy, s * 1.05f, stroke)
             rect.set(cx - s * 0.45f, cy - s * 1.05f, cx + s * 0.45f, cy + s * 1.05f)
@@ -277,7 +260,7 @@ internal fun KeyboardView.menuAt(x: Float, y: Float): Int {
 
 /** Polozka, po ktere nabidka nezmizi (prepinani jazyka). */
 internal fun KeyboardView.keepsMenuOpen(kind: Int, index: Int): Boolean =
-    kind == KeyboardView.MENU_KIND_QUICK && index == KeyboardView.MENU_LANGUAGE
+    kind == MENU_KIND_QUICK && index == MENU_LANGUAGE
 
 internal fun KeyboardView.closeMenu() {
     if (menuKey != null) {

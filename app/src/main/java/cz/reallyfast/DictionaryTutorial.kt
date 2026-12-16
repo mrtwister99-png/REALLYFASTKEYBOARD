@@ -57,11 +57,11 @@ private fun DictionaryActivity.buildNewWord(s: DemoStageView, word: String, hint
     val enterAt = typeFrom + word.length * LETTER_MS + 500L
     s.at(enterAt - 700L) {
         s.caption.text = getString(R.string.dict_help_press_enter)
-        s.posOf(s.keyOfKind(KeyboardView.KIND_ENTER))?.let { s.moveDot(it, enterAt - 700L, 600L) }
+        s.posOf(s.keyOfKind(KIND_ENTER))?.let { s.moveDot(it, enterAt - 700L, 600L) }
     }
     s.at(enterAt) {
         s.tapDot(enterAt)
-        s.pressKey(s.keyOfKind(KeyboardView.KIND_ENTER))
+        s.pressKey(s.keyOfKind(KIND_ENTER))
         s.bar.markConfirmed()
         s.bar.hideSearch()
     }

@@ -2,19 +2,6 @@ package cz.reallyfast
 
 import android.graphics.Canvas
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.DOMINO_MAX
-import cz.reallyfast.KeyboardView.Companion.DOMINO_PART
-import cz.reallyfast.KeyboardView.Companion.DOMINO_STEP_MS
-import cz.reallyfast.KeyboardView.Companion.LIFT_PART
-import cz.reallyfast.KeyboardView.Companion.MOTION_DOMINO
-import cz.reallyfast.KeyboardView.Companion.MOTION_LIFT
-import cz.reallyfast.KeyboardView.Companion.MOTION_NONE
-import cz.reallyfast.KeyboardView.Companion.MOTION_PRESS
-import cz.reallyfast.KeyboardView.Companion.MOTION_WAVE
-import cz.reallyfast.KeyboardView.Companion.PRESS_PART
-import cz.reallyfast.KeyboardView.Companion.PRESS_SHRINK
-import cz.reallyfast.KeyboardView.Companion.WAVE_PART
-import cz.reallyfast.KeyboardView.Companion.WAVE_REACH
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.hypot
 

@@ -22,7 +22,7 @@ class TypingActivity : SettingsScreen() {
         if (key == "sound_style") {
             if (value == "2") {
                 try {
-                    (clickPreview ?: KeyClicks(this).also { clickPreview = it }).play(KeyboardView.KIND_CHAR)
+                    (clickPreview ?: KeyClicks(this).also { clickPreview = it }).play(KIND_CHAR)
                 } catch (_: Throwable) {
                     // zvuk neni dulezity
                 }

@@ -6,15 +6,6 @@ import android.view.MotionEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
-import cz.reallyfast.KeyboardView.Companion.CODE_LETTERS
-import cz.reallyfast.KeyboardView.Companion.CODE_SYMBOLS2
-import cz.reallyfast.KeyboardView.Companion.KIND_BACKSPACE
-import cz.reallyfast.KeyboardView.Companion.KIND_ENTER
-import cz.reallyfast.KeyboardView.Companion.KIND_MACRO
-import cz.reallyfast.KeyboardView.Companion.KIND_MODE
-import cz.reallyfast.KeyboardView.Companion.KIND_SHIFT
-import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
-import cz.reallyfast.KeyboardView.Companion.PUNCT_CHARS
 import cz.reallyfast.KeyboardView.Key
 
 // TalkBack: virtualni uzly klaves a jejich cteni.

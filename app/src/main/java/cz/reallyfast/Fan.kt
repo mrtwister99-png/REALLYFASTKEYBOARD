@@ -3,8 +3,6 @@ package cz.reallyfast
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
-import cz.reallyfast.KeyboardView.Companion.MODE_LETTERS
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.abs
 import kotlin.math.atan2

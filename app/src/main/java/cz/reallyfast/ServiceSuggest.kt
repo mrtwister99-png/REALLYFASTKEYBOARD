@@ -56,7 +56,7 @@ internal fun KeyboardService.refreshSuggestions() {
         val window = ic?.getTextBeforeCursor(CALC_WINDOW, 0)?.toString() ?: ""
         calcOffer = calcAt(window)
         bar.setCalc(calcOffer?.result)
-        bar.setSuggestions(RustBridge.suggest("", window.takeLast(48), shift != KeyboardView.SHIFT_OFF))
+        bar.setSuggestions(RustBridge.suggest("", window.takeLast(48), shift != SHIFT_OFF))
     }
 }
 
@@ -85,8 +85,8 @@ internal fun midWordAt(ic: InputConnection): TapWord? {
 }
 
 internal fun KeyboardService.updateShift() {
-    if (shift == KeyboardView.SHIFT_CAPS) return
-    var want = KeyboardView.SHIFT_OFF
+    if (shift == SHIFT_CAPS) return
+    var want = SHIFT_OFF
     val info = currentInputEditorInfo
     if (settings.autoCapitalize && useComposing && info != null && composing.isEmpty()) {
         val type = info.inputType
@@ -97,12 +97,12 @@ internal fun KeyboardService.updateShift() {
         if (!excluded) {
             val before = currentInputConnection?.getTextBeforeCursor(32, 0)?.toString() ?: ""
             want = when {
-                type and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0 -> KeyboardView.SHIFT_ONCE
+                type and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0 -> SHIFT_ONCE
                 type and InputType.TYPE_TEXT_FLAG_CAP_WORDS != 0 &&
-                    (before.isEmpty() || before.last().isWhitespace()) -> KeyboardView.SHIFT_ONCE
+                    (before.isEmpty() || before.last().isWhitespace()) -> SHIFT_ONCE
                 type and InputType.TYPE_TEXT_FLAG_CAP_SENTENCES != 0 &&
-                    RustBridge.shouldCapitalize(before) -> KeyboardView.SHIFT_ONCE
-                else -> KeyboardView.SHIFT_OFF
+                    RustBridge.shouldCapitalize(before) -> SHIFT_ONCE
+                else -> SHIFT_OFF
             }
         }
     }

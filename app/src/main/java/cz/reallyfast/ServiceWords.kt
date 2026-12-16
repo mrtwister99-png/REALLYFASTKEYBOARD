@@ -15,7 +15,7 @@ internal fun KeyboardService.handleSwipeWords(words: List<String>) {
         if (addWordMode) {
             searchQuery.setLength(0)
             searchQuery.append(words[0])
-            if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
+            if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)
             updateSearch()
         }
         return
@@ -34,7 +34,7 @@ internal fun KeyboardService.handleSwipeWords(words: List<String>) {
     if (!Ghost.active) SwipeStats.add(this)
     keyboard?.glowWord(word)
     autoSpace = true
-    if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
+    if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)
     swipeWords = words
     handler.removeCallbacks(suggestionUpdate)
     bar?.setSuggestions(words, 0)
@@ -56,7 +56,7 @@ internal fun KeyboardService.handleMoreSuggestions(slot: Int): List<String> {
     val all = when {
         composing.isNotEmpty() -> RustBridge.suggestMore(composing.toString(), "", false)
         tw != null -> RustBridge.suggestMore(tw.word, "", false)
-        else -> RustBridge.suggestMore("", ic.textBefore(48), shift != KeyboardView.SHIFT_OFF)
+        else -> RustBridge.suggestMore("", ic.textBefore(48), shift != SHIFT_OFF)
     }
     val shown = bar.shownWords
     // Sest dalsich slov (3 sloty po dvou): kazdy slot ukaze svou dvojici; je-li jich min, dvojice se opakuji.
@@ -153,7 +153,7 @@ internal fun KeyboardService.handleSuggestionPicked(index: Int, word: String) {
             reattached = null
             ic.endBatchEdit()
             autoSpace = true
-            if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
+            if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)
             updateShift()
             scheduleSuggestions()
             return // slovo uz je naucene, nezapocitat ho podruhe
@@ -192,7 +192,7 @@ internal fun KeyboardService.handleSuggestionPicked(index: Int, word: String) {
     learn(word, before)
     autoSpace = !midWordPicked
     tapWord = null
-    if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
+    if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)
     updateShift()
     scheduleSuggestions()
 }

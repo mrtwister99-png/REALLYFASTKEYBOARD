@@ -79,12 +79,12 @@ internal fun srcString(key: KeyboardView.Key): String = String(Character.toChars
 // ------------------------------------------------------------------ vyber klavesy
 
 internal fun AppearanceActivity.onPick(key: KeyboardView.Key) {
-    if (key.kind != KeyboardView.KIND_CHAR) {
+    if (key.kind != KIND_CHAR) {
         // ?123/ABC (spodni rada) a Enter se prohazuji spolu, Shift (nebo prepinac symbolu v jeho slotu) a smazani take.
         val swapKey = when (key.kind) {
-            KeyboardView.KIND_ENTER -> "swap_mode_enter"
-            KeyboardView.KIND_MODE -> if (preview.isBottomRow(key)) "swap_mode_enter" else "swap_shift_delete"
-            KeyboardView.KIND_SHIFT, KeyboardView.KIND_BACKSPACE -> "swap_shift_delete"
+            KIND_ENTER -> "swap_mode_enter"
+            KIND_MODE -> if (preview.isBottomRow(key)) "swap_mode_enter" else "swap_shift_delete"
+            KIND_SHIFT, KIND_BACKSPACE -> "swap_shift_delete"
             else -> null
         }
         if (swapKey == null) {

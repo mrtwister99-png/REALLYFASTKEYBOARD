@@ -90,41 +90,41 @@ internal fun AppearanceActivity.spotFor(key: String) {
     val kv = preview
     when (key) {
         "number_divider" -> kv.spotDivider()
-        "outline_width_dp", "outline_color", "outline_color2" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { true }
-        "custom_text", "text_color2" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR }
-        "digit_text_color", "digit_text_color2" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.isDigit }
-        "digit_outline_color", "digit_outline_color2" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { it.isDigit }
+        "outline_width_dp", "outline_color", "outline_color2" -> kv.spotKeys(mode = SPOT_OUTLINE) { true }
+        "custom_text", "text_color2" -> kv.spotKeys(mode = SPOT_TEXT) { it.kind == KIND_CHAR }
+        "digit_text_color", "digit_text_color2" -> kv.spotKeys(mode = SPOT_TEXT) { it.isDigit }
+        "digit_outline_color", "digit_outline_color2" -> kv.spotKeys(mode = SPOT_OUTLINE) { it.isDigit }
         "key_shadow" -> kv.spotShadow()
         "custom_background", "background_color2" -> kv.spotBackground()
         // Vyska klaves: blikaji jen svisle strany klaves.
-        "key_height_dp" -> kv.spotKeys(mode = KeyboardView.SPOT_SIDES) { true }
+        "key_height_dp" -> kv.spotKeys(mode = SPOT_SIDES) { true }
         // Sirka kláves: blikaji vodorovne strany; zaobleni: jen rohy; mezery: prazdna mista.
-        "key_width_dp" -> kv.spotKeys(mode = KeyboardView.SPOT_SIDES_X) { true }
-        "key_radius_dp" -> kv.spotKeys(mode = KeyboardView.SPOT_CORNERS) { true }
+        "key_width_dp" -> kv.spotKeys(mode = SPOT_SIDES_X) { true }
+        "key_radius_dp" -> kv.spotKeys(mode = SPOT_CORNERS) { true }
         "key_gap_dp" -> kv.spotGaps()
         "row_gap_dp" -> kv.spotRowGaps()
         "hint_percent" -> kv.spotHints { it.hint.isNotEmpty() }
-        "digit_weight" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.isDigit }
+        "digit_weight" -> kv.spotKeys(mode = SPOT_TEXT) { it.isDigit }
         // Bez rady cislic jsou cislice videt jako napoveda u pismen: blikne tam.
         "show_number_row" -> if (RustBridge.settings.showNumberRow) kv.spotKeys { it.isDigit }
             else kv.spotHints { it.hint.isNotEmpty() && it.hint[0].isDigit() }
         "digit_key_color", "digit_key_color2" -> kv.spotKeys { it.isDigit }
-        "key_text_percent" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR }
+        "key_text_percent" -> kv.spotKeys(mode = SPOT_TEXT) { it.kind == KIND_CHAR }
         "layout" -> kv.spotKeys { it.isLetter && (it.code == 'y'.code || it.code == 'z'.code) }
-        "language" -> kv.spotKeys { it.kind == KeyboardView.KIND_SPACE }
-        "macro_key" -> kv.spotKeys { it.kind == KeyboardView.KIND_MACRO }
-        "special_outline" -> kv.spotKeys(mode = KeyboardView.SPOT_OUTLINE) { it.kind == KeyboardView.KIND_SHIFT || it.kind == KeyboardView.KIND_MODE || it.kind == KeyboardView.KIND_BACKSPACE || it.kind == KeyboardView.KIND_EMOJI || it.kind == KeyboardView.KIND_MACRO || it.kind == KeyboardView.KIND_ENTER }
+        "language" -> kv.spotKeys { it.kind == KIND_SPACE }
+        "macro_key" -> kv.spotKeys { it.kind == KIND_MACRO }
+        "special_outline" -> kv.spotKeys(mode = SPOT_OUTLINE) { it.kind == KIND_SHIFT || it.kind == KIND_MODE || it.kind == KIND_BACKSPACE || it.kind == KIND_EMOJI || it.kind == KIND_MACRO || it.kind == KIND_ENTER }
         // Akcent: Enter a (kdyz je ma uzivatel zapnute) obrysy specialnich klaves v barve akcentu.
         "accent_color" -> {
             val special = RustBridge.settings.specialOutline
             kv.spotKeys {
-                it.kind == KeyboardView.KIND_ENTER || (special && (it.kind == KeyboardView.KIND_SHIFT || it.kind == KeyboardView.KIND_MODE ||
-                    it.kind == KeyboardView.KIND_BACKSPACE || it.kind == KeyboardView.KIND_EMOJI || it.kind == KeyboardView.KIND_MACRO))
+                it.kind == KIND_ENTER || (special && (it.kind == KIND_SHIFT || it.kind == KIND_MODE ||
+                    it.kind == KIND_BACKSPACE || it.kind == KIND_EMOJI || it.kind == KIND_MACRO))
             }
         }
         "hint_color" -> kv.spotHints { it.hint.isNotEmpty() }
         "key_hints" -> kv.spotKeys { it.hint.isNotEmpty() }
-        "label_weight" -> kv.spotKeys(mode = KeyboardView.SPOT_TEXT) { it.kind == KeyboardView.KIND_CHAR && it.isLetter }
+        "label_weight" -> kv.spotKeys(mode = SPOT_TEXT) { it.kind == KIND_CHAR && it.isLetter }
         // Pismo neblika.
         "key_font" -> return
         else -> kv.spotKeys { true }

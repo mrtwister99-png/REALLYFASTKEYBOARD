@@ -221,7 +221,7 @@ internal fun AppearanceActivity.buildTail1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_tail_1))
     val values = listOf("none", "line", "dashed", "wavy", "pixel", "fire")
     val labels = listOf(getString(R.string.trail_style_none), getString(R.string.trail_style_line), getString(R.string.trail_style_dashed), getString(R.string.trail_style_wavy), getString(R.string.trail_style_pixel), getString(R.string.trail_style_fire))
-    pickerRow(s, R.string.trail_style_label, values, labels, KeyboardView.ONLY_TAIL,
+    pickerRow(s, R.string.trail_style_label, values, labels, ONLY_TAIL,
         { if (tailOn()) RustBridge.settings.json.optString("trail_style") else "none" },
         { v -> if (v == "none") update("swipe_trail", false) else updateAll("swipe_trail" to true, "trail_style" to v) })
     val rest = dimmed(s, ::tailOn)
@@ -247,7 +247,7 @@ internal fun AppearanceActivity.buildTrace1(box: LinearLayout) {
     // Zdvih drzi trail_lift, ostatni vcetne vypnuti trail_extra.
     traceKindRow = pickerRow(s, R.string.trail_kind, listOf("off", "classic", "lift", "press", "wave", "domino", "draw"),
         listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino), getString(R.string.trail_kind_draw)),
-        KeyboardView.ONLY_TRACE,
+        ONLY_TRACE,
         { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" },
         { if (it == "classic" || it == "lift") updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) else updateAll("trail_extra" to it, "trail_lift" to false) })
     effectNote(s, TRACE_NOTES) { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" }
@@ -281,7 +281,7 @@ internal fun AppearanceActivity.buildWord1(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_word_1))
     val values = listOf("none", "neon", "paint", "ghost", "flip", "pixel")
     val labels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip), getString(R.string.glow_style_pixel))
-    wordKindRow = pickerRow(s, R.string.glow_style_label, values, labels, KeyboardView.ONLY_WORD,
+    wordKindRow = pickerRow(s, R.string.glow_style_label, values, labels, ONLY_WORD,
         { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" },
         { v -> if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v) })
     effectNote(s, WORD_NOTES) { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" }
@@ -338,7 +338,7 @@ private fun AppearanceActivity.notWordText(box: LinearLayout, build: (LinearLayo
 
 /** Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
 internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
-    val modes = listOf(KeyboardView.MODE_LETTERS to R.string.layout_mode_letters, KeyboardView.MODE_SYMBOLS to R.string.layout_mode_symbols, KeyboardView.MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
+    val modes = listOf(MODE_LETTERS to R.string.layout_mode_letters, MODE_SYMBOLS to R.string.layout_mode_symbols, MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
     hintText(box, getString(R.string.cat_keys_intro))
     val row = LinearLayout(this)
     for ((i, m) in modes.withIndex()) {

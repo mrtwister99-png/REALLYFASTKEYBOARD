@@ -197,7 +197,7 @@ class VoiceActivity : SubScreen() {
             b.foreground = if (installed) {
                 GradientDrawable().apply {
                     cornerRadius = dp(12f).toFloat()
-                    setStroke(dp(2f), KeyboardView.COPIED_GREEN)
+                    setStroke(dp(2f), COPIED_GREEN)
                 }
             } else {
                 null

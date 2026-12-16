@@ -60,10 +60,10 @@ private fun AppearanceActivity.buildPosition(s: DemoStageView, label: Boolean) {
     val locks = HashMap<Int, FloatArray>()
     if (label) {
         kv.editLabelLocks = locks
-        kv.lockMarks = KeyboardView.LOCKS_LABEL
+        kv.lockMarks = LOCKS_LABEL
     } else {
         kv.editHintLocks = locks
-        kv.lockMarks = KeyboardView.LOCKS_HINT
+        kv.lockMarks = LOCKS_HINT
         kv.hintFocus = true
     }
     kv.applyLocks()
@@ -108,7 +108,7 @@ private fun AppearanceActivity.buildPosition(s: DemoStageView, label: Boolean) {
     say(4000L, R.string.pos_cap_lock)
     tap(4900L, { s.posIn(lockAll) }) {
         for (k in kv.keys) {
-            if (k.kind != KeyboardView.KIND_CHAR) continue
+            if (k.kind != KIND_CHAR) continue
             if (!label && k.hint.isEmpty()) continue
             locks[k.src] = floatArrayOf(startX, lowY)
         }

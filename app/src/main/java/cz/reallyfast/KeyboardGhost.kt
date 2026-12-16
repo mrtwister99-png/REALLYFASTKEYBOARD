@@ -4,10 +4,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.GHOST_BANNER_MS
-import cz.reallyfast.KeyboardView.Companion.GHOST_IN_MS
-import cz.reallyfast.KeyboardView.Companion.GHOST_OUT_MS
-import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
 import kotlin.math.min
 
 // Vzhled ghost modu na klavesnici: fialove okraje, napis a odpocet v mezerniku a bezici hlasky.

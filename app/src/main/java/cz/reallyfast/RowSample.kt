@@ -16,7 +16,7 @@ private const val SAMPLE_WORD = "TOMOVNICE"
 private const val PECKS = 3
 private const val CHECK_MS = 150L
 
-/** Ukazka klepani (jinak KeyboardView.ONLY_TAIL, ONLY_TRACE, ONLY_WORD). */
+/** Ukazka klepani (jinak ONLY_TAIL, ONLY_TRACE, ONLY_WORD). */
 internal const val SAMPLE_TAP = 0
 
 @SuppressLint("ViewConstructor")

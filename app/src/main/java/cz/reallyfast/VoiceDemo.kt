@@ -104,7 +104,7 @@ private fun VoiceActivity.buildSetup(s: ScreenDemoView, colors: MacroTutorialCol
         load.text = getString(R.string.voice_model_loaded)
         load.foreground = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = dp(12f).toFloat()
-            setStroke(dp(2f), KeyboardView.COPIED_GREEN)
+            setStroke(dp(2f), COPIED_GREEN)
         }
     }
     say(13500L, R.string.voice_help_done)
@@ -120,7 +120,7 @@ private const val TYPE_MS = 22L
 @SuppressLint("SetTextI18n")
 private fun VoiceActivity.buildTranslate(s: DemoStageView) {
     val kv = s.keyboard
-    val enter = s.keyOfKind(KeyboardView.KIND_ENTER)
+    val enter = s.keyOfKind(KIND_ENTER)
     s.at(0L) { s.caption.text = getString(R.string.voice2_cap_enter) }
     s.at(400L) { s.posOf(enter)?.let { s.moveDot(it, 400L, 900L) } }
     s.at(1500L) { s.pressKey(enter, hold = true) }

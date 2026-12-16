@@ -1,6 +1,5 @@
 package cz.reallyfast
 
-import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.abs
 import kotlin.math.max
@@ -55,7 +54,7 @@ internal fun KeyboardView.reloadLayoutInner() {
     fingerRunning = false
     fingerShown = false
     fingerHeld = false
-    val reopenQuick = menuKey != null && menuSticky && menuKind == KeyboardView.MENU_KIND_QUICK
+    val reopenQuick = menuKey != null && menuSticky && menuKind == MENU_KIND_QUICK
     closeMenu()
     if (sampleRow.isNotEmpty()) {
         loadSampleRow()
@@ -130,8 +129,8 @@ internal fun KeyboardView.reloadLayoutInner() {
     updateMetrics()
     updateHintInfo()
     // Zmena jazyka z nabidky prestavi klavesy: nabidka se otevre znovu nad novou klavesou ?123.
-    if (reopenQuick) keys.firstOrNull { it.kind == KeyboardView.KIND_MODE && (it.code == KeyboardView.CODE_SYMBOLS || it.code == KeyboardView.CODE_LETTERS) }
-        ?.let { openMenu(it, quickLabels(), quickIcons, KeyboardView.MENU_KIND_QUICK, sticky = true) }
+    if (reopenQuick) keys.firstOrNull { it.kind == KIND_MODE && (it.code == CODE_SYMBOLS || it.code == CODE_LETTERS) }
+        ?.let { openMenu(it, quickLabels(), quickIcons, MENU_KIND_QUICK, sticky = true) }
     invalidate()
 }
 

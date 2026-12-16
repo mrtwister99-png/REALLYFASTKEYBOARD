@@ -4,13 +4,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.COPIED_GREEN
-import cz.reallyfast.KeyboardView.Companion.COPIED_MS
-import cz.reallyfast.KeyboardView.Companion.KIND_SPACE
-import cz.reallyfast.KeyboardView.Companion.LOCK_ON
-import cz.reallyfast.KeyboardView.Companion.SAVED_BANNER_MS
-import cz.reallyfast.KeyboardView.Companion.SAVED_BLINK_MS
-import cz.reallyfast.KeyboardView.Companion.SENSITIVE_MS
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.min
 

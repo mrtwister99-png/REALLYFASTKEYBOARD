@@ -5,43 +5,26 @@ import android.content.Context
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.Toast
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 
 /** Panel schranky: historie az 100 polozek, pripnuti, smazani polozky, smazani vseho. */
 @SuppressLint("ViewConstructor", "SetTextI18n") // ABC je popisek tlacitka, ne prekladany text
-class ClipboardPanel(context: Context, private val theme: Theme, private val callbacks: Callbacks) : LinearLayout(context) {
+class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Callbacks) : KeyboardPanel(context, theme, { callbacks.onPanelBack() }) {
     interface Callbacks {
         fun onClipPaste(text: String)
         fun onPanelBack()
     }
 
     private val list = LinearLayout(context)
-    private val empty = TextView(context)
+    private val empty: TextView
     /** Zalozky nahore: Posledni, Pripnute, Odkazy, E-maily, Telefony, Cisla (bez prazdnych). */
     private val tabs = LinearLayout(context)
     private var tab = TAB_RECENT
 
     init {
-        orientation = VERTICAL
-        setBackgroundColor(theme.background)
-        val header = LinearLayout(context)
-        header.orientation = HORIZONTAL
-        header.gravity = Gravity.CENTER_VERTICAL
-        val back = TextView(context).apply {
-            text = "ABC"
-            gravity = Gravity.CENTER
-            setTextColor(theme.text)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            contentDescription = context.getString(R.string.back_to_keyboard)
-            setOnClickListener { callbacks.onPanelBack() }
-        }
-        header.addView(back, LayoutParams(dp(52f), LayoutParams.MATCH_PARENT))
         tabs.orientation = HORIZONTAL
         tabs.gravity = Gravity.CENTER_VERTICAL
         val tabScroll = HorizontalScrollView(context)
@@ -60,21 +43,11 @@ class ClipboardPanel(context: Context, private val theme: Theme, private val cal
             }
         }
         header.addView(clear, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
-        addView(header, LayoutParams(LayoutParams.MATCH_PARENT, dp(44f)))
 
         list.orientation = VERTICAL
         list.setPadding(dp(8f), 0, dp(8f), dp(8f))
-        val scroll = ScrollView(context)
-        scroll.addView(list, ViewGroup.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        val body = FrameLayout(context)
-        body.addView(scroll, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        empty.text = context.getString(R.string.clipboard_empty)
-        empty.gravity = Gravity.CENTER
-        empty.setTextColor(theme.textDim)
-        empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        empty = addBody(list, context.getString(R.string.clipboard_empty))!!
         empty.setPadding(dp(24f), 0, dp(24f), 0)
-        body.addView(empty, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(body, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
     private fun belongs(tabId: Int, item: RustBridge.ClipItem, kind: ClipOffer.Kind): Boolean = when (tabId) {

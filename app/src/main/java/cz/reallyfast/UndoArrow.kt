@@ -3,7 +3,6 @@ package cz.reallyfast
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.KIND_BACKSPACE
 import kotlin.math.atan2
 import kotlin.math.min
 
@@ -13,7 +12,7 @@ import kotlin.math.min
 private const val MORPH_MS = 240L
 private const val FILL_MS = 150L
 private const val ARC_MS = 620L
-private const val FLY_MS = FILL_MS + ARC_MS
+private const val UNDO_ARROW_FLY_MS = FILL_MS + ARC_MS
 private const val BORN_MS = 220L
 private const val RED = 0xFFFF3B30.toInt()
 
@@ -120,7 +119,7 @@ private fun KeyboardView.arrowAt(canvas: Canvas, cx: Float, cy: Float, s: Float,
 internal fun KeyboardView.drawArrowFace(canvas: Canvas, cx: Float, cy: Float, s: Float, color: Int, now: Long): Boolean {
     if (!arrowOn) return false
     if (arrowFlyAt != 0L) {
-        val born = now - arrowFlyAt - FLY_MS
+        val born = now - arrowFlyAt - UNDO_ARROW_FLY_MS
         frameAnimating = true
         if (born < 0L) return true // sipka je pryc z klavesy, kresli ji odlet
         val q = (born / BORN_MS.toFloat()).coerceIn(0f, 1f)
@@ -149,7 +148,7 @@ internal fun KeyboardView.drawArrowFace(canvas: Canvas, cx: Float, cy: Float, s:
 internal fun KeyboardView.drawArrowFlight(canvas: Canvas, now: Long, color: Int) {
     if (arrowFlyAt == 0L) return
     val t = now - arrowFlyAt
-    if (t >= FLY_MS) return
+    if (t >= UNDO_ARROW_FLY_MS) return
     frameAnimating = true
     val s = arrowSize
     val fillQ = (t / FILL_MS.toFloat()).coerceIn(0f, 1f)

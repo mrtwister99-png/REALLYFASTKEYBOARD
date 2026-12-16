@@ -17,18 +17,18 @@ internal fun AppearanceActivity.startAdjust(label: Boolean) {
     adjLabel = label
     saving = false
     applyPickMode()
-    if (shownMode != KeyboardView.MODE_LETTERS) {
-        shownMode = KeyboardView.MODE_LETTERS
-        preview.setMode(KeyboardView.MODE_LETTERS)
+    if (shownMode != MODE_LETTERS) {
+        shownMode = MODE_LETTERS
+        preview.setMode(MODE_LETTERS)
     }
     val s = RustBridge.settings
     adjLocks = parseLocks(s.json.optJSONObject(if (label) "label_locks" else "hint_locks"))
     if (label) {
         preview.editLabelLocks = adjLocks
-        preview.lockMarks = KeyboardView.LOCKS_LABEL
+        preview.lockMarks = LOCKS_LABEL
     } else {
         preview.editHintLocks = adjLocks
-        preview.lockMarks = KeyboardView.LOCKS_HINT
+        preview.lockMarks = LOCKS_HINT
         preview.hintFocus = true
     }
     preview.applyLocks()
@@ -98,9 +98,9 @@ internal fun AppearanceActivity.startRowEdit() {
     adjRows = true
     saving = false
     applyPickMode()
-    if (shownMode != KeyboardView.MODE_LETTERS) {
-        shownMode = KeyboardView.MODE_LETTERS
-        preview.setMode(KeyboardView.MODE_LETTERS)
+    if (shownMode != MODE_LETTERS) {
+        shownMode = MODE_LETTERS
+        preview.setMode(MODE_LETTERS)
     }
     adjOffsets = RustBridge.settings.rowOffsets
     origLocks = RustBridge.settings.rowLocks
@@ -204,13 +204,13 @@ internal fun AppearanceActivity.finishAdjust() {
 
 /** Zvetsena klavesa: klavesa T (s napovedou), at je videt skutecny tvar. */
 internal fun AppearanceActivity.showPad() {
-    val sample = preview.keys.firstOrNull { it.src == 't'.code } ?: preview.keys.firstOrNull { it.kind == KeyboardView.KIND_CHAR }
+    val sample = preview.keys.firstOrNull { it.src == 't'.code } ?: preview.keys.firstOrNull { it.kind == KIND_CHAR }
     if (sample != null) hintPad.show(sample, adjLabel, preview.theme)
 }
 
 /** Klavesy, kterym jde polohu zamknout (znak vsem, napovedu jen tem, ktere ji maji). */
 private fun AppearanceActivity.lockableKeys(): List<KeyboardView.Key> =
-    preview.keys.filter { it.kind == KeyboardView.KIND_CHAR && (adjLabel || it.hint.isNotEmpty() || it.holdMacro != null) }
+    preview.keys.filter { it.kind == KIND_CHAR && (adjLabel || it.hint.isNotEmpty() || it.holdMacro != null) }
 
 private fun AppearanceActivity.allLocked(): Boolean = lockableKeys().let { keys -> keys.isNotEmpty() && keys.all { adjLocks.containsKey(it.src) } }
 
@@ -232,7 +232,7 @@ internal fun AppearanceActivity.toggleAllLocks() {
 
 /** Klepnuti na klavesu pri nastavovani polohy: zamkne ji tam, kde je, nebo odemkne (pak se srovna s ostatnimi). */
 internal fun AppearanceActivity.toggleLock(key: KeyboardView.Key) {
-    if (!adjusting || adjRows || saving || key.kind != KeyboardView.KIND_CHAR) return
+    if (!adjusting || adjRows || saving || key.kind != KIND_CHAR) return
     if (!adjLabel && key.hint.isEmpty() && key.holdMacro == null) return
     if (adjLocks.remove(key.src) == null) adjLocks[key.src] = floatArrayOf(adjX, adjY)
     preview.applyLocks()

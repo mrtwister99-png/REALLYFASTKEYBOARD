@@ -81,7 +81,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal val composing = StringBuilder()
     internal var lastSwipe: SwipeCommit? = null
     internal var autoSpace = false
-    internal var shift = KeyboardView.SHIFT_OFF
+    internal var shift = SHIFT_OFF
     private var lastShiftTap = 0L
     internal var passwordField = false
     internal var noLearning = false
@@ -260,7 +260,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             reattached = null
             lastSwipe = null
             autoSpace = false
-            shift = KeyboardView.SHIFT_OFF
+            shift = SHIFT_OFF
         } else {
             // Aplikace pole vyprazdnila (typicky po odeslani zpravy): rozepsane slovo se nesmi vratit.
             currentInputConnection?.let { dropStaleComposing(it) }
@@ -272,18 +272,18 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             it.popupAllowed = !passwordField
             it.voiceAllowed = !passwordField
             val options = info?.imeOptions ?: 0
-            it.enterAction = if (options and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) KeyboardView.ENTER_DEFAULT else {
+            it.enterAction = if (options and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) ENTER_DEFAULT else {
                 when (options and EditorInfo.IME_MASK_ACTION) {
-                    EditorInfo.IME_ACTION_SEARCH -> KeyboardView.ENTER_SEARCH
-                    EditorInfo.IME_ACTION_SEND -> KeyboardView.ENTER_SEND
-                    EditorInfo.IME_ACTION_NEXT, EditorInfo.IME_ACTION_GO -> KeyboardView.ENTER_NEXT
-                    EditorInfo.IME_ACTION_DONE -> KeyboardView.ENTER_DONE
-                    else -> KeyboardView.ENTER_DEFAULT
+                    EditorInfo.IME_ACTION_SEARCH -> ENTER_SEARCH
+                    EditorInfo.IME_ACTION_SEND -> ENTER_SEND
+                    EditorInfo.IME_ACTION_NEXT, EditorInfo.IME_ACTION_GO -> ENTER_NEXT
+                    EditorInfo.IME_ACTION_DONE -> ENTER_DONE
+                    else -> ENTER_DEFAULT
                 }
             }
             it.desiredHeight = keysHeight()
             val numeric = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME
-            it.setMode(if (numeric) KeyboardView.MODE_SYMBOLS else KeyboardView.MODE_LETTERS)
+            it.setMode(if (numeric) MODE_SYMBOLS else MODE_LETTERS)
             it.reloadLayout()
         }
         updateBarVisibility()
@@ -370,9 +370,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             }
         } else if (s.soundEnabled) {
             val fx = when (key.kind) {
-                KeyboardView.KIND_BACKSPACE -> AudioManager.FX_KEYPRESS_DELETE
-                KeyboardView.KIND_SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
-                KeyboardView.KIND_ENTER -> AudioManager.FX_KEYPRESS_RETURN
+                KIND_BACKSPACE -> AudioManager.FX_KEYPRESS_DELETE
+                KIND_SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
+                KIND_ENTER -> AudioManager.FX_KEYPRESS_RETURN
                 else -> AudioManager.FX_KEYPRESS_STANDARD
             }
             try {
@@ -430,26 +430,26 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onKeyTap(key: KeyboardView.Key) {
         if (dictating) cancelDictation() // psani behem diktovani poslech ukonci
         when (key.kind) {
-            KeyboardView.KIND_CHAR -> {
+            KIND_CHAR -> {
                 typeText(String(Character.toChars(key.code)))
             }
-            KeyboardView.KIND_SHIFT -> {
+            KIND_SHIFT -> {
                 val now = SystemClock.uptimeMillis()
                 setShift(RustBridge.shiftTap(shift, now - lastShiftTap))
                 lastShiftTap = now
             }
-            KeyboardView.KIND_BACKSPACE -> backspace()
-            KeyboardView.KIND_MODE -> keyboard?.setMode(
+            KIND_BACKSPACE -> backspace()
+            KIND_MODE -> keyboard?.setMode(
                 when (key.code) {
-                    KeyboardView.CODE_SYMBOLS -> KeyboardView.MODE_SYMBOLS
-                    KeyboardView.CODE_SYMBOLS2 -> KeyboardView.MODE_SYMBOLS2
-                    else -> KeyboardView.MODE_LETTERS
+                    CODE_SYMBOLS -> MODE_SYMBOLS
+                    CODE_SYMBOLS2 -> MODE_SYMBOLS2
+                    else -> MODE_LETTERS
                 }
             )
-            KeyboardView.KIND_ENTER -> enter()
-            KeyboardView.KIND_SPACE -> space()
-            KeyboardView.KIND_MACRO -> showMacroMenu(key)
-            KeyboardView.KIND_EMOJI -> showEmoji()
+            KIND_ENTER -> enter()
+            KIND_SPACE -> space()
+            KIND_MACRO -> showMacroMenu(key)
+            KIND_EMOJI -> showEmoji()
         }
     }
 
@@ -457,7 +457,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onKeyHold(key: KeyboardView.Key) {
         if (dictating) cancelDictation()
-        if (key.kind == KeyboardView.KIND_MACRO) {
+        if (key.kind == KIND_MACRO) {
             showEmoji()
             return
         }
@@ -469,8 +469,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         toggleGhost()
     }
 
-    internal val keyboardSpaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, 32, KeyboardView.KIND_SPACE, "", "", "")
-    internal val keyboardBackspaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, -2, KeyboardView.KIND_BACKSPACE, "", "", "")
+    internal val keyboardSpaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, 32, KIND_SPACE, "", "", "")
+    internal val keyboardBackspaceKey = KeyboardView.Key(0f, 0f, 0f, 0f, 0f, 0f, -2, KIND_BACKSPACE, "", "", "")
 
     @JvmName("applyShift")
     internal fun setShift(state: Int) {
@@ -505,8 +505,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         val kv = keyboard ?: return
         macroMenu = RustBridge.macros().take(6)
         val labels = macroMenu.map { it.name } + getString(R.string.macros_edit)
-        val icons = IntArray(labels.size) { if (it == labels.size - 1) KeyboardView.ICON_GEAR else KeyboardView.ICON_BOLT }
-        kv.showMenu(key, labels, icons, KeyboardView.MENU_KIND_MACRO)
+        val icons = IntArray(labels.size) { if (it == labels.size - 1) ICON_GEAR else ICON_BOLT }
+        kv.showMenu(key, labels, icons, MENU_KIND_MACRO)
     }
 
     internal fun insertMacro(m: RustBridge.Macro) {
@@ -589,7 +589,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 updateShift()
                 scheduleSuggestions()
             }
-            RustBridge.ACTION_CAPS_ON -> setShift(KeyboardView.SHIFT_CAPS)
+            RustBridge.ACTION_CAPS_ON -> setShift(SHIFT_CAPS)
             RustBridge.ACTION_HIDE_KEYBOARD -> requestHideSelf(0)
             RustBridge.ACTION_CURSOR_WORD_LEFT, RustBridge.ACTION_CURSOR_WORD_RIGHT -> {
                 flushSwipeLearning()

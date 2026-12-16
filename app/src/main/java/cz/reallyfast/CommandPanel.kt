@@ -5,9 +5,7 @@ import android.content.Context
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 
 /**
@@ -15,7 +13,8 @@ import android.widget.TextView
  * vlozi makro, nebo vlozi polozku ze schranky. Ulozi se jako povel s akci "text".
  */
 @SuppressLint("ViewConstructor", "SetTextI18n") // ABC je popisek tlacitka, ne prekladany text
-class CommandPanel(context: Context, private val theme: Theme, private val phrase: String, private val callbacks: Callbacks) : LinearLayout(context) {
+class CommandPanel(context: Context, theme: Theme, private val phrase: String, private val callbacks: Callbacks) :
+    KeyboardPanel(context, theme, { callbacks.onPanelBack() }) {
     interface Callbacks {
         fun onPanelBack()
         fun onCommandSaved(ok: Boolean)
@@ -24,20 +23,6 @@ class CommandPanel(context: Context, private val theme: Theme, private val phras
     private val body = LinearLayout(context)
 
     init {
-        orientation = VERTICAL
-        setBackgroundColor(theme.background)
-        val header = LinearLayout(context)
-        header.orientation = HORIZONTAL
-        header.gravity = Gravity.CENTER_VERTICAL
-        val back = TextView(context).apply {
-            text = "ABC"
-            gravity = Gravity.CENTER
-            setTextColor(theme.text)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            contentDescription = context.getString(R.string.back_to_keyboard)
-            setOnClickListener { callbacks.onPanelBack() }
-        }
-        header.addView(back, LayoutParams(dp(52f), LayoutParams.MATCH_PARENT))
         val title = TextView(context).apply {
             text = context.getString(R.string.voice_learn_title, phrase)
             setTextColor(theme.textDim)
@@ -47,12 +32,9 @@ class CommandPanel(context: Context, private val theme: Theme, private val phras
             ellipsize = TextUtils.TruncateAt.END
         }
         header.addView(title, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-        addView(header, LayoutParams(LayoutParams.MATCH_PARENT, dp(44f)))
         body.orientation = VERTICAL
         body.setPadding(dp(8f), 0, dp(8f), dp(8f))
-        val scroll = ScrollView(context)
-        scroll.addView(body, ViewGroup.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        addBody(body)
         showChoices()
     }
 

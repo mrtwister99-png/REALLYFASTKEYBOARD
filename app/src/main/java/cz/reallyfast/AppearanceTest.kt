@@ -111,9 +111,9 @@ internal fun AppearanceActivity.startTest() {
     testMode = true
     clearTestRow()
     // Swipe se dekoduje jen v pismenech.
-    if (shownMode != KeyboardView.MODE_LETTERS) {
-        shownMode = KeyboardView.MODE_LETTERS
-        preview.setMode(KeyboardView.MODE_LETTERS)
+    if (shownMode != MODE_LETTERS) {
+        shownMode = MODE_LETTERS
+        preview.setMode(MODE_LETTERS)
     }
     preview.listener = testListener
     applyImeLayout()
@@ -131,7 +131,7 @@ internal fun AppearanceActivity.stopTest() {
     preview.previewTouch = false
     preview.swipeAllowed = false
     preview.listener = null
-    preview.shiftState = KeyboardView.SHIFT_OFF
+    preview.shiftState = SHIFT_OFF
     clearTestRow()
     applyPickMode()
     paintPills()

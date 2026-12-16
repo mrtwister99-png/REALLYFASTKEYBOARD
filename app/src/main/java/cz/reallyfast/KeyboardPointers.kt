@@ -1,15 +1,6 @@
 package cz.reallyfast
 
 import android.view.MotionEvent
-import cz.reallyfast.KeyboardView.Companion.T_CONSUMED
-import cz.reallyfast.KeyboardView.Companion.T_ERASE
-import cz.reallyfast.KeyboardView.Companion.T_FAN
-import cz.reallyfast.KeyboardView.Companion.T_MENU
-import cz.reallyfast.KeyboardView.Companion.T_NONE
-import cz.reallyfast.KeyboardView.Companion.T_POPUP
-import cz.reallyfast.KeyboardView.Companion.T_SELECT
-import cz.reallyfast.KeyboardView.Companion.T_SWIPE
-import cz.reallyfast.KeyboardView.Companion.T_TAP
 import kotlin.math.abs
 
 // Prsty na klavesnici: rozdeleni dotyku (hlavni a druhy prst, pinch, nabidky).
@@ -86,8 +77,8 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
                     closeMenu()
                 }
                 if (sel >= 0) listener?.onMenuAction(kind, sel)
-                else if (kind == KeyboardView.MENU_KIND_MACRO && e.eventTime - menuOpenedAt <= KeyboardView.MACRO_DOUBLE_TAP_MS &&
-                    keyAt(e.x, e.y)?.kind == KeyboardView.KIND_MACRO) listener?.onMacroDoubleTap()
+                else if (kind == MENU_KIND_MACRO && e.eventTime - menuOpenedAt <= MACRO_DOUBLE_TAP_MS &&
+                    keyAt(e.x, e.y)?.kind == KIND_MACRO) listener?.onMacroDoubleTap()
             }
             MotionEvent.ACTION_CANCEL -> closeMenu()
         }

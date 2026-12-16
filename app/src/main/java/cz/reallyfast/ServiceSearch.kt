@@ -19,7 +19,7 @@ internal fun KeyboardService.beginSearch(add: Boolean, edit: Boolean, target: Sw
     searchQuery.setLength(0)
     searchQuery.append(initial)
     showKeyboard()
-    keyboard?.setMode(KeyboardView.MODE_LETTERS)
+    keyboard?.setMode(MODE_LETTERS)
     syncBarToMode()
 }
 

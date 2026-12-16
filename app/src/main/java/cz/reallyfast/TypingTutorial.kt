@@ -106,7 +106,7 @@ private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
  * akci (telefon do kontaktu, e-mail napsat, odkaz sdilet), ktera zablika.
  */
 private fun TypingActivity.buildCopy(s: DemoStageView) {
-    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
+    val space = { s.keyOfKind(KIND_SPACE) }
     val d = resources.displayMetrics.density
     val items = listOf(COPY_PHONE to R.string.typing_help_copy_phone, COPY_MAIL to R.string.typing_help_copy_mail, COPY_WEB to R.string.typing_help_copy_web)
     s.at(0L) { s.moveDot(s.centerPos(), 0L, 1L, jump = true) }
@@ -234,8 +234,8 @@ private fun TypingActivity.buildBar(s: DemoStageView) {
 /** IV.: text se dvojitym klepnutim a tahem uchytu oznaci a smaze; Shift drzeny jednim prstem + Smazat druhym ho vrati. */
 private fun TypingActivity.buildUndo(s: DemoStageView) {
     val text = getString(R.string.typing_help_undo_text)
-    val shift = { s.keyOfKind(KeyboardView.KIND_SHIFT) }
-    val del = { s.keyOfKind(KeyboardView.KIND_BACKSPACE) }
+    val shift = { s.keyOfKind(KIND_SHIFT) }
+    val del = { s.keyOfKind(KIND_BACKSPACE) }
     val word = text.indexOf(' ') + 1
     val wordEnd = text.indexOf(' ', word).let { if (it < 0) text.length else it }
     s.at(0L) {
@@ -309,8 +309,8 @@ private fun TypingActivity.buildUndo(s: DemoStageView) {
 /** V.: oznacit a zkopirovat, novy radek, a zkopirovany text dvakrat pretahnout prstem z ikony schranky na misto. */
 private fun TypingActivity.buildPaste(s: DemoStageView) {
     val value = getString(R.string.typing_help_paste_text)
-    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
-    val enter = { s.keyOfKind(KeyboardView.KIND_ENTER) }
+    val space = { s.keyOfKind(KIND_SPACE) }
+    val enter = { s.keyOfKind(KIND_ENTER) }
     val d = resources.displayMetrics.density
     s.at(0L) {
         s.caption.text = getString(R.string.typing_help_paste_select)
@@ -379,8 +379,8 @@ private fun TypingActivity.buildPaste(s: DemoStageView) {
 /** VI.: dvojklep na makra zapne ghost mode, chvili se pise a zkopirovane slovo se nikam neulozi. */
 private fun TypingActivity.buildGhost(s: DemoStageView) {
     val text = getString(R.string.typing_help_ghost_text)
-    val space = { s.keyOfKind(KeyboardView.KIND_SPACE) }
-    val macro = { s.keyOfKind(KeyboardView.KIND_MACRO) }
+    val space = { s.keyOfKind(KIND_SPACE) }
+    val macro = { s.keyOfKind(KIND_MACRO) }
     val d = resources.displayMetrics.density
     s.at(0L) {
         s.caption.text = getString(R.string.typing_help_ghost_tap)

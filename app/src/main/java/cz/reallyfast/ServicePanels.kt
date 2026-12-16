@@ -10,7 +10,7 @@ import android.view.View
 
 /** Nabidka nad klavesou: rychla (drzeni ?123) nebo makra. */
 internal fun KeyboardService.handleMenuAction(kind: Int, index: Int) {
-    if (kind == KeyboardView.MENU_KIND_MACRO) {
+    if (kind == MENU_KIND_MACRO) {
         // Nabidka muze byt oriznuta shora (malo mista): polozky se pocitaji od konce.
         val fromEnd = index - (keyboardMenuSize() - 1)
         val macroIndex = macroMenu.size + fromEnd
@@ -18,14 +18,14 @@ internal fun KeyboardService.handleMenuAction(kind: Int, index: Int) {
         else macroMenu.getOrNull(macroIndex)?.let { insertMacro(it) }
         return
     }
-    if (kind == KeyboardView.MENU_KIND_UNDO) {
+    if (kind == MENU_KIND_UNDO) {
         performUndo()
         return
     }
     when (index) {
-        KeyboardView.MENU_CLIPBOARD -> if (clipPanel?.visibility != View.VISIBLE) onClipboardClicked()
-        KeyboardView.MENU_LANGUAGE -> RustBridge.cycleLanguage()
-        KeyboardView.MENU_SETTINGS -> {
+        MENU_CLIPBOARD -> if (clipPanel?.visibility != View.VISIBLE) onClipboardClicked()
+        MENU_LANGUAGE -> RustBridge.cycleLanguage()
+        MENU_SETTINGS -> {
             openScreen(SettingsActivity::class.java)
         }
     }
@@ -175,7 +175,7 @@ internal fun KeyboardService.handleEmojiPicked(emoji: String) {
 
 internal fun KeyboardService.handleEmojiSearch() {
     beginSearch(add = false, edit = false, target = null, initial = "")
-    setShift(KeyboardView.SHIFT_OFF)
+    setShift(SHIFT_OFF)
 }
 
 /** Tlacitko "+" v liste: prida slovo u kurzoru (nebo rozepsane) do osobniho slovniku, jinak necha slovo napsat. */

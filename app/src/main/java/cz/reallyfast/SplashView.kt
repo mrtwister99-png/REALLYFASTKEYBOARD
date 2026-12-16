@@ -28,7 +28,7 @@ private const val PUMP_FWD_TO_MS = 360L
 /** Klepani na klavesy pazby: prvni klepnuti, odstup a delka kruhu. */
 private const val FIRST_TAP_MS = 3650L
 private const val TAP_STEP_MS = 170L
-private const val RING_MS = 280L
+private const val SPLASH_RING_MS = 280L
 /** Nazev se objevi pomalu pod brokovnici. */
 private const val NAME_AT_MS = 5000L
 private const val NAME_FADE_MS = 700L
@@ -100,7 +100,7 @@ internal class SplashView(context: Context) : View(context) {
             }
             // Kazde klepnuti na klavesu pazby ma zvuk kliknuti (zvuk klaves 2).
             while (tapsPlayed < KEYS.size / 4 && t >= FIRST_TAP_MS + tapsPlayed * TAP_STEP_MS) {
-                clicks?.play(KeyboardView.KIND_CHAR)
+                clicks?.play(KIND_CHAR)
                 tapsPlayed++
             }
             if (t > FADE_OUT_AT_MS) alpha = 1f - (t - FADE_OUT_AT_MS).toFloat() / FADE_OUT_MS
@@ -192,8 +192,8 @@ internal class SplashView(context: Context) : View(context) {
             keyPaint.style = Paint.Style.FILL
             keyPaint.color = 0xFF000000.toInt()
             canvas.drawRoundRect(keyRect, 6f, 6f, keyPaint)
-            if (tapped < RING_MS) {
-                val q = tapped.toFloat() / RING_MS
+            if (tapped < SPLASH_RING_MS) {
+                val q = tapped.toFloat() / SPLASH_RING_MS
                 keyPaint.style = Paint.Style.STROKE
                 keyPaint.strokeWidth = 3f
                 keyPaint.color = (255f * (1f - q)).toInt() shl 24

@@ -9,8 +9,6 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -74,7 +72,7 @@ class EmojiGrid(context: Context) : View(context) {
 
 /** Panel emoji: kategorie (nedavne, smajlici, zvirata, jidlo, aktivity, symboly) + hledani. */
 @SuppressLint("ViewConstructor", "SetTextI18n") // ABC je popisek tlacitka, ne prekladany text
-class EmojiPanel(context: Context, private val theme: Theme, private val callbacks: Callbacks) : LinearLayout(context) {
+class EmojiPanel(context: Context, theme: Theme, private val callbacks: Callbacks) : KeyboardPanel(context, theme, { callbacks.onPanelBack() }) {
     interface Callbacks {
         fun onEmojiPicked(emoji: String)
         fun onEmojiSearch()
@@ -84,25 +82,10 @@ class EmojiPanel(context: Context, private val theme: Theme, private val callbac
 
     private val tabs = ArrayList<TextView>(6)
     private val grid = EmojiGrid(context)
-    private val scroll = ScrollView(context)
-    private val empty = TextView(context)
+    private val empty: TextView
     private var category = 1
 
     init {
-        orientation = VERTICAL
-        setBackgroundColor(theme.background)
-        val header = LinearLayout(context)
-        header.orientation = HORIZONTAL
-        header.gravity = Gravity.CENTER_VERTICAL
-        val back = TextView(context).apply {
-            text = "ABC"
-            gravity = Gravity.CENTER
-            setTextColor(theme.text)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            contentDescription = context.getString(R.string.back_to_keyboard)
-            setOnClickListener { callbacks.onPanelBack() }
-        }
-        header.addView(back, LayoutParams(dp(52f), LayoutParams.MATCH_PARENT))
         val icons = listOf("🕘", "😀", "🐶", "🍎", "⚽", "❤️")
         val names = context.resources.getStringArray(R.array.emoji_categories)
         for (i in icons.indices) {
@@ -128,19 +111,10 @@ class EmojiPanel(context: Context, private val theme: Theme, private val callbac
             setOnClickListener { callbacks.onPanelBackspace() }
         }
         header.addView(del, LayoutParams(dp(48f), LayoutParams.MATCH_PARENT))
-        addView(header, LayoutParams(LayoutParams.MATCH_PARENT, dp(44f)))
 
         grid.textColor = theme.text
         grid.onPick = { callbacks.onEmojiPicked(it) }
-        scroll.addView(grid, ViewGroup.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        val body = FrameLayout(context)
-        body.addView(scroll, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        empty.text = context.getString(R.string.emoji_recent_empty)
-        empty.gravity = Gravity.CENTER
-        empty.setTextColor(theme.textDim)
-        empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        body.addView(empty, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(body, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        empty = addBody(grid, context.getString(R.string.emoji_recent_empty))!!
     }
 
     /** Otevre panel: nedavne emoji, pokud nejake jsou, jinak smajliky. */

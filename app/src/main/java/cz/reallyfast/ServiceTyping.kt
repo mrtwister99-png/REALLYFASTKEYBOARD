@@ -16,8 +16,8 @@ import cz.reallyfast.KeyboardService.Companion.SUGGEST_DELAY_MS
 
 internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = false) {
     if (searchMode) {
-        searchQuery.append(if (!alreadyCased && shift != KeyboardView.SHIFT_OFF) text.uppercase() else text)
-        if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
+        searchQuery.append(if (!alreadyCased && shift != SHIFT_OFF) text.uppercase() else text)
+        if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)
         updateSearch()
         return
     }
@@ -25,13 +25,13 @@ internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = fals
     flushSwipeLearning()
     lastFix = null
     dropStaleComposing(ic)
-    val out = if (!alreadyCased && shift != KeyboardView.SHIFT_OFF) text.uppercase() else text
+    val out = if (!alreadyCased && shift != SHIFT_OFF) text.uppercase() else text
     if (useComposing && isWordChar(out)) {
         if (composing.isEmpty()) reattached = null
         composing.append(out)
         ic.setComposingText(composing, 1)
         autoSpace = false
-        if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
+        if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)
     } else {
         val punctuation = out.length == 1 && out[0] in ".,!?:;"
         ic.beginBatchEdit()
@@ -46,7 +46,7 @@ internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = fals
         finishFix(out)
         ic.endBatchEdit()
         autoSpace = false
-        if (shift == KeyboardView.SHIFT_ONCE) setShift(KeyboardView.SHIFT_OFF)
+        if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)
         updateShift()
     }
     scheduleSuggestions(if (composing.isNotEmpty()) SUGGEST_DELAY_MS else 0L)
@@ -187,7 +187,7 @@ internal fun KeyboardService.space() {
     }
     ic.endBatchEdit()
     autoSpace = false
-    if (keyboard?.mode != KeyboardView.MODE_LETTERS && useComposing) keyboard?.setMode(KeyboardView.MODE_LETTERS)
+    if (keyboard?.mode != MODE_LETTERS && useComposing) keyboard?.setMode(MODE_LETTERS)
     updateShift()
     scheduleSuggestions()
 }

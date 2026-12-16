@@ -39,7 +39,7 @@ class KeyClicks(context: Context) {
 
     /** Prehraje kliknuti pro klavesu druhu `kind` (KeyboardView.KIND_*). */
     fun play(kind: Int, volume: Float = 1f) {
-        val heavy = kind == KeyboardView.KIND_BACKSPACE || kind == KeyboardView.KIND_SPACE || kind == KeyboardView.KIND_ENTER
+        val heavy = kind == KIND_BACKSPACE || kind == KIND_SPACE || kind == KIND_ENTER
         val from = if (heavy) HEAVY_FROM else 0
         var i = from + Random.nextInt(RAW.size - from)
         // Dvakrat stejne kliknuti za sebou by znelo jako zacyklene.

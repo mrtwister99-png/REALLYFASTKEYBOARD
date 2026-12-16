@@ -5,9 +5,6 @@ import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.View
 import android.widget.PopupWindow
-import cz.reallyfast.KeyboardView.Companion.FLY_FADE_MS
-import cz.reallyfast.KeyboardView.Companion.FLY_HOLD_MS
-import cz.reallyfast.KeyboardView.Companion.FLY_MS
 import kotlin.math.min
 
 // Slovo stylu Text doleti nad klavesnici: kresli se do pruhledne vrstvy nad ni, ktera na dotyk nereaguje.

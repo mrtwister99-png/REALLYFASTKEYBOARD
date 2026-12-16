@@ -3,12 +3,6 @@ package cz.reallyfast
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.SystemClock
-import cz.reallyfast.KeyboardView.Companion.CUT_FLY_MS
-import cz.reallyfast.KeyboardView.Companion.CUT_GAP_MS
-import cz.reallyfast.KeyboardView.Companion.HINT_BASE_DP
-import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
-import cz.reallyfast.KeyboardView.Companion.LABEL_BASE_DP
-import cz.reallyfast.KeyboardView.Companion.SPOT_HINT
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.abs
 import kotlin.math.cos

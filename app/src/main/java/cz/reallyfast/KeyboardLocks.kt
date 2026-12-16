@@ -1,7 +1,6 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
-import cz.reallyfast.KeyboardView.Companion.KIND_CHAR
 import org.json.JSONObject
 import kotlin.math.max
 import kotlin.math.min
@@ -53,7 +52,7 @@ internal fun KeyboardView.positionSpan(label: Boolean, span: FloatArray, range: 
         range[2] = 0f
         range[3] = 1f
     } else {
-        val pb = KeyboardView.LABEL_BASE_DP * density
+        val pb = LABEL_BASE_DP * density
         span[0] = 2f * (hw - pb * 0.34f)
         span[1] = 2f * hh - pb * 0.74f
         if (!hintRange(range)) return false
@@ -65,7 +64,7 @@ internal fun KeyboardView.positionSpan(label: Boolean, span: FloatArray, range: 
 internal fun KeyboardView.drawPositionLocks(canvas: Canvas) {
     if (lockMarks == 0) return
     for (k in keys) {
-        val x = if (lockMarks == KeyboardView.LOCKS_LABEL) k.labelLockX else k.hintLockX
+        val x = if (lockMarks == LOCKS_LABEL) k.labelLockX else k.hintLockX
         if (x.isNaN()) continue
         val size = min(k.vw, k.h) * 0.28f
         drawRowLock(canvas, k.vx + padX + size * 0.6f, k.y + k.h - padY - size * 0.65f, size, true)
