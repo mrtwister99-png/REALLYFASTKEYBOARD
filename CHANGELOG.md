@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.225 – 2026-12-16
+
+- Efekt po klepnutí Duch posílá dva pulzy po sobě: první dojede a zmizí, teprve pak vyrazí druhý.
+
 ## 1.224 – 2026-12-16
 
 - Označování mezerníkem po tahu do strany a potom nahoru už neproblikává: běží vždy jen jeden směr (slova, nebo řádky) a přepíná se bez zvednutí prstu.

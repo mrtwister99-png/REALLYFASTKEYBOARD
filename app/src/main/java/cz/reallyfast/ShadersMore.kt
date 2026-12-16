@@ -106,31 +106,23 @@ class OrbitFx : ShaderFx(SRC) {
 @TargetApi(Build.VERSION_CODES.TIRAMISU)
 class GhostFx : ShaderFx(SRC) {
 
-    /** `gt` je cas od klepnuti v ms, `ms` doba jednoho dozvuku, `step` zpozdeni dalsiho; plocha = klavesa zvetsena o `pad`. */
-    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, gt: Float, ms: Float, step: Float, c1: Int, c2: Int, dens: Float, mask: Float) {
+    /** Jeden pulz: `q` 0..1 je jeho postup (vyrazi od klavesy, dojede a zmizi); plocha = klavesa zvetsena o `pad`. */
+    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, q: Float, color: Int, dens: Float) {
         if (!modern) {
-            // Nahrada: ctyri rostouci a miznouci obrysy.
+            // Nahrada: jeden rostouci a miznouci obrys.
             val rad = fitRadius(radius, w, h, pad)
-            for (i in 0 until 4) {
-                val q = (gt - i * step) / ms
-                if (q <= 0f || q >= 1f) continue
-                val grow = (2.5f + 3.5f * (i + 1)) * dens * q
-                box.set(left + pad - grow, top + pad - grow, left + w - pad + grow, top + h - pad + grow)
-                ink(if ((mask.toInt() shr i) and 1 == 1) c2 else c1, (1f - q) * (1f - q) * 0.75f, 2f * dens)
-                canvas.drawRoundRect(box, rad + grow, rad + grow, paint)
-            }
+            val grow = 16f * dens * (1f - (1f - q) * (1f - q))
+            box.set(left + pad - grow, top + pad - grow, left + w - pad + grow, top + h - pad + grow)
+            ink(color, (1f - q) * 0.85f, 2f * dens)
+            canvas.drawRoundRect(box, rad + grow, rad + grow, paint)
             return
         }
-        shader.setFloatUniform("mask", mask)
         shader.setFloatUniform("size", w, h)
         shader.setFloatUniform("pad", pad)
         shader.setFloatUniform("rad", fitRadius(radius, w, h, pad))
-        shader.setFloatUniform("gt", gt)
-        shader.setFloatUniform("ms", ms)
-        shader.setFloatUniform("stp", step)
+        shader.setFloatUniform("q", q)
         shader.setFloatUniform("dens", dens)
-        shader.setRgb("c1", c1)
-        shader.setRgb("c2", c2)
+        shader.setRgb("c", color)
         area(canvas, left, top, 0f, 0f, w, h)
     }
 
@@ -139,50 +131,21 @@ class GhostFx : ShaderFx(SRC) {
             uniform float2 size;
             uniform float pad;
             uniform float rad;
-            uniform float gt;
-            uniform float ms;
-            uniform float stp;
+            uniform float q;
             uniform float dens;
-            uniform float mask;
-            uniform float3 c1;
-            uniform float3 c2;
+            uniform float3 c;
 
             half4 main(float2 fc) {
                 float2 hs = size * 0.5;
                 float2 q0 = fc - hs;
-                float3 col = float3(0.0);
-                float acc = 0.0;
-                for (int i = 0; i < 4; i++) {
-                    float e = float(i);
-                    float q = (gt - e * stp) / ms;
-                    if (q > 0.0 && q < 1.0) {
-                        // Prvni puls roste plynuleji (zpomalene) a plynule se objevi; dalsi se objevuji rychleji.
-                        float qg = q;
-                        float fin = smoothstep(0.0, 0.12, q);
-                        if (i == 0) {
-                            qg = 1.0 - (1.0 - q) * (1.0 - q);
-                            fin = smoothstep(0.0, 0.3, q);
-                        }
-                        float grow = (2.5 + 3.5 * (e + 1.0)) * dens * qg;
-                        float2 kh = hs - pad + grow;
-                        float r = rad + grow;
-                        float2 b = abs(q0) - kh + r;
-                        float d = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - r;
-                        float hw = dens;
-                        float line = 1.0 - smoothstep(hw - 0.7, hw + 0.7, abs(d));
-                        float glow = exp(-abs(d) / (3.0 * dens)) * 0.3;
-                        float fade = (1.0 - q) * (1.0 - q) * 0.75 * fin;
-                        float al = clamp((line + glow) * fade, 0.0, 1.0);
-                        float3 ec = c1;
-                        // Kazda vlna ma svou nahodne vybranou barvu z obou (bit `e` v masce).
-                        if (mod(floor(mask / exp2(e)), 2.0) > 0.5) ec = c2;
-                        col += ec * al;
-                        acc += al;
-                    }
-                }
-                float aa = clamp(acc, 0.0, 1.0);
-                float3 cc = min(col, float3(aa));
-                return half4(half3(cc), half(aa));
+                float grow = 16.0 * dens * (1.0 - (1.0 - q) * (1.0 - q));
+                float r = rad + grow;
+                float2 b = abs(q0) - (hs - pad + grow) + r;
+                float d = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - r;
+                float line = 1.0 - smoothstep(dens - 0.7, dens + 0.7, abs(d));
+                float glow = exp(-abs(d) / (3.0 * dens)) * 0.3;
+                float al = clamp((line + glow) * (1.0 - q) * 0.85 * smoothstep(0.0, 0.15, q), 0.0, 1.0);
+                return half4(half3(c * al), half(al));
             }
         """
     }

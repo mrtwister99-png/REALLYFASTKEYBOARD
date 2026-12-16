@@ -915,7 +915,7 @@
     <string name="fx_tap_neon">Klávesa se rozsvítí barvou efektu a plynule zhasne.</string>
     <string name="fx_tap_glitch">Kolem klávesy několikrát problikne posunutý a natočený obrys, jako porucha obrazu.</string>
     <string name="fx_tap_paint">Klepnuté klávesy se obarví náhodně tvými barvami a pomalu vyblednou.</string>
-    <string name="fx_tap_ghost">Z klávesy se do stran rozlétnou dvě vlny dozvuků.</string>
+    <string name="fx_tap_ghost">Z klávesy vyrazí pulz, dojede a zmizí, a po něm druhý.</string>
     <string name="fx_tap_orbit">Po obvodu klávesy oběhne zářící čára, počká a vrátí se.</string>
     <string name="fx_tap_pop">Písmeno vyroste, rozprskne se na jiskry a znovu se narodí.</string>
     <string name="fx_tap_cut">Klávesa se rozřízne na dvě půlky, ty odpadnou a narodí se nová.</string>

@@ -333,11 +333,9 @@ class KeyboardView(context: Context) : View(context) {
         internal const val TAP_TEXT_MS = 2500L
         internal const val TAP_TEXT_FADE_MS = 400f
         internal const val PASSED_FADE_MS = 750f
-        internal const val GHOST_MS = 800L
-        internal const val GHOST_STEP_MS = 110L
-        internal const val GHOST_ECHOES = 4
-        /** Druha vlna Ducha zacne o tolik po prvni. */
-        internal const val GHOST_SECOND_MS = 550L
+        // Duch: dva pulzy po sobe; druhy vyrazi, az prvni dojede a zmizi.
+        internal const val GHOST_MS = 500L
+        internal const val GHOST_SECOND_MS = 540L
         // Efekt Obvod: obrys o 2 dp tlustsi probehne obvodem od nahodneho bodu (RUN), chvili drzi (HOLD) a zhasne (FADE).
         internal const val DRAWN_HOLD_MS = 2500L
         /** Odjezd cary do klavesy Smazat: nejkratsi a nejdelsi doba. */
@@ -1166,7 +1164,7 @@ class KeyboardView(context: Context) : View(context) {
         val main = mainNeon()
         k.neonCol = main
         k.ghostCol2 = otherNeon(main)
-        k.ghostMask = if (k.ghostCol2 == main) 0 else random.nextInt(16)
+        k.ghostMask = if (k.ghostCol2 == main) 0 else random.nextInt(4)
         k.ghostAt = at
     }
 
