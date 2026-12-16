@@ -3,47 +3,12 @@ package cz.reallyfast
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Shader
-import android.graphics.Paint
 import android.os.SystemClock
 import kotlin.math.max
 import kotlin.math.min
 
 // Efekty pres klavesnici: slovo po tahu, duchove a glitch.
 // Presunuto z KeyboardView.kt (rozsireni tridy), kresleni nealokuje.
-
-/** Dozvuky Ducha pres uz nakreslene klavesy. */
-internal fun KeyboardView.drawGhosts(canvas: Canvas, now: Long, radius: Float) {
-    // Duch: dozvuky se kresli az po vsech klavesach, aby prosly pres sousedni klavesy na obe strany (doleva i doprava).
-    val gfx2 = ghostFx
-    if (gfx2 != null) {
-        val gpad = 18f * density
-        for (gi in keys.indices) {
-            val k = keys[gi]
-            if (k.ghostAt == 0L) continue
-            val gt = now - k.ghostAt
-            if (gt >= GHOST_SECOND_MS + GHOST_MS) {
-                k.ghostAt = 0L
-                continue
-            }
-            frameAnimating = true
-            if (gt < 0L) continue
-            val gcx = k.vx + k.vw / 2f
-            applyRainbow(gcx)
-            val gcy = k.y + k.h / 2f
-            val ghw = k.vw / 2f - padX
-            val ghh = k.h / 2f - padY
-            val gn = if (k.neonCol != 0) k.neonCol else neon
-            val gc2 = if (k.ghostCol2 != 0) k.ghostCol2 else gn
-            // Vzdy bezi jen jeden pulz; mezi prvnim a druhym je kratka mezera.
-            val second = gt >= GHOST_SECOND_MS
-            val pt = if (second) gt - GHOST_SECOND_MS else gt
-            if (pt < GHOST_MS) {
-                val colored = (k.ghostMask shr (if (second) 1 else 0)) and 1 == 1
-                gfx2.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, pt / GHOST_MS.toFloat(), if (colored) gc2 else gn, density)
-            }
-        }
-    }
-}
 
 internal fun KeyboardView.isFlying(keyIndex: Int): Boolean {
     for (j in 0 until flyCount) if (flyKey[j] == keyIndex) return true
@@ -185,51 +150,6 @@ private fun KeyboardView.placeFly() {
     val y = skipTopPx + wordLandY(at[1] + skipTopPx, resources.displayMetrics.heightPixels, wordBarPx(density), flyEndSize, flyPosY)
     val reach = max(0f, -y + flyEndSize * 1.5f).toInt()
     flyTargetY = if (showWordOverlay(reach)) y else if (overflowTop > 0) -overflowTop / 2f else flyEndSize * 0.75f
-}
-
-/**
- * Efekt "glitch": pro kazdy zablesk obrys klavesy v invertovane barve (otoceny o nahodny uhel kolem
- * stredu klavesy) a obrys v barve efektu bez otoceni, nahodne posunuty. Vraci true, dokud nektery bezi.
- */
-internal fun KeyboardView.drawGlitch(canvas: Canvas, now: Long): Boolean {
-    var active = false
-    stroke.style = Paint.Style.STROKE
-    // Tloustka i tvar jako obrys klavesy: cara zustava uvnitr klavesy a roh se oreze podle kratsi strany.
-    stroke.strokeWidth = outlineW
-    val ins = outlineW / 2f
-    for (i in 0 until GLITCH_SLOTS) {
-        val k = glitchKeys[i] ?: continue
-        val count = glitchCount[i]
-        val rel = now - glitchAt[i]
-        if (rel >= (count - 1) * GLITCH_PERIOD_MS + GLITCH_ON_MS) {
-            glitchKeys[i] = null
-            continue
-        }
-        active = true
-        if (rel < 0L) continue
-        val flash = (rel / GLITCH_PERIOD_MS).toInt()
-        if (flash >= count || rel - flash * GLITCH_PERIOD_MS >= GLITCH_ON_MS) continue
-        val j = i * GLITCH_MAX_FLASHES + flash
-        val cx = k.vx + k.vw / 2f
-        val cy = k.y + k.h / 2f
-        val hw = max(1f, k.vw / 2f - padX)
-        val hh = max(1f, k.h / 2f - padY)
-        val r = max(0f, fitRadius(keyRadius, 2f * hw, 2f * hh) - ins)
-        val iw = max(0f, hw - ins)
-        val ih = max(0f, hh - ins)
-        stroke.color = glitchInv[i]
-        canvas.save()
-        canvas.rotate(glitchAngle[j], cx, cy)
-        rect.set(cx - iw, cy - ih, cx + iw, cy + ih)
-        canvas.drawRoundRect(rect, r, r, stroke)
-        canvas.restore()
-        val ox = cx + glitchDx[j] * hw * 2f
-        val oy = cy + glitchDy[j] * hh * 2f
-        stroke.color = glitchCol[j]
-        rect.set(ox - iw, oy - ih, ox + iw, oy + ih)
-        canvas.drawRoundRect(rect, r, r, stroke)
-    }
-    return active
 }
 
 /**

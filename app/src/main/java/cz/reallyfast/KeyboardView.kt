@@ -20,10 +20,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeProvider
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
 import kotlin.math.max
 import kotlin.math.min
 
@@ -109,7 +106,6 @@ class KeyboardView(context: Context) : View(context) {
         var flipMix = 0f
         /** Poradi pismene ve slove pri otoceni po tahu (stridani prvni a druhe barvy). */
         var flipIdx = 0
-
 
         /** Makro na podrzeni klavesy (klavesa si drzi znak i vzhled; null = zadne); nastavuje reloadLayout. */
         var holdMacro: RustBridge.Macro? = null
@@ -362,10 +358,6 @@ class KeyboardView(context: Context) : View(context) {
         if (m and RB_CHAR_OUTLINE != 0L) charOutlineCol = c
         if (m and RB_DIGIT_CHAR_OUTLINE != 0L) digitCharOutlineCol = c
     }
-
-    /** Barva efektu Barvy: u duhy nahodny odstin (`seed` 0..1). */
-    internal fun paintColor(i: Int, seed: Float): Int =
-        if (rbMask and (RB_PAINT shl i) != 0L) rainbow((seed + i * 0.17f) % 1f) else paintCols[i]
 
     /** Duha v bublinach: odstin podle klavesy, nad kterou se otviraji. */
     internal fun tintBubbles(cx: Float) {
@@ -623,11 +615,11 @@ class KeyboardView(context: Context) : View(context) {
     internal var paintNext = 0
     internal var effectSig = ""
     internal var paintUndoSlot = -1
-    private var paintUndoSrc = 0
-    private var paintUndoIdx = -1
-    private var paintUndoAt = 0L
-    private var paintUndoHold = 0
-    private var paintUndoNext = 0
+    internal var paintUndoSrc = 0
+    internal var paintUndoIdx = -1
+    internal var paintUndoAt = 0L
+    internal var paintUndoHold = 0
+    internal var paintUndoNext = 0
     // Barva znaku uspesneho slova (animace po tahu) a po klepnuti (0 = automaticky / vypnuto).
     internal var passedTextCol = 0
     internal var tapTextCol = 0
@@ -831,54 +823,7 @@ class KeyboardView(context: Context) : View(context) {
         else -> glowColor
     }
 
-    /** Barva dalsiho klepnuti: duha = nahodny odstin, dve barvy = stridani, jinak barva efektu. */
-    internal fun nextNeon(): Int {
-        val has2 = neon2 != 0 || neon2Rainbow
-        // Obvod: druha barva tvori prechod po obrysu (shader), barva efektu je jedna.
-        if (!has2 || orbitEffect || neonShader != null) return mainNeon()
-        // Glitch losuje barvu pri kazdem zablesku, ostatni efekty se po klepnuti stridaji.
-        val second = if (glitchEffect) random.nextBoolean() else { neonToggle = !neonToggle; neonToggle }
-        if (!second) return mainNeon()
-        return if (neon2Rainbow) rainbow(random.nextFloat()) else neon2
-    }
-
-    private var neonToggle = false
-
-    /** Barva efektu pro jedno klepnuti (u duhy nahodny odstin). */
-    private fun mainNeon(): Int = if (rbMask and RB_NEON != 0L) rainbow(random.nextFloat()) else neon
-
-    /** Bez efektu: barva dalsiho klepnuti (s druhou barvou "dalsi klavesa" se stridaji). */
-    internal fun nextPlain(): Int {
-        val main = if (rbMask and RB_PLAIN != 0L) rainbow(random.nextFloat()) else plainTap
-        if ((neon2 == 0 && !neon2Rainbow) || neonShader != null) return main
-        neonToggle = !neonToggle
-        if (!neonToggle) return main
-        return if (neon2Rainbow) rainbow(random.nextFloat()) else neon2
-    }
-
-    /** Druha barva k `first` (barva efektu <-> druha barva); u duhy nahodny odstin. */
-    internal fun makePlasma(): PlasmaFx? = try {
-        PlasmaFx()
-    } catch (_: Throwable) {
-        null
-    }
-
-    /** Duch: kazda ze ctyr vln dostane nahodne jednu ze dvou barev (bez druhe barvy vsechny barvu efektu). */
-    internal fun startGhost(k: Key, at: Long) {
-        val main = mainNeon()
-        k.neonCol = main
-        k.ghostCol2 = otherNeon(main)
-        k.ghostMask = if (k.ghostCol2 == main) 0 else random.nextInt(4)
-        k.ghostAt = at
-    }
-
-    /** Druha barva efektu pro jedno klepnuti; u duhy nahodny odstin, bez druhe barvy 0. */
-    private fun secondNeon(): Int = if (neon2Rainbow) rainbow(random.nextFloat()) else neon2
-
-    internal fun otherNeon(first: Int): Int {
-        if (neon2 == 0 && !neon2Rainbow) return first
-        return if (first == neon) (if (neon2Rainbow) rainbow(random.nextFloat()) else neon2) else neon
-    }
+    internal var neonToggle = false
 
     internal fun tint(cur: Int, x: Int, t: Float): Int {
         // Prechod i klavesa bez vyplne: barvy efektu se skladaji do samostatne pruhledne vrstvy.
@@ -965,38 +910,6 @@ class KeyboardView(context: Context) : View(context) {
     internal val glitchDy = FloatArray(GLITCH_SLOTS * GLITCH_MAX_FLASHES)
     internal val glitchCol = IntArray(GLITCH_SLOTS * GLITCH_MAX_FLASHES)
 
-    internal fun startGlitch(k: Key, at: Long) {
-        var slot = -1
-        var oldest = 0
-        for (i in 0 until GLITCH_SLOTS) {
-            if (glitchKeys[i] == null) {
-                slot = i
-                break
-            }
-            if (glitchAt[i] < glitchAt[oldest]) oldest = i
-        }
-        if (slot < 0) slot = oldest
-        glitchKeys[slot] = k
-        glitchAt[slot] = at
-        glitchCount[slot] = 2 + random.nextInt(3)
-        // Invertovana barva vyplne klavesy (RGB opacne).
-        val fillCol = if (k.isDigit && digitKeyCol != 0) digitKeyCol else theme.key
-        glitchInv[slot] = 0xFF000000.toInt() or (fillCol.inv() and 0x00FFFFFF)
-        for (j in 0 until GLITCH_MAX_FLASHES) {
-            val i = slot * GLITCH_MAX_FLASHES + j
-            glitchAngle[i] = (GLITCH_MIN_ANGLE + random.nextFloat() * GLITCH_ANGLE_SPAN) * (if (random.nextBoolean()) 1f else -1f)
-            // Nahodna velikost posunu (procento rozmeru klavesy) a nahodny smer; losuje se jednou pri klepnuti.
-            val m = GLITCH_MIN_SHIFT + random.nextFloat() * (GLITCH_MAX_SHIFT - GLITCH_MIN_SHIFT)
-            val dir = random.nextFloat() * 2f * PI.toFloat()
-            glitchDx[i] = cos(dir) * m
-            glitchDy[i] = sin(dir) * m
-            glitchCol[i] = nextNeon()
-        }
-    }
-
-    internal fun clearGlitch(k: Key? = null) {
-        for (i in 0 until GLITCH_SLOTS) if (k == null || glitchKeys[i] === k) glitchKeys[i] = null
-    }
     /** Vejir znaku z okraje horni rady: klavesa, strana (levy / pravy), znaky, vybrany a zacatek otevirani. */
     internal var fanKey: Key? = null
     internal var fanLeft = true
@@ -1348,38 +1261,6 @@ class KeyboardView(context: Context) : View(context) {
     /** Horni okraj nabidky variant (souradnice pohledu), kdyz je zobrazena pro `key`; jinak horni okraj klavesy. */
     fun stripTopFor(key: Key): Float = if (altsDemo && popupKey === key) popupTop else key.y
 
-    /**
-     * Obarveni klavesy dalsi barvou v poradi na nahodnou dobu 3,0-7,5 s (potom vybledne); klavesa se hleda podle `src`,
-     * stejna klavesa se prebarvi. Bez alokace: pevna tabulka, pri zaplneni se prepise nejstarsi polozka.
-     */
-    internal fun paintKey(k: Key, now: Long) {
-        var slot = -1
-        var free = -1
-        var oldest = -1
-        for (i in 0 until PAINT_SLOTS) {
-            if (paintIdx[i] < 0) {
-                if (free < 0) free = i
-            } else if (paintSrc[i] == k.paintId) {
-                slot = i
-                break
-            } else if (oldest < 0 || paintAt[i] < paintAt[oldest]) {
-                oldest = i
-            }
-        }
-        if (slot < 0) slot = if (free >= 0) free else oldest
-        paintUndoSlot = slot
-        paintUndoSrc = paintSrc[slot]
-        paintUndoIdx = paintIdx[slot]
-        paintUndoAt = paintAt[slot]
-        paintUndoHold = paintHold[slot]
-        paintUndoNext = paintNext
-        paintSrc[slot] = k.paintId
-        paintIdx[slot] = paintNext
-        paintAt[slot] = now
-        paintHold[slot] = PAINT_MIN_MS + random.nextInt(PAINT_SPAN_MS + 1)
-        paintNext = (paintNext + 1) % paintCount
-    }
-
     internal fun markPassed(k: Key) {
         if (!k.passed) k.passSeq = passCounter++
         k.passed = true
@@ -1394,18 +1275,6 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Barva klavesy `k` pri tahu: sude klavesy prvni barva, liche druha (kdyz je zadana). */
     internal fun passAlt(k: Key, c1: Int, c2: Int): Int = if (!swipeGrad && c2 != 0 && (k.passSeq and 1) == 1) c2 else c1
-
-    /** Tah misto klepnuti: vrati posledni obarveni. */
-    internal fun undoPaint(k: Key) {
-        val slot = paintUndoSlot
-        if (slot < 0 || paintSrc[slot] != k.paintId || paintIdx[slot] < 0) return
-        paintSrc[slot] = paintUndoSrc
-        paintIdx[slot] = paintUndoIdx
-        paintAt[slot] = paintUndoAt
-        paintHold[slot] = paintUndoHold
-        paintNext = paintUndoNext
-        paintUndoSlot = -1
-    }
 
     /**
      * Intenzita rozsviceni klavesy 0..1 ve stylu "postupne": rozsviti se na prvni pozici pismene ve slove
@@ -1436,19 +1305,6 @@ class KeyboardView(context: Context) : View(context) {
             return (1f - (1f - x) * (1f - x)) * fade
         }
         return 0f
-    }
-
-    /** Intenzita neonu po klepnuti 0..1 (a vynulovani po dobehnuti). */
-    internal fun neonAmount(k: Key, now: Long): Float {
-        val at = k.neonAt
-        if (at == 0L) return 0f
-        if (at == -1L) return 1f
-        val a = 1f - (now - at) / NEON_FADE_MS
-        if (a <= 0f) {
-            k.neonAt = 0L
-            return 0f
-        }
-        return a
     }
 
     // ------------------------------------------------------------------ diktovani
@@ -1496,35 +1352,7 @@ class KeyboardView(context: Context) : View(context) {
             if (k.kind == KIND_BACKSPACE) { deleteFillStart = now; deleteKey = k }
             if (k.kind == KIND_ENTER) { enterSlideStart = now; enterSlideKey = k }
             if (neonEnabled && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
-                if (paintEffect) {
-                    paintKey(k, now)
-                } else if (glitchEffect) {
-                    startGlitch(k, now)
-                } else if (ghostEffect) {
-                    startGhost(k, now)
-                } else if (orbitEffect) {
-                    k.neonCol = nextNeon()
-                    k.fxCol2 = secondNeon()
-                    k.orbitStart = random.nextFloat()
-                    k.orbitAt = now
-                } else if (popEffect) {
-                    k.neonCol = nextNeon()
-                    k.popSeed = random.nextFloat() * 2f * PI.toFloat()
-                    k.popAt = now
-                } else if (plasmaEffect) {
-                    k.neonCol = nextNeon()
-                    k.fxCol2 = secondNeon()
-                    k.plasmaX = 0.15f + random.nextFloat() * 0.7f
-                    k.plasmaY = 0.15f + random.nextFloat() * 0.7f
-                    k.plasmaAt = now
-                } else if (cutEffect) {
-                    k.neonCol = nextNeon()
-                    k.cutTilt = (random.nextFloat() - 0.5f) * 50f
-                    k.cutAt = now
-                } else {
-                    k.neonCol = nextNeon()
-                    k.neonAt = -1L
-                }
+                startTapEffect(k, now)
             } else if (plainTap != 0 && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
                 k.neonCol = nextPlain()
                 k.neonAt = -1L
