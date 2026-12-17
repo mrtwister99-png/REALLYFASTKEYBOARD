@@ -647,6 +647,8 @@ internal class DemoStageView(
                 start()
             }
         }
+        // Po dobliknuti obrys zmizi (jinak by po poslednim cyklu zustal viset).
+        ring.postDelayed({ if (flash === ring) endFlash() }, if (settings.animations) 320L * 6L + 80L else 1500L)
     }
 
     private var anchor: View? = null
