@@ -48,12 +48,10 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     test.typeface = Typeface.DEFAULT_BOLD
     test.letterSpacing = 0.08f
     test.gravity = Gravity.CENTER
-    test.setPadding(dp(20f), 0, dp(20f), 0)
+    test.setPadding(dp(16f), 0, dp(16f), 0)
     test.setOnClickListener { toggleTest() }
     testButton = test
-    val tlp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f))
-    tlp.rightMargin = dp(8f)
-    right.addView(test, tlp)
+    // Tlacitko TEST je v radku Nahled nad klavesnici (viz Appearance.kt), ne v hlavicce.
     // R: uplne nahodny styl (barvy, tvary, efekty); vratit ho jde tlacitkem Obnovit nebo dalsim R.
     val rnd = label("", 17f)
     rnd.typeface = Typeface.DEFAULT_BOLD

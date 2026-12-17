@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.231 – 2026-12-17
+
+- Tlačítko TEST je v řádku Náhled hned nad klávesnicí, ne v hlavičce.
+
 ## 1.230 – 2026-12-17
 
 - Efekt Řez rozřízne klávesu z libovolné strany; v O aplikaci přibyl otazník v kolečku.

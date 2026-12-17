@@ -219,6 +219,8 @@ class AppearanceActivity : SettingsScreen() {
         typed.setPadding(dp(12f), 0, dp(12f), 0)
         captionRow.addView(typed, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         testView = typed
+        // TEST je v radku Nahled, hned nad klavesnici, kde se pise.
+        captionRow.addView(testButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36f)))
         // Tlacitka editoru klavesy: vlastni radek, v Konfiguraci klavesnice porad videt.
         val bar = LinearLayout(this)
         bar.visibility = View.GONE
@@ -900,9 +902,9 @@ repeat(def.levels.size) {
         }
         // Tlacitko TEST: zapnuty test sviti zlute (vypln a mekka zare), vypnuty je zhasnuty (jen tlumeny obrys).
         testButton.background = if (testMode) {
-            rounded(ChevronView.YELLOW, dp(21f).toFloat()).apply { setStroke(dp(3f), TEST_HALO) }
+            rounded(ChevronView.YELLOW, dp(18f).toFloat()).apply { setStroke(dp(3f), TEST_HALO) }
         } else {
-            rounded(0, dp(21f).toFloat()).apply { setStroke(dp(1.5f), dim) }
+            rounded(0, dp(18f).toFloat()).apply { setStroke(dp(1.5f), dim) }
         }
         testButton.setTextColor(if (testMode) 0xFF111113.toInt() else dim)
         testButton.isSelected = testMode
