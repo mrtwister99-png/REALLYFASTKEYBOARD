@@ -867,6 +867,8 @@
     <string name="swipe_word_place">Pozice</string>
     <string name="word_adjust">Nastavit pozici textu</string>
     <string name="word_adjust_hint">Přetáhni rámeček tam, kam má slovo doletět: nejvýš do poloviny obrazovky, na lištu návrhů už ne.</string>
+    <string name="about_note_open">Otazník</string>
+    <string name="about_note">Tak ty ses proklikal až sem jo. Tady je skrytá část aplikace.</string>
     <string name="about_source">Zdrojový kód</string>
     <string name="about_privacy_policy">Zásady ochrany soukromí</string>
     <string name="about_licenses">Licence</string>

@@ -27,6 +27,22 @@ private fun AboutActivity.paragraph(text: Int): TextView = label(getString(text)
 /** Podpora (tlacitko "?" v O aplikaci s DONATE) je zatim schovana: chybi platebni stranka a pravidla Google Play. */
 internal const val SUPPORT_VISIBLE = false
 
+/** Vzkaz za "?": zprava a Pokracovat, po nem prazdne okno jen s tlacitkem Hotovo. */
+internal fun AboutActivity.showNote() {
+    val dialog = AlertDialog.Builder(this)
+        .setView(textColumn(paragraph(R.string.about_note)))
+        .setPositiveButton(R.string.backup_continue) { _, _ -> showNoteEnd() }
+        .show()
+    frameDialog(dialog, HELP_YELLOW)
+}
+
+private fun AboutActivity.showNoteEnd() {
+    val dialog = AlertDialog.Builder(this)
+        .setPositiveButton(R.string.macro_help_finish, null)
+        .show()
+    frameDialog(dialog, HELP_YELLOW)
+}
+
 /** Prvni okno: zprava a Pokracovat. */
 internal fun AboutActivity.showSupport() {
     val dialog = AlertDialog.Builder(this)

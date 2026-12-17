@@ -865,6 +865,8 @@
     <string name="swipe_word_place">Position</string>
     <string name="word_adjust">Set text position</string>
     <string name="word_adjust_hint">Drag the box to where the word should land: up to half the screen, not onto the suggestion bar.</string>
+    <string name="about_note_open">Question mark</string>
+    <string name="about_note">So you clicked your way all the way here, huh. This is the hidden part of the app.</string>
     <string name="about_source">Source code</string>
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_licenses">Licenses</string>

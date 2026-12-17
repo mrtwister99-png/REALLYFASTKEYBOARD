@@ -87,8 +87,10 @@ class AboutActivity : SubScreen() {
         info.setPadding(dp(6f), dp(16f), dp(6f), 0)
         container.addView(info, rowParams())
         // Misto pod "?", aby neprekryvalo posledni radek.
-        container.setPadding(dp(16f), dp(20f), dp(16f), dp(if (SUPPORT_VISIBLE) 90f else 24f))
+        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
+        // Jedno "?": s viditelnou podporou patri ji, jinak ukazuje vzkaz.
         if (SUPPORT_VISIBLE) addHelpButton(getString(R.string.support_open)) { showSupport() }
+        else addHelpButton(getString(R.string.about_note_open)) { showNote() }
     }
 
     /** Stav jadra slozeny z JSON podle jazyka rozhrani. */

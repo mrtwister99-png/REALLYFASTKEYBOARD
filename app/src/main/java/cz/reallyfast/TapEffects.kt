@@ -34,7 +34,8 @@ internal fun KeyboardView.startTapEffect(k: Key, at: Long, demo: Boolean = false
         }
         cutEffect -> {
             k.neonCol = nextNeon()
-            k.cutTilt = (random.nextFloat() - 0.5f) * 50f
+            // Rez muze prijit z libovolne strany.
+            k.cutTilt = random.nextFloat() * 360f
             k.cutAt = at
         }
         else -> {
