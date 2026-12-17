@@ -374,6 +374,7 @@ internal fun KeyboardView.updateMetrics() {
     // Prechody jsou vystredene na nulu; kresleni posune platno na stred klavesy (zadna matice, zadny novy shader pri kresleni).
     val kw = max(1f, effUnitW - 2f * padX) / 2f
     val kh = max(1f, rowH - 2f * padY) / 2f
+    gradHalfW = kw
     val tw = max(1f, labelSize * 0.45f)
     val th = max(1f, labelSize * 0.4f)
     keyShader = when {
@@ -433,6 +434,8 @@ internal fun KeyboardView.updateMetrics() {
         bgCol2 != 0 -> LinearGradient(bx0, by0, bx1, by1, theme.background, bgCol2, Shader.TileMode.CLAMP)
         else -> null
     }
+    resetSpaceShaders()
+    spaceShaderArr = arrayOf(keyShader, outlineShader, neonShader, traceKeyShader, doneKeyShader, traceOutShader, doneOutShader, tapOutShader)
 }
 
 internal fun KeyboardView.prepareMenuMasks() {

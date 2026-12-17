@@ -132,7 +132,7 @@ spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích 
 
 ### Hlavička a profily 1–5
 
-Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**: vylosuje barvy, efekty, písmo, tloušťky, ocas a vzhled stopy; rozměry a polohy nechá), **Sdílet design**, **Obnovit profil** a **Uložit** (v kategorii 5 také **Test**).
+Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**: vylosuje barvy, efekty, písmo, tloušťky, ocas, vzhled stopy i výšku a šířku kláves, zaoblení, velikost znaků a nápovědy; polohy nechá), **Sdílet design**, **Obnovit profil** a **Uložit**. Tlačítko **Test** je v řádku Náhled nad klávesnicí.
 Pod nimi jsou čtvercová tlačítka s profily **1 2 3 4 5**. Mimo Konfiguraci klávesnice je náhled v zkušebním režimu a tlačítko **TEST** svítí žlutě, takže si na něm můžeš psát a tahat. V Konfiguraci klávesnice tlačítko zhasne (klepnutím na klávesu ji upravíš); když TEST vypneš, náhled nereaguje, dokud ho zase nezapneš. Jinak v animacích běží dokola ukázka slov a po 3 s bez dotyku se po tvém psaní znovu rozběhne.
 Dokud je neupravíš, jsou to vzhledy Default, Amber, Paper, Black&white a No way!. Tlačítko profilu vypadá jako klávesa toho vzhledu (číslo, nápověda „t“ a obrys v barvě akcentu). Vybraný profil se pamatuje i po zavření obrazovky.
 

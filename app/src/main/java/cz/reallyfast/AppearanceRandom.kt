@@ -75,7 +75,13 @@ internal fun AppearanceActivity.randomStyle() {
     m["trail_lift"] = trace == "lift"
     // Kazda uprava zvlast (kazda druha barva i kazdy smer prechodu); sance na zarazeni je nahodna: od jedne po vsechny.
     val items = ArrayList<() -> Unit>()
-    // Rozlozeni (velikosti, mezery, zaobleni, cislicova rada, oddelovac) se nenahodi: zustava podle uzivatele.
+    // Rozmery a velikosti se losuji vzdy: vyska a sirka klaves, zaobleni, velikost znaku a napovedy (v mezich nastaveni).
+    m["key_height_dp"] = int(44, 64)
+    m["key_width_dp"] = if (r.nextInt(3) == 0) int(28, 46) else 0
+    m["key_radius_dp"] = int(2, 20)
+    m["key_text_percent"] = int(85, 140)
+    m["hint_percent"] = int(80, 140)
+    // Ostatni rozlozeni (mezery, cislicova rada, oddelovac) se nenahodi: zustava podle uzivatele.
     items.add { m["key_shadow"] = r.nextBoolean() }
     items.add { m["special_outline"] = r.nextBoolean() }
     items.add { m["paint_more"] = r.nextBoolean() }

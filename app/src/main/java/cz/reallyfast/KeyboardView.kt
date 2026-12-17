@@ -261,6 +261,17 @@ class KeyboardView(context: Context) : View(context) {
     /** O kolik px smi bublina / nabidka variant presahnout nad horni okraj (vyska listy navrhu). */
     var overflowTop = 0
 
+    /** Jak vysoko nad klavesnici smi stopa a cara (vyska listy navrhu); -1 = podle overflowTop. V nahledu je to jen radek Nahled. */
+    var barReach = -1
+    internal val topReach: Int get() = if (barReach >= 0) barReach else overflowTop
+
+    /** Polovicni sirka klavesy, na kterou jsou nastavene prechody (pro siroke klavesy se prechod roztahne). */
+    internal var gradHalfW = 1f
+    internal val gradFit = android.graphics.Matrix()
+    internal var spaceFitted = false
+    /** Prechody pouzite na mezerniku (sestavuje updateMetrics, pri kresleni se nealokuje). */
+    internal var spaceShaderArr: Array<android.graphics.Shader?> = emptyArray()
+
     /** O kolik px nahore se klavesy prekryvaji s listou navrhu (volne misto nad prvni radou patri liste); tam se nic nekresli. */
     var skipTopPx = 0
 

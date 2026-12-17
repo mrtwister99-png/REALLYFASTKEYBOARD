@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.232 – 2026-12-17
+
+- Stopa swipu a jiskry se kreslí nanejvýš do lišty návrhů (v náhledu do řádku Náhled), přechody barev se na mezerníku roztáhnou na celou šířku a náhodný styl losuje i výšku a šířku kláves, zaoblení, velikost znaků a nápovědy.
+
 ## 1.231 – 2026-12-17
 
 - Tlačítko TEST je v řádku Náhled hned nad klávesnicí, ne v hlavičce.

@@ -98,7 +98,7 @@ internal fun KeyboardView.buildDrawnPath() {
     drawnRideMs = 0L
     drawnPath.rewind()
     // Cara smi nanejvys do listy navrhu, nad ni uz ne.
-    val top = drawnPaint.strokeWidth / 2f - overflowTop
+    val top = drawnPaint.strokeWidth / 2f - topReach
     drawnPath.moveTo(samples[0], max(top, samples[1]))
     for (i in 1 until n) drawnPath.lineTo(samples[i * 3], max(top, samples[i * 3 + 1]))
 }
@@ -259,7 +259,16 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     prepareDrawn(now)
     drawHalos(canvas, now, radius)
 
-    for (ki in keys.indices) drawKey(canvas, ki, keys[ki], now, radius, upper)
+    for (ki in keys.indices) {
+        val key = keys[ki]
+        if (key.kind == KIND_SPACE) {
+            fitSpaceShaders(key)
+            drawKey(canvas, ki, key, now, radius, upper)
+            resetSpaceShaders()
+        } else {
+            drawKey(canvas, ki, key, now, radius, upper)
+        }
+    }
 
     if (frameDrawnRide) drawDrawnRide(canvas)
     drawGhosts(canvas, now, radius)
@@ -372,8 +381,12 @@ internal fun KeyboardView.drawHalos(canvas: Canvas, now: Long, radius: Float) {
 internal fun KeyboardView.drawOverlays(canvas: Canvas, now: Long, radius: Float) {
     if (frameSpotOn) drawSpot(canvas, now, radius)
     if (drawGlitch(canvas, now)) frameAnimating = true
+    // Stopa a jiskry smi nanejvys do listy navrhu, nad ni uz ne.
+    canvas.save()
+    canvas.clipRect(0f, -topReach.toFloat(), width.toFloat(), height.toFloat())
     if (drawTrail(canvas, now)) frameAnimating = true
     if (drawBurst(canvas, now)) frameAnimating = true
+    canvas.restore()
     if (drawPreview(canvas, now)) frameAnimating = true
     drawArrowFlight(canvas, now, theme.text)
     drawPopup(canvas)

@@ -14,6 +14,21 @@ import kotlin.math.min
 
 internal fun KeyboardView.secondKeyFill(k: Key): Boolean = (keyCol2 != 0 || keyRainbow) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)
 
+/** Siroka klavesa (mezernik): prechody barev se roztahnou na jeji sirku, jinak by za sirkou bezne klavesy zustala jedna barva. */
+internal fun KeyboardView.fitSpaceShaders(k: Key) {
+    val sx = max(1f, (k.vw / 2f - padX) / gradHalfW)
+    if (sx <= 1.001f) return
+    gradFit.setScale(sx, 1f)
+    spaceFitted = true
+    for (s in spaceShaderArr) s?.setLocalMatrix(gradFit)
+}
+
+internal fun KeyboardView.resetSpaceShaders() {
+    if (!spaceFitted) return
+    spaceFitted = false
+    for (s in spaceShaderArr) s?.setLocalMatrix(null)
+}
+
 /** Jedna klavesa se vsemi efekty. */
 internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, radius: Float, upper: Boolean) {
     val p = if (k.changedAt == 0L) 0f else pressAmount(k, now)

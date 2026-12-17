@@ -313,7 +313,7 @@ class AppearanceActivity : SettingsScreen() {
         host.visibility = View.GONE
         val kv = KeyboardView(this)
         // Slovo po tahu (styl Text) pristane nad celym nahledem, az nad caption radkem (nad jeho horni caru), ne uvnitr nej.
-        kv.addOnLayoutChangeListener { _, _, top, _, _, _, _, _, _ -> kv.overflowTop = 2 * (top - captionRow.top) + dp(80f) }
+        kv.addOnLayoutChangeListener { _, _, top, _, _, _, _, _, _ -> kv.overflowTop = 2 * (top - captionRow.top) + dp(80f); kv.barReach = top - captionRow.top }
         kv.preview = true
         kv.swipeAllowed = false
         kv.voiceAllowed = false
