@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.239 – 2026-12-20
+
+- Barva obrysu (klávesy i znaku) po klepnutí už po zhasnutí neonu znovu nenaskočí, klesá stejně jako efekt.
+
 ## 1.238 – 2026-12-20
 
 - Obvod: středová čárka je nenápadná (slabá bílá, bez záře) a začíná na libovolné straně klávesy, ne pořád nahoře.

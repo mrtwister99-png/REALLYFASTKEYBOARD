@@ -27,21 +27,32 @@ internal object TapEnvelope {
  * Sila barev klepnuti (0..1) podle efektu, ktery na klavese bezi; -1 = efekt nema vlastni prubeh (platí obecne drzeni 2,5 s a dozneni).
  * `paintA` je pruhlednost efektu Barvy v tomto snimku.
  */
-internal fun KeyboardView.tapEnvelope(k: Key, now: Long, paintA: Float): Float = when {
-    paintEffect -> paintA
-    glitchEffect -> TapEnvelope.timeline(now - k.tapAt, (GLITCH_MAX_FLASHES - 1) * GLITCH_PERIOD_MS + GLITCH_ON_MS)
-    ghostEffect -> if (k.ghostAt == 0L) 0f else TapEnvelope.timeline(now - k.ghostAt, GHOST_SECOND_MS + GHOST_MS)
-    orbitEffect -> if (k.orbitAt == 0L) 0f else {
-        val t = now - k.orbitAt
-        // Barvy drzi, dokud se cara vraci kolem klavesy; pri zajezdu do stredu vyhasinaji spolecne s ni.
-        val out = ((t - ORBIT_IN_MS - ORBIT_RUN_MS - ORBIT_HOLD_MS - ORBIT_BACK_MS) / ORBIT_OUT_MS.toFloat()).coerceIn(0f, 1f)
-        1f - out * out * (3f - 2f * out)
+internal fun KeyboardView.tapEnvelope(k: Key, now: Long, paintA: Float): Float {
+    // Bez efektu (a bez barvy klavesy) plati obecne drzeni a dozneni.
+    if (!neonEnabled) return if (plainTap != 0) neonLike(k, now) else -1f
+    return when {
+        paintEffect -> paintA
+        glitchEffect -> TapEnvelope.timeline(now - k.tapAt, (GLITCH_MAX_FLASHES - 1) * GLITCH_PERIOD_MS + GLITCH_ON_MS)
+        ghostEffect -> if (k.ghostAt == 0L) 0f else TapEnvelope.timeline(now - k.ghostAt, GHOST_SECOND_MS + GHOST_MS)
+        orbitEffect -> if (k.orbitAt == 0L) 0f else {
+            val t = now - k.orbitAt
+            // Barvy drzi, dokud se cara vraci kolem klavesy; pri zajezdu do stredu vyhasinaji spolecne s ni.
+            val out = ((t - ORBIT_IN_MS - ORBIT_RUN_MS - ORBIT_HOLD_MS - ORBIT_BACK_MS) / ORBIT_OUT_MS.toFloat()).coerceIn(0f, 1f)
+            1f - out * out * (3f - 2f * out)
+        }
+        popEffect -> if (k.popAt == 0L) 0f else TapEnvelope.timeline(now - k.popAt, POP_TOTAL_MS)
+        cutEffect -> if (k.cutAt == 0L) 0f else TapEnvelope.timeline(now - k.cutAt, CUT_TOTAL_MS)
+        plasmaEffect -> if (k.plasmaAt == 0L) 0f else TapEnvelope.timeline(now - k.plasmaAt, PLASMA_MS)
+        else -> neonLike(k, now)
     }
-    popEffect -> if (k.popAt == 0L) 0f else TapEnvelope.timeline(now - k.popAt, POP_TOTAL_MS)
-    cutEffect -> if (k.cutAt == 0L) 0f else TapEnvelope.timeline(now - k.cutAt, CUT_TOTAL_MS)
-    plasmaEffect -> if (k.plasmaAt == 0L) 0f else TapEnvelope.timeline(now - k.plasmaAt, PLASMA_MS)
-    // Neon a barva bez efektu: svici, dokud je klavesa drzena, pak zhasinaji spolecne s klavesou.
+}
+
+/**
+ * Neon a barva bez efektu: svici, dokud je klavesa drzena, pak zhasinaji spolecne s klavesou. Kdyz klavesa uz nesviti
+ * (neonAt = 0, neon zhasl), je sila 0: barvy klepnuti nesmi po zhasnuti znovu naskocit.
+ */
+private fun KeyboardView.neonLike(k: Key, now: Long): Float = when {
     k.neonAt == -1L -> 1f
     k.neonAt > 0L -> TapEnvelope.neon(now - k.neonAt, NEON_FADE_MS)
-    else -> -1f
+    else -> 0f
 }
