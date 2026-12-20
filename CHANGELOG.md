@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.238 – 2026-12-20
+
+- Obvod: středová čárka je nenápadná (slabá bílá, bez záře) a začíná na libovolné straně klávesy, ne pořád nahoře.
+
 ## 1.237 – 2026-12-20
 
 - Obvod: čára vyjede ze středu klávesy na hranu, obejde celou klávesu, vrátí se kolem klávesy a zajede zpět do středu.

@@ -17,7 +17,7 @@ internal fun KeyboardView.startTapEffect(k: Key, at: Long, demo: Boolean = false
         orbitEffect -> {
             k.neonCol = nextNeon()
             k.fxCol2 = secondNeon()
-            k.orbitStart = ORBIT_START
+            k.orbitStart = random.nextFloat()
             k.orbitAt = at
         }
         popEffect -> {

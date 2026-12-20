@@ -19,7 +19,7 @@ import android.os.Build
 
 
 /**
- * Obvod: zarici cara vyjede ze stredu klavesy na hranu (`radial` 0..1, bod na hrane v uhlu `start`, 0..1 kolem dokola), odtud
+ * Obvod: nenapadna stredova carka dojede ze stredu klavesy na hranu (`radial` 0..1, bod na hrane v nahodnem uhlu `start`, 0..1 kolem dokola), odtud
  * obehne klavesu (`prog` 0..1 dokola), pak se kolem klavesy vrati a nakonec zajede zpet do stredu (`radial` zpet na 0).
  * Barva se po obrysu plynule meni z `c1` do `c2`, hlava obrysu je bila; kolem je mekka zare.
  */
@@ -57,8 +57,7 @@ class OrbitFx : ShaderFx(SRC) {
         outline.addRoundRect(box, r, r, Path.Direction.CW)
         measure.setPath(outline, false)
         val len = measure.length
-        // Obrys zacina uprostred horni hrany (kde cara dojede), proto se cesta bere od teto polohy.
-        val from = ((w / 2f - r) / len + (start - 0.25f)) .let { it - floor(it) } * len
+        val from = (start - floor(start)) * len
         val to = from + prog.coerceIn(0f, 1f) * len
         part.rewind()
         measure.getSegment(from, minOf(to, len), part, true)
@@ -66,9 +65,17 @@ class OrbitFx : ShaderFx(SRC) {
         ink(Theme.blend(c1, c2, 0.5f), a, sw)
         canvas.drawPath(part, paint)
         if (radial > 0.005f) {
-            val mx = left + w / 2f
-            val my = top + h / 2f
-            canvas.drawLine(mx, my, mx, my + (top + sw / 2f - my) * radial.coerceIn(0f, 1f), paint)
+            // Nenapadna stredova carka (slaba bila) k bodu na hrane v uhlu `start`.
+            val ang = (start - 0.5f) * 2f * Math.PI.toFloat()
+            val dx = cos(ang)
+            val dy = sin(ang)
+            val hx = w / 2f
+            val hy = h / 2f
+            val edge = minOf(hx / maxOf(Math.abs(dx), 0.0001f), hy / maxOf(Math.abs(dy), 0.0001f))
+            val mx = left + hx
+            val my = top + hy
+            ink(0xFFFFFFFF.toInt(), a * 0.35f, maxOf(1f, sw * 0.6f))
+            canvas.drawLine(mx, my, mx + dx * edge * radial.coerceIn(0f, 1f), my + dy * edge * radial.coerceIn(0f, 1f), paint)
         }
     }
 
@@ -110,11 +117,11 @@ class OrbitFx : ShaderFx(SRC) {
                 float lenR = clamp(radial, 0.0, 1.0) * edgeT;
                 float proj = clamp(dot(q0, dir), 0.0, lenR);
                 float dr = length(q0 - dir * proj);
-                float lineR = (1.0 - smoothstep(sw * 0.5 - 0.5, sw * 0.5 + 0.8, dr)) * step(0.001, radial);
-                float glowR = exp(-max(dr - sw * 0.5, 0.0) / (sw * 2.2)) * 0.5 * step(0.001, radial) * inside;
-                float alRad = clamp((lineR + glowR) * a, 0.0, 1.0);
+                // Stredova carka je nenapadna: tenka, bez zare a bez barvy efektu (jen slaba bila).
+                float lineR = (1.0 - smoothstep(0.5, 1.3, dr - 0.35 * sw)) * step(0.001, radial);
+                float alRad = clamp(lineR * 0.35 * a, 0.0, 1.0);
                 if (alRad > alArc) {
-                    col = mix(c1, float3(1.0), 0.35);
+                    col = float3(1.0);
                     alArc = alRad;
                 }
                 return half4(half3(col * alArc), half(alArc));
