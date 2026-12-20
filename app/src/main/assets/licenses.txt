@@ -23,6 +23,7 @@ Pisma (app/src/main/assets/fonts):
 - Black Ops One (c) 2022 The Black-Ops Project Authors - SIL Open Font License 1.1, viz BlackOpsOne-OFL.txt
 - Eazy Chat (Khurasan) - podle autora zdarma pro osobni i komercni pouziti (FontSpace, freeware)
 - Bungee (c) 2023 The Bungee Project Authors - SIL Open Font License 1.1, viz Bungee-OFL.txt
+- Showclick, Abrakadaboom, This Cafe (Khurasan) - podle autora 100 % zdarma pro osobni i komercni pouziti (FontSpace, freeware)
 - Super Bopstar (autor na DaFont: fsuarez913) - podle autora zdarma pro osobni i komercni pouziti
 
 Obrazky: obliceje maker, guest.png a ikony ic_*.png vytvoril autor aplikace s pomoci AI.

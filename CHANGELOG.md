@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.242 – 2026-12-20
+
+- Přibyla písma Showclick, Abrakadaboom a This Cafe, seznam písem ukazuje tři položky a zbytek se posouvá, a pod výběrem je upozornění, že ne každé písmo má všechny znaky.
+
 ## 1.241 – 2026-12-20
 
 - Znaky, které vybrané písmo nemá (např. háčky v Eazy Chat), se kreslí písmem Oxanium.

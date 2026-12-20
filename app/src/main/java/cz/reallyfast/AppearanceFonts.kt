@@ -44,8 +44,20 @@ internal fun AppearanceActivity.fontRow(box: LinearLayout, labelRes: Int) {
     col.addView(head, rowParams())
     val list = LinearLayout(this)
     list.orientation = LinearLayout.VERTICAL
-    list.visibility = View.GONE
-    col.addView(list, rowParams())
+    // Seznam je v posuvnem okne s vyskou tri polozek, zbytek se dostane posouvanim.
+    val scroller = android.widget.ScrollView(this)
+    scroller.isVerticalScrollBarEnabled = true
+    scroller.overScrollMode = View.OVER_SCROLL_NEVER
+    scroller.setOnTouchListener { v, _ -> v.parent?.requestDisallowInterceptTouchEvent(true); false }
+    scroller.addView(list, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    val note = label(getString(R.string.font_note), 12f, dim)
+    note.setPadding(dp(4f), 0, dp(4f), dp(4f))
+    val open = LinearLayout(this)
+    open.orientation = LinearLayout.VERTICAL
+    open.visibility = View.GONE
+    open.addView(note, rowParams())
+    open.addView(scroller, rowParams())
+    col.addView(open, rowParams())
     val items = ArrayList<LinearLayout>()
     val names = ArrayList<TextView>()
     val samples = ArrayList<TextView>()
@@ -76,7 +88,7 @@ internal fun AppearanceActivity.fontRow(box: LinearLayout, labelRes: Int) {
             item.setOnClickListener {
                 keepInPlace(head) {
                     update("key_font", f)
-                    list.visibility = View.GONE
+                    open.visibility = View.GONE
                     arrow.text = "›"
                 }
                  onSettingTouched("key_font", col)
@@ -85,17 +97,28 @@ internal fun AppearanceActivity.fontRow(box: LinearLayout, labelRes: Int) {
             lp.topMargin = dp(6f)
             list.addView(item, lp)
             items.add(item)
+            if (items.size == 3) {
+                // Vyska okna = prvni tri polozky (i s odstupy); meri se po rozlozeni.
+                list.post {
+                    var h = 0
+                    for (i in 0 until minOf(3, list.childCount)) {
+                        val c = list.getChildAt(i)
+                        h += c.height + (c.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+                    }
+                    if (h > 0) { scroller.layoutParams.height = h; scroller.requestLayout() }
+                }
+            }
             samples.add(sample)
             names.add(name)
         }
         paint()
     }
     head.setOnClickListener {
-        val open = list.visibility != View.VISIBLE
+        val show = open.visibility != View.VISIBLE
         keepInPlace(head) {
-            if (open && items.isEmpty()) fill()
-            list.visibility = if (open) View.VISIBLE else View.GONE
-            arrow.text = if (open) "⌄" else "›"
+            if (show && items.isEmpty()) fill()
+            open.visibility = if (show) View.VISIBLE else View.GONE
+            arrow.text = if (show) "⌄" else "›"
         }
          onSettingTouched("key_font", col)
     }
