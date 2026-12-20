@@ -1,6 +1,10 @@
 package cz.reallyfast
 
 import android.content.res.AssetManager
+import android.graphics.Typeface
+import android.graphics.fonts.Font
+import android.graphics.fonts.FontFamily
+import android.os.Build
 
 // Pisma klaves z assets/fonts. Soubory "Nazev-Tloustka.ttf" (aspon dva) tvori jedno pismo "Nazev" s volitelnou tloustkou.
 
@@ -33,6 +37,23 @@ internal object KeyFonts {
         val all = (files.filter { it !in inFamily } + families.keys).sortedBy { it.lowercase() }
         names = all
         return all
+    }
+
+    private const val FALLBACK_FILE = "Oxanium-Regular.ttf"
+
+    /**
+     * Nacte pismo ze souboru v assets/fonts. Znaky, ktere v nem chybi (napr. hacky a carky), se kresli zaloznim pismem Oxanium
+     * (od Androidu 10; na starsim zustava systemove nahradni pismo). Pri chybe vyhodi vyjimku jako createFromAsset.
+     */
+    fun load(assets: AssetManager, file: String): Typeface {
+        if (Build.VERSION.SDK_INT < 29 || file == FALLBACK_FILE) return Typeface.createFromAsset(assets, "fonts/$file")
+        return try {
+            val main = FontFamily.Builder(Font.Builder(assets, "fonts/$file").build()).build()
+            val back = FontFamily.Builder(Font.Builder(assets, "fonts/$FALLBACK_FILE").build()).build()
+            Typeface.CustomFallbackBuilder(main).addCustomFallback(back).build()
+        } catch (_: Throwable) {
+            Typeface.createFromAsset(assets, "fonts/$file")
+        }
     }
 
     /** Ma pismo vic rezu (jde u nej menit tloustka)? */

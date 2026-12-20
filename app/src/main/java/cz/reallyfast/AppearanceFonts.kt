@@ -14,7 +14,7 @@ import android.widget.TextView
 internal fun AppearanceActivity.faceOf(name: String): Typeface {
     if (name == "system") return Typeface.DEFAULT
     return fontFaces.getOrPut(name) {
-        try { Typeface.createFromAsset(assets, "fonts/${KeyFonts.file(assets, name, 400)}") } catch (_: Throwable) { Typeface.DEFAULT }
+        try { KeyFonts.load(assets, KeyFonts.file(assets, name, 400)) } catch (_: Throwable) { Typeface.DEFAULT }
     }
 }
 

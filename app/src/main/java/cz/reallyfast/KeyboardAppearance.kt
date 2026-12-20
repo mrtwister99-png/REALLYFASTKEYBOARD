@@ -71,7 +71,7 @@ internal fun KeyboardView.loadKeyFont(name: String, weight: Int): Typeface {
     if (name == "system" || name.isBlank()) return weightFace(weight)
     val file = KeyFonts.file(context.assets, name, weight)
     fontCache[file]?.let { return it }
-    return try { Typeface.createFromAsset(context.assets, "fonts/$file").also { fontCache[file] = it } } catch (_: Throwable) { weightFace(weight) }
+    return try { KeyFonts.load(context.assets, file).also { fontCache[file] = it } } catch (_: Throwable) { weightFace(weight) }
 }
 
 /** Kod smeru prechodu: 0 shora, 1 zdola, 2 zleva, 3 zprava. */

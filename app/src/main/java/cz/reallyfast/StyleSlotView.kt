@@ -57,7 +57,7 @@ internal class StyleSlotView(context: Context, private val number: String, priva
         if (name == "system" || name.isBlank()) return Typeface.DEFAULT_BOLD
         return faces.getOrPut(name) {
             try {
-                Typeface.createFromAsset(context.assets, "fonts/" + KeyFonts.file(context.assets, name, 600))
+                KeyFonts.load(context.assets, KeyFonts.file(context.assets, name, 600))
             } catch (_: Throwable) {
                 Typeface.DEFAULT_BOLD
             }

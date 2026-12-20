@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.241 – 2026-12-20
+
+- Znaky, které vybrané písmo nemá (např. háčky v Eazy Chat), se kreslí písmem Oxanium.
+
 ## 1.240 – 2026-12-20
 
 - Přibyla písma Black Ops One (OFL), Bungee (OFL) a Eazy Chat (zdarma i komerčně) a středová čárka efektu Obvod je o 30 % průhlednější.

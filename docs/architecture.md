@@ -111,7 +111,7 @@ Náhradní hodnoty v `Settings.kt` (pro čtení JSON) musí být stejné jako v�
 
 ## Písma
 
-`KeyFonts.kt` nabízí soubory z `app/src/main/assets/fonts`. Aspoň dva soubory `Název-Tloušťka.ttf` (`Light`, `Regular`, `Bold`…) tvoří jedno písmo `Název`; jeho řez se vybírá podle `label_weight` / `digit_weight`. Licence přibalených písem je v `NOTICE`.
+`KeyFonts.kt` nabízí soubory z `app/src/main/assets/fonts`. Aspoň dva soubory `Název-Tloušťka.ttf` (`Light`, `Regular`, `Bold`…) tvoří jedno písmo `Název`; jeho řez se vybírá podle `label_weight` / `digit_weight`. Znaky, které písmo nemá (např. háčky a čárky), se kreslí písmem Oxanium (`KeyFonts.load`, od Androidu 10). Licence přibalených písem je v `NOTICE`.
 
 ## Makra a obrázky
 
