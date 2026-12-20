@@ -924,7 +924,7 @@
     <string name="fx_tap_glitch">Kolem klávesy několikrát problikne posunutý a natočený obrys, jako porucha obrazu.</string>
     <string name="fx_tap_paint">Klepnuté klávesy se obarví náhodně tvými barvami a pomalu vyblednou.</string>
     <string name="fx_tap_ghost">Z klávesy vyrazí pulz, dojede a zmizí, a po něm druhý.</string>
-    <string name="fx_tap_orbit">Ze středu horní hrany vyrazí zářící čára na obě strany, potkají se dole, chvíli počkají a vrátí se zpět do středu.</string>
+    <string name="fx_tap_orbit">Zářící čára vyjede ze středu klávesy na hranu, obehne celou klávesu, vrátí se kolem klávesy a zajede zpět do středu.</string>
     <string name="fx_tap_pop">Písmeno vyroste, rozprskne se na jiskry a znovu se narodí.</string>
     <string name="fx_tap_cut">Klávesa se rozřízne na dvě půlky, ty odpadnou a narodí se nová.</string>
     <string name="fx_tap_plasma">Od místa dotyku se přes klávesu přelije vlna plazmy.</string>

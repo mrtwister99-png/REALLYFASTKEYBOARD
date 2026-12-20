@@ -196,12 +196,15 @@ internal const val RB2_DONE_TEXT = 1L shl 8
 internal const val RB2_DONE_OUTLINE = 1L shl 9
 internal const val RB2_GLOW = 1L shl 10
 internal const val RB2_TRAIL = 1L shl 11
-/** Obvod zacina ve stredu horni hrany klavesy (uhel -90 stupnu = 0,25 kolem dokola). */
+/** Obvod vyjede ze stredu klavesy k hrane v bode uprostred horni hrany (uhel -90 stupnu = 0,25 kolem dokola). */
 internal const val ORBIT_START = 0.25f
+/** Obvod: vyjeti ze stredu klavesy na hranu, cely okruh, chvilka klidu, zpetny okruh a navrat do stredu. */
+internal const val ORBIT_IN_MS = 260L
 internal const val ORBIT_RUN_MS = 1000L
-internal const val ORBIT_HOLD_MS = 250L
-internal const val ORBIT_BACK_MS = 600L
-internal const val ORBIT_TOTAL_MS = ORBIT_RUN_MS + ORBIT_HOLD_MS + ORBIT_BACK_MS
+internal const val ORBIT_HOLD_MS = 200L
+internal const val ORBIT_BACK_MS = 800L
+internal const val ORBIT_OUT_MS = 260L
+internal const val ORBIT_TOTAL_MS = ORBIT_IN_MS + ORBIT_RUN_MS + ORBIT_HOLD_MS + ORBIT_BACK_MS + ORBIT_OUT_MS
 internal const val PLASMA_MS = 950L
 
 /** Informacni hlaska v mezerniku: rychlost posunu (dp za ms) a nejkratsi doba behu. */

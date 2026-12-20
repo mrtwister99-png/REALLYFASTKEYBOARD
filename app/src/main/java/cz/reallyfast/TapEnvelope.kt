@@ -33,8 +33,9 @@ internal fun KeyboardView.tapEnvelope(k: Key, now: Long, paintA: Float): Float =
     ghostEffect -> if (k.ghostAt == 0L) 0f else TapEnvelope.timeline(now - k.ghostAt, GHOST_SECOND_MS + GHOST_MS)
     orbitEffect -> if (k.orbitAt == 0L) 0f else {
         val t = now - k.orbitAt
-        val back = ((t - ORBIT_RUN_MS - ORBIT_HOLD_MS) / ORBIT_BACK_MS.toFloat()).coerceIn(0f, 1f)
-        1f - back * back * (3f - 2f * back)
+        // Barvy drzi, dokud se cara vraci kolem klavesy; pri zajezdu do stredu vyhasinaji spolecne s ni.
+        val out = ((t - ORBIT_IN_MS - ORBIT_RUN_MS - ORBIT_HOLD_MS - ORBIT_BACK_MS) / ORBIT_OUT_MS.toFloat()).coerceIn(0f, 1f)
+        1f - out * out * (3f - 2f * out)
     }
     popEffect -> if (k.popAt == 0L) 0f else TapEnvelope.timeline(now - k.popAt, POP_TOTAL_MS)
     cutEffect -> if (k.cutAt == 0L) 0f else TapEnvelope.timeline(now - k.cutAt, CUT_TOTAL_MS)

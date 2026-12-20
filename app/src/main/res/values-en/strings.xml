@@ -922,7 +922,7 @@
     <string name="fx_tap_glitch">A shifted, tilted outline flickers around the key, like a broken picture.</string>
     <string name="fx_tap_paint">Tapped keys get random colors from your set and fade slowly.</string>
     <string name="fx_tap_ghost">A pulse leaves the key, travels out and vanishes, then a second one follows.</string>
-    <string name="fx_tap_orbit">A glowing line leaves the middle of the top edge in both directions, meets at the bottom, waits a moment and returns to the middle.</string>
+    <string name="fx_tap_orbit">A glowing line runs from the middle of the key to its edge, goes all the way around the key, comes back around and returns to the middle.</string>
     <string name="fx_tap_pop">The letter grows, bursts into sparks and is born again.</string>
     <string name="fx_tap_cut">The key is sliced in two, the halves fall away and a new one appears.</string>
     <string name="fx_tap_plasma">A wave of plasma washes across the key from where you touched it.</string>

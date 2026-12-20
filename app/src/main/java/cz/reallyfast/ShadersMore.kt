@@ -19,17 +19,17 @@ import android.os.Build
 
 
 /**
- * Obvod: zarici obrys, ktery ze stredu horni hrany (`start`, 0..1 kolem klavesy; vyuziva se 0,25) vyrazi na obe strany zaroven
- * az do `prog` (0..1 = az se obe hlavy potkaji dole) a pak se stejne vrati zpet do stredu horni hrany; nakonec zhasne (`a`).
- * Barva se po obrysu plynule meni z `c1` do `c2`, hlavy obrysu jsou bile; kolem je mekka zare.
+ * Obvod: zarici cara vyjede ze stredu klavesy na hranu (`radial` 0..1, bod na hrane v uhlu `start`, 0..1 kolem dokola), odtud
+ * obehne klavesu (`prog` 0..1 dokola), pak se kolem klavesy vrati a nakonec zajede zpet do stredu (`radial` zpet na 0).
+ * Barva se po obrysu plynule meni z `c1` do `c2`, hlava obrysu je bila; kolem je mekka zare.
  */
 @TargetApi(Build.VERSION_CODES.TIRAMISU)
 class OrbitFx : ShaderFx(SRC) {
 
     /** Plocha je klavesa zvetsena o `pad`; `sw` je tloustka obrysu v px. */
-    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, sw: Float, a: Float, start: Float, prog: Float, c1: Int, c2: Int) {
+    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, pad: Float, sw: Float, a: Float, start: Float, prog: Float, radial: Float, c1: Int, c2: Int) {
         if (!modern) {
-            drawPlain(canvas, left + pad, top + pad, w - 2f * pad, h - 2f * pad, radius, sw, a, start, prog, c1, c2)
+            drawPlain(canvas, left + pad, top + pad, w - 2f * pad, h - 2f * pad, radius, sw, a, start, prog, radial, c1, c2)
             return
         }
         shader.setFloatUniform("size", w, h)
@@ -39,6 +39,7 @@ class OrbitFx : ShaderFx(SRC) {
         shader.setFloatUniform("a", a)
         shader.setFloatUniform("start", start)
         shader.setFloatUniform("prog", prog)
+        shader.setFloatUniform("radial", radial)
         shader.setRgb("c1", c1)
         shader.setRgb("c2", c2)
         area(canvas, left, top, 0f, 0f, w, h)
@@ -48,31 +49,27 @@ class OrbitFx : ShaderFx(SRC) {
     private val part = Path()
     private val measure = PathMeasure()
 
-    /** Nahrada: cast obrysu od `start` o delce `prog`, bez zare. */
-    private fun drawPlain(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, sw: Float, a: Float, start: Float, prog: Float, c1: Int, c2: Int) {
+    /** Nahrada: cara od stredu k hrane a cast obrysu od `start` o delce `prog`, bez zare. */
+    private fun drawPlain(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, sw: Float, a: Float, start: Float, prog: Float, radial: Float, c1: Int, c2: Int) {
         val r = fitRadius(radius, w, h)
         box.set(left + sw / 2f, top + sw / 2f, left + w - sw / 2f, top + h - sw / 2f)
         outline.rewind()
         outline.addRoundRect(box, r, r, Path.Direction.CW)
         measure.setPath(outline, false)
         val len = measure.length
-        // Obe pulky obrysu rostou ze stredu horni hrany; cesta zacina vlevo nahore za zaoblenim, proto posun o pulku hrany.
-        val mid = (w / 2f - r) / len
-        val half = prog.coerceIn(0f, 1f) * 0.5f
+        // Obrys zacina uprostred horni hrany (kde cara dojede), proto se cesta bere od teto polohy.
+        val from = ((w / 2f - r) / len + (start - 0.25f)) .let { it - floor(it) } * len
+        val to = from + prog.coerceIn(0f, 1f) * len
         part.rewind()
-        var a = (mid - half) * len
-        var b = (mid + half) * len
-        if (a < 0f) {
-            measure.getSegment(len + a, len, part, true)
-            a = 0f
-        }
-        if (b > len) {
-            measure.getSegment(0f, b - len, part, true)
-            b = len
-        }
-        if (b > a) measure.getSegment(a, b, part, true)
+        measure.getSegment(from, minOf(to, len), part, true)
+        if (to > len) measure.getSegment(0f, to - len, part, true)
         ink(Theme.blend(c1, c2, 0.5f), a, sw)
         canvas.drawPath(part, paint)
+        if (radial > 0.005f) {
+            val mx = left + w / 2f
+            val my = top + h / 2f
+            canvas.drawLine(mx, my, mx, my + (top + sw / 2f - my) * radial.coerceIn(0f, 1f), paint)
+        }
     }
 
     private companion object {
@@ -84,6 +81,7 @@ class OrbitFx : ShaderFx(SRC) {
             uniform float a;
             uniform float start;
             uniform float prog;
+            uniform float radial;
             uniform float3 c1;
             uniform float3 c2;
 
@@ -98,14 +96,28 @@ class OrbitFx : ShaderFx(SRC) {
                 float glow = exp(-max(dl, 0.0) / (sw * 2.2)) * 0.5 * inside;
                 float u = atan(q0.y, q0.x) / 6.2831853 + 0.5;
                 float s = fract(u - start);
-                float d = min(s, 1.0 - s) * 2.0;
                 float inArc = 1.0;
-                if (prog < 0.999) inArc = smoothstep(prog + 0.004, prog - 0.004, d);
-                float t = clamp(d / max(prog, 0.001), 0.0, 1.0);
+                if (prog < 0.999) inArc = smoothstep(prog + 0.004, prog - 0.004, s);
+                if (prog < 0.002) inArc = 0.0;
+                float t = clamp(s / max(prog, 0.001), 0.0, 1.0);
                 float3 col = mix(c1, c2, t);
                 col = mix(col, float3(1.0), smoothstep(0.82, 1.0, t) * 0.6);
-                float al = clamp((line + glow) * inArc * a, 0.0, 1.0);
-                return half4(half3(col * al), half(al));
+                float alArc = clamp((line + glow) * inArc * a, 0.0, 1.0);
+                // Cara od stredu k hrane v uhlu start (strana klavesy, kam dojede).
+                float ang = (start - 0.5) * 6.2831853;
+                float2 dir = float2(cos(ang), sin(ang));
+                float edgeT = min((hs.x - pad) / max(abs(dir.x), 0.0001), (hs.y - pad) / max(abs(dir.y), 0.0001));
+                float lenR = clamp(radial, 0.0, 1.0) * edgeT;
+                float proj = clamp(dot(q0, dir), 0.0, lenR);
+                float dr = length(q0 - dir * proj);
+                float lineR = (1.0 - smoothstep(sw * 0.5 - 0.5, sw * 0.5 + 0.8, dr)) * step(0.001, radial);
+                float glowR = exp(-max(dr - sw * 0.5, 0.0) / (sw * 2.2)) * 0.5 * step(0.001, radial) * inside;
+                float alRad = clamp((lineR + glowR) * a, 0.0, 1.0);
+                if (alRad > alArc) {
+                    col = mix(c1, float3(1.0), 0.35);
+                    alArc = alRad;
+                }
+                return half4(half3(col * alArc), half(alArc));
             }
         """
     }
