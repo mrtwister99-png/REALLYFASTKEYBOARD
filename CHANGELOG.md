@@ -2,9 +2,13 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.235 – 2026-12-20
+
+- Vložení kódu nabídne výběr profilu 1–5 (i z odkazu), QR je jen malá ukázka a posílá se odkaz, web má tlačítko Otevřít v aplikaci, dokumentace sdílení (docs/sharing-web.md).
+
 ## 1.234 – 2026-12-20
 
-- Klávesa ?123 má v rohu miniaturní kolečko nastavení (nápověda k podržení); tlačítko Sdílet ve Vzhledu a rozložení otevírá okno Vložit klávesnici / Sdílet klávesnici (odeslat kamarádovi nebo jen zkopírovat kód) a kódy začínají NICE1- (starší TOMO1- a FAZT1- se dál berou). Sdílení umí i QR kód a odkaz: s aplikací se kód otevře rovnou k potvrzení, bez ní web nabídne Google Play.
+- Klávesa ?123 má v rohu miniaturní kolečko nastavení (nápověda k podržení). Tlačítko Sdílet ve Vzhledu a rozložení otevírá okno Vložit klávesnici / Sdílet klávesnici (odeslat kamarádovi, jen kód, QR s odesláním odkazu). Kódy začínají NICE1- (starší TOMO1- a FAZT1- se berou), odkaz otevře aplikaci k výběru profilu, jinak web s Google Play. „Zadat kód“ ze Zálohy zmizelo, ukázka v nápovědě Zálohy ukazuje nový postup.
 
 ## 1.233 – 2026-12-17
 

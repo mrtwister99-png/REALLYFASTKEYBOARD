@@ -132,7 +132,7 @@ spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích 
 
 ### Hlavička a profily 1–5
 
-Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**: vylosuje barvy, efekty, písmo, tloušťky, ocas, vzhled stopy i výšku a šířku kláves, zaoblení, velikost znaků a nápovědy; polohy nechá), **Sdílet design**, **Obnovit profil** a **Uložit**. Tlačítko **Test** je v řádku Náhled nad klávesnicí.
+Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**: vylosuje barvy, efekty, písmo, tloušťky, ocas, vzhled stopy i výšku a šířku kláves, zaoblení, velikost znaků a nápovědy; polohy nechá), **Sdílet** (viz [Sdílení klávesnice](#sdílení-klávesnice)), **Obnovit profil** a **Uložit**. Tlačítko **Test** je v řádku Náhled nad klávesnicí.
 Pod nimi jsou čtvercová tlačítka s profily **1 2 3 4 5**. Mimo Konfiguraci klávesnice je náhled v zkušebním režimu a tlačítko **TEST** svítí žlutě, takže si na něm můžeš psát a tahat. V Konfiguraci klávesnice tlačítko zhasne (klepnutím na klávesu ji upravíš); když TEST vypneš, náhled nereaguje, dokud ho zase nezapneš. Jinak v animacích běží dokola ukázka slov a po 3 s bez dotyku se po tvém psaní znovu rozběhne.
 Dokud je neupravíš, jsou to vzhledy Default, Amber, Paper, Black&white a No way!. Tlačítko profilu vypadá jako klávesa toho vzhledu (číslo, nápověda „t“ a obrys v barvě akcentu). Vybraný profil se pamatuje i po zavření obrazovky.
 
@@ -198,10 +198,23 @@ V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znací
 Dvakrát klepni na tlačítko maker: na 5 minut se přestane cokoli zaznamenávat (učení slov, tahy, historie schránky, nedávná emoji). V mezerníku běží odpočet a okraje
 jsou fialové. Dalším dvojklepem ho vypneš dřív.
 
+## Sdílení klávesnice
+
+Tlačítko **Sdílet** (kolečko vpravo nahoře ve Vzhledu a rozložení) otevře okno se dvěma volbami:
+
+- **Vložit klávesnici (import):** vložíš kód od kamaráda (pole se předvyplní kódem ze schránky, je-li tam platný). Pak vybereš profil 1–5, kam se design uloží; obsazený profil se před přepsáním potvrdí. Vybraný profil se hned nastaví.
+- **Sdílet klávesnici:** **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód** nebo **QR kód** (malá ukázka, odeslání odkazu nebo obrázku QR).
+
+Kód začíná `NICE1-`; starší kódy `TOMO1-` a `FAZT1-` aplikace dál přijme. Obsahuje vzhled, rozložení a písmo, barvy, animace a swipe; makra, povely a slovník se neposílají.
+
+**Odkaz** má tvar `https://galerie.totujestenebylo.cz/k#KÓD`. Kdo má aplikaci, odkaz (nebo naskenovaný QR) ji otevře a nabídne výběr profilu. Kdo ji nemá, uvidí webovou stránku s odkazem do Google Play a s kódem k ruční kopii. Kód je za `#`, takže na server nejde. Nastavení webu je v [sharing-web.md](sharing-web.md).
+
+Nápovědu s ukázkou najdeš v *Záloha a obnovení → ? → III. Skin od kamaráda*.
+
 ## Galerie vzhledů
 
-Řádek **Galerie vzhledů** na hlavní obrazovce otevře v prohlížeči <https://galerie.totujestenebylo.cz>. Kód stylu si tam zkopíruješ a v aplikaci vložíš v
-*Záloha a obnovení → Zadat kód*. Aplikace sama přístup k internetu nemá.
+Řádek **Galerie vzhledů** na hlavní obrazovce otevře v prohlížeči <https://galerie.totujestenebylo.cz>. Kód stylu si tam zkopíruješ a v aplikaci vložíš ve
+*Vzhled a rozložení → Sdílet → Vložit klávesnici*. Aplikace sama přístup k internetu nemá.
 
 ## Natahovací mazání
 

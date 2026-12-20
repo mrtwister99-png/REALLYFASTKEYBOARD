@@ -34,25 +34,9 @@ class BackupActivity : SubScreen() {
         // Snimek z minuleho nahrani uz neni k cemu pouzit (vraceni se nabizi jen hned po nahrani).
         if (savedInstanceState == null) snapshotFile().delete()
 
-        // Zadat kod: vzhled od kamarada (barvy, tvary, animace, swipe, "Rychle"); makra, povely a slovnik se nemeni.
-        val code = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
-        val codeTitle = label(getString(R.string.share_code_title), 16f)
-        codeTitle.setPadding(0, dp(10f), 0, dp(4f))
-        code.addView(codeTitle, rowParams())
-        hintText(code, getString(R.string.share_code_info))
-        val codeInput = input(getString(R.string.share_code_hint))
-        val cip = rowParams()
-        cip.topMargin = dp(8f)
-        code.addView(codeInput, cip)
-        buttonRow(code, getString(R.string.share_code_apply), accent) {
-            val json = ShareCode.decode(codeInput.text.toString())
-            if (json == null) {
-                notice(R.string.share_code_invalid)
-            } else {
-                pickSlotForCode(json) { codeInput.setText("") }
-            }
-        }
-        buttonRow(code, getString(R.string.gallery_open)) { openGallery() }
+        // Kod od kamarada se vklada ve Vzhledu a rozlozeni (Sdilet -> Vlozit klavesnici); tady zustava jen galerie.
+        val gallery = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
+        buttonRow(gallery, getString(R.string.gallery_open)) { openGallery() }
 
         val info = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         for (id in intArrayOf(R.string.backup_how, R.string.backup_privacy)) {
@@ -498,67 +482,6 @@ class BackupActivity : SubScreen() {
         snapshotFile().delete()
         notice(if (undone) R.string.backup_undone else R.string.backup_restore_failed)
         finishRestore()
-    }
-
-    /**
-     * Zadany kod: nabidne 5 ctvercu (profilu 1-5), kam se design ulozi. Je-li profil uz zabrany vlastnim stylem, zepta se
-     * "Opravdu prepsat?" (Ano / Ne); vybrany profil se hned pouzije.
-     */
-    private fun pickSlotForCode(json: String, done: () -> Unit) {
-        val used = RustBridge.slotsUsed()
-        val dialog = android.app.Dialog(this)
-        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
-        val root = LinearLayout(this)
-        root.orientation = LinearLayout.VERTICAL
-        root.setPadding(dp(20f), dp(20f), dp(20f), dp(16f))
-        root.background = rounded(card, dp(16f).toFloat())
-        root.addView(label(getString(R.string.share_code_pick), 16f), rowParams())
-        val row = LinearLayout(this)
-        row.gravity = android.view.Gravity.CENTER
-        row.setPadding(0, dp(16f), 0, dp(6f))
-        for (i in 0 until 5) {
-            val taken = used.getOrNull(i) == '1'
-            val sq = label((i + 1).toString(), 18f, if (taken) accent else text)
-            sq.gravity = android.view.Gravity.CENTER
-            sq.typeface = android.graphics.Typeface.DEFAULT_BOLD
-            sq.background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(field)
-                cornerRadius = dp(10f).toFloat()
-                setStroke(dp(if (taken) 2f else 1f), if (taken) accent else dim)
-            }
-            sq.setOnClickListener {
-                dialog.dismiss()
-                if (taken) {
-                    confirmDialog(getString(R.string.share_code_overwrite, i + 1), getString(R.string.yes), getString(R.string.no), true) {
-                        applyCode(json, i, done)
-                    }
-                } else {
-                    applyCode(json, i, done)
-                }
-            }
-            val lp = LinearLayout.LayoutParams(dp(48f), dp(48f))
-            if (i > 0) lp.leftMargin = dp(10f)
-            row.addView(sq, lp)
-        }
-        root.addView(row, rowParams())
-        val cancel = label(getString(R.string.cancel), 15f, accent)
-        cancel.gravity = android.view.Gravity.CENTER
-        cancel.setPadding(dp(16f), dp(12f), dp(16f), dp(6f))
-        cancel.setOnClickListener { dialog.dismiss() }
-        root.addView(cancel, rowParams())
-        dialog.setContentView(root)
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
-        dialog.show()
-    }
-
-    private fun applyCode(json: String, slot: Int, done: () -> Unit) {
-        if (RustBridge.shareImport(json, slot)) {
-            SaveSound.play(this)
-            done()
-            notice(getString(R.string.share_code_applied_slot, slot + 1), long = true)
-        } else {
-            notice(R.string.share_code_invalid)
-        }
     }
 
     /** Pred obnovou se ukaze, co soubor prinese; soucasny stav se ulozi, aby sel import vratit. */

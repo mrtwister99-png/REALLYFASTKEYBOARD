@@ -119,31 +119,58 @@ private fun AppearanceActivity.importDesignDialog() {
     dialog.show()
 }
 
-/** Kod se ulozi do prave vybraneho profilu (po potvrzeni prepisu) a obrazovka se znovu nacte. */
-private fun AppearanceActivity.applyDesignCode(json: String, confirmOverwrite: Boolean = true) {
-    val slot = chosenSlot.takeIf { it in 0 until STYLE_SLOTS } ?: 0
-    val used = RustBridge.slotsUsed().getOrNull(slot) == '1'
-    val doApply = {
-        // Nic z drive rozpracovaneho se uz do profilu nezapisuje.
-        ui.removeCallbacks(autosaveRun)
-        changedSinceSave = false
-        if (RustBridge.shareImport(json, slot)) {
-            SaveSound.play(this)
-            rememberSlot(slot)
-            notice(getString(R.string.share_code_applied_slot, slot + 1), long = true)
-            recreate()
-        } else {
-            notice(R.string.share_code_invalid)
+/**
+ * Kod se ulozi do profilu, ktery uzivatel vybere (5 ctvercu; obsazeny profil se pred prepsanim potvrdi).
+ * Vybrany profil se hned pouzije a obrazovka se znovu nacte.
+ */
+private fun AppearanceActivity.applyDesignCode(json: String) {
+    val used = RustBridge.slotsUsed()
+    val (dialog, root) = shareDialogShell(getString(R.string.share_code_pick))
+    val row = LinearLayout(this)
+    row.gravity = Gravity.CENTER
+    row.setPadding(0, dp(8f), 0, dp(6f))
+    for (i in 0 until STYLE_SLOTS) {
+        val taken = used.getOrNull(i) == '1'
+        val sq = label((i + 1).toString(), 18f, if (taken) accent else text)
+        sq.gravity = Gravity.CENTER
+        sq.typeface = Typeface.DEFAULT_BOLD
+        sq.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(field)
+            cornerRadius = dp(10f).toFloat()
+            setStroke(dp(if (taken) 2f else 1f), if (taken) accent else dim)
         }
+        sq.setOnClickListener {
+            dialog.dismiss()
+            if (taken) {
+                confirmDialog(getString(R.string.share_code_overwrite, i + 1), getString(R.string.yes), getString(R.string.no), true) { storeDesign(json, i) }
+            } else {
+                storeDesign(json, i)
+            }
+        }
+        val lp = LinearLayout.LayoutParams(dp(48f), dp(48f))
+        if (i > 0) lp.leftMargin = dp(10f)
+        row.addView(sq, lp)
     }
-    if (used && confirmOverwrite) {
-        confirmDialog(getString(R.string.share_code_overwrite, slot + 1), getString(R.string.yes), getString(R.string.no), true) { doApply() }
+    root.addView(row, rowParams())
+    dialogCancel(dialog, root)
+    dialog.show()
+}
+
+private fun AppearanceActivity.storeDesign(json: String, slot: Int) {
+    // Nic z drive rozpracovaneho se uz do profilu nezapisuje.
+    ui.removeCallbacks(autosaveRun)
+    changedSinceSave = false
+    if (RustBridge.shareImport(json, slot)) {
+        SaveSound.play(this)
+        rememberSlot(slot)
+        notice(getString(R.string.share_code_applied_slot, slot + 1), long = true)
+        recreate()
     } else {
-        doApply()
+        notice(R.string.share_code_invalid)
     }
 }
 
-/** Zepta se, zda design z odkazu ulozit do vybraneho profilu; pak ho pouzije jako vlozeny kod. */
+/** Design z odkazu nebo QR: nabidne vyber profilu, kam se ulozi (zavreni okna = nic se nezmeni). */
 internal fun AppearanceActivity.askIncomingDesign(code: String) {
     intent?.removeExtra(AppearanceActivity.EXTRA_SHARE_CODE)
     val json = ShareCode.decode(code)
@@ -151,10 +178,8 @@ internal fun AppearanceActivity.askIncomingDesign(code: String) {
         notice(R.string.share_incoming_bad)
         return
     }
-    val slot = chosenSlot.takeIf { it in 0 until STYLE_SLOTS } ?: 0
-    confirmDialog(getString(R.string.share_incoming_ask, slot + 1), getString(R.string.yes), getString(R.string.no), false, accent) {
-        applyDesignCode(json, confirmOverwrite = false)
-    }
+    // Vyber profilu je zaroven potvrzeni: kdo zavre okno, nic se nezmeni.
+    applyDesignCode(json)
 }
 
 /** QR kod s odkazem na design (kamarad ho nacte fotoaparatem); obrazek jde i odeslat dal. */
@@ -171,14 +196,21 @@ private fun AppearanceActivity.qrDialog() {
         return
     }
     val (dialog, root) = shareDialogShell(getString(R.string.share_choice_qr))
-    val bmp = qrBitmap(qr, minOf(resources.displayMetrics.widthPixels - dp(88f), dp(380f)))
+    // Odesilateli staci odkaz, ktery preposle; QR je jen malinka ukazka (kamarad ho muze nacist fotoaparatem).
+    val bmp = qrBitmap(qr, dp(150f))
     val img = android.widget.ImageView(this)
     img.setImageBitmap(bmp)
     img.setPadding(0, dp(4f), 0, dp(8f))
-    root.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, bmp.height + dp(12f)))
+    val ilp = LinearLayout.LayoutParams(bmp.width, bmp.height + dp(12f))
+    ilp.gravity = Gravity.CENTER_HORIZONTAL
+    root.addView(img, ilp)
     val hint = label(getString(R.string.share_qr_info), 14f, dim)
     hint.setLineSpacing(0f, 1.15f)
     root.addView(hint, rowParams())
+    root.addView(buttonView(getString(R.string.share_qr_link), accent) {
+        dialog.dismiss()
+        sendLink(link)
+    }, rowParams().also { it.topMargin = dp(10f); it.bottomMargin = dp(5f) })
     root.addView(buttonView(getString(R.string.share_qr_send), accent) {
         val uri = saveQrImage(bmp)
         if (uri == null) {
@@ -196,9 +228,21 @@ private fun AppearanceActivity.qrDialog() {
                 notice(R.string.share_failed)
             }
         }
-    }, rowParams().also { it.topMargin = dp(10f); it.bottomMargin = dp(5f) })
+    }, rowParams().also { it.topMargin = dp(5f); it.bottomMargin = dp(5f) })
     dialogCancel(dialog, root)
     dialog.show()
+}
+
+/** Posle jen odkaz (otevre aplikaci, nebo ukaze web s odkazem do obchodu). */
+private fun AppearanceActivity.sendLink(link: String) {
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+    send.type = "text/plain"
+    send.putExtra(android.content.Intent.EXTRA_TEXT, getString(R.string.share_link_message, link, ShareCode.STORE_URL))
+    try {
+        startActivity(android.content.Intent.createChooser(send, getString(R.string.share_choice_qr)))
+    } catch (_: Throwable) {
+        notice(R.string.share_failed)
+    }
 }
 
 /** Cernobile QR s tichou zonou, cele nasobky modulu (ostre hrany); `target` je pozadovana strana v px. */

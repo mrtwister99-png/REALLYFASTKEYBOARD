@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.234** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 277 testy Rustu
+**Stav:** verze **1.235** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 277 testy Rustu
 a 62 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -26,6 +26,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | Soubor | Pro koho a o čem |
 |---|---|
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
+| [docs/sharing-web.md](docs/sharing-web.md) | Sdílení odkazem: stránka a `assetlinks.json` na webu |
 | [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
 | [docs/settings.md](docs/settings.md) | Seznam nastavení (148 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
@@ -152,7 +153,7 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     Settings.kt                    pohled na nastavení + barvy tématu (Theme)
     Backup.kt, SealedBackup.kt     záloha a obnova, šifrování citlivých částí
     RecoveryWords.kt, WordsVault.kt, PasswordStrength.kt, ImportPreview.kt   12 slov, síla hesla, náhled před obnovou
-    ShareCode.kt, ShareProvider.kt sdílení designu kódem a obrázkem
+    ShareCode.kt, ShareDialog.kt, QrCode.kt, ShareProvider.kt sdílení designu kódem, odkazem, QR a obrázkem (web v web/k, viz docs/sharing-web.md)
     Shaders*.kt, Plasma.kt, CrossFx.kt, Chevron.kt   efekty a animace
     Bubble.kt, ColorPlaneView.kt, ToggleView.kt   malé vlastní prvky
   src/main/res/                    texty (values = česky, values-en = anglicky), ikony, obrázky

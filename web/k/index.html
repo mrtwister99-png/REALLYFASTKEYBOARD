@@ -18,6 +18,7 @@
   <h1>Kamarád ti poslal design klávesnice Tomovnice</h1>
   <p id="have">Máš aplikaci? Otevři tenhle odkaz na telefonu s Androidem a design se ti otevře rovnou k potvrzení.
   Jinak si aplikaci stáhni:</p>
+  <a class="btn" id="open" href="#">Otevřít v aplikaci</a>
   <a class="btn" href="https://play.google.com/store/apps/details?id=cz.reallyfast">Stáhnout z Google Play</a>
   <p>Kód můžeš vložit i ručně (Vzhled a rozložení → Sdílet → Vložit klávesnici):</p>
   <code id="code"></code>
@@ -28,6 +29,10 @@
   var c = decodeURIComponent(location.hash.replace(/^#/, ""));
   var el = document.getElementById("code");
   el.textContent = c || "(odkaz neobsahuje kód)";
+  // Android: tlacitko spusti aplikaci (kdyz je nainstalovana), jinak ho system presmeruje do obchodu.
+  document.getElementById("open").href = "intent://galerie.totujestenebylo.cz/k#" + encodeURIComponent(c) +
+    "#Intent;scheme=https;package=cz.reallyfast;S.browser_fallback_url=" +
+    encodeURIComponent("https://play.google.com/store/apps/details?id=cz.reallyfast") + ";end";
   document.getElementById("copy").onclick = function () {
     if (c && navigator.clipboard) navigator.clipboard.writeText(c);
   };

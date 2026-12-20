@@ -137,8 +137,6 @@
     <string name="share_design">Share design</string>
     <string name="share_copied">Design code copied. Send it to a friend: they paste it in Appearance and layout via Share → Paste a keyboard.</string>
     <string name="share_failed">Could not create the code.</string>
-    <string name="share_code_title">Enter code</string>
-    <string name="share_code_info">A design code from a friend (the Share button next to the dice in Appearance and layout). It sets Quick settings, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
     <string name="share_code_hint">Paste the code here (NICE1-…)</string>
     <string name="share_menu_title">Keyboard sharing</string>
     <string name="share_menu_import">Paste a keyboard (import)</string>
@@ -148,12 +146,14 @@
     <string name="share_choice_copy">Just copy the code</string>
     <string name="share_import_info">Paste a code from a friend. It is saved to the currently selected profile and applied right away.</string>
     <string name="share_choice_qr">QR code</string>
-    <string name="share_qr_info">A friend points the phone camera at it. With the app the design opens ready to confirm; without it the web page sends them to Google Play.</string>
+    <string name="share_qr_info">A friend can point the camera at it, but sending the link is enough. With the app the design opens to confirm; without it the web page sends them to Google Play.</string>
     <string name="share_qr_send">Send the QR image</string>
     <string name="share_qr_too_long">The code is too long for a QR, send it as a link or text.</string>
     <string name="share_incoming_title">Design from a friend</string>
     <string name="share_incoming_ask">A friend sent you a keyboard design. Save it to profile %1$d and apply it now?</string>
     <string name="share_incoming_bad">The link does not contain a valid design.</string>
+    <string name="share_qr_link">Send the link</string>
+    <string name="share_link_message">A Tomovnice keyboard design. Have the app? Open: %1$s\nDon\'t have it? Google Play: %2$s</string>
     <string name="share_code_copied_only">The keyboard code is in your clipboard.</string>
     <string name="share_code_apply">Apply code</string>
     <string name="gallery_open">Browse the gallery</string>
@@ -819,7 +819,7 @@
     <string name="backup_help_name_3">III. A skin from a friend</string>
     <string name="backup_help_intro_1">You can back up your keyboard, with or without a password.</string>
     <string name="backup_help_intro_2">Loading a saved file: you pick the file on your phone. If the backup was saved without a password, there is nothing else to enter. If it has one, you will be asked for it.</string>
-    <string name="backup_help_intro_3">You can share your keyboard code or get one from a friend and copy their keyboard. Then you can adjust it to your liking.</string>
+    <string name="backup_help_intro_3">You send your keyboard code to a friend (as a link, a QR code or text) and paste one from a friend in Appearance and layout via Share. Then you can adjust it to your liking.</string>
     <string name="backup_help_outro_1">Saving without a password: right after choosing it you pick everything, or single parts of the keyboard.\n\nWith a password: you enter your own password and write down 12 words (you really have to write them down, screenshots do not work here), confirm, and that is all.\n\nLoading asks for the password. If you forget it, you can use the 12 words.</string>
     <string name="backup_help_outro_2">If you want to keep a profile of yours, tick it and choose which one from the backup will not be loaded.\n\nThat is all.</string>
     <string name="backup_help_words">forest,river,stone,bridge,lamp,window,castle,field,cloud,key,owl,apple</string>
@@ -843,7 +843,7 @@
     <string name="backup_help_cap_profiles">You do not want to keep any profile, so just continue.</string>
     <string name="backup_help_cap_preview">Check what the backup brings and restore.</string>
     <string name="backup_help_cap_loaded">Loaded. If you do not like it, you can undo it right away.</string>
-    <string name="backup_help_cap_open">In settings, open Backup and restore.</string>
+    <string name="backup_help_cap_open">In settings, open Appearance and layout and tap Share → Paste a keyboard.</string>
     <string name="backup_help_cap_paste">Paste the code from your friend and apply it.</string>
     <string name="backup_help_cap_slot">Choose which profile to save it to.</string>
     <string name="backup_help_cap_code_done">Done, the look is set.</string>

@@ -134,8 +134,6 @@
     <string name="share_design">Sdílet design</string>
     <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: ve Vzhledu a rozložení ho vloží přes tlačítko Sdílet → Vložit klávesnici.</string>
     <string name="share_failed">Kód se nepodařilo vytvořit.</string>
-    <string name="share_code_title">Zadat kód</string>
-    <string name="share_code_info">Kód designu od kamaráda (tlačítko Sdílet vedle kostky ve Vzhledu a rozložení). Nastaví Rychle, rozložení a písmo, barvy, animace po kliknutí a swipe. Makra, povely a slovník se nemění.</string>
     <string name="share_code_hint">Sem vlož kód (NICE1-…)</string>
     <string name="share_menu_title">Sdílení klávesnice</string>
     <string name="share_menu_import">Vložit klávesnici (import)</string>
@@ -145,12 +143,14 @@
     <string name="share_choice_copy">Jen zkopírovat kód</string>
     <string name="share_import_info">Vlož kód od kamaráda. Uloží se do právě vybraného profilu a hned se nastaví.</string>
     <string name="share_choice_qr">QR kód</string>
-    <string name="share_qr_info">Kamarád ho namíří fotoaparátem telefonu. S aplikací se design otevře rovnou k potvrzení, bez ní ho web pošle do Google Play.</string>
+    <string name="share_qr_info">Kamarád ho může namířit fotoaparátem; stačí ale poslat odkaz. S aplikací se design otevře k potvrzení, bez ní web pošle do Google Play.</string>
     <string name="share_qr_send">Odeslat obrázek QR</string>
     <string name="share_qr_too_long">Kód je na QR příliš dlouhý, pošli ho odkazem nebo textem.</string>
     <string name="share_incoming_title">Design od kamaráda</string>
     <string name="share_incoming_ask">Kamarád ti poslal design klávesnice. Uložit ho do profilu %1$d a hned nastavit?</string>
     <string name="share_incoming_bad">Odkaz neobsahuje platný design.</string>
+    <string name="share_qr_link">Odeslat odkaz</string>
+    <string name="share_link_message">Design klávesnice Tomovnice. Máš aplikaci? Otevři: %1$s\nNemáš ji? Google Play: %2$s</string>
     <string name="share_code_copied_only">Kód klávesnice je ve schránce.</string>
     <string name="share_code_apply">Použít kód</string>
     <string name="gallery_open">Prohlédnout galerii</string>
@@ -821,7 +821,7 @@
     <string name="backup_help_name_3">III. Skin od kamaráda</string>
     <string name="backup_help_intro_1">Klávesnici si můžeš zálohovat, a to bez hesla, nebo s heslem.</string>
     <string name="backup_help_intro_2">Nahrání uloženého souboru: vybereš soubor v telefonu. Máš-li zálohu uloženou bez hesla, nic dalšího nezadáváš. Je-li s heslem, bude po tobě chtít heslo.</string>
-    <string name="backup_help_intro_3">Můžeš sdílet nebo dostat kód klávesnice od kamaráda a zkopírovat si ji. Potom si ji třeba můžeš upravit podle sebe.</string>
+    <string name="backup_help_intro_3">Kód klávesnice pošleš kamarádovi (odkazem, QR kódem nebo textem) a od kamaráda ho vložíš ve Vzhledu a rozložení přes Sdílet. Potom si ji můžeš upravit podle sebe.</string>
     <string name="backup_help_outro_1">Uložení bez hesla: hned po zvolení možnosti vybereš, jestli vše, nebo jednotlivé části klávesnice.\n\nS heslem: zadáš vlastní heslo a opíšeš 12 slov (slova si musíš opravdu opsat, snímek obrazovky tu nefunguje), potvrdíš a to je vše.\n\nPři nahrání po tobě bude chtít heslo. Když ho zapomeneš, můžeš použít 12 slov.</string>
     <string name="backup_help_outro_2">Když si chceš nějaký profil udržet, můžeš ho zaškrtnout a vybrat, který ze zálohy se nenahraje.\n\nHotovo.</string>
     <string name="backup_help_words">les,řeka,kámen,most,lampa,okno,hrad,pole,mrak,klíč,sova,jablko</string>
@@ -845,7 +845,7 @@
     <string name="backup_help_cap_profiles">Nechceš si nechat žádný profil, takže jen pokračuješ.</string>
     <string name="backup_help_cap_preview">Zkontroluješ, co záloha přinese, a obnovíš.</string>
     <string name="backup_help_cap_loaded">Nahráno. Kdyby se ti to nelíbilo, jde to hned vrátit.</string>
-    <string name="backup_help_cap_open">V nastavení otevřeš Zálohu a obnovení.</string>
+    <string name="backup_help_cap_open">V nastavení otevřeš Vzhled a rozložení a klepneš na Sdílet → Vložit klávesnici.</string>
     <string name="backup_help_cap_paste">Vložíš kód od kamaráda a použiješ ho.</string>
     <string name="backup_help_cap_slot">Vybereš, do kterého profilu se uloží.</string>
     <string name="backup_help_cap_code_done">Hotovo, vzhled je nastavený.</string>

@@ -242,18 +242,15 @@ private class BackupDemoView(context: Context, private val colors: MacroTutorial
 
 // ---------------------------------------------------------------------------------------------- napodobene obrazovky
 
-private fun BackupActivity.backupScreen(code: String = "") = Screen()
+private fun BackupActivity.backupScreen() = Screen()
     .title(getString(R.string.backup_open))
     .button(getString(R.string.backup_export), 52f)
     .button(getString(R.string.backup_import), 96f)
-    .title(getString(R.string.share_code_title), 160f)
-    .field(code.ifEmpty { getString(R.string.share_code_hint) }, 196f)
-    .button(getString(R.string.share_code_apply), 240f)
 
 private fun masked(n: Int) = "•".repeat(n)
 
 private const val DEMO_PASSWORD = "hesloHESLO.123"
-private const val DEMO_CODE = "FAZT1-eJyrVkpLLClVslIqzs9NBQA"
+private const val DEMO_CODE = "NICE1-eJyrVkpLLClVslIqzs9NBQA"
 
 /** I.: ulozeni s heslem, vse, slova, misto ulozeni. */
 private fun BackupActivity.exportScript(): List<Frame> {
@@ -420,7 +417,7 @@ private fun BackupActivity.importScript(): List<Frame> {
     return s.frames
 }
 
-/** III.: z nastaveni do zalohy, vlozit kod, vybrat profil. */
+/** III.: ze Vzhledu a rozlozeni pres Sdilet, vlozit kod a vybrat profil. */
 private fun BackupActivity.codeScript(): List<Frame> {
     val s = Script()
     val home = Screen().title(getString(R.string.app_name))
@@ -428,19 +425,30 @@ private fun BackupActivity.codeScript(): List<Frame> {
     for ((i, row) in rows.withIndex()) home.button(getString(row), 48f + i * 42f)
     s.caption = R.string.backup_help_cap_open
     s.show(home, 800L)
-    s.tap(home, 0.5f, 275f)
+    s.tap(home, 0.5f, 65f)
+
+    val look = Screen().title(getString(R.string.appearance_open)).button(getString(R.string.share_design), 52f)
+    s.show(look, 700L)
+    s.tap(look, 0.5f, 69f, 300L)
+    val menu = look.copy().dialog(40f, 190f, getString(R.string.share_menu_title))
+        .button(getString(R.string.share_menu_import), 82f, left = 0.14f, right = 0.86f)
+        .button(getString(R.string.share_menu_share), 126f, left = 0.14f, right = 0.86f)
+    s.show(menu, 900L)
+    s.tap(menu, 0.5f, 99f, 300L)
 
     s.caption = R.string.backup_help_cap_paste
-    val empty = backupScreen()
+    fun importDialog(code: String) = look.copy().dialog(40f, 220f, getString(R.string.share_menu_import))
+        .field(code.ifEmpty { getString(R.string.share_code_hint) }, 84f, right = 0.86f)
+        .button(getString(R.string.share_code_apply), 132f, left = 0.14f, right = 0.86f)
+    val empty = importDialog("")
     s.show(empty, 700L)
-    s.tap(empty, 0.4f, 213f, 300L)
-    val filled = backupScreen(DEMO_CODE)
+    val filled = importDialog(DEMO_CODE)
     s.show(filled, 1000L)
-    s.tap(filled, 0.5f, 257f)
+    s.tap(filled, 0.5f, 149f)
 
     s.caption = R.string.backup_help_cap_slot
     fun pick(chosen: Int): Screen {
-        val screen = filled.copy().dialog(90f, 220f, getString(R.string.share_code_pick))
+        val screen = look.copy().dialog(90f, 220f, getString(R.string.share_code_pick))
         for (i in 0 until 5) {
             val left = 0.1f + i * 0.16f
             screen.add(SQUARE, left, 145f, left + 0.16f, 36f, "${i + 1}", on = i == chosen)
@@ -452,7 +460,7 @@ private fun BackupActivity.codeScript(): List<Frame> {
     s.show(pick(2), 500L)
 
     s.caption = R.string.backup_help_cap_code_done
-    s.show(empty.copy().button(getString(R.string.share_code_applied_slot, 3), 288f, on = true, left = 0.04f, right = 0.96f), 1800L)
+    s.show(look.copy().button(getString(R.string.share_code_applied_slot, 3), 288f, on = true, left = 0.04f, right = 0.96f), 1800L)
     return s.frames
 }
 
