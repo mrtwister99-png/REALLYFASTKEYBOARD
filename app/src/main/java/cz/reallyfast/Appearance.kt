@@ -834,6 +834,8 @@ repeat(def.levels.size) {
     private fun expandCat(index: Int) {
         for (i in catBodies.indices) { if (i != index) collapseCat(i) }
         expandedCat = index
+        // Ukazky v Po klepnuti a Swipe maji bezet na klavesnici s pismeny, ne na cislech ci symbolech.
+        if (index == CAT_TAP || index == CAT_SWIPE) ensureLettersForDemo()
         animateArrow(index, true)
         paintCatCard(index)
         catBodies[index].visibility = View.VISIBLE

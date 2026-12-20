@@ -36,6 +36,8 @@ internal class RowSampleView(context: Context, part: Int) : FrameLayout(context)
         set(value) {
             if (value == keyboard.sampleOnly) return
             keyboard.sampleOnly = value
+            // Rada se pri zmene casti vzdy postavi znovu (nezustane po predchozi casti ani rozehrana ukazka).
+            keyboard.layoutShape = null
             restart()
         }
 

@@ -193,7 +193,7 @@ internal fun KeyboardView.drawDrawnInKey(canvas: Canvas, cx: Float, cy: Float, h
     drawnPaint.alpha = full
 }
 
-private fun KeyboardView.fillInMs(): Long = if (glowPixel) FILL_IN_MS + PIXEL_IN_EXTRA_MS else FILL_IN_MS
+private fun KeyboardView.fillInMs(): Long = if (glowPixel) FILL_IN_MS + PIXEL_IN_EXTRA_MS else FILL_IN_MS + FILL_SLOW_MS
 
 private fun KeyboardView.fillHoldMs(): Long = if (glowPixel) FILL_HOLD_MS + PIXEL_HOLD_EXTRA_MS else FILL_HOLD_MS
 

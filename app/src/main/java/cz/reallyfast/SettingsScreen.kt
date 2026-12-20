@@ -416,6 +416,8 @@ abstract class SettingsScreen : BaseScreen() {
     /** Barva, kterou radek ukazuje: u barev motivu ta skutecna (z Theme), jinak ulozena hodnota ("" = automaticka). */
     private fun shownColor(key: String): String {
         val t = Theme.from(RustBridge.settings)
+        // Duha je v nastaveni ulozena jako zvlastni hodnota; vzorek ji musi ukazat, ne nahradni barvu motivu.
+        if (key in THEME_COLOR_KEYS && RustBridge.settings.theme == "custom" && RustBridge.settings.json.optString(key) == Theme.RAINBOW) return Theme.RAINBOW
         return when (key) {
             "custom_background" -> hex(t.background)
             "custom_key" -> RustBridge.settings.customKey
@@ -432,7 +434,8 @@ abstract class SettingsScreen : BaseScreen() {
             "trail_color" -> t.accent
             "custom_key" -> t.key
             "hint_color", "tap_hint_color", "trace_hint_color", "passed_hint_color" -> t.hint
-            "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color" -> t.accent
+            "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color",
+            "tap_digit_char_outline_color", "trace_digit_char_outline_color", "passed_digit_char_outline_color" -> t.accent
             "tap_text_color" -> t.accent
             "digit_key_color", "key_color2" -> t.key
             "background_color2" -> t.background
@@ -515,7 +518,7 @@ abstract class SettingsScreen : BaseScreen() {
                 onCommit = { c -> commitColor(key, hex(c)) },
                 onLive = { c -> if (!hex(c).equals(shownColor(key), ignoreCase = true)) writeColor(key, hex(c), quiet = true) },
                 onAuto = { if (shownColor(key).isNotEmpty()) update(key, "") },
-                onRainbow = if (allowRainbow) ({ if (shownColor(key) != Theme.RAINBOW) update(key, Theme.RAINBOW) }) else null,
+                onRainbow = if (allowRainbow) ({ if (shownColor(key) != Theme.RAINBOW) writeColor(key, Theme.RAINBOW) }) else null,
                 key = key)
         }
         box.addView(row, rowParams())

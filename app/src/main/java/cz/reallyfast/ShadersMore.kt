@@ -19,8 +19,9 @@ import android.os.Build
 
 
 /**
- * Obvod: zarici obrys, ktery z nahodneho bodu (`start`, 0..1 kolem klavesy) nabehne do `prog` (0..1 dokola) a pak zhasne (`a`).
- * Barva se po obrysu plynule meni z `c1` do `c2`, hlava (konec) obrysu je bila; kolem je mekka zare.
+ * Obvod: zarici obrys, ktery ze stredu horni hrany (`start`, 0..1 kolem klavesy; vyuziva se 0,25) vyrazi na obe strany zaroven
+ * az do `prog` (0..1 = az se obe hlavy potkaji dole) a pak se stejne vrati zpet do stredu horni hrany; nakonec zhasne (`a`).
+ * Barva se po obrysu plynule meni z `c1` do `c2`, hlavy obrysu jsou bile; kolem je mekka zare.
  */
 @TargetApi(Build.VERSION_CODES.TIRAMISU)
 class OrbitFx : ShaderFx(SRC) {
@@ -55,11 +56,21 @@ class OrbitFx : ShaderFx(SRC) {
         outline.addRoundRect(box, r, r, Path.Direction.CW)
         measure.setPath(outline, false)
         val len = measure.length
-        val from = (start - floor(start)) * len
-        val to = from + prog.coerceIn(0f, 1f) * len
+        // Obe pulky obrysu rostou ze stredu horni hrany; cesta zacina vlevo nahore za zaoblenim, proto posun o pulku hrany.
+        val mid = (w / 2f - r) / len
+        val half = prog.coerceIn(0f, 1f) * 0.5f
         part.rewind()
-        measure.getSegment(from, minOf(to, len), part, true)
-        if (to > len) measure.getSegment(0f, to - len, part, true)
+        var a = (mid - half) * len
+        var b = (mid + half) * len
+        if (a < 0f) {
+            measure.getSegment(len + a, len, part, true)
+            a = 0f
+        }
+        if (b > len) {
+            measure.getSegment(0f, b - len, part, true)
+            b = len
+        }
+        if (b > a) measure.getSegment(a, b, part, true)
         ink(Theme.blend(c1, c2, 0.5f), a, sw)
         canvas.drawPath(part, paint)
     }
@@ -87,9 +98,10 @@ class OrbitFx : ShaderFx(SRC) {
                 float glow = exp(-max(dl, 0.0) / (sw * 2.2)) * 0.5 * inside;
                 float u = atan(q0.y, q0.x) / 6.2831853 + 0.5;
                 float s = fract(u - start);
+                float d = min(s, 1.0 - s) * 2.0;
                 float inArc = 1.0;
-                if (prog < 0.999) inArc = smoothstep(prog + 0.004, prog - 0.004, s);
-                float t = clamp(s / max(prog, 0.001), 0.0, 1.0);
+                if (prog < 0.999) inArc = smoothstep(prog + 0.004, prog - 0.004, d);
+                float t = clamp(d / max(prog, 0.001), 0.0, 1.0);
                 float3 col = mix(c1, c2, t);
                 col = mix(col, float3(1.0), smoothstep(0.82, 1.0, t) * 0.6);
                 float al = clamp((line + glow) * inArc * a, 0.0, 1.0);

@@ -183,11 +183,12 @@ internal fun KeyboardView.drawMenuIcon(canvas: Canvas, icon: Int, cx: Float, cy:
     stroke.strokeWidth = 1.7f * density
     when (icon) {
         ICON_LANGUAGE -> {
-            // Zemekoule: kruh, polednik a rovnik.
-            canvas.drawCircle(cx, cy, s * 1.05f, stroke)
-            rect.set(cx - s * 0.45f, cy - s * 1.05f, cx + s * 0.45f, cy + s * 1.05f)
+            // Zemekoule: kruh, polednik a rovnik. Tenka cara jako u obrazku schranky a nastaveni (tam je cara ~1,6 % velikosti).
+            stroke.strokeWidth = maxOf(1f, s * 0.07f)
+            canvas.drawCircle(cx, cy, s * 1.15f, stroke)
+            rect.set(cx - s * 0.5f, cy - s * 1.15f, cx + s * 0.5f, cy + s * 1.15f)
             canvas.drawOval(rect, stroke)
-            canvas.drawLine(cx - s * 1.05f, cy, cx + s * 1.05f, cy, stroke)
+            canvas.drawLine(cx - s * 1.15f, cy, cx + s * 1.15f, cy, stroke)
         }
         ICON_CLIPBOARD -> {
             rect.set(cx - s * 0.85f, cy - s * 0.9f, cx + s * 0.85f, cy + s * 1.1f)

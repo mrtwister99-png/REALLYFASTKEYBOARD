@@ -1036,6 +1036,16 @@ fn state_outline_colors_and_gradient_starts() {
     assert_eq!((s.tap_key_grad_dir.as_str(), s.done_outline_grad_dir.as_str()), ("left", "top"));
     assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
     assert!(STYLE_KEYS.contains(&"tap_char_outline_color") && STYLE_KEYS.contains(&"trace_text_grad_dir"));
+    // Obrys cislic ve stavech: vychozi prazdne, ceka #RRGGBB, kulata cesta a clenstvi ve STYLE_KEYS.
+    assert_eq!(d.tap_digit_char_outline_color, "");
+    let s = Settings::from_json(r##"{"tap_digit_char_outline_color":"#AABBCC","trace_digit_char_outline_color":"zle","passed_digit_char_outline_color":"#010203"}"##).unwrap();
+    assert_eq!(s.tap_digit_char_outline_color, "#AABBCC");
+    assert_eq!(s.trace_digit_char_outline_color, "");
+    assert_eq!(s.passed_digit_char_outline_color, "#010203");
+    assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+    for k in ["tap_digit_char_outline_color", "trace_digit_char_outline_color", "passed_digit_char_outline_color"] {
+        assert!(STYLE_KEYS.contains(&k), "{k}");
+    }
 }
 
 #[test]

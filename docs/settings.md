@@ -114,7 +114,7 @@ Ve struktuře `Settings` je **164 klíčů**; v tabulkách níže jsou ta, kter�
 | `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel`, `wavy` | Vzhled ocasu: čára, čárkovaná, hořící, pixely nebo vlnitá. Konec ocasu dojíždí za prstem se zpožděním. | Swipe → Ocas I |
 | `swipe_glow` | `true` | zap / vyp | Animace po úspěšném tahu (zapíná se výběrem animace, „Bez animace“ ji vypne). | Swipe → Úspěšné slovo I (Bez animace = vypnuto) |
 | `key_glow` | `true` | zap / vyp | Efekt po klepnutí (zapíná se výběrem efektu). | Po klepnutí → I (Žádný = vypnuto) |
-| `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (obrys proběhne kolem klávesy) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (dva pulzy po sobě), Barvy (vlna barvy) i Plazma jsou od Androidu 13 shadery (AGSL); na Androidu 8 až 12 je kreslí jednodušší náhrada z obyčejných tvarů. | Po klepnutí → I |
+| `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (obrys vyrazí ze středu horní hrany na obě strany, potkají se dole a vrátí se zpět do středu) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (dva pulzy po sobě), Barvy (vlna barvy) i Plazma jsou od Androidu 13 shadery (AGSL); na Androidu 8 až 12 je kreslí jednodušší náhrada z obyčejných tvarů. | Po klepnutí → I |
 | `neon_color` | `#0080FF` | `#RRGGBB` | Barva efektu po klepnutí (Neon, Glitch, Duch). | Po klepnutí → I |
 | `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip`, `pixel` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | Swipe → Úspěšné slovo I |
 | `glow_color` | `#0080FF` | `#RRGGBB` nebo `rainbow` | Barva písmen po úspěšném tahu. Smí být `rainbow`. | Swipe → Úspěšné slovo I |
@@ -197,17 +197,18 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 
 | Klíč | Výchozí | Rozsah | Popis | Kde v aplikaci |
 |---|---|---|---|---|
-| `color2_rest` | `grad` | `grad` / `next` | Druhá barva v klidu: přechod uvnitř klávesy, nebo střídání po klávesách. | Waiting → Druhá barva |
-| `color2_tap` | `grad` | `grad` / `next` | Druhá barva znaku a obrysu po klepnutí. | Waiting → Druhá barva |
-| `color2_swipe` | `grad` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Waiting → Druhá barva |
-| `color2_done` | `grad` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Waiting → Druhá barva |
-| `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Waiting → Znak |
-| `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). Vybráním barvy se obrys zapne. | Waiting → Znak |
-| `digit_char_outline` | `false` | zap / vyp | Číslice mají obrys i bez obrysu znaků. | Waiting → Znak |
-| `digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu čísel; prázdná = jako obrys znaku. Vybráním barvy se obrys čísel zapne. | Waiting → Znak |
-| `tap_char_outline_color`, `trace_char_outline_color`, `passed_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys znaku po klepnutí, na stopě a u úspěšného slova; prázdná = beze změny. | Waiting → Barva obrysu znaku |
-| `tap_*_grad_dir`, `trace_*_grad_dir`, `done_*_grad_dir` (`key`, `text`, `outline`) | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy klávesy, znaku a obrysu v daném stavu. | Waiting → Začátek přechodu |
-| `bg_grad_dir`, `text_grad_dir`, `key_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, znaky a klávesy. | Waiting → Začátek přechodu |
+| `color2_rest` | `grad` | `grad` / `next` | Druhá barva v klidu: přechod uvnitř klávesy, nebo střídání po klávesách. | Waiting → Přechod |
+| `color2_tap` | `grad` | `grad` / `next` | Druhá barva znaku a obrysu po klepnutí. | Waiting → Přechod |
+| `color2_swipe` | `grad` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Waiting → Přechod |
+| `color2_done` | `grad` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Waiting → Přechod |
+| `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Waiting → Obrys |
+| `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). Vybráním barvy se obrys zapne. | Waiting → Obrys |
+| `digit_char_outline` | `false` | zap / vyp | Číslice mají obrys i bez obrysu znaků. | Waiting → Obrys |
+| `digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu čísel; prázdná = jako obrys znaku. Vybráním barvy se obrys čísel zapne. | Waiting → Obrys |
+| `tap_char_outline_color`, `trace_char_outline_color`, `passed_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys znaku po klepnutí, na stopě a u úspěšného slova; prázdná = beze změny. U každého stavu se stav vybírá rozbalovacím seznamem (Základ, Po klepnutí, Na stopě, Úspěšné slovo). | Waiting → Obrys |
+| `tap_digit_char_outline_color`, `trace_digit_char_outline_color`, `passed_digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Totéž jen pro číslice; prázdná = jako obrys ostatních znaků. | Waiting → Obrys |
+| `tap_*_grad_dir`, `trace_*_grad_dir`, `done_*_grad_dir` (`key`, `text`, `outline`) | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy klávesy, znaku a obrysu v daném stavu. | Waiting → Přechod |
+| `bg_grad_dir`, `text_grad_dir`, `key_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, znaky a klávesy. | Waiting → Přechod |
 
 ## Přehled barev a efektů
 

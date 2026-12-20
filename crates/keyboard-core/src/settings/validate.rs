@@ -331,6 +331,9 @@ impl Settings {
         fix_optional_color(&mut self.tap_char_outline_color);
         fix_optional_color(&mut self.trace_char_outline_color);
         fix_optional_color(&mut self.passed_char_outline_color);
+        fix_optional_color(&mut self.tap_digit_char_outline_color);
+        fix_optional_color(&mut self.trace_digit_char_outline_color);
+        fix_optional_color(&mut self.passed_digit_char_outline_color);
         if !GRAD_DIRS.contains(&self.tap_key_grad_dir.as_str()) {
             self.tap_key_grad_dir = "top".into();
         }

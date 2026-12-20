@@ -494,6 +494,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var tapCharOutlineCol = 0
     internal var traceCharOutlineCol = 0
     internal var doneCharOutlineCol = 0
+    /** Totez pro cislice (0 = jako ostatni znaky). */
+    internal var tapDigitCharOutlineCol = 0
+    internal var traceDigitCharOutlineCol = 0
+    internal var doneDigitCharOutlineCol = 0
     /** Zacatky prechodu druhych barev v jednotlivych stavech. */
     internal var tapKeyDir = 0
     internal var tapTextDir = 0

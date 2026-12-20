@@ -356,37 +356,119 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
 
 /** Waiting jako posledni kategorie (IV), porad zamcena: obrys znaku (ano / ne, barva) a zacatek prechodu druhych barev. */
 internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
-    var s = section(box, getString(R.string.sec_waiting_color2))
     val modeValues = listOf("grad", "next")
     val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))
-    choiceRow(s, R.string.color2_rest, "color2_rest", modeValues, modeLabels)
-    choiceRow(s, R.string.color2_tap, "color2_tap", modeValues, modeLabels)
-    choiceRow(s, R.string.color2_swipe, "color2_swipe", modeValues, modeLabels)
-    choiceRow(s, R.string.color2_done, "color2_done", modeValues, modeLabels)
-    s = section(box, getString(R.string.sec_waiting_char))
-    switchRow(s, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)
-    colorRow(s, R.string.waiting_char_outline_color, "char_outline_color", allowAuto = true)
-    switchRow(s, R.string.waiting_digit_outline, "digit_char_outline", hintRes = R.string.waiting_digit_outline_hint)
-    colorRow(s, R.string.waiting_digit_outline_color, "digit_char_outline_color", allowAuto = true)
-    s = section(box, getString(R.string.sec_waiting_hint))
-    colorRow(s, R.string.waiting_tap_hint_color, "tap_hint_color", allowAuto = true)
-    colorRow(s, R.string.waiting_trace_hint_color, "trace_hint_color", allowAuto = true)
-    colorRow(s, R.string.waiting_word_hint_color, "passed_hint_color", allowAuto = true)
-    s = section(box, getString(R.string.sec_waiting_state_outline))
-    colorRow(s, R.string.waiting_tap_char_outline, "tap_char_outline_color", allowAuto = true, allowRainbow = false)
-    colorRow(s, R.string.waiting_trace_char_outline, "trace_char_outline_color", allowAuto = true, allowRainbow = false)
-    colorRow(s, R.string.waiting_word_char_outline, "passed_char_outline_color", allowAuto = true, allowRainbow = false)
     val dirValues = listOf("top", "bottom", "left", "right")
     val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
-    // Zacatek prechodu druhe barvy zvlast pro kazdy stav: zaklad, po klepnuti, na stope, uspesne slovo.
-    fun starts(title: Int, rows: List<Pair<Int, String>>) {
-        val group = section(box, getString(R.string.sec_waiting_second) + " – " + getString(title))
-        for ((label, key) in rows) choiceRow(group, label, key, dirValues, dirLabels)
+    // Prechod: nahore se rozbalenim vybere stav (zaklad, po klepnuti, na stope, uspesne slovo), pod nim jsou jeho volby.
+    var s = section(box, getString(R.string.sec_waiting_gradient))
+    stateDropdown(s, R.string.waiting_state_label) { state, col ->
+        val mode = listOf("color2_rest", "color2_tap", "color2_swipe", "color2_done")[state]
+        choiceRow(col, R.string.sec_waiting_color2, mode, modeValues, modeLabels)
+        col.addView(label(getString(R.string.sec_waiting_second), 14f, dim).also { it.setPadding(0, dp(8f), 0, dp(2f)) }, rowParams())
+        val rows = when (state) {
+            0 -> listOf(R.string.grad_part_bg to "bg_grad_dir", R.string.grad_part_key to "key_grad_dir", R.string.grad_part_text to "text_grad_dir", R.string.grad_part_outline to "outline_grad_dir")
+            1 -> listOf(R.string.grad_part_key to "tap_key_grad_dir", R.string.grad_part_text to "tap_text_grad_dir", R.string.grad_part_outline to "tap_outline_grad_dir")
+            2 -> listOf(R.string.grad_part_key to "trace_key_grad_dir", R.string.grad_part_text to "trace_text_grad_dir", R.string.grad_part_outline to "trace_outline_grad_dir")
+            else -> listOf(R.string.grad_part_key to "done_key_grad_dir", R.string.grad_part_text to "done_text_grad_dir", R.string.grad_part_outline to "done_outline_grad_dir")
+        }
+        for ((label, key) in rows) choiceRow(col, label, key, dirValues, dirLabels)
     }
-    starts(R.string.grad_state_rest, listOf(R.string.grad_part_bg to "bg_grad_dir", R.string.grad_part_key to "key_grad_dir", R.string.grad_part_text to "text_grad_dir", R.string.grad_part_outline to "outline_grad_dir"))
-    starts(R.string.grad_state_tap, listOf(R.string.grad_part_key to "tap_key_grad_dir", R.string.grad_part_text to "tap_text_grad_dir", R.string.grad_part_outline to "tap_outline_grad_dir"))
-    starts(R.string.grad_state_trace, listOf(R.string.grad_part_key to "trace_key_grad_dir", R.string.grad_part_text to "trace_text_grad_dir", R.string.grad_part_outline to "trace_outline_grad_dir"))
-    starts(R.string.grad_state_done, listOf(R.string.grad_part_key to "done_key_grad_dir", R.string.grad_part_text to "done_text_grad_dir", R.string.grad_part_outline to "done_outline_grad_dir"))
+    // Obrys: barva obrysu znaku a cisel v kazdem stavu.
+    s = section(box, getString(R.string.sec_waiting_outline))
+    stateDropdown(s, R.string.waiting_state_label) { state, col ->
+        when (state) {
+            0 -> {
+                switchRow(col, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)
+                colorRow(col, R.string.waiting_char_outline_color, "char_outline_color", allowAuto = true)
+                switchRow(col, R.string.waiting_digit_outline, "digit_char_outline", hintRes = R.string.waiting_digit_outline_hint)
+                colorRow(col, R.string.waiting_digit_outline_color, "digit_char_outline_color", allowAuto = true)
+            }
+            else -> {
+                val keys = listOf("", "tap", "trace", "passed")[state]
+                colorRow(col, R.string.waiting_char_outline_color, "${keys}_char_outline_color", allowAuto = true, allowRainbow = false)
+                colorRow(col, R.string.waiting_digit_outline_color, "${keys}_digit_char_outline_color", allowAuto = true, allowRainbow = false)
+            }
+        }
+    }
+    // Barva napovedy ve stejnych ctyrech stavech.
+    s = section(box, getString(R.string.sec_waiting_hint))
+    stateDropdown(s, R.string.waiting_state_label) { state, col ->
+        val key = listOf("hint_color", "tap_hint_color", "trace_hint_color", "passed_hint_color")[state]
+        colorRow(col, R.string.hint_color, key, allowAuto = true)
+    }
+}
+
+/**
+ * Vyber stavu (zaklad, po klepnuti, na stope, uspesne slovo): radek ukazuje vybrany stav, klepnutim se rozvine seznam;
+ * pod nim je obsah vybraneho stavu (`build` ho sklada pro vsechny ctyri stavy hned, prepina se jen viditelnost).
+ */
+internal fun AppearanceActivity.stateDropdown(box: LinearLayout, labelRes: Int, build: (Int, LinearLayout) -> Unit) {
+    val names = intArrayOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
+    var chosen = 0
+    val col = LinearLayout(this)
+    col.orientation = LinearLayout.VERTICAL
+    val head = LinearLayout(this)
+    head.gravity = Gravity.CENTER_VERTICAL
+    head.minimumHeight = dp(52f)
+    head.addView(label(getString(labelRes)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    val shown = label("", 16f, accent)
+    head.addView(shown)
+    val arrow = label("\u203A", 24f, dim)
+    arrow.setPadding(dp(10f), 0, dp(4f), 0)
+    head.addView(arrow)
+    col.addView(head, rowParams())
+    val list = LinearLayout(this)
+    list.orientation = LinearLayout.VERTICAL
+    list.visibility = View.GONE
+    col.addView(list, rowParams())
+    val contents = ArrayList<LinearLayout>()
+    for (i in names.indices) {
+        val c = LinearLayout(this)
+        c.orientation = LinearLayout.VERTICAL
+        build(i, c)
+        contents.add(c)
+        col.addView(c, rowParams())
+    }
+    val items = ArrayList<TextView>()
+    fun paint() {
+        shown.text = getString(names[chosen])
+        shown.setTextColor(accent)
+        val onA = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+        for ((i, it) in items.withIndex()) {
+            it.background = if (i == chosen) selectedPill(accent, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
+            it.setTextColor(if (i == chosen) onA else text)
+        }
+        for ((i, c) in contents.withIndex()) c.visibility = if (i == chosen) View.VISIBLE else View.GONE
+    }
+    for (i in names.indices) {
+        val item = label(getString(names[i]), 15f)
+        item.gravity = Gravity.CENTER_VERTICAL
+        item.minHeight = dp(46f)
+        item.setPadding(dp(14f), dp(6f), dp(10f), dp(6f))
+        item.setOnClickListener {
+            keepInPlace(head) {
+                chosen = i
+                list.visibility = View.GONE
+                arrow.text = "\u203A"
+                paint()
+            }
+        }
+        items.add(item)
+        val lp = rowParams()
+        lp.topMargin = dp(6f)
+        list.addView(item, lp)
+    }
+    head.setOnClickListener {
+        val open = list.visibility != View.VISIBLE
+        keepInPlace(head) {
+            list.visibility = if (open) View.VISIBLE else View.GONE
+            arrow.text = if (open) "\u2304" else "\u203A"
+        }
+    }
+    box.addView(col, rowParams())
+    paint()
+    fontPainters.add { paint() }
 }
 
 /** Tlacitko s popiskem, ktere zapne nastavovani polohy (znaku nebo napovedy) nad klavesnici. */

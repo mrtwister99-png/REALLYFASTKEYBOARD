@@ -1,0 +1,46 @@
+package cz.reallyfast
+
+import cz.reallyfast.KeyboardView.Key
+
+// Prubeh efektu po klepnuti pro barvu znaku, obrysu a napovedy: stejny jako u samotneho efektu,
+// aby klavesa, znak i obrys mizely spolecne (bez vlastnich casu 2,5 s + 0,4 s).
+
+/** Cista logika (test TapEnvelopeTest): drzeni a plynule dozneni v case `t` od zacatku efektu o delce `total`. */
+internal object TapEnvelope {
+    /** Podil delky efektu, po ktery barvy drzi naplno; potom vyhasinaji do konce efektu. */
+    const val HOLD_PART = 0.55f
+
+    fun timeline(t: Long, total: Long): Float {
+        if (t < 0L || total <= 0L) return 1f
+        if (t >= total) return 0f
+        val start = total * HOLD_PART
+        if (t <= start) return 1f
+        val f = ((t - start) / (total - start)).coerceIn(0f, 1f)
+        return 1f - f * f * (3f - 2f * f)
+    }
+
+    /** Neon: po pusteni klavesy linearne zhasina za `fadeMs`. */
+    fun neon(t: Long, fadeMs: Float): Float = (1f - t / fadeMs).coerceIn(0f, 1f)
+}
+
+/**
+ * Sila barev klepnuti (0..1) podle efektu, ktery na klavese bezi; -1 = efekt nema vlastni prubeh (platí obecne drzeni 2,5 s a dozneni).
+ * `paintA` je pruhlednost efektu Barvy v tomto snimku.
+ */
+internal fun KeyboardView.tapEnvelope(k: Key, now: Long, paintA: Float): Float = when {
+    paintEffect -> paintA
+    glitchEffect -> TapEnvelope.timeline(now - k.tapAt, (GLITCH_MAX_FLASHES - 1) * GLITCH_PERIOD_MS + GLITCH_ON_MS)
+    ghostEffect -> if (k.ghostAt == 0L) 0f else TapEnvelope.timeline(now - k.ghostAt, GHOST_SECOND_MS + GHOST_MS)
+    orbitEffect -> if (k.orbitAt == 0L) 0f else {
+        val t = now - k.orbitAt
+        val back = ((t - ORBIT_RUN_MS - ORBIT_HOLD_MS) / ORBIT_BACK_MS.toFloat()).coerceIn(0f, 1f)
+        1f - back * back * (3f - 2f * back)
+    }
+    popEffect -> if (k.popAt == 0L) 0f else TapEnvelope.timeline(now - k.popAt, POP_TOTAL_MS)
+    cutEffect -> if (k.cutAt == 0L) 0f else TapEnvelope.timeline(now - k.cutAt, CUT_TOTAL_MS)
+    plasmaEffect -> if (k.plasmaAt == 0L) 0f else TapEnvelope.timeline(now - k.plasmaAt, PLASMA_MS)
+    // Neon a barva bez efektu: svici, dokud je klavesa drzena, pak zhasinaji spolecne s klavesou.
+    k.neonAt == -1L -> 1f
+    k.neonAt > 0L -> TapEnvelope.neon(now - k.neonAt, NEON_FADE_MS)
+    else -> -1f
+}

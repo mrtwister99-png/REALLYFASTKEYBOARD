@@ -44,7 +44,7 @@ pub const STYLE_KEYS: &[&str] = &[
     "passed_text_color", "tap_text_color", "hover_text_color", "label_weight", "digit_weight",
     "neon_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2", "outline_tap_color", "outline_hover_color",
     "outline_passed_color", "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2", "outline_width_dp", "char_outline", "char_outline_color", "digit_char_outline", "digit_char_outline_color", "tap_hint_color", "trace_hint_color", "passed_hint_color", "trail_lift", "trail_extra", "color2_rest", "color2_tap", "color2_swipe", "color2_done",
-    "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color", "tap_key_grad_dir", "tap_text_grad_dir", "tap_outline_grad_dir", "trace_key_grad_dir", "trace_text_grad_dir", "trace_outline_grad_dir", "done_key_grad_dir", "done_text_grad_dir", "done_outline_grad_dir",
+    "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color", "tap_digit_char_outline_color", "trace_digit_char_outline_color", "passed_digit_char_outline_color", "tap_key_grad_dir", "tap_text_grad_dir", "tap_outline_grad_dir", "trace_key_grad_dir", "trace_text_grad_dir", "trace_outline_grad_dir", "done_key_grad_dir", "done_text_grad_dir", "done_outline_grad_dir",
     "special_outline", "paint_more", "trail_color2", "glow_color2", "tap_text_color2", "outline_tap_color2",
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "row_locks", "macro_key",
@@ -406,6 +406,10 @@ pub struct Settings {
     pub tap_char_outline_color: String,
     pub trace_char_outline_color: String,
     pub passed_char_outline_color: String,
+    /** Totez pro cislice: vlastni barva obrysu v danem stavu; prazdna = jako u ostatnich znaku. */
+    pub tap_digit_char_outline_color: String,
+    pub trace_digit_char_outline_color: String,
+    pub passed_digit_char_outline_color: String,
     /** Zacatek prechodu druhe barvy po klepnuti, na stope a u uspesneho slova (klavesa, znak, obrys). */
     pub tap_key_grad_dir: String,
     pub tap_text_grad_dir: String,
@@ -592,6 +596,9 @@ impl Settings {
             tap_char_outline_color: String::new(),
             trace_char_outline_color: String::new(),
             passed_char_outline_color: String::new(),
+            tap_digit_char_outline_color: String::new(),
+            trace_digit_char_outline_color: String::new(),
+            passed_digit_char_outline_color: String::new(),
             tap_key_grad_dir: "top".into(),
             tap_text_grad_dir: "top".into(),
             tap_outline_grad_dir: "top".into(),

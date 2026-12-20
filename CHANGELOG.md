@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.236 – 2026-12-20
+
+- Výplň po tahu je o čtvrt vteřiny pomalejší, Obvod vyráží ze středu horní hrany na obě strany a vrací se do středu, barvy klepnutí (klávesa, znak, obrys, nápověda) mizí společně s efektem, duha se ukáže v kolečku barvy pozadí a textu, ikona jazyka v nabídce ?123 je tenká jako ostatní a nabídka říká jen Nastavení, ukázky v Po klepnutí a Swipe běží vždy na písmenech. Waiting má nově Přechod, Obrys (i obrys čísel) a Barvu nápovědy s výběrem stavu (Základ, Po klepnutí, Na stopě, Úspěšné slovo).
+
 ## 1.235 – 2026-12-20
 
 - Vložení kódu nabídne výběr profilu 1–5 (i z odkazu), QR je jen malá ukázka a posílá se odkaz, web má tlačítko Otevřít v aplikaci, dokumentace sdílení (docs/sharing-web.md).

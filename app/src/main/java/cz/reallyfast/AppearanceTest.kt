@@ -92,8 +92,17 @@ internal fun AppearanceActivity.loopWord(): String {
 /** Slovo ukazky swipu: ahoj, jednou ze sta (1 %) NECUM. */
 internal fun AppearanceActivity.swipeWord(): String = if (Random.nextInt(100) < 1) "NE\u010cUM" else getString(R.string.preview_word)
 
+/** Ukazky klepani a swipe bezi jen na pismenech: kdyz je v nahledu rucne zvolena klavesnice cisel nebo symbolu, vrati se na pismena. */
+internal fun AppearanceActivity.ensureLettersForDemo() {
+    if (shownMode == MODE_LETTERS) return
+    shownMode = MODE_LETTERS
+    preview.setMode(MODE_LETTERS)
+    paintPills()
+}
+
 internal fun AppearanceActivity.runLoopStep() {
     if (!loopWanted()) return
+    ensureLettersForDemo()
     val idle = SystemClock.uptimeMillis() - lastTouchAt
     if (idle < USER_IDLE_MS) {
         ui.postDelayed(loopRun, USER_IDLE_MS - idle + 50L)

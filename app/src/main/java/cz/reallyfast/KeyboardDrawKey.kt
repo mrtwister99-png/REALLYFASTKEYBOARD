@@ -229,7 +229,16 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         }
     }
     var tapF = 0f
-    if (k.tapAt != 0L) {
+    // Barvy klepnuti (znak, obrys, napoveda) sleduji prubeh efektu, ktery na klavese bezi: miziji spolecne s klavesou.
+    val tapEnv = if (k.tapAt != 0L) tapEnvelope(k, now, paintA) else -1f
+    if (k.tapAt != 0L && tapEnv >= 0f) {
+        if (tapEnv <= 0f) {
+            k.tapAt = 0L
+        } else {
+            tapF = tapEnv
+            if (k.neonAt != -1L) frameAnimating = true
+        }
+    } else if (k.tapAt != 0L) {
         val t = now - k.tapAt
         if (t < TAP_TEXT_MS) {
             tapF = 1f
@@ -544,7 +553,11 @@ internal fun KeyboardView.charOutlineColor(k: Key, now: Long, tapF: Float, charO
     val digitOwn = k.isDigit && digitCharOutlineOn
     val base = if (digitOwn && digitCharOutlineCol != 0) digitCharOutlineCol else if (charOutlineOn || digitOwn) charOc else 0
     val doneA = if (k.flipAt != 0L && now >= k.flipAt) max(keyDoneA, flipStrength(k, now)) else keyDoneA
-    return CharOutline.color(base, tapCharOutlineCol, tapF, traceCharOutlineCol, keyTraceA, doneCharOutlineCol, doneA)
+    // Cislice mohou mit v kazdem stavu vlastni barvu obrysu; bez ni plati barva ostatnich znaku.
+    val tapC = if (k.isDigit && tapDigitCharOutlineCol != 0) tapDigitCharOutlineCol else tapCharOutlineCol
+    val traceC = if (k.isDigit && traceDigitCharOutlineCol != 0) traceDigitCharOutlineCol else traceCharOutlineCol
+    val doneC = if (k.isDigit && doneDigitCharOutlineCol != 0) doneDigitCharOutlineCol else doneCharOutlineCol
+    return CharOutline.color(base, tapC, tapF, traceC, keyTraceA, doneC, doneA)
 }
 
 /** Znak nebo ikona na klavese. */
