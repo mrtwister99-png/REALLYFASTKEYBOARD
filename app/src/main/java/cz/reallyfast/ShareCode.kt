@@ -10,9 +10,10 @@ import java.util.zip.Inflater
  * `FAZT1-...`, ktery se da poslat v obycejne zprave. Zadna sit, jen text.
  */
 object ShareCode {
-    private const val PREFIX = "FAZT1-"
+    // Novy zacatek kodu je TOMO1-; stare kody od kamaradu (FAZT1-) se dal prijimaji beze zmeny.
+    private const val PREFIX = "TOMO1-"
     private const val MAX_JSON = 64 * 1024
-    private val TOKEN = Regex("FAZT1-([A-Za-z0-9_-]+)")
+    private val TOKEN = Regex("(?:TOMO1|FAZT1)-([A-Za-z0-9_-]+)")
 
     /** Webova galerie vzhledu; otevira ji prohlizec (aplikace sama internet nema). Po nasazeni webu sem patri jeho adresa. */
     const val GALLERY_URL = "https://galerie.totujestenebylo.cz"

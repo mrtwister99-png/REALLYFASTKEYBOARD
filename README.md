@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.233** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 277 testy Rustu
+**Stav:** verze **1.234** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 277 testy Rustu
 a 62 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -115,7 +115,7 @@ takže nic odeslat nemůže.
 Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je zvolená *Barva kláves* (Barvy I). Vzhled i rozložení se ukládají do
 **profilů 1–5** (automaticky, nebo tlačítkem Uložit). Úplný seznam voleb je v [docs/settings.md](docs/settings.md).
 
-Vzhled jde poslat kódem (`FAZT1-…`) a kódy se dají sdílet i ve [veřejné galerii](https://galerie.totujestenebylo.cz);
+Vzhled jde poslat kódem (`TOMO1-…`, starší `FAZT1-…` se dál berou) a kódy se dají sdílet i ve [veřejné galerii](https://galerie.totujestenebylo.cz);
 otevře ji řádek **Galerie vzhledů** na hlavní obrazovce (i tlačítko v Záloze a obnovení) (v prohlížeči, aplikace sama internet nemá).
 
 ## 6. Struktura

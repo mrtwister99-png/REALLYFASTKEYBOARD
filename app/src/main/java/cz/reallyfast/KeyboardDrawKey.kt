@@ -657,6 +657,11 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
             textPaint.color = fg
             textPaint.textSize = min(rowH * 0.27f, unitW * 0.36f)
             canvas.drawText(k.label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+            // Miniaturni kolecko nastaveni v rohu: napoveda, ze po podrzeni klavesy se otevre rychla nabidka.
+            if (k.code == CODE_SYMBOLS || k.code == CODE_LETTERS) {
+                val gh = min(hw, hh) * 0.27f
+                drawMenuIcon(canvas, ICON_GEAR, cx + hw - gh - hw * 0.07f, cy - hh + gh + hh * 0.09f, gh / 1.4f, (fg and 0x00FFFFFF) or (0x99 shl 24))
+            }
         }
         KIND_MACRO -> if (macroBitmap != null) {
             drawMacroImage(canvas, macroBitmap, cx, cy, hw, hh, dimKey)

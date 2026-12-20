@@ -132,11 +132,19 @@
     <string name="voice_silence_default">Výchozí (3 s)</string>
     <string name="voice_silence_hint">Jak dlouhé ticho ukončí poslech. Výchozí = 3 sekundy; některé služby rozpoznávání v telefonu hodnotu ignorují.</string>
     <string name="share_design">Sdílet design</string>
-    <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: v Záloze a obnovení ho zadá do „Zadat kód“.</string>
+    <string name="share_copied">Kód designu zkopírován do schránky. Pošli ho kamarádovi: ve Vzhledu a rozložení ho vloží přes tlačítko Sdílet → Vložit klávesnici.</string>
     <string name="share_failed">Kód se nepodařilo vytvořit.</string>
     <string name="share_code_title">Zadat kód</string>
     <string name="share_code_info">Kód designu od kamaráda (tlačítko Sdílet vedle kostky ve Vzhledu a rozložení). Nastaví Rychle, rozložení a písmo, barvy, animace po kliknutí a swipe. Makra, povely a slovník se nemění.</string>
-    <string name="share_code_hint">Sem vlož kód (FAZT1-…)</string>
+    <string name="share_code_hint">Sem vlož kód (TOMO1-…)</string>
+    <string name="share_menu_title">Sdílení klávesnice</string>
+    <string name="share_menu_import">Vložit klávesnici (import)</string>
+    <string name="share_menu_share">Sdílet klávesnici</string>
+    <string name="share_choice_info">Kód obsahuje vzhled, rozložení a písmo, barvy, animace a swipe. Makra, povely a slovník se neposílají.</string>
+    <string name="share_choice_send">Odeslat kamarádovi</string>
+    <string name="share_choice_copy">Jen zkopírovat kód</string>
+    <string name="share_import_info">Vlož kód od kamaráda. Uloží se do právě vybraného profilu a hned se nastaví.</string>
+    <string name="share_code_copied_only">Kód klávesnice je ve schránce.</string>
     <string name="share_code_apply">Použít kód</string>
     <string name="gallery_open">Prohlédnout galerii</string>
     <string name="gallery_nav">Galerie vzhledů</string>
@@ -144,7 +152,7 @@
     <string name="swipe_log_import">Importovat záznam tahů</string>
     <string name="swipe_log_imported">Přidáno tahů: %1$d</string>
     <string name="swipe_log_import_failed">Soubor se nepodařilo načíst</string>
-    <string name="share_message">Můj design klávesnice Tomovnice. Zadáš ho v aplikaci: Záloha a obnovení → Zadat kód.\n\n%1$s</string>
+    <string name="share_message">Můj design klávesnice Tomovnice. Vložíš ho v aplikaci: Vzhled a rozložení → Sdílet → Vložit klávesnici (nebo Záloha a obnovení → Zadat kód).\n\n%1$s</string>
     <string name="share_caption">Tomovnice · design klávesnice</string>
     <string name="share_code_pick">Do kterého profilu design uložit?</string>
     <string name="share_code_overwrite">Opravdu chceš přepsat profil číslo %1$d?</string>

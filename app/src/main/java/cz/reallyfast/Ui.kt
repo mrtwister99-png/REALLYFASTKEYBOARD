@@ -31,7 +31,7 @@ internal fun dpOf(density: Float, v: Float): Int = (v * density + 0.5f).toInt()
 /** Spolecny zaklad obrazovek nastaveni: barvy a male stavebni prvky (bez AndroidX, bez XML layoutu). */
 abstract class BaseScreen : Activity() {
     internal val bg = 0xFF101012.toInt()
-    protected val card = 0xFF1B1B1F.toInt()
+    internal val card =0xFF1B1B1F.toInt()
     internal val field = 0xFF26262B.toInt()
     internal val text = 0xFFF4F4F5.toInt()
     internal val dim = 0xFF9A9AA3.toInt()

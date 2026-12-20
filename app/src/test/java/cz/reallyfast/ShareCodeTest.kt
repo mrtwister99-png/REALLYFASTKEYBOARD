@@ -11,8 +11,10 @@ class ShareCodeTest {
     fun roundTripAndEmbedded() {
         val json = """{"key_radius_dp":9,"language":"cs","accent_color":"#0080FF"}""" + " ".repeat(50)
         val code = ShareCode.encode(json)
-        assertTrue(code.startsWith("FAZT1-"))
+        assertTrue(code.startsWith("TOMO1-"))
         assertEquals(json, ShareCode.decode(code))
+        // Stare kody se zacatkem FAZT1- se porad prijimaji.
+        assertEquals(json, ShareCode.decode("FAZT1-" + code.removePrefix("TOMO1-")))
         assertEquals(json, ShareCode.decode("Ahoj, tady je muj styl:\n$code\nsuper, ne?"))
     }
 
@@ -20,6 +22,7 @@ class ShareCodeTest {
     fun garbageGivesNull() {
         assertNull(ShareCode.decode(""))
         assertNull(ShareCode.decode("nic tu neni"))
+        assertNull(ShareCode.decode("TOMO1-%%%"))
         assertNull(ShareCode.decode("FAZT1-%%%"))
         assertNull(ShareCode.decode("FAZT1-abcdef"))
         assertEquals("", ShareCode.encode(""))

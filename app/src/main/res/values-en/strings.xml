@@ -135,11 +135,19 @@
     <string name="voice_silence_default">Default (3 s)</string>
     <string name="voice_silence_hint">How long a pause ends listening. Default = 3 seconds; some phone recognition services ignore this value.</string>
     <string name="share_design">Share design</string>
-    <string name="share_copied">Design code copied. Send it to a friend: they enter it under Backup and restore → Enter code.</string>
+    <string name="share_copied">Design code copied. Send it to a friend: they paste it in Appearance and layout via Share → Paste a keyboard.</string>
     <string name="share_failed">Could not create the code.</string>
     <string name="share_code_title">Enter code</string>
     <string name="share_code_info">A design code from a friend (the Share button next to the dice in Appearance and layout). It sets Quick settings, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
-    <string name="share_code_hint">Paste the code here (FAZT1-…)</string>
+    <string name="share_code_hint">Paste the code here (TOMO1-…)</string>
+    <string name="share_menu_title">Keyboard sharing</string>
+    <string name="share_menu_import">Paste a keyboard (import)</string>
+    <string name="share_menu_share">Share keyboard</string>
+    <string name="share_choice_info">The code holds the look, layout and font, colors, animations and swipe. Macros, commands and the dictionary are not sent.</string>
+    <string name="share_choice_send">Send to a friend</string>
+    <string name="share_choice_copy">Just copy the code</string>
+    <string name="share_import_info">Paste a code from a friend. It is saved to the currently selected profile and applied right away.</string>
+    <string name="share_code_copied_only">The keyboard code is in your clipboard.</string>
     <string name="share_code_apply">Apply code</string>
     <string name="gallery_open">Browse the gallery</string>
     <string name="gallery_nav">Style gallery</string>
@@ -147,7 +155,7 @@
     <string name="swipe_log_import">Import swipe log</string>
     <string name="swipe_log_imported">Swipes added: %1$d</string>
     <string name="swipe_log_import_failed">Could not read the file</string>
-    <string name="share_message">My Tomovnice keyboard design. Enter it in the app: Backup and restore → Enter code.\n\n%1$s</string>
+    <string name="share_message">My Tomovnice keyboard design. Paste it in the app: Appearance and layout → Share → Paste a keyboard (or Backup and restore → Enter code).\n\n%1$s</string>
     <string name="share_caption">Tomovnice · keyboard design</string>
     <string name="share_code_pick">Which profile should the design be saved to?</string>
     <string name="share_code_overwrite">Do you really want to overwrite profile number %1$d?</string>

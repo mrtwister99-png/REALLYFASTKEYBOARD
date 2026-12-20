@@ -207,7 +207,7 @@ internal fun AppearanceActivity.saveSlot(): Boolean {
  * Sdileni designu: kod se zkopiruje do schranky a otevre se systemova nabidka sdileni. Do zpravy jde text s kodem a obrazek
  * nahledu klavesnice (kdyz se povedl vykreslit); kamarad kod zada v Zaloze a obnove.
  */
-internal fun AppearanceActivity.shareDesign() {
+internal fun AppearanceActivity.sendDesign(copyOnly: Boolean) {
     val code = ShareCode.encode(RustBridge.shareExport())
     if (code.isEmpty()) {
         notice(R.string.share_failed)
@@ -215,6 +215,11 @@ internal fun AppearanceActivity.shareDesign() {
     }
     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
     cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.share_design), code))
+    // Jen kod: zustane ve schrance, nic se neodesila.
+    if (copyOnly) {
+        notice(R.string.share_code_copied_only, long = true)
+        return
+    }
     val message = getString(R.string.share_message, code)
     val uri = renderShareImage()
     val send = Intent(Intent.ACTION_SEND)
