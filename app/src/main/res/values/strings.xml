@@ -895,7 +895,7 @@
     <string name="cat_keys_intro">Tady si upravíš jednotlivé klávesy podle potřeby: znak po klepnutí a až 3 znaky při podržení (čárka a tečka jich mají 5). Na podržení klávesy můžeš dát i makro!\n\nZnaky při podržení se ukážou kolem klávesy: první nahoře, druhý vlevo nahoře, třetí vpravo nahoře. U krajních kláves míří dovnitř klávesnice.</string>
     <string name="about_sources_title">Zdroje a licence</string>
     <string name="about_fonts_title">Písma</string>
-    <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
+    <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Eazy Chat – Khurasan\n• Bungee – The Bungee Project Authors (OFL)\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
     <string name="about_sounds_title">Zvuky</string>
     <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno</string>
     <string name="about_images_title">Obrázky a ikony</string>

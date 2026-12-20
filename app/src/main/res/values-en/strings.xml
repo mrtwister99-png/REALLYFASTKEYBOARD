@@ -893,7 +893,7 @@
     <string name="cat_keys_intro">Adjust single keys the way you need: the character typed on tap and up to 3 characters on hold (comma and period take 5). You can also put a macro on holding a key!\n\nThe characters on hold appear around the key: the first above, the second up to the left, the third up to the right. On edge keys they point into the keyboard.</string>
     <string name="about_sources_title">Sources and licenses</string>
     <string name="about_fonts_title">Fonts</string>
-    <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
+    <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Eazy Chat – Khurasan\n• Bungee – The Bungee Project Authors (OFL)\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
     <string name="about_sounds_title">Sounds</string>
     <string name="about_sounds">• Shot “Shotgun Blast” – Universfield (pixabay.com)\n• Reload “Shotgun Shoot and Reload” – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened</string>
     <string name="about_images_title">Images and icons</string>

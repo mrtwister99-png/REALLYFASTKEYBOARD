@@ -14,6 +14,9 @@ Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-lat
 | Vectroid | Ray Larabie | public domain; stránka písma uvádí volné osobní i komerční použití (ověřil autor aplikace 13. 12. 2026) | |
 | You're Gone | Raymond Larabie | CC0 1.0 (poznámka autora na DaFont, ověřil autor aplikace 13. 12. 2026) | |
 | Matcha Block | Khurasan | „100% FREE for Personal & Commercial Use“ (DaFont, ověřil autor aplikace 13. 12. 2026) | o přibalení do aplikace se prohlášení výslovně nezmiňuje |
+| Black Ops One | The Black-Ops Project Authors | SIL Open Font License 1.1 (`BlackOpsOne-OFL.txt`) | přibalení do aplikace je povolené |
+| Eazy Chat | Khurasan | „This font is free 100% for personal use and commercial use“ (FontSpace, licence Freeware, ověřil autor aplikace 20. 12. 2026) | o přibalení do aplikace se prohlášení výslovně nezmiňuje |
+| Bungee | The Bungee Project Authors (David Jonathan Ross) | SIL Open Font License 1.1 (`Bungee-OFL.txt`) | přibalení do aplikace je povolené |
 | Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (poznámka autora na stránce písma na DaFont, ověřil autor aplikace 13. 12. 2026) | |
 
 Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají).

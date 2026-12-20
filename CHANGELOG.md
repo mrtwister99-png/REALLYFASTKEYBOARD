@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.240 – 2026-12-20
+
+- Přibyla písma Black Ops One (OFL), Bungee (OFL) a Eazy Chat (zdarma i komerčně) a středová čárka efektu Obvod je o 30 % průhlednější.
+
 ## 1.239 – 2026-12-20
 
 - Barva obrysu (klávesy i znaku) po klepnutí už po zhasnutí neonu znovu nenaskočí, klesá stejně jako efekt.

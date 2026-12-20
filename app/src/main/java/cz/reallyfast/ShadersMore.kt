@@ -74,7 +74,7 @@ class OrbitFx : ShaderFx(SRC) {
             val edge = minOf(hx / maxOf(Math.abs(dx), 0.0001f), hy / maxOf(Math.abs(dy), 0.0001f))
             val mx = left + hx
             val my = top + hy
-            ink(0xFFFFFFFF.toInt(), a * 0.35f, maxOf(1f, sw * 0.6f))
+            ink(0xFFFFFFFF.toInt(), a * 0.245f, maxOf(1f, sw * 0.6f))
             canvas.drawLine(mx, my, mx + dx * edge * radial.coerceIn(0f, 1f), my + dy * edge * radial.coerceIn(0f, 1f), paint)
         }
     }
@@ -119,7 +119,7 @@ class OrbitFx : ShaderFx(SRC) {
                 float dr = length(q0 - dir * proj);
                 // Stredova carka je nenapadna: tenka, bez zare a bez barvy efektu (jen slaba bila).
                 float lineR = (1.0 - smoothstep(0.5, 1.3, dr - 0.35 * sw)) * step(0.001, radial);
-                float alRad = clamp(lineR * 0.35 * a, 0.0, 1.0);
+                float alRad = clamp(lineR * 0.245 * a, 0.0, 1.0);
                 if (alRad > alArc) {
                     col = float3(1.0);
                     alArc = alRad;
