@@ -220,7 +220,7 @@ internal fun AppearanceActivity.sendDesign(copyOnly: Boolean) {
         notice(R.string.share_code_copied_only, long = true)
         return
     }
-    val message = getString(R.string.share_message, code)
+    val message = getString(R.string.share_message, code, ShareCode.link(code), ShareCode.STORE_URL)
     val uri = renderShareImage()
     val send = Intent(Intent.ACTION_SEND)
     send.putExtra(Intent.EXTRA_TEXT, message)

@@ -139,7 +139,7 @@
     <string name="share_failed">Could not create the code.</string>
     <string name="share_code_title">Enter code</string>
     <string name="share_code_info">A design code from a friend (the Share button next to the dice in Appearance and layout). It sets Quick settings, layout and font, colors, tap animations and swipe. Macros, commands and the dictionary stay untouched.</string>
-    <string name="share_code_hint">Paste the code here (TOMO1-…)</string>
+    <string name="share_code_hint">Paste the code here (NICE1-…)</string>
     <string name="share_menu_title">Keyboard sharing</string>
     <string name="share_menu_import">Paste a keyboard (import)</string>
     <string name="share_menu_share">Share keyboard</string>
@@ -147,6 +147,13 @@
     <string name="share_choice_send">Send to a friend</string>
     <string name="share_choice_copy">Just copy the code</string>
     <string name="share_import_info">Paste a code from a friend. It is saved to the currently selected profile and applied right away.</string>
+    <string name="share_choice_qr">QR code</string>
+    <string name="share_qr_info">A friend points the phone camera at it. With the app the design opens ready to confirm; without it the web page sends them to Google Play.</string>
+    <string name="share_qr_send">Send the QR image</string>
+    <string name="share_qr_too_long">The code is too long for a QR, send it as a link or text.</string>
+    <string name="share_incoming_title">Design from a friend</string>
+    <string name="share_incoming_ask">A friend sent you a keyboard design. Save it to profile %1$d and apply it now?</string>
+    <string name="share_incoming_bad">The link does not contain a valid design.</string>
     <string name="share_code_copied_only">The keyboard code is in your clipboard.</string>
     <string name="share_code_apply">Apply code</string>
     <string name="gallery_open">Browse the gallery</string>
@@ -155,7 +162,7 @@
     <string name="swipe_log_import">Import swipe log</string>
     <string name="swipe_log_imported">Swipes added: %1$d</string>
     <string name="swipe_log_import_failed">Could not read the file</string>
-    <string name="share_message">My Tomovnice keyboard design. Paste it in the app: Appearance and layout → Share → Paste a keyboard (or Backup and restore → Enter code).\n\n%1$s</string>
+    <string name="share_message">My Tomovnice keyboard design.\n\nHave the app? Open: %2$s\nDon\'t have it? Get it on Google Play: %3$s\n\nOr paste the code by hand (Appearance and layout → Share → Paste a keyboard):\n%1$s</string>
     <string name="share_caption">Tomovnice · keyboard design</string>
     <string name="share_code_pick">Which profile should the design be saved to?</string>
     <string name="share_code_overwrite">Do you really want to overwrite profile number %1$d?</string>

@@ -74,6 +74,10 @@ private fun AppearanceActivity.shareChoiceDialog() {
         dialog.dismiss()
         sendDesign(true)
     }, lp())
+    root.addView(buttonView(getString(R.string.share_choice_qr), accent) {
+        dialog.dismiss()
+        qrDialog()
+    }, lp())
     dialogCancel(dialog, root)
     dialog.show()
 }
@@ -116,7 +120,7 @@ private fun AppearanceActivity.importDesignDialog() {
 }
 
 /** Kod se ulozi do prave vybraneho profilu (po potvrzeni prepisu) a obrazovka se znovu nacte. */
-private fun AppearanceActivity.applyDesignCode(json: String) {
+private fun AppearanceActivity.applyDesignCode(json: String, confirmOverwrite: Boolean = true) {
     val slot = chosenSlot.takeIf { it in 0 until STYLE_SLOTS } ?: 0
     val used = RustBridge.slotsUsed().getOrNull(slot) == '1'
     val doApply = {
@@ -132,9 +136,92 @@ private fun AppearanceActivity.applyDesignCode(json: String) {
             notice(R.string.share_code_invalid)
         }
     }
-    if (used) {
+    if (used && confirmOverwrite) {
         confirmDialog(getString(R.string.share_code_overwrite, slot + 1), getString(R.string.yes), getString(R.string.no), true) { doApply() }
     } else {
         doApply()
     }
+}
+
+/** Zepta se, zda design z odkazu ulozit do vybraneho profilu; pak ho pouzije jako vlozeny kod. */
+internal fun AppearanceActivity.askIncomingDesign(code: String) {
+    intent?.removeExtra(AppearanceActivity.EXTRA_SHARE_CODE)
+    val json = ShareCode.decode(code)
+    if (json == null) {
+        notice(R.string.share_incoming_bad)
+        return
+    }
+    val slot = chosenSlot.takeIf { it in 0 until STYLE_SLOTS } ?: 0
+    confirmDialog(getString(R.string.share_incoming_ask, slot + 1), getString(R.string.yes), getString(R.string.no), false, accent) {
+        applyDesignCode(json, confirmOverwrite = false)
+    }
+}
+
+/** QR kod s odkazem na design (kamarad ho nacte fotoaparatem); obrazek jde i odeslat dal. */
+private fun AppearanceActivity.qrDialog() {
+    val code = ShareCode.encode(RustBridge.shareExport())
+    if (code.isEmpty()) {
+        notice(R.string.share_failed)
+        return
+    }
+    val link = ShareCode.link(code)
+    val qr = QrCode.encode(link.toByteArray(Charsets.US_ASCII))
+    if (qr == null) {
+        notice(R.string.share_qr_too_long, long = true)
+        return
+    }
+    val (dialog, root) = shareDialogShell(getString(R.string.share_choice_qr))
+    val bmp = qrBitmap(qr, minOf(resources.displayMetrics.widthPixels - dp(88f), dp(380f)))
+    val img = android.widget.ImageView(this)
+    img.setImageBitmap(bmp)
+    img.setPadding(0, dp(4f), 0, dp(8f))
+    root.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, bmp.height + dp(12f)))
+    val hint = label(getString(R.string.share_qr_info), 14f, dim)
+    hint.setLineSpacing(0f, 1.15f)
+    root.addView(hint, rowParams())
+    root.addView(buttonView(getString(R.string.share_qr_send), accent) {
+        val uri = saveQrImage(bmp)
+        if (uri == null) {
+            notice(R.string.share_failed)
+        } else {
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+            send.type = "image/png"
+            send.putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            send.putExtra(android.content.Intent.EXTRA_TEXT, link)
+            send.clipData = android.content.ClipData.newRawUri("", uri)
+            send.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            try {
+                startActivity(android.content.Intent.createChooser(send, getString(R.string.share_choice_qr)))
+            } catch (_: Throwable) {
+                notice(R.string.share_failed)
+            }
+        }
+    }, rowParams().also { it.topMargin = dp(10f); it.bottomMargin = dp(5f) })
+    dialogCancel(dialog, root)
+    dialog.show()
+}
+
+/** Cernobile QR s tichou zonou, cele nasobky modulu (ostre hrany); `target` je pozadovana strana v px. */
+private fun qrBitmap(qr: QrMatrix, target: Int): android.graphics.Bitmap {
+    val quiet = 4
+    val n = qr.size + 2 * quiet
+    val scale = maxOf(1, target / n)
+    val side = n * scale
+    val px = IntArray(side * side) { -1 }
+    for (y in 0 until qr.size) for (x in 0 until qr.size) {
+        if (!qr.get(x, y)) continue
+        for (dy in 0 until scale) {
+            val row = ((y + quiet) * scale + dy) * side + (x + quiet) * scale
+            for (dx in 0 until scale) px[row + dx] = 0xFF000000.toInt()
+        }
+    }
+    return android.graphics.Bitmap.createBitmap(px, side, side, android.graphics.Bitmap.Config.ARGB_8888)
+}
+
+private fun AppearanceActivity.saveQrImage(bmp: android.graphics.Bitmap): android.net.Uri? = try {
+    val f = java.io.File(ShareProvider.dir(this), "tomovnice-qr.png")
+    java.io.FileOutputStream(f).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    ShareProvider.uriFor(f.name)
+} catch (_: Throwable) {
+    null
 }

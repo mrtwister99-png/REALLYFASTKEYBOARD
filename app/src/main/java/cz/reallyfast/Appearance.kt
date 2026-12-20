@@ -349,6 +349,9 @@ class AppearanceActivity : SettingsScreen() {
         // Z novinek: rovnou na vyber noveho efektu (jen pri prvnim vytvoreni obrazovky).
         val wanted = intent?.getStringExtra(EXTRA_EFFECT)
         if (savedInstanceState == null && wanted != null) window.decorView.post { if (!isFinishing) openEffect(wanted) }
+        // Design z odkazu nebo QR od kamarada: nabidne se k potvrzeni (jen pri prvnim vytvoreni obrazovky).
+        val incoming = intent?.getStringExtra(EXTRA_SHARE_CODE)
+        if (savedInstanceState == null && incoming != null) window.decorView.post { if (!isFinishing) askIncomingDesign(incoming) }
     }
 
     /** Odchod z obrazovky: nahled nejdriv plynule zajede dolu a az potom se obrazovka zavre. */
@@ -921,6 +924,7 @@ repeat(def.levels.size) {
 
     internal companion object {
         const val EXTRA_EFFECT = "show_effect"
+        const val EXTRA_SHARE_CODE = "share_code"
         const val EFFECT_DRAW = "draw"
         const val EFFECT_PIXEL = "pixel"
         const val STYLE_SLOTS = 5

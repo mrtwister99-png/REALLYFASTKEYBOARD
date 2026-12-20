@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design klávesnice Tomovnice</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#101012;color:#f4f4f5;margin:0;padding:24px;display:flex;justify-content:center}
+  main{max-width:460px;width:100%}
+  h1{font-size:22px}
+  a.btn,button{display:block;width:100%;box-sizing:border-box;text-align:center;background:#26262b;color:#f4f4f5;border:1.5px solid #0080ff;border-radius:12px;padding:14px;margin:10px 0;font-size:16px;text-decoration:none;cursor:pointer}
+  code{display:block;word-break:break-all;background:#1b1b1f;border-radius:10px;padding:12px;font-size:12px;color:#9a9aa3}
+  p{line-height:1.5;color:#c8c8cf}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kamarád ti poslal design klávesnice Tomovnice</h1>
+  <p id="have">Máš aplikaci? Otevři tenhle odkaz na telefonu s Androidem a design se ti otevře rovnou k potvrzení.
+  Jinak si aplikaci stáhni:</p>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=cz.reallyfast">Stáhnout z Google Play</a>
+  <p>Kód můžeš vložit i ručně (Vzhled a rozložení → Sdílet → Vložit klávesnici):</p>
+  <code id="code"></code>
+  <button id="copy">Zkopírovat kód</button>
+</main>
+<script>
+  // Kod je za # a nikdy nejde na server.
+  var c = decodeURIComponent(location.hash.replace(/^#/, ""));
+  var el = document.getElementById("code");
+  el.textContent = c || "(odkaz neobsahuje kód)";
+  document.getElementById("copy").onclick = function () {
+    if (c && navigator.clipboard) navigator.clipboard.writeText(c);
+  };
+</script>
+</body>
+</html>

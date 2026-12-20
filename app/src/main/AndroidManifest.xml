@@ -55,6 +55,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Odkaz na sdileny design: otevre se rovnou k potvrzeni (viz ShareCode.link). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="galerie.totujestenebylo.cz" android:pathPrefix="/k" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".DictionaryActivity"

@@ -4,7 +4,7 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 
 ## 1.234 – 2026-12-20
 
-- Klávesa ?123 má v rohu miniaturní kolečko nastavení (nápověda k podržení); tlačítko Sdílet ve Vzhledu a rozložení otevírá okno Vložit klávesnici / Sdílet klávesnici (odeslat kamarádovi nebo jen zkopírovat kód) a kódy začínají TOMO1- (staré FAZT1- se dál berou).
+- Klávesa ?123 má v rohu miniaturní kolečko nastavení (nápověda k podržení); tlačítko Sdílet ve Vzhledu a rozložení otevírá okno Vložit klávesnici / Sdílet klávesnici (odeslat kamarádovi nebo jen zkopírovat kód) a kódy začínají NICE1- (starší TOMO1- a FAZT1- se dál berou). Sdílení umí i QR kód a odkaz: s aplikací se kód otevře rovnou k potvrzení, bez ní web nabídne Google Play.
 
 ## 1.233 – 2026-12-17
 

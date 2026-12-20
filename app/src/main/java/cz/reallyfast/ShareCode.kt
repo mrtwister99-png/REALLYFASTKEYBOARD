@@ -10,13 +10,19 @@ import java.util.zip.Inflater
  * `FAZT1-...`, ktery se da poslat v obycejne zprave. Zadna sit, jen text.
  */
 object ShareCode {
-    // Novy zacatek kodu je TOMO1-; stare kody od kamaradu (FAZT1-) se dal prijimaji beze zmeny.
-    private const val PREFIX = "TOMO1-"
+    // Novy zacatek kodu je NICE1-; starsi kody (TOMO1-, FAZT1-) se dal prijimaji beze zmeny.
+    private const val PREFIX = "NICE1-"
     private const val MAX_JSON = 64 * 1024
-    private val TOKEN = Regex("(?:TOMO1|FAZT1)-([A-Za-z0-9_-]+)")
+    private val TOKEN = Regex("(?:NICE1|TOMO1|FAZT1)-([A-Za-z0-9_-]+)")
 
     /** Webova galerie vzhledu; otevira ji prohlizec (aplikace sama internet nema). Po nasazeni webu sem patri jeho adresa. */
     const val GALLERY_URL = "https://galerie.totujestenebylo.cz"
+
+    /** Odkaz, ktery otevre aplikaci (kdyz je nainstalovana) nebo webovou stranku s odkazem do obchodu; kod je za #, na server nejde. */
+    fun link(code: String): String = "$GALLERY_URL/k#$code"
+
+    /** Adresa aplikace v obchode Google Play. */
+    const val STORE_URL = "https://play.google.com/store/apps/details?id=cz.reallyfast"
 
     fun encode(json: String): String {
         if (json.isEmpty()) return ""

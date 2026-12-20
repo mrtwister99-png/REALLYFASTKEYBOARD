@@ -97,10 +97,23 @@ class SettingsActivity : SettingsScreen() {
             addContentView(intro, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
+        if (savedInstanceState == null) openSharedLink(intent)
+    }
+
+    /** Odkaz na sdileny design (https://.../k#KOD): predá kod obrazovce Vzhled, ta se zepta na potvrzeni. */
+    private fun openSharedLink(i: Intent?) {
+        if (i?.action != Intent.ACTION_VIEW) return
+        val code = i.data?.fragment ?: return
+        if (ShareCode.decode(code) == null) {
+            notice(R.string.share_incoming_bad)
+            return
+        }
+        startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_SHARE_CODE, code))
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
+        openSharedLink(intent)
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
     }
 
