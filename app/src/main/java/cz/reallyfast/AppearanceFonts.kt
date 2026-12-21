@@ -45,10 +45,15 @@ internal fun AppearanceActivity.fontRow(box: LinearLayout, labelRes: Int) {
     val list = LinearLayout(this)
     list.orientation = LinearLayout.VERTICAL
     // Seznam je v posuvnem okne s vyskou tri polozek, zbytek se dostane posouvanim.
-    val scroller = android.widget.ScrollView(this)
+    // dispatchTouchEvent dostane dotyk vzdy (i kdyz ho polozky seznamu zachyti), takze vnejsi obrazovka se po dobu tahu neposouva.
+    val scroller = object : android.widget.ScrollView(this) {
+        override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
+            if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
+            return super.dispatchTouchEvent(e)
+        }
+    }
     scroller.isVerticalScrollBarEnabled = true
     scroller.overScrollMode = View.OVER_SCROLL_NEVER
-    scroller.setOnTouchListener { v, _ -> v.parent?.requestDisallowInterceptTouchEvent(true); false }
     scroller.addView(list, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     val note = label(getString(R.string.font_note), 12f, dim)
     note.setPadding(dp(4f), 0, dp(4f), dp(4f))
