@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.244 – 2026-12-21
+
+- Tlačítko OK ve výběru barvy je vidět i při tmavé barvě akcentu (dřív splývalo s tmavým oknem).
+
 ## 1.243 – 2026-12-21
 
 - Seznam písem v nabídce jde opravdu posouvat (tři položky vidět, zbytek tahem), dřív ho přebíjelo posouvání celé obrazovky.

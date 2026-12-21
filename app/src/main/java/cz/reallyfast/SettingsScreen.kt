@@ -660,7 +660,9 @@ abstract class SettingsScreen : BaseScreen() {
         clp.leftMargin = dp(4f)
         bottom.addView(copy, clp)
         bottom.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        dialogButton(bottom, getString(R.string.color_done), accent, true) {
+        // Tlacitko OK v barve akcentu; kdyz je akcent temer stejne svetly jako karta dialogu (tmavy na tmavem), je videt jen v barve textu.
+        val okColor = if (kotlin.math.abs(Theme.luminance(accent) - Theme.luminance(card)) < 0.3f) text else accent
+        dialogButton(bottom, getString(R.string.color_done), okColor, true) {
             confirmed = true
             dialog.dismiss()
         }
