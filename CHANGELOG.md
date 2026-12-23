@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.245 – 2026-12-23
+
+- Ve Waiting se sekce jmenuje Obrys znaků a u Na stopě a Úspěšné slovo už není barva obrysu čísel (nepoužívala se).
+
 ## 1.244 – 2026-12-21
 
 - Tlačítko OK ve výběru barvy je vidět i při tmavé barvě akcentu (dřív splývalo s tmavým oknem).

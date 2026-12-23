@@ -45,10 +45,10 @@ internal fun demoKind(key: String): Int = when (key) {
     "key_popup", "popup_color" -> DEMO_POPUP
     "alts_color" -> DEMO_ALTS
     "animations" -> DEMO_PRESS
-    "swipe_trail", "trail_lift", "trail_extra", "trail_style", "trail_color", "trail_color2", "trail_width_dp", "trail_length_percent", "trace_text_color", "trace_text_color2", "trace_hint_color", "trace_char_outline_color", "trace_digit_char_outline_color",
+    "swipe_trail", "trail_lift", "trail_extra", "trail_style", "trail_color", "trail_color2", "trail_width_dp", "trail_length_percent", "trace_text_color", "trace_text_color2", "trace_hint_color", "trace_char_outline_color",
     "passed_text_color", "outline_passed_color",
     "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "passed_text_color2", "outline_passed_color2" -> DEMO_SWIPE
-    "glow_style", "glow_color", "glow_color2", "swipe_glow", "word_x", "word_y", "passed_hint_color", "passed_char_outline_color", "passed_digit_char_outline_color" -> DEMO_GLOW
+    "glow_style", "glow_color", "glow_color2", "swipe_glow", "word_x", "word_y", "passed_hint_color", "passed_char_outline_color" -> DEMO_GLOW
     else -> DEMO_NONE
 }
 

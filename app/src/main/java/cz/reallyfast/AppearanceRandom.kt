@@ -38,7 +38,7 @@ internal fun AppearanceActivity.randomStyle() {
         "popup_color", "alts_color", "hint_color", "digit_key_color", "digit_text_color", "char_outline_color", "digit_char_outline_color",
         "tap_hint_color", "trace_hint_color", "passed_hint_color",
         "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color",
-        "tap_digit_char_outline_color", "trace_digit_char_outline_color", "passed_digit_char_outline_color",
+        "tap_digit_char_outline_color",
     )) m[k] = ""
     // Waiting: zpusob druhych barev a obrys znaku se vrati na vychozi, pripadne se nize vylosuji znovu.
     m["color2_rest"] = "grad"
@@ -101,8 +101,6 @@ internal fun AppearanceActivity.randomStyle() {
     items.add { m["trace_char_outline_color"] = hex() }
     items.add { m["passed_char_outline_color"] = hex() }
     items.add { m["tap_digit_char_outline_color"] = hex() }
-    items.add { m["trace_digit_char_outline_color"] = hex() }
-    items.add { m["passed_digit_char_outline_color"] = hex() }
     items.add { for (k in listOf("tap_key_grad_dir", "tap_text_grad_dir", "tap_outline_grad_dir")) m[k] = dir() }
     items.add { for (k in listOf("trace_key_grad_dir", "trace_text_grad_dir", "trace_outline_grad_dir")) m[k] = dir() }
     items.add { for (k in listOf("done_key_grad_dir", "done_text_grad_dir", "done_outline_grad_dir")) m[k] = dir() }

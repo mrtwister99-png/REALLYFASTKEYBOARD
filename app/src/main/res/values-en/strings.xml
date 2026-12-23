@@ -476,7 +476,7 @@
     <string name="glow_style_paint">Fill</string>
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_gradient">Gradient</string>
-    <string name="sec_waiting_outline">Outline</string>
+    <string name="sec_waiting_outline">Character outline</string>
     <string name="waiting_state_label">State</string>
     <string name="waiting_state_rest">Base</string>
     <string name="waiting_state_tap">After tap</string>

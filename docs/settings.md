@@ -201,12 +201,12 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `color2_tap` | `grad` | `grad` / `next` | Druhá barva znaku a obrysu po klepnutí. | Waiting → Přechod |
 | `color2_swipe` | `grad` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Waiting → Přechod |
 | `color2_done` | `grad` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Waiting → Přechod |
-| `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Waiting → Obrys |
-| `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). Vybráním barvy se obrys zapne. | Waiting → Obrys |
-| `digit_char_outline` | `false` | zap / vyp | Číslice mají obrys i bez obrysu znaků. | Waiting → Obrys |
-| `digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu čísel; prázdná = jako obrys znaku. Vybráním barvy se obrys čísel zapne. | Waiting → Obrys |
-| `tap_char_outline_color`, `trace_char_outline_color`, `passed_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys znaku po klepnutí, na stopě a u úspěšného slova; prázdná = beze změny. U každého stavu se stav vybírá rozbalovacím seznamem (Základ, Po klepnutí, Na stopě, Úspěšné slovo). | Waiting → Obrys |
-| `tap_digit_char_outline_color`, `trace_digit_char_outline_color`, `passed_digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Totéž jen pro číslice; prázdná = jako obrys ostatních znaků. | Waiting → Obrys |
+| `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Waiting → Obrys znaků |
+| `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). Vybráním barvy se obrys zapne. | Waiting → Obrys znaků |
+| `digit_char_outline` | `false` | zap / vyp | Číslice mají obrys i bez obrysu znaků. | Waiting → Obrys znaků |
+| `digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu čísel; prázdná = jako obrys znaku. Vybráním barvy se obrys čísel zapne. | Waiting → Obrys znaků |
+| `tap_char_outline_color`, `trace_char_outline_color`, `passed_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys znaku po klepnutí, na stopě a u úspěšného slova; prázdná = beze změny. U každého stavu se stav vybírá rozbalovacím seznamem (Základ, Po klepnutí, Na stopě, Úspěšné slovo). | Waiting → Obrys znaků |
+| `tap_digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys číslic po klepnutí; prázdná = jako obrys ostatních znaků. | Waiting → Obrys znaků |
 | `tap_*_grad_dir`, `trace_*_grad_dir`, `done_*_grad_dir` (`key`, `text`, `outline`) | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy klávesy, znaku a obrysu v daném stavu. | Waiting → Přechod |
 | `bg_grad_dir`, `text_grad_dir`, `key_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, znaky a klávesy. | Waiting → Přechod |
 

@@ -476,7 +476,7 @@
     <string name="glow_style_paint">Výplň</string>
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_gradient">Přechod</string>
-    <string name="sec_waiting_outline">Obrys</string>
+    <string name="sec_waiting_outline">Obrys znaků</string>
     <string name="waiting_state_label">Stav</string>
     <string name="waiting_state_rest">Základ</string>
     <string name="waiting_state_tap">Po klepnutí</string>

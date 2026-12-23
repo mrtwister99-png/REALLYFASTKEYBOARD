@@ -170,8 +170,6 @@ class Settings(val json: JSONObject) {
     val traceCharOutlineColor: String get() = json.optString("trace_char_outline_color", "")
     val passedCharOutlineColor: String get() = json.optString("passed_char_outline_color", "")
     val tapDigitCharOutlineColor: String get() = json.optString("tap_digit_char_outline_color", "")
-    val traceDigitCharOutlineColor: String get() = json.optString("trace_digit_char_outline_color", "")
-    val passedDigitCharOutlineColor: String get() = json.optString("passed_digit_char_outline_color", "")
     val tapKeyGradDir: String get() = json.optString("tap_key_grad_dir", "top")
     val tapTextGradDir: String get() = json.optString("tap_text_grad_dir", "top")
     val tapOutlineGradDir: String get() = json.optString("tap_outline_grad_dir", "top")

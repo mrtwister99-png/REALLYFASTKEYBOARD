@@ -176,8 +176,6 @@ internal fun KeyboardView.applyAppearance() {
     traceCharOutlineCol = Theme.parse(s.traceCharOutlineColor, 0)
     doneCharOutlineCol = Theme.parse(s.passedCharOutlineColor, 0)
     tapDigitCharOutlineCol = Theme.parse(s.tapDigitCharOutlineColor, 0)
-    traceDigitCharOutlineCol = Theme.parse(s.traceDigitCharOutlineColor, 0)
-    doneDigitCharOutlineCol = Theme.parse(s.passedDigitCharOutlineColor, 0)
     tapKeyDir = gradDirCode(s.tapKeyGradDir)
     tapTextDir = gradDirCode(s.tapTextGradDir)
     tapOutlineDir = gradDirCode(s.tapOutlineGradDir)

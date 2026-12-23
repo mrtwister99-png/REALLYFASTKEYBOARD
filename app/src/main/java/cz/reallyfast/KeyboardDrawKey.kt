@@ -555,9 +555,7 @@ internal fun KeyboardView.charOutlineColor(k: Key, now: Long, tapF: Float, charO
     val doneA = if (k.flipAt != 0L && now >= k.flipAt) max(keyDoneA, flipStrength(k, now)) else keyDoneA
     // Cislice mohou mit v kazdem stavu vlastni barvu obrysu; bez ni plati barva ostatnich znaku.
     val tapC = if (k.isDigit && tapDigitCharOutlineCol != 0) tapDigitCharOutlineCol else tapCharOutlineCol
-    val traceC = if (k.isDigit && traceDigitCharOutlineCol != 0) traceDigitCharOutlineCol else traceCharOutlineCol
-    val doneC = if (k.isDigit && doneDigitCharOutlineCol != 0) doneDigitCharOutlineCol else doneCharOutlineCol
-    return CharOutline.color(base, tapC, tapF, traceC, keyTraceA, doneC, doneA)
+    return CharOutline.color(base, tapC, tapF, traceCharOutlineCol, keyTraceA, doneCharOutlineCol, doneA)
 }
 
 /** Znak nebo ikona na klavese. */

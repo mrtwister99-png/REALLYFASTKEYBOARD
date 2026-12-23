@@ -387,7 +387,8 @@ internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
             else -> {
                 val keys = listOf("", "tap", "trace", "passed")[state]
                 colorRow(col, R.string.waiting_char_outline_color, "${keys}_char_outline_color", allowAuto = true, allowRainbow = false)
-                colorRow(col, R.string.waiting_digit_outline_color, "${keys}_digit_char_outline_color", allowAuto = true, allowRainbow = false)
+                // Cisla maji vlastni barvu jen po klepnuti: na stope a u uspesneho slova se nepouzivaji.
+                if (state == 1) colorRow(col, R.string.waiting_digit_outline_color, "tap_digit_char_outline_color", allowAuto = true, allowRainbow = false)
             }
         }
     }
