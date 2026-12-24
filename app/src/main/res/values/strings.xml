@@ -375,7 +375,7 @@
     <string name="paint_color5">Barva 5</string>
     <string name="paint_color6">Barva 6</string>
     <string name="style_random">Náhodný styl</string>
-    <string name="style_random_confirm">Náhodný styl přepíše všechny barvy, efekty a písmo tohoto vzhledu. Rozložení zůstane. Pokračovat?</string>
+    <string name="style_random_confirm">Náhodný styl přepíše barvy, rozměry a mezery kláves, písmo, obrysy a efekty tohoto vzhledu. Polohy znaků a řádků zůstanou. Pokračovat?</string>
     <string name="style_random_do">Zamíchat</string>
     <string name="paint_color2">Barva 2</string>
     <string name="paint_color3">Barva 3</string>

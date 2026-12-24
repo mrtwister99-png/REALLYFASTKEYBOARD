@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.248 – 2026-12-24
+
+- Náhodný styl losuje i mezery mezi klávesami, oddělovač, barvu klávesy po klepnutí a obrys čísel, občas použije duhu a všechny tloušťky písma; přibyl seznam úkolů před Google Play ([docs/todo-play.md](docs/todo-play.md)).
+
 ## 1.247 – 2026-12-24
 
 - Klávesnice se přizpůsobuje i klepání (citlivá místa písmen se posouvají podle skutečných klepnutí, jde vypnout a zapomenout) a tlačítko Nauč se z mého textu otevře okno, ze kterého se slova a jejich návaznosti zapíšou do osobního slovníku.

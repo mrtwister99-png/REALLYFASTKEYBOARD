@@ -57,17 +57,17 @@ internal fun AppearanceActivity.randomStyle() {
     m["custom_text"] = readable()
     m["key_glow"] = true
     m["tap_effect"] = pick("neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma")
-    m["neon_color"] = hex()
+    m["neon_color"] = rb(hex())
     for (i in 1..6) m["paint_color$i"] = hex()
     m["glow_style"] = pick("neon", "paint", "ghost", "flip", "pixel")
-    m["glow_color"] = hex()
+    m["glow_color"] = rb(hex())
     m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy")
-    m["trail_color"] = hex()
+    m["trail_color"] = rb(hex())
     m["swipe_trail"] = true
     val fonts = listOf("system") + KeyFonts.list(assets)
     m["key_font"] = fonts[r.nextInt(fonts.size)]
-    m["label_weight"] = pick(400, 500, 600, 700, 800)
-    m["digit_weight"] = pick(400, 500, 600, 700, 800)
+    m["label_weight"] = pick(300, 400, 500, 600, 700, 800, 900)
+    m["digit_weight"] = pick(300, 400, 500, 600, 700, 800, 900)
     m["trail_width_dp"] = int(3, 8)
     m["trail_length_percent"] = int(60, 160)
     // Vzhled stopy: klasicka a zdvih drzi trail_lift, ostatni trail_extra.
@@ -82,7 +82,13 @@ internal fun AppearanceActivity.randomStyle() {
     m["key_radius_dp"] = int(2, 20)
     m["key_text_percent"] = int(85, 140)
     m["hint_percent"] = int(80, 140)
-    // Ostatni rozlozeni (mezery, cislicova rada, oddelovac) se nenahodi: zustava podle uzivatele.
+    m["key_gap_dp"] = int(2, 8)
+    m["row_gap_dp"] = int(2, 12)
+    // Polohy znaku, napoved, radku a tlacitek i cislicova rada zustavaji podle uzivatele.
+    items.add { m["number_divider"] = r.nextBoolean() }
+    items.add { m["tap_key_color"] = rb(hex()) }
+    items.add { m["digit_outline_color"] = hex() }
+    items.add { m["digit_outline_color"] = hex(); m["digit_outline_color2"] = rb(hex()) }
     items.add { m["key_shadow"] = r.nextBoolean() }
     items.add { m["special_outline"] = r.nextBoolean() }
     items.add { m["paint_more"] = r.nextBoolean() }

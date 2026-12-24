@@ -375,7 +375,7 @@
     <string name="paint_color5">Color 5</string>
     <string name="paint_color6">Color 6</string>
     <string name="style_random">Random style</string>
-    <string name="style_random_confirm">A random style overwrites all colors, effects and the font of this look. Your layout stays. Continue\?</string>
+    <string name="style_random_confirm">A random style overwrites the colors, key sizes and gaps, font, outlines and effects of this look. The positions of characters and rows stay. Continue\?</string>
     <string name="style_random_do">Shuffle</string>
     <string name="paint_color2">Color 2</string>
     <string name="paint_color3">Color 3</string>
