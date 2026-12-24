@@ -11,7 +11,7 @@ private const val COPY_PHONE = "+420 666 222 888"
 private const val COPY_MAIL = "tomovnice@klavesnice.cz"
 private const val COPY_WEB = "www.totujestenebylo.cz"
 
-internal fun TypingActivity.showTypingHelp() {
+internal fun SwipeActivity.showTypingHelp() {
     val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
     val calcText = getString(R.string.typing_help_calc_text) + " "
     val view = DemoStageView(
@@ -48,7 +48,7 @@ internal fun TypingActivity.showTypingHelp() {
 }
 
 /** Jedno pocitani: bod napise vyraz po klavesach a v liste ukaze vysledek (pocita skutecne jadro klavesnice). */
-private fun TypingActivity.typeExpression(s: DemoStageView, startAt: Long, base: String, expr: String): Long {
+private fun SwipeActivity.typeExpression(s: DemoStageView, startAt: Long, base: String, expr: String): Long {
     for (i in expr.indices) {
         val t = startAt + i * LETTER_MS
         s.at(t) { s.posOf(s.keyFor(expr[i]))?.let { s.moveDot(it, t, LETTER_MS * 6 / 10) } }
@@ -64,7 +64,7 @@ private fun TypingActivity.typeExpression(s: DemoStageView, startAt: Long, base:
 }
 
 /** Klepnuti na vysledek v liste: vlozi se za priklad. */
-private fun TypingActivity.pickResult(s: DemoStageView, pickAt: Long) {
+private fun SwipeActivity.pickResult(s: DemoStageView, pickAt: Long) {
     s.at(pickAt - 1300L) {
         s.caption.text = getString(R.string.typing_help_calc_pick)
         s.moveDot(s.barPos(3), pickAt - 1300L, 1100L)
@@ -78,7 +78,7 @@ private fun TypingActivity.pickResult(s: DemoStageView, pickAt: Long) {
 }
 
 /** I.: nasobeni 66,6x10 a pod nim procenta 33%650; po kazdem se klepne na vysledek. */
-private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
+private fun SwipeActivity.buildCalc(s: DemoStageView, start: String) {
     val percentText = "\n" + getString(R.string.typing_help_percent_text) + " "
     s.at(0L) {
         s.caption.text = getString(R.string.typing_help_calc_write)
@@ -105,7 +105,7 @@ private fun TypingActivity.buildCalc(s: DemoStageView, start: String) {
  * II.: klepne se za text, drzenym mezernikem doleva se oznaci a tlacitkem schranky zkopiruje; lista pak nabidne rychlou
  * akci (telefon do kontaktu, e-mail napsat, odkaz sdilet), ktera zablika.
  */
-private fun TypingActivity.buildCopy(s: DemoStageView) {
+private fun SwipeActivity.buildCopy(s: DemoStageView) {
     val space = { s.keyOfKind(KIND_SPACE) }
     val d = resources.displayMetrics.density
     val items = listOf(COPY_PHONE to R.string.typing_help_copy_phone, COPY_MAIL to R.string.typing_help_copy_mail, COPY_WEB to R.string.typing_help_copy_web)
@@ -169,7 +169,7 @@ private fun TypingActivity.buildCopy(s: DemoStageView) {
 }
 
 /** III.: pise se slovo, zadny ze tri navrhu nesedi, podrzenim jednoho se ukazou dalsi dva a vybere se z nich. */
-private fun TypingActivity.buildBar(s: DemoStageView) {
+private fun SwipeActivity.buildBar(s: DemoStageView) {
     val prefix = getString(R.string.typing_help_bar_prefix) + " "
     val wrong = getString(R.string.typing_help_bar_partial)
     val right = getString(R.string.typing_help_bar_fallback1)
@@ -232,7 +232,7 @@ private fun TypingActivity.buildBar(s: DemoStageView) {
 }
 
 /** IV.: text se dvojitym klepnutim a tahem uchytu oznaci a smaze; Shift drzeny jednim prstem + Smazat druhym ho vrati. */
-private fun TypingActivity.buildUndo(s: DemoStageView) {
+private fun SwipeActivity.buildUndo(s: DemoStageView) {
     val text = getString(R.string.typing_help_undo_text)
     val shift = { s.keyOfKind(KIND_SHIFT) }
     val del = { s.keyOfKind(KIND_BACKSPACE) }
@@ -307,7 +307,7 @@ private fun TypingActivity.buildUndo(s: DemoStageView) {
 }
 
 /** V.: oznacit a zkopirovat, novy radek, a zkopirovany text dvakrat pretahnout prstem z ikony schranky na misto. */
-private fun TypingActivity.buildPaste(s: DemoStageView) {
+private fun SwipeActivity.buildPaste(s: DemoStageView) {
     val value = getString(R.string.typing_help_paste_text)
     val space = { s.keyOfKind(KIND_SPACE) }
     val enter = { s.keyOfKind(KIND_ENTER) }
@@ -377,7 +377,7 @@ private fun TypingActivity.buildPaste(s: DemoStageView) {
 }
 
 /** VI.: dvojklep na makra zapne ghost mode, chvili se pise a zkopirovane slovo se nikam neulozi. */
-private fun TypingActivity.buildGhost(s: DemoStageView) {
+private fun SwipeActivity.buildGhost(s: DemoStageView) {
     val text = getString(R.string.typing_help_ghost_text)
     val space = { s.keyOfKind(KIND_SPACE) }
     val macro = { s.keyOfKind(KIND_MACRO) }

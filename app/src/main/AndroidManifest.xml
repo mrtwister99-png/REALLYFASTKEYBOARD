@@ -82,15 +82,22 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".TypingActivity"
+            android:name=".ToolsActivity"
             android:exported="false"
-            android:label="@string/typing_open"
+            android:label="@string/hub_tools"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".PrivacyActivity"
+            android:exported="false"
+            android:label="@string/hub_privacy"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".SwipeActivity"
             android:exported="false"
-            android:label="@string/swipe_open" />
+            android:label="@string/hub_typing"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".VoiceActivity"

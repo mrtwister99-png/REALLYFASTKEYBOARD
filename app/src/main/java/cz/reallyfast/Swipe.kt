@@ -12,38 +12,84 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import java.util.Locale
 import kotlin.math.abs
 
-/** Kategorie Swipe: psani tahem, gesta a natahovaci mazani (kde je plna rychlost). */
-class SwipeActivity : SettingsScreen() {
+/** Rozcestnik Psani a gesta: klepani, swipe, gesta a jazyk s rozlozenim. */
+class SwipeActivity : HubScreen() {
+    override val titleRes = R.string.hub_typing
+    override val descRes = R.string.hub_typing_desc
+    override val tabs = listOf(R.string.tab_tap, R.string.tab_swipe, R.string.tab_gestures, R.string.tab_language)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this)
-        scroll.fitsSystemWindows = true
-        val container = contentColumn()
-        // Dole misto pro kulate "?", aby neprekryvalo posledni tlacitko.
-        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
-        scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        setContentView(scroll)
-        title(container, getString(R.string.swipe_open))
+    override fun helpFor(tab: Int): (() -> Unit)? = when (tab) {
+        0 -> ({ showTypingHelp() })
+        1, 2 -> ({ showSwipeHelp() })
+        else -> null
+    }
 
-        // Psani tahem
+    override fun buildTab(tab: Int, box: LinearLayout) {
+        when (tab) {
+            0 -> buildTapTab(box)
+            1 -> buildSwipeTab(box)
+            2 -> buildGestureTab(box)
+            else -> buildLanguageTab(box)
+        }
+    }
+
+    private fun buildTapTab(container: LinearLayout) {
+        var box = section(container, getString(R.string.sec_fixes))
+        switchRow(box, R.string.autocorrect, "autocorrect")
+        switchRow(box, R.string.auto_replace, "auto_replace", hintRes = R.string.auto_replace_hint)
+        switchRow(box, R.string.auto_diacritics, "auto_diacritics", hintRes = R.string.auto_diacritics_hint)
+        switchRow(box, R.string.predictions, "predictions")
+        switchRow(box, R.string.show_suggestions, "show_suggestions")
+        box = section(container, getString(R.string.sec_typing_auto))
+        switchRow(box, R.string.auto_capitalize, "auto_capitalize")
+        switchRow(box, R.string.double_space_to_period, "double_space_to_period")
+        switchRow(box, R.string.learn_from_typing, "learn_from_typing")
+        advanced(container) { adv ->
+            switchRow(adv, R.string.tap_adapt, "tap_adapt", hintRes = R.string.tap_adapt_hint)
+            sliderRow(adv, R.string.long_press_delay, "long_press_delay_ms", 150, 500, 1) { getString(R.string.unit_ms, it) }
+            buttonRow(adv, getString(R.string.tap_adapt_reset), danger) {
+                confirmDanger(getString(R.string.tap_adapt_reset_confirm), getString(R.string.swipe_adapt_reset_do)) {
+                    RustBridge.resetTapAdapt()
+                    notice(R.string.tap_adapt_reset_done)
+                }
+            }
+        }
+    }
+
+    private fun buildSwipeTab(container: LinearLayout) {
         var box = section(container, getString(R.string.sec_swipe))
         switchRow(box, R.string.swipe_enabled, "swipe_enabled")
         sliderRow(box, R.string.swipe_sensitivity, "swipe_sensitivity", 50, 150, 100) { String.format(Locale.getDefault(), "%.2f", it / 100f) }
-        switchRow(box, R.string.swipe_adapt, "swipe_adapt")
-        // Ladeni: zaznam tahu; export, import a smazani jsou hned pod zapomenutim prizpusobeni.
-        switchRow(box, R.string.swipe_log, "swipe_log", R.string.swipe_log_hint, 10000)
-        buttonRow(box, getString(R.string.swipe_adapt_reset), danger) {
-            confirmDanger(getString(R.string.swipe_adapt_reset_confirm), getString(R.string.swipe_adapt_reset_do)) {
-                RustBridge.resetCalibration()
-                notice(R.string.swipe_adapt_reset_done)
+        // Pocet slov napsanych tahem.
+        box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(16f) }
+        val count = label(SwipeStats.count(this).toString(), 34f)
+        count.gravity = Gravity.CENTER
+        count.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        count.setPadding(0, dp(10f), 0, 0)
+        box.addView(count, rowParams())
+        val caption = label(getString(R.string.swipe_count_label), 13f, dim)
+        caption.gravity = Gravity.CENTER
+        caption.setPadding(0, 0, 0, dp(12f))
+        box.addView(caption, rowParams())
+        advanced(container) { adv ->
+            switchRow(adv, R.string.swipe_adapt, "swipe_adapt")
+            // Ladeni: zaznam tahu; export, import a smazani jsou hned pod zapomenutim prizpusobeni.
+            switchRow(adv, R.string.swipe_log, "swipe_log", R.string.swipe_log_hint, 10000)
+            buttonRow(adv, getString(R.string.swipe_adapt_reset), danger) {
+                confirmDanger(getString(R.string.swipe_adapt_reset_confirm), getString(R.string.swipe_adapt_reset_do)) {
+                    RustBridge.resetCalibration()
+                    notice(R.string.swipe_adapt_reset_done)
+                }
             }
+            logButtons(adv)
         }
+    }
+
+    private fun logButtons(box: LinearLayout) {
         swipeLogButton = buttonRow(box, getString(R.string.swipe_log_export, RustBridge.swipeLogCount()), accent) {
             val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
             i.addCategory(Intent.CATEGORY_OPENABLE)
@@ -64,19 +110,15 @@ class SwipeActivity : SettingsScreen() {
                 notice(R.string.swipe_log_cleared)
             }
         }
+    }
 
-        // Gesta
-        box = section(container, getString(R.string.sec_gestures))
+    private fun buildGestureTab(container: LinearLayout) {
+        var box = section(container, getString(R.string.sec_gestures))
         switchRow(box, R.string.gesture_delete_word, "gesture_delete_word")
         switchRow(box, R.string.gesture_space_cursor, "gesture_space_cursor")
         switchRow(box, R.string.gesture_swipe_up_caps, "gesture_swipe_up_caps")
         switchRow(box, R.string.gesture_swipe_down_hide, "gesture_swipe_down_hide")
         switchRow(box, R.string.gesture_pinch_resize, "gesture_pinch_resize")
-
-        box = section(container, getString(R.string.sec_fan))
-        hintText(box, getString(R.string.fan_hint))
-        fanRow(box, R.string.fan_left, "fan_left")
-        fanRow(box, R.string.fan_right, "fan_right")
 
         box = section(container, getString(R.string.erase_axis_title))
         hintText(box, getString(R.string.erase_axis_hint))
@@ -106,7 +148,26 @@ class SwipeActivity : SettingsScreen() {
             load()
         }
         load()
-        addHelpButton(getString(R.string.swipe_help_title)) { showSwipeHelp() }
+
+        box = section(container, getString(R.string.sec_fan))
+        hintText(box, getString(R.string.fan_hint))
+        fanRow(box, R.string.fan_left, "fan_left")
+        fanRow(box, R.string.fan_right, "fan_right")
+    }
+
+    private fun buildLanguageTab(container: LinearLayout) {
+        var box = section(container, getString(R.string.language))
+        choiceRow(box, R.string.language, "language", listOf("cs", "en", "cs+en"), listOf(getString(R.string.lang_cs), getString(R.string.lang_en), getString(R.string.lang_both)))
+        uiLanguageRow(box)
+        box = section(container, getString(R.string.layout))
+        choiceRow(box, R.string.layout, "layout", listOf("qwertz", "qwerty"), listOf("QWERTZ", "QWERTY"))
+        switchRow(box, R.string.show_number_row, "show_number_row")
+        switchRow(box, R.string.number_divider, "number_divider", hintRes = R.string.number_divider_hint, dependsOn = "show_number_row")
+        choiceRow(box, R.string.macro_key_label, "macro_key", listOf("left", "right"), listOf(getString(R.string.key_place_left), getString(R.string.key_place_right)))
+        hintText(box, getString(R.string.bottom_row_hint))
+        buttonRow(box, getString(R.string.keys_open), accent) {
+            startActivity(Intent(this, AppearanceActivity::class.java).putExtra(EXTRA_TAB, AppearanceActivity.CAT_KEYS))
+        }
     }
 
     private var swipeLogButton: TextView? = null

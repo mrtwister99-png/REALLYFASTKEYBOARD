@@ -3,8 +3,6 @@ package cz.reallyfast
 import android.animation.ValueAnimator
 import android.graphics.Rect
 import android.graphics.Typeface
-import android.graphics.PorterDuff
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -22,11 +20,10 @@ import android.widget.TextView
 import kotlin.math.max
 
 /**
- * Vzhled a rozlozeni. Nahore je pevna hlavicka: Zpet, Test, Ulozit a posuvnik se styly 1-5. Pod ni
- * jezdi seznam kategorii; po rozbaleni kategorie vyjede dole zivy nahled klavesnice ve skutecne velikosti.
- * Kazda kategorie ma az tri urovne (I, II, III); klepnuti na radek nastaveni ukaze napovedu a na nahledu
- * zablikne v barve akcentu to, co se meni (ostatni klavesy se ztlumi). Klepnuti na klavesu v nahledu
- * v kategorii 5 otevre nad ni bublinu s editorem znaku. Posledni kategorie (IV) je zamcena.
+ * Vzhled studio. Nahore pevna hlavicka (Zpet, nahodny styl, sdileni, obnova, Ulozit a profily 1-5), pod ni
+ * zalozky (Styly, Tvar, Barvy, Efekty, Klavesy, Waiting) a dole porad zivy nahled klavesnice ve skutecne velikosti.
+ * Klepnuti na radek nastaveni ukaze napovedu a na nahledu zablikne v barve akcentu to, co se meni (ostatni klavesy
+ * se ztlumi). Klepnuti na klavesu v nahledu v zalozce Klavesy otevre nad ni bublinu s editorem znaku.
  * Tlacitko TEST zapne zkusebni rezim nahledu: klavesy reaguji jako na pravde (klepnuti i swipe)
  * a napsany text se ukazuje v radku nad nahledem; nic se nikam nezapisuje ani neuci.
  * "Nastavit" u male napovedy zapne nad klavesnici ovladac polohy napovedy; stejny ovladac nastavuje
@@ -34,18 +31,12 @@ import kotlin.math.max
  */
 class AppearanceActivity : SettingsScreen() {
 
-    /** Radky s vyberem stopy a animace slova (pro otevreni primo z novinek). */
-    internal var traceKindRow: View? = null
-    internal var wordKindRow: View? = null
-
-    /** Jedna kategorie: nazev, zamcena?, builder pro kazdou uroven a popisky tlacitek urovni. */
+    /** Jedna zalozka (u efektu dve): nazev, zamcena?, a builder obsahu. */
     private class CatDef(
         val titleRes: Int,
         val levels: List<(LinearLayout) -> Unit>,
-        val labels: List<String>,
-        val showBar: Boolean,
         var locked: Boolean = false,
-        /** Casti kategorie (vybrana je vzdy jedna); `levels` pak jdou po castech: vsechny urovne prvni, pak druhe... */
+        /** Casti obsahu (vybrana je vzdy jedna); `levels` pak jdou po castech. */
         val parts: List<Int> = emptyList(),
     )
 
@@ -100,18 +91,16 @@ class AppearanceActivity : SettingsScreen() {
     private lateinit var tabScroll: ScrollView
     internal var extraOpen = false
     internal var expandedCat = -1
-    /** Blok Rychle nastaveni: dotyk jeho radku ukaze nahled i bez otevrene kategorie. */
-    private var quickBox: View? = null
-    private var quickPreview = true
     private val catDefs = ArrayList<CatDef>()
-    private val catCards = ArrayList<LinearLayout>()
     private val catBodies = ArrayList<LinearLayout>()
-    private val catArrows = ArrayList<ChevronView>()
     private val catLevelBoxes = ArrayList<ArrayList<LinearLayout>>()
-    private val catLevelBtns = ArrayList<ArrayList<TextView>>()
-    private val catLevel = IntArray(8)
     private val catPart = IntArray(8)
     private val catPartBtns = ArrayList<ArrayList<TextView>>()
+    /** Zalozky nahore; `tabCats[i]` je obsah, ktery zalozka otevre. */
+    private val tabPills = ArrayList<TextView>()
+    private val tabCats = intArrayOf(CAT_STYLES, CAT_SHAPE, CAT_COLORS, CAT_TAP, CAT_KEYS, CAT_WAITING)
+    private val fxPills = ArrayList<TextView>()
+    private lateinit var fxRow: LinearLayout
     private var swipeSample: RowSampleView? = null
     internal val pills = ArrayList<TextView>()
     internal var shownMode = MODE_LETTERS
@@ -187,6 +176,7 @@ class AppearanceActivity : SettingsScreen() {
 
         // Pevna hlavicka: Zpet vlevo, Test a Ulozit vpravo, pod nimi posuvnik se styly.
         root.addView(buildHeader(), rowParams())
+        root.addView(buildTabs(), rowParams())
 
         // Obsah jezdi pod hlavickou. Obal ScrollView orezava, aby obsah nikdy nepreleznul hlavicku
         // (root neorezava kvuli slovu "Slovo", ktere se kresli nad klavesnici).
@@ -346,12 +336,23 @@ class AppearanceActivity : SettingsScreen() {
 
         setContentView(root)
         build(container)
+        if (savedInstanceState == null) window.decorView.post { if (!isFinishing) runIntentAction() }
         // Z novinek: rovnou na vyber noveho efektu (jen pri prvnim vytvoreni obrazovky).
         val wanted = intent?.getStringExtra(EXTRA_EFFECT)
         if (savedInstanceState == null && wanted != null) window.decorView.post { if (!isFinishing) openEffect(wanted) }
         // Design z odkazu nebo QR od kamarada: nabidne se k potvrzeni (jen pri prvnim vytvoreni obrazovky).
         val incoming = intent?.getStringExtra(EXTRA_SHARE_CODE)
         if (savedInstanceState == null && incoming != null) window.decorView.post { if (!isFinishing) askIncomingDesign(incoming) }
+    }
+
+    /** Zadost z jine obrazovky: prepnout profil, sdilet, nebo nahodny styl. */
+    private fun runIntentAction() {
+        val slot = intent?.getIntExtra(EXTRA_SLOT, -1) ?: -1
+        if (slot in 0 until STYLE_SLOTS && slot != chosenSlot) pickSlot(slot)
+        when (intent?.getStringExtra(EXTRA_ACTION)) {
+            ACTION_SHARE -> shareDesign()
+            ACTION_RANDOM -> randomBtn.performClick()
+        }
     }
 
     /** Odchod z obrazovky: nahled nejdriv plynule zajede dolu a az potom se obrazovka zavre. */
@@ -377,7 +378,8 @@ class AppearanceActivity : SettingsScreen() {
             if (Lantern.smoke(this)) {
                 extraOpen = true
                 catDefs.lastOrNull()?.locked = false
-                confirmDialog(getString(R.string.downgrade_done), getString(R.string.notice_ok), null, false, 0xFF22C55E.toInt()) { expandCat(6) }
+                paintTabs()
+                confirmDialog(getString(R.string.downgrade_done), getString(R.string.notice_ok), null, false, 0xFF22C55E.toInt()) { expandCat(CAT_WAITING) }
             }
         }
         Lantern.onLit = notice
@@ -476,33 +478,18 @@ class AppearanceActivity : SettingsScreen() {
 
     public override fun onSettingTouched(key: String, anchor: View) {
         showTip(key, anchor)
-        // Rychle nastaveni lezi mimo kategorie: nahled se musi nejdriv vysunout, blikne se az potom.
-        val opening = expandedCat < 0 && !quickPreview && inQuick(anchor)
-        if (opening) {
-            quickPreview = true
-            applyImeLayout()
-        }
         if (spotDone == key) {
             spotDone = ""
         } else if (demoKind(key) == DEMO_NONE && key !in NO_SPOT) {
-            if (opening) preview.postDelayed({ spotFor(key) }, QUICK_OPEN_MS) else spotFor(key)
+            spotFor(key)
         }
-    }
-
-    private fun inQuick(v: View): Boolean {
-        var p: Any? = v
-        while (p is View) {
-            if (p === quickBox) return true
-            p = p.parent
-        }
-        return false
     }
 
     /** Skutecna klavesnice otevrena = nahled schovany; jinak je nahled videt, kdyz je rozbalena kategorie, pri testu a pri uprave klavesy. */
     internal fun applyImeLayout() {
         if (leaving) return
         val editing = editor != null
-        val want = (testMode || expandedCat >= 0 || quickPreview || editing) && !(imeVisible && !editing)
+        val want = !(imeVisible && !editing)
         preview.visibility = if (imeVisible && editing) View.GONE else View.VISIBLE
         slidePreview(want)
     }
@@ -647,39 +634,79 @@ class AppearanceActivity : SettingsScreen() {
 
     // ------------------------------------------------------------------ obsah
 
+    private fun buildTabs(): View {
+        val column = LinearLayout(this)
+        column.orientation = LinearLayout.VERTICAL
+        val bar = LinearLayout(this)
+        bar.setPadding(dp(12f), dp(2f), dp(12f), dp(4f))
+        val names = intArrayOf(R.string.tab_styles, R.string.tab_shape, R.string.tab_colors, R.string.tab_effects, R.string.tab_keys, R.string.cat_waiting)
+        for ((i, res) in names.withIndex()) {
+            val p = tabPill(getString(res))
+            if (res == R.string.cat_waiting) waitingTitle = p
+            p.setOnClickListener {
+                val cat = tabCats[i]
+                if (catDefs[cat].locked) notice(R.string.tab_locked) else expandCat(cat)
+            }
+            tabPills.add(p)
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40f))
+            lp.leftMargin = dp(4f)
+            lp.rightMargin = dp(4f)
+            bar.addView(p, lp)
+        }
+        val scroll = android.widget.HorizontalScrollView(this)
+        scroll.isHorizontalScrollBarEnabled = false
+        scroll.addView(bar)
+        column.addView(scroll, rowParams())
+        // Efekty maji dve casti: po klepnuti a pri tahu.
+        val row = LinearLayout(this)
+        row.setPadding(dp(16f), dp(2f), dp(16f), dp(4f))
+        for ((i, res) in intArrayOf(R.string.cat_tap_anim, R.string.fx_sub_swipe).withIndex()) {
+            val p = tabPill(getString(res))
+            p.setOnClickListener { expandCat(if (i == 0) CAT_TAP else CAT_SWIPE) }
+            fxPills.add(p)
+            val lp = LinearLayout.LayoutParams(0, dp(36f), 1f)
+            if (i > 0) lp.leftMargin = dp(8f)
+            row.addView(p, lp)
+        }
+        row.visibility = View.GONE
+        fxRow = row
+        column.addView(row, rowParams())
+        return column
+    }
+
+    private fun paintTabs() {
+        for ((i, p) in tabPills.withIndex()) {
+            val on = tabCats[i] == expandedCat || (tabCats[i] == CAT_TAP && expandedCat == CAT_SWIPE)
+            paintTabPill(p, on)
+            p.alpha = if (catDefs.getOrNull(tabCats[i])?.locked == true) 0.45f else 1f
+        }
+        fxRow.visibility = if (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE) View.VISIBLE else View.GONE
+        for ((i, p) in fxPills.withIndex()) paintTabPill(p, expandedCat == if (i == 0) CAT_TAP else CAT_SWIPE)
+    }
+
     private fun build(container: LinearLayout) {
-        // Kategorie 0.-5. + Waiting (IV) jako posledni zamcena. Kazda ma az tri urovne I, II, III.
+        container.setPadding(dp(16f), dp(4f), dp(16f), dp(20f))
         extraOpen = Lantern.lit(this)
-        val roman = listOf("I", "II", "III")
-        catDefs.add(CatDef(R.string.cat_fast, listOf { buildFastLevel(it) }, roman, showBar = false))
-        catDefs.add(CatDef(R.string.cat_layout, listOf({ buildLayoutDims(it) }, { buildLayoutPos(it) }, { buildLayoutBottom(it) }), roman, showBar = true)) 
-        catDefs.add(CatDef(R.string.cat_colors, listOf({ buildColors1(it) }, { buildColors2(it) }, { buildColors3(it) }), roman, showBar = true))
-        catDefs.add(CatDef(R.string.cat_tap_anim, listOf({ buildTap1(it) }, { buildTap2(it) }, { buildTap3(it) }), roman, showBar = true))     
+        catDefs.add(CatDef(R.string.tab_styles, listOf { buildStyles(it) }))
+        catDefs.add(CatDef(R.string.tab_shape, listOf { buildShape(it) }))
+        catDefs.add(CatDef(R.string.tab_colors, listOf { buildColorStates(it) }))
+        catDefs.add(CatDef(R.string.cat_tap_anim, listOf { buildTapFx(it) }))
         catDefs.add(CatDef(
             R.string.cat_swipe,
-            listOf(
-                { buildTail1(it) }, { buildTail2(it) }, { buildTail3(it) },
-                { buildTrace1(it) }, { buildTrace2(it) }, { buildTrace3(it) },
-                { buildWord1(it) }, { buildWord2(it) }, { buildWord3(it) },
-            ),
-            roman, showBar = true, parts = listOf(R.string.swipe_part_tail, R.string.swipe_part_trace, R.string.swipe_part_word),
+            listOf({ buildTail(it) }, { buildTrace(it) }, { buildWord(it) }),
+            parts = listOf(R.string.swipe_part_tail, R.string.swipe_part_trace, R.string.swipe_part_word),
         ))
-        catDefs.add(CatDef(R.string.cat_keys, listOf { buildCatKeys(it) }, roman, showBar = false))
-        catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }, listOf("IV"), showBar = true, locked = !extraOpen))
-        // Uplne nahore samostatne automaticke ukladani, pod nim Rychle nastaveni a az pak kategorie.
-        switchRow(cardBox(container), R.string.autosave_style, "autosave_style", hintRes = R.string.autosave_style_hint)
-        val quick = section(container, getString(R.string.sec_quick_setup), upper = false)
-        quickBox = quick
-        presetRow(quick)
-        sliderRow(quick, R.string.key_height, "key_height_dp", 40, 72, 1) { getString(R.string.unit_dp, it) }
-        switchRow(quick, R.string.show_number_row, "show_number_row")
-        sliderRow(quick, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
-        colorRow(quick, R.string.custom_key, "custom_key", allowAuto = true)
-        colorRow(quick, R.string.custom_background, "custom_background")
-        colorRow(quick, R.string.accent_color, "accent_color")
-        for ((i, d) in catDefs.withIndex()) buildCategory(container, i, d)
-        for (i in catDefs.indices) paintCatCard(i)
+        catDefs.add(CatDef(R.string.tab_keys, listOf { buildCatKeys(it) }))
+        catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }, locked = !extraOpen))
+        for (d in catDefs) buildCategory(container, d)
         updateActions()
+        val wanted = intent?.getIntExtra(EXTRA_TAB, CAT_STYLES) ?: CAT_STYLES
+        expandCat(if (wanted in catDefs.indices && !catDefs[wanted].locked) wanted else CAT_STYLES)
+        val part = intent?.getIntExtra(EXTRA_PART, 0) ?: 0
+        if (part > 0 && part < catDefs[expandedCat].parts.size) {
+            catPart[expandedCat] = part
+            showLevel(expandedCat)
+        }
         applyPickMode()
         paintPills()
         applyTestButton()
@@ -687,39 +714,21 @@ class AppearanceActivity : SettingsScreen() {
         autoTestIfNeeded()
     }
 
-    /** Jedna kategorie: hlavicka, tlacitka urovni I / II / III a pod nimi obsah vybrane urovne (sklada se az pri prvnim zobrazeni). */
-    private fun buildCategory(container: LinearLayout, index: Int, def: CatDef) {
-        val card = cardBox(container)
-        (card.layoutParams as LinearLayout.LayoutParams).topMargin = dp(12f)
-        val head = LinearLayout(this)
-        head.gravity = Gravity.CENTER_VERTICAL
-        head.minimumHeight = dp(56f)
-        head.setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
-        val titleView = label(getString(def.titleRes), 16f)
-        if (def.titleRes == R.string.cat_waiting) waitingTitle = titleView
-        // Ikona kategorie (bila carova, barvi se jako text); bez ikony zustane volne misto, at nazvy stoji pod sebou.
-        val icon = ImageView(this)
-        val picture = categoryIcon(def.titleRes)
-        if (picture != 0) icon.setImageResource(picture)
-        icon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
-        head.addView(icon, LinearLayout.LayoutParams(dp(38f), dp(38f)).also { it.rightMargin = dp(8f) })
-        head.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val arrow = ChevronView(this, true, dim)
-        head.addView(arrow, LinearLayout.LayoutParams(dp(28f), dp(28f)))
-        card.addView(head, rowParams())
+    /** Obsah jedne zalozky (sklada se az pri prvnim zobrazeni). */
+    private fun buildCategory(container: LinearLayout, def: CatDef) {
+        val index = catBodies.size
         val body = LinearLayout(this)
         body.orientation = LinearLayout.VERTICAL
         body.visibility = View.GONE
-        val btns = ArrayList<TextView>()
         val partBtns = ArrayList<TextView>()
         if (def.parts.isNotEmpty()) {
             val row = LinearLayout(this)
-            row.setPadding(dp(16f), dp(2f), dp(16f), dp(8f))
+            row.setPadding(0, dp(2f), 0, dp(8f))
             for ((p, res) in def.parts.withIndex()) {
                 val b = label(getString(res), 14f)
                 b.gravity = Gravity.CENTER
                 b.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
-                b.setOnClickListener { catPart[index] = p; showLevel(index, 0) }
+                b.setOnClickListener { catPart[index] = p; showLevel(index) }
                 partBtns.add(b)
                 val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                 if (p > 0) lp.leftMargin = dp(6f)
@@ -733,157 +742,58 @@ class AppearanceActivity : SettingsScreen() {
             slp.setMargins(dp(4f), 0, dp(4f), dp(8f))
             body.addView(sample, slp)
         }
-        if (def.showBar) {
-            val bar = LinearLayout(this)
-            bar.gravity = Gravity.CENTER_VERTICAL
-            bar.setPadding(0, dp(2f), 0, dp(10f))
-            for (j in 0 until minOf(def.levels.size, def.labels.size)) {
-                val b = label(def.labels[j], 15f)
-                b.typeface = Typeface.DEFAULT_BOLD
-                b.gravity = Gravity.CENTER
-                b.minWidth = dp(54f)
-                b.setPadding(dp(14f), dp(9f), dp(14f), dp(9f))
-                b.setOnClickListener { showLevel(index, j) }
-                btns.add(b)
-                val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                lp.rightMargin = dp(8f)
-                bar.addView(b, lp)
-            }
-            body.addView(bar, rowParams())
-        }
         val boxes = ArrayList<LinearLayout>()
-repeat(def.levels.size) {
-    val lb = LinearLayout(this)
+        repeat(def.levels.size) {
+            val lb = LinearLayout(this)
             lb.orientation = LinearLayout.VERTICAL
             lb.visibility = View.GONE
             body.addView(lb, rowParams())
             boxes.add(lb)
         }
-        card.addView(body, rowParams())
-        catCards.add(card)
-        card.background = null
+        container.addView(body, rowParams())
         catBodies.add(body)
-        catArrows.add(arrow)
         catLevelBoxes.add(boxes)
-        catLevelBtns.add(btns)
         catPartBtns.add(partBtns)
-        head.setOnClickListener {
-            if (def.locked) { notice(R.string.tab_locked); return@setOnClickListener }
-            if (expandedCat == index) collapseCat(index) else expandCat(index)
-        }
     }
 
     /**
-     * Otevre Swipe na prislusne casti, nastavi dany efekt a ukaze okno s vyberem, ve kterem hned bezi ukazka.
+     * Otevre Efekty pri tahu na prislusne casti a nastavi dany efekt, ktery hned bezi v nahledu.
      */
     private fun openEffect(which: String) {
-        val index = catDefs.indexOfFirst { it.titleRes == R.string.cat_swipe }
-        if (index < 0) return
         val trace = which == EFFECT_DRAW
-        expandCat(index)
-        catPart[index] = if (trace) 1 else 2
-        showLevel(index, 0)
+        expandCat(CAT_SWIPE)
+        catPart[CAT_SWIPE] = if (trace) 1 else 2
+        showLevel(CAT_SWIPE)
         if (trace) updateAll("trail_extra" to "draw", "trail_lift" to false) else updateAll("swipe_glow" to true, "glow_style" to "pixel")
-        (if (trace) traceKindRow else wordKindRow)?.performClick()
     }
 
-    /** Zobrazi uroven `lv` kategorie `index` (obsah se postavi pri prvnim zobrazeni). */
-    private fun showLevel(index: Int, lv: Int) {
-        catLevel[index] = lv
+    /** Zobrazi obsah `index` (postavi se pri prvnim zobrazeni). */
+    private fun showLevel(index: Int) {
         val def = catDefs[index]
-        val shown = if (def.parts.isEmpty()) lv else catPart[index] * def.labels.size + lv
+        val shown = if (def.parts.isEmpty()) 0 else catPart[index]
         if (def.parts.isNotEmpty()) swipeSample?.part = ONLY_TAIL + catPart[index]
         for ((j, b) in catLevelBoxes[index].withIndex()) {
             b.visibility = if (j == shown) View.VISIBLE else View.GONE
             if (j == shown && b.childCount == 0) def.levels[j](b)
         }
-        paintCatCard(index)
         paintPills()
     }
 
-    /**
-     * Pozadi karty kategorie: zavrena = prechod zleva doprava mezi sedou a modrou (sude karty ze tmave sede do svetle modre,
-     * liche z tmave modre do svetle sede); otevrena kategorie s urovnemi (1.-4.) = prechod shora dolu podle urovne
-     * (I zelenosedou, II oranzovosedou, III cervenosedou) do barvy karty.
-     */
-    private fun categoryIcon(titleRes: Int): Int = when (titleRes) {
-        R.string.cat_fast -> R.drawable.ic_zakladni_nastaveni
-        R.string.cat_layout -> R.drawable.ic_velikost_pozice
-        R.string.cat_colors -> R.drawable.ic_barvy
-        R.string.cat_tap_anim -> R.drawable.ic_po_klepnuti
-        R.string.cat_swipe -> R.drawable.ic_nav_swipe
-        R.string.cat_keys -> R.drawable.ic_konfigurace_klavesnice
-        R.string.cat_waiting -> R.drawable.ic_waiting
-        else -> 0
-    }
-
-    private fun paintCatCard(index: Int) {
-        val open = expandedCat == index
-        val def = catDefs[index]
-        val g = if (open && def.showBar && def.titleRes != R.string.cat_waiting) {
-            val tone = when (catLevel[index]) { 0 -> 0xFF3A5A3C.toInt(); 1 -> 0xFF66503A.toInt(); else -> 0xFF633B3B.toInt() }
-            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(tone, card))
-        } else {
-            val cols = if (index % 2 == 0) intArrayOf(0xFF26262C.toInt(), 0xFF2E4A68.toInt()) else intArrayOf(0xFF1F3552.toInt(), 0xFF38383F.toInt())
-            GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, cols)
-        }
-        g.cornerRadius = dp(16f).toFloat()
-        catCards[index].background = g
-    }
-
     private fun expandCat(index: Int) {
-        for (i in catBodies.indices) { if (i != index) collapseCat(i) }
+        currentBubble?.hide(immediate = true)
+        for ((i, b) in catBodies.withIndex()) if (i != index) b.visibility = View.GONE
         expandedCat = index
         // Ukazky v Po klepnuti a Swipe maji bezet na klavesnici s pismeny, ne na cislech ci symbolech.
         if (index == CAT_TAP || index == CAT_SWIPE) ensureLettersForDemo()
-        animateArrow(index, true)
-        paintCatCard(index)
         catBodies[index].visibility = View.VISIBLE
-        // Vzdy se zacina prvni casti a prvni urovni.
         catPart[index] = 0
-        showLevel(index, 0)
+        showLevel(index)
+        paintTabs()
         // Konfigurace klaves: test zhasne, klepnuti na klavesu ji upravuje.
         if (index == CAT_KEYS && testMode) stopTest()
         autoTestIfNeeded()
         applyImeLayout()
-        tabScroll.post { tabScroll.smoothScrollTo(0, max(0, catCards[index].top - dp(8f))) }
-    }
-
-    /** Sipka otevrene kategorie: pomalu se otoci o 45 stupnu, pak se zvetsi na 150 % a zabarvi do akcentu. */
-    private fun animateArrow(index: Int, open: Boolean) {
-        val a = catArrows[index]
-        a.animate().cancel()
-        if (open) {
-            a.animate().rotation(45f).setDuration(700L).setInterpolator(DecelerateInterpolator()).withEndAction {
-                if (expandedCat == index) {
-                    a.outline = accent
-                    a.animate().scaleX(1.5f).scaleY(1.5f).setDuration(220L).start()
-                    // Sipka se zleva doprava vyplni zlutou a vyleti jiskry (stejne jako u radku na hlavni obrazovce).
-                    a.fillTo(true, ChevronView.YELLOW, true)
-                }
-            }.start()
-        } else {
-            // Nejdriv se otoci zpet o 45 stupnu, teprve potom se zmensi a zabarvi.
-            a.animate().rotation(0f).setDuration(450L).setInterpolator(DecelerateInterpolator()).withEndAction {
-                if (expandedCat != index) {
-                    a.outline = dim
-                    a.animate().scaleX(1f).scaleY(1f).setDuration(220L).start()
-                    a.fillTo(false, ChevronView.YELLOW, false)
-                }
-            }.start()
-        }
-    }
-
-    private fun collapseCat(index: Int) {
-        if (index !in catBodies.indices) return
-        catBodies[index].visibility = View.GONE
-        animateArrow(index, false)
-        if (expandedCat == index) {
-            expandedCat = -1
-            autoTestIfNeeded()
-        }
-        paintCatCard(index)
-        applyImeLayout()
+        tabScroll.scrollTo(0, 0)
     }
 
     // ------------------------------------------------------------------ zive ukazky a napoveda k radkum
@@ -899,9 +809,6 @@ repeat(def.levels.size) {
         }
         val order = listOf(MODE_LETTERS, MODE_SYMBOLS, MODE_SYMBOLS2)
         for ((i, p) in pills.withIndex()) paint(p, order[i] == shownMode)
-        for ((i, btns) in catLevelBtns.withIndex()) {
-            for ((j, b) in btns.withIndex()) paint(b, j == catLevel[i])
-        }
         for ((i, btns) in catPartBtns.withIndex()) {
             for ((j, b) in btns.withIndex()) paint(b, j == catPart[i])
         }
@@ -927,6 +834,13 @@ repeat(def.levels.size) {
     internal companion object {
         const val EXTRA_EFFECT = "show_effect"
         const val EXTRA_SHARE_CODE = "share_code"
+        /** Profil (0-4), na ktery se ma po otevreni prepnout. */
+        const val EXTRA_SLOT = "pick_slot"
+        const val EXTRA_ACTION = "action"
+        /** Cast obsahu (u efektu pri tahu: 0 ocas, 1 stopa, 2 uspesne slovo). */
+        const val EXTRA_PART = "part"
+        const val ACTION_SHARE = "share"
+        const val ACTION_RANDOM = "random"
         const val EFFECT_DRAW = "draw"
         const val EFFECT_PIXEL = "pixel"
         const val STYLE_SLOTS = 5
@@ -940,6 +854,10 @@ repeat(def.levels.size) {
         const val MAX_ALTS_EDIT = 3
         const val MAX_PUNCT_ALTS = 5
 
+        const val CAT_STYLES = 0
+        const val CAT_SHAPE = 1
+        const val CAT_COLORS = 2
+        const val CAT_WAITING = 6
         const val CAT_TAP = 3
         const val CAT_SWIPE = 4
         const val CAT_KEYS = 5
@@ -956,8 +874,6 @@ repeat(def.levels.size) {
         const val DEMO_FONT = 9
 
         /** Plynule meneny rozmer: pri tazeni posuvniku klavesy neblikaji (zmena je videt sama). */
-        /** Doba vysunuti nahledu, nez ma smysl v nem blikat. */
-        const val QUICK_OPEN_MS = 360L
         val NO_SPOT: Set<String> = setOf(
             "preset", "bar_height_dp",
         )

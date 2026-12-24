@@ -19,7 +19,6 @@ import android.view.Window
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -30,11 +29,11 @@ import kotlin.math.roundToInt
  * Hotovy styl: klepnutim se nacte cely pripraveny vzhled `slot` (viz `ready_look` v jadre); barvy tady slouzi
  * jen miniature a oznaceni.
  */
-private class Preset(val name: String, val bg: String, val key: String, val text: String, val accent: String, val slot: Int)
+internal class Preset(val name: String, val bg: String, val key: String, val text: String, val accent: String, val slot: Int)
 
 /** Miniatura klavesnice v barvach stylu. */
 @SuppressLint("ViewConstructor")
-private class PresetTile(context: Context, private val colors: Theme, private val filled: Boolean) : View(context) {
+internal class PresetTile(context: Context, private val colors: Theme, private val filled: Boolean) : View(context) {
     var selectedStyle = false
         set(value) {
             field = value
@@ -128,6 +127,33 @@ abstract class SettingsScreen : BaseScreen() {
         colorDialog?.dismiss()
         RustBridge.listeners.remove(listener)
         super.onDestroy()
+    }
+
+    /** Zapomene radky, ktere se maji obnovovat (pred postavenim noveho obsahu). */
+    internal fun resetRows() {
+        refreshers.clear()
+    }
+
+    /** Zaregistruje obnoveni vlastniho prvku po zmene nastaveni. */
+    internal fun onRefresh(paint: () -> Unit) {
+        paint()
+        refreshers.add(paint)
+    }
+
+    /** Pilulka zalozky (vzhled viz `paintTabPill`). */
+    internal fun tabPill(s: CharSequence): TextView {
+        val p = label(s, 14f)
+        p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        p.gravity = Gravity.CENTER
+        p.setPadding(dp(16f), 0, dp(16f), 0)
+        return p
+    }
+
+    internal fun paintTabPill(p: TextView, on: Boolean) {
+        val a = accent
+        p.background = if (on) selectedPill(a, dp(21f).toFloat()) else rounded(card, dp(21f).toFloat())
+        p.setTextColor(if (on) (if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()) else text)
+        p.isSelected = on
     }
 
     /** Zavolano pri kazde zmene nastaveni, pred obnovenim radku. */
@@ -751,12 +777,12 @@ abstract class SettingsScreen : BaseScreen() {
         if (original.isEmpty() || original == Theme.RAINBOW) update(key, original) else writeColor(key, original)
     }
 
-    /** Vodorovny pruh hotovych stylu s miniaturami. */
+    /** Hotove styly jako mrizka miniatur (tri vedle sebe). */
     internal fun presetRow(box: LinearLayout) {
         box.addView(label(getString(R.string.styles), 15f).also { it.setPadding(0, dp(12f), 0, dp(8f)) }, rowParams())
-        val scroll = HorizontalScrollView(this)
-        scroll.isHorizontalScrollBarEnabled = false
-        val row = LinearLayout(this)
+        val grid = LinearLayout(this)
+        grid.orientation = LinearLayout.VERTICAL
+        var row = LinearLayout(this)
         val tiles = ArrayList<PresetTile>()
         // Styl je vybrany, kdyz se skutecne barvy (z Theme) shoduji s jeho barvami.
         fun isCurrent(p: Preset): Boolean {
@@ -766,6 +792,10 @@ abstract class SettingsScreen : BaseScreen() {
                 t.text == Theme.parse(p.text, 0) && t.accent == Theme.parse(p.accent, 0)
         }
         for ((i, p) in PRESETS.withIndex()) {
+            if (i % 3 == 0) {
+                row = LinearLayout(this)
+                grid.addView(row, rowParams().also { it.bottomMargin = dp(10f) })
+            }
             val col = LinearLayout(this)
             col.orientation = LinearLayout.VERTICAL
             col.gravity = Gravity.CENTER_HORIZONTAL
@@ -774,7 +804,7 @@ abstract class SettingsScreen : BaseScreen() {
             val tile = PresetTile(this, colors, p.key.isNotEmpty())
             tile.contentDescription = p.name
             tiles.add(tile)
-            col.addView(tile, LinearLayout.LayoutParams(dp(92f), dp(62f)))
+            col.addView(tile, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64f)))
             col.addView(label(p.name, 12f, dim).also {
                 it.gravity = Gravity.CENTER
                 it.setPadding(0, dp(5f), 0, 0)
@@ -786,14 +816,13 @@ abstract class SettingsScreen : BaseScreen() {
                 Lantern.chose(this, p.name, before, RustBridge.settings.json)
                 onSettingTouched("preset", col)
             }
-            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            if (i > 0) lp.leftMargin = dp(10f)
+            val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            if (i % 3 > 0) lp.leftMargin = dp(10f)
             row.addView(col, lp)
         }
-        scroll.addView(row)
         val lp = rowParams()
         lp.bottomMargin = dp(8f)
-        box.addView(scroll, lp)
+        box.addView(grid, lp)
         val paint = { for ((i, t) in tiles.withIndex()) t.selectedStyle = isCurrent(PRESETS[i]) }
         paint()
         refreshers.add(paint)

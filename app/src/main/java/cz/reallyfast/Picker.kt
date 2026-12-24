@@ -8,7 +8,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-// Vyber vzhledu v samostatnem okne (efekt po klepnuti, ocas, stopa, animace slova): nahore ukazka na rade klaves,
+// Vyber vzhledu v samostatnem okne (ocas a stopa): nahore ukazka na rade klaves,
 // pod ni seznam; zbytek obrazovky ztmavne.
 
 /** Radek s nazvem vybrane volby; klepnuti otevre okno. `part` = co ukazka predvadi (SAMPLE_TAP nebo ONLY_*). */
@@ -89,12 +89,4 @@ private fun AppearanceActivity.showPicker(
     // Seznam se posune tak, aby u vybrane polozky byly videt i predchozi a nasledujici.
     val chosen = values.indexOf(current()).coerceAtLeast(0)
     scroll.post { scroll.scrollTo(0, items[chosen].top - scroll.height / 2 + items[chosen].height / 2) }
-}
-
-/** Vyber efektu po klepnuti ("none" = vypnuty). */
-internal fun AppearanceActivity.effectRow(box: LinearLayout) {
-    val (values, labels) = tapEffects()
-    pickerRow(box, R.string.tap_effect_label, values, labels, SAMPLE_TAP,
-        { val j = RustBridge.settings.json; if (j.optBoolean("key_glow")) j.optString("tap_effect") else "none" },
-        { v -> if (v == "none") update("key_glow", false) else updateAll("key_glow" to true, "tap_effect" to v) })
 }

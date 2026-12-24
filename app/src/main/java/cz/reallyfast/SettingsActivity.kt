@@ -61,6 +61,7 @@ class SettingsActivity : SettingsScreen() {
     private var logoSlide: ValueAnimator? = null
     private var splash: View? = null
     private var scrollView: ScrollView? = null
+    internal var paintProfiles: (() -> Unit)? = null
     private var newsDot: View? = null
     /** Uvitani: okno se strankami a ztmaveni s otaznikem novinek. */
     private var introDialog: android.app.AlertDialog? = null
@@ -196,16 +197,11 @@ class SettingsActivity : SettingsScreen() {
         addContentView(cover, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
-    private var swipeCount: TextView? = null
-
-    private fun showSwipeCount() {
-        swipeCount?.text = getString(R.string.swipe_count_badge, SwipeStats.count(this))
-    }
-
     override fun onResume() {
-        showSwipeCount()
         super.onResume()
         updateStatus()
+        // Profily se mohly zmenit na jine obrazovce.
+        paintProfiles?.invoke()
     }
 
     override fun onPause() {
@@ -414,32 +410,13 @@ class SettingsActivity : SettingsScreen() {
         statusBadge = badge
         statusView = st
 
-        // Podobrazovky nastaveni
-        box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(26f) }
-        galleryRow(box)
-        navRow(box, getString(R.string.appearance_open), R.drawable.ic_nav_vzhled, tint = true) { startActivity(Intent(this, AppearanceActivity::class.java)) }
-        // Vedle "Swipe" pocet slov napsanych tahem; klepnuti na cislo ho na chvili popise.
-        val count = label("", 15f, dim)
-        count.setPadding(dp(8f), dp(10f), dp(12f), dp(10f))
-        count.setOnClickListener {
-            val n = SwipeStats.count(this)
-            notice(resources.getQuantityString(R.plurals.swipe_count_total, n, n))
-        }
-        swipeCount = count
-        showSwipeCount()
-        navRow(box, getString(R.string.swipe_open), R.drawable.ic_nav_swipe, tint = true, badge = count) { startActivity(Intent(this, SwipeActivity::class.java)) }
-        navRow(box, getString(R.string.macros_open), R.drawable.maskot) { startActivity(Intent(this, MacrosActivity::class.java)) }
-        navRow(box, getString(R.string.dictionary_open), R.drawable.ic_nav_slovnik, tint = true) { startActivity(Intent(this, DictionaryActivity::class.java)) }
-        navRow(box, getString(R.string.voice_open), R.drawable.ic_nav_hlas, tint = true) { startActivity(Intent(this, VoiceActivity::class.java)) }
-        navRow(box, getString(R.string.typing_open), R.drawable.ic_nav_psani, tint = true) { startActivity(Intent(this, TypingActivity::class.java)) }
-        navRow(box, getString(R.string.backup_open), R.drawable.ic_nav_zaloha, tint = true) { startActivity(Intent(this, BackupActivity::class.java)) }
-        navRow(box, getString(R.string.sec_about), R.drawable.ic_nav_o_aplikaci, tint = true) { startActivity(Intent(this, AboutActivity::class.java)) }
+        buildHome(container)
 
         updateStatus()
     }
 
     /** Radek Galerie s obihajicim cervenomodrym obrysem (stejny pohyb jako u nahodneho stylu). */
-    private fun galleryRow(box: LinearLayout) {
+    internal fun galleryRow(box: LinearLayout) {
         val at = box.childCount
         navRow(box, getString(R.string.gallery_nav), R.drawable.ic_nav_galerie, tint = true) { openGallery() }
         val row = box.getChildAt(at)
