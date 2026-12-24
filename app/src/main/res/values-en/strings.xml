@@ -1006,7 +1006,7 @@
     <string name="learn_text_nothing">There were no words to learn in the text</string>
     <string name="hub_typing">Typing and gestures</string>
     <string name="hub_typing_desc">Tapping, swiping, gestures and language: how text gets written.</string>
-    <string name="hub_look">Look studio</string>
+    <string name="hub_look">Look</string>
     <string name="hub_look_desc">Styles, shape, colours by state and effects.</string>
     <string name="hub_tools">Tools</string>
     <string name="hub_tools_desc">Clipboard, dictionary, macros and dictation.</string>

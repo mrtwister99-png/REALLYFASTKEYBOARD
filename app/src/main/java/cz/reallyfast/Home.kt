@@ -215,7 +215,7 @@ private fun SettingsActivity.buildHubs(container: LinearLayout) {
     class Hub(val title: Int, val desc: Int, val icon: Int, val target: Class<*>, val tabs: List<Int>)
     val hubs = listOf(
         Hub(R.string.hub_typing, R.string.hub_typing_desc, R.drawable.ic_nav_psani, TYPING, listOf(R.string.tab_tap, R.string.tab_swipe, R.string.tab_gestures, R.string.tab_language)),
-        Hub(R.string.hub_look, R.string.hub_look_desc, R.drawable.ic_nav_vzhled, LOOK, listOf(R.string.tab_styles, R.string.tab_shape, R.string.tab_colors, R.string.tab_effects, R.string.tab_keys)),
+        Hub(R.string.hub_look, R.string.hub_look_desc, R.drawable.ic_nav_vzhled, LOOK, listOf(R.string.tab_styles, R.string.tab_shape, R.string.tab_colors, R.string.tab_effects, R.string.tab_keys, R.string.cat_waiting)),
         Hub(R.string.hub_tools, R.string.hub_tools_desc, R.drawable.ic_nav_slovnik, TOOLS, listOf(R.string.clipboard, R.string.sec_dictionary, R.string.macros, R.string.voice_open)),
         Hub(R.string.hub_privacy, R.string.hub_privacy_desc, R.drawable.ic_nav_zaloha, PRIVACY, listOf(R.string.tab_privacy, R.string.tab_backup, R.string.tab_sound, R.string.tab_app)),
     )

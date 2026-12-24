@@ -20,7 +20,7 @@ import android.widget.TextView
 import kotlin.math.max
 
 /**
- * Vzhled studio. Nahore pevna hlavicka (Zpet, nahodny styl, sdileni, obnova, Ulozit a profily 1-5), pod ni
+ * Vzhled. Nahore pevna hlavicka (Zpet, nahodny styl, sdileni, obnova, Ulozit a profily 1-5), pod ni
  * zalozky (Styly, Tvar, Barvy, Efekty, Klavesy, Waiting) a dole porad zivy nahled klavesnice ve skutecne velikosti.
  * Klepnuti na radek nastaveni ukaze napovedu a na nahledu zablikne v barve akcentu to, co se meni (ostatni klavesy
  * se ztlumi). Klepnuti na klavesu v nahledu v zalozce Klavesy otevre nad ni bublinu s editorem znaku.
@@ -637,26 +637,28 @@ class AppearanceActivity : SettingsScreen() {
     private fun buildTabs(): View {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
-        val bar = LinearLayout(this)
-        bar.setPadding(dp(12f), dp(2f), dp(12f), dp(4f))
+        // Dve rady po trech, at je kazda zalozka videt bez posouvani.
+        var bar = LinearLayout(this)
         val names = intArrayOf(R.string.tab_styles, R.string.tab_shape, R.string.tab_colors, R.string.tab_effects, R.string.tab_keys, R.string.cat_waiting)
         for ((i, res) in names.withIndex()) {
+            if (i % 3 == 0) {
+                bar = LinearLayout(this)
+                bar.setPadding(dp(16f), dp(2f), dp(16f), dp(4f))
+                column.addView(bar, rowParams())
+            }
             val p = tabPill(getString(res))
+            p.setPadding(dp(4f), 0, dp(4f), 0)
+            p.maxLines = 1
             if (res == R.string.cat_waiting) waitingTitle = p
             p.setOnClickListener {
                 val cat = tabCats[i]
                 if (catDefs[cat].locked) notice(R.string.tab_locked) else expandCat(cat)
             }
             tabPills.add(p)
-            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40f))
-            lp.leftMargin = dp(4f)
-            lp.rightMargin = dp(4f)
+            val lp = LinearLayout.LayoutParams(0, dp(36f), 1f)
+            if (i % 3 > 0) lp.leftMargin = dp(8f)
             bar.addView(p, lp)
         }
-        val scroll = android.widget.HorizontalScrollView(this)
-        scroll.isHorizontalScrollBarEnabled = false
-        scroll.addView(bar)
-        column.addView(scroll, rowParams())
         // Efekty maji dve casti: po klepnuti a pri tahu.
         val row = LinearLayout(this)
         row.setPadding(dp(16f), dp(2f), dp(16f), dp(4f))
