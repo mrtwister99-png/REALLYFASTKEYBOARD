@@ -537,7 +537,7 @@ impl Layout {
             if d == 0.0 {
                 return Some(k);
             }
-            if best.map_or(true, |(_, bd)| d < bd) {
+            if best.is_none_or(|(_, bd)| d < bd) {
                 best = Some((k, d));
             }
         }
@@ -851,9 +851,9 @@ mod tests {
         l.apply_row_offsets(&[0.0, 0.0, 0.2, 0.0, 0.0]);
         let g = l.geom();
         // rada "asdf" je druha odspodu (index 2 od spodu = rada pismen a-l)
-        let a = ('a' as u8 - b'a') as usize;
+        let a = (b'a' - b'a') as usize;
         assert!((g.centers[a].1 - before.centers[a].1 - 0.2).abs() < 1e-3);
-        let q = ('q' as u8 - b'a') as usize;
+        let q = (b'q' - b'a') as usize;
         assert_eq!(g.centers[q], before.centers[q]);
     }
 
@@ -928,7 +928,7 @@ mod tests {
         let k = l.keys.iter().find(|k| k.src == 'q' as i32).unwrap();
         assert_eq!((k.code, k.label.as_str()), ('w' as i32, "w"));
         let g = l.geom();
-        let (qi, wi) = (('q' as u8 - b'a') as usize, ('w' as u8 - b'a') as usize);
+        let (qi, wi) = ((b'q' - b'a') as usize, (b'w' - b'a') as usize);
         assert_eq!(g.centers[wi], before.centers[qi]);
         assert_eq!(g.centers[qi], before.centers[wi]);
         assert!(g.present.iter().all(|&p| p));
@@ -939,7 +939,7 @@ mod tests {
         let mut l = Layout::build(1440.0, 1000.0, true, MODE_LETTERS, false, "x");
         l.apply_key_map(&map_of(&[("q", "!")]));
         let g = l.geom();
-        assert!(!g.present[('q' as u8 - b'a') as usize]);
+        assert!(!g.present[(b'q' - b'a') as usize]);
         let k = l.keys.iter().find(|k| k.src == 'q' as i32).unwrap();
         assert_eq!((k.code, k.alts.as_str(), k.src), ('!' as i32, "1", 'q' as i32)); // jen cislice
     }

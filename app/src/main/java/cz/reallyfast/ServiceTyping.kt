@@ -64,6 +64,7 @@ internal fun KeyboardService.dropStaleComposing(ic: InputConnection) {
     Log.w("fAZT", "rozepsane slovo v poli chybi, zahazuji: ${composing.length} znaku")
     composing.setLength(0)
     reattached = null
+    retypedFrom = null
     ic.finishComposingText()
 }
 
@@ -134,14 +135,18 @@ internal fun KeyboardService.commitComposing(ic: InputConnection) {
     composing.setLength(0)
     val unchanged = word == reattached
     reattached = null
+    val from = retypedFrom
+    retypedFrom = null
     val before = ic.getTextBeforeCursor(64, 0)?.toString()?.removeSuffix(word) ?: ""
     ic.finishComposingText()
-    if (!unchanged) learn(word, before)
+    // Po vraceni samocinne opravy uzivatel slovo potvrzuje tak, jak je.
+    if (!unchanged) learn(word, before, word == rejectedFix)
+    if (from != null && from != word && !noLearning) RustBridge.retyped(from, word)
 }
 
-internal fun KeyboardService.learn(word: String, textBefore: String) {
+internal fun KeyboardService.learn(word: String, textBefore: String, confirmed: Boolean = false) {
     if (noLearning) return
-    RustBridge.learn(word, textBefore, false)
+    RustBridge.learn(word, textBefore, false, confirmed)
 }
 
 internal fun KeyboardService.flushSwipeLearning() {
@@ -239,11 +244,13 @@ internal fun KeyboardService.backspace() {
         return
     }
     if (composing.isNotEmpty()) {
+        if (retypedFrom == null) retypedFrom = composing.toString()
         val cut = composing.offsetByCodePoints(composing.length, -1)
         noteDeletedBefore(ic, composing.substring(cut))
         composing.setLength(cut)
         ic.setComposingText(composing, 1)
     } else {
+        retypedFrom = null
         val ls = lastSwipe
         lastSwipe = null
         if (ls != null && ic.endsWithBefore(ls.text)) {

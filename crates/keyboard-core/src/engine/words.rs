@@ -11,14 +11,19 @@ impl Engine {
     /// Podoby slova lisici se jen diakritikou (vejir po podrzeni slova v liste).
     pub fn variants(&self, word: &str, now: i64) -> Vec<String> {
         let dicts = active(&self.dicts, &self.settings);
-        let ctx = predict::Context {
-            dicts: &dicts,
+        let ctx = self.predict_ctx(&dicts, now);
+        predict::diacritic_variants(&ctx, word)
+    }
+
+    fn predict_ctx<'a>(&'a self, dicts: &'a [&'a Dictionary], now: i64) -> predict::Context<'a> {
+        predict::Context {
+            dicts,
             user: &self.user,
             now,
             autocorrect: self.settings.autocorrect,
             predictions: self.settings.predictions,
-        };
-        predict::diacritic_variants(&ctx, word)
+            qwertz: self.settings.is_qwertz(),
+        }
     }
 
     /// Swipe decode. Prazdny vysledek = brat jako tap.
@@ -56,13 +61,7 @@ impl Engine {
             return Vec::new();
         }
         let dicts = active(&self.dicts, &self.settings);
-        let ctx = predict::Context {
-            dicts: &dicts,
-            user: &self.user,
-            now,
-            autocorrect: self.settings.autocorrect,
-            predictions: self.settings.predictions,
-        };
+        let ctx = self.predict_ctx(&dicts, now);
         if composing.is_empty() {
             let (prev2, prev) = gestures::last_two_words(before);
             predict::predict_next_n(&ctx, prev2, prev, capitalize, limit)
@@ -85,13 +84,11 @@ impl Engine {
             return String::new();
         }
         let dicts = active(&self.dicts, &self.settings);
-        let ctx = predict::Context {
-            dicts: &dicts,
-            user: &self.user,
-            now,
-            autocorrect: self.settings.autocorrect,
-            predictions: self.settings.predictions,
-        };
+        let ctx = self.predict_ctx(&dicts, now);
+        // Slovo, ktere uzivatel opakovane nahrazuje, resi samocinna oprava; diakritika by ho zmenila driv.
+        if self.settings.auto_replace && self.settings.autocorrect && predict::chosen_correction(&ctx, typed).is_some() {
+            return String::new();
+        }
         predict::auto_accent(&ctx, typed).unwrap_or_default()
     }
 
@@ -102,13 +99,7 @@ impl Engine {
             return String::new();
         }
         let dicts = active(&self.dicts, &self.settings);
-        let ctx = predict::Context {
-            dicts: &dicts,
-            user: &self.user,
-            now,
-            autocorrect: self.settings.autocorrect,
-            predictions: self.settings.predictions,
-        };
+        let ctx = self.predict_ctx(&dicts, now);
         predict::auto_replace(&ctx, typed).unwrap_or_default()
     }
 
@@ -164,6 +155,39 @@ impl Engine {
         true
     }
 
+    /// Jako `learn` pro slovo z psani, ktere uzivatel vyslovne potvrdil (vybral napsany tvar, vratil opravu).
+    pub fn learn_confirmed(&mut self, word: &str, before: &str, now: i64) -> bool {
+        if !self.learn(word, before, false, now) {
+            return false;
+        }
+        let stored = self.normalize_word(word, gestures::should_capitalize(before));
+        if let Some(c) = self.user.confirm(&stored) {
+            self.storage.put_word(&stored, c, now);
+        }
+        true
+    }
+
+    /// Uzivatel slovo smazal a napsal znovu: `bad` -> `good` je oprava jen u neznameho `bad`,
+    /// zname nahrady a male odlisnosti (ne pouhe dopsani slova).
+    pub fn note_retype(&mut self, bad: &str, good: &str) {
+        let (Some(b), Some(g)) = (charmap::encode_word(bad), charmap::encode_word(good)) else { return };
+        let (bad_low, good_low) = (bad.to_lowercase(), good.to_lowercase());
+        if b.len() < 3 || good_low.starts_with(&bad_low) {
+            return;
+        }
+        let max = if b.len() < 5 { 1 } else { 2 };
+        if edit_distance(&charmap::fold_bytes(&b), &charmap::fold_bytes(&g)) > max {
+            return;
+        }
+        let known = |w: &str, enc: &[u8]| {
+            self.user.is_confirmed(w) || self.user.is_confirmed(&w.to_lowercase()) || self.dicts.iter().any(|d| d.lookup(enc).is_some())
+        };
+        if known(bad, &b) || !known(good, &g) {
+            return;
+        }
+        self.note_correction(bad, good);
+    }
+
     /// Potvrzeny swipe: posune stredy klaves smerem k mistum, kudy uzivatel skutecne jezdi.
     pub(super) fn adapt_swipe(&mut self, word: &str) {
         let Some(geom) = self.geom else { return };
@@ -210,7 +234,8 @@ impl Engine {
         let word = word.trim();
         match self.user.learn(word, "", now) {
             Some(l) => {
-                self.storage.put_word(&l.word, l.count, now);
+                let count = self.user.confirm(&l.word).unwrap_or(l.count);
+                self.storage.put_word(&l.word, count, now);
                 true
             }
             None => false,
@@ -242,4 +267,25 @@ impl Engine {
             None => -1,
         }
     }
+}
+
+/// Editacni vzdalenost s prohozenim sousednich znaku.
+fn edit_distance(a: &[u8], b: &[u8]) -> usize {
+    let w = b.len() + 1;
+    let mut d = vec![0usize; (a.len() + 1) * w];
+    for i in 0..=a.len() {
+        for j in 0..w {
+            d[i * w + j] = if i == 0 || j == 0 {
+                i + j
+            } else {
+                let sub = d[(i - 1) * w + j - 1] + (a[i - 1] != b[j - 1]) as usize;
+                let mut v = sub.min(d[(i - 1) * w + j] + 1).min(d[i * w + j - 1] + 1);
+                if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                    v = v.min(d[(i - 2) * w + j - 2] + 1);
+                }
+                v
+            };
+        }
+    }
+    d[d.len() - 1]
 }

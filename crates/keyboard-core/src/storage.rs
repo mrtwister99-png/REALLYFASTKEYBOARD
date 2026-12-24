@@ -345,11 +345,10 @@ impl Storage {
         let rows = st.query_map(params![(clipboard::MAX_ITEMS + clipboard::MAX_PINNED) as i64], |r| {
             Ok(ClipItem { id: r.get(0)?, text: r.get(1)?, created: r.get(2)?, pinned: r.get::<_, i64>(3)? != 0 })
         });
-        let out = match rows {
+        match rows {
             Ok(rows) => rows.flatten().collect(),
             Err(_) => Vec::new(),
-        };
-        out
+        }
     }
 
     /// Pripne / odepne polozku; pripnout jde nejvyse MAX_PINNED polozek (vraci false, kdyz je limit plny).
@@ -869,7 +868,7 @@ mod tests {
         let geom = crate::layout::Layout::build(1440.0, 1000.0, true, crate::layout::MODE_LETTERS, true, "x").geom();
         let g = serde_json::to_string(&geom).unwrap();
         for i in 0..1005 {
-            st.swipe_log_add(i, &format!("slovo{i}"), "prvni", (i % 3) as i64, &g, "1.5,2.5,0,3,4,16");
+            st.swipe_log_add(i, &format!("slovo{i}"), "prvni", i % 3, &g, "1.5,2.5,0,3,4,16");
         }
         assert_eq!(st.swipe_log_count(), SWIPE_LOG_MAX);
         let list = st.swipe_log_list();

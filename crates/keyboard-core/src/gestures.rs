@@ -147,7 +147,7 @@ pub fn locate_word(text: &str, lead: &str, word: &str, expected: Option<usize>) 
             continue;
         }
         let distance = expected.map_or(0, |p| text[..start].encode_utf16().count().abs_diff(p));
-        if best.map_or(true, |(d, _)| distance <= d) {
+        if best.is_none_or(|(d, _)| distance <= d) {
             best = Some((distance, end));
         }
     }

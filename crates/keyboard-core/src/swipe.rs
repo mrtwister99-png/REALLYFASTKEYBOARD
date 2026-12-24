@@ -364,7 +364,7 @@ pub fn resample(pts: &[Pt], out: &mut [Pt; RESAMPLE_N]) -> bool {
         return false;
     }
     let total = path_length(pts);
-    if !(total > 1e-6) {
+    if total.is_nan() || total <= 1e-6 {
         return false;
     }
     let step = total / (RESAMPLE_N - 1) as f32;
@@ -664,7 +664,7 @@ impl SwipeDecoder {
 
         // Osobni slova, ktera vestaveny slovnik nezna.
         for (w, uw, enc) in user.iter_enc() {
-            if enc.len() < MIN_WORD_LEN || dicts.iter().any(|d| d.lookup(enc).is_some()) {
+            if enc.len() < MIN_WORD_LEN || uw.count < crate::learning::CONFIRMED_USES || dicts.iter().any(|d| d.lookup(enc).is_some()) {
                 continue;
             }
             if let Some(cost) = align_cost(enc, &self.pts, geom, sens) {
@@ -1124,6 +1124,7 @@ mod tests {
         let (g, d) = (geom(), dict());
         let mut dec = SwipeDecoder::new();
         let mut user = UserDict::new();
+        user.learn("Rustboard", "", NOW);
         user.learn("Rustboard", "", NOW);
         let res = dec.decode(&ideal_path("rustboard", &g, 12), &g, &[&d], &user, 1.0, NOW);
         assert_eq!(res[0].word, "Rustboard");

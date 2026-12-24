@@ -35,6 +35,7 @@
     <string name="dictionary_open">Osobní slovník</string>
     <string name="dictionary_add_hint">Nové slovo</string>
     <string name="dictionary_add">Přidat</string>
+    <string name="dictionary_learn_text">Nauč se z mého textu</string>
     <string name="dictionary_add_failed">Slovo může obsahovat jen písmena</string>
     <string name="add_word">Přidat slovo do slovníku</string>
     <string name="add_word_hint">Nové slovo… (Enter uloží)</string>
@@ -146,8 +147,6 @@
     <string name="share_qr_info">Kamarád ho může namířit fotoaparátem; stačí ale poslat odkaz. S aplikací se design otevře k potvrzení, bez ní web pošle do Google Play.</string>
     <string name="share_qr_send">Odeslat obrázek QR</string>
     <string name="share_qr_too_long">Kód je na QR příliš dlouhý, pošli ho odkazem nebo textem.</string>
-    <string name="share_incoming_title">Design od kamaráda</string>
-    <string name="share_incoming_ask">Kamarád ti poslal design klávesnice. Uložit ho do profilu %1$d a hned nastavit?</string>
     <string name="share_incoming_bad">Odkaz neobsahuje platný design.</string>
     <string name="share_qr_link">Odeslat odkaz</string>
     <string name="share_link_message">Design klávesnice Tomovnice. Máš aplikaci? Otevři: %1$s\nNemáš ji? Google Play: %2$s</string>
@@ -895,7 +894,7 @@
     <string name="cat_keys_intro">Tady si upravíš jednotlivé klávesy podle potřeby: znak po klepnutí a až 3 znaky při podržení (čárka a tečka jich mají 5). Na podržení klávesy můžeš dát i makro!\n\nZnaky při podržení se ukážou kolem klávesy: první nahoře, druhý vlevo nahoře, třetí vpravo nahoře. U krajních kláves míří dovnitř klávesnice.</string>
     <string name="about_sources_title">Zdroje a licence</string>
     <string name="about_fonts_title">Písma</string>
-    <string name="font_note">Pozor: ne každé písmo má všechny znaky (třeba háčky a čárky) nebo se musí zobrazovat správně. Chybějící znaky se doplní písmem Oxanium.</string>
+    <string name="font_note">Pozor: ne každé písmo má všechny znaky (třeba háčky a čárky) a nemusí se zobrazovat správně. Chybějící znaky se doplní písmem Oxanium.</string>
     <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Eazy Chat – Khurasan\n• Bungee – The Bungee Project Authors (OFL)\n• Showclick, Abrakadaboom, This Cafe – Khurasan\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
     <string name="about_sounds_title">Zvuky</string>
     <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno</string>

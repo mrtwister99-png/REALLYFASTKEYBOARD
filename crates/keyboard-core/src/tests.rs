@@ -908,3 +908,20 @@ fn backup_with_sealed_field_imports_the_readable_part() {
     let v: serde_json::Value = serde_json::from_str(&e.export_backup(NOW)).unwrap();
     assert_eq!(v["version"], backup::BACKUP_VERSION);
 }
+
+    #[test]
+    fn retyped_word_and_confirmation() {
+        let mut e = Engine::in_memory();
+        e.set_dictionaries(vec![Dictionary::from_words_bigrams("cs", &[("klávesnice", 120), ("ahoj", 200)], &[])]);
+        let now = 1_800_000_000_000;
+        assert!(e.learn("ahpj", "", false, now));
+        e.note_retype("ahpj", "ahoj");
+        assert_eq!(e.user().corrections_from("ahpj").count(), 1);
+        e.note_retype("aho", "ahoj"); // pouhe dopsani neni oprava
+        e.note_retype("ahoj", "ahoi"); // zname slovo se neopravuje
+        assert_eq!(e.user().corrections_list().len(), 1);
+        assert!(e.learn_confirmed("Tomovnice", "", now));
+        assert!(e.user().is_confirmed("tomovnice") || e.user().is_confirmed("Tomovnice"));
+        assert!(e.add_user_word("brokovnice", now));
+        assert!(e.user().is_confirmed("brokovnice"));
+    }

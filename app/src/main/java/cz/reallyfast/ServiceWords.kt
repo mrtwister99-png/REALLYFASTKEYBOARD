@@ -142,6 +142,9 @@ internal fun KeyboardService.handleSuggestionPicked(index: Int, word: String) {
     val before: String
     var midWordPicked = false
     var insertedText = "$insert "
+    // Vybrany presne napsany tvar = uzivatel slovo potvrzuje.
+    val keptTyped = composing.isNotEmpty() && word == composing.toString()
+    retypedFrom = null
     if (composing.isNotEmpty()) {
         val typed = composing.toString()
         before = ic.getTextBeforeCursor(64, 0)?.toString()?.removeSuffix(typed) ?: ""
@@ -150,13 +153,14 @@ internal fun KeyboardService.handleSuggestionPicked(index: Int, word: String) {
         // Opravu (vybrane slovo neni jen doplneni napsaneho) si klavesnice pamatuje: priste ji nabidne drive.
         if (!noLearning && !word.startsWith(typed, ignoreCase = true)) RustBridge.correction(typed, word)
         if (word == reattached) {
+            if (keptTyped) learn(word, before, true)
             reattached = null
             ic.endBatchEdit()
             autoSpace = true
             if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)
             updateShift()
             scheduleSuggestions()
-            return // slovo uz je naucene, nezapocitat ho podruhe
+            return
         }
         reattached = null
     } else {
@@ -189,7 +193,7 @@ internal fun KeyboardService.handleSuggestionPicked(index: Int, word: String) {
         lastPickAt = SystemClock.uptimeMillis()
         lastPickIndex = index
     }
-    learn(word, before)
+    learn(word, before, keptTyped)
     autoSpace = !midWordPicked
     tapWord = null
     if (shift == SHIFT_ONCE) setShift(SHIFT_OFF)

@@ -39,6 +39,7 @@
     <string name="dictionary_open">Personal dictionary</string>
     <string name="dictionary_add_hint">New word</string>
     <string name="dictionary_add">Add</string>
+    <string name="dictionary_learn_text">Learn from my text</string>
     <string name="dictionary_add_failed">A word may contain letters only</string>
     <string name="add_word">Add word to dictionary</string>
     <string name="add_word_hint">New word… (Enter saves)</string>
@@ -149,8 +150,6 @@
     <string name="share_qr_info">A friend can point the camera at it, but sending the link is enough. With the app the design opens to confirm; without it the web page sends them to Google Play.</string>
     <string name="share_qr_send">Send the QR image</string>
     <string name="share_qr_too_long">The code is too long for a QR, send it as a link or text.</string>
-    <string name="share_incoming_title">Design from a friend</string>
-    <string name="share_incoming_ask">A friend sent you a keyboard design. Save it to profile %1$d and apply it now?</string>
     <string name="share_incoming_bad">The link does not contain a valid design.</string>
     <string name="share_qr_link">Send the link</string>
     <string name="share_link_message">A Tomovnice keyboard design. Have the app? Open: %1$s\nDon\'t have it? Google Play: %2$s</string>
@@ -188,7 +187,7 @@
     <string name="vibration">Vibration on key press</string>
     <string name="sound_enabled">Key sound</string>
     <string name="sound_enabled_hint">Uses the system sound: it is silent in silent and vibrate mode, the volume follows the System slider.</string>
-    <string name="sound_muted">The phone is silent or on vibrate, you will not hear the key sound.</string>
+    <string name="sound_muted">The phone is silent or on vibrate, so you will not hear the key sound.</string>
     <string name="long_press_delay">Long-press delay</string>
 
     <string name="sec_gestures">Gestures</string>
@@ -480,7 +479,7 @@
     <string name="waiting_state_label">State</string>
     <string name="waiting_state_rest">Base</string>
     <string name="waiting_state_tap">After tap</string>
-    <string name="waiting_state_trace">On the trail</string>
+    <string name="waiting_state_trace">Under the swipe</string>
     <string name="waiting_state_done">Successful word</string>
     <string name="sec_waiting_second">Gradient start</string>
     <string name="tip_digit_colors2">Second number color: the first color blends into this one.</string>
@@ -497,7 +496,7 @@
     <string name="macro_help_intro">A macro is a piece of text the keyboard types for you: an email, an address or a greeting. Every macro has a name, a text and an optional command. First I\'ll show you how to create one, then how to use it.</string>
     <string name="macro_help_s1">1. Type what it is into the name.</string>
     <string name="macro_help_s2">2. Type the text to insert.</string>
-    <string name="macro_help_s3">3. The command is a short word that calls the macro. Start it with a slash, like /email.</string>
+    <string name="macro_help_s3">3. The command is a short word that triggers the macro. Start it with a slash, like /email.</string>
     <string name="macro_help_s4">6. Confirm with Save.</string>
     <string name="macro_help_use">Now use it: type your command anywhere and press space…</string>
     <string name="macro_help_done">…and the command turned into the saved text. It works like this in every app.</string>
@@ -658,7 +657,7 @@
     <string name="swipe_help_tab_iv">Demo IV</string>
     <string name="typing_name_4">III. Step back</string>
     <string name="typing_help_intro4">When you type and none of the three suggestions in the bar fits, hold one of them: two more suggestions appear.</string>
-    <string name="typing_help_bar_prefix">For grandma I am</string>
+    <string name="typing_help_bar_prefix">Grandma, I am</string>
     <string name="typing_help_bar_partial">bake</string>
     <string name="typing_help_bar_write">Type as usual, the bar shows suggestions.</string>
     <string name="typing_help_bar_none">Need another form? Hold the word in the bar.</string>
@@ -680,7 +679,7 @@
     <string name="dict_help_done_pick">The whole word the cursor is in is added.</string>
     <string name="swipe_name_4">IV. Space bar: moving the cursor</string>
     <string name="swipe_help_pinch_intro">Have you ever zoomed a photo on your phone?\n\nThe same way you can make the keyboard bigger or smaller right while typing.</string>
-    <string name="swipe_help_pinch_shrink">Two fingers apart: bring them together and the keyboard shrinks.</string>
+    <string name="swipe_help_pinch_shrink">Start with two fingers apart and bring them together: the keyboard shrinks.</string>
     <string name="swipe_help_pinch_grow">And the other way: spread them apart and the keyboard grows.</string>
     <string name="swipe_help_pinch_done">Lift your fingers and the size stays.</string>
     <string name="sec_fan">Character fan</string>
@@ -694,10 +693,10 @@
     <string name="swipe_help_fan_right">And from the right: drag left from the right edge.</string>
     <string name="swipe_help_fan_open">The fan opens. Move your finger to a character.</string>
     <string name="swipe_help_fan_release">Lift your finger over a character and it is typed.</string>
-    <string name="swipe_help_fan_done">And round again.</string>
+    <string name="swipe_help_fan_done">And once more.</string>
     <string name="swipe_help_fan_outro">Of course you can pick your own characters: in Swipe, in the Character fan section.</string>
     <string name="dict_name_3">III. Adding the previous word</string>
-    <string name="dict_help_intro3">Did you want to add a word you typed a moment ago? Just tap anywhere in it, or at its end. The word gets underlined, then tap plus as usual. That is all ;)</string>
+    <string name="dict_help_intro3">Want to add a word you typed a moment ago? Just tap anywhere in it, or at its end. The word gets underlined, then tap plus as usual. That is all ;)</string>
     <string name="dict_help_prev_text">I brought a delicious strudel and tea</string>
     <string name="dict_help_prev_word">strudel</string>
     <string name="dict_help_prev_tap">Tap anywhere in the word you want to add, or at its end.</string>
@@ -750,7 +749,7 @@
     <string name="words_new_confirm">Create new words? Earlier backups open only with the old words or the password, so keep the old paper.</string>
     <string name="words_enter">Type the 12 words separated by spaces</string>
     <string name="words_invalid">These are not 12 valid words: check typos and order</string>
-    <string name="words_kept">These words now apply to further backups from this phone</string>
+    <string name="words_kept">These words will also apply to future backups from this phone</string>
     <string name="unlock_by_words">I forgot the password – use the 12 words</string>
     <string name="unlock_by_password">Use the password</string>
     <string name="preview_title">What the backup brings</string>
@@ -806,7 +805,7 @@
     <string name="profiles_title">Profiles in the backup</string>
     <string name="profiles_info">Restoring overwrites your profiles 1–5 with those from the backup. Want to keep any of yours? Tick it. Tap a square to have a look.</string>
     <string name="profiles_theirs">Profiles in the backup: tap a square to have a look.</string>
-    <string name="profiles_need">Under the backup profiles, tick those that will not be loaded. Needed: %1$d, chosen: %2$d.</string>
+    <string name="profiles_need">Below the backup profiles, tick the ones to leave out. Needed: %1$d, chosen: %2$d.</string>
     <string name="profiles_result">After restoring you will have:</string>
     <string name="profiles_result_mine">Profile %1$d: yours, unchanged</string>
     <string name="profiles_result_theirs">Profile %1$d: backup profile %2$d</string>
@@ -815,7 +814,7 @@
     <string name="backup_help">Demos: backup and restore</string>
     <string name="backup_help_name_1">I. Saving (export)</string>
     <string name="backup_help_name_2">II. Restoring a backup (import)</string>
-    <string name="backup_help_name_3">III. A skin from a friend</string>
+    <string name="backup_help_name_3">III. A design from a friend</string>
     <string name="backup_help_intro_1">You can back up your keyboard, with or without a password.</string>
     <string name="backup_help_intro_2">Loading a saved file: you pick the file on your phone. If the backup was saved without a password, there is nothing else to enter. If it has one, you will be asked for it.</string>
     <string name="backup_help_intro_3">You send your keyboard code to a friend (as a link, a QR code or text) and paste one from a friend in Appearance and layout via Share. Then you can adjust it to your liking.</string>
@@ -893,7 +892,7 @@
     <string name="cat_keys_intro">Adjust single keys the way you need: the character typed on tap and up to 3 characters on hold (comma and period take 5). You can also put a macro on holding a key!\n\nThe characters on hold appear around the key: the first above, the second up to the left, the third up to the right. On edge keys they point into the keyboard.</string>
     <string name="about_sources_title">Sources and licenses</string>
     <string name="about_fonts_title">Fonts</string>
-    <string name="font_note">Note: not every font has all characters (such as accents) or may display correctly. Missing characters are filled in with the Oxanium font.</string>
+    <string name="font_note">Note: not every font has all characters (such as accents), and some may not display correctly. Missing characters are filled in with the Oxanium font.</string>
     <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Eazy Chat – Khurasan\n• Bungee – The Bungee Project Authors (OFL)\n• Showclick, Abrakadaboom, This Cafe – Khurasan\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
     <string name="about_sounds_title">Sounds</string>
     <string name="about_sounds">• Shot “Shotgun Blast” – Universfield (pixabay.com)\n• Reload “Shotgun Shoot and Reload” – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened</string>
@@ -952,9 +951,9 @@
     <string name="news_trace">• New trace effect: Drawing</string>
     <string name="clip_drag_empty">The clipboard is empty.</string>
     <string name="menu_language">Language: %1$s</string>
-    <string name="menu_lang_auto">automatic</string>
-    <string name="menu_lang_cs">česky</string>
-    <string name="menu_lang_en">english</string>
+    <string name="menu_lang_auto">Automatic</string>
+    <string name="menu_lang_cs">Czech</string>
+    <string name="menu_lang_en">English</string>
     <string name="row_tip">TIP: Use the arrows to move a row, and lock its position with the padlock.</string>
     <string name="row_pick_first">Tap a free row first.</string>
     <string name="row_up">Move the row up</string>

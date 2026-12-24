@@ -99,6 +99,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     /** Slovo znovu pripojene k rozepsanemu po smazani zpet do nej (nenauci se podruhe, kdyz se nezmenilo). */
     internal var reattached: String? = null
+    /** Rozepsane slovo pred prvnim smazanim znaku (pozna se z nej rucne prepsany preklep). */
+    internal var retypedFrom: String? = null
     internal var reattachAt = 0L
     internal var reattachEnd = -1
     internal var searchMode = false
@@ -260,6 +262,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         if (!restarting) {
                 composing.setLength(0)
             reattached = null
+            retypedFrom = null
             lastSwipe = null
             autoSpace = false
             shift = SHIFT_OFF
@@ -349,6 +352,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             Log.w("fAZT", "editor zrusil skladani: cand=$candidatesStart..$candidatesEnd sel=$newSelStart composing=${composing.length}")
             composing.setLength(0)
             reattached = null
+            retypedFrom = null
             currentInputConnection?.finishComposingText()
         }
         // Klepnuti (nebo posun kurzoru) na konec slova: slovo se znovu stane rozepsanym, aby se k nemu ukazaly podobna slova.

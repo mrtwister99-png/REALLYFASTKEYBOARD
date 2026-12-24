@@ -10,6 +10,8 @@ const HALF_LIFE_DAYS: f32 = 90.0;
 /// Pocet pouziti, pri kterem je osobni frekvence nasycena.
 const SATURATION: f32 = 30.0;
 const MAX_FOLLOWERS: usize = 12;
+/// Kolik pouziti potrebuje slovo mimo vestaveny slovnik, aby platilo za zname (preklep napsany jednou se neusadi).
+pub const CONFIRMED_USES: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UserWord {
@@ -73,7 +75,7 @@ fn bump(list: &mut Vec<(String, u32)>, word: &str) -> (u32, Vec<String>) {
             e.1
         }
         None => {
-            list.sort_by(|a, b| b.1.cmp(&a.1));
+            list.sort_by_key(|e| std::cmp::Reverse(e.1));
             while list.len() >= MAX_FOLLOWERS {
                 gone.extend(list.pop().map(|(w, _)| w));
             }
@@ -81,7 +83,7 @@ fn bump(list: &mut Vec<(String, u32)>, word: &str) -> (u32, Vec<String>) {
             1
         }
     };
-    list.sort_by(|a, b| b.1.cmp(&a.1));
+    list.sort_by_key(|e| std::cmp::Reverse(e.1));
     (count, gone)
 }
 
@@ -125,6 +127,21 @@ impl UserDict {
     /// Osobni slova se zakodovanym tvarem (slova, ktera nejdou zakodovat, se preskoci).
     pub fn iter_enc(&self) -> impl Iterator<Item = (&String, &UserWord, &[u8])> {
         self.words.iter().filter_map(|(w, u)| self.encs.get(w).map(|e| (w, u, e.as_slice())))
+    }
+
+    /// Je osobni slovo uz potvrzene (dost pouziti)?
+    pub fn is_confirmed(&self, word: &str) -> bool {
+        self.words.get(word).is_some_and(|w| w.count >= CONFIRMED_USES)
+    }
+
+    /// Uzivatel slovo vyslovne potvrdil: dorovna pocet na potvrzeny. Vraci novy pocet, pokud se zmenil.
+    pub fn confirm(&mut self, word: &str) -> Option<u32> {
+        let w = self.words.get_mut(word)?;
+        if w.count >= CONFIRMED_USES {
+            return None;
+        }
+        w.count = CONFIRMED_USES;
+        Some(w.count)
     }
 
     fn sync_enc(&mut self, word: &str) {

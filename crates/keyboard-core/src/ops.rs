@@ -78,3 +78,7 @@ pub const FLAG_MORE: i64 = 8;
 pub const FLAG_PREVIEW: i64 = 2;
 /// Uceni: slovo bylo napsano swipem (pouzije se k prizpusobeni swipe).
 pub const FLAG_FROM_SWIPE: i64 = 4;
+/// `OP_LEARN`: slovo uzivatel vyslovne potvrdil.
+pub const FLAG_CONFIRMED: i64 = 16;
+/// `OP_CORRECTION`: slovo smazane a napsane znovu (jadro rozhodne, zda je to oprava).
+pub const FLAG_RETYPED: i64 = 32;

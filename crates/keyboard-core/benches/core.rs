@@ -177,7 +177,7 @@ fn main() {
 
     // --- navrhy pri psani a predikce
     let both = [cs, en];
-    let ctx = Context { dicts: &both, user: &user, now: NOW, autocorrect: true, predictions: true };
+    let ctx = Context { dicts: &both, user: &user, now: NOW, autocorrect: true, predictions: true, qwertz: true };
     let typed = ["p", "pr", "pri", "pril", "prilis", "klavesnicw", "dekuju", "nasledanou", "keybord", "tomorow", "nejneobhospodarovavatelnejsi"];
     let (avg, worst) = time_avg(550, |i| {
         black_box(predict::suggest_composing(&ctx, typed[i % typed.len()]));

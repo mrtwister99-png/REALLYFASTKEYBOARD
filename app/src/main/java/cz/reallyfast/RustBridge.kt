@@ -86,6 +86,8 @@ object RustBridge {
     const val FLAG_PREVIEW = 2
     const val FLAG_FROM_SWIPE = 4
     const val FLAG_MORE = 8
+    const val FLAG_CONFIRMED = 16
+    const val FLAG_RETYPED = 32
 
     // Akce gest (gestures.rs)
     const val ACTION_NONE = 0
@@ -338,11 +340,13 @@ object RustBridge {
 
     /**
      * Nauci se potvrzene slovo. `textBefore` = text pred slovem (kontext pro bigramy a trigramy),
-     * `fromSwipe` = slovo vzniklo poslednim swipem (pouzije se k prizpusobeni swipe).
+     * `fromSwipe` = slovo vzniklo poslednim swipem (pouzije se k prizpusobeni swipe),
+     * `confirmed` = uzivatel psane slovo vyslovne potvrdil (plati hned za zname).
      */
-    fun learn(word: String, textBefore: String, fromSwipe: Boolean): Boolean {
+    fun learn(word: String, textBefore: String, fromSwipe: Boolean, confirmed: Boolean = false): Boolean {
         val t0 = Perf.now()
-        val r = call(OP_LEARN, word, textBefore, if (fromSwipe) FLAG_FROM_SWIPE.toLong() else 0) == "1"
+        val flags = (if (fromSwipe) FLAG_FROM_SWIPE else 0) or (if (confirmed) FLAG_CONFIRMED else 0)
+        val r = call(OP_LEARN, word, textBefore, flags.toLong()) == "1"
         Perf.end("learn", t0)
         return r
     }
@@ -350,6 +354,11 @@ object RustBridge {
     /** Uceni z oprav: po swipe bylo `bad` nahrazeno slovem `good`, nebo smazano (`good` prazdne). */
     fun correction(bad: String, good: String) {
         call(OP_CORRECTION, bad, good)
+    }
+
+    /** Slovo `bad` bylo smazano a napsano jako `good`; jestli je to oprava, rozhodne jadro. */
+    fun retyped(bad: String, good: String) {
+        call(OP_CORRECTION, bad, good, FLAG_RETYPED.toLong())
     }
 
     /** Zapomene prizpusobeni swipe (posuny stredu klaves). */

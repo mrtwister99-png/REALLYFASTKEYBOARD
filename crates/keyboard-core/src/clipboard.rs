@@ -19,6 +19,7 @@ pub struct ClipItem {
 /// Heuristika: vypada text jako heslo nebo jednorazovy kod? Takovy text se neuklada.
 /// - jedno "slovo" bez mezer, 8-64 znaku, alespon 3 ze 4 trid znaku (mala, velka, cislice, symboly)
 /// - nebo ciste ciselny kod o 5-8 cislicich (OTP)
+///
 /// URL (i bez "https://") a e-maily se za heslo nepovazuji.
 pub fn looks_like_password(text: &str) -> bool {
     let t = text.trim();

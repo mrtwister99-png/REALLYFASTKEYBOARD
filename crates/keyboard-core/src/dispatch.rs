@@ -126,6 +126,7 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
             e.set_swipe_context(&sa);
             Vec::new()
         }
+        OP_LEARN if num & FLAG_CONFIRMED != 0 => bool_bytes(e.learn_confirmed(&sa, &sb, now)),
         OP_LEARN => bool_bytes(e.learn(&sa, &sb, num & FLAG_FROM_SWIPE != 0, now)),
         OP_USER_ADD => bool_bytes(e.add_user_word(&sa, now)),
         OP_MACRO_LIST => serde_json::to_vec(e.macros()).unwrap_or_default(),
@@ -146,7 +147,11 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
         OP_AUTO_ACCENT => e.auto_accent(&sa, now).into_bytes(),
         OP_AUTO_REPLACE => e.auto_replace(&sa, now).into_bytes(),
         OP_CORRECTION => {
-            e.note_correction(&sa, &sb);
+            if num & FLAG_RETYPED != 0 {
+                e.note_retype(&sa, &sb);
+            } else {
+                e.note_correction(&sa, &sb);
+            }
             Vec::new()
         }
         OP_CALIBRATION_RESET => {

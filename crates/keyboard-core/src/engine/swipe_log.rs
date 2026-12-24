@@ -16,7 +16,7 @@ impl Engine {
             return;
         }
         let (word, outcome) = match chosen {
-            Some(w) if w.is_empty() => return,
+            Some("") => return,
             Some(w) => (w, if w.to_lowercase() == p.first.to_lowercase() { 0 } else { 1 }),
             None => ("", 2),
         };

@@ -21,6 +21,8 @@ pub struct Context<'a> {
     pub now: i64,
     pub autocorrect: bool,
     pub predictions: bool,
+    /// Rozlozeni pismen (kvuli sousednim klavesam u preklepu).
+    pub qwertz: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,6 +52,7 @@ fn keep_top(out: &mut Vec<Found>, f: Found, limit: usize) {
 
 // ---------------------------------------------------------------- varianty s diakritikou
 
+#[allow(clippy::too_many_arguments)]
 fn variants_rec(fst: &Fst<Vec<u8>>, node: Node<'_>, typed: &[u8], pos: usize, out_sum: u64, dist: u8, buf: &mut Vec<u8>, res: &mut Vec<Found>) {
     if pos == typed.len() {
         if node.is_final() {
@@ -116,6 +119,7 @@ fn subtree(fst: &Fst<Vec<u8>>, node: Node<'_>, out_sum: u64, buf: &mut Vec<u8>, 
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn prefix_rec(fst: &Fst<Vec<u8>>, node: Node<'_>, typed: &[u8], pos: usize, out_sum: u64, buf: &mut Vec<u8>, budget: &mut u32, res: &mut Vec<Found>, limit: usize) {
     if pos == typed.len() {
         subtree(fst, node, out_sum, buf, budget, res, limit);
@@ -188,7 +192,14 @@ impl Fuzzy<'_> {
             let mut min = cur[0];
             for j in 1..w {
                 let sub = (fold_byte(self.typed[j - 1]) != fold_byte(tr.inp)) as u8;
-                let v = (prev[j - 1] + sub).min(prev[j].saturating_add(1)).min(cur[j - 1].saturating_add(1));
+                let mut v = (prev[j - 1] + sub).min(prev[j].saturating_add(1)).min(cur[j - 1].saturating_add(1));
+                // Prohozena sousedni pismena ("ahjo") jsou jedna chyba.
+                if j >= 2 && depth >= 1 {
+                    let last = fold_byte(self.buf[depth - 1]);
+                    if fold_byte(self.typed[j - 1]) == last && fold_byte(self.typed[j - 2]) == fold_byte(tr.inp) {
+                        v = v.min(prev_rows[(depth - 1) * w + j - 2].saturating_add(1));
+                    }
+                }
                 cur[j] = v;
                 min = min.min(v);
             }
@@ -241,6 +252,62 @@ pub fn fuzzy(dict: &Dictionary, typed: &[u8], max_dist: u8) -> Vec<Found> {
     f.go(root, 0, 0);
     f.res.sort_by(|a, b| a.dist.cmp(&b.dist).then(b.entry.freq.cmp(&a.entry.freq)));
     f.res
+}
+
+// ---------------------------------------------------------------- vaha preklepu
+
+/// Sousedi dve pismena (bez diakritiky) na klavesnici?
+fn adjacent(a: u8, b: u8, qwertz: bool) -> bool {
+    let rows: [&[u8]; 3] = if qwertz { [b"qwertzuiop", b"asdfghjkl", b"yxcvbnm"] } else { [b"qwertyuiop", b"asdfghjkl", b"zxcvbnm"] };
+    let pos = |c: u8| {
+        rows.iter().enumerate().find_map(|(r, row)| row.iter().position(|&k| k == c).map(|i| (r, i as f32 + [0.0, 0.5, 1.5][r])))
+    };
+    match (pos(a), pos(b)) {
+        (Some((ra, xa)), Some((rb, xb))) => a != b && ra.abs_diff(rb) <= 1 && (xa - xb).abs() <= 1.0,
+        _ => false,
+    }
+}
+
+/// Jak pravdepodobny je preklep `typed` misto `word`: prohozeni a sousedni klavesa vic, vzdalena klavesa min.
+fn typo_weight(typed: &[u8], word: &[u8], qwertz: bool) -> f32 {
+    let (a, b) = (charmap::fold_bytes(typed), charmap::fold_bytes(word));
+    if a.len() != b.len() {
+        return 1.0;
+    }
+    let diff: Vec<usize> = (0..a.len()).filter(|&i| a[i] != b[i]).collect();
+    match diff[..] {
+        [i] if adjacent(a[i], b[i], qwertz) => 1.3,
+        [_] => 0.8,
+        [i, j] if j == i + 1 && a[i] == b[j] && a[j] == b[i] => 1.3,
+        _ => 1.0,
+    }
+}
+
+/// Zname slovo: je ve vestavenem slovniku, nebo v osobnim uz potvrzene.
+fn trusted(ctx: &Context, word: &str, enc: &[u8]) -> bool {
+    ctx.user.is_confirmed(word) || ctx.dicts.iter().any(|d| d.lookup(enc).is_some())
+}
+
+/// Osobni slovo, ktere se smi samo nabizet (nepotvrzene nezname slovo ne).
+fn offerable(ctx: &Context, word: &str) -> bool {
+    ctx.user.get(word).is_none() || charmap::encode_word(word).is_some_and(|e| trusted(ctx, word, &e))
+}
+
+/// Kolik vyberu stejne nahrady staci, aby se priste provedla sama.
+const AUTO_CHOSEN: u32 = 3;
+
+/// Slovo, kterym uzivatel napsany text uz nekolikrat nahradil.
+pub fn chosen_correction(ctx: &Context, typed: &str) -> Option<String> {
+    if is_known(ctx, typed) || ctx.user.rejections(typed) > 0 || ctx.user.rejections(&typed.to_lowercase()) > 0 {
+        return None;
+    }
+    let lower = typed.to_lowercase();
+    ctx.user
+        .corrections_from(&lower)
+        .chain(ctx.user.corrections_from(typed))
+        .filter(|(g, c)| *c >= AUTO_CHOSEN && g.to_lowercase() != lower)
+        .max_by_key(|(_, c)| *c)
+        .map(|(g, _)| apply_case(g.to_string(), typed))
 }
 
 // ---------------------------------------------------------------- skladani navrhu
@@ -321,7 +388,7 @@ fn apply_case(word: String, typed: &str) -> String {
 
 /// Je slovo zname (vestaveny nebo osobni slovnik)?
 pub fn is_known(ctx: &Context, word: &str) -> bool {
-    if ctx.user.get(word).is_some() || ctx.user.get(&word.to_lowercase()).is_some() {
+    if ctx.user.is_confirmed(word) || ctx.user.is_confirmed(&word.to_lowercase()) {
         return true;
     }
     match charmap::encode_word(word) {
@@ -378,7 +445,7 @@ pub fn suggest_composing_n(ctx: &Context, typed: &str, limit: usize) -> Vec<Stri
     let folded = charmap::fold_bytes(&enc);
     for (w, uw, wenc) in ctx.user.iter_enc() {
         // Rychle vyrazeni: delka musi sedet (shoda) nebo byt delsi (doplneni).
-        if wenc.len() < enc.len() {
+        if wenc.len() < enc.len() || !trusted(ctx, w, wenc) {
             continue;
         }
         let s = crate::learning::strength_of(*uw, ctx.now).max(PERSONAL_FLOOR);
@@ -408,7 +475,7 @@ pub fn suggest_composing_n(ctx: &Context, typed: &str, limit: usize) -> Vec<Stri
                 } else {
                     0.10
                 };
-                pool.add(word, base + 0.4 * q);
+                pool.add(word, base + 0.4 * q * typo_weight(&enc, &f.enc, ctx.qwertz));
             }
         }
     }
@@ -452,7 +519,7 @@ pub fn auto_accent(ctx: &Context, typed: &str) -> Option<String> {
         return None;
     }
     let enc = charmap::encode_word(typed)?;
-    if ctx.user.iter_enc().any(|(_, _, wenc)| wenc == enc.as_slice()) {
+    if ctx.user.iter_enc().any(|(w, _, wenc)| wenc == enc.as_slice() && ctx.user.is_confirmed(w)) {
         return None; // osobni slovo se nemeni
     }
     let mut best: Option<(String, f32)> = None;
@@ -477,7 +544,7 @@ pub fn auto_accent(ctx: &Context, typed: &str) -> Option<String> {
 /// Kandidat musi mit editacni vzdalenost 1 a byt jediny, nebo mit aspon 1,5x lepsi skore nez druhy.
 pub fn auto_replace(ctx: &Context, typed: &str) -> Option<String> {
     let n = typed.chars().count();
-    if n < 4 || !typed.chars().all(|c| c.is_alphabetic()) {
+    if n < 2 || !typed.chars().all(|c| c.is_alphabetic()) {
         return None;
     }
     let mut rest = typed.chars();
@@ -486,6 +553,12 @@ pub fn auto_replace(ctx: &Context, typed: &str) -> Option<String> {
         return None; // zkratka, CamelCase, VELKA PISMENA
     }
     if is_known(ctx, typed) || ctx.user.rejections(&typed.to_lowercase()) > 0 || ctx.user.rejections(typed) > 0 {
+        return None;
+    }
+    if let Some(word) = chosen_correction(ctx, typed) {
+        return Some(word);
+    }
+    if n < 4 {
         return None;
     }
     let enc = charmap::encode_word(typed)?;
@@ -500,7 +573,7 @@ pub fn auto_replace(ctx: &Context, typed: &str) -> Option<String> {
                 continue;
             }
             let word = render(&f.enc, f.entry);
-            let q = quality(f.entry.freq, ctx.user.strength(&word, ctx.now));
+            let q = quality(f.entry.freq, ctx.user.strength(&word, ctx.now)) * typo_weight(&enc, &f.enc, ctx.qwertz);
             match cands.iter_mut().find(|(w, _)| w.to_lowercase() == word.to_lowercase()) {
                 Some(c) => c.1 = c.1.max(q),
                 None => cands.push((word, q)),
@@ -600,7 +673,7 @@ pub fn predict_next_n(ctx: &Context, prev2: &str, prev: &str, capitalize: bool, 
     let prev_lower = prev.to_lowercase();
     let prev2_lower = prev2.to_lowercase();
 
-    for (i, (w, count)) in ctx.user.next_after(&prev2_lower, &prev_lower).into_iter().enumerate().take(6) {
+    for (i, (w, count)) in ctx.user.next_after(&prev2_lower, &prev_lower).into_iter().filter(|(w, _)| offerable(ctx, w)).enumerate().take(6) {
         pool.add(w, 3.0 + (count.min(50) as f32) * 0.02 - i as f32 * 0.001);
     }
     if let (Some(e2), Some(e1)) = (charmap::encode_word(&prev2_lower), charmap::encode_word(&prev_lower)) {
@@ -613,7 +686,7 @@ pub fn predict_next_n(ctx: &Context, prev2: &str, prev: &str, capitalize: bool, 
         }
     }
 
-    for (i, (w, count)) in ctx.user.next_words(&prev_lower).into_iter().enumerate().take(6) {
+    for (i, (w, count)) in ctx.user.next_words(&prev_lower).into_iter().filter(|(w, _)| offerable(ctx, w)).enumerate().take(6) {
         pool.add(w, 2.0 + (count.min(50) as f32) * 0.02 - i as f32 * 0.001);
     }
     let prev_enc = charmap::encode_word(&prev_lower);
@@ -635,6 +708,9 @@ pub fn predict_next_n(ctx: &Context, prev2: &str, prev: &str, capitalize: bool, 
     let mut best: [Option<(&String, &crate::learning::UserWord)>; 2] = [None, None];
     let key = |u: &crate::learning::UserWord| (u.count, u.last_used);
     for (w, uw) in ctx.user.iter() {
+        if !offerable(ctx, w) {
+            continue;
+        }
         if best[1].is_none_or(|(_, b)| key(uw) > key(b)) {
             best[1] = Some((w, uw));
             if best[0].is_none_or(|(_, b)| key(uw) > key(b)) {
@@ -672,7 +748,7 @@ mod tests {
     }
 
     fn ctx<'a>(dicts: &'a [&'a Dictionary], user: &'a UserDict) -> Context<'a> {
-        Context { dicts, user, now: NOW, autocorrect: true, predictions: true }
+        Context { dicts, user, now: NOW, autocorrect: true, predictions: true, qwertz: true }
     }
 
     fn enc(s: &str) -> Vec<u8> {
@@ -722,6 +798,47 @@ mod tests {
         let best = p.top(MAX_SUGGESTIONS + 1);
         assert_eq!(best.len(), MAX_SUGGESTIONS + 1);
         assert!(start.elapsed().as_millis() < 200, "top trva {:?}", start.elapsed());
+    }
+
+    #[test]
+    fn one_off_typo_is_not_known_until_confirmed() {
+        let d = dict();
+        let dicts = [&d];
+        let mut u = UserDict::new();
+        u.learn("klavesnicw", "", NOW);
+        let c = ctx(&dicts, &u);
+        assert!(!is_known(&c, "klavesnicw"));
+        assert!(!suggest_composing(&c, "klavesnic").contains(&"klavesnicw".to_string()));
+        u.learn("klavesnicw", "", NOW);
+        assert!(is_known(&ctx(&dicts, &u), "klavesnicw"));
+    }
+
+    #[test]
+    fn swapped_letters_count_as_one_typo() {
+        let d = dict();
+        let dicts = [&d];
+        let u = UserDict::new();
+        assert_eq!(auto_replace(&ctx(&dicts, &u), "veecr").as_deref(), Some("večer"));
+    }
+
+    #[test]
+    fn neighbour_keys_weigh_more_than_distant_ones() {
+        assert!(typo_weight(&enc("pws"), &enc("pes"), true) > typo_weight(&enc("pms"), &enc("pes"), true));
+        assert!(adjacent(b'z', b'u', true) && !adjacent(b'z', b'u', false));
+    }
+
+    #[test]
+    fn three_picks_make_the_replacement_automatic() {
+        let d = dict();
+        let dicts = [&d];
+        let mut u = UserDict::new();
+        u.note_correction("jj", "den");
+        u.note_correction("jj", "den");
+        assert_eq!(auto_replace(&ctx(&dicts, &u), "jj"), None);
+        u.note_correction("jj", "den");
+        assert_eq!(auto_replace(&ctx(&dicts, &u), "Jj").as_deref(), Some("Den"));
+        u.note_correction("jj", ""); // uzivatel opravu vratil
+        assert_eq!(auto_replace(&ctx(&dicts, &u), "jj"), None);
     }
 
     #[test]
@@ -1005,6 +1122,7 @@ mod tests {
         let d = dict();
         let mut u = UserDict::new();
         u.learn("Rustboard", "", NOW);
+        u.learn("Rustboard", "", NOW);
         let dicts = [&d];
         let c = ctx(&dicts, &u);
         assert!(suggest_composing(&c, "rustb").contains(&"Rustboard".to_string()));
@@ -1029,6 +1147,7 @@ mod tests {
         let d = dict();
         let mut u = UserDict::new();
         u.learn("pruvodka", "", NOW);
+        u.learn("pruvodka", "", NOW);
         let dicts = [&d];
         let s = suggest_composing(&ctx(&dicts, &u), "pr");
         assert!(s.contains(&"pruvodka".to_string()), "{s:?}");
@@ -1038,6 +1157,7 @@ mod tests {
     fn personal_word_appears_in_empty_context_predictions() {
         let d = dict();
         let mut u = UserDict::new();
+        u.learn("Krakonos", "", NOW);
         u.learn("Krakonos", "", NOW);
         let dicts = [&d];
         let p = predict_next(&ctx(&dicts, &u), "", "", false);

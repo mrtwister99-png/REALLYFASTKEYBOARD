@@ -137,8 +137,12 @@ class DictionaryActivity : SubScreen() {
         container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
         addHelpButton(getString(R.string.swipe_help_title)) { showDictionaryHelp() }
 
-        // Pridani slova
+        // Uceni z vlozeneho textu (zatim jen tlacitko bez akce).
         var box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
+        buttonRow(box, getString(R.string.dictionary_learn_text), accent) {}
+
+        // Pridani slova
+        box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         val addRow = LinearLayout(this)
         addRow.gravity = Gravity.CENTER_VERTICAL
         addRow.setPadding(0, dp(8f), 0, dp(8f))
