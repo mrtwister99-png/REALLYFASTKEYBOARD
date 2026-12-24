@@ -97,7 +97,7 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
                 handler.removeCallbacks(longPress)
                 handler.removeCallbacks(repeat)
                 secondId = e.getPointerId(i)
-                secondKey = keyAt(e.getX(i), e.getY(i))
+                secondKey = tapKeyAt(e.getX(i), e.getY(i))
                 press(secondKey, true)
                 secondKey?.let { startPreview(it) }
                 secondKey?.let { listener?.onPressFeedback(it) }

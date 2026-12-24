@@ -52,6 +52,42 @@ internal fun KeyboardService.typeText(text: String, alreadyCased: Boolean = fals
     scheduleSuggestions(if (composing.isNotEmpty()) SUGGEST_DELAY_MS else 0L)
 }
 
+/** Jedno klepnuti na pismeno: misto dotyku a klavesy, ktere tehdy byly na obrazovce. */
+internal class Tap(val code: Int, val x: Float, val y: Float, val keys: List<KeyboardView.Key>)
+
+/** Zapamatuje klepnuti, kdyz pismeno prave pribylo do rozepsaneho slova. */
+internal fun KeyboardService.noteTap(key: KeyboardView.Key) {
+    val view = keyboard ?: return
+    if (composing.length <= 1) taps.clear()
+    if (noLearning || searchMode || !key.isLetter || view.mode != MODE_LETTERS) return
+    if (composing.length == taps.size + 1) taps.add(Tap(key.code, key.hitX, key.hitY, view.keys))
+}
+
+/** Pismeno bez diakritiky a malym. */
+private fun plainLetter(c: Char): Char = java.text.Normalizer.normalize(c.lowercase(), java.text.Normalizer.Form.NFD)[0]
+
+/**
+ * Potvrzene slovo: u kazdeho klepnuti se zmeri, jak daleko bylo od stredu pismene, ktere ve slove nakonec je.
+ * Zmenene pismeno (oprava) se pocita jen kdyz je jedine.
+ */
+internal fun KeyboardService.learnTaps(word: String) {
+    if (noLearning || taps.size != word.length || !settings.tapAdapt) return
+    val changed = taps.indices.count { plainLetter(word[it]) != taps[it].code.toChar() }
+    val samples = StringBuilder()
+    for (i in taps.indices) {
+        val t = taps[i]
+        val letter = plainLetter(word[i])
+        if (letter.code != t.code && changed > 1) continue
+        val k = t.keys.firstOrNull { it.isLetter && it.code == letter.code } ?: continue
+        samples.append(letter).append(',')
+            .append((t.x - (k.x + k.w / 2f)) / k.w).append(',')
+            .append((t.y - (k.y + k.h / 2f)) / k.h).append(';')
+    }
+    if (samples.isEmpty()) return
+    val offsets = RustBridge.tapLearn(word, samples.toString())
+    if (offsets.isNotEmpty()) keyboard?.setTapOffsets(offsets)
+}
+
 /**
  * Aplikace (napr. po odeslani zpravy) mohla pole vyprazdnit bez hlaseni zmeny vyberu.
  * Kdyz rozepsane slovo neni pred kurzorem, zahodime ho, aby se nevratilo zpet do pole.
@@ -142,6 +178,8 @@ internal fun KeyboardService.commitComposing(ic: InputConnection) {
     // Po vraceni samocinne opravy uzivatel slovo potvrzuje tak, jak je.
     if (!unchanged) learn(word, before, word == rejectedFix)
     if (from != null && from != word && !noLearning) RustBridge.retyped(from, word)
+    learnTaps(word)
+    taps.clear()
 }
 
 internal fun KeyboardService.learn(word: String, textBefore: String, confirmed: Boolean = false) {
@@ -248,6 +286,7 @@ internal fun KeyboardService.backspace() {
         val cut = composing.offsetByCodePoints(composing.length, -1)
         noteDeletedBefore(ic, composing.substring(cut))
         composing.setLength(cut)
+        while (taps.size > cut) taps.removeAt(taps.size - 1)
         ic.setComposingText(composing, 1)
     } else {
         retypedFrom = null

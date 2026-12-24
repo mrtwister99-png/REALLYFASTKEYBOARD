@@ -14,6 +14,10 @@ impl Engine {
                 n: self.calibration.n[k],
             })
             .collect();
+        let tap_calibration = (0..26)
+            .filter(|&k| self.taps.n[k] > 0)
+            .map(|k| backup::BackupKey { key: k as u32, sx: self.taps.sum[k].0, sy: self.taps.sum[k].1, n: self.taps.n[k] })
+            .collect();
         let data = backup::Backup {
             app: backup::APP_NAME.to_string(),
             version: backup::BACKUP_VERSION,
@@ -29,6 +33,7 @@ impl Engine {
             macros: self.macros.clone(),
             voice: self.voice.clone(),
             calibration,
+            tap_calibration,
             swipe_log: self.storage.swipe_log_list(),
             pinned_clips: self.storage.clip_pinned_texts(),
         };
@@ -154,6 +159,16 @@ impl Engine {
             self.storage.clear_calibration();
             self.storage.save_calibration(&self.calibration);
         }
+        let mut taps = tap::TapModel::default();
+        for k in data.tap_calibration.iter().filter(|k| k.key < 26 && k.n > 0 && k.sx.is_finite() && k.sy.is_finite()) {
+            taps.sum[k.key as usize] = (k.sx, k.sy);
+            taps.n[k.key as usize] = k.n;
+        }
+        if taps != tap::TapModel::default() {
+            self.taps = taps;
+            self.storage.clear_tap_model();
+            self.storage.save_tap_model(&self.taps);
+        }
         // Pripnute polozky schranky: pridaji se ty, ktere tam jeste nejsou (nejstarsi prvni, aby poradi zustalo).
         for (i, t) in data.pinned_clips.iter().enumerate().rev() {
             self.storage.clip_add_pinned(t, data.created + (data.pinned_clips.len() - i) as i64);
@@ -178,6 +193,7 @@ impl Engine {
         }
         self.clear_swipe_log();
         self.reset_calibration();
+        self.reset_tap_model();
         self.storage.clip_delete_pinned();
         // Prirazeni maker z doby po importu by ukazovala na smazana makra.
         let mut s = self.settings.clone();

@@ -139,7 +139,7 @@ class DictionaryActivity : SubScreen() {
 
         // Uceni z vlozeneho textu (zatim jen tlacitko bez akce).
         var box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
-        buttonRow(box, getString(R.string.dictionary_learn_text), accent) {}
+        buttonRow(box, getString(R.string.dictionary_learn_text), accent) { askForText() }
 
         // Pridani slova
         box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
@@ -224,6 +224,36 @@ class DictionaryActivity : SubScreen() {
         refresh()
     }
 
+    /** Okno s textovym polem: z vlozeneho textu se klavesnice nauci slova. Text se nikam neuklada. */
+    private fun askForText() {
+        val field = EditText(this)
+        field.hint = getString(R.string.learn_text_hint)
+        field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        field.gravity = Gravity.TOP or Gravity.START
+        field.minLines = 6
+        field.maxLines = 12
+        val frame = FrameLayout(this)
+        frame.setPadding(dp(20f), dp(8f), dp(20f), 0)
+        frame.addView(field)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.dictionary_learn_text)
+            .setMessage(R.string.learn_text_info)
+            .setView(frame)
+            .setPositiveButton(R.string.learn_text_go) { _, _ ->
+                val text = field.text.toString().take(MAX_LEARN_CHARS)
+                if (text.isNotBlank()) {
+                    val (total, new) = RustBridge.learnText(text)
+                    notice(if (total > 0) getString(R.string.learn_text_done, total, new) else getString(R.string.learn_text_nothing))
+                    refresh()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        // Okno ukazane omylem zavrene klepnutim vedle by zahodilo vlozeny text.
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.show()
+    }
+
     private fun refresh() {
         list.removeAllViews()
         val all = RustBridge.userWords()
@@ -290,6 +320,9 @@ class DictionaryActivity : SubScreen() {
 private const val FACES_IN_ROW = 5
 /** Musi sedet s MAX_KEY_MACROS v settings.rs. */
 private const val MAX_KEY_MACROS = 16
+
+/** Nejdelsi text pro uceni najednou. */
+private const val MAX_LEARN_CHARS = 200_000
 
 /** Nejvetsi importovany soubor slovniku. */
 private const val MAX_IMPORT_BYTES = 15 * 1024 * 1024

@@ -20,6 +20,7 @@ pub mod predict;
 pub mod settings;
 pub mod storage;
 pub mod swipe;
+pub mod tap;
 pub mod voice;
 mod dispatch;
 mod engine;

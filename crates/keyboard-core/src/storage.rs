@@ -14,6 +14,7 @@ use crate::layout::KeyGeom;
 use crate::learning::{Export, UserDict};
 use crate::macros::Macro;
 use crate::swipe::Calibration;
+use crate::tap::TapModel;
 use crate::voice::VoiceCommand;
 use crate::settings::Settings;
 use rusqlite::{params, Connection};
@@ -49,6 +50,8 @@ CREATE TABLE IF NOT EXISTS voice_commands (
     id INTEGER PRIMARY KEY AUTOINCREMENT, phrase TEXT NOT NULL, action TEXT NOT NULL,
     text TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS key_calibration (
+    key INTEGER PRIMARY KEY, sx REAL NOT NULL, sy REAL NOT NULL, n INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tap_calibration (
     key INTEGER PRIMARY KEY, sx REAL NOT NULL, sy REAL NOT NULL, n INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS swipe_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, word TEXT NOT NULL,
@@ -557,6 +560,42 @@ impl Storage {
     pub fn clear_calibration(&self) {
         if let Some(conn) = &self.conn {
             let _ = conn.execute_batch("DELETE FROM key_calibration;");
+        }
+    }
+
+    // ------------------------------------------------------------------ prizpusobeni klepani
+
+    pub fn load_tap_model(&self) -> TapModel {
+        let mut model = TapModel::default();
+        let Some(conn) = &self.conn else { return model };
+        if let Ok(mut st) = conn.prepare("SELECT key, sx, sy, n FROM tap_calibration") {
+            if let Ok(rows) = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, f64>(1)?, r.get::<_, f64>(2)?, r.get::<_, u32>(3)?))) {
+                for (k, sx, sy, n) in rows.flatten() {
+                    if (0..26).contains(&k) {
+                        model.sum[k as usize] = (sx as f32, sy as f32);
+                        model.n[k as usize] = n;
+                    }
+                }
+            }
+        }
+        model
+    }
+
+    pub fn save_tap_model(&self, model: &TapModel) {
+        let Some(conn) = &self.conn else { return };
+        self.batch(|| {
+            for k in (0..26).filter(|&k| model.n[k] > 0) {
+                let _ = conn.execute(
+                    "INSERT OR REPLACE INTO tap_calibration (key, sx, sy, n) VALUES (?1, ?2, ?3, ?4)",
+                    params![k as i64, model.sum[k].0 as f64, model.sum[k].1 as f64, model.n[k]],
+                );
+            }
+        });
+    }
+
+    pub fn clear_tap_model(&self) {
+        if let Some(conn) = &self.conn {
+            let _ = conn.execute_batch("DELETE FROM tap_calibration;");
         }
     }
 

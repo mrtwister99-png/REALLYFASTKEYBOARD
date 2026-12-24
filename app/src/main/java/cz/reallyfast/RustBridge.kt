@@ -44,6 +44,10 @@ object RustBridge {
     private const val OP_SHOULD_CAPITALIZE = 24
     private const val OP_DOUBLE_SPACE = 25
     private const val OP_GHOST = 67
+    private const val OP_TAP_LEARN = 68
+    private const val OP_TAP_OFFSETS = 69
+    private const val OP_TAP_RESET = 70
+    private const val OP_LEARN_TEXT = 71
     private const val OP_CYCLE_LANGUAGE = 28
     private const val OP_SHIFT_TAP = 29
     private const val OP_LAST_WORD = 30
@@ -359,6 +363,22 @@ object RustBridge {
     /** Slovo `bad` bylo smazano a napsano jako `good`; jestli je to oprava, rozhodne jadro. */
     fun retyped(bad: String, good: String) {
         call(OP_CORRECTION, bad, good, FLAG_RETYPED.toLong())
+    }
+
+    /** Posuny klaves pro klepani: "dx,dy;" pro a az z (prazdne = bez prizpusobeni). */
+    fun tapOffsets(): String = call(OP_TAP_OFFSETS)
+
+    /** Klepnuti napsaneho slova ("pismeno,dx,dy;..."); vraci nove posuny, nebo prazdny retezec. */
+    fun tapLearn(word: String, samples: String): String = call(OP_TAP_LEARN, word, samples)
+
+    fun resetTapAdapt() {
+        call(OP_TAP_RESET)
+    }
+
+    /** Nauci se slova z vlozeneho textu; vraci (pocet slov, z toho novych). */
+    fun learnText(text: String): Pair<Int, Int> {
+        val p = call(OP_LEARN_TEXT, text).split(';')
+        return (p.getOrNull(0)?.toIntOrNull() ?: 0) to (p.getOrNull(1)?.toIntOrNull() ?: 0)
     }
 
     /** Zapomene prizpusobeni swipe (posuny stredu klaves). */

@@ -201,7 +201,7 @@ internal fun KeyboardView.commitSimple(k: Key?) {
 }
 
 internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) {
-    val k = keyAt(x, y) ?: return
+    val k = tapKeyAt(x, y) ?: return
     activeId = id
     downKey = k
     downX = x

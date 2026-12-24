@@ -925,3 +925,22 @@ fn backup_with_sealed_field_imports_the_readable_part() {
         assert!(e.add_user_word("brokovnice", now));
         assert!(e.user().is_confirmed("brokovnice"));
     }
+
+#[test]
+fn learning_from_pasted_text_and_taps() {
+    let mut e = Engine::in_memory();
+    e.set_dictionaries(vec![Dictionary::from_words_bigrams("cs", &[("ahoj", 200), ("posílám", 120)], &[])]);
+    let now = 1_800_000_000_000;
+    let (total, new) = e.learn_text("Ahoj Krakonoši, posílám fakturu 2024. Piš na a@b.cz!\nAhoj Krakonoši", now);
+    assert_eq!((total, new), (8, 6));
+    assert_eq!(e.user().get("Krakonoši").unwrap().count, 2);
+    assert_eq!(e.user().next_words("ahoj")[0], ("Krakonoši".to_string(), 2));
+    assert!(e.user().get("a@b.cz").is_none());
+    assert!(e.tap_learn("xqzw", "x,0.1,0.1;").is_empty());
+    for _ in 0..20 {
+        e.tap_learn("ahoj", "a,0.1,0.2;h,0,0;");
+    }
+    assert!(e.tap_offsets().starts_with("0.100,0.200;"));
+    e.reset_tap_model();
+    assert!(e.tap_offsets().starts_with("0.000,0.000;"));
+}

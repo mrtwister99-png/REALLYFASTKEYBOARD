@@ -51,7 +51,7 @@ Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad a tlačítk
 
 Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → Velikosti a pozice → III → Upravit polohu řad* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Zámek vpravo řadu zamkne (dostane oranžový obrys); ostatní řady se o ni zastaví. Klávesy sousedních řad se nikdy nepřekryjí – při malé mezeře mezi řadami jdou k sobě přisunout jen o tuto mezeru.
 
-Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad ním další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Správa slov je v nastavení → **Osobní slovník**
+Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad ním další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Tlačítko **Nauč se z mého textu** v Osobním slovníku se naučí slova z vložených zpráv a e-mailů. Správa slov je v nastavení → **Osobní slovník**
 (přidání, hledání, mazání, export a import).
 
 ## 5. Gesta

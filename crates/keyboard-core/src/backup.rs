@@ -47,6 +47,8 @@ pub struct Backup {
     pub macros: Vec<Macro>,
     pub voice: Vec<VoiceCommand>,
     pub calibration: Vec<BackupKey>,
+    /// Prizpusobeni klepani.
+    pub tap_calibration: Vec<BackupKey>,
     /// Zaznam tahu (radky jako v `SwipeLogFile`).
     pub swipe_log: Vec<SwipeTrace>,
     /// Pripnute polozky schranky (texty); nepripnuta historie se nezalohuje.

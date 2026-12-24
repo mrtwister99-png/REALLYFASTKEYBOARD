@@ -994,4 +994,14 @@
     <string name="typing_help_paste_select">Select the text with the space bar and copy it with the clipboard.</string>
     <string name="typing_help_paste_drag">Hold the clipboard and drag it where you want to paste.</string>
     <string name="typing_help_paste_done">Done.</string>
+    <string name="tap_adapt">Adapt tapping to my typing</string>
+    <string name="tap_adapt_hint">The keyboard notices where you actually tap on letters and quietly moves the touch areas there. Nothing changes visually.</string>
+    <string name="tap_adapt_reset">Forget tap adaptation</string>
+    <string name="tap_adapt_reset_confirm">Clear the tap adaptation? The keyboard will start learning from scratch.</string>
+    <string name="tap_adapt_reset_done">Tap adaptation cleared</string>
+    <string name="learn_text_info">Paste your messages or emails. The keyboard learns the words and which word follows which. The text is not stored and never leaves the phone. An unknown word is suggested once it appears at least twice.</string>
+    <string name="learn_text_hint">Paste text here…</string>
+    <string name="learn_text_go">Learn</string>
+    <string name="learn_text_done">Words processed: %1$d, new in the dictionary: %2$d</string>
+    <string name="learn_text_nothing">There were no words to learn in the text</string>
 </resources>

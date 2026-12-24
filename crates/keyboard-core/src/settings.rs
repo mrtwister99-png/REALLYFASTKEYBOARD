@@ -235,6 +235,8 @@ pub struct Settings {
     pub swipe_glow: bool,
     /// Prizpusobeni swipe stylu psani (posun stredu klaves podle potvrzenych tahu).
     pub swipe_adapt: bool,
+    /// Prizpusobeni klepani: citliva mista klaves se posouvaji podle skutecnych klepnuti.
+    pub tap_adapt: bool,
     /// Zaznam tahu pro ladeni: ulozi drahy tahu spolu s potvrzenymi slovy (jen v zarizeni).
     pub swipe_log: bool,
     /// Neonove rozsviceni klavesy pri klepnuti.
@@ -495,6 +497,7 @@ impl Settings {
             swipe_trail: true,
             swipe_glow: true,
             swipe_adapt: true,
+            tap_adapt: true,
             swipe_log: false,
             key_glow: true,
             key_map: BTreeMap::new(),

@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.247 – 2026-12-24
+
+- Klávesnice se přizpůsobuje i klepání (citlivá místa písmen se posouvají podle skutečných klepnutí, jde vypnout a zapomenout) a tlačítko Nauč se z mého textu otevře okno, ze kterého se slova a jejich návaznosti zapíšou do osobního slovníku.
+
 ## 1.246 – 2026-12-24
 
 - Učení: neznámé slovo platí za známé až po druhém použití (ručně přidané nebo vybrané přesně tak, jak bylo napsané, hned), prohozená písmena a sousední klávesy se opravují lépe, náhrada vybraná třikrát se dělá sama a ručně přepsaný překlep se bere jako oprava; v Osobním slovníku je zatím nefunkční tlačítko Nauč se z mého textu, opravená angličtina.

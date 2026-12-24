@@ -33,6 +33,7 @@ pub struct Engine {
     macros: Vec<macros::Macro>,
     voice: Vec<voice::VoiceCommand>,
     pub(crate) calibration: swipe::Calibration,
+    pub(crate) taps: tap::TapModel,
     swipe_pending: Option<PendingSwipe>,
     /// Text pred kurzorem pro pristi tah (kontext dvou slov); tahem se spotrebuje.
     swipe_before: String,
@@ -59,10 +60,12 @@ impl Engine {
         let macros = storage.macro_list();
         let voice = storage.voice_list();
         let calibration = storage.load_calibration();
+        let taps = storage.load_tap_model();
         Engine {
             macros,
             voice,
             calibration,
+            taps,
             storage,
             settings,
             settings_existed: existed,

@@ -19,6 +19,7 @@ Vše v privátním úložišti aplikace, ke kterému nemají přístup jiné apl
 |---|---|
 | Nastavení a uložené styly | vzhled a chování klávesnice (`settings.json`) |
 | Osobní slovník, bigramy, trigramy | návrhy a psaní tahem se přizpůsobují slovům, která používáš |
+| Přizpůsobení klepání (průměrná odchylka od středu písmen) | citlivá místa kláves se přizpůsobí tomu, kam klepeš |
 | Opravy (co sis zvolil místo návrhu) | chybné slovo se příště nabídne níž |
 | Makra, zkratky, hlasové povely | tvoje vlastní textové bloky a povely |
 | Přizpůsobení tahů | průměrný posun středů kláves podle tvých tahů |

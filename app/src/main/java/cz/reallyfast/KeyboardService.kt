@@ -101,6 +101,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var reattached: String? = null
     /** Rozepsane slovo pred prvnim smazanim znaku (pozna se z nej rucne prepsany preklep). */
     internal var retypedFrom: String? = null
+    /** Klepnuti na pismena rozepsaneho slova (pro prizpusobeni klepani). */
+    internal val taps = ArrayList<Tap>()
     internal var reattachAt = 0L
     internal var reattachEnd = -1
     internal var searchMode = false
@@ -439,6 +441,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         when (key.kind) {
             KIND_CHAR -> {
                 typeText(String(Character.toChars(key.code)))
+                noteTap(key)
             }
             KIND_SHIFT -> {
                 val now = SystemClock.uptimeMillis()

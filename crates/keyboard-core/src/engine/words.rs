@@ -188,6 +188,93 @@ impl Engine {
         self.note_correction(bad, good);
     }
 
+    /// Posuny klaves pro klepani (viz `TapModel::encode`); prazdne pri vypnutem prizpusobeni.
+    pub fn tap_offsets(&self) -> String {
+        if self.settings.tap_adapt {
+            self.taps.encode()
+        } else {
+            String::new()
+        }
+    }
+
+    /// Klepnuti napsaneho slova: `samples` = "pismeno,dx,dy;...". Uci se jen ze znamych slov.
+    /// Vraci nove posuny, prazdny retezec = nic se nezmenilo.
+    pub fn tap_learn(&mut self, word: &str, samples: &str) -> String {
+        if self.ghost || !self.settings.tap_adapt {
+            return String::new();
+        }
+        let Some(enc) = charmap::encode_word(word) else { return String::new() };
+        let known = self.user.is_confirmed(word)
+            || self.user.is_confirmed(&word.to_lowercase())
+            || active(&self.dicts, &self.settings).iter().any(|d| d.lookup(&enc).is_some());
+        if !known {
+            return String::new();
+        }
+        let mut added = false;
+        for sample in samples.split(';').take(charmap::MAX_WORD) {
+            let mut f = sample.split(',');
+            let (Some(c), Some(dx), Some(dy)) = (f.next(), f.next(), f.next()) else { continue };
+            let (Some(c @ b'a'..=b'z'), Ok(dx), Ok(dy)) = (c.bytes().next(), dx.parse(), dy.parse()) else { continue };
+            added |= self.taps.add((c - b'a') as usize, dx, dy);
+        }
+        if !added {
+            return String::new();
+        }
+        self.storage.save_tap_model(&self.taps);
+        self.taps.encode()
+    }
+
+    pub fn reset_tap_model(&mut self) {
+        self.taps = tap::TapModel::default();
+        self.storage.clear_tap_model();
+    }
+
+    /// Nauci se slova a jejich navaznosti z vlozeneho textu (vlastni zpravy a e-maily).
+    /// Adresy, odkazy a slova s cislicemi se preskoci. Vraci (pocet slov, z toho novych v osobnim slovniku).
+    pub fn learn_text(&mut self, text: &str, now: i64) -> (usize, usize) {
+        if self.ghost {
+            return (0, 0);
+        }
+        const OPEN: &[char] = &['(', '[', '{', '"', '\'', '„', '“', '‚', '‘', '«', '»', '-', '–', '—', '*', '_'];
+        const CLOSE: &[char] = &['.', ',', ';', ':', '!', '?', ')', ']', '}', '"', '\'', '…', '“', '”', '‘', '«', '»', '-', '–', '—', '*', '_'];
+        let (mut total, mut new) = (0, 0);
+        for line in text.lines() {
+            let (mut prev2, mut prev) = (String::new(), String::new());
+            let mut sentence_start = true;
+            for token in line.split_whitespace() {
+                let token = token.replace('’', "'");
+                let open = token.trim_start_matches(OPEN);
+                let core = open.trim_end_matches(CLOSE);
+                let ends = open[core.len()..].contains(['.', '!', '?', '…']);
+                if learning::is_learnable(core) {
+                    let stored = self.normalize_word(core, sentence_start);
+                    let is_new = self.user.get(&stored).is_none();
+                    if self.user.learn(&stored, &prev, now).is_some() {
+                        self.user.learn_trigram(&prev2, &prev, &stored);
+                        total += 1;
+                        new += is_new as usize;
+                    }
+                    prev2 = std::mem::replace(&mut prev, stored);
+                    sentence_start = false;
+                } else if !core.is_empty() {
+                    prev2.clear();
+                    prev.clear();
+                    sentence_start = false;
+                }
+                if ends {
+                    prev2.clear();
+                    prev.clear();
+                    sentence_start = true;
+                }
+            }
+        }
+        if total > 0 {
+            self.user.take_evicted();
+            self.storage.replace_user(&self.user.export());
+        }
+        (total, new)
+    }
+
     /// Potvrzeny swipe: posune stredy klaves smerem k mistum, kudy uzivatel skutecne jezdi.
     pub(super) fn adapt_swipe(&mut self, word: &str) {
         let Some(geom) = self.geom else { return };

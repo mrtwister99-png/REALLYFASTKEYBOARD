@@ -996,4 +996,14 @@
     <string name="typing_help_paste_select">Označ text mezerníkem a zkopíruj ho schránkou.</string>
     <string name="typing_help_paste_drag">Podrž schránku a táhni ji tam, kam chceš vložit.</string>
     <string name="typing_help_paste_done">Hotovo.</string>
+    <string name="tap_adapt">Přizpůsobit klepání mému psaní</string>
+    <string name="tap_adapt_hint">Klávesnice si všímá, kam u písmen opravdu klepáš, a nenápadně tam posune citlivá místa kláves. Na pohled se nic nezmění.</string>
+    <string name="tap_adapt_reset">Zapomenout přizpůsobení klepání</string>
+    <string name="tap_adapt_reset_confirm">Smazat přizpůsobení klepání? Klávesnice se začne učit od začátku.</string>
+    <string name="tap_adapt_reset_done">Přizpůsobení klepání smazáno</string>
+    <string name="learn_text_info">Vlož svoje zprávy nebo e-maily. Klávesnice se z nich naučí slova a to, co po čem píšeš. Text se neukládá a neopouští telefon. Neznámé slovo se začne nabízet, když je v textu aspoň dvakrát.</string>
+    <string name="learn_text_hint">Sem vlož text…</string>
+    <string name="learn_text_go">Naučit</string>
+    <string name="learn_text_done">Zpracováno slov: %1$d, nových ve slovníku: %2$d</string>
+    <string name="learn_text_nothing">V textu nebyla žádná slova k naučení</string>
 </resources>

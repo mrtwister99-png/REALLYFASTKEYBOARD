@@ -307,7 +307,7 @@ fn appearance_defaults_and_limits() {
     let s = Settings::default();
     assert!(s.key_popup && s.key_hints && s.animations && s.swipe_trail);
     assert!(!s.key_shadow);
-    assert!(s.voice_input && s.swipe_glow && s.swipe_adapt);
+    assert!(s.voice_input && s.swipe_glow && s.swipe_adapt && s.tap_adapt);
     assert!(!s.swipe_log);
     assert_eq!(s.key_radius_dp, 10);
     let s = Settings::from_json(r#"{"key_radius_dp":99,"animations":false}"#).unwrap();
@@ -1022,7 +1022,7 @@ const NON_STYLE_KEYS: &[&str] = &[
     "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
     "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
     "settings_version", "show_suggestions", "sound_enabled", "sound_style", "style_slots", "swap_mode_enter",
-    "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "vibration_ms",
+    "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "tap_adapt", "vibration_ms",
     "voice_button", "voice_engine", "voice_input", "voice_silence_ds",
 ];
 

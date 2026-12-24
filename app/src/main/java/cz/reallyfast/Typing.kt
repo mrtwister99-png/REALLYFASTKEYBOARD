@@ -60,6 +60,13 @@ class TypingActivity : SettingsScreen() {
         switchRow(box, R.string.auto_capitalize, "auto_capitalize")
         switchRow(box, R.string.double_space_to_period, "double_space_to_period")
         switchRow(box, R.string.learn_from_typing, "learn_from_typing")
+        switchRow(box, R.string.tap_adapt, "tap_adapt", hintRes = R.string.tap_adapt_hint)
+        buttonRow(box, getString(R.string.tap_adapt_reset), danger) {
+            confirmDanger(getString(R.string.tap_adapt_reset_confirm), getString(R.string.swipe_adapt_reset_do)) {
+                RustBridge.resetTapAdapt()
+                notice(R.string.tap_adapt_reset_done)
+            }
+        }
 
         // Odezva
         box = section(container, getString(R.string.sec_feedback))

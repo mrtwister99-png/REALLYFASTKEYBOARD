@@ -32,7 +32,7 @@ object SealedBackup {
     val PARTS: Map<String, List<String>> = linkedMapOf(
         "settings" to listOf("settings", "ui_language", "lantern"),
         "dictionary" to listOf("user", "corrections"),
-        "swipes" to listOf("swipe_log", "calibration"),
+        "swipes" to listOf("swipe_log", "calibration", "tap_calibration"),
         "clips" to listOf("pinned_clips"),
         "voice" to listOf("voice"),
         "macros" to listOf("macros"),

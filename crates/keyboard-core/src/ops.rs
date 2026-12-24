@@ -69,6 +69,14 @@ pub const OP_BACKUP_KEY: i32 = 65;
 pub const OP_BACKUP_REPLACE: i32 = 66;
 /// Ghost mode: `num` > 0 zapne, 0 vypne (jen v pameti, neuklada se).
 pub const OP_GHOST: i32 = 67;
+/// Klepnuti napsaneho slova: a = slovo, b = "pismeno,dx,dy;..."; odpoved = nove posuny klaves.
+pub const OP_TAP_LEARN: i32 = 68;
+/// Posuny klaves pro klepani.
+pub const OP_TAP_OFFSETS: i32 = 69;
+/// Zapomenuti prizpusobeni klepani.
+pub const OP_TAP_RESET: i32 = 70;
+/// Uceni z vlozeneho textu (a); odpoved "slov;novych".
+pub const OP_LEARN_TEXT: i32 = 71;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;

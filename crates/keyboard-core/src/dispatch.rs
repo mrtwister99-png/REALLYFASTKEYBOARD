@@ -154,6 +154,16 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
             }
             Vec::new()
         }
+        OP_TAP_LEARN => e.tap_learn(&sa, &sb).into_bytes(),
+        OP_TAP_OFFSETS => e.tap_offsets().into_bytes(),
+        OP_TAP_RESET => {
+            e.reset_tap_model();
+            Vec::new()
+        }
+        OP_LEARN_TEXT => {
+            let (total, new) = e.learn_text(&sa, now);
+            format!("{total};{new}").into_bytes()
+        }
         OP_CALIBRATION_RESET => {
             e.reset_calibration();
             Vec::new()

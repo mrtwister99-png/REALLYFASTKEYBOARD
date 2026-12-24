@@ -16,6 +16,7 @@ class Settings(val json: JSONObject) {
     val language: String get() = json.optString("language", "cs+en")
     val layout: String get() = json.optString("layout", "qwertz")
     val swipeEnabled: Boolean get() = json.optBoolean("swipe_enabled", true)
+    val tapAdapt: Boolean get() = json.optBoolean("tap_adapt", true)
     val vibrationMs: Int get() = json.optInt("vibration_ms", 10)
     val soundEnabled: Boolean get() = json.optBoolean("sound_enabled", false)
     val soundStyle: String get() = json.optString("sound_style", "1")
