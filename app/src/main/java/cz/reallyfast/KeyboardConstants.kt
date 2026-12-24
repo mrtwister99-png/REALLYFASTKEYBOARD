@@ -210,6 +210,10 @@ internal const val INFO_DP_PER_MS = 0.14f
 internal const val INFO_MIN_MS = 2600L
 internal const val RING_MS = 450L
 internal const val RING_BAD_MS = 800L
+/** Cervene bliknuti cislicove rady, kdyz do ni najede tah. */
+internal const val BAD_ROW_MS = 450L
+internal const val BAD_ROW_RGB = 0x00FF3B30
+internal const val BAD_TONE_MS = 160
 internal const val TRAIL_BURST_MS = 800L
 internal const val TRAIL_BURST_N = 32
 // Efekt Vybuch: pismeno se rozprskne (BURST), chvili neni (GAP) a znovu se narodi (BORN); jiskry leti SPARK_MS.

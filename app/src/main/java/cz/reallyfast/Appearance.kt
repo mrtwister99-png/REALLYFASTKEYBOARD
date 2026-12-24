@@ -47,7 +47,7 @@ class AppearanceActivity : SettingsScreen() {
     internal lateinit var backArrow: ChevronView
     internal lateinit var restoreBtn: FrameLayout
     internal lateinit var randomBtn: TextView
-    internal lateinit var randomIcon: ImageView
+    internal lateinit var randomRing: View
     internal lateinit var shareIcon: ImageView
     internal lateinit var shareBtn: View
     internal lateinit var restoreIcon: RestoreIconView
@@ -101,7 +101,6 @@ class AppearanceActivity : SettingsScreen() {
     private val tabCats = intArrayOf(CAT_STYLES, CAT_SHAPE, CAT_COLORS, CAT_TAP, CAT_KEYS, CAT_WAITING)
     private val fxPills = ArrayList<TextView>()
     private lateinit var fxRow: LinearLayout
-    private var swipeSample: RowSampleView? = null
     internal val pills = ArrayList<TextView>()
     internal var shownMode = MODE_LETTERS
     internal val hintRange = FloatArray(4)
@@ -737,12 +736,6 @@ class AppearanceActivity : SettingsScreen() {
                 row.addView(b, lp)
             }
             body.addView(row, rowParams())
-            val sample = RowSampleView(this, ONLY_TAIL)
-            swipeSample = sample
-            fontPainters.add { if (sample.isShown) sample.refresh() }
-            val slp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            slp.setMargins(dp(4f), 0, dp(4f), dp(8f))
-            body.addView(sample, slp)
         }
         val boxes = ArrayList<LinearLayout>()
         repeat(def.levels.size) {
@@ -773,7 +766,6 @@ class AppearanceActivity : SettingsScreen() {
     private fun showLevel(index: Int) {
         val def = catDefs[index]
         val shown = if (def.parts.isEmpty()) 0 else catPart[index]
-        if (def.parts.isNotEmpty()) swipeSample?.part = ONLY_TAIL + catPart[index]
         for ((j, b) in catLevelBoxes[index].withIndex()) {
             b.visibility = if (j == shown) View.VISIBLE else View.GONE
             if (j == shown && b.childCount == 0) def.levels[j](b)

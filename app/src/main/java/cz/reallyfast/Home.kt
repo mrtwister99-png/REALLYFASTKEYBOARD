@@ -39,7 +39,7 @@ private val INDEX = listOf(
     Found(R.string.sec_fan, "vejir znaku fan", TYPING, R.string.hub_typing, 2),
     Found(R.string.language, "jazyk cestina anglictina language", TYPING, R.string.hub_typing, 3),
     Found(R.string.layout, "rozlozeni qwertz qwerty cislice radek cisel oddelovac tlacitko maker", TYPING, R.string.hub_typing, 3),
-    Found(R.string.styles, "styly profily motiv tmavy svetly oled nahodny sdileni galerie qr", LOOK, R.string.hub_look, 0),
+    Found(R.string.styles, "styly profily nahodny sdileni galerie qr vlozit kod", LOOK, R.string.hub_look, 0),
     Found(R.string.key_height, "tvar vyska sirka zaobleni mezery velikost pismo font tloustka stin obrys poloha shape", LOOK, R.string.hub_look, 1),
     Found(R.string.custom_background, "barva barvy hex duha prechod gradient pozadi color", LOOK, R.string.hub_look, 2),
     Found(R.string.tap_effect_label, "efekt neon glitch plazma vybuch klepnuti effect", LOOK, R.string.hub_look, 3),

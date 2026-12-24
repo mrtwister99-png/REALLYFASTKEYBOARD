@@ -318,6 +318,14 @@ internal fun KeyboardView.applyAppearance() {
     updateMetrics()
 }
 
+/** Nejmensi sirka klavesy s mezerou, do ktere se jeste vejde siroky znak pri nastavenem pismu a velikosti. */
+internal fun KeyboardView.minKeyUnit(): Float {
+    val p = android.graphics.Paint()
+    p.typeface = labelFace
+    p.textSize = LABEL_BASE_DP * density * textPercent / 100f
+    return max(p.measureText("W"), p.measureText("M")) + gapDp * density + 4f * density
+}
+
 /** Vypne casti tahu, ktere ukazka zrovna nepredvadi. */
 internal fun KeyboardView.applySampleOnly() {
     if (sampleOnly != ONLY_TAIL) drawTrailEnabled = false
@@ -369,8 +377,8 @@ internal fun KeyboardView.updateMetrics() {
     padX = gapDp * 0.5f * density
     padY = rowGapDp * 0.5f * density
     if (rowH > 1f) padY = min(padY, rowH * 0.3f)
-    val effUnitW = if (keyWidthDp > 0) min(keyWidthDp * density, unitW) else unitW
     labelSize = LABEL_BASE_DP * density * textPercent / 100f
+    val effUnitW = if (keyWidthDp > 0) min(max(keyWidthDp * density, minKeyUnit()), unitW) else unitW
     // Prechod klavesy je vystredeny na stred klavesy (onDraw posune platno), pozadi pokryva cely pohled.
     // Prechody jsou vystredene na nulu; kresleni posune platno na stred klavesy (zadna matice, zadny novy shader pri kresleni).
     val kw = max(1f, effUnitW - 2f * padX) / 2f

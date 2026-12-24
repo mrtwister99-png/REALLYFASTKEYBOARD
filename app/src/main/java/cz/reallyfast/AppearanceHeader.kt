@@ -52,7 +52,7 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     test.setOnClickListener { toggleTest() }
     testButton = test
     // Tlacitko TEST je v radku Nahled nad klavesnici (viz Appearance.kt), ne v hlavicce.
-    // R: uplne nahodny styl (barvy, tvary, efekty); vratit ho jde tlacitkem Obnovit nebo dalsim R.
+    // Uplne nahodny styl (barvy, tvary, efekty); vratit ho jde tlacitkem Obnovit nebo dalsim R.
     val rnd = label("", 17f)
     rnd.typeface = Typeface.DEFAULT_BOLD
     rnd.gravity = Gravity.CENTER
@@ -62,7 +62,7 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
         confirmDialog(getString(R.string.style_random_confirm), getString(R.string.style_random_do), getString(R.string.cancel), false, accent) {
             // Nejdriv se vse tise vyrandomizuje (bez ztlumeni a bez ukazek), az pak se rozbehne animace.
             randomStyle()
-            shakeIcon(randomIcon)
+            shakeIcon(randomRing)
             rnd.postDelayed({
                 confetti(rnd)
                 afterRandomDemo()
@@ -72,17 +72,12 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     randomBtn = rnd
     val rndLp = LinearLayout.LayoutParams(dp(42f), dp(42f))
     rndLp.rightMargin = dp(8f)
-    // Kolem R bezi duhovy obrys: nabehne dokola, odbehne do nuly a znovu.
+    // Bez ikony: jen obrys, ktery se porad nahodne plni a vyprazdnuje.
     val rndHolder = FrameLayout(this)
     rndHolder.addView(rnd, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-    // Ikona kostky (obrazek), barvi se podle motivu; klepnuti propusti na tlacitko pod ni.
-    val rIcon = ImageView(this)
-    rIcon.setImageResource(R.drawable.ic_random)
-    rIcon.setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
-    rIcon.setColorFilter(text, PorterDuff.Mode.SRC_IN)
-    randomIcon = rIcon
-    rndHolder.addView(rIcon, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-    rndHolder.addView(RainbowRingView(this), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    val ring = RandomRingView(this)
+    randomRing = ring
+    rndHolder.addView(ring, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     right.addView(rndHolder, rndLp)
     // Sdilet: zkopiruje kod soucasneho designu (Rychle, rozlozeni a pismo, barvy, animace po kliknuti, swipe) do schranky.
     // Jen obrys kolecka (bez vyplne), stejne jako u Obnovit; barva obrysu se nastavuje v updateActions.

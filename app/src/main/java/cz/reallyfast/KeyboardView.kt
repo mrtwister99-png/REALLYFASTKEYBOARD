@@ -154,6 +154,8 @@ class KeyboardView(context: Context) : View(context) {
         /** Dvojklep na tlacitko maker (druhy klep prijde do otevrene nabidky). */
         fun onMacroDoubleTap() {}
         fun onSwipeWords(words: List<String>)
+        /** Tah najel do cislicove rady. */
+        fun onBadSwipe() {}
         fun onGestureAction(action: Int)
         fun onCursorSteps(steps: Int)
         /** Tah po mezerniku nahoru (-1) nebo dolu (1): kurzor o radek. */
@@ -514,6 +516,9 @@ class KeyboardView(context: Context) : View(context) {
     internal var frameDrawnA = 0f
     internal var frameDrawnRide = false
     internal var keyWidthDp = 0
+    /** Kdy naposledy tah najel do cislicove rady (0 = nic neblika) a jestli v ni prave je. */
+    internal var badRowAt = 0L
+    internal var swipeOnDigits = false
     internal var cutEffect = false
     internal val fontCache = HashMap<String, Typeface>()
     internal var dashedTrail = false

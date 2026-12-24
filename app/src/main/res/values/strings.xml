@@ -447,7 +447,7 @@
     <string name="tip_digit_weight">Tloušťka číslic.</string>
     <string name="tip_macro_key">Kde je tlačítko maker (podržením otevře emoji): vlevo, vpravo, nebo skryté.</string>
     <string name="tip_hint_color">Barva malé nápovědy. Výchozí ji odvodí z barvy textu.</string>
-    <string name="tip_colors_base">Barvy pozadí, kláves a znaků. Změna přepne motiv na vlastní.</string>
+    <string name="tip_colors_base">Barvy pozadí, kláves a znaků.</string>
     <string name="tip_outline_color">Barva obrysu kláves. Výchozí = bez obrysu.</string>
     <string name="tip_outline_width">Tloušťka obrysu kláves.</string>
     <string name="tip_accent">Barva akcentu: Enter, zapnutý Shift a zvýraznění v nastavení.</string>
@@ -488,6 +488,8 @@
     <string name="grad_bottom">Zdola</string>
     <string name="grad_left">Zleva</string>
     <string name="grad_right">Zprava</string>
+    <string name="sound_volume">Hlasitost</string>
+    <string name="share_paste_code">Vložit kód</string>
     <string name="sound_style">Druh zvuku</string>
     <string name="sound_style_1">Zvuk 1</string>
     <string name="sound_style_2">Zvuk 2</string>
@@ -897,7 +899,7 @@
     <string name="font_note">Pozor: ne každé písmo má všechny znaky (třeba háčky a čárky) a nemusí se zobrazovat správně. Chybějící znaky se doplní písmem Oxanium.</string>
     <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Eazy Chat – Khurasan\n• Bungee – The Bungee Project Authors (OFL)\n• Showclick, Abrakadaboom, This Cafe – Khurasan\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
     <string name="about_sounds_title">Zvuky</string>
-    <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno</string>
+    <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno\n• Zvuk kláves „Zvuk 2“ – nahrál ho osobně autor aplikace</string>
     <string name="about_images_title">Obrázky a ikony</string>
     <string name="about_images">Obličeje u maker, obrázek na této stránce a ikony vznikly s pomocí AI a upravil je autor aplikace.</string>
     <string name="about_data_title">Slovníky a knihovny</string>
@@ -1008,7 +1010,7 @@
     <string name="learn_text_nothing">V textu nebyla žádná slova k naučení</string>
     <string name="hub_typing">Psaní a gesta</string>
     <string name="hub_typing_desc">Klepání, swipe, gesta a jazyk: jak text vzniká.</string>
-    <string name="hub_look">Vzhled</string>
+    <string name="hub_look">Vzhled a rozložení</string>
     <string name="hub_look_desc">Styly, tvar, barvy podle stavu a efekty.</string>
     <string name="hub_tools">Nástroje</string>
     <string name="hub_tools_desc">Schránka, slovník, makra a diktování.</string>
@@ -1044,11 +1046,6 @@
     <string name="colors_second">Druhé barvy</string>
     <string name="colors_main">Co v tomhle stavu vidíš</string>
     <string name="colors_digits">Číslice</string>
-    <string name="theme_label">Motiv</string>
-    <string name="theme_dark">Tmavý</string>
-    <string name="theme_light">Světlý</string>
-    <string name="theme_oled">OLED černý</string>
-    <string name="theme_custom">Vlastní</string>
     <string name="keys_open">Přemapování kláves</string>
     <string name="privacy_ghost_title">Ghost mode na 5 minut</string>
     <string name="privacy_ghost_text">Dvakrát klepni na tlačítko maker na klávesnici. Po dobu 5 minut se z psaní nic nezaznamenává. Dalším dvojklepem ho vypneš dřív.</string>

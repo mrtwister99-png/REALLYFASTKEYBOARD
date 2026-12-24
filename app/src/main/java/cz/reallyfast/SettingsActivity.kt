@@ -26,6 +26,9 @@ private const val NEWS_TEXT = 0xFFF2F2F5.toInt()
 /** Klavesnice zada o povoleni mikrofonu (sluzba o nej pozadat nemuze). */
 const val EXTRA_REQUEST_MIC = "request_mic"
 
+private const val NEWS_PREFS = "news"
+private const val NEWS_SEEN = "seen"
+
 /**
  * Hlavni obrazovka: jazyk a zkusebni pole, par rychlych nastaveni, rozcestnik na podobrazovky a aktivace
  * klavesnice. Dokud klavesnice neni aktivni, je aktivace hned pod zkusebnim polem; pak se presune uplne dolu.
@@ -118,8 +121,37 @@ class SettingsActivity : SettingsScreen() {
         if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC, false) == true) ensureMicrophone()
     }
 
+    private var newsPulse: ObjectAnimator? = null
+
+    /** Dokud uzivatel novinky neotevrel, otaznik se zvetsuje a zmensuje, aby byl videt. */
+    private fun pulseNews(dot: View) {
+        newsPulse?.cancel()
+        newsPulse = null
+        if (getSharedPreferences(NEWS_PREFS, MODE_PRIVATE).getBoolean(NEWS_SEEN, false)) return
+        (dot.parent as? ViewGroup)?.clipChildren = false
+        newsPulse = ObjectAnimator.ofPropertyValuesHolder(
+            dot,
+            android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.35f),
+            android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.35f),
+        ).apply {
+            duration = 620L
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            start()
+        }
+    }
+
+    private fun newsSeen() {
+        getSharedPreferences(NEWS_PREFS, MODE_PRIVATE).edit().putBoolean(NEWS_SEEN, true).apply()
+        newsPulse?.cancel()
+        newsPulse = null
+        newsDot?.scaleX = 1f
+        newsDot?.scaleY = 1f
+    }
+
     /** Okno "Co je noveho"; s `onOk` ho zavre jen tlacitko OK. */
     private fun showNews(onOk: (() -> Unit)? = null) {
+        newsSeen()
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
         column.setPadding(dp(24f), dp(12f), dp(24f), 0)
@@ -287,6 +319,7 @@ class SettingsActivity : SettingsScreen() {
         news.contentDescription = getString(R.string.news_title)
         news.setOnClickListener { showNews() }
         newsDot = news
+        pulseNews(news)
         langRow.addView(news, LinearLayout.LayoutParams(dp(34f), dp(34f)))
         langRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         for ((code, caption) in listOf(UiLang.CS to "CZ", UiLang.EN to "EN")) {

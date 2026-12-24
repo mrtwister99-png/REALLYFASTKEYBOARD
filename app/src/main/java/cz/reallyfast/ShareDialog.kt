@@ -83,7 +83,7 @@ private fun AppearanceActivity.shareChoiceDialog() {
 }
 
 /** Okno pro vlozeni kodu: pole je predvyplnene kodem ze schranky, je-li tam platny. */
-private fun AppearanceActivity.importDesignDialog() {
+internal fun AppearanceActivity.importDesignDialog() {
     val (dialog, root) = shareDialogShell(getString(R.string.share_menu_import))
     val hint = label(getString(R.string.share_import_info), 14f, dim)
     hint.setLineSpacing(0f, 1.15f)

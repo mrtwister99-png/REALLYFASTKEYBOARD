@@ -149,6 +149,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal var vibrator: Vibrator? = null
     private var audio: AudioManager? = null
     private var clicks: KeyClicks? = null
+    private var badTone: android.media.ToneGenerator? = null
+    private var badToneVolume = 0
 
     internal val settings: Settings get() = RustBridge.settings
 
@@ -189,6 +191,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         clipboard?.removePrimaryClipChangedListener(clipListener)
         clicks?.release()
         clicks = null
+        badTone?.release()
+        badTone = null
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -368,12 +372,28 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     // ------------------------------------------------------------------ odezva
 
+    /** Tah prstem najel do cislicove rady: kratky chybovy ton (v tichem rezimu a na vibrace nehraje). */
+    override fun onBadSwipe() {
+        if (audio?.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        try {
+            val volume = settings.soundVolume
+            if (badTone == null || badToneVolume != volume) {
+                badTone?.release()
+                badTone = android.media.ToneGenerator(AudioManager.STREAM_SYSTEM, volume)
+                badToneVolume = volume
+            }
+            badTone?.startTone(android.media.ToneGenerator.TONE_PROP_NACK, BAD_TONE_MS)
+        } catch (_: Throwable) {
+            // zvuk neni kriticky
+        }
+    }
+
     override fun onPressFeedback(key: KeyboardView.Key) {
         val s = settings
         if (s.vibrationMs > 0) vibrate(s.vibrationMs.toLong())
         if (s.soundEnabled && s.soundStyle == "2") {
             try {
-                (clicks ?: KeyClicks(this).also { clicks = it }).play(key.kind)
+                (clicks ?: KeyClicks(this).also { clicks = it }).play(key.kind, s.soundVolume / 100f)
             } catch (_: Throwable) {
                 // zvuk neni kriticky
             }
@@ -385,7 +405,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
                 else -> AudioManager.FX_KEYPRESS_STANDARD
             }
             try {
-                audio?.playSoundEffect(fx, 0.6f)
+                audio?.playSoundEffect(fx, 0.6f * s.soundVolume / 100f)
             } catch (_: Throwable) {
                 // zvuk neni kriticky
             }

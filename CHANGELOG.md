@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## Neuvolněno
+
+- Předělané nastavení (čtyři oblasti se záložkami, hledání, ukázky efektů v dlaždicích), hlasitost zvuku kláves, varování při tahu do číslicové řady, nejmenší šířka kláves podle velikosti písma a tlačítko Vložit kód.
+
 ## 1.248 – 2026-12-24
 
 - Náhodný styl losuje i mezery mezi klávesami, oddělovač, barvu klávesy po klepnutí a obrys čísel, občas použije duhu a všechny tloušťky písma; přibyl seznam úkolů před Google Play ([docs/todo-play.md](docs/todo-play.md)).

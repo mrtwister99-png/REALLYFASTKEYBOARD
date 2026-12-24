@@ -2,7 +2,7 @@ package cz.reallyfast
 
 import android.view.View
 
-// Nahodny styl (tlacitko s kostkou).
+// Nahodny styl (kulate tlacitko s plnicim se obrysem).
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
 /** Uplne nahodny styl: barvy, tvary klaves a efekty se vylosuji; citelnost textu se hlida jen minimalne. */

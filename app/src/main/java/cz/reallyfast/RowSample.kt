@@ -3,49 +3,48 @@ package cz.reallyfast
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Outline
+import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
+import org.json.JSONObject
 
-// Ukazka na jedne rade klaves se slovem TOMOVNICE (pres celou sirku, vysoka jako dve klavesy): bud klepani na prvni
-// tri klavesy (efekt po klepnuti), nebo tah pres celou radu, pri kterem je videt jen jedna cast (ocas, stopa,
-// nebo uspesne slovo). Kresli ji skutecna klavesnice podle aktualniho nastaveni.
+// Mala ukazka jednoho efektu na rade klaves (vysoka jako dve klavesy): bud klepani na vsechny klavesy (efekt po
+// klepnuti), nebo tah pres celou radu, pri kterem je videt jen jedna cast (ocas, stopa, nebo uspesne slovo).
+// Kresli ji skutecna klavesnice s aktualnim vzhledem, jen s efektem prave teto dlazdice.
 
-private const val SAMPLE_WORD = "TOMOVNICE"
-private const val PECKS = 3
 private const val CHECK_MS = 150L
 
 /** Ukazka klepani (jinak ONLY_TAIL, ONLY_TRACE, ONLY_WORD). */
 internal const val SAMPLE_TAP = 0
 
 @SuppressLint("ViewConstructor")
-internal class RowSampleView(context: Context, part: Int) : FrameLayout(context) {
+internal class RowSampleView(
+    context: Context,
+    private val part: Int,
+    private val word: String,
+    private val heightDp: Int,
+    private val override: (JSONObject) -> Unit,
+) : FrameLayout(context) {
     private val d = resources.displayMetrics.density
     private val keyboard = KeyboardView(context).apply {
         preview = true
         swipeAllowed = false
         voiceAllowed = false
-        sampleRow = SAMPLE_WORD
+        sampleRow = word
         sampleOnly = part
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
-    var part: Int
-        get() = keyboard.sampleOnly
-        set(value) {
-            if (value == keyboard.sampleOnly) return
-            keyboard.sampleOnly = value
-            // Rada se pri zmene casti vzdy postavi znovu (nezustane po predchozi casti ani rozehrana ukazka).
-            keyboard.layoutShape = null
-            restart()
-        }
+    private val visibleArea = Rect()
 
     private val tick = object : Runnable {
         override fun run() {
-            if (isShown && windowVisibility == VISIBLE) {
+            // Ukazky mimo obrazovku nebezi, at se zbytecne nekresli.
+            if (isShown && windowVisibility == VISIBLE && getGlobalVisibleRect(visibleArea)) {
                 if (!keyboard.fingerRunning && keyboard.width > 0) {
-                    if (part == SAMPLE_TAP) keyboard.demoFingerPeck(PECKS) {} else keyboard.demoFingerSwipe(SAMPLE_WORD.lowercase()) {}
+                    if (part == SAMPLE_TAP) keyboard.demoFingerPeck(word.length) {} else keyboard.demoFingerSwipe(word.lowercase()) {}
                 }
             } else {
                 keyboard.stopFinger()
@@ -65,19 +64,26 @@ internal class RowSampleView(context: Context, part: Int) : FrameLayout(context)
         refresh()
     }
 
-    // Ukazka na dotyk nereaguje.
+    // Ukazka na dotyk nereaguje: klepnuti propadne na dlazdici pod ni.
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean = true
 
     @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean = true
+    override fun onTouchEvent(event: MotionEvent): Boolean = false
 
     /** Znovu nacte nastaveni; prubeh pokracuje. */
     fun refresh() {
-        val s = RustBridge.settings
+        val json = JSONObject(RustBridge.settings.json.toString())
+        // Mala klavesnice: vlastni vyska, automaticka sirka a zakladni velikost znaku.
+        json.put("key_height_dp", heightDp / 2)
+        json.put("key_width_dp", 0)
+        json.put("key_text_percent", 100)
+        override(json)
+        val s = Settings(json)
         val theme = Theme.from(s)
         setBackgroundColor(theme.background)
+        keyboard.look = s
         keyboard.theme = theme
-        keyboard.desiredHeight = (2f * s.keyHeightDp * d).toInt()
+        keyboard.desiredHeight = (heightDp * d).toInt()
         // Slovo stylu Text pristane v prouzku nad radou klaves.
         keyboard.flyLandY = keyboard.desiredHeight * 0.14f
         keyboard.reloadLayout()

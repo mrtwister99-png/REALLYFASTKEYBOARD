@@ -380,6 +380,7 @@ impl Settings {
         // Hranice gumy: konecne cislo 1 az 8 klaves.
         let full = if self.erase_full_at.is_finite() { self.erase_full_at } else { d.erase_full_at };
         self.erase_full_at = (full.clamp(1.0, 8.0) * 100.0).round() / 100.0;
+        self.sound_volume = self.sound_volume.clamp(10, 100);
         if self.sound_style != "1" && self.sound_style != "2" {
             self.sound_style = "1".into();
         }

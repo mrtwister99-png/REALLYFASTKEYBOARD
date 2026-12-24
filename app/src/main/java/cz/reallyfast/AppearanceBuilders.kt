@@ -9,18 +9,21 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import org.json.JSONObject
 
 // Obsah kategorii a urovni obrazovky Vzhled a rozlozeni.
 
-/** Styly: hotove styly, motiv, automaticke ukladani, sdileni a galerie. */
+/** Slovo, pres ktere jede prst v ukazkach efektu pri tahu. */
+private const val SWIPE_SAMPLE = "AHOJ"
+
+/** Styly: hotove styly, automaticke ukladani, sdileni a galerie. */
 internal fun AppearanceActivity.buildStyles(box: LinearLayout) {
     presetRow(cardBox(box))
     val s = cardBox(box).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(16f) }
-    choiceRow(s, R.string.theme_label, "theme", listOf("dark", "light", "oled_black", "custom"),
-        listOf(getString(R.string.theme_dark), getString(R.string.theme_light), getString(R.string.theme_oled), getString(R.string.theme_custom)))
     switchRow(s, R.string.autosave_style, "autosave_style", hintRes = R.string.autosave_style_hint)
     val share = section(box, getString(R.string.share_menu_title))
     buttonRow(share, getString(R.string.share_design), accent) { shareDesign() }
+    buttonRow(share, getString(R.string.share_paste_code), accent) { importDesignDialog() }
     buttonRow(share, getString(R.string.gallery_open), accent) { openGallery() }
 }
 
@@ -67,11 +70,20 @@ internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
     hit.contentDescription = getString(R.string.pos_help_cd)
     hit.addView(HelpDot(this), FrameLayout.LayoutParams(dp(28f), dp(28f), Gravity.CENTER))
     hit.setOnClickListener { showPositionHelp() }
-    val helpRow = LinearLayout(this)
-    helpRow.gravity = Gravity.END
-    helpRow.addView(hit, LinearLayout.LayoutParams(dp(48f), dp(48f)))
-    box.addView(helpRow, rowParams())
     val s = section(box, getString(R.string.sec_layout_pos))
+    // Nadpis sekce se presune do radku a otaznik stoji hned vedle nej.
+    val heading = box.getChildAt(box.childCount - 2)
+    val headingParams = heading.layoutParams as LinearLayout.LayoutParams
+    val at = box.indexOfChild(heading)
+    box.removeView(heading)
+    val helpRow = LinearLayout(this)
+    helpRow.gravity = Gravity.CENTER_VERTICAL
+    helpRow.addView(heading, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    helpRow.addView(hit, LinearLayout.LayoutParams(dp(48f), dp(40f)))
+    val rowLp = rowParams()
+    rowLp.topMargin = headingParams.topMargin - dp(10f)
+    rowLp.leftMargin = headingParams.leftMargin
+    box.addView(helpRow, at, rowLp)
     labelAdjustButton = adjustRow(s, R.string.label_pos, R.string.label_adjust, true)
     hintAdjustButton = adjustRow(s, R.string.layout_hint_pos, R.string.hint_adjust, false)
     // Uprava vysky radku: klavesnice se ztmavi a u kazde rady je sipka, kterou jde rada posunout nahoru / dolu.
@@ -98,6 +110,8 @@ internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
 private fun AppearanceActivity.statePages(box: LinearLayout, build: (Int, LinearLayout) -> Unit) {
     val names = intArrayOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
     val row = LinearLayout(this)
+    // Dvouradkovy popisek nesmi tlacitko posunout niz nez ostatni.
+    row.isBaselineAligned = false
     val pills = ArrayList<TextView>()
     val pages = ArrayList<LinearLayout>()
     var chosen = 0
@@ -107,7 +121,7 @@ private fun AppearanceActivity.statePages(box: LinearLayout, build: (Int, Linear
     }
     for ((i, res) in names.withIndex()) {
         val p = tabPill(getString(res))
-        p.textSize = 13f
+        p.textSize = 12f
         p.maxLines = 2
         p.setPadding(dp(4f), 0, dp(4f), 0)
         p.setOnClickListener {
@@ -219,27 +233,28 @@ internal fun AppearanceActivity.tapEffects(): Pair<List<String>, List<String>> =
     listOf(getString(R.string.effect_none), getString(R.string.tap_effect_neon), getString(R.string.tap_effect_glitch), getString(R.string.tap_effect_paint), getString(R.string.tap_effect_ghost), getString(R.string.tap_effect_orbit), getString(R.string.tap_effect_pop), getString(R.string.glow_style_cut), getString(R.string.tap_effect_plasma)),
 )
 
-/** Mrizka dlazdic (tri vedle sebe): ukazkovy znak nebo slovo a pod nim nazev; vybrana ma obrys v barve akcentu. */
+/**
+ * Mrizka dlazdic: v kazde bezi mala ukazka prave jejiho efektu a pod ni je nazev; vybrana ma obrys v barve akcentu.
+ * `apply` upravi kopii nastaveni pro ukazku dane volby.
+ */
 private fun AppearanceActivity.tileGrid(
-    box: LinearLayout, values: List<String>, labels: List<String>, sample: String,
-    sampleColor: () -> Int, current: () -> String, onPick: (String) -> Unit,
+    box: LinearLayout, values: List<String>, labels: List<String>, columns: Int, part: Int, word: String,
+    apply: (JSONObject, String) -> Unit, current: () -> String, onPick: (String) -> Unit,
 ) {
     val tiles = ArrayList<LinearLayout>()
-    val samples = ArrayList<TextView>()
+    val samples = ArrayList<RowSampleView>()
     var row = LinearLayout(this)
     for (i in values.indices) {
-        if (i % 3 == 0) {
+        if (i % columns == 0) {
             row = LinearLayout(this)
             box.addView(row, rowParams().also { it.topMargin = dp(8f) })
         }
         val tile = LinearLayout(this)
         tile.orientation = LinearLayout.VERTICAL
         tile.gravity = Gravity.CENTER_HORIZONTAL
-        tile.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
-        val big = label(sample, 19f)
-        big.gravity = Gravity.CENTER
-        big.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        tile.addView(big)
+        tile.setPadding(dp(5f), dp(5f), dp(5f), dp(6f))
+        val sample = RowSampleView(this, part, word, if (part == SAMPLE_TAP) 80 else 72) { apply(it, values[i]) }
+        tile.addView(sample, rowParams())
         val name = label(labels[i], 12f, dim)
         name.gravity = Gravity.CENTER
         name.minLines = 2
@@ -247,34 +262,48 @@ private fun AppearanceActivity.tileGrid(
         tile.contentDescription = labels[i]
         tile.setOnClickListener { onPick(values[i]) }
         tiles.add(tile)
-        samples.add(big)
+        samples.add(sample)
         val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        if (i % 3 > 0) lp.leftMargin = dp(8f)
+        if (i % columns > 0) lp.leftMargin = dp(8f)
         row.addView(tile, lp)
     }
     // Neuplny posledni radek: prazdna mista, at maji dlazdice stejnou sirku.
-    for (i in values.size % 3 until 3) {
-        if (values.size % 3 == 0) break
-        row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).also { it.leftMargin = dp(8f) })
+    if (values.size % columns != 0) {
+        for (i in values.size % columns until columns) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).also { it.leftMargin = dp(8f) })
     }
-    val paint = {
+    val mark = {
         val cur = current()
         for ((i, t) in tiles.withIndex()) {
             val on = values[i] == cur
             t.background = rounded(card, dp(16f).toFloat()).apply { if (on) setStroke(dp(2f), accent) }
             t.isSelected = on
-            samples[i].setTextColor(if (i == 0) dim else sampleColor())
         }
     }
-    paint()
-    fontPainters.add { paint() }
+    mark()
+    // Vzhled ukazek zavisi na nastaveni (barvy, pismo, tvar): obnovi se jen kdyz se zmeni neco jineho nez volba sama.
+    var seen = lookWithout(values.firstOrNull(), apply)
+    fontPainters.add {
+        mark()
+        val now = lookWithout(values.firstOrNull(), apply)
+        if (now != seen) {
+            seen = now
+            for (s in samples) s.refresh()
+        }
+    }
+}
+
+/** Nastaveni, jak ho vidi ukazky: se stejnou volbou efektu pokazde, takze vyber jine dlazdice nic neprestavuje. */
+private fun lookWithout(value: String?, apply: (JSONObject, String) -> Unit): String {
+    val json = JSONObject(RustBridge.settings.json.toString())
+    if (value != null) apply(json, value)
+    return json.toString()
 }
 
 /** Efekt po klepnuti: dlazdice efektu a u efektu Barvy jeho vzorky. */
 internal fun AppearanceActivity.buildTapFx(box: LinearLayout) {
     val (values, labels) = tapEffects()
     val current = { tapEffect().ifEmpty { "none" } }
-    tileGrid(box, values, labels, "a", { Theme.parse(RustBridge.settings.json.optString("neon_color"), accent) }, current) { v ->
+    tileGrid(box, values, labels, 3, SAMPLE_TAP, "AB", { j, v -> j.put("key_glow", v != "none"); if (v != "none") j.put("tap_effect", v) }, current) { v ->
         if (v == "none") update("key_glow", false) else updateAll("key_glow" to true, "tap_effect" to v)
     }
     effectNote(box, TAP_NOTES, current)
@@ -333,9 +362,10 @@ internal fun AppearanceActivity.buildTail(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_tail_1))
     val values = listOf("none", "line", "dashed", "wavy", "pixel", "fire")
     val labels = listOf(getString(R.string.trail_style_none), getString(R.string.trail_style_line), getString(R.string.trail_style_dashed), getString(R.string.trail_style_wavy), getString(R.string.trail_style_pixel), getString(R.string.trail_style_fire))
-    pickerRow(s, R.string.trail_style_label, values, labels, ONLY_TAIL,
+    tileGrid(s, values, labels, 2, ONLY_TAIL, SWIPE_SAMPLE,
+        { j, v -> j.put("swipe_trail", v != "none"); if (v != "none") j.put("trail_style", v) },
         { if (tailOn()) RustBridge.settings.json.optString("trail_style") else "none" },
-        { v -> if (v == "none") update("swipe_trail", false) else updateAll("swipe_trail" to true, "trail_style" to v) })
+    ) { v -> if (v == "none") update("swipe_trail", false) else updateAll("swipe_trail" to true, "trail_style" to v) }
     val rest = dimmed(s, ::tailOn)
     sliderRow(rest, R.string.trail_width, "trail_width_dp", 1, 12, 1) { getString(R.string.unit_dp, it) }
     sliderRow(rest, R.string.trail_length, "trail_length_percent", 30, 200, 1, 10) { getString(R.string.unit_percent, it) }
@@ -346,19 +376,21 @@ internal fun AppearanceActivity.buildTrace(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_trace_1))
     // Zdvih drzi trail_lift, ostatni vcetne vypnuti trail_extra.
     val current = { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" }
-    pickerRow(s, R.string.trail_kind, listOf("off", "classic", "lift", "press", "wave", "domino", "draw"),
+    tileGrid(s, listOf("off", "classic", "lift", "press", "wave", "domino", "draw"),
         listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino), getString(R.string.trail_kind_draw)),
-        ONLY_TRACE, current,
-        { if (it == "classic" || it == "lift") updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) else updateAll("trail_extra" to it, "trail_lift" to false) })
+        2, ONLY_TRACE, SWIPE_SAMPLE,
+        { j, v -> val plain = v == "classic" || v == "lift"; j.put("trail_extra", if (plain) "none" else v); j.put("trail_lift", v == "lift") },
+        current,
+    ) { if (it == "classic" || it == "lift") updateAll("trail_extra" to "none", "trail_lift" to (it == "lift")) else updateAll("trail_extra" to it, "trail_lift" to false) }
     effectNote(s, TRACE_NOTES, current)
 }
 
-/** Uspesne slovo: dlazdice nasich animaci (ukazka bezi v nahledu) a u stylu Text misto, kam slovo doleti. */
+/** Uspesne slovo: dlazdice nasich animaci s ukazkami a u stylu Text misto, kam slovo doleti. */
 internal fun AppearanceActivity.buildWord(box: LinearLayout) {
     val values = listOf("none", "neon", "paint", "ghost", "flip", "pixel")
     val labels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip), getString(R.string.glow_style_pixel))
     val current = { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" }
-    tileGrid(box, values, labels, getString(R.string.preview_word), { Theme.parse(RustBridge.settings.json.optString("glow_color"), accent) }, current) { v ->
+    tileGrid(box, values, labels, 2, ONLY_WORD, SWIPE_SAMPLE, { j, v -> j.put("swipe_glow", v != "none"); if (v != "none") j.put("glow_style", v) }, current) { v ->
         if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v)
     }
     effectNote(box, WORD_NOTES, current)

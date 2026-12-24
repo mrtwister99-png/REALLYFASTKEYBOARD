@@ -195,6 +195,8 @@ pub struct Settings {
     pub erase_full_at: f32,
     /// Zvuk kláves: "1" = systémový, "2" = vlastní nahrávka kliknutí.
     pub sound_style: String,
+    /// Hlasitost zvuku klaves v procentech (10-100).
+    pub sound_volume: u32,
     pub key_height_dp: u32,
     pub bar_height_dp: u32,
     pub key_width_dp: u32,
@@ -470,6 +472,7 @@ impl Settings {
             vibration_ms: 10,
             sound_enabled: false,
             sound_style: "1".into(),
+            sound_volume: 100,
             erase_full_at: 4.5,
             key_height_dp: 56,
             bar_height_dp: 44,

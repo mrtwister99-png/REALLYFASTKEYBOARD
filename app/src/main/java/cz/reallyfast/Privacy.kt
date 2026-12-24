@@ -7,6 +7,9 @@ import android.provider.Settings as SystemSettings
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 
+private const val SAMPLE_TIMES = 5
+private const val SAMPLE_GAP_MS = 260L
+
 /** Rozcestnik Soukromi a system: ghost mode, zaloha, zvuk a veci kolem aplikace. */
 class PrivacyActivity : HubScreen() {
     override val titleRes = R.string.hub_privacy
@@ -15,25 +18,41 @@ class PrivacyActivity : HubScreen() {
 
     private var clickPreview: KeyClicks? = null
 
+    private val soundHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Vybrany zvuk zahraje petkrat za sebou s kratkou pauzou (nove klepnuti zacne znovu). */
+    private fun playSamples(times: Int) {
+        soundHandler.removeCallbacksAndMessages(null)
+        for (i in 0 until times) soundHandler.postDelayed({ playSample() }, i * SAMPLE_GAP_MS)
+    }
+
+    private fun playSample() {
+        val s = RustBridge.settings
+        val volume = s.soundVolume / 100f
+        try {
+            if (s.soundStyle == "2") (clickPreview ?: KeyClicks(this).also { clickPreview = it }).play(KIND_CHAR, volume)
+            else (getSystemService(AUDIO_SERVICE) as? AudioManager)?.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, 0.6f * volume)
+        } catch (_: Throwable) {
+            // zvuk neni dulezity
+        }
+    }
+
+    override fun onStop() {
+        soundHandler.removeCallbacksAndMessages(null)
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        soundHandler.removeCallbacksAndMessages(null)
         clickPreview?.release()
         clickPreview = null
         super.onDestroy()
     }
 
     override fun onSettingUpdated(key: String, value: Any) {
-        // Vyber zvuku: hned ho ukazat.
-        if (key == "sound_style") {
-            if (value == "2") {
-                try {
-                    (clickPreview ?: KeyClicks(this).also { clickPreview = it }).play(KIND_CHAR)
-                } catch (_: Throwable) {
-                    // zvuk neni dulezity
-                }
-            } else {
-                (getSystemService(AUDIO_SERVICE) as? AudioManager)?.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, 0.6f)
-            }
-        }
+        // Vyber zvuku: hned ho ukazat; po zmene hlasitosti staci jednou.
+        if (key == "sound_style") playSamples(SAMPLE_TIMES)
+        if (key == "sound_volume") playSamples(1)
         // Zapnuti zvuku pri ztlumenem telefonu: rict hned, proc nebude slyset.
         if (key == "sound_enabled" && value == true) {
             val am = getSystemService(AUDIO_SERVICE) as? AudioManager
@@ -65,6 +84,7 @@ class PrivacyActivity : HubScreen() {
                     if (it == 0) getString(R.string.unit_off) else getString(R.string.unit_ms, it)
                 }
                 switchRow(s, R.string.sound_enabled, "sound_enabled", hintRes = R.string.sound_enabled_hint)
+                sliderRow(s, R.string.sound_volume, "sound_volume", 10, 100, 1, 10) { getString(R.string.unit_percent, it) }
                 // Vyber druhu zvuku rovnou zvuk zapne: jinak by ukazka hrala, ale klavesnice mlcela.
                 choiceRow(s, R.string.sound_style, listOf("1", "2"), listOf(getString(R.string.sound_style_1), getString(R.string.sound_style_2)),
                     { RustBridge.settings.json.optString("sound_style", "1") }, { updateAll("sound_enabled" to true, "sound_style" to it) }, "sound_style")

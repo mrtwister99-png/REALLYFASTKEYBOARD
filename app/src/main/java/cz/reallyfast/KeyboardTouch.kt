@@ -333,6 +333,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
                 moveFan(x, y)
             } else if (swipeAllowed && k.isLetter && mode == MODE_LETTERS && RustBridge.settings.swipeEnabled) {
                 touchMode = T_SWIPE
+                swipeOnDigits = false
                 k.neonAt = 0L // pri tahu se klavesa nerozsveti
                 motionStart()
                 motionAt(downX, downY)
@@ -352,6 +353,12 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
         }
         T_SWIPE -> {
             motionAt(x, y)
+            val onDigits = keyAt(x, y)?.isDigit == true
+            if (onDigits && !swipeOnDigits) {
+                badRowAt = SystemClock.uptimeMillis()
+                listener?.onBadSwipe()
+            }
+            swipeOnDigits = onDigits
             if (traceOn) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
             trailCount = sampleCount
             invalidate()

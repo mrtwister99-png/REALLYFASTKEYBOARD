@@ -119,17 +119,17 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     val hw = (k.vw / 2f - padX) * scale
     val hh = (k.h / 2f - padY) * scale
 
-    if (((drawShadow && curFill) || frameShadowSpot > 0f) && p < 1f) {
+    if (curFill && (drawShadow || frameShadowSpot > 0f) && p < 1f) {
         // Plochy "stin" = tmavsi obrys posunuty o 1.5 dp dolu (zadny blur -> zadna cena navic).
         fill.color = if (frameShadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, frameShadowSpot) else theme.keyShadow
         rect.set(cx - hw, cy - hh + shadowOffset * frameShadowMul * (1f - p), cx + hw, cy + hh + shadowOffset * frameShadowMul * (1f - p))
         canvas.drawRoundRect(rect, radius, radius, fill)
-    } else if (drawShadow && !curFill && p < 1f && (outlineCol != 0 || (k.isDigit && digitOutlineCol != 0))) {
+    } else if (!curFill && (drawShadow || frameShadowSpot > 0f) && p < 1f && (outlineCol != 0 || (k.isDigit && digitOutlineCol != 0))) {
         // Klavesa bez vyplne: stin je jen spodni pulka obrysu posunuta dolu, vnitrek zustane pruhledny.
-        val down = shadowOffset * (1f - p)
+        val down = shadowOffset * frameShadowMul * (1f - p)
         stroke.style = Paint.Style.STROKE
         stroke.strokeWidth = 2f * density
-        stroke.color = theme.keyShadow
+        stroke.color = if (frameShadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, frameShadowSpot) else theme.keyShadow
         rect.set(cx - hw, cy - hh + down, cx + hw, cy + hh + down)
         canvas.save()
         canvas.clipRect(cx - hw - stroke.strokeWidth, cy + down, cx + hw + stroke.strokeWidth, cy + hh + down + stroke.strokeWidth)
@@ -525,6 +525,16 @@ internal fun KeyboardView.drawKeyEffects(canvas: Canvas, k: Key, now: Long, cx: 
             frameAnimating = true
             val rc = if (k.ringBad) 0xFFFF3B30.toInt() else if (trailCol != 0 && !fireTrail) (trailCol and 0x00FFFFFF) or 0xFF000000.toInt() else theme.accent
             ringFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, rt / rdur.toFloat(), k.ringX * 2f * hw, k.ringY * 2f * hh, if (k.ringBad) 2f else 1f, rc)
+        }
+    }
+    if (badRowAt != 0L && k.isDigit) {
+        val bt = now - badRowAt
+        if (bt >= BAD_ROW_MS) {
+            badRowAt = 0L
+        } else {
+            frameAnimating = true
+            fill.color = BAD_ROW_RGB or ((200f * (1f - bt / BAD_ROW_MS.toFloat())).toInt().coerceIn(0, 255) shl 24)
+            canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh, radius, radius, fill)
         }
     }
     if (deleteFillStart != 0L && deleteKey === k) {

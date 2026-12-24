@@ -447,7 +447,7 @@
     <string name="tip_digit_weight">Weight of the digits.</string>
     <string name="tip_macro_key">Where the macro key sits (hold it for emoji): left, right or hidden.</string>
     <string name="tip_hint_color">Color of the small hint. Default derives it from the text color.</string>
-    <string name="tip_colors_base">Background, key and text colors. Changing them switches the theme to custom.</string>
+    <string name="tip_colors_base">Background, key and text colors.</string>
     <string name="tip_outline_color">Key outline color. Default = no outline.</string>
     <string name="tip_outline_width">Thickness of the key outline.</string>
     <string name="tip_accent">Accent color: Enter, active Shift and highlights in settings.</string>
@@ -488,6 +488,8 @@
     <string name="grad_bottom">Bottom</string>
     <string name="grad_left">Left</string>
     <string name="grad_right">Right</string>
+    <string name="sound_volume">Volume</string>
+    <string name="share_paste_code">Paste a code</string>
     <string name="sound_style">Sound type</string>
     <string name="sound_style_1">Sound 1</string>
     <string name="sound_style_2">Sound 2</string>
@@ -895,7 +897,7 @@
     <string name="font_note">Note: not every font has all characters (such as accents), and some may not display correctly. Missing characters are filled in with the Oxanium font.</string>
     <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Eazy Chat – Khurasan\n• Bungee – The Bungee Project Authors (OFL)\n• Showclick, Abrakadaboom, This Cafe – Khurasan\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
     <string name="about_sounds_title">Sounds</string>
-    <string name="about_sounds">• Shot “Shotgun Blast” – Universfield (pixabay.com)\n• Reload “Shotgun Shoot and Reload” – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened</string>
+    <string name="about_sounds">• Shot “Shotgun Blast” – Universfield (pixabay.com)\n• Reload “Shotgun Shoot and Reload” – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened\n• Key sound “Sound 2” – recorded by the author of the app</string>
     <string name="about_images_title">Images and icons</string>
     <string name="about_images">Macro faces, the picture on this page and the icons were made with the help of AI and edited by the author.</string>
     <string name="about_data_title">Dictionaries and libraries</string>
@@ -1006,7 +1008,7 @@
     <string name="learn_text_nothing">There were no words to learn in the text</string>
     <string name="hub_typing">Typing and gestures</string>
     <string name="hub_typing_desc">Tapping, swiping, gestures and language: how text gets written.</string>
-    <string name="hub_look">Look</string>
+    <string name="hub_look">Look and layout</string>
     <string name="hub_look_desc">Styles, shape, colours by state and effects.</string>
     <string name="hub_tools">Tools</string>
     <string name="hub_tools_desc">Clipboard, dictionary, macros and dictation.</string>
@@ -1042,11 +1044,6 @@
     <string name="colors_second">Second colours</string>
     <string name="colors_main">What you see in this state</string>
     <string name="colors_digits">Digits</string>
-    <string name="theme_label">Theme</string>
-    <string name="theme_dark">Dark</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_oled">OLED black</string>
-    <string name="theme_custom">Custom</string>
     <string name="keys_open">Remap keys</string>
     <string name="privacy_ghost_title">Ghost mode for 5 minutes</string>
     <string name="privacy_ghost_text">Double-tap the macro button on the keyboard. For 5 minutes nothing from your typing is recorded. Double-tap again to end it sooner.</string>

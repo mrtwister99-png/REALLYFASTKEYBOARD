@@ -1021,7 +1021,7 @@ const NON_STYLE_KEYS: &[&str] = &[
     "double_space_to_period", "erase_full_at", "fan_left", "fan_right", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
     "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
     "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
-    "settings_version", "show_suggestions", "sound_enabled", "sound_style", "style_slots", "swap_mode_enter",
+    "settings_version", "show_suggestions", "sound_enabled", "sound_style", "sound_volume", "style_slots", "swap_mode_enter",
     "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "tap_adapt", "vibration_ms",
     "voice_button", "voice_engine", "voice_input", "voice_silence_ds",
 ];
@@ -1088,6 +1088,15 @@ fn erase_limit_is_clamped() {
     let s = Settings::from_json(r#"{"erase_full_at":99,"erase_slow_at":2}"#).unwrap();
     assert_eq!(s.erase_full_at, 8.0);
     assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+}
+
+#[test]
+fn sound_volume_is_clamped() {
+    assert_eq!(Settings::default().sound_volume, 100);
+    assert_eq!(Settings::from_json(r#"{"sound_volume":0}"#).unwrap().sound_volume, 10);
+    assert_eq!(Settings::from_json(r#"{"sound_volume":250}"#).unwrap().sound_volume, 100);
+    let s = Settings::from_json(r#"{"sound_volume":40}"#).unwrap();
+    assert_eq!(Settings::from_json(&s.to_json()).unwrap().sound_volume, 40);
 }
 
 #[test]

@@ -71,10 +71,9 @@ internal fun AppearanceActivity.updateActions() {
     randomBtn.background = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(0)
-        setStroke(dp(1.5f), ringCol)
+        // Jen slabounka kolejnice, po ktere jezdi vypln.
+        setStroke(dp(1.5f), (ringCol and 0x00FFFFFF) or 0x40000000)
     }
-    randomBtn.setTextColor(ringCol)
-    randomIcon.setColorFilter(ringCol, PorterDuff.Mode.SRC_IN)
     // Obnovit jde vzdy: vrati vychozi vzhled vybraneho profilu.
     restoreBtn.isEnabled = true
     restoreBtn.alpha = 1f
