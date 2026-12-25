@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.animation.ValueAnimator
+import android.content.Intent
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.os.Bundle
@@ -106,6 +107,10 @@ class AppearanceActivity : SettingsScreen() {
     internal val hintRange = FloatArray(4)
     internal val fontPainters = ArrayList<() -> Unit>()
     internal val fontFaces = HashMap<String, Typeface>()
+    /** Znovu nacte seznam pisem (po vlozeni nebo smazani vlastniho). */
+    internal var reloadFonts: (() -> Unit)? = null
+    /** Vlozene pismo, ktere dorazilo, kdyz obrazovka nebyla v popredi: nastavi se po navratu. */
+    private var pendingFont: String? = null
 
     /** Klic, jehoz ukazka uz zabliknula pred zapisem (zmizela klavesa), aby po zapisu nezablikla znovu. */
     private var spotDone = ""
@@ -370,6 +375,10 @@ class AppearanceActivity : SettingsScreen() {
         super.onResume()
         inFront = true
         adoptChosenSlot()
+        pendingFont?.let {
+            pendingFont = null
+            useUserFont(it)
+        }
         // Makro prirazene mezitim v Makrech je hned videt i na klavesach nahledu.
         if (::preview.isInitialized) {
             preview.resolveMacros()
@@ -402,6 +411,42 @@ class AppearanceActivity : SettingsScreen() {
         ui.removeCallbacks(dotsRun)
         Lantern.onLit = null
         super.onPause()
+    }
+
+    @Deprecated("bez AndroidX zustava starsi zpusob")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_FONT || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        val app = applicationContext
+        Thread {
+            val result = KeyFonts.importUser(app, uri)
+            runOnUiThread {
+                if (result.status != KeyFonts.ImportStatus.OK) {
+                    // Text z obrazovky: applicationContext nezna jazyk vybrany v aplikaci.
+                    app.notice(
+                        getText(when (result.status) {
+                            KeyFonts.ImportStatus.NOT_A_FONT -> R.string.font_import_not_font
+                            KeyFonts.ImportStatus.NO_LETTERS -> R.string.font_import_no_letters
+                            KeyFonts.ImportStatus.TOO_BIG -> R.string.font_import_too_big
+                            else -> R.string.font_import_failed
+                        }),
+                        long = true,
+                    )
+                    return@runOnUiThread
+                }
+                if (result.missing.isEmpty()) app.notice(getText(R.string.font_import_done))
+                else app.notice(getString(R.string.font_import_missing, result.missing.toList().joinToString(" ")), long = true)
+                if (isDestroyed) return@runOnUiThread
+                if (inFront) useUserFont(result.name) else pendingFont = result.name
+            }
+        }.start()
+    }
+
+    private fun useUserFont(name: String) {
+        fontFaces.remove(name)
+        reloadFonts?.invoke()
+        update("key_font", name)
     }
 
     override fun onDestroy() {
@@ -833,6 +878,8 @@ class AppearanceActivity : SettingsScreen() {
     }
 
     internal companion object {
+        /** Vyber souboru vlastniho pisma. */
+        const val REQ_FONT = 61
         const val EXTRA_EFFECT = "show_effect"
         const val EXTRA_SHARE_CODE = "share_code"
         /** Profil (0-4), na ktery se ma po otevreni prepnout. */

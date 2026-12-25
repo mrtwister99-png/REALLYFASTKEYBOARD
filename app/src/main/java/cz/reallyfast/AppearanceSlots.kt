@@ -216,9 +216,14 @@ internal fun AppearanceActivity.sendDesign(copyOnly: Boolean) {
     }
     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
     cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.share_design), code))
+    // Vlastni pismo v kodu neni: prijemce dostane systemove.
+    val ownFont = KeyFonts.isUser(RustBridge.settings.keyFont)
+    fun tell(res: Int, long: Boolean) {
+        if (ownFont) notice(getString(res) + " " + getString(R.string.share_font_not_included), long = true) else notice(res, long = long)
+    }
     // Jen kod: zustane ve schrance, nic se neodesila.
     if (copyOnly) {
-        notice(R.string.share_code_copied_only, long = true)
+        tell(R.string.share_code_copied_only, long = true)
         return
     }
     val message = getString(R.string.share_message, code, ShareCode.link(code), ShareCode.STORE_URL)
@@ -235,9 +240,9 @@ internal fun AppearanceActivity.sendDesign(copyOnly: Boolean) {
     }
     try {
         startActivity(Intent.createChooser(send, getString(R.string.share_design)))
-        notice(R.string.share_copied)
+        tell(R.string.share_copied, long = false)
     } catch (_: Throwable) {
-        notice(R.string.share_copied, long = true)
+        tell(R.string.share_copied, long = true)
     }
 }
 

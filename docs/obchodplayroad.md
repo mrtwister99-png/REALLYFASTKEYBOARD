@@ -1,6 +1,6 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **25. 12. 2026**, verze **1.248**. Řádky s „ověřeno 16. 12.“ se od té doby znovu neověřovaly. Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **25. 12. 2026**, verze **1.249**. Řádky s „ověřeno 16. 12.“ se od té doby znovu neověřovaly. Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
@@ -17,7 +17,7 @@ Technická příprava, texty a grafika jsou hotové. Zbývá to, co musíš udě
 | Bez oprávnění `INTERNET`, bez reklamních a analytických knihoven | ✅ |
 | Systémová záloha a přenos dat vypnuté | ✅ |
 | Veřejná adresa zásad ochrany soukromí | ✅ <https://mrtwister99-png.github.io/tomovnice-privacy/> odpovídá a aplikace na ni odkazuje v *O aplikaci*; **web je potřeba doplnit o část Webová galerie z [privacy.md](privacy.md)** |
-| Testy | ✅ 286 testů Rustu, 77 JVM testů |
+| Testy | ✅ 289 testů Rustu, 83 JVM testů |
 | Texty česky a anglicky | ✅ |
 | Ikona 512 × 512 | ✅ `branding/play-store-512.png`, 32bit PNG s alfou |
 | Hlavní grafika 1024 × 500 | ✅ `branding/play/feature-graphic-cs.png` a `-en.png`, PNG bez alfy |

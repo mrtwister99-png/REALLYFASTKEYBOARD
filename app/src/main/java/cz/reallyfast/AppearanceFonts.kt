@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
@@ -10,11 +11,27 @@ import android.widget.TextView
 // Vyber pisma klaves.
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
-/** Pismo ze souboru v assets/fonts (nebo systemove); pri chybe systemove. */
+/** Pismo ze souboru v assets/fonts, vlastni, nebo systemove; pri chybe systemove. */
 internal fun AppearanceActivity.faceOf(name: String): Typeface {
     if (name == "system") return Typeface.DEFAULT
     return fontFaces.getOrPut(name) {
-        try { KeyFonts.load(assets, KeyFonts.file(assets, name, 400)) } catch (_: Throwable) { Typeface.DEFAULT }
+        try {
+            if (KeyFonts.isUser(name)) KeyFonts.loadUser(this, name) else KeyFonts.load(assets, KeyFonts.file(assets, name, 400))
+        } catch (_: Throwable) {
+            Typeface.DEFAULT
+        }
+    }
+}
+
+/** Upozorneni na omezeni vlastniho pisma a potom vyber souboru. */
+private fun AppearanceActivity.askUserFont() {
+    confirmDialog(getString(R.string.font_add_warning), getString(R.string.font_add_pick), getString(R.string.cancel), false) {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        try {
+            @Suppress("DEPRECATION") startActivityForResult(i, AppearanceActivity.REQ_FONT)
+        } catch (_: Throwable) {
+            notice(R.string.font_import_failed, long = true)
+        }
     }
 }
 
@@ -24,9 +41,15 @@ internal fun AppearanceActivity.faceOf(name: String): Typeface {
  */
 internal fun AppearanceActivity.fontRow(box: LinearLayout, labelRes: Int) {
     val fonts = ArrayList<String>()
-    fonts.add("system")
-    fonts.addAll(KeyFonts.list(assets))
-    fun nice(f: String) = if (f == "system") getString(R.string.font_system) else f.substringBeforeLast('.')
+    // Systemove, pak vlastni pisma uzivatele, pak pribalena.
+    fun collect() {
+        fonts.clear()
+        fonts.add("system")
+        fonts.addAll(KeyFonts.userList(this))
+        fonts.addAll(KeyFonts.list(assets))
+    }
+    collect()
+    fun nice(f: String) = if (f == "system") getString(R.string.font_system) else KeyFonts.title(f)
     fun current(): String = RustBridge.settings.json.optString("key_font", "system").let { if (it in fonts) it else "system" }   
     val col = LinearLayout(this)
     col.orientation = LinearLayout.VERTICAL
@@ -61,11 +84,15 @@ internal fun AppearanceActivity.fontRow(box: LinearLayout, labelRes: Int) {
     open.orientation = LinearLayout.VERTICAL
     open.visibility = View.GONE
     open.addView(note, rowParams())
+    buttonRow(open, getString(R.string.font_add), accent) { askUserFont() }
+    hintText(open, getString(R.string.font_add_hint))
     open.addView(scroller, rowParams())
     col.addView(open, rowParams())
     val items = ArrayList<LinearLayout>()
     val names = ArrayList<TextView>()
     val samples = ArrayList<TextView>()
+    /** Krizky u vlastnich pisem (jinde null). */
+    val crosses = ArrayList<TextView?>()
     fun paint() {
         val cur = current()
         shown.text = nice(cur)
@@ -77,47 +104,87 @@ internal fun AppearanceActivity.fontRow(box: LinearLayout, labelRes: Int) {
             row.background = if (on) selectedPill(accent, dp(14f).toFloat()) else rounded(field, dp(14f).toFloat())
             samples[i].setTextColor(if (on) onA else text)
             names[i].setTextColor(if (on) onA else dim)
+            crosses[i]?.setTextColor(if (on) onA else dim)
+        }
+    }
+    // Vyska okna = prvni tri polozky (i s odstupy); meri se po rozlozeni.
+    fun fitHeight() {
+        list.post {
+            var h = 0
+            for (i in 0 until minOf(3, list.childCount)) {
+                val c = list.getChildAt(i)
+                h += c.height + (c.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+            }
+            if (h > 0) { scroller.layoutParams.height = h; scroller.requestLayout() }
+        }
+    }
+    var refill: () -> Unit = {}
+    fun askDelete(f: String) {
+        confirmDialog(getString(R.string.font_delete_confirm, nice(f)), getString(R.string.delete), getString(R.string.cancel), true) {
+            val used = RustBridge.settings.keyFont == f
+            KeyFonts.deleteUser(this, f)
+            fontFaces.remove(f)
+            refill()
+            if (used) update("key_font", "system")
         }
     }
     fun fill() {
         for (f in fonts) {
-            val item = LinearLayout(this)
-            item.orientation = LinearLayout.VERTICAL
-            item.setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
+            val column = LinearLayout(this)
+            column.orientation = LinearLayout.VERTICAL
             val sample = label(getString(R.string.font_sample), 22f)
             sample.typeface = faceOf(f)
             sample.maxLines = 1
-            val name = label(if (KeyFonts.isFamily(assets, f)) getString(R.string.font_has_weights, nice(f)) else nice(f), 11f, dim)
-            item.addView(sample, rowParams())
-            item.addView(name, rowParams())
+            val title = when {
+                KeyFonts.isUser(f) -> getString(R.string.font_own, nice(f))
+                KeyFonts.isFamily(assets, f) -> getString(R.string.font_has_weights, nice(f))
+                else -> nice(f)
+            }
+            val name = label(title, 11f, dim)
+            column.addView(sample, rowParams())
+            column.addView(name, rowParams())
+            val item = LinearLayout(this)
+            item.gravity = Gravity.CENTER_VERTICAL
+            item.setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
+            item.addView(column, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            var cross: TextView? = null
+            if (KeyFonts.isUser(f)) {
+                cross = label("\u2715", 18f, dim)
+                cross.gravity = Gravity.CENTER
+                cross.contentDescription = getString(R.string.font_delete, nice(f))
+                cross.setOnClickListener { askDelete(f) }
+                item.addView(cross, LinearLayout.LayoutParams(dp(44f), dp(44f)))
+            }
             item.setOnClickListener {
                 keepInPlace(head) {
                     update("key_font", f)
                     open.visibility = View.GONE
-                    arrow.text = "›"
+                    arrow.text = "\u203A"
                 }
-                 onSettingTouched("key_font", col)
+                onSettingTouched("key_font", col)
             }
             val lp = rowParams()
             lp.topMargin = dp(6f)
             list.addView(item, lp)
             items.add(item)
-            if (items.size == 3) {
-                // Vyska okna = prvni tri polozky (i s odstupy); meri se po rozlozeni.
-                list.post {
-                    var h = 0
-                    for (i in 0 until minOf(3, list.childCount)) {
-                        val c = list.getChildAt(i)
-                        h += c.height + (c.layoutParams as ViewGroup.MarginLayoutParams).topMargin
-                    }
-                    if (h > 0) { scroller.layoutParams.height = h; scroller.requestLayout() }
-                }
-            }
             samples.add(sample)
             names.add(name)
+            crosses.add(cross)
         }
+        fitHeight()
         paint()
     }
+    refill = {
+        collect()
+        val built = items.isNotEmpty()
+        list.removeAllViews()
+        items.clear()
+        samples.clear()
+        names.clear()
+        crosses.clear()
+        if (built) fill() else paint()
+    }
+    reloadFonts = refill
     head.setOnClickListener {
         val show = open.visibility != View.VISIBLE
         keepInPlace(head) {

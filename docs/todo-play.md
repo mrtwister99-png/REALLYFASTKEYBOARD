@@ -1,6 +1,6 @@
 # Finální TODO před Google Play
 
-Sepsáno 24. 12. 2026, upraveno 25. 12. 2026 (verze 1.248). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+Sepsáno 24. 12. 2026, upraveno 25. 12. 2026 (verze 1.249). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
 
 Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to ještě bude doupravovat podle zkoušení v telefonu.
 
@@ -14,13 +14,14 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 
 ## 1. Vlastní písmo uživatele
 
-- [ ] Volba „Nahrát písmo“ (`.ttf`, `.otf`) přes systémový výběr souboru, bez nového oprávnění.
-- [ ] Kontrola souboru: jde načíst, rozumná velikost, poškozený soubor nesmí shodit klávesnici.
-- [ ] Kopie do soukromé složky aplikace, víc vlastních písem, přejmenování a smazání.
-- [ ] Chybějící háčky a čárky doplnit písmem Oxanium, uživatele upozornit.
-- [ ] Rust: `key_font` musí přijmout vlastní písmo; po smazání písma návrat na systémové.
-- [ ] Rozhodnout: patří písmo do zálohy? (Do kódu designu ne; příjemce dostane náhradní písmo.)
-- [ ] Texty CZ/EN, dokumentace, zásady soukromí.
+- [x] Volba „Nahrát písmo“ (`.ttf`, `.otf`) přes systémový výběr souboru, bez nového oprávnění.
+- [x] Kontrola souboru: jde načíst, rozumná velikost, poškozený soubor nesmí shodit klávesnici.
+- [x] Kopie do soukromé složky aplikace, víc vlastních písem a smazání.
+- [ ] Přejmenování vlastního písma.
+- [x] Chybějící háčky a čárky doplnit písmem Oxanium, uživatele upozornit.
+- [x] Rust: `key_font` musí přijmout vlastní písmo; po smazání písma návrat na systémové.
+- [x] Rozhodnuto: písmo zatím v záloze není. Do kódu designu nepatří; příjemce dostane systémové písmo.
+- [x] Texty CZ/EN, dokumentace, zásady soukromí.
 
 ## 2. Předělání nastavení ✅ (ještě budeme doupravovat)
 
@@ -105,7 +106,7 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 
 ## 10. Obchod a vydání
 
-- [ ] 10.1 Účet vývojáře (25 USD), ověření totožnosti a zařízení.
+- [x] 10.1 Účet vývojáře (25 USD), ověření totožnosti a zařízení.
 - [ ] 10.2 Zálohovat keystore a hesla na dvě místa mimo počítač.
 - [ ] 10.3 Sehnat 15–20 testerů (u osobního účtu je nutných 12 po 14 dní v kuse).
 - [ ] 10.4 Sestavit `.aab`, zapnout Play App Signing.

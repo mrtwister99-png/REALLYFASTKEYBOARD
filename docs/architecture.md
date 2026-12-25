@@ -112,6 +112,8 @@ Náhradní hodnoty v `Settings.kt` (pro čtení JSON) musí být stejné jako v�
 
 `KeyFonts.kt` nabízí soubory z `app/src/main/assets/fonts`. Aspoň dva soubory `Název-Tloušťka.ttf` (`Light`, `Regular`, `Bold`…) tvoří jedno písmo `Název`; jeho řez se vybírá podle `label_weight` / `digit_weight`. Znaky, které písmo nemá (např. háčky a čárky), se kreslí písmem Oxanium (`KeyFonts.load`, od Androidu 10). Licence přibalených písem je v `NOTICE`.
 
+Vlastní písmo (`key_font` = `user:<soubor>`) leží ve `filesDir/fonts`. `KeyFonts.importUser` ho načte ze systémového výběru souboru (nejvýš 10 MB), `FontFile.inspect` ověří, že je to `.ttf` / `.otf`, a zjistí chybějící znaky, a ještě před uložením se písmem zkušebně kreslí. Klávesnice si ho pamatuje podle času a délky souboru; chybějící nebo vadný soubor znamená systémové písmo. Do kódu designu ani do zálohy se soubor nedostává.
+
 ## Makra a obrázky
 
 - Texty maker jsou v SQLite (`macros`), na klávesy se přiřazují jen na podržení přes `key_macros_hold` – klíč je původní znak pozice, hodnota id makra (starší `key_macros` na klik se při ověření nastavení přesunou na podržení).

@@ -144,6 +144,8 @@ Vlevo je šipka **Zpět**, vpravo **náhodný styl** (barevné tlačítko; vylos
 
 **Šířka kláves** jde zmenšit jen tak, aby se znak vybraného písma do klávesy vešel.
 
+**Vlastní písmo:** v *Tvar → Písmo* klepni na *Vložit vlastní písmo* a vyber soubor `.ttf` nebo `.otf` (nejvýš 10 MB). Objeví se v seznamu hned za systémovým a smažeš ho křížkem. Tloušťku u něj měnit nejde a některé znaky v něm mohou chybět. Zůstává jen v tomto telefonu: v kódu designu ani v záloze není.
+
 **Poloha znaku a nápovědy** se nastavuje tahem po zvětšené klávese. Klepnutím na písmeno v náhledu ho zamkneš na místě, dalším klepnutím odemkneš. Platí po *Uložit*.
 
 **Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je v *Barvy → Základ → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. Stín jde zapnout, až když je vybraný obrys.

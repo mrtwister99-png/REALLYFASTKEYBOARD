@@ -49,6 +49,8 @@ pub const STYLE_KEYS: &[&str] = &[
     // Rozlozeni daneho profilu: posuny radku a poloha tlacitek emoji / maker ve spodni rade.
     "row_offsets", "row_locks", "macro_key",
 ];
+/// Predpona nastaveni `key_font` pro pismo, ktere vlozil uzivatel (musi sedet s `KeyFonts.USER_PREFIX` v Kotlinu).
+pub const USER_FONT_PREFIX: &str = "user:";
 /// Navic ke STYLE_KEYS: nastaveni "Rychle" (jazyk, rozlozeni pismen, cislicova rada), ktera se sdili spolu s vzhledem.
 pub const SHARE_EXTRA_KEYS: &[&str] = &["language", "layout", "show_number_row"];
 /// Jeden slot stylu: klic nastaveni -> hodnota (jen klice ze STYLE_KEYS).
@@ -425,7 +427,8 @@ pub struct Settings {
     pub trail_width_dp: u32,
     /// Delka ocasu za prstem v procentech vychozi delky (30 az 200).
     pub trail_length_percent: u32,
-    /// Pismo klaves: "system" nebo nazev souboru pisma z assets/fonts (bez cesty).
+    /// Pismo klaves: "system", nazev souboru pisma z assets/fonts (bez cesty), nebo vlastni pismo uzivatele
+    /// "user:<nazev souboru>" (soubor lezi v telefonu, viz `USER_FONT_PREFIX`).
     pub key_font: String,
     /// Obrys specialnich klaves (Shift, ?123, Backspace) v barve akcentu.
     pub special_outline: bool,

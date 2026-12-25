@@ -2,9 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
-## Neuvolněno
+## 1.249 – 2026-12-25
 
 - Předělané nastavení (čtyři oblasti se záložkami, hledání, ukázky efektů v dlaždicích), hlasitost zvuku kláves, varování při tahu do číslicové řady, nejmenší šířka kláves podle velikosti písma tlačítko Vložit kód, ukázky ve smyčce v Barvách, stejné dlaždice profilů všude a plynulý konec efektu úspěšného slova, slovník, makra, diktování a záloha přímo v záložkách, Waiting otevřená, Uložit jako ikona, duhová výplň náhodného stylu, ztlumené nevybrané profily, ikony lišty jako vektory jedné barvy, chybový tón jen když tah nedá slovo, víc způsobů plnění náhodného tlačítka, zelená aktivace, opravy angličtiny a úklid nepoužitých textů, obrázků a zdvojeného kódu; v osobním slovníku návrh na pročištění překlepů (maže se jen to, co sám zaškrtneš).
+- Do kláves jde vložit vlastní písmo ze souboru `.ttf` nebo `.otf` (*Vzhled → Tvar → Písmo*); zůstává jen v telefonu a v kódu designu se nahrazuje systémovým.
 
 ## 1.248 – 2026-12-24
 

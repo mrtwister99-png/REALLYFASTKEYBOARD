@@ -69,6 +69,14 @@ internal fun KeyboardView.readRainbow(s: Settings) {
 
 internal fun KeyboardView.loadKeyFont(name: String, weight: Int): Typeface {
     if (name == "system" || name.isBlank()) return weightFace(weight)
+    if (KeyFonts.isUser(name)) {
+        // Klic nese cas a delku souboru: smazane a znovu vlozene pismo stejneho jmena se nacte znovu.
+        val source = KeyFonts.userFile(context, name)
+        val key = "$name|${source.lastModified()}|${source.length()}"
+        fontCache[key]?.let { return it }
+        if (!source.isFile) return weightFace(weight)
+        return try { KeyFonts.loadUser(context, name).also { fontCache[key] = it } } catch (_: Throwable) { weightFace(weight) }
+    }
     val file = KeyFonts.file(context.assets, name, weight)
     fontCache[file]?.let { return it }
     return try { KeyFonts.load(context.assets, file).also { fontCache[file] = it } } catch (_: Throwable) { weightFace(weight) }

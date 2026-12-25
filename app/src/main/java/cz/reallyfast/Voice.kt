@@ -207,7 +207,7 @@ class VoiceActivity : SubScreen() {
                     SpeechModel.Result.NO_SPACE -> R.string.voice_model_space
                     SpeechModel.Result.FAILED -> R.string.voice_model_failed
                 }
-                app.notice(message, long = true)
+                app.notice(getText(message), long = true)
                 if (isDestroyed) return@runOnUiThread
                 wait.dismiss()
                 showModel()

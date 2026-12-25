@@ -1138,3 +1138,33 @@ fn older_settings_switch_second_swipe_colours_to_gradient() {
     let kept = Settings::from_json(r#"{"settings_version":5,"color2_swipe":"next"}"#).unwrap();
     assert_eq!(kept.color2_swipe, "next");
 }
+
+#[test]
+fn user_font_is_accepted_and_round_trips() {
+    for name in ["user:Moje pismo.ttf", "user:\u{11b}\u{161}.otf"] {
+        let mut s = Settings::default();
+        s.key_font = name.into();
+        s.validate_fields();
+        assert_eq!(s.key_font, name);
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap().key_font, name);
+    }
+}
+
+#[test]
+fn bad_user_font_falls_back_to_system() {
+    let long = format!("user:{}.ttf", "a".repeat(60));
+    for name in ["user:", "user:   ", "user:../x.ttf", "user:a/b.ttf", "user:a\\b.ttf", "user:a\nb.ttf", long.as_str()] {
+        let mut s = Settings::default();
+        s.key_font = name.into();
+        s.validate_fields();
+        assert_eq!(s.key_font, "system", "{name:?}");
+    }
+}
+
+#[test]
+fn user_font_stays_in_profiles_but_is_not_shared() {
+    let mut s = Settings::default();
+    s.key_font = "user:Moje.ttf".into();
+    assert_eq!(s.style_snapshot()["key_font"], "user:Moje.ttf");
+    assert_eq!(s.share_snapshot()["key_font"], "system");
+}

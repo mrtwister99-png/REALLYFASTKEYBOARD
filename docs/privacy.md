@@ -31,6 +31,7 @@ V polích pro hesla a v polích, která si říkají o „no personalized learni
 Mezi opravy se neukládá text vložených maker.
 Počítadlo slov napsaných tahem je jen číslo, žádná slova neobsahuje.
 **Nauč se z mého textu:** z vloženého textu se uloží jen slova a jejich návaznosti do osobního slovníku; samotný text se neukládá. **Návrh na pročištění** porovnává uložená slova se slovníkem v telefonu a nic sám nemaže.
+Vlastní písmo, které vložíš, se zkopíruje do soukromého úložiště aplikace, z telefonu neodchází a smaže se, když ho odebereš nebo aplikaci odinstaluješ.
 Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl vrátit; nikam ho neukládá. Kalkulačka v liště čte jen krátký úsek před kurzorem.
 
 ## Webová galerie vzhledů

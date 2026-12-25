@@ -114,6 +114,10 @@ impl Settings {
                 }
             }
         }
+        // Vlastni pismo prijemce nema a nazev soukromeho souboru nema opustit telefon.
+        if self.key_font.starts_with(USER_FONT_PREFIX) {
+            out.insert("key_font".into(), "system".into());
+        }
         out
     }
 
@@ -201,7 +205,7 @@ impl Settings {
         self.trail_width_dp = self.trail_width_dp.clamp(1, 12);
         self.trail_length_percent = self.trail_length_percent.clamp(30, 200);
         // Nazev pisma: jen jednoduchy nazev souboru (zadna cesta), jinak systemove.
-        if self.key_font.is_empty() || self.key_font.len() > 64 || self.key_font.contains(['/', '\\'])|| self.key_font.contains("..") {
+        if !valid_key_font(&self.key_font) {
             self.key_font = "system".into();
         }
         if self.row_gap_dp < 0 {
@@ -441,5 +445,19 @@ impl Settings {
             "en" => "English",
             _ => "Čeština · English",
         }
+    }
+}
+
+/// Platny nazev pisma: kratky a bez cesty; u vlastniho pisma za predponou neco je. Ridici znaky se neberou.
+fn valid_key_font(name: &str) -> bool {
+    if name.is_empty() || name.len() > 64 || name.contains(['/', '\\']) || name.contains("..") {
+        return false;
+    }
+    if name.chars().any(char::is_control) {
+        return false;
+    }
+    match name.strip_prefix(USER_FONT_PREFIX) {
+        Some(rest) => !rest.trim().is_empty(),
+        None => true,
     }
 }

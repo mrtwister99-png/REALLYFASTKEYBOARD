@@ -22,6 +22,15 @@ class OpCodesTest {
     private val rustOnly = setOf("DICT_READY")
 
     @Test
+    fun kotlinAndRustAgreeOnUserFontPrefix() {
+        fun value(path: String, regex: Regex) = find(path).readText().let { regex.find(it)!!.groupValues[1] }
+        assertEquals(
+            value("crates/keyboard-core/src/settings.rs", Regex("""USER_FONT_PREFIX: &str = "([^"]*)";""")),
+            value("app/src/main/java/cz/reallyfast/KeyFonts.kt", Regex("""const val USER_PREFIX = "([^"]*)"""")),
+        )
+    }
+
+    @Test
     fun kotlinAndRustAgreeOnOperationCodes() {
         val rust = codes(find("crates/keyboard-core/src/ops.rs"), Regex("""pub const OP_([A-Z0-9_]+): i32 = (\d+);"""))
         val kotlin = codes(find("app/src/main/java/cz/reallyfast/RustBridge.kt"), Regex("""const val OP_([A-Z0-9_]+) = (\d+)"""))
