@@ -10,6 +10,7 @@ use crate::*;
 use std::path::Path;
 
 mod words;
+mod cleanup;
 mod swipe_log;
 mod content;
 mod backups;

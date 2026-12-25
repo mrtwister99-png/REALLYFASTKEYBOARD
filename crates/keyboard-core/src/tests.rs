@@ -944,3 +944,27 @@ fn learning_from_pasted_text_and_taps() {
     e.reset_tap_model();
     assert!(e.tap_offsets().starts_with("0.000,0.000;"));
 }
+
+#[test]
+fn cleanup_suggests_only_likely_typos() {
+    let mut e = Engine::with_storage(Storage::in_memory(), NOW);
+    e.set_dictionaries(vec![Dictionary::from_words("cs", &[("když", 200), ("ahoj", 150), ("kolo", 150), ("vzácné", 40), ("klávesnice", 130)])]);
+    for w in ["kdyz", "ahjo", "ahooj", "Zbyňda", "kolo", "vzácny", "tomovnice", "tomovnicw", "xy", "klavesnce"] {
+        assert!(e.add_user_word(w, NOW), "{w}");
+    }
+    // casto psany tvar je ten spravny
+    for _ in 0..6 {
+        e.add_user_word("tomovnice", NOW);
+        e.learn("tomovnice", "ahoj", false, NOW);
+    }
+    let found: Vec<(String, String)> = e.cleanup_suggestions().into_iter().map(|c| (c.word, c.similar)).collect();
+    let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
+    assert_eq!(
+        found,
+        vec![pair("ahjo", "ahoj"), pair("ahooj", "ahoj"), pair("kdyz", "když"), pair("klavesnce", "klávesnice"), pair("tomovnicw", "tomovnice")]
+    );
+    // navrh nic nemaze
+    assert_eq!(e.cleanup_suggestions().len(), 5);
+    e.delete_user_word("kdyz");
+    assert_eq!(e.cleanup_suggestions().len(), 4);
+}

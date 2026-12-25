@@ -1022,4 +1022,9 @@
     <string name="privacy_ghost_title">Ghost mode na 5 minut</string>
     <string name="privacy_ghost_text">Dvakrát klepni na tlačítko maker na klávesnici. Po dobu 5 minut se z psaní nic nezaznamenává. Dalším dvojklepem ho vypneš dřív.</string>
     <string name="privacy_sensitive">V polích pro hesla se nic neučí ani neukládá a citlivá data ze schránky se neukládají.</string>
+    <string name="dictionary_cleanup">Návrh na pročištění</string>
+    <string name="cleanup_nothing">Žádné podezřelé překlepy jsem nenašel.</string>
+    <string name="cleanup_item">%1$s   (podobné: %2$s)</string>
+    <string name="cleanup_remove">Odebrat (%1$d)</string>
+    <string name="cleanup_all">Označit vše</string>
 </resources>

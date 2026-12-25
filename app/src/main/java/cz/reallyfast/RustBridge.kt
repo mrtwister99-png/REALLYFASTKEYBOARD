@@ -48,6 +48,7 @@ object RustBridge {
     private const val OP_TAP_OFFSETS = 69
     private const val OP_TAP_RESET = 70
     private const val OP_LEARN_TEXT = 71
+    private const val OP_USER_CLEANUP = 72
     private const val OP_CYCLE_LANGUAGE = 28
     private const val OP_SHIFT_TAP = 29
     private const val OP_LAST_WORD = 30
@@ -530,6 +531,14 @@ object RustBridge {
 
     /** Rucni pridani slova do osobniho slovniku. */
     fun addUserWord(word: String): Boolean = call(OP_USER_ADD, word) == "1"
+
+    /** Ulozena slova, ktera vypadaji jako preklepy: (slovo, podobne zname slovo). */
+    fun cleanupSuggestions(): List<Pair<String, String>> = try {
+        val arr = JSONArray(call(OP_USER_CLEANUP))
+        List(arr.length()) { i -> arr.getJSONObject(i).let { it.getString("word") to it.getString("similar") } }
+    } catch (_: Throwable) {
+        emptyList()
+    }
 
     fun deleteUserWord(word: String) {
         call(OP_USER_DELETE, word)

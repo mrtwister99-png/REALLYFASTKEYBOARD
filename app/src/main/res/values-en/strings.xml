@@ -1022,4 +1022,9 @@
     <string name="privacy_ghost_title">Ghost mode for 5 minutes</string>
     <string name="privacy_ghost_text">Double-tap the macro button on the keyboard. For 5 minutes nothing from your typing is recorded. Double-tap again to end it sooner.</string>
     <string name="privacy_sensitive">Nothing is learned or saved in password fields, and sensitive clipboard data is not stored.</string>
+    <string name="dictionary_cleanup">Suggest a cleanup</string>
+    <string name="cleanup_nothing">No likely typos found.</string>
+    <string name="cleanup_item">%1$s   (similar: %2$s)</string>
+    <string name="cleanup_remove">Remove (%1$d)</string>
+    <string name="cleanup_all">Select all</string>
 </resources>

@@ -77,6 +77,8 @@ pub const OP_TAP_OFFSETS: i32 = 69;
 pub const OP_TAP_RESET: i32 = 70;
 /// Uceni z vlozeneho textu (a); odpoved "slov;novych".
 pub const OP_LEARN_TEXT: i32 = 71;
+/// Osobni slova, ktera vypadaji jako preklepy (JSON); nic nemaze.
+pub const OP_USER_CLEANUP: i32 = 72;
 
 /// Priznaky pro swipe / suggest.
 pub const FLAG_CAPITALIZE: i64 = 1;

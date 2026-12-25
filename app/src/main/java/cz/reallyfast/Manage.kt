@@ -150,6 +150,7 @@ class DictionaryActivity : SubScreen() {
         // Uceni z vlozeneho textu.
         box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         buttonRow(box, getString(R.string.dictionary_learn_text), accent) { askForText() }
+        buttonRow(box, getString(R.string.dictionary_cleanup), accent) { suggestCleanup() }
 
         // Pridani slova
         box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
@@ -232,6 +233,48 @@ class DictionaryActivity : SubScreen() {
                 .show()
         }
         refresh()
+    }
+
+    /** Nabidne slova, ktera vypadaji jako preklepy; smaze jen ta, ktera uzivatel sam zaskrtne. */
+    private fun suggestCleanup() {
+        val found = RustBridge.cleanupSuggestions()
+        if (found.isEmpty()) {
+            notice(R.string.cleanup_nothing)
+            return
+        }
+        val items = Array<CharSequence>(found.size) { getString(R.string.cleanup_item, found[it].first, found[it].second) }
+        val checked = BooleanArray(found.size)
+        var dialog: AlertDialog? = null
+        // Tlacitko Odebrat ukazuje pocet a bez vyberu nejde zmacknout.
+        fun paintRemove() {
+            val n = checked.count { it }
+            val b = dialog?.getButton(AlertDialog.BUTTON_POSITIVE) ?: return
+            b.text = getString(R.string.cleanup_remove, n)
+            b.isEnabled = n > 0
+        }
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.dictionary_cleanup)
+            .setMultiChoiceItems(items, checked) { _, i, on ->
+                checked[i] = on
+                paintRemove()
+            }
+            .setPositiveButton(getString(R.string.cleanup_remove, 0)) { _, _ ->
+                for (i in found.indices) if (checked[i]) RustBridge.deleteUserWord(found[i].first)
+                refresh()
+            }
+            .setNeutralButton(R.string.cleanup_all, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dialog.show()
+        paintRemove()
+        // Oznacit vse nesmi okno zavrit.
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            for (i in checked.indices) {
+                checked[i] = true
+                dialog.listView.setItemChecked(i, true)
+            }
+            paintRemove()
+        }
     }
 
     /** Okno s textovym polem: z vlozeneho textu se klavesnice nauci slova. Text se nikam neuklada. */

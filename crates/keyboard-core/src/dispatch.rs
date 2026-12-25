@@ -184,6 +184,7 @@ pub fn dispatch(op: i32, a: &[u8], b: &[u8], num: i64) -> Vec<u8> {
             e.delete_user_word(&sa);
             Vec::new()
         }
+        OP_USER_CLEANUP => serde_json::to_vec(&e.cleanup_suggestions()).unwrap_or_default(),
         OP_USER_EXPORT => e.export_user().into_bytes(),
         OP_USER_IMPORT => e.import_user(&sa).to_string().into_bytes(),
         OP_USER_CLEAR => {
