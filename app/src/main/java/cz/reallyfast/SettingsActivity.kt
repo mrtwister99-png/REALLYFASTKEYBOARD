@@ -128,11 +128,19 @@ class SettingsActivity : SettingsScreen() {
         newsPulse?.cancel()
         newsPulse = null
         if (getSharedPreferences(NEWS_PREFS, MODE_PRIVATE).getBoolean(NEWS_SEEN, false)) return
-        (dot.parent as? ViewGroup)?.clipChildren = false
+        // Zvetseny otaznik nesmi nic oriznout: ani radek, ani okraj karty.
+        dot.post {
+            var p = dot.parent as? ViewGroup
+            while (p != null && p !== mainColumn) {
+                p.clipChildren = false
+                p.clipToPadding = false
+                p = p.parent as? ViewGroup
+            }
+        }
         newsPulse = ObjectAnimator.ofPropertyValuesHolder(
             dot,
-            android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.35f),
-            android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.35f),
+            android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, PULSE_SCALE),
+            android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, PULSE_SCALE),
         ).apply {
             duration = 620L
             repeatMode = ValueAnimator.REVERSE

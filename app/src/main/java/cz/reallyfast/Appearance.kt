@@ -700,7 +700,7 @@ class AppearanceActivity : SettingsScreen() {
             parts = listOf(R.string.swipe_part_tail, R.string.swipe_part_trace, R.string.swipe_part_word),
         ))
         catDefs.add(CatDef(R.string.tab_keys, listOf { buildCatKeys(it) }))
-        catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }, locked = !extraOpen))
+        catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }))
         for (d in catDefs) buildCategory(container, d)
         updateActions()
         val wanted = intent?.getIntExtra(EXTRA_TAB, CAT_STYLES) ?: CAT_STYLES

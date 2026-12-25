@@ -20,7 +20,7 @@ class BackupActivity : SubScreen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setUp(R.string.backup_open)
+        setUp(R.string.backup_open, PRIVACY_HUB)
         val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         buttonRow(box, getString(R.string.backup_export), accent) { askProtection() }.leadingIcon(R.drawable.ic_ulozit_export)
         val load = buttonRow(box, getString(R.string.backup_import), accent) {
@@ -37,6 +37,9 @@ class BackupActivity : SubScreen() {
         // Kod od kamarada se vklada ve Vzhledu a rozlozeni (Sdilet -> Vlozit klavesnici); tady zustava jen galerie.
         val gallery = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         buttonRow(gallery, getString(R.string.gallery_open)) { openGallery() }
+        buttonRow(gallery, getString(R.string.share_design), accent) {
+            startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_ACTION, AppearanceActivity.ACTION_SHARE))
+        }
 
         val info = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         for (id in intArrayOf(R.string.backup_how, R.string.backup_privacy)) {

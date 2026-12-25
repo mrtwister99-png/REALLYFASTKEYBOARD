@@ -53,7 +53,7 @@ class VoiceActivity : SubScreen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setUp(R.string.voice_open)
+        setUp(R.string.voice_open, TOOLS_HUB)
 
         val offline = label(getString(R.string.voice_offline_note), 14f, dim)
         offline.setPadding(dp(6f), dp(14f), dp(6f), 0)

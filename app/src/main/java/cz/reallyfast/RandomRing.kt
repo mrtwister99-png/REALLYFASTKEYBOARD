@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.os.SystemClock
 import android.view.View
 import android.view.animation.LinearInterpolator
 
@@ -22,17 +23,15 @@ private const val MODE_SIDES = 1
 private const val MODE_THIRDS = 2
 
 /**
- * Obrys tlacitka nahodneho stylu: naplni se od 0 do 100 %, chvili drzi a stejnou cestou zase zmizi. Kazde kolo ma
- * nahodny zpusob plneni, zacatek, smer i barvu. V onDraw se nic nealokuje.
+ * Vypln tlacitka nahodneho stylu: kolecko se naplni od 0 do 100 %, chvili drzi a stejnou cestou zase zmizi. Kazde kolo
+ * ma nahodny zpusob plneni, zacatek a smer; barva porad prechazi duhou. V onDraw se nic nealokuje.
  */
 internal class RandomRingView(context: Context) : View(context) {
     private val d = resources.displayMetrics.density
     private val random = java.util.Random()
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeWidth = 3.5f * d
-    }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** Za jak dlouho projde barva celou duhu. */
+    private val hueMs = 2400L
     private val oval = RectF()
     private val hsv = floatArrayOf(0f, 0.85f, 1f)
     private var mode = MODE_AROUND
@@ -57,13 +56,11 @@ internal class RandomRingView(context: Context) : View(context) {
         mode = random.nextInt(3)
         start = random.nextInt(360).toFloat()
         dir = if (random.nextBoolean()) 1f else -1f
-        hsv[0] = random.nextInt(360).toFloat()
-        paint.color = Color.HSVToColor(hsv)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val ins = paint.strokeWidth / 2f + d / 2f
+        val ins = 3f * d
         oval.set(ins, ins, w - ins, h - ins)
     }
 
@@ -86,19 +83,21 @@ internal class RandomRingView(context: Context) : View(context) {
             else -> 0f
         }.coerceIn(0f, 1f)
         if (q <= 0f) return
+        hsv[0] = (SystemClock.uptimeMillis() % hueMs) * 360f / hueMs
+        paint.color = Color.HSVToColor(hsv)
         val f = q * q * (3f - 2f * q)
         when (mode) {
-            MODE_AROUND -> canvas.drawArc(oval, start, dir * 360f * f, false, paint)
+            MODE_AROUND -> canvas.drawArc(oval, start, dir * 360f * f, true, paint)
             // Dva oblouky z jednoho mista, sejdou se na protejsi strane.
             MODE_SIDES -> {
-                canvas.drawArc(oval, start, 180f * f, false, paint)
-                canvas.drawArc(oval, start, -180f * f, false, paint)
+                canvas.drawArc(oval, start, 180f * f, true, paint)
+                canvas.drawArc(oval, start, -180f * f, true, paint)
             }
             // Tri tretiny, kazda roste z obou svych kraju k sobe.
             else -> for (i in 0 until 3) {
                 val from = start + i * 120f
-                canvas.drawArc(oval, from, 60f * f, false, paint)
-                canvas.drawArc(oval, from + 120f, -60f * f, false, paint)
+                canvas.drawArc(oval, from, 60f * f, true, paint)
+                canvas.drawArc(oval, from + 120f, -60f * f, true, paint)
             }
         }
     }

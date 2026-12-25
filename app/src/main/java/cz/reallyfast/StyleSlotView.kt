@@ -28,9 +28,20 @@ internal class StyleSlotView(context: Context, private val number: String) : Vie
         set(value) {
             if (field != value) {
                 field = value
+                dim()
                 invalidate()
             }
         }
+    /** True: ostatni profily jsou ztlumene, at je videt, ktery je vybrany. */
+    var dimOthers = false
+        set(value) {
+            field = value
+            dim()
+        }
+
+    private fun dim() {
+        alpha = if (dimOthers && !chosen) 0.4f else 1f
+    }
     var ring = 0xFF0080FF.toInt()
         set(value) {
             field = value

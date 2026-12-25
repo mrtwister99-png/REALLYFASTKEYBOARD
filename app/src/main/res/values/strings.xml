@@ -1050,8 +1050,4 @@
     <string name="privacy_ghost_title">Ghost mode na 5 minut</string>
     <string name="privacy_ghost_text">Dvakrát klepni na tlačítko maker na klávesnici. Po dobu 5 minut se z psaní nic nezaznamenává. Dalším dvojklepem ho vypneš dřív.</string>
     <string name="privacy_sensitive">V polích pro hesla se nic neučí ani neukládá a citlivá data ze schránky se neukládají.</string>
-    <string name="tools_dictionary_info">Slova, která se klávesnice naučila, a ta, která jsi přidal. Můžeš je hledat, přidávat, mazat, exportovat a učit z vlastního textu.</string>
-    <string name="tools_macros_info">Text, který vložíš příkazem nebo podržením klávesy.</string>
-    <string name="tools_voice_info">Offline model, služba telefonu, jazyk a hlasové povely jsou v nastavení hlasu.</string>
-    <string name="voice_more">Nastavení hlasu</string>
 </resources>

@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.view.View
 import android.view.ViewGroup
 import cz.reallyfast.AppearanceActivity.Companion.AUTOSAVE_MS
@@ -71,15 +72,16 @@ internal fun AppearanceActivity.updateActions() {
     randomBtn.background = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(0)
-        // Jen slabounka kolejnice, po ktere jezdi vypln.
-        setStroke(dp(1.5f), (ringCol and 0x00FFFFFF) or 0x40000000)
+        setStroke(dp(1.5f), ringCol)
     }
     // Obnovit jde vzdy: vrati vychozi vzhled vybraneho profilu.
     restoreBtn.isEnabled = true
     restoreBtn.alpha = 1f
     saveBtn.isEnabled = canSave
     saveBtn.alpha = if (canSave) 1f else 0.4f
-    saveBtn.setTextColor(if (canSave) onA else text)
+    val disk = getDrawable(R.drawable.ic_ulozit_export)!!.mutate()
+    disk.setTint(if (canSave) onA else text)
+    saveBtn.foreground = InsetDrawable(disk, dp(9f))
     saveBtn.background = rounded(if (canSave) a else field, dp(21f).toFloat()).apply { setStroke(dp(1.5f), ringCol) }
 }
 

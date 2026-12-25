@@ -120,16 +120,11 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     rlp0.rightMargin = dp(8f)
     right.addView(restore, rlp0)
     val s = SaveButton(this)
-    s.text = getString(R.string.save)
-    s.setTextColor(text)
-    s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-    s.gravity = Gravity.CENTER
-    s.typeface = Typeface.DEFAULT_BOLD
-    s.setPadding(dp(24f), 0, dp(24f), 0)
+    s.contentDescription = getString(R.string.save)
     saveBtn = s
     // Po ulozeni barvy tlacitko prebarvi (velikost se nemeni).
     s.setOnClickListener { if (saveSlot()) s.play(1100L) {} }
-    right.addView(s, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)))
+    right.addView(s, LinearLayout.LayoutParams(dp(42f), dp(42f)))
     top.addView(right, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)))
     header.addView(top, rowParams())
 
@@ -138,6 +133,7 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     for (i in 0 until STYLE_SLOTS) {
         val v = StyleSlotView(this, (i + 1).toString())
         v.faint = dim
+        v.dimOthers = true
         v.contentDescription = getString(R.string.style_slot_n, i + 1)
         v.setOnClickListener { pickSlot(i) }
         slotViews.add(v)

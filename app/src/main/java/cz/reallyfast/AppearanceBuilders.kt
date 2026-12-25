@@ -433,7 +433,7 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     updateStatus()
 }
 
-/** Waiting (porad zamcena zalozka): po stavech druhe barvy a smer prechodu, obrys znaku a barva napovedy. */
+/** Waiting: po stavech druhe barvy a smer prechodu, obrys znaku a barva napovedy. */
 internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
     val modeValues = listOf("grad", "next")
     val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))

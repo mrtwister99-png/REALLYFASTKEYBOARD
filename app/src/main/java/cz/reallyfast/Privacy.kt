@@ -13,9 +13,10 @@ private const val SAMPLE_GAP_MS = 260L
 
 /** Rozcestnik Soukromi a system: ghost mode, zaloha, zvuk a veci kolem aplikace. */
 class PrivacyActivity : HubScreen() {
-    override val titleRes = R.string.hub_privacy
-    override val descRes = R.string.hub_privacy_desc
-    override val tabs = listOf(R.string.tab_privacy, R.string.tab_backup, R.string.tab_sound, R.string.tab_app)
+    override val titleRes = PRIVACY_HUB.titleRes
+    override val descRes = PRIVACY_HUB.descRes
+    override val tabs = PRIVACY_HUB.tabs
+    override val hub = PRIVACY_HUB
 
     private var clickPreview: KeyClicks? = null
 
@@ -86,14 +87,6 @@ class PrivacyActivity : HubScreen() {
                 switchRow(s, R.string.learn_from_typing, "learn_from_typing")
                 hintText(s, getString(R.string.privacy_sensitive))
                 buttonRow(s, getString(R.string.about_privacy_policy), accent) { startActivity(Intent(this, AboutActivity::class.java)) }
-            }
-            1 -> {
-                val s = section(box, getString(R.string.tab_backup))
-                hintText(s, getString(R.string.backup_privacy))
-                buttonRow(s, getString(R.string.backup_open), accent) { startActivity(Intent(this, BackupActivity::class.java)) }
-                buttonRow(s, getString(R.string.share_design), accent) {
-                    startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_ACTION, AppearanceActivity.ACTION_SHARE))
-                }
             }
             2 -> {
                 val s = section(box, getString(R.string.sec_feedback))

@@ -104,6 +104,7 @@ private fun SettingsActivity.buildProfiles(container: LinearLayout) {
             tile.ring = accent
             tile.faint = dim
             tile.chosen = i == chosen
+            tile.dimOthers = true
             tile.contentDescription = getString(R.string.style_slot_n, i + 1)
             tile.setOnClickListener { openLook(AppearanceActivity.EXTRA_SLOT, i) }
             val lp = LinearLayout.LayoutParams(0, dp(67f), 1f)

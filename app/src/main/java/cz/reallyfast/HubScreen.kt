@@ -1,5 +1,7 @@
 package cz.reallyfast
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
@@ -26,6 +28,9 @@ abstract class HubScreen : SettingsScreen() {
     protected abstract val tabs: List<Int>
 
     protected abstract fun buildTab(tab: Int, box: LinearLayout)
+
+    /** Zalozky s vlastni obrazovkou (slovnik, makra...); null = rozcestnik bez nich. */
+    internal open val hub: Hub? = null
 
     /** Ukazka k zalozce (kulate "?" v nadpisu); null = zadna. */
     protected open fun helpFor(tab: Int): (() -> Unit)? = null
@@ -61,7 +66,10 @@ abstract class HubScreen : SettingsScreen() {
         bar.setPadding(dp(12f), dp(10f), dp(12f), dp(6f))
         for ((i, res) in tabs.withIndex()) {
             val p = tabPill(getString(res))
-            p.setOnClickListener { showTab(i) }
+            p.setOnClickListener {
+                val h = hub
+                if (h?.screens?.get(i) != null) openHubTab(h, i) else showTab(i)
+            }
             pills.add(p)
             val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f))
             lp.leftMargin = dp(4f)
@@ -94,7 +102,9 @@ abstract class HubScreen : SettingsScreen() {
         setContentView(root)
 
         val wanted = savedInstanceState?.getInt(EXTRA_TAB) ?: intent?.getIntExtra(EXTRA_TAB, 0) ?: 0
-        showTab(wanted.coerceIn(0, tabs.size - 1))
+        val first = wanted.coerceIn(0, tabs.size - 1)
+        val h = hub
+        if (h?.screens?.get(first) != null) openHubTab(h, first) else showTab(first)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -112,4 +122,36 @@ abstract class HubScreen : SettingsScreen() {
         help?.visibility = if (helpFor(i) != null) View.VISIBLE else View.INVISIBLE
         scroll.scrollTo(0, 0)
     }
+}
+
+/** Rozcestnik, jehoz nektere zalozky jsou samostatne obrazovky; nadpis a zalozky maji spolecne. */
+internal class Hub(
+    val titleRes: Int,
+    val descRes: Int,
+    val tabs: List<Int>,
+    /** Obrazovka zalozky; null = obsah sklada `home`. */
+    val screens: List<Class<*>?>,
+    val home: Class<*>,
+)
+
+internal val TOOLS_HUB = Hub(
+    R.string.hub_tools, R.string.hub_tools_desc,
+    listOf(R.string.clipboard, R.string.sec_dictionary, R.string.macros, R.string.voice_open),
+    listOf(null, DictionaryActivity::class.java, MacrosActivity::class.java, VoiceActivity::class.java),
+    ToolsActivity::class.java,
+)
+
+internal val PRIVACY_HUB = Hub(
+    R.string.hub_privacy, R.string.hub_privacy_desc,
+    listOf(R.string.tab_privacy, R.string.tab_backup, R.string.tab_sound, R.string.tab_app),
+    listOf(null, BackupActivity::class.java, null, null),
+    PrivacyActivity::class.java,
+)
+
+/** Prepne na zalozku `i`: nahradi tuhle obrazovku bez prechodu, takze to vypada jako prepnuti zalozky. */
+internal fun Activity.openHubTab(hub: Hub, i: Int) {
+    val own = hub.screens[i]
+    startActivity(Intent(this, own ?: hub.home).also { if (own == null) it.putExtra(EXTRA_TAB, i) })
+    finish()
+    @Suppress("DEPRECATION") overridePendingTransition(0, 0)
 }

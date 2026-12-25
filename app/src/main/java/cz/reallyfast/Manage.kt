@@ -13,15 +13,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 
 /** Zaklad podobrazovky: nadpis se sipkou zpet + rolovaci obsah. */
-abstract class SubScreen : BaseScreen() {
+abstract class SubScreen : SettingsScreen() {
     protected lateinit var container: LinearLayout
 
-    protected fun setUp(titleRes: Int) {
+    internal fun setUp(titleRes: Int, hub: Hub? = null) {
         RustBridge.init(this)
         val scroll = ScrollView(this)
         scroll.fitsSystemWindows = true
@@ -30,7 +31,30 @@ abstract class SubScreen : BaseScreen() {
         container.setPadding(dp(16f), dp(20f), dp(16f), dp(40f))
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(scroll)
-        title(container, getString(titleRes))
+        if (hub == null) {
+            title(container, getString(titleRes))
+            return
+        }
+        // Zalozka rozcestniku: stejny nadpis a zalozky jako rozcestnik.
+        title(container, getString(hub.titleRes))
+        container.addView(label(getString(hub.descRes), 13f, dim), rowParams())
+        val bar = LinearLayout(this)
+        bar.setPadding(0, dp(10f), 0, 0)
+        val current = hub.screens.indexOf(javaClass as Class<*>)
+        for ((i, res) in hub.tabs.withIndex()) {
+            val p = tabPill(getString(res))
+            paintTabPill(p, i == current)
+            p.setOnClickListener { if (i != current) openHubTab(hub, i) }
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f))
+            if (i > 0) lp.leftMargin = dp(8f)
+            bar.addView(p, lp)
+        }
+        val tabScroll = HorizontalScrollView(this)
+        tabScroll.isHorizontalScrollBarEnabled = false
+        tabScroll.addView(bar)
+        container.addView(tabScroll, rowParams())
+        // Vybrana zalozka ma byt videt i na uzkem displeji.
+        tabScroll.post { bar.getChildAt(current)?.let { tabScroll.scrollTo(it.right - tabScroll.width + dp(8f), 0) } }
     }
 
     protected fun input(hint: String, multiLine: Boolean = false): EditText = EditText(this).apply {
@@ -132,13 +156,15 @@ class DictionaryActivity : SubScreen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setUp(R.string.sec_dictionary)
+        setUp(R.string.sec_dictionary, TOOLS_HUB)
         // Dole misto pro kulate "?", aby neprekryvalo posledni tlacitko.
         container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
         addHelpButton(getString(R.string.swipe_help_title)) { showDictionaryHelp() }
 
-        // Uceni z vlozeneho textu (zatim jen tlacitko bez akce).
         var box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
+        switchRow(box, R.string.learn_from_typing, "learn_from_typing")
+        // Uceni z vlozeneho textu.
+        box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         buttonRow(box, getString(R.string.dictionary_learn_text), accent) { askForText() }
 
         // Pridani slova
@@ -349,7 +375,7 @@ class MacrosActivity : SubScreen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setUp(R.string.macros)
+        setUp(R.string.macros, TOOLS_HUB)
         container.addView(label(getString(R.string.macros_hint), 14f, dim).also { it.setPadding(dp(4f), dp(10f), dp(4f), 0) }, rowParams())
 
         val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
@@ -362,10 +388,15 @@ class MacrosActivity : SubScreen() {
         nlp.bottomMargin = dp(5f)
         box.addView(newMacro, nlp)
 
+        choiceRow(box, R.string.macro_key_label, "macro_key", listOf("left", "right"), listOf(getString(R.string.key_place_left), getString(R.string.key_place_right)))
+        hintText(box, getString(R.string.bottom_row_hint))
+
         list = LinearLayout(this)
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
+        // Dole misto pro kulate "?", aby neprekryvalo posledni makro.
+        container.setPadding(container.paddingLeft, container.paddingTop, container.paddingRight, dp(90f))
         addHelpButton(getString(R.string.macro_help_cd)) { showHelp() }
     }
 

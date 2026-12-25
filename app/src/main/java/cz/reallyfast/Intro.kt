@@ -99,6 +99,9 @@ internal fun BaseScreen.showIntroPages(onDone: () -> Unit): AlertDialog {
 
 /** Ztmaveni pres celou obrazovku s kulatym otvorem nad `target`; reaguje jen klepnuti do otvoru. */
 @SuppressLint("ViewConstructor")
+/** O kolik se nejvic zvetsi pulzujici otaznik. */
+internal const val PULSE_SCALE = 1.35f
+
 internal class Spotlight(context: Context, private val target: View, private val onTap: () -> Unit) : View(context) {
     private val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
     private val here = IntArray(2)
@@ -119,9 +122,10 @@ internal class Spotlight(context: Context, private val target: View, private val
         canvas.drawColor(0xDB000000.toInt())
         getLocationInWindow(here)
         target.getLocationInWindow(there)
-        cx = there[0] - here[0] + target.width / 2f
-        cy = there[1] - here[1] + target.height / 2f
-        radius = target.width / 2f + slack / 3f
+        // Cil se muze zvetsovat a zmensovat (scale): vyrez se pocita pro nejvetsi velikost, at ho tma neprekryje.
+        cx = there[0] - here[0] + target.width * target.scaleX / 2f
+        cy = there[1] - here[1] + target.height * target.scaleY / 2f
+        radius = target.width * PULSE_SCALE / 2f + slack / 3f
         canvas.drawCircle(cx, cy, radius, hole)
         // Poloha cile se muze jeste pohnout (schovani klavesnice, systemove listy).
         postInvalidateDelayed(50L)

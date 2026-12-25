@@ -1048,8 +1048,4 @@
     <string name="privacy_ghost_title">Ghost mode for 5 minutes</string>
     <string name="privacy_ghost_text">Double-tap the macro button on the keyboard. For 5 minutes nothing from your typing is recorded. Double-tap again to end it sooner.</string>
     <string name="privacy_sensitive">Nothing is learned or saved in password fields, and sensitive clipboard data is not stored.</string>
-    <string name="tools_dictionary_info">Words the keyboard has learned or you have added. Search, add, delete, export them or learn from your own text.</string>
-    <string name="tools_macros_info">Text you insert with a command or by holding a key.</string>
-    <string name="tools_voice_info">The offline model, phone service, language and voice commands are in voice settings.</string>
-    <string name="voice_more">Voice settings</string>
 </resources>
