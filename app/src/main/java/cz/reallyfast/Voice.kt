@@ -64,46 +64,9 @@ class VoiceActivity : SubScreen() {
 
         // Cim se diktovani spousti
         val box = section(container, getString(R.string.sec_voice_controls))
-        val row = LinearLayout(this)
-        row.gravity = Gravity.CENTER_VERTICAL
-        row.minimumHeight = dp(52f)
-        row.addView(label(getString(R.string.voice_input)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val sw = ToggleView(this)
-        sw.accent = accent
-        sw.contentDescription = getString(R.string.voice_input)
-        sw.setChecked(RustBridge.settings.voiceInput, false)
-        sw.onChange = { checked ->
-            if (RustBridge.settings.voiceInput != checked) {
-                val j = RustBridge.settings.edit()
-                j.put("voice_input", checked)
-                RustBridge.setSettings(j)
-                if (checked) ensureMicrophone()
-            }
-        }
-        row.addView(sw)
-        row.setOnClickListener { sw.toggle() }
-        box.addView(row, rowParams())
-
+        switchRow(box, R.string.voice_input, "voice_input")
         // Druhy prepinac: diktovani tlacitkem s mikrofonem v liste vedle schranky.
-        val row2 = LinearLayout(this)
-        row2.gravity = Gravity.CENTER_VERTICAL
-        row2.minimumHeight = dp(52f)
-        row2.addView(label(getString(R.string.voice_button)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val sw2 = ToggleView(this)
-        sw2.accent = accent
-        sw2.contentDescription = getString(R.string.voice_button)
-        sw2.setChecked(RustBridge.settings.voiceByButton, false)
-        sw2.onChange = { checked ->
-            if (RustBridge.settings.voiceByButton != checked) {
-                val j = RustBridge.settings.edit()
-                j.put("voice_button", checked)
-                RustBridge.setSettings(j)
-                if (checked) ensureMicrophone()
-            }
-        }
-        row2.addView(sw2)
-        row2.setOnClickListener { sw2.toggle() }
-        box.addView(row2, rowParams())
+        switchRow(box, R.string.voice_button, "voice_button")
         addSilenceRow(box)
 
         // Hlasove povely
@@ -118,6 +81,11 @@ class VoiceActivity : SubScreen() {
         // Dole misto pro kulate "?", aby neprekryvalo posledni povel.
         container.setPadding(container.paddingLeft, container.paddingTop, container.paddingRight, dp(90f))
         addHelpButton(getString(R.string.voice_help_title)) { showVoiceHelp() }
+    }
+
+    /** Po zapnuti kteregokoli spousteni se hned overi mikrofon. */
+    override fun onSettingUpdated(key: String, value: Any) {
+        if ((key == "voice_input" || key == "voice_button") && value == true) ensureMicrophone()
     }
 
     /** Tri volby, vybrana je zvyraznena; pod kazdou je vysvetleni vcetne toho, kam jde zvuk. */

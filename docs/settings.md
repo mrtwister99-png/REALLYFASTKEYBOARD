@@ -42,7 +42,7 @@ Ve struktuře `Settings` je **164 klíčů**; v tabulkách níže jsou ta, kter�
 | `vibration_ms` | `10` | 0 – 50 | Délka vibrace při stisku (ms), 0 = bez vibrace. | Psaní |
 | `sound_enabled` | `false` | zap / vyp | Systémový zvuk kláves; v tichém režimu a na vibrace není slyšet. | Psaní |
 | `sound_style` | `1` | `1` / `2` | Zvuk kláves: 1 = systémový, 2 = vlastní nahrávka kliknutí (16 krátkých vzorků v `res/raw/key2_*.wav`, při stisku se vybere jiný). | Psaní → Odezva |
-| `sound_volume` | `100` | 10–100 % | Hlasitost zvuku kláves a chybového tónu při tahu do číslicové řady. | Soukromí a systém → Zvuk |
+| `sound_volume` | `100` | 10–100 % | Hlasitost zvuku kláves a chybového tónu, když tah přes číslicovou řadu nedá žádné slovo. | Soukromí a systém → Zvuk |
 | `erase_full_at` | `4.5` | 1–8 | Natahovací mazání: kde je plná rychlost a kde se klávesa přestane natahovat (v šířkách klávesy od ⌫; 4,5 = písmeno C). | Swipe |
 | `voice_engine` | `off` | `off`, `offline`, `system` | Čím se diktuje: vypnuto (podržení Enteru nebo mikrofon otevře nastavení Hlas), model Whisper v telefonu, nebo služba rozpoznávání v telefonu (ta může použít internet). | Hlas |
 | `voice_input` | `true` | zap / vyp | Diktování podržením Enteru. | Hlas |

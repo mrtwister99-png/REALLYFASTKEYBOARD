@@ -252,44 +252,6 @@ class ChevronView(
         }
     }
 
-    /** Plynule vyplni (nebo vyprazdni) sipku; pri vyplneni volitelne vyleti jiskry. Pouziti u rozbalovacich karet. */
-    fun fillTo(on: Boolean, color: Int, withSparks: Boolean) {
-        running?.cancel()
-        fillPaint.color = color
-        val start = progress
-        val end = if (on) 1f else 0f
-        running = ValueAnimator.ofFloat(start, end).apply {
-            duration = FILL_MS
-            interpolator = DecelerateInterpolator()
-            addUpdateListener { progress = it.animatedValue as Float }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    running = null
-                    if (on && withSparks) sparkBurst()
-                }
-            })
-            start()
-        }
-    }
-
-    private fun sparkBurst() {
-        running = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = GO_MS
-            addUpdateListener {
-                spark = it.animatedValue as Float
-                invalidate()
-            }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    spark = -1f
-                    running = null
-                    invalidate()
-                }
-            })
-            start()
-        }
-    }
-
     override fun onDetachedFromWindow() {
         running?.cancel()
         super.onDetachedFromWindow()

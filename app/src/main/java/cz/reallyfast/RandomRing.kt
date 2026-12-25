@@ -17,10 +17,11 @@ private const val HOLD_MS = 700f
 private const val PAUSE_MS = 150f
 private const val CYCLE_MS = (FILL_MS * 2f + HOLD_MS + PAUSE_MS)
 
-/** Zpusoby plneni: z jednoho mista dokola, z jedne strany na druhou, tri casti z kraju do stredu. */
+/** Zpusoby plneni: z jednoho mista dokola, dvema smery z jednoho mista, 2 az 5 kusu z kraju do stredu, ze strany na stranu. */
 private const val MODE_AROUND = 0
 private const val MODE_SIDES = 1
-private const val MODE_THIRDS = 2
+private const val MODE_PARTS = 2
+private const val MODES = 4
 
 /**
  * Vypln tlacitka nahodneho stylu: kolecko se naplni od 0 do 100 %, chvili drzi a stejnou cestou zase zmizi. Kazde kolo
@@ -37,6 +38,9 @@ internal class RandomRingView(context: Context) : View(context) {
     private var mode = MODE_AROUND
     private var start = -90f
     private var dir = 1f
+    private var parts = 3
+    /** Odkud se plni vodorovne / svisle: 0 zleva, 1 zprava, 2 shora, 3 zdola. */
+    private var from = 0
     private var t = 0f
 
     private val animator = ValueAnimator.ofFloat(0f, CYCLE_MS).apply {
@@ -53,7 +57,9 @@ internal class RandomRingView(context: Context) : View(context) {
     }
 
     private fun shuffle() {
-        mode = random.nextInt(3)
+        mode = random.nextInt(MODES)
+        parts = 2 + random.nextInt(4)
+        from = random.nextInt(4)
         start = random.nextInt(360).toFloat()
         dir = if (random.nextBoolean()) 1f else -1f
     }
@@ -93,11 +99,28 @@ internal class RandomRingView(context: Context) : View(context) {
                 canvas.drawArc(oval, start, 180f * f, true, paint)
                 canvas.drawArc(oval, start, -180f * f, true, paint)
             }
-            // Tri tretiny, kazda roste z obou svych kraju k sobe.
-            else -> for (i in 0 until 3) {
-                val from = start + i * 120f
-                canvas.drawArc(oval, from, 60f * f, true, paint)
-                canvas.drawArc(oval, from + 120f, -60f * f, true, paint)
+            // Nekolik dilu, kazdy roste z obou svych kraju k sobe.
+            MODE_PARTS -> {
+                val size = 360f / parts
+                for (i in 0 until parts) {
+                    val at = start + i * size
+                    canvas.drawArc(oval, at, size / 2f * f, true, paint)
+                    canvas.drawArc(oval, at + size, -size / 2f * f, true, paint)
+                }
+            }
+            // Zbyvajici zpusob: z jedne strany na protejsi.
+            else -> {
+                val w = oval.width() * f
+                val h = oval.height() * f
+                canvas.save()
+                when (from) {
+                    0 -> canvas.clipRect(oval.left, oval.top, oval.left + w, oval.bottom)
+                    1 -> canvas.clipRect(oval.right - w, oval.top, oval.right, oval.bottom)
+                    2 -> canvas.clipRect(oval.left, oval.top, oval.right, oval.top + h)
+                    else -> canvas.clipRect(oval.left, oval.bottom - h, oval.right, oval.bottom)
+                }
+                canvas.drawOval(oval, paint)
+                canvas.restore()
             }
         }
     }

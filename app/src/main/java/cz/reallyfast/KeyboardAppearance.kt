@@ -455,7 +455,12 @@ internal fun KeyboardView.prepareMenuMasks() {
 }
 
 internal fun KeyboardView.maskOf(id: Int, size: Int): Bitmap? = try {
-    var b = BitmapFactory.decodeResource(resources, id)
+    var b = BitmapFactory.decodeResource(resources, id) ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+        // Vektor: nakresli se rovnou v cilove velikosti.
+        val d = context.getDrawable(id)!!
+        d.setBounds(0, 0, size, size)
+        d.draw(android.graphics.Canvas(it))
+    }
     while (b.width / 2 >= size) b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
     if (b.width != size) b = Bitmap.createScaledBitmap(b, size, size, true)
     b.extractAlpha()

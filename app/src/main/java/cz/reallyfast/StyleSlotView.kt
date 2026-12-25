@@ -65,40 +65,50 @@ internal class StyleSlotView(context: Context, private val number: String) : Vie
         paint.color = if (chosen) ring else faint
         canvas.drawText(number, w / 2f, height - 4f * d, paint)
 
-        val r = 12f * d
-        val c = colors
-        if (c != null) {
-            paint.style = Paint.Style.FILL
-            paint.color = c.background
-            rect.set(d, d, w - d, h - d)
-            canvas.drawRoundRect(rect, r, r, paint)
-            // U male dlazdice se okraj i mezery zmensi, at klavesy zustanou citelne.
-            val pad = minOf(8f * d, h * 0.16f)
-            val gap = minOf(3f * d, h * 0.06f)
-            val kw = (w - 2 * pad - 3 * gap) / 4f
-            val kh = (h - 2 * pad - 2 * gap) / 3f
-            val kr = minOf(3f * d, kh / 2f)
-            // Bez vyplne klaves jsou videt jen znaky: misto klavesy kratka carka v barve pisma.
-            paint.color = if (filled) c.key else c.text
-            for (row in 0 until 2) for (col in 0 until 4) {
-                val x = pad + col * (kw + gap)
-                val y = pad + row * (kh + gap)
-                if (filled) rect.set(x, y, x + kw, y + kh)
-                else rect.set(x + kw * 0.32f, y + kh * 0.28f, x + kw * 0.68f, y + kh * 0.72f)
-                canvas.drawRoundRect(rect, kr, kr, paint)
-            }
-            val y = pad + 2 * (kh + gap)
-            if (filled) rect.set(pad, y, pad + 3 * kw + 2 * gap, y + kh)
-            else rect.set(pad + kw * 0.6f, y + kh * 0.42f, pad + 3 * kw + 2 * gap - kw * 0.6f, y + kh * 0.58f)
-            canvas.drawRoundRect(rect, kr, kr, paint)
-            paint.color = c.accent
-            rect.set(pad + 3 * (kw + gap), y, w - pad, y + kh)
+        drawMiniKeyboard(canvas, paint, rect, w, h, d, colors, filled, if (chosen) ring else 0)
+    }
+}
+
+/**
+ * Miniatura klavesnice v barvach `colors` (null = jen ramecek) v obdelniku `w` x `h`. `ring` = barva ramecku
+ * vybrane dlazdice, 0 = nevybrana. Nic nealokuje, vola se z onDraw.
+ */
+internal fun drawMiniKeyboard(
+    canvas: Canvas, paint: Paint, rect: android.graphics.RectF, w: Float, h: Float, d: Float,
+    colors: Theme?, filled: Boolean, ring: Int,
+) {
+    val r = 12f * d
+    if (colors != null) {
+        paint.style = Paint.Style.FILL
+        paint.color = colors.background
+        rect.set(d, d, w - d, h - d)
+        canvas.drawRoundRect(rect, r, r, paint)
+        // U male dlazdice se okraj i mezery zmensi, at klavesy zustanou citelne.
+        val pad = minOf(8f * d, h * 0.16f)
+        val gap = minOf(3f * d, h * 0.06f)
+        val kw = (w - 2 * pad - 3 * gap) / 4f
+        val kh = (h - 2 * pad - 2 * gap) / 3f
+        val kr = minOf(3f * d, kh / 2f)
+        // Bez vyplne klaves jsou videt jen znaky: misto klavesy kratka carka v barve pisma.
+        paint.color = if (filled) colors.key else colors.text
+        for (row in 0 until 2) for (col in 0 until 4) {
+            val x = pad + col * (kw + gap)
+            val y = pad + row * (kh + gap)
+            if (filled) rect.set(x, y, x + kw, y + kh)
+            else rect.set(x + kw * 0.32f, y + kh * 0.28f, x + kw * 0.68f, y + kh * 0.72f)
             canvas.drawRoundRect(rect, kr, kr, paint)
         }
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = (if (chosen) 2.5f else 1f) * d
-        paint.color = if (chosen) ring else 0x33FFFFFF
-        rect.set(1.5f * d, 1.5f * d, w - 1.5f * d, h - 1.5f * d)
-        canvas.drawRoundRect(rect, r, r, paint)
+        val y = pad + 2 * (kh + gap)
+        if (filled) rect.set(pad, y, pad + 3 * kw + 2 * gap, y + kh)
+        else rect.set(pad + kw * 0.6f, y + kh * 0.42f, pad + 3 * kw + 2 * gap - kw * 0.6f, y + kh * 0.58f)
+        canvas.drawRoundRect(rect, kr, kr, paint)
+        paint.color = colors.accent
+        rect.set(pad + 3 * (kw + gap), y, w - pad, y + kh)
+        canvas.drawRoundRect(rect, kr, kr, paint)
     }
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = (if (ring != 0) 2.5f else 1f) * d
+    paint.color = if (ring != 0) ring else 0x33FFFFFF
+    rect.set(1.5f * d, 1.5f * d, w - 1.5f * d, h - 1.5f * d)
+    canvas.drawRoundRect(rect, r, r, paint)
 }

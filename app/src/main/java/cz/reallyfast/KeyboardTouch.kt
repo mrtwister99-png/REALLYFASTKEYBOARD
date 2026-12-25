@@ -353,12 +353,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
         }
         T_SWIPE -> {
             motionAt(x, y)
-            val onDigits = keyAt(x, y)?.isDigit == true
-            if (onDigits && !swipeOnDigits) {
-                badRowAt = SystemClock.uptimeMillis()
-                listener?.onBadSwipe()
-            }
-            swipeOnDigits = onDigits
+            if (keyAt(x, y)?.isDigit == true) swipeOnDigits = true
             if (traceOn) keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
             trailCount = sampleCount
             invalidate()
@@ -464,6 +459,11 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
                 // Prazdny vysledek = prilis kratky / pomaly tah -> bereme jako tap.
                 if (words.isEmpty()) {
                     badPulse(k)
+                    // Do cisel se smi zajet; hlasi se jen tah pres ne, ze ktereho zadne slovo nevzniklo.
+                    if (swipeOnDigits) {
+                        badRowAt = SystemClock.uptimeMillis()
+                        l.onBadSwipe()
+                    }
                     l.onKeyTap(k)
                 } else {
                     startBurst(SystemClock.uptimeMillis())

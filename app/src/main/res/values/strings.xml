@@ -92,7 +92,6 @@
     <string name="lang_both">Obojí</string>
     <string name="layout">Rozložení</string>
 
-    <string name="sec_typing">Psaní</string>
     <string name="autocorrect">Nabízet opravy překlepů</string>
     <string name="auto_diacritics">Doplňovat diakritiku mezerníkem</string>
     <string name="auto_replace">Automatické opravy</string>
@@ -398,19 +397,9 @@
     <string name="key_macro_face_n">Obrázek %1$d</string>
     <string name="key_editor_macro_hold">Podržení: %1$s</string>
     <string name="word_saved_banner">slovo %1$s je uloženo!</string>
-    <string name="cat_fast">Základní</string>
-    <string name="cat_layout">Velikosti a pozice</string>
-    <string name="cat_colors">Barvy</string>
     <string name="cat_tap_anim">Po klepnutí</string>
     <string name="cat_swipe">Swipe</string>
-    <string name="cat_keys">Konfigurace klávesnice</string>
     <string name="cat_waiting">Waiting</string>
-    <string name="cat_colors_1">I. Základní barvy</string>
-    <string name="cat_colors_2">II. Bublina, obrys, nápověda a číslice</string>
-    <string name="cat_colors_3">Druhé barvy</string>
-    <string name="cat_tap_1">Výběr animace</string>
-    <string name="cat_tap_2">Barva znaku a obrysu</string>
-    <string name="cat_tap_3">Druhé barvy</string>
     <string name="sec_layout_dims">Rozměry</string>
     <string name="sec_layout_pos">Poloha</string>
     <string name="trail_style_dashed">Čárkovaná</string>
@@ -418,7 +407,6 @@
     <string name="trail_width">Šířka ocasu</string>
     <string name="font_system">Systémové</string>
     <string name="key_font_label">Písmo</string>
-    <string name="trail_kind">Vzhled stopy</string>
     <string name="trail_kind_classic">Klasická</string>
     <string name="trail_kind_lift">Zdvih</string>
     <string name="trail_kind_press">Zamáčknutí</string>
@@ -445,7 +433,7 @@
     <string name="tip_key_font">Písmo znaků na klávesách. Každé písmo je vidět přímo v seznamu.</string>
     <string name="tip_label_weight">Tloušťka písmen na klávesách.</string>
     <string name="tip_digit_weight">Tloušťka číslic.</string>
-    <string name="tip_macro_key">Kde je tlačítko maker (podržením otevře emoji): vlevo, vpravo, nebo skryté.</string>
+    <string name="tip_macro_key">Kde je tlačítko maker (podržením otevře emoji): vlevo, nebo vpravo od mezerníku.</string>
     <string name="tip_hint_color">Barva malé nápovědy. Výchozí ji odvodí z barvy textu.</string>
     <string name="tip_colors_base">Barvy pozadí, kláves a znaků.</string>
     <string name="tip_outline_color">Barva obrysu kláves. Výchozí = bez obrysu.</string>
@@ -476,7 +464,6 @@
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_gradient">Přechod</string>
     <string name="sec_waiting_outline">Obrys znaků</string>
-    <string name="waiting_state_label">Stav</string>
     <string name="waiting_state_rest">Základ</string>
     <string name="waiting_state_tap">Po klepnutí</string>
     <string name="waiting_state_trace">Na stopě</string>
@@ -528,7 +515,6 @@
     <string name="erase_axis_reset">Výchozí (u písmene C)</string>
     <string name="clip_paste_cd">Vložit %1$s</string>
     <string name="calc_copy_cd">Zkopírovat %1$s</string>
-    <string name="swipe_count_badge">(%1$d)</string>
     <string name="swipe_help_tab_write">Ukázka I</string>
     <string name="swipe_help_tab_erase">Ukázka II</string>
     <string name="swipe_help_tab_space">Ukázka III</string>
@@ -554,12 +540,6 @@
     <string name="swipe_help_restoring">Tah zpátky: smazaný text se vrací.</string>
     <string name="swipe_help_erase_done">Po puštění zůstane to, co je zrovna vidět.</string>
     <string name="swipe_help_sample">Ahoj, dneska to asi nestihnu, ozvu se ti zítra ráno.</string>
-    <plurals name="swipe_count_total">
-        <item quantity="one">Celkem %d slovo jsi napsal pomocí swipnutí.</item>
-        <item quantity="few">Celkem %d slova jsi napsal pomocí swipnutí.</item>
-        <item quantity="many">Celkem %d slova jsi napsal pomocí swipnutí.</item>
-        <item quantity="other">Celkem %d slov jsi napsal pomocí swipnutí.</item>
-    </plurals>
     <!-- Popisy klaves pro TalkBack; poradi znaku viz PUNCT_CHARS v KeyboardView.kt -->
     <string name="key_desc_shift">Shift</string>
     <string name="key_desc_delete">Smazat</string>
@@ -633,7 +613,6 @@
     <string name="dict_help_writing">Píšeš jako obvykle.</string>
     <string name="dict_help_tap_plus_written">Teď klepni na plus.</string>
     <string name="dict_help_done_written">Poslední napsané slovo je ve slovníku.</string>
-    <string name="sec_quick_setup">Rychlé nastavení</string>
     <string name="macro_help_cmd_hint">Příkaz může začít jak chceš. Třeba: !iban nebo -podpis</string>
     <string name="swipe_name_1">I. Psaní tahem</string>
     <string name="swipe_name_2">II. Diakritika a zdvojená písmena</string>
@@ -656,7 +635,7 @@
     <string name="typing_help_space_flick">Rychlý švih doprava: kurzor skočí o celé slovo.</string>
     <string name="typing_help_percent_text">Ukázka procent =</string>
     <string name="typing_help_percent_write">Pod to napiš procenta: 33%650.</string>
-    <string name="key_shadow_needs_outline">Pro stín nejdřív vyber obrys kláves (Barvy I → Barva obrysu).</string>
+    <string name="key_shadow_needs_outline">Pro stín nejdřív vyber obrys kláves (Barvy → Barva obrysu).</string>
     <string name="swipe_help_erase_intro_short">Polož prst na ⌫.</string>
     <string name="swipe_help_tab_iv">Ukázka IV</string>
     <string name="typing_name_4">III. Krok zpět</string>
@@ -711,14 +690,7 @@
     <string name="swipe_part_trace">Stopa</string>
     <string name="swipe_part_word">Úspěšné slovo</string>
     <string name="swipe_tail_1">Vzhled ocasu</string>
-    <string name="swipe_tail_2">Druhá barva</string>
-    <string name="swipe_tail_3">Délka</string>
     <string name="swipe_trace_1">Vzhled a barva</string>
-    <string name="swipe_trace_2">Obrys, znak a druhá barva</string>
-    <string name="swipe_trace_3">Druhé barvy obrysu a znaku</string>
-    <string name="swipe_word_1">Animace a barva</string>
-    <string name="swipe_word_2">Obrys, znak a druhá barva</string>
-    <string name="swipe_word_3">Druhé barvy obrysu a znaku</string>
     <string name="trail_length">Délka ocasu</string>
     <string name="trail_style_wavy">Vlnitá</string>
     <string name="trail_kind_off">Bez stopy</string>
@@ -807,8 +779,8 @@
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">klikni na písmenko a tím zamkneš písmenko</string>
     <string name="profiles_title">Profily ze zálohy</string>
-    <string name="profiles_info">Nahrání přepíše tvoje profily 1–5 profily ze zálohy. Chceš si nějaký svůj ponechat? Zaškrtni ho. Klepnutím na čtverec si ho prohlédneš.</string>
-    <string name="profiles_theirs">Profily v záloze: klepnutím na čtverec si profil prohlédneš.</string>
+    <string name="profiles_info">Nahrání přepíše tvoje profily 1–5 profily ze zálohy. Chceš si nějaký svůj ponechat? Zaškrtni ho. Klepnutím na profil si ho prohlédneš.</string>
+    <string name="profiles_theirs">Profily v záloze: klepnutím si profil prohlédneš.</string>
     <string name="profiles_need">Zaškrtni pod profily zálohy ty, které se nenahrají. Potřeba: %1$d, vybráno: %2$d.</string>
     <string name="profiles_result">Po nahrání budeš mít:</string>
     <string name="profiles_result_mine">Profil %1$d: tvůj, beze změny</string>
@@ -918,7 +890,7 @@
     <string name="fx_word_none">Po úspěšném slově se na klávesách nic neděje.</string>
     <string name="fx_word_neon">Klávesy slova se postupně rozsvítí a pak společně zhasnou.</string>
     <string name="fx_word_paint">Všechny klávesy slova se naráz zaplní barvou, každá z náhodné strany.</string>
-    <string name="fx_word_ghost">Písmena vyletí z kláves a nad klávesnicí složí slovo. Kam doletí, nastavíš ve III.</string>
+    <string name="fx_word_ghost">Písmena vyletí z kláves a nad klávesnicí složí slovo. Kam doletí, nastavíš níže.</string>
     <string name="fx_word_flip">Písmena na klávesách slova se postupně otočí.</string>
     <string name="fx_word_pixel">Klávesy slova se vypixelují: zaplní se čtverečky, na každé klávese jinak velkými. S druhou barvou jsou půl na půl.</string>
     <string name="fx_tap_none">Žádná animace. Klávesa se může jen přebarvit na vybranou barvu a zase vybledne.</string>

@@ -13,7 +13,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -38,23 +37,8 @@ abstract class SubScreen : SettingsScreen() {
         // Zalozka rozcestniku: stejny nadpis a zalozky jako rozcestnik.
         title(container, getString(hub.titleRes))
         container.addView(label(getString(hub.descRes), 13f, dim), rowParams())
-        val bar = LinearLayout(this)
-        bar.setPadding(0, dp(10f), 0, 0)
         val current = hub.screens.indexOf(javaClass as Class<*>)
-        for ((i, res) in hub.tabs.withIndex()) {
-            val p = tabPill(getString(res))
-            paintTabPill(p, i == current)
-            p.setOnClickListener { if (i != current) openHubTab(hub, i) }
-            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f))
-            if (i > 0) lp.leftMargin = dp(8f)
-            bar.addView(p, lp)
-        }
-        val tabScroll = HorizontalScrollView(this)
-        tabScroll.isHorizontalScrollBarEnabled = false
-        tabScroll.addView(bar)
-        container.addView(tabScroll, rowParams())
-        // Vybrana zalozka ma byt videt i na uzkem displeji.
-        tabScroll.post { bar.getChildAt(current)?.let { tabScroll.scrollTo(it.right - tabScroll.width + dp(8f), 0) } }
+        container.addView(tabBar(hub.tabs, ArrayList(), current) { if (it != current) openHubTab(hub, it) }, rowParams())
     }
 
     protected fun input(hint: String, multiLine: Boolean = false): EditText = EditText(this).apply {

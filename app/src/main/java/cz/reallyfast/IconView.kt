@@ -44,40 +44,23 @@ class IconView(context: Context, private val icon: Int) : View(context) {
     private val path = Path()
     private val rect = RectF()
 
-    // Schranka a mikrofon jsou obrazky (bile carove ikony); barvi se podle motivu. Nacte se jednou, onDraw nealokuje.
-    private val source: android.graphics.Bitmap? = when (icon) {
-        CLIPBOARD -> decodeIcon(R.drawable.ic_bar_schranka)
-        MIC -> decodeIcon(R.drawable.ic_bar_mikrofon)
+    // Schranka a mikrofon jsou vektory (res/drawable); barvi se stejnou barvou jako ostatni ikony.
+    private val picture: android.graphics.drawable.Drawable? = when (icon) {
+        CLIPBOARD -> context.getDrawable(R.drawable.ic_bar_schranka)?.mutate()
+        MIC -> context.getDrawable(R.drawable.ic_bar_mikrofon)?.mutate()
         else -> null
     }
-    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-
-    private fun decodeIcon(id: Int): android.graphics.Bitmap? = try {
-        android.graphics.BitmapFactory.decodeResource(resources, id)
-    } catch (_: Throwable) {
-        null
-    }
-
-    // Obrazek se jednou zmensi presne na velikost ikony (po pulkach, aby linky nebyly zkreslene) a kresli se 1:1 na cele pixely.
-    private var scaledBmp: android.graphics.Bitmap? = null
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val src = source
-        scaledBmp = if (src != null && w > 0 && h > 0) scaleIcon(src, (minOf(w, h) * 0.8f).toInt().coerceAtLeast(8)) else null
-    }
-
-    private fun scaleIcon(src: android.graphics.Bitmap, target: Int): android.graphics.Bitmap {
-        var b = src
-        while (b.width / 2 >= target) b = android.graphics.Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
-        return if (b.width == target) b else android.graphics.Bitmap.createScaledBitmap(b, target, target, true)
+        val side = (minOf(w, h) * 0.8f).toInt()
+        picture?.setBounds((w - side) / 2, (h - side) / 2, (w + side) / 2, (h + side) / 2)
     }
 
     override fun onDraw(canvas: Canvas) {
-        val bmp = scaledBmp
-        if (bmp != null) {
-            bitmapPaint.colorFilter = tintFilter
-            canvas.drawBitmap(bmp, ((width - bmp.width) / 2).toFloat(), ((height - bmp.height) / 2).toFloat(), bitmapPaint)
+        picture?.let {
+            it.colorFilter = tintFilter
+            it.draw(canvas)
             return
         }
         val cx = width / 2f
@@ -88,14 +71,6 @@ class IconView(context: Context, private val icon: Int) : View(context) {
         paint.style = if (filled) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
         path.reset()
         when (icon) {
-            CLIPBOARD -> {
-                rect.set(cx - s * 0.85f, cy - s * 0.9f, cx + s * 0.85f, cy + s * 1.1f)
-                canvas.drawRoundRect(rect, s * 0.25f, s * 0.25f, paint)
-                rect.set(cx - s * 0.4f, cy - s * 1.2f, cx + s * 0.4f, cy - s * 0.65f)
-                canvas.drawRoundRect(rect, s * 0.15f, s * 0.15f, paint)
-                canvas.drawLine(cx - s * 0.4f, cy + s * 0.05f, cx + s * 0.4f, cy + s * 0.05f, paint)
-                canvas.drawLine(cx - s * 0.4f, cy + s * 0.55f, cx + s * 0.4f, cy + s * 0.55f, paint)
-            }
             SEARCH -> {
                 canvas.drawCircle(cx - s * 0.2f, cy - s * 0.2f, s * 0.7f, paint)
                 canvas.drawLine(cx + s * 0.35f, cy + s * 0.35f, cx + s, cy + s, paint)
@@ -127,15 +102,6 @@ class IconView(context: Context, private val icon: Int) : View(context) {
                 path.close()
                 canvas.drawPath(path, paint)
                 canvas.drawLine(cx, cy + s * 0.35f, cx, cy + s * 1.15f, paint)
-            }
-            MIC -> {
-                // Mikrofon: kapsle, oblouk pod ni a nozicka.
-                rect.set(cx - s * 0.5f, cy - s * 1.15f, cx + s * 0.5f, cy + s * 0.35f)
-                canvas.drawRoundRect(rect, s * 0.5f, s * 0.5f, paint)
-                rect.set(cx - s * 0.95f, cy - s * 0.55f, cx + s * 0.95f, cy + s * 0.85f)
-                canvas.drawArc(rect, 0f, 180f, false, paint)
-                canvas.drawLine(cx, cy + s * 0.85f, cx, cy + s * 1.2f, paint)
-                canvas.drawLine(cx - s * 0.45f, cy + s * 1.2f, cx + s * 0.45f, cy + s * 1.2f, paint)
             }
             BACKSPACE -> {
                 path.moveTo(cx - s * 1.3f, cy)

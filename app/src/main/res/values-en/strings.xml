@@ -96,7 +96,6 @@
     <string name="lang_both">Both</string>
     <string name="layout">Layout</string>
 
-    <string name="sec_typing">Typing</string>
     <string name="autocorrect">Suggest typo corrections</string>
     <string name="auto_diacritics">Add accents when you press space</string>
     <string name="auto_replace">Automatic corrections</string>
@@ -398,19 +397,9 @@
     <string name="key_macro_face_n">Image %1$d</string>
     <string name="key_editor_macro_hold">Hold: %1$s</string>
     <string name="word_saved_banner">word %1$s saved!</string>
-    <string name="cat_fast">Basics</string>
-    <string name="cat_layout">Sizes &amp; position</string>
-    <string name="cat_colors">Colors</string>
     <string name="cat_tap_anim">After tap</string>
     <string name="cat_swipe">Swipe</string>
-    <string name="cat_keys">Key setup</string>
     <string name="cat_waiting">Waiting</string>
-    <string name="cat_colors_1">I. Basic colors</string>
-    <string name="cat_colors_2">II. Bubble, outline, hint and digits</string>
-    <string name="cat_colors_3">III. Second colors</string>
-    <string name="cat_tap_1">I. Pick animation</string>
-    <string name="cat_tap_2">II. Character and outline color</string>
-    <string name="cat_tap_3">III. Second colors</string>
     <string name="sec_layout_dims">Dimensions</string>
     <string name="sec_layout_pos">Position</string>
     <string name="trail_style_dashed">Dashed</string>
@@ -418,7 +407,6 @@
     <string name="trail_width">Tail width</string>
     <string name="font_system">System</string>
     <string name="key_font_label">Font</string>
-    <string name="trail_kind">Trace look</string>
     <string name="trail_kind_classic">Classic</string>
     <string name="trail_kind_lift">Lift keys</string>
     <string name="trail_kind_press">Press in</string>
@@ -445,7 +433,7 @@
     <string name="tip_key_font">Font of the characters on the keys. Each font is shown right in the list.</string>
     <string name="tip_label_weight">Weight of the letters on the keys.</string>
     <string name="tip_digit_weight">Weight of the digits.</string>
-    <string name="tip_macro_key">Where the macro key sits (hold it for emoji): left, right or hidden.</string>
+    <string name="tip_macro_key">Where the macro key sits (hold it for emoji): left or right of the space bar.</string>
     <string name="tip_hint_color">Color of the small hint. Default derives it from the text color.</string>
     <string name="tip_colors_base">Background, key and text colors.</string>
     <string name="tip_outline_color">Key outline color. Default = no outline.</string>
@@ -476,7 +464,6 @@
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_gradient">Gradient</string>
     <string name="sec_waiting_outline">Character outline</string>
-    <string name="waiting_state_label">State</string>
     <string name="waiting_state_rest">Base</string>
     <string name="waiting_state_tap">After tap</string>
     <string name="waiting_state_trace">Under the swipe</string>
@@ -528,7 +515,6 @@
     <string name="erase_axis_reset">Default (at the C key)</string>
     <string name="clip_paste_cd">Paste %1$s</string>
     <string name="calc_copy_cd">Copy %1$s</string>
-    <string name="swipe_count_badge">(%1$d)</string>
     <string name="swipe_help_tab_write">Demo I</string>
     <string name="swipe_help_tab_erase">Demo II</string>
     <string name="swipe_help_tab_space">Demo III</string>
@@ -554,10 +540,6 @@
     <string name="swipe_help_restoring">Drag back: the deleted text returns.</string>
     <string name="swipe_help_erase_done">Release and what you see stays.</string>
     <string name="swipe_help_sample">Hi, I probably won\'t make it today, I will call you tomorrow.</string>
-    <plurals name="swipe_count_total">
-        <item quantity="one">You have typed %d word by swiping.</item>
-        <item quantity="other">You have typed %d words by swiping.</item>
-    </plurals>
     <!-- Popisy klaves pro TalkBack; poradi znaku viz PUNCT_CHARS v KeyboardView.kt -->
     <string name="key_desc_shift">Shift</string>
     <string name="key_desc_delete">Delete</string>
@@ -631,7 +613,6 @@
     <string name="dict_help_writing">You type as usual.</string>
     <string name="dict_help_tap_plus_written">Now tap the plus.</string>
     <string name="dict_help_done_written">The last typed word is in the dictionary.</string>
-    <string name="sec_quick_setup">Quick settings</string>
     <string name="macro_help_cmd_hint">A command can start with anything you like. For example: !iban or -signature</string>
     <string name="swipe_name_1">I. Swipe typing</string>
     <string name="swipe_name_2">II. Accents and double letters</string>
@@ -654,7 +635,7 @@
     <string name="typing_help_space_flick">A quick flick to the right: the cursor jumps a whole word.</string>
     <string name="typing_help_percent_text">Percentage example =</string>
     <string name="typing_help_percent_write">Below it, type a percentage: 33%650.</string>
-    <string name="key_shadow_needs_outline">To use the shadow, first choose a key outline (Colors I → Outline color).</string>
+    <string name="key_shadow_needs_outline">To use the shadow, first choose a key outline (Colors → Outline color).</string>
     <string name="swipe_help_erase_intro_short">Put your finger on ⌫.</string>
     <string name="swipe_help_tab_iv">Demo IV</string>
     <string name="typing_name_4">III. Step back</string>
@@ -690,7 +671,7 @@
     <string name="fan_right">Right fan (5 characters)</string>
     <string name="swipe_name_5">V. Select text with space</string>
     <string name="swipe_help_tab_v">Demo V</string>
-    <string name="swipe_help_fan_intro">You can pull out a fan from the left and from the right. Drag from 1 or from 0 (no number row? then from Q and P) towards the middle.</string>
+    <string name="swipe_help_fan_intro">You can pull out a fan from the left and from the right. Drag from 1 or from 0 towards the middle (no number row? Then from Q and P).</string>
     <string name="swipe_help_fan_left">Drag right from the left edge.</string>
     <string name="swipe_help_fan_right">And from the right: drag left from the right edge.</string>
     <string name="swipe_help_fan_open">The fan opens. Move your finger to a character.</string>
@@ -709,14 +690,7 @@
     <string name="swipe_part_trace">Trace</string>
     <string name="swipe_part_word">Finished word</string>
     <string name="swipe_tail_1">I. Tail look</string>
-    <string name="swipe_tail_2">II. Second color</string>
-    <string name="swipe_tail_3">III. Length</string>
     <string name="swipe_trace_1">I. Look and color</string>
-    <string name="swipe_trace_2">II. Outline, character and second color</string>
-    <string name="swipe_trace_3">III. Second outline and character colors</string>
-    <string name="swipe_word_1">I. Animation and color</string>
-    <string name="swipe_word_2">II. Outline, character and second color</string>
-    <string name="swipe_word_3">III. Second outline and character colors</string>
     <string name="trail_length">Tail length</string>
     <string name="trail_style_wavy">Wavy</string>
     <string name="trail_kind_off">No trace</string>
@@ -805,8 +779,8 @@
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">tap a letter to lock it</string>
     <string name="profiles_title">Profiles in the backup</string>
-    <string name="profiles_info">Restoring overwrites your profiles 1–5 with those from the backup. Want to keep any of yours? Tick it. Tap a square to have a look.</string>
-    <string name="profiles_theirs">Profiles in the backup: tap a square to have a look.</string>
+    <string name="profiles_info">Restoring overwrites your profiles 1–5 with those from the backup. Want to keep any of yours? Tick it. Tap a profile to have a look.</string>
+    <string name="profiles_theirs">Profiles in the backup: tap a profile to have a look.</string>
     <string name="profiles_need">Below the backup profiles, tick the ones to leave out. Needed: %1$d, chosen: %2$d.</string>
     <string name="profiles_result">After restoring you will have:</string>
     <string name="profiles_result_mine">Profile %1$d: yours, unchanged</string>
@@ -916,7 +890,7 @@
     <string name="fx_word_none">Nothing happens on the keys after a word.</string>
     <string name="fx_word_neon">The keys of the word light up one by one and then fade together.</string>
     <string name="fx_word_paint">All keys of the word fill with color at once, each from a random side.</string>
-    <string name="fx_word_ghost">The letters fly off the keys and spell the word above the keyboard. Set where it lands in III.</string>
+    <string name="fx_word_ghost">The letters fly off the keys and spell the word above the keyboard. Set where it lands below.</string>
     <string name="fx_word_flip">The letters on the keys of the word rotate one after another.</string>
     <string name="fx_word_pixel">The keys of the word turn into pixels: squares of a different size on each key. With a second color they are half and half.</string>
     <string name="fx_tap_none">No animation. The key can just take the chosen color and fade back.</string>
@@ -1008,8 +982,8 @@
     <string name="learn_text_nothing">There were no words to learn in the text</string>
     <string name="hub_typing">Typing and gestures</string>
     <string name="hub_typing_desc">Tapping, swiping, gestures and language: how text gets written.</string>
-    <string name="hub_look">Look and layout</string>
-    <string name="hub_look_desc">Styles, shape, colours by state and effects.</string>
+    <string name="hub_look">Appearance and layout</string>
+    <string name="hub_look_desc">Styles, shape, colors by state and effects.</string>
     <string name="hub_tools">Tools</string>
     <string name="hub_tools_desc">Clipboard, dictionary, macros and dictation.</string>
     <string name="hub_privacy">Privacy and system</string>
@@ -1020,7 +994,7 @@
     <string name="tab_language">Language</string>
     <string name="tab_styles">Styles</string>
     <string name="tab_shape">Shape</string>
-    <string name="tab_colors">Colours</string>
+    <string name="tab_colors">Colors</string>
     <string name="tab_effects">Effects</string>
     <string name="tab_keys">Keys</string>
     <string name="tab_privacy">Privacy</string>
@@ -1040,8 +1014,8 @@
     <string name="advanced">Advanced</string>
     <string name="swipe_count_label">words written by swiping</string>
     <string name="fx_sub_swipe">While swiping</string>
-    <string name="colors_intro">Pick a state and change only the colours you see in it.</string>
-    <string name="colors_second">Second colours</string>
+    <string name="colors_intro">Pick a state and change only the colors you see in it.</string>
+    <string name="colors_second">Second colors</string>
     <string name="colors_main">What you see in this state</string>
     <string name="colors_digits">Digits</string>
     <string name="keys_open">Remap keys</string>

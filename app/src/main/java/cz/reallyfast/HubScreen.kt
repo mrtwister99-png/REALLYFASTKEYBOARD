@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -62,23 +61,12 @@ abstract class HubScreen : SettingsScreen() {
         head.addView(label(getString(descRes), 13f, dim), rowParams())
         root.addView(head, rowParams())
 
-        val bar = LinearLayout(this)
-        bar.setPadding(dp(12f), dp(10f), dp(12f), dp(6f))
-        for ((i, res) in tabs.withIndex()) {
-            val p = tabPill(getString(res))
-            p.setOnClickListener {
-                val h = hub
-                if (h?.screens?.get(i) != null) openHubTab(h, i) else showTab(i)
-            }
-            pills.add(p)
-            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f))
-            lp.leftMargin = dp(4f)
-            lp.rightMargin = dp(4f)
-            bar.addView(p, lp)
+        val tabScroll = tabBar(tabs, pills, -1) { i ->
+            val h = hub
+            if (h?.screens?.get(i) != null) openHubTab(h, i) else showTab(i)
         }
-        val tabScroll = HorizontalScrollView(this)
-        tabScroll.isHorizontalScrollBarEnabled = false
-        tabScroll.addView(bar)
+        tabScroll.setPadding(dp(16f), 0, dp(16f), 0)
+        tabScroll.clipToPadding = false
         root.addView(tabScroll, rowParams())
 
         scroll = ScrollView(this)

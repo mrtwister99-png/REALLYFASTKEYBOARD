@@ -17,6 +17,7 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowManager
+import android.widget.HorizontalScrollView
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -43,39 +44,10 @@ internal class PresetTile(context: Context, private val colors: Theme, private v
     private val rect = RectF()
 
     override fun onDraw(canvas: Canvas) {
-        val d = resources.displayMetrics.density
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val r = 12f * d
-        paint.style = Paint.Style.FILL
-        paint.color = colors.background
-        rect.set(d, d, w - d, h - d)
-        canvas.drawRoundRect(rect, r, r, paint)
-        val pad = 8f * d
-        val gap = 3f * d
-        val kw = (w - 2 * pad - 3 * gap) / 4f
-        val kh = (h - 2 * pad - 2 * gap) / 3f
-        // Bez vyplne klaves jsou videt jen znaky: misto klavesy kratka carka v barve pisma.
-        paint.color = if (filled) colors.key else colors.text
-        for (row in 0 until 2) for (col in 0 until 4) {
-            val x = pad + col * (kw + gap)
-            val y = pad + row * (kh + gap)
-            if (filled) rect.set(x, y, x + kw, y + kh)
-            else rect.set(x + kw * 0.32f, y + kh * 0.28f, x + kw * 0.68f, y + kh * 0.72f)
-            canvas.drawRoundRect(rect, 3f * d, 3f * d, paint)
-        }
-        val y = pad + 2 * (kh + gap)
-        if (filled) rect.set(pad, y, pad + 3 * kw + 2 * gap, y + kh)
-        else rect.set(pad + kw * 0.6f, y + kh * 0.42f, pad + 3 * kw + 2 * gap - kw * 0.6f, y + kh * 0.58f)
-        canvas.drawRoundRect(rect, 3f * d, 3f * d, paint)
-        paint.color = colors.accent
-        rect.set(pad + 3 * (kw + gap), y, w - pad, y + kh)
-        canvas.drawRoundRect(rect, 3f * d, 3f * d, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = (if (selectedStyle) 2f else 1f) * d
-        paint.color = if (selectedStyle) colors.accent else 0x33FFFFFF
-        rect.set(d, d, w - d, h - d)
-        canvas.drawRoundRect(rect, r, r, paint)
+        drawMiniKeyboard(
+            canvas, paint, rect, width.toFloat(), height.toFloat(), resources.displayMetrics.density,
+            colors, filled, if (selectedStyle) colors.accent else 0,
+        )
     }
 }
 
@@ -138,6 +110,27 @@ abstract class SettingsScreen : BaseScreen() {
     internal fun onRefresh(paint: () -> Unit) {
         paint()
         refreshers.add(paint)
+    }
+
+    /** Vodorovne posuvna rada zalozek; pilulky se pridaji do `pills`, `current` se hned vybarvi (-1 = zadna). */
+    internal fun tabBar(titles: List<Int>, pills: MutableList<TextView>, current: Int, onPick: (Int) -> Unit): HorizontalScrollView {
+        val bar = LinearLayout(this)
+        bar.setPadding(0, dp(10f), 0, dp(6f))
+        for ((i, res) in titles.withIndex()) {
+            val p = tabPill(getString(res))
+            if (current >= 0) paintTabPill(p, i == current)
+            p.setOnClickListener { onPick(i) }
+            pills.add(p)
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f))
+            if (i > 0) lp.leftMargin = dp(8f)
+            bar.addView(p, lp)
+        }
+        val scroller = HorizontalScrollView(this)
+        scroller.isHorizontalScrollBarEnabled = false
+        scroller.addView(bar)
+        // Vybrana zalozka ma byt videt i na uzkem displeji.
+        if (current >= 0) scroller.post { bar.getChildAt(current)?.let { scroller.scrollTo(it.right - scroller.width + dp(8f), 0) } }
+        return scroller
     }
 
     /** Pilulka zalozky (vzhled viz `paintTabPill`). */

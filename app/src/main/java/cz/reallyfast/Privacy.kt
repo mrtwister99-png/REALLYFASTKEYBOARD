@@ -12,6 +12,9 @@ private const val SAMPLE_TIMES = 5
 private const val SAMPLE_GAP_MS = 260L
 
 /** Rozcestnik Soukromi a system: ghost mode, zaloha, zvuk a veci kolem aplikace. */
+/** Zelena splneneho kroku aktivace (i na uvodni obrazovce). */
+internal const val DONE_GREEN = 0xFF10B981.toInt()
+
 class PrivacyActivity : HubScreen() {
     override val titleRes = PRIVACY_HUB.titleRes
     override val descRes = PRIVACY_HUB.descRes
@@ -63,11 +66,33 @@ class PrivacyActivity : HubScreen() {
     }
 
     private var statusHint: TextView? = null
+    private var enableStep: TextView? = null
+    private var selectStep: TextView? = null
+
+    /** Stav pod nadpisem a splnene kroky: zeleny obrys, vypln a fajfka. */
+    private fun paintSetup() {
+        val status = setupStatus()
+        val active = status == R.string.setup_status_active
+        statusHint?.setText(status)
+        statusHint?.setTextColor(if (active) DONE_GREEN else dim)
+        statusHint?.textSize = if (active) 15f else 12f
+        paintStep(enableStep, R.string.setup_enable, status != R.string.setup_status_disabled)
+        paintStep(selectStep, R.string.setup_select, active)
+    }
+
+    private fun paintStep(button: TextView?, label: Int, done: Boolean) {
+        if (button == null) return
+        button.text = if (done) "\u2713  " + getString(label) else getString(label)
+        button.setTextColor(if (done) DONE_GREEN else accent)
+        button.background = rounded(if (done) (DONE_GREEN and 0x00FFFFFF) or 0x26000000 else field, dp(12f).toFloat()).apply {
+            if (done) setStroke(dp(2f), DONE_GREEN)
+        }
+    }
 
     /** Po vyberu klavesnice v systemovem dialogu se stav prepise. */
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) statusHint?.setText(setupStatus())
+        if (hasFocus) paintSetup()
     }
 
     /** Stav klavesnice v systemu: aktivni, jen povolena, nebo vypnuta. */
@@ -102,8 +127,9 @@ class PrivacyActivity : HubScreen() {
             else -> {
                 var s = section(box, getString(R.string.sec_setup))
                 statusHint = hintText(s, getString(setupStatus()))
-                buttonRow(s, getString(R.string.setup_enable), accent) { startActivity(Intent(SystemSettings.ACTION_INPUT_METHOD_SETTINGS)) }
-                buttonRow(s, getString(R.string.setup_select), accent) { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }
+                enableStep = buttonRow(s, getString(R.string.setup_enable), accent) { startActivity(Intent(SystemSettings.ACTION_INPUT_METHOD_SETTINGS)) }
+                selectStep = buttonRow(s, getString(R.string.setup_select), accent) { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }
+                paintSetup()
                 uiLanguageRow(s)
                 s = section(box, getString(R.string.sec_about))
                 buttonRow(s, getString(R.string.sec_about), accent) { startActivity(Intent(this, AboutActivity::class.java)) }

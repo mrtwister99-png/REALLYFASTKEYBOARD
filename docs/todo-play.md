@@ -22,9 +22,9 @@ Sepsáno 24. 12. 2026 (verze 1.247). Podrobnosti k obchodu (účet, prohlášen�
 
 ## 2. Předělání nastavení
 
-- [ ] Zadání od tebe (nová struktura obrazovek).
-- [ ] Návrh: co kam patří, podle [seznamu nastavení](settings.md), ať se nic neztratí.
-- [ ] Přestavba po částech, po každé build a zkouška na telefonu.
+- [x] Zadání od tebe (nová struktura obrazovek).
+- [x] Návrh: co kam patří, podle [seznamu nastavení](settings.md), ať se nic neztratí.
+- [x] Přestavba po částech, po každé build a zkouška na telefonu.
 - [ ] Projít ukázky a nápovědy „?“, aby odpovídaly novým místům.
 - [ ] Rozhodnout o volbách bez ovládání (`key_popup`, `key_hints`, `animations`, staré klíče `hover_*`): doplnit, nebo odstranit.
 

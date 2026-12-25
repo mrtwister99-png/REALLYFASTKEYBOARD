@@ -421,7 +421,7 @@ class SettingsActivity : SettingsScreen() {
         card.setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
         val badge = TextView(this)
         badge.gravity = Gravity.CENTER
-        badge.setTextColor(0xFF10B981.toInt())
+        badge.setTextColor(DONE_GREEN)
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 39f)
         badge.typeface = android.graphics.Typeface.DEFAULT_BOLD
         // Kdyz je klavesnice aktivni, misto znaku je obrazek zatrzitka: vyplneny a obrys, stejne jako u kroku 1 a 2 pres sebe.
@@ -532,7 +532,7 @@ class SettingsActivity : SettingsScreen() {
         )
         // Barva a symbol podle stavu; policko ma pruhledne pozadi v barve stavu a obrys.
         val tone = when {
-            active -> 0xFF10B981.toInt()
+            active -> DONE_GREEN
             enabled -> 0xFFF59E0B.toInt()
             else -> 0xFFEF4444.toInt()
         }

@@ -209,10 +209,10 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         micButton.background = pressable(t.keyPressed, dp(10f).toFloat())
         addButton.background = pressable(t.keyPressed, dp(10f).toFloat())
         closeButton.background = pressable(t.keyPressed, dp(10f).toFloat())
-        // Schranka ma tenke linky: bila (na svetle liste tmava), aby ladila s mikrofonem.
-        clipButton.color = if (Theme.luminance(t.barBackground) < 0.5f) 0xFFFFFFFF.toInt() else 0xFF111113.toInt()
-        micButton.color = t.barDim
-        addButton.color = t.barDim
+        // Vsechny tri ikony listy maji stejnou barvu.
+        clipButton.color = t.barText
+        micButton.color = t.barText
+        addButton.color = t.barText
         closeButton.color = t.barDim
         queryView.setTextColor(t.barText)
         status?.let { setStatus(it) } ?: setSuggestions(words, highlighted)
@@ -542,22 +542,17 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         tv.layoutParams = lp
     }
 
-    /** Ikona kopirovani (dva listy) jako obsah policka, v barve textu listy. */
-    /** Ikona vlozeni: stejny obrazek jako tlacitko schranky v liste, v barve textu listy. */
-    private fun pasteIcon(): CharSequence {
-        val icon = context.getDrawable(R.drawable.ic_bar_schranka)!!.mutate()
-        icon.setTint(theme.barText)
-        icon.setBounds(0, 0, dp(24f), dp(24f))
-        return android.text.SpannableString(" ").apply {
-            val align = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) android.text.style.ImageSpan.ALIGN_CENTER else android.text.style.ImageSpan.ALIGN_BASELINE
-            setSpan(android.text.style.ImageSpan(icon, align), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-    }
+    /** Ikona vlozeni: stejny obrazek jako tlacitko schranky v liste. */
+    private fun pasteIcon(): CharSequence = barIcon(R.drawable.ic_bar_schranka, 24f)
 
-    private fun copyIcon(): CharSequence {
-        val icon = context.getDrawable(R.drawable.ic_copy)!!.mutate()
+    /** Ikona kopirovani (dva listy). */
+    private fun copyIcon(): CharSequence = barIcon(R.drawable.ic_copy, 22f)
+
+    /** Ikona `res` jako obsah policka, v barve textu listy. */
+    private fun barIcon(res: Int, sizeDp: Float): CharSequence {
+        val icon = context.getDrawable(res)!!.mutate()
         icon.setTint(theme.barText)
-        icon.setBounds(0, 0, dp(22f), dp(22f))
+        icon.setBounds(0, 0, dp(sizeDp), dp(sizeDp))
         return android.text.SpannableString(" ").apply {
             val align = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) android.text.style.ImageSpan.ALIGN_CENTER else android.text.style.ImageSpan.ALIGN_BASELINE
             setSpan(android.text.style.ImageSpan(icon, align), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
