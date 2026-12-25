@@ -99,20 +99,16 @@ private fun SettingsActivity.buildProfiles(container: LinearLayout) {
         val prefs = getSharedPreferences(AppearanceActivity.UI_PREFS, Context.MODE_PRIVATE)
         val chosen = prefs.getInt(AppearanceActivity.KEY_CHOSEN_SLOT, 0)
         for (i in 0 until AppearanceActivity.STYLE_SLOTS) {
-            val look = slotJson(i)?.let { Settings(it) } ?: continue
-            val col = LinearLayout(this)
-            col.orientation = LinearLayout.VERTICAL
-            col.gravity = Gravity.CENTER_HORIZONTAL
-            val tile = PresetTile(this, Theme.from(look), look.keyFill)
-            tile.selectedStyle = i == chosen
-            tile.isClickable = false
-            col.addView(tile, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50f)))
-            col.addView(label((i + 1).toString(), 12f, if (i == chosen) accent else dim).also { it.gravity = Gravity.CENTER })
-            col.contentDescription = getString(R.string.style_slot_n, i + 1)
-            col.setOnClickListener { openLook(AppearanceActivity.EXTRA_SLOT, i) }
-            val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            val tile = StyleSlotView(this, (i + 1).toString())
+            tile.look = slotJson(i)?.let { Settings(it) }
+            tile.ring = accent
+            tile.faint = dim
+            tile.chosen = i == chosen
+            tile.contentDescription = getString(R.string.style_slot_n, i + 1)
+            tile.setOnClickListener { openLook(AppearanceActivity.EXTRA_SLOT, i) }
+            val lp = LinearLayout.LayoutParams(0, dp(67f), 1f)
             if (i > 0) lp.leftMargin = dp(6f)
-            row.addView(col, lp)
+            row.addView(tile, lp)
         }
     }
     paintProfiles?.invoke()

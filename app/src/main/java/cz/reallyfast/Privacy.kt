@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.provider.Settings as SystemSettings
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
+import android.widget.TextView
 
 private const val SAMPLE_TIMES = 5
 private const val SAMPLE_GAP_MS = 260L
@@ -60,6 +61,22 @@ class PrivacyActivity : HubScreen() {
         }
     }
 
+    private var statusHint: TextView? = null
+
+    /** Po vyberu klavesnice v systemovem dialogu se stav prepise. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) statusHint?.setText(setupStatus())
+    }
+
+    /** Stav klavesnice v systemu: aktivni, jen povolena, nebo vypnuta. */
+    private fun setupStatus(): Int {
+        val current = SystemSettings.Secure.getString(contentResolver, SystemSettings.Secure.DEFAULT_INPUT_METHOD) ?: ""
+        if (current.startsWith("$packageName/")) return R.string.setup_status_active
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+        return if (imm.enabledInputMethodList.any { it.packageName == packageName }) R.string.setup_status_enabled else R.string.setup_status_disabled
+    }
+
     override fun buildTab(tab: Int, box: LinearLayout) {
         when (tab) {
             0 -> {
@@ -91,6 +108,7 @@ class PrivacyActivity : HubScreen() {
             }
             else -> {
                 var s = section(box, getString(R.string.sec_setup))
+                statusHint = hintText(s, getString(setupStatus()))
                 buttonRow(s, getString(R.string.setup_enable), accent) { startActivity(Intent(SystemSettings.ACTION_INPUT_METHOD_SETTINGS)) }
                 buttonRow(s, getString(R.string.setup_select), accent) { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }
                 uiLanguageRow(s)

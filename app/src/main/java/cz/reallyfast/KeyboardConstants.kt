@@ -264,7 +264,7 @@ internal const val FLY_FLASH = 0xFFFFE600.toInt()
 internal const val FLY_FLASH_ALT = 0xFFFF2D55.toInt()
 internal const val FILL_IN_MS = 450L
 internal const val FILL_HOLD_MS = 150L
-internal const val FILL_OUT_MS = 300L
+internal const val FILL_OUT_MS = 700L
 /** Vyplni (styl Vyplň) se skladani zpomalilo o ctvrt sekundy. */
 internal const val FILL_SLOW_MS = 250L
 /** Pixelious trva dele nez vybarveni: o tolik se prodlouzi skladani a drzeni. */

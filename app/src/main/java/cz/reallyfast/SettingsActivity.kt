@@ -496,15 +496,12 @@ class SettingsActivity : SettingsScreen() {
         }
     }
 
-    /** Neaktivni klavesnice: aktivace hned pod zkusebnim polem. Aktivni: uplne dole. */
+    /** Neaktivni klavesnice: aktivace hned pod zkusebnim polem. Aktivni: na uvodu neni (je v Soukromi - Aplikace). */
     private fun placeActivation(active: Boolean) {
         val column = mainColumn ?: return
         val block = activationBlock ?: return
-        val now = column.indexOfChild(block)
-        val top = column.indexOfChild(testCard) + 1
-        if (now >= 0 && (if (active) now == column.childCount - 1 else now == top)) return
-        if (now >= 0) column.removeViewAt(now)
-        column.addView(block, if (active) column.childCount else top, rowParams())
+        block.visibility = if (active) View.GONE else View.VISIBLE
+        if (block.parent == null) column.addView(block, column.indexOfChild(testCard) + 1, rowParams())
     }
 
     private fun updateStatus() {

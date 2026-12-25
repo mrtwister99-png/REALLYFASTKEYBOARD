@@ -135,14 +135,14 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
 
     val bar = LinearLayout(this)
     bar.gravity = Gravity.CENTER
-    val size = dp(40f)
     for (i in 0 until STYLE_SLOTS) {
-        val v = StyleSlotView(this, (i + 1).toString(), size)
+        val v = StyleSlotView(this, (i + 1).toString())
+        v.faint = dim
         v.contentDescription = getString(R.string.style_slot_n, i + 1)
         v.setOnClickListener { pickSlot(i) }
         slotViews.add(v)
-        val lp = LinearLayout.LayoutParams(size, size)
-        if (i > 0) lp.leftMargin = dp(10f)
+        val lp = LinearLayout.LayoutParams(0, dp(59f), 1f)
+        if (i > 0) lp.leftMargin = dp(8f)
         bar.addView(v, lp)
     }
     val remembered = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).getInt(KEY_CHOSEN_SLOT, -1)

@@ -65,7 +65,8 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER
         val list = (0 until SLOTS).map { i ->
-            val square = StyleSlotView(this, (i + 1).toString(), dp(44f))
+            val square = StyleSlotView(this, (i + 1).toString())
+            square.faint = dim
             square.look = source.optJSONObject(i)?.let { Settings(it) }
             square.ring = accent
             square.contentDescription = getString(description, i + 1)
@@ -77,7 +78,7 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
             val cell = LinearLayout(this)
             cell.orientation = LinearLayout.VERTICAL
             cell.gravity = Gravity.CENTER_HORIZONTAL
-            cell.addView(square, LinearLayout.LayoutParams(dp(44f), dp(44f)))
+            cell.addView(square, LinearLayout.LayoutParams(dp(50f), dp(57f)))
             cell.addView(check, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             Cell(square, check)

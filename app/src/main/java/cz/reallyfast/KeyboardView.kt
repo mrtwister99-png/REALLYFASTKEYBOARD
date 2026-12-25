@@ -1369,7 +1369,8 @@ class KeyboardView(context: Context) : View(context) {
         glowHit = -1
         val elapsed = now - glowStart
         val fadeT = elapsed - ((glowCount - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS)
-        val fade = if (fadeT > 0L) 1f - fadeT / BLINK_FADE_MS.toFloat() else 1f
+        val out = (fadeT / BLINK_FADE_MS.toFloat()).coerceIn(0f, 1f)
+        val fade = 1f - out * out * (3f - 2f * out)
         if (fade <= 0f) return 0f
         for (j in 0 until glowCount) {
             if (glowSeq[j] != index) continue

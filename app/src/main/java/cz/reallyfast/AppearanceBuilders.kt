@@ -93,7 +93,7 @@ internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
 /** Barvy podle stavu: nahore se vybere stav, pod nim jsou jen barvy, ktere jsou v nem videt. */
 internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
     hintText(box, getString(R.string.colors_intro))
-    statePages(box) { state, page ->
+    statePages(box, ::showColorState) { state, page ->
         when (state) {
             0 -> buildRestColors(page)
             1 -> buildTapColors(page)
@@ -107,7 +107,7 @@ internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
  * Ctyri stavy (zaklad, po klepnuti, na stope, uspesne slovo) jako tlacitka vedle sebe a pod nimi obsah
  * vybraneho stavu (`build` sklada vsechny ctyri hned, prepina se jen viditelnost).
  */
-private fun AppearanceActivity.statePages(box: LinearLayout, build: (Int, LinearLayout) -> Unit) {
+private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit = {}, build: (Int, LinearLayout) -> Unit) {
     val names = intArrayOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
     val row = LinearLayout(this)
     // Dvouradkovy popisek nesmi tlacitko posunout niz nez ostatni.
@@ -127,6 +127,7 @@ private fun AppearanceActivity.statePages(box: LinearLayout, build: (Int, Linear
         p.setOnClickListener {
             chosen = i
             paint()
+            onPick(i)
         }
         pills.add(p)
         val lp = LinearLayout.LayoutParams(0, dp(46f), 1f)

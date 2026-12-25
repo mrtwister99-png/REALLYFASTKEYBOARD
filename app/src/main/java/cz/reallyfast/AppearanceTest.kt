@@ -3,6 +3,7 @@ package cz.reallyfast
 import android.os.SystemClock
 import android.view.View
 import android.view.animation.AccelerateInterpolator
+import cz.reallyfast.AppearanceActivity.Companion.CAT_COLORS
 import cz.reallyfast.AppearanceActivity.Companion.CAT_KEYS
 import cz.reallyfast.AppearanceActivity.Companion.CAT_SWIPE
 import cz.reallyfast.AppearanceActivity.Companion.CAT_TAP
@@ -11,6 +12,9 @@ import cz.reallyfast.AppearanceActivity.Companion.USER_IDLE_MS
 import kotlin.random.Random
 
 // Zkusebni psani v nahledu a opakovana ukazka animaci.
+
+/** Za jak dlouho se znovu prehraje animace uspesneho slova (i s nejdelsi z nich). */
+private const val WORD_LOOP_MS = 2600L
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
 /** Klepnuti na klavesu v nahledu: pri nastavovani polohy ji zamkne, v Konfiguraci klavesnice (mimo test) upravi. */
@@ -74,13 +78,15 @@ internal fun AppearanceActivity.explicitTest() = testMode && !autoTest
 internal fun AppearanceActivity.userTouched() {
     lastTouchAt = SystemClock.uptimeMillis()
     ui.removeCallbacks(loopRun)
+    // Pri vlastnim psani se ukazuje vsechno, ne jen cast z ukazky.
+    demoOnly(0)
     // Po dopsani (3 s bez doteku) se ukazka znovu rozbehne.
     restartLoop(USER_IDLE_MS)
 }
 
 /** Ukazka bezi dokola jen v kategoriich animaci, kdyz je nahled otevreny a nic jineho se nedeje. */
 internal fun AppearanceActivity.loopWanted(): Boolean =
-    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE) && previewOpen && !leaving && !adjusting && editor == null && !testOff && !explicitTest() && !imeVisible &&
+    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE || expandedCat == CAT_COLORS) && previewOpen && !leaving && !adjusting && editor == null && !testOff && !explicitTest() && !imeVisible &&
         pickerKey != "popup_color" && pickerKey != "alts_color"
 
 /** Dve slova za sebou dokola: TOM a ahoj (98 %), jednou za cas NEČUM (2 %). */
@@ -110,7 +116,57 @@ internal fun AppearanceActivity.runLoopStep() {
     }
     // Dalsi kolo az po dobehnuti vsech animaci.
     val again = { restartLoop(200L) }
-    if (expandedCat == CAT_TAP) preview.demoFingerTap(loopWord(), again) else preview.demoFingerSwipe(swipeWord(), again)
+    if (expandedCat != CAT_COLORS) {
+        demoOnly(0)
+        if (expandedCat == CAT_TAP) preview.demoFingerTap(loopWord(), again) else preview.demoFingerSwipe(swipeWord(), again)
+        return
+    }
+    when (colorState) {
+        // Zaklad: nejdriv klepani, potom tah.
+        0 -> {
+            demoOnly(0)
+            if (loopIdx % 2 == 0) preview.demoFingerTap(loopWord(), again) else {
+                loopIdx++
+                preview.demoFingerSwipe(swipeWord(), again)
+            }
+        }
+        1 -> {
+            demoOnly(0)
+            preview.demoFingerTap(loopWord(), again)
+        }
+        // Na stope: tah, u ktereho je videt jen stopa.
+        2 -> {
+            demoOnly(ONLY_TRACE)
+            preview.demoFingerSwipe(swipeWord(), again)
+        }
+        // Uspesne slovo: jen jeho animace, bez prstu.
+        else -> {
+            demoOnly(0)
+            preview.glowWord(swipeWord())
+            restartLoop(WORD_LOOP_MS)
+        }
+    }
+}
+
+/** Nahled predvadi jen jednu cast tahu (0 = vsechno podle nastaveni). */
+internal fun AppearanceActivity.demoOnly(part: Int) {
+    if (preview.sampleOnly == part) return
+    preview.sampleOnly = part
+    preview.applyAppearance()
+    preview.invalidate()
+}
+
+/** Prepnuti stavu v Barvach: rozehrana ukazka skonci a hned zacne ta pro novy stav. */
+internal fun AppearanceActivity.showColorState(state: Int) {
+    colorState = state
+    if (expandedCat != CAT_COLORS) return
+    preview.stopDemos()
+    demoOnly(0)
+    // Obarveni z klepani by zustalo i v dalsim stavu.
+    preview.paintIdx.fill(-1)
+    loopIdx = 0
+    lastTouchAt = 0L
+    restartLoop(200L)
 }
 
 internal fun AppearanceActivity.startTest() {

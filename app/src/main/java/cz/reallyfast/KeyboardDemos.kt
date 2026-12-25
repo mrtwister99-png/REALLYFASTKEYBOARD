@@ -372,9 +372,9 @@ private const val AFTER_MIN_MS = 900L
 private const val AFTER_MAX_MS = 11000L
 private const val AFTER_PAUSE_MS = 500L
 
-/** Bezi jeste nejaka animace po klepnuti nebo po tahu? */
+/** Bezi jeste nejaka animace po klepnuti nebo po tahu? Obarveni klepnutim na klavese zustava, na to se neceka. */
 private fun KeyboardView.demoBusy(): Boolean =
-    glowCount > 0 || flyCount > 0 || burstAt != 0L || (drawTrailEnabled && trailCount > 0) || (paintEffect && paintIdx.any { it >= 0 }) ||
+    glowCount > 0 || flyCount > 0 || burstAt != 0L || (drawTrailEnabled && trailCount > 0) ||
         keys.any {
             it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
                 it.orbitAt != 0L || it.plasmaAt != 0L || it.ringAt != 0L || it.passedFadeAt != 0L

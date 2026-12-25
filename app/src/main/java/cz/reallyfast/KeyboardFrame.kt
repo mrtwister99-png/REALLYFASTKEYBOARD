@@ -239,7 +239,9 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
         val f = min(1f, t / fillIn.toFloat())
         frameFillTime = (t / (fillIn + fillHold + FILL_OUT_MS).toFloat()).coerceIn(0f, 1f)
         frameFillProgress = 1f - (1f - f) * (1f - f) // zpomalovani
-        frameFillAlpha = if (t < fillIn + fillHold) 1f else 1f - (t - fillIn - fillHold) / FILL_OUT_MS.toFloat()
+        // Zmizeni s pozvolnym zacatkem i koncem, at na konci nic neblikne.
+        val out = ((t - fillIn - fillHold) / FILL_OUT_MS.toFloat()).coerceIn(0f, 1f)
+        frameFillAlpha = 1f - out * out * (3f - 2f * out)
     }
 
     // Styl "slovo": pismena slova mizi z klaves, po dolozeni slova se vraci.

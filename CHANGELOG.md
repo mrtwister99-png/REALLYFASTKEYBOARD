@@ -4,7 +4,7 @@ Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commit�
 
 ## Neuvolněno
 
-- Předělané nastavení (čtyři oblasti se záložkami, hledání, ukázky efektů v dlaždicích), hlasitost zvuku kláves, varování při tahu do číslicové řady, nejmenší šířka kláves podle velikosti písma a tlačítko Vložit kód.
+- Předělané nastavení (čtyři oblasti se záložkami, hledání, ukázky efektů v dlaždicích), hlasitost zvuku kláves, varování při tahu do číslicové řady, nejmenší šířka kláves podle velikosti písma tlačítko Vložit kód, ukázky ve smyčce v Barvách, stejné dlaždice profilů všude a plynulý konec efektu úspěšného slova.
 
 ## 1.248 – 2026-12-24
 

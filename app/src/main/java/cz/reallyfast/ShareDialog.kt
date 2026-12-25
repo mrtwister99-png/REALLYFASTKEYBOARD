@@ -131,14 +131,13 @@ private fun AppearanceActivity.applyDesignCode(json: String) {
     row.setPadding(0, dp(8f), 0, dp(6f))
     for (i in 0 until STYLE_SLOTS) {
         val taken = used.getOrNull(i) == '1'
-        val sq = label((i + 1).toString(), 18f, if (taken) accent else text)
-        sq.gravity = Gravity.CENTER
-        sq.typeface = Typeface.DEFAULT_BOLD
-        sq.background = android.graphics.drawable.GradientDrawable().apply {
-            setColor(field)
-            cornerRadius = dp(10f).toFloat()
-            setStroke(dp(if (taken) 2f else 1f), if (taken) accent else dim)
-        }
+        val sq = StyleSlotView(this, (i + 1).toString())
+        sq.look = slotJson(i)?.let { Settings(it) }
+        sq.ring = accent
+        sq.faint = dim
+        // Obsazeny profil (pred prepsanim se ptame) ma cislo v barve akcentu.
+        if (taken) sq.faint = accent
+        sq.contentDescription = getString(R.string.style_slot_n, i + 1)
         sq.setOnClickListener {
             dialog.dismiss()
             if (taken) {
@@ -147,8 +146,8 @@ private fun AppearanceActivity.applyDesignCode(json: String) {
                 storeDesign(json, i)
             }
         }
-        val lp = LinearLayout.LayoutParams(dp(48f), dp(48f))
-        if (i > 0) lp.leftMargin = dp(10f)
+        val lp = LinearLayout.LayoutParams(0, dp(62f), 1f)
+        if (i > 0) lp.leftMargin = dp(6f)
         row.addView(sq, lp)
     }
     root.addView(row, rowParams())

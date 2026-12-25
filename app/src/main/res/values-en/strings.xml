@@ -145,7 +145,7 @@
     <string name="share_choice_info">The code holds the look, layout and font, colors, animations and swipe. Macros, commands and the dictionary are not sent.</string>
     <string name="share_choice_send">Send to a friend</string>
     <string name="share_choice_copy">Just copy the code</string>
-    <string name="share_import_info">Paste a code from a friend. It is saved to the currently selected profile and applied right away.</string>
+    <string name="share_import_info">Paste a code from a friend. Then you pick the profile to save it to, and it is applied right away.</string>
     <string name="share_choice_qr">QR code</string>
     <string name="share_qr_info">A friend can point the camera at it, but sending the link is enough. With the app the design opens to confirm; without it the web page sends them to Google Play.</string>
     <string name="share_qr_send">Send the QR image</string>
