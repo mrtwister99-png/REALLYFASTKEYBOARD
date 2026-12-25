@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí – Tomovnice
 
-*Poslední úprava: 16. 12. 2026. Veřejná adresa pro Google Play a uživatele: <https://mrtwister99-png.github.io/tomovnice-privacy/> (samostatný repozitář `tomovnice-privacy`; po změně tohoto textu je potřeba ji upravit i tam).*
+*Poslední úprava: 25. 12. 2026. Veřejná adresa pro Google Play a uživatele: <https://mrtwister99-png.github.io/tomovnice-privacy/> (samostatný repozitář `tomovnice-privacy`; po změně tohoto textu je potřeba ji upravit i tam).*
 
 ## Stručně
 
@@ -30,6 +30,7 @@ Vše v privátním úložišti aplikace, ke kterému nemají přístup jiné apl
 V polích pro hesla a v polích, která si říkají o „no personalized learning“, se nic neučí, nezaznamenává ani nezapisuje do slovníku a psaní tahem je vypnuté. Ani tlačítko **+** (přidat slovo) tam z textu nic nevezme.
 Mezi opravy se neukládá text vložených maker.
 Počítadlo slov napsaných tahem je jen číslo, žádná slova neobsahuje.
+**Nauč se z mého textu:** z vloženého textu se uloží jen slova a jejich návaznosti do osobního slovníku; samotný text se neukládá. **Návrh na pročištění** porovnává uložená slova se slovníkem v telefonu a nic sám nemaže.
 Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl vrátit; nikam ho neukládá. Kalkulačka v liště čte jen krátký úsek před kurzorem.
 
 ## Webová galerie vzhledů

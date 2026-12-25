@@ -7,21 +7,31 @@ a opravy a všechno zůstává v telefonu. Internet se může týkat jen diktov�
 
 Po spuštění z plochy se ukáže krátký úvod: brokovnice, výstřel a nabití, proklikání kláves na pažbě a název Tomovnice (klepnutím ho přeskočíš). Zvuky se přehrávají přes hlasitost médií.
 
-1. Otevři aplikaci **Tomovnice**. Nahoře je přepínač jazyka CZ / EN a pole na vyzkoušení psaní, hned pod nimi blok **Aktivace**.
-2. Klepni na **1. Povolit klávesnici v systému** a zapni Tomovnici. Android ukáže varování pro klávesnice třetích stran; Tomovnice nemá přístup k internetu; jedinou výjimkou, kdy může něco opustit telefon, je zvuk při diktování přes službu telefonu.
+1. Otevři aplikaci **Tomovnice**. Dokud klávesnice není aktivní, je na hlavní obrazovce **Aktivace**.
+2. Klepni na **1. Povolit klávesnici v systému** a zapni Tomovnici. Android ukáže varování pro klávesnice třetích stran; Tomovnice nemá přístup k internetu, jedinou výjimkou, kdy může něco opustit telefon, je zvuk při diktování přes službu telefonu.
 3. Klepni na **2. Vybrat Tomovnici jako aktivní** a zvol Tomovnici.
-4. Pod tlačítky je pole se stavem klávesnice:
-   - **zelená ✓** – Tomovnice je aktivní klávesnice, hotovo;
-   - **oranžový !** – povolená, ale ještě ji vyber jako aktivní;
-   - **červený ✕** – zatím není povolená.
-5. Jakmile je Tomovnice aktivní, blok Aktivace se přesune úplně dolů pod nabídku nastavení.
+4. Jakmile je Tomovnice aktivní, blok z hlavní obrazovky zmizí. Najdeš ho v *Soukromí a systém → Aplikace*, kde jsou splněné kroky zeleně s fajfkou; tam se přepíná i jazyk aplikace (CZ / EN).
 
-Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom ztmavená obrazovka, na které svítí jen otazník s novinkami. Žluté **?** vedle přepínače jazyka ukáže, co je v aplikaci nového; klepnutí na nový efekt ho nastaví a otevře jeho výběr s ukázkou. Ve Vzhledu je pod výběrem efektu po klepnutí, stopy i animace slova vždy popis právě zvolené možnosti.
+Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom ztmavená obrazovka, na které svítí jen otazník s novinkami.
+
+### Kde co je
+
+| Na hlavní obrazovce | K čemu |
+|---|---|
+| Profily 1–5 | uložené vzhledy; klepnutím profil otevřeš (nevybrané jsou ztlumené) |
+| Náhodný styl, Sdílet klávesnici | rychlé akce se vzhledem |
+| Hledat v nastavení | najde volbu a otevře ji na správné záložce |
+| Čtyři rychlé přepínače | swipe, automatické opravy, vibrace, lišta návrhů |
+| **Psaní a gesta** | záložky *Klepání, Swipe, Gesta, Jazyk* |
+| **Vzhled a rozložení** | záložky *Styly, Tvar, Barvy, Efekty, Klávesy, Waiting* |
+| **Nástroje** | záložky *Schránka, Osobní slovník, Makra, Hlas* |
+| **Soukromí a systém** | záložky *Soukromí, Záloha, Zvuk, Aplikace* |
+| Galerie vzhledů | otevře web v prohlížeči |
 
 ## 2. Psaní klepáním
 
 - **Shift:** jedno klepnutí = jedno velké písmeno, dvojité klepnutí = Caps Lock.
-- **Diakritika:** podrž písmeno (např. `a` → á, `e` → é, ě, `u` → ú, ů). Kolem klávesy se ukážou nejvýš 3 znaky: první nahoře (vybraný, když prstem nehneš), druhý vlevo nahoře, třetí vpravo nahoře; u krajních kláves míří dovnitř klávesnice. Čárka a tečka mají svislou nabídku s 5 znaky. Prodleva dlouhého stisku se dá změnit v *Psaní*.
+- **Diakritika:** podrž písmeno (např. `a` → á, `e` → é, ě, `u` → ú, ů). Kolem klávesy se ukážou nejvýš 3 znaky: první nahoře (vybraný, když prstem nehneš), druhý vlevo nahoře, třetí vpravo nahoře; u krajních kláves míří dovnitř klávesnice. Čárka a tečka mají svislou nabídku s 5 znaky. Prodleva dlouhého stisku se dá změnit v *Psaní a gesta → Klepání*.
 - **Mazání:** ⌫ maže a při držení zrychluje.
 - **Dvojitá mezera** vloží tečku a mezeru (lze vypnout).
 - **Jazyk:** podrž ?123 a klepni na položku „Jazyk“ – nabídka zůstane otevřená a přepíná se čeština → english → automaticky.
@@ -36,7 +46,7 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 - Nahoře se ukážou **3 návrhy** (nejlepší je napsané); klepnutím vybereš jiný.
 - Diakritika se doplní sama, takže tahem píšeš „prilis“ a vyjde „příliš“.
 - Slova, která klávesnice nezná, ji naučíš jednou klepáním; pak je rozpozná i tahem.
-- Citlivost se nastavuje ve *Swipe*; tamtéž lze tahy úplně vypnout a nastavit gesta. *Zvuk kláves* je v *Psaní* (systémový zvuk: v tichém režimu a na vibrace ho neslyšíš).
+- Citlivost se nastavuje v *Psaní a gesta → Swipe*, gesta na záložce *Gesta*. Vibrace, zvuk kláves a jeho hlasitost jsou v *Soukromí a systém → Zvuk* (v tichém režimu a na vibrace zvuk neslyšíš). Vede-li tah přes řadu čísel a nevyjde z něj žádné slovo, řada zčervená a ozve se krátký tón.
 - **Dvojklepnutí na napsané slovo** v liště návrhů otevře jeho opravu. Uložení (Enter) se změněným slovem ho opraví a přidá do osobního slovníku; uložení **beze změny** ho jen přidá do osobního slovníku (klávesnice ho pak neopravuje) a krátce zavibruje.
 - Pokud po tahu vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a příště nabídne správné výš.
 - **Háček až napodruhé:** po tahu **podrž slovo** v liště a nad ním vyjede vějíř podob (rada · ráda · řada). Sklouzni na správnou a pusť, nebo pusť hned a klepni.
@@ -44,15 +54,16 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 
 ## 4. Návrhy a oprava
 
-Lišta nad klávesnicí nabízí doplnění slova, doplnění diakritiky, opravu překlepu a další slovo. Překlepy se opravují **automaticky jen u neznámého slova s jasnou opravou** při mezerníku nebo interpunkci (*Psaní → Automatické opravy*, jde vypnout);
-Backspace hned po opravě vrátí původní slovo a příště se už neopraví, slovo lze také nechat klepnutím na první návrh v liště. Ostatní opravy se jen nabídnou v liště. Dál je tu doplnění diakritiky neznámému slovu při mezerníku (*Psaní → Doplňovat diakritiku mezerníkem*, kdyz → když).
+Lišta nad klávesnicí nabízí doplnění slova, doplnění diakritiky, opravu překlepu a další slovo. Překlepy se opravují **automaticky jen u neznámého slova s jasnou opravou** při mezerníku nebo interpunkci (*Psaní a gesta → Klepání → Automatické opravy*, jde vypnout);
+Backspace hned po opravě vrátí původní slovo a příště se už neopraví, slovo lze také nechat klepnutím na první návrh v liště. Ostatní opravy se jen nabídnou v liště. Dál je tu doplnění diakritiky neznámému slovu při mezerníku (*Klepání → Doplňovat diakritiku mezerníkem*, kdyz → když).
 
-Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad a tlačítko maker ve spodní řadě; tlačítko s kruhovou šipkou nahoře ve Vzhledu vrátí uložený stav profilu. Diktování se dá spouštět podržením Enteru, tlačítkem vedle schránky nebo obojím (*Hlas*). 
+Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad a tlačítko maker ve spodní řadě; tlačítko *Obnovit profil* nahoře ve Vzhledu vrátí uložený stav profilu. Diktování se dá spouštět podržením Enteru, tlačítkem vedle schránky nebo obojím (*Nástroje → Hlas*).
 
-Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → Velikosti a pozice → III → Upravit polohu řad* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Zámek vpravo řadu zamkne (dostane oranžový obrys); ostatní řady se o ni zastaví. Klávesy sousedních řad se nikdy nepřekryjí – při malé mezeře mezi řadami jdou k sobě přisunout jen o tuto mezeru.
+Řady kláves jde posouvat nahoru a dolů: *Vzhled a rozložení → Tvar → Upravit polohu řad* ztmaví klávesnici a u každé řady je šipka, za kterou se dá tahat (každá řada má své meze). Zámek vpravo řadu zamkne (dostane oranžový obrys); ostatní řady se o ni zastaví. Klávesy sousedních řad se nikdy nepřekryjí – při malé mezeře mezi řadami jdou k sobě přisunout jen o tuto mezeru.
 
-Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad ním další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Tlačítko **Nauč se z mého textu** v Osobním slovníku se naučí slova z vložených zpráv a e-mailů. Správa slov je v nastavení → **Osobní slovník**
-(přidání, hledání, mazání, export a import).
+Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad ním další dvě možnosti. Klepneš-li na napsané slovo, lišta nabídne podobná slova; vybereš-li jiné, klávesnice si to zapamatuje a příště ho nabídne dřív. Tlačítko **+** vlevo v liště přidá rozepsané (nebo poslední) slovo do osobního slovníku. Tlačítko **Nauč se z mého textu** v Osobním slovníku se naučí slova z vložených zpráv a e-mailů. Správa slov je v *Nástroje → Osobní slovník* (přidání, hledání, mazání, export a import).
+
+**Návrh na pročištění** v Osobním slovníku vypíše slova, která vypadají jako překlepy, a ke každému podobné známé slovo (chybějící diakritika nebo jedno písmeno jinak). Nic není zaškrtnuté předem: vybereš, co chceš pryč, nebo dáš *Označit vše*, a potvrdíš *Odebrat*. Jména a často používaná slova nenabízí.
 
 ## 5. Gesta
 
@@ -67,32 +78,32 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | podržený mezerník + tah nahoru / dolů | označuje text po řádcích |
 | rychlý švih nahoru | Caps |
 | rychlý švih dolů | schová klávesnici |
-| dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Swipe → ? → VI*) |
+| dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Psaní a gesta → Gesta → ? → VI*) |
 
-Gesta se zapínají a vypínají v nastavení **Swipe**. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše; po puštění se vějíř plynule zatáhne a vybraný znak zmizí jako poslední.
+Gesta se zapínají a vypínají v *Psaní a gesta → Gesta*; tam se nastavují i znaky vějíře a místo plné rychlosti mazání. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše; po puštění se vějíř plynule zatáhne a vybraný znak zmizí jako poslední.
 
 ## 6. Schránka a emoji
 
 - **Schránka:** podrž `?123` → *Schránka*. Je-li v poli označený text, tlačítko schránky ho místo otevření zkopíruje (ne v poli pro heslo); v mezerníku proběhne „Zkopírováno“ a strany se zeleně rozsvítí. Pamatuje si 100 položek, po nastavené době je maže (výchozí 60 minut), umí **připnout** položku a smazat všechno.
-  Hesla a kódy se neukládají; když něco takového zkopíruješ, telefon dvakrát silně zabzučí, ve mezerníku proběhne oranžová hláška „Citlivá data zkopírována. Nikam se neukládají!“ se zámkem a po stranách klávesnice (pod klávesami) se plynule rozsvítí oranžová. Zkopírovanou citlivou informaci lze v liště predikce na chvíli vložit (je tam jen zámek s tečkami a nikam se neukládá). Schránka se plní, jen když je Tomovnice aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou v nastavení *Psaní → Schránka*.
+  Hesla a kódy se neukládají; když něco takového zkopíruješ, telefon dvakrát silně zabzučí, ve mezerníku proběhne oranžová hláška „Citlivá data zkopírována. Nikam se neukládají!“ se zámkem a po stranách klávesnice (pod klávesami) se plynule rozsvítí oranžová. Zkopírovanou citlivou informaci lze v liště predikce na chvíli vložit (je tam jen zámek s tečkami a nikam se neukládá). Schránka se plní, jen když je Tomovnice aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou v *Nástroje → Schránka*.
 - **Emoji:** kategorie (nedávné, smajlíci, zvířata, jídlo, aktivity, symboly) a hledání podle názvu česky i anglicky. Otevřou se podržením tlačítka maker ve spodní řadě
-  (místo tlačítka nebo jeho skrytí se nastavuje ve *Vzhled a rozložení*; se skrytým tlačítkem emoji otevřít nejde).
+  (zda je tlačítko vlevo, nebo vpravo, se volí v *Psaní a gesta → Jazyk*).
 
 ## 7. Makra a zkratky
 
 Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 
-1. Nastavení → **Makra a zkratky** (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`), volitelné **tlačítko na klávesnici** (podržením té klávesy se makro vloží) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant, lebka nebo jeden ze šesti obličejů). Kulaté **?** vpravo dole ukáže animovaný návod.
+1. *Nástroje → Makra* (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`), volitelné **tlačítko na klávesnici** (podržením té klávesy se makro vloží) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant, lebka nebo jeden ze šesti obličejů). Kulaté **?** vpravo dole ukáže animovaný návod.
 2. **Vložení:** klepni na tlačítko maker (s brokovnicí) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
 3. V textu můžeš použít `{datum}` a `{cas}`, které se při vložení nahradí aktuálním datem a časem.
-4. **Makro na klávesu:** Nastavení → **Vzhled a rozložení** → klepni na písmeno v náhledu → **Makro** a vyber ho ze seznamu. Vloží se **na podržení** klávesy (klávesa zůstane, jak je,
+4. **Makro na klávesu:** *Vzhled a rozložení → Klávesy* → klepni na písmeno v náhledu → **Makro** a vyber ho ze seznamu. Vloží se **na podržení** klávesy (klávesa zůstane, jak je,
    a v rohu má malý obrázek makra). Má-li klávesa i znaky při podržení (háčky, čárky), ukážou se spolu s makrem; makro je nahoře a vloží se, když prstem nehneš. Na klávesy jde dát nejvýše 16 maker.
 
-**Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nastavení → Slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty. Po přidání projede mezerníkem hláška a po stranách klávesnice dvakrát blikne záře (žlutě a modře).
+**Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nástroje → Osobní slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty. Po přidání projede mezerníkem hláška a po stranách klávesnice dvakrát blikne záře (žlutě a modře).
 
 ## 8. Diktování
 
-Diktování je ve výchozím stavu **vypnuté**. Kulaté **?** vpravo dole v nastavení Hlas ukáže ukázku, jak začít s offline modelem. Podržení Enteru nebo mikrofon tě proto nejdřív vezmou do nastavení **Hlas**.
+Diktování je ve výchozím stavu **vypnuté**. Kulaté **?** vpravo dole v *Nástroje → Hlas* ukáže ukázku, jak začít s offline modelem. Podržení Enteru nebo mikrofon tě proto nejdřív vezmou do *Nástroje → Hlas*.
 
 1. V *Hlas* vyber, čím diktovat, a povol mikrofon:
    - **Offline model v telefonu:** klepni na *Stáhnout base* (60 MB, rychlejší) nebo *Stáhnout small* (190 MB, přesnější), soubor stáhne prohlížeč.
@@ -108,47 +119,44 @@ posílat na internet. Odchází jen zvuk, nic z napsaného textu ani uložených
 
 ## 9. Vzhled
 
-Nastavení → **Vzhled a rozložení**. Nahoře je **pevná hlavička**, pod ní jezdí seznam kategorií. Po rozbalení kategorie **plynule vyjede dole živý náhled** klávesnice,
-takže každá změna je vidět hned. Možností je hodně, proto má každá kategorie až **tři úrovně** (tlačítka **I**, **II**, **III** nahoře v kategorii; vždy se začíná první):
-
-- Nahoře **Automatické ukládání**, pod ním **Rychlé nastavení**: připravené styly (Default, Amber, Paper, Black&white, Easy, Night, We cute, Go for it!, No way!), výška kláves, řada čísel, velikost znaků, barva kláves, pozadí a akcentu.
-- **Základní**: jazyk, rozložení, oddělovač, jemný stín, obrys speciálních kláves, **tlačítko maker + smajlíci** (vlevo nebo vpravo) a **písmo** (kláves i nápovědy; každé písmo je v seznamu vykreslené samo sebou). Tloušťku jde měnit u systémového písma a u **Oxanium**, které má víc řezů. Autory písem najdeš v *O aplikaci*.
-- **Velikosti a pozice**: I výška, šířka (kláves „Výchozí“ = roztáhnou se samy), zaoblení, velikost znaků a nápovědy; II mezery mezi klávesami a řadami, tloušťka znaků a číslic; III poloha znaku, poloha nápovědy a posun řad.
-- **Barvy**: I pozadí, klávesy, znaky, obrys a akcent; II barva bubliny a lišty variant, tloušťka obrysu, barva nápovědy a barvy číslic (klávesa, znak, obrys); III druhé barvy pozadí, kláves, znaků, obrysu a číslic. Změna barvy se ukazuje na klávesnici hned při tažení.
-- **Po klepnutí**: I efekt a jeho barvy, II barva znaku a obrysu, III druhá barva klávesy (u efektů Barvy a Řez se neukazuje), znaku a obrysu. *Efekt při klepnutí* otevře okno s ukázkou nahoře (řada kláves TOMOVNICE) a seznamem efektů pod ní.
-- **Swipe**: nahoře vybereš **Ocas**, **Stopu** nebo **Úspěšné slovo** a pod výběrem běží na řadě TOMOVNICE ukázka právě té části. Vzhled ocasu, stopy i animaci slova vybíráš ve stejném okně jako efekt po klepnutí. Každá část má tři úrovně:
-  - **Ocas** (čára za prstem): I vzhled (bez ocasu, čára, čárkovaná, vlnitá, pixelová, oheň), šířka a barva; II druhá barva; III délka. Konec ocasu dojíždí za prstem.
-  - **Stopa** (projeté klávesy): I vzhled (bez stopy, klasická, zdvih, zamáčknutí, vlna, domino) a barva; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku.
-  - Když u části zvolíš *bez*, ostatní její volby se zatmaví.
-  - **Úspěšné slovo**: I animace (bez animace, Neon, Výplň, Text, Otočení písmen, Pixelious) a barva klávesy; II obrys, znak a druhá barva; III druhé barvy obrysu a znaku. U **Pixelious** se s druhou barvou čtverečky obarví půl na půl (volba přechodu se ho netýká). U animace **Text** je ve III místo nich **Pozice**: tlačítko *Nastavit pozici textu* ukáže nad náhledem rámeček, který přetáhneš tam, kam má slovo doletět (od místa nad lištou návrhů po polovinu obrazovky). Slovo letí vybraným písmem i nad klávesnici.
-- **Poloha znaku a nápovědy**: nastavuje se tahem po zvětšené klávese T. Klepnutím na písmeno v náhledu ho zamkneš na místě (dostane zámeček), dalším klepnutím ho odemkneš a srovná se s ostatními. Platí po *Uložit*.
-- **Konfigurace klávesnice**: úprava písmen a maker na klávesách. Nahoře přepínáš písmena a symboly a můžeš obnovit rozložení; nad náhledem jsou tlačítka *Prohodit*, *Původní*, *Uložit* a *Makro* pro klávesu, na kterou klepneš.
-- **IV** je poslední, zamčená kategorie.
-
-**Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je volbou *Barvy I → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. *Obrys speciálních kláves* (Shift, ?123, Enter, mazání, makra) je zvlášť v *Základní*.
-
-**Živé ukázky:** klepneš-li na libovolný řádek nastavení, vyskočí krátká **nápověda** a v náhledu **zabliká v barvě akcentu** to, čeho se nastavení týká (řada čísel, Y a Z, mezerník,
-spodní tlačítka…); ostatní klávesy se na chvilku ztlumí. V kategoriích **Po klepnutí** a **Swipe** běží v náhledu dokola ukázka s bodem (většinou slova TOM a ahoj): bod přijede zleva na první písmeno a buď naťuká slovo, nebo ho přejede tahem; další kolo začne, až animace doběhnou. Malé kolečko s tečkou je prst, větší s malou tečkou znamená, že prst drží.
+*Vzhled a rozložení*. Nahoře je pevná hlavička, pod ní záložky; dole je **živý náhled**, takže každou změnu vidíš hned.
 
 ### Hlavička a profily 1–5
 
-Vlevo nahoře je šipka **Zpět**, vpravo kostka (**náhodný styl**: vylosuje barvy, efekty, písmo, tloušťky, ocas, vzhled stopy i výšku a šířku kláves, zaoblení, velikost znaků a nápovědy; polohy nechá), **Sdílet** (viz [Sdílení klávesnice](#sdílení-klávesnice)), **Obnovit profil** a **Uložit**. Tlačítko **Test** je v řádku Náhled nad klávesnicí.
-Pod nimi jsou čtvercová tlačítka s profily **1 2 3 4 5**. Mimo Konfiguraci klávesnice je náhled v zkušebním režimu a tlačítko **TEST** svítí žlutě, takže si na něm můžeš psát a tahat. V Konfiguraci klávesnice tlačítko zhasne (klepnutím na klávesu ji upravíš); když TEST vypneš, náhled nereaguje, dokud ho zase nezapneš. Jinak v animacích běží dokola ukázka slov a po 3 s bez dotyku se po tvém psaní znovu rozběhne.
-Dokud je neupravíš, jsou to vzhledy Default, Amber, Paper, Black&white a No way!. Tlačítko profilu vypadá jako klávesa toho vzhledu (číslo, nápověda „t“ a obrys v barvě akcentu). Vybraný profil se pamatuje i po zavření obrazovky.
+Vlevo je šipka **Zpět**, vpravo **náhodný styl** (barevné tlačítko; vylosuje barvy, efekty, písmo, tloušťky, ocas, stopu, rozměry i mezery, polohy nechá), **Sdílet**, **Obnovit profil** a **Uložit**. Pod nimi jsou profily **1–5** jako malé klávesnice; nevybrané jsou ztlumené.
 
-- **Výběr profilu** ho rovnou načte. Má-li aktuální profil neuložené změny, aplikace se zeptá, zda ho opravdu změnit bez uložení.
-- **Automatické ukládání** (úplně nahoře, ve výchozím stavu zapnuté) ukládá změny vzhledu i rozložení samo do vybraného profilu po chvíli klidu; vypnuté: ukládáš tlačítkem **Uložit**.
-- **Obnovit profil** načte po potvrzení výchozí vzhled. Uložený profil se změní až tlačítkem Uložit nebo další úpravou.
+- **Výběr profilu** ho rovnou načte. Má-li aktuální profil neuložené změny, aplikace se zeptá.
+- **Automatické ukládání** (záložka *Styly*, ve výchozím stavu zapnuté) ukládá změny do vybraného profilu po chvíli klidu.
+- **Obnovit profil** načte po potvrzení uložený stav.
 - Profily ukládají vzhled a rozměry, ne jazyk, makra ani přemapování kláves. Jsou i v záloze.
+- Tlačítko **TEST** u náhledu zapne zkušební psaní; když ho necháš být, běží v náhledu ukázka.
+
+### Záložky
+
+| Záložka | Co v ní je |
+|---|---|
+| **Styly** | připravené styly (Default, Amber, Paper, Black&white, Easy, Night, We cute, Go for it!, No way!), automatické ukládání, sdílení a vložení kódu |
+| **Tvar** | výška, šířka, zaoblení, velikost znaků a nápovědy, mezery a tloušťka, poloha znaku, nápovědy a řad, písmo, jemný stín, obrys speciálních kláves |
+| **Barvy** | nahoře vybereš stav (*Základ, Po klepnutí, Na stopě, Úspěšné slovo*) a upravíš jen barvy, které v něm vidíš; náhled přehrává ukázku toho stavu |
+| **Efekty** | *Po klepnutí* a *Swipe* (ocas, stopa, úspěšné slovo); každý efekt má dlaždici s běžící ukázkou |
+| **Klávesy** | vlastní znaky, znaky při podržení, makra na klávesách, prohození kláves |
+| **Waiting** | po stavech druhé barvy a směr přechodu, obrys znaků a barva nápovědy |
+
+**Šířka kláves** jde zmenšit jen tak, aby se znak vybraného písma do klávesy vešel.
+
+**Poloha znaku a nápovědy** se nastavuje tahem po zvětšené klávese. Klepnutím na písmeno v náhledu ho zamkneš na místě, dalším klepnutím odemkneš. Platí po *Uložit*.
+
+**Klávesy bez výplně:** ve výchozím stavu klávesy nemají výplň, stín ani obrys. Vyplníš je v *Barvy → Základ → Barva kláves*; zpět je vrátí tlačítko *Výchozí* ve výběru barvy. Stín jde zapnout, až když je vybraný obrys.
+
+**Úspěšné slovo** s animací *Text* letí nad klávesnicí; tlačítkem *Nastavit pozici textu* přetáhneš rámeček tam, kam má doletět.
 
 ### Úprava kláves
 
-V *Vzhled a rozložení* → **Konfigurace klávesnice** klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, které znaky se nabídnou **při podržení** (nejvýš 3, u čárky a tečky 5), nebo na něj dej **makro**.
-Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zeptá **Ano / Ne**). *Obnovit původní rozložení* vrátí všechno zpět.
+Na záložce *Klávesy* klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, které znaky se nabídnou **při podržení** (nejvýš 3, u čárky a tečky 5), nebo na něj dej **makro**. Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zeptá **Ano / Ne**). *Obnovit původní rozložení* vrátí všechno zpět.
 
 ## 10. Záloha a obnova
 
-Hlavní obrazovka → **Záloha a obnovení**:
+*Soukromí a systém → Záloha*:
 
 Na obrazovce jsou dvě tlačítka: **ULOŽIT (EXPORT)** a **NAHRÁT (IMPORT)**.
 
@@ -165,11 +173,11 @@ Profily 1–5 ze zálohy **přepíší** profily v telefonu. Když se liší, ap
 | Problém | Řešení |
 |---|---|
 | Klávesnice se nenabízí | Zkontroluj pole se stavem na hlavní obrazovce; musí být zelená ✓ |
-| Tah nic nenapíše | Zapni *Psaní tažením prstu* ve *Swipe*; slovník se po startu načítá chvíli, klepání funguje hned |
-| Chybí návrhy | Zapni *Zobrazit lištu návrhů* v *Psaní*; v polích pro hesla se nenabízí nic |
+| Tah nic nenapíše | Zapni psaní tahem (rychlý přepínač *Swipe* na hlavní obrazovce); slovník se po startu načítá chvíli, klepání funguje hned |
+| Chybí návrhy | Zapni lištu návrhů (rychlý přepínač na hlavní obrazovce); v polích pro hesla se nenabízí nic |
 | Diktování nejde | Zkontroluj v *Hlas*, že není vypnuté, a povol mikrofon; offline volba potřebuje načtený model, služba telefonu může potřebovat internet |
 | Schránka je prázdná | Plní se jen při aktivní klávesnici Tomovnice; zkontroluj, že je zapnutá |
-| Chci začít od nuly | V *Vzhled a rozložení* → *Obnovit původní rozložení*; slovník v *Osobní slovník* → *Smazat celý slovník* |
+| Chci začít od nuly | *Vzhled a rozložení → Klávesy → Obnovit původní rozložení*; slovník v *Nástroje → Osobní slovník → Smazat celý slovník* |
 
 Podrobný technický popis všech voleb je v [settings.md](settings.md).
 
@@ -179,19 +187,19 @@ Označený text zkopíruješ klepnutím na schránku v liště, nemusíš ho dr�
 
 ## Kalkulačka v liště
 
-Ukázku najdeš v *Nastavení → Psaní → ? → I. Kalkulačka*; ukázky tam jsou i pro kopírování s rychlými akcemi, lištu predikcí (podržení návrhu ukáže další dva) a krok zpět. Posun kurzoru mezerníkem ukazuje *Swipe → ? → IV*. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
+Ukázku najdeš v *Psaní a gesta → Klepání → ? → I. Kalkulačka*; ukázky tam jsou i pro kopírování s rychlými akcemi, lištu predikcí (podržení návrhu ukáže další dva) a krok zpět. Posun kurzoru mezerníkem ukazuje *Psaní a gesta → Swipe → ? → IV*. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
 
 Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se místo návrhů slov ukáže ikona pro zkopírování a **= výsledek**. Klepnutím na výsledek se doplní za výraz (`2+2 = 4`), ikona ho zkopíruje; když píšeš dál, nic se nevkládá. Umí + − × ÷ (násobit jde i `*` nebo písmenem `x`, dělit i `/`) a procenta (`10%250` = deset procent z 250), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
 
 ## Označování textu mezerníkem
 
-Ukázku najdeš v *Nastavení → Swipe → ? → Ukázka V*.
+Ukázku najdeš v *Psaní a gesta → Swipe → ? → Ukázka V*.
 
 Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích.
 Běží vždy jen jeden směr: zřetelným vyjetím nahoru nebo dolů se přepne na řádky, návratem na úroveň mezerníku a tahem do strany zase na slova, bez zvednutí prstu.
 Čím dál od místa držení prst je, tím rychleji. Když se vrátíš na místo držení, označování se zastaví a čeká; tah na druhou stranu
 výběr nejdřív zmenší. Puštěním prstu výběr zůstane. Podržení a puštění bez tahu nedělá nic, rychlý tah bez podržení dál hýbe kurzorem.
-V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znacích. Vypíná se volbou posunu kurzoru mezerníkem v nastavení Psaní.
+V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znacích. Vypíná se volbou posunu kurzoru mezerníkem v *Psaní a gesta → Gesta*.
 
 ## Ghost mode
 
@@ -200,7 +208,7 @@ jsou fialové. Dalším dvojklepem ho vypneš dřív.
 
 ## Sdílení klávesnice
 
-Tlačítko **Sdílet** (kolečko vpravo nahoře ve Vzhledu a rozložení) otevře okno se dvěma volbami:
+Tlačítko **Sdílet** (vpravo nahoře ve Vzhledu a rozložení, na záložce *Styly* a na hlavní obrazovce) otevře okno se dvěma volbami:
 
 - **Vložit klávesnici (import):** vložíš kód od kamaráda (pole se předvyplní kódem ze schránky, je-li tam platný). Pak vybereš profil 1–5, kam se design uloží; obsazený profil se před přepsáním potvrdí. Vybraný profil se hned nastaví.
 - **Sdílet klávesnici:** **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód** nebo **QR kód** (malá ukázka, odeslání odkazu nebo obrázku QR).
@@ -209,7 +217,7 @@ Kód začíná `NICE1-`; starší kódy `TOMO1-` a `FAZT1-` aplikace dál přijm
 
 **Odkaz** má tvar `https://galerie.totujestenebylo.cz/k#KÓD`. Kdo má aplikaci, odkaz (nebo naskenovaný QR) ji otevře a nabídne výběr profilu. Kdo ji nemá, uvidí webovou stránku s odkazem do Google Play a s kódem k ruční kopii. Kód je za `#`, takže na server nejde. Nastavení webu je v [sharing-web.md](sharing-web.md).
 
-Nápovědu s ukázkou najdeš v *Záloha a obnovení → ? → III. Skin od kamaráda*.
+Nápovědu s ukázkou najdeš v *Soukromí a systém → Záloha → ? → III. Skin od kamaráda*.
 
 ## Galerie vzhledů
 
@@ -221,7 +229,7 @@ Nápovědu s ukázkou najdeš v *Záloha a obnovení → ? → III. Skin od kama
 Polož prst na ⌫ a bez zvednutí táhni dovnitř klávesnice (gesto „mazání slova“ musí být zapnuté; funguje na písmenech i na symbolech). Klávesa se natahuje za prstem a na konci se zastaví.
 
 - Čím dál od ⌫, tím rychleji se znaky mažou po jednom: od 0 do 100 % (asi 20 znaků za sekundu).
-- Plná rychlost je výchozí u písmene **C**; místo si posuneš v nastavení **Swipe**.
+- Plná rychlost je výchozí u písmene **C**; místo si posuneš v *Psaní a gesta → Gesta*.
 - Po 3 sekundách na maximu se mazání ještě mnohonásobně zrychlí.
 - Tah zpět mazání hned zastaví a text vrací. Po puštění zůstane to, co je vidět.
 - Barva vln jde od akcentu přes oranžovou do červené, při návratu je modrá.
@@ -230,12 +238,12 @@ S označeným textem tah smaže jen výběr. Se ⌫ vlevo se gesto zrcadlí. V h
 
 ## Psaní tahem: háčky, čárky a zdvojená písmena
 
-Když chceš písmeno s háčkem nebo čárkou, nebo dvě stejná za sebou (`mýdlo`, `panna`), chvilku (asi pětinu vteřiny) na něm počkej. Klávesnice pak takové slovo upřednostní. Kulaté **?** v nastavení **Swipe** ukáže animované příklady (I klasický tah, II diakritika a zdvojená písmena). Vedle položky Swipe na hlavní obrazovce je počet slov napsaných tahem.
+Když chceš písmeno s háčkem nebo čárkou, nebo dvě stejná za sebou (`mýdlo`, `panna`), chvilku (asi pětinu vteřiny) na něm počkej. Klávesnice pak takové slovo upřednostní. Kulaté **?** v *Psaní a gesta → Swipe* ukáže animované příklady (I klasický tah, II diakritika a zdvojená písmena); je tam i počet slov napsaných tahem.
 
 ## Záznam tahů
 
-V nastavení **Swipe** jde zapnout *Záznam tahů pro ladění* (ve výchozím stavu vypnutý). Další tahy se pak ukládají i s tvými opravami: swipneš slovo, napíše se jiné, v liště návrhů ho opravíš a tah se zapamatuje. Pod *Zapomenout přizpůsobení swipe* jsou tlačítka pro **export**, **import** a **smazání** záznamu. Záznam zůstává jen v telefonu.
+V *Psaní a gesta → Swipe* jde zapnout *Záznam tahů pro ladění* (ve výchozím stavu vypnutý). Další tahy se pak ukládají i s tvými opravami: swipneš slovo, napíše se jiné, v liště návrhů ho opravíš a tah se zapamatuje. Pod *Zapomenout přizpůsobení swipe* jsou tlačítka pro **export**, **import** a **smazání** záznamu. Záznam zůstává jen v telefonu.
 
 ## O aplikaci a licence
 
-*Nastavení → O aplikaci* má nahoře verzi a hlavní informace o aplikaci. Dole je část **Zdroje a licence**: písma, zvuky, obrázky, slovníky a knihovny, tlačítko **Zdrojový kód** (otevře v prohlížeči kód právě této verze na GitHubu) a **Licence**, které plné znění (včetně GPL) rozbalí přímo na stránce.
+*Soukromí a systém → Aplikace → O aplikaci* má nahoře verzi a hlavní informace o aplikaci. Dole je část **Zdroje a licence**: písma, zvuky, obrázky, slovníky a knihovny, tlačítko **Zdrojový kód** (otevře v prohlížeči kód právě této verze na GitHubu) a **Licence**, které plné znění (včetně GPL) rozbalí přímo na stránce.

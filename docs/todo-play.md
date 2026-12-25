@@ -1,14 +1,16 @@
 # Finální TODO před Google Play
 
-Sepsáno 24. 12. 2026 (verze 1.247). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+Sepsáno 24. 12. 2026, upraveno 25. 12. 2026 (verze 1.248). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+
+Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to ještě bude doupravovat podle zkoušení v telefonu.
 
 ## Doporučené pořadí
 
-1. **Hned a souběžně:** účet v Play Console a ověření totožnosti (bod 8.1). Uzavřený test trvá nejméně 14 dní.
+1. **Hned a souběžně:** účet v Play Console a ověření totožnosti (bod 10.1). Uzavřený test trvá nejméně 14 dní.
 2. **Přestavba nastavení (2)**, aby se nové volby z bodů 1 a 4 nestavěly dvakrát.
 3. Vlastní písmo (1), pozadí (4), galerie (3).
 4. Úklid a angličtina (5), licence (6).
-5. Testování a měření (7), pak stránka v obchodě a vydání (8).
+5. Ukázková videa a ukázky (7), potom testování a měření (8), finální kontrola (9), stránka v obchodě a vydání (10).
 
 ## 1. Vlastní písmo uživatele
 
@@ -20,12 +22,13 @@ Sepsáno 24. 12. 2026 (verze 1.247). Podrobnosti k obchodu (účet, prohlášen�
 - [ ] Rozhodnout: patří písmo do zálohy? (Do kódu designu ne; příjemce dostane náhradní písmo.)
 - [ ] Texty CZ/EN, dokumentace, zásady soukromí.
 
-## 2. Předělání nastavení
+## 2. Předělání nastavení ✅ (ještě budeme doupravovat)
 
 - [x] Zadání od tebe (nová struktura obrazovek).
 - [x] Návrh: co kam patří, podle [seznamu nastavení](settings.md), ať se nic neztratí.
-- [x] Přestavba po částech, po každé build a zkouška na telefonu.
-- [ ] Projít ukázky a nápovědy „?“, aby odpovídaly novým místům.
+- [x] Přestavba po částech: čtyři oblasti se záložkami, hledání, barvy podle stavu, ukázky efektů v dlaždicích.
+- [x] Dokumentace popisuje nové rozložení.
+- [ ] Doupravit podle zkoušení v telefonu.
 - [ ] Rozhodnout o volbách bez ovládání (`key_popup`, `key_hints`, `animations`, staré klíče `hover_*`): doplnit, nebo odstranit.
 
 ## 3. Předělání galerie klávesnic
@@ -46,14 +49,21 @@ Sepsáno 24. 12. 2026 (verze 1.247). Podrobnosti k obchodu (účet, prohlášen�
 - [ ] Profily 1–5, záloha, smazání obrázku. Do kódu designu a QR se nevejde.
 - [ ] Zásady soukromí.
 
-## 5. Kontrola kódu a angličtiny
+## 5. Kontrola kódu a angličtiny ✅ první kolo (před vydáním zopakovat, bod 9)
 
-- [ ] Commitnout rozdělanou změnu náhodného stylu.
-- [ ] Mrtvý kód, duplicity, nepoužité řetězce a obrázky.
-- [ ] Rozdělit největší soubory (hlavně `Appearance.kt`), ideálně spolu s bodem 2.
+- [x] Náhodný styl dokončený a v gitu.
+- [x] Mrtvý kód, duplicity, nepoužité řetězce a obrázky.
+- [x] Angličtina v textech aplikace (popis v obchodě až v bodě 10).
+- [x] Android lint a dokumentace (počty testů a klíčů).
+- [ ] Rozdělit největší soubory (hlavně `Appearance.kt`).
 - [ ] Zbytky starého názvu (`reallyFAST!` ve zprávách sestavení, názvy `reallyfast_*`). Balíček `cz.reallyfast` po vydání změnit nejde, rozhodni se před ním.
-- [ ] Celá angličtina znovu: texty, ukázky, popis v obchodě. Ideálně ji přečte i někdo další.
-- [ ] Clippy, Android lint, dokumentace (počty testů a klíčů).
+- [ ] Zbývající upozornění Clippy v testech Rustu.
+
+## Hotovo navíc ✅ (ještě budeme doupravovat)
+
+- [x] Klávesnice se učí klepání a „Nauč se z mého textu“.
+- [x] Osobní slovník: návrh na pročištění překlepů.
+- [x] Ikony lišty jako vektory, zelená aktivace, hlasitost zvuku kláves, chyba tahu přes čísla.
 
 ## 6. Licence a oficiality
 
@@ -67,7 +77,15 @@ Sepsáno 24. 12. 2026 (verze 1.247). Podrobnosti k obchodu (účet, prohlášen�
 - [ ] Zásady soukromí na webu doplnit (galerie, vlastní písma, obrázky).
 - [ ] DONATE nechat schovaný; vlastní platební brána v aplikaci z Play obecně není dovolená.
 
-## 7. Testování a měření
+## 7. Ukázková videa a ukázky (před testováním a finální kontrolou)
+
+- [ ] Sepsat, co všechno má mít ukázku: psaní, swipe, diakritika, mazání, gesta, vějíř, schránka, kalkulačka, makra, diktování, záloha, sdílení, vzhled a efekty.
+- [ ] Zkontrolovat stávající ukázky a nápovědy „?“: sedí s dnešním rozložením, názvy a texty (CZ i EN), běží plynule a dokola.
+- [ ] Doplnit chybějící ukázky (např. návrh na pročištění slovníku, Nauč se z mého textu, barvy podle stavu).
+- [ ] Opravit nebo smazat zastaralé.
+- [ ] Natočit videa pro web a stránku v obchodě a zkontrolovat je.
+
+## 8. Testování a měření
 
 - [ ] Plynulost (`dumpsys gfxinfo`) pro každý efekt po klepnutí, ocas, stopu a animaci slova.
 - [ ] Totéž s druhou barvou, duhou, přechody a obrysy, pak s obrázkem na pozadí a vlastním písmem.
@@ -79,12 +97,18 @@ Sepsáno 24. 12. 2026 (verze 1.247). Podrobnosti k obchodu (účet, prohlášen�
 - [ ] Ručně: první spuštění, záloha a obnova, aktualizace ze starší verze, diktování, sdílení.
 - [ ] Zapsat výsledky jako v [mereni-1.86.md](mereni-1.86.md).
 
-## 8. Obchod a vydání
+## 9. Finální kontrola
 
-- [ ] 8.1 Účet vývojáře (25 USD), ověření totožnosti a zařízení.
-- [ ] 8.2 Zálohovat keystore a hesla na dvě místa mimo počítač.
-- [ ] 8.3 Sehnat 15–20 testerů (u osobního účtu je nutných 12 po 14 dní v kuse).
-- [ ] 8.4 Sestavit `.aab`, zapnout Play App Signing.
-- [ ] 8.5 Snímky obrazovky (2–8), aktualizovat texty v [play-store.md](play-store.md), okno *Co je nového*.
-- [ ] 8.6 Prohlášení: soukromí, Data safety, hodnocení obsahu (brokovnice a výstřel), publikum, pokyny pro recenzenta.
-- [ ] 8.7 Projít pre-launch report, pak produkce s postupným zaváděním.
+- [ ] Projít znovu celý seznam, texty CZ/EN, licence a dokumentaci.
+- [ ] Znovu kód: mrtvé a zdvojené části, lint, testy.
+- [ ] Nainstalovat release na čistý telefon a projít od prvního spuštění.
+
+## 10. Obchod a vydání
+
+- [ ] 10.1 Účet vývojáře (25 USD), ověření totožnosti a zařízení.
+- [ ] 10.2 Zálohovat keystore a hesla na dvě místa mimo počítač.
+- [ ] 10.3 Sehnat 15–20 testerů (u osobního účtu je nutných 12 po 14 dní v kuse).
+- [ ] 10.4 Sestavit `.aab`, zapnout Play App Signing.
+- [ ] 10.5 Snímky obrazovky (2–8), aktualizovat texty v [play-store.md](play-store.md), okno *Co je nového*.
+- [ ] 10.6 Prohlášení: soukromí, Data safety, hodnocení obsahu (brokovnice a výstřel), publikum, pokyny pro recenzenta.
+- [ ] 10.7 Projít pre-launch report, pak produkce s postupným zaváděním.

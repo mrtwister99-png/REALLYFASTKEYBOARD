@@ -9,8 +9,9 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.239** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 277 testy Rustu
-a 62 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)). Novější změny vzhledu zatím nejsou na telefonu systematicky vyzkoušené (viz [Známé limitace](#10-známé-limitace)).
+**Stav:** verze **1.248** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 286 testy Rustu
+a 77 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
+Co zbývá před vydáním, je v [docs/todo-play.md](docs/todo-play.md).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
 
@@ -28,7 +29,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
 | [docs/sharing-web.md](docs/sharing-web.md) | Sdílení odkazem: stránka a `assetlinks.json` na webu |
 | [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
-| [docs/settings.md](docs/settings.md) | Seznam nastavení (148 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
+| [docs/settings.md](docs/settings.md) | Seznam nastavení (168 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
 | [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí; veřejně na <https://mrtwister99-png.github.io/tomovnice-privacy/> |
 | [docs/licence.md](docs/licence.md) | Licence cizích písem, dat a knihoven a co ještě ověřit před vydáním |
@@ -67,8 +68,7 @@ Z příkazové řádky: `gradlew.bat :app:assembleDebug` (release: `:app:assembl
 ## 4. Povolení klávesnice
 
 Nejrychleji: otevři aplikaci **Tomovnice** → *1. Povolit klávesnici v systému* → *2. Vybrat Tomovnici jako aktivní*.
-Nahoře je velké barevné pole se stavem: zelená ✓ = aktivní klávesnice, oranžový ! = povolená, ale nevybraná,
-červený ✕ = zatím nepovolená.
+Aktivace je na hlavní obrazovce, dokud klávesnice není aktivní; pak v *Soukromí a systém → Aplikace*, kde jsou splněné kroky zeleně.
 
 Ručně: **Nastavení > Systém > Jazyky > Klávesnice na obrazovce** (na One UI:
 **Nastavení > Obecná správa > Seznam klávesnic a výchozí**) → zapni Tomovnici → nastav jako výchozí.
@@ -82,7 +82,7 @@ takže nic odeslat nemůže.
 | Tap | CZ QWERTZ / EN QWERTY, Shift (tap = jedno písmeno, double tap = Caps Lock), dlouhý stisk = diakritika (a→á, e→é ě, u→ú ů …), zrychlující se backspace, psaní dvěma palci |
 | Swipe | 64 bodů, beam search (šířka 50) přes trie, skóre 0.6 geometrie + 0.25 jazyk + 0.15 osobní frekvence, 3 návrhy, diakritika se doplní sama, citlivost 0.5–1.5 |
 | Návrhy | doplňování slova, oprava překlepů (edit distance ≤ 2; automaticky jen u neznámého slova s jasnou opravou, jde vypnout), doplnění diakritiky, predikce dalšího slova z bigramů a trigramů |
-| Učení | osobní slovník v SQLite (počet + čas použití), osobní bigramy a trigramy, zapomínání, vypínač; samostatná obrazovka Osobní slovník: ruční přidání slova, hledání, mazání, export/import JSON |
+| Učení | osobní slovník v SQLite (počet + čas použití), osobní bigramy a trigramy, zapomínání, vypínač; Osobní slovník: ruční přidání slova, učení z vloženého textu, hledání, mazání, návrh na pročištění překlepů (maže se jen vybrané), export/import JSON |
 | Učení z oprav | když po swipe vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a chybné slovo příště nabídne níž |
 | Přizpůsobení swipe | z potvrzených tahů se učí, kudy prstem skutečně jezdíš, a posouvá si středy kláves (lze vypnout a smazat) |
 | Gesta | tah vlevo z ⌫ = smazat slovo, tah po mezerníku = kurzor (rychlý švih = o slovo), podržený mezerník = označování po slovech (do stran) a po řádcích (nahoru a dolů), švih nahoru = Caps, švih dolů = schovat, pinch = výška; vše vypínatelné |
@@ -102,23 +102,13 @@ takže nic odeslat nemůže.
 
 ### Vzhled a nastavení
 
-*Vzhled a rozložení* má kategorie, každá až se třemi úrovněmi (**I–III**), a pod seznamem živý náhled klávesnice:
+Hlavní obrazovka má profily, hledání v nastavení, čtyři rychlé přepínače a čtyři oblasti se záložkami: **Psaní a gesta** (Klepání, Swipe, Gesta, Jazyk), **Vzhled a rozložení** (Styly, Tvar, Barvy, Efekty, Klávesy, Waiting), **Nástroje** (Schránka, Osobní slovník, Makra, Hlas) a **Soukromí a systém** (Soukromí, Záloha, Zvuk, Aplikace). Ve Vzhledu je dole živý náhled klávesnice.
 
-| Kategorie | Co v ní je |
-|---|---|
-| Rychlé nastavení | připravené styly (Default, Amber, Paper, Black&white, Easy, Night, We cute, Go for it!, No way!), výška kláves, řada čísel, velikost znaků, barva kláves, pozadí a akcentu; nad ním automatické ukládání |
-| Základní | jazyk, rozložení, oddělovač, stín, obrys speciálních kláves, tlačítko maker + smajlíci, písmo |
-| Velikosti a pozice | výška, šířka, zaoblení, velikosti, mezery, tloušťka, polohy a posun řad |
-| Barvy | první barvy, druhé barvy (přechody, duha), barvy číslic |
-| Po klepnutí | žádná / Neon / Glitch / Barvy / Duch / Obvod / Výbuch / Řez / Plazma a jejich barvy |
-| Swipe | ocas za prstem (čára, čárkovaná, vlnitá, pixely, oheň; šířka, délka, barvy), stopa na klávesách, animace po úspěšném slově (Neon / Výplň / Text / Otočení písmen / Pixelious; u Textu se nastavuje, kam slovo doletí) |
-| Konfigurace klávesnice | vlastní znaky, nabídka při podržení, makra na klávesách, prohození kláves |
-
-Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je zvolená *Barva kláves* (Barvy I). Vzhled i rozložení se ukládají do
+Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je *Barvy → Základ → Barva kláves*. Vzhled i rozložení se ukládají do
 **profilů 1–5** (automaticky, nebo tlačítkem Uložit). Úplný seznam voleb je v [docs/settings.md](docs/settings.md).
 
 Vzhled jde poslat kódem (`NICE1-…`, starší `TOMO1-…` a `FAZT1-…` se dál berou), QR kódem nebo odkazem a kódy se dají sdílet i ve [veřejné galerii](https://galerie.totujestenebylo.cz);
-otevře ji řádek **Galerie vzhledů** na hlavní obrazovce (i tlačítko v Záloze a obnovení) (v prohlížeči, aplikace sama internet nemá).
+otevře ji řádek **Galerie vzhledů** na hlavní obrazovce (i tlačítko v Záloze) (v prohlížeči, aplikace sama internet nemá).
 
 ## 6. Struktura
 
@@ -201,9 +191,9 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (277 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (286 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 72 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
+gradlew.bat :app:testDebugUnitTest # 77 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):
@@ -232,7 +222,7 @@ změřené nejsou.
 
 ### Záloha a obnova
 
-Hlavní obrazovka → **Záloha a obnovení** → *Uložit (export)*: s heslem nebo bez, vše nebo jednotlivě. **S heslem** se slovník s opravami,
+*Soukromí a systém → Záloha* → *Uložit (export)*: s heslem nebo bez, vše nebo jednotlivě. **S heslem** se slovník s opravami,
 tahy, **připnuté** položky schránky, hlasové povely a makra šifrují (AES-256-GCM); nastavení a vzhled zůstávají čitelné. Data zamyká náhodný
 klíč, který je v souboru dvakrát: pod heslem (Argon2id, 32 MiB, 3 průchody) a pod 12 slovy. **Bez hesla** je čitelné všechno (po varování).
 Nepřipnutá historie schránky a nedávná emoji se do zálohy **nedávají**. Profily vzhledu ze zálohy přepíší ty v telefonu, vybrané vlastní si můžeš ponechat. Před nahráním je náhled a hned po něm jde vrátit. Formát popisuje
@@ -243,7 +233,7 @@ Nepřipnutá historie schránky a nedávná emoji se do zálohy **nedávají**. 
 Přepínač **Záznam tahů pro ladění** (ve výchozím stavu vypnutý) ukládá do databáze v telefonu syrové dráhy
 tahů, geometrii kláves a výsledek: potvrzený první návrh, vybraná alternativa nebo slovo hned smazané.
 Nezaznamenává se v polích pro hesla ani tam, kde je učení zakázané; drží se nejvýše 1000 posledních tahů.
-V nastavení Swipe ho tlačítko *Exportovat záznam tahů* uloží do `tomovnice-tahy.json`, *Importovat záznam tahů* přidá tahy ze souboru a *Smazat záznam tahů* ho vymaže.
+V *Psaní a gesta → Swipe* ho tlačítko *Exportovat záznam tahů* uloží do `tomovnice-tahy.json`, *Importovat záznam tahů* přidá tahy ze souboru a *Smazat záznam tahů* ho vymaže.
 
 Nástroj `tune` tahy přehraje přes decoder, změří přesnost s výchozími vahami, vypíše chyby a zkusí mřížku
 vah (geometrie 0,45–0,75, jazyk = 0,85 − geometrie, osobní 0,15, strmost 2,0–4,0). Pod 30 použitelných tahů
