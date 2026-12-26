@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.260 – 2026-12-26
+
+- *Klávesy*: výběr *Písmena / Symboly / Další symboly* plní kouř místo černé díry: starý díl se odfoukne směrem k novému a ten se zahalí.
+- Posuvníky při tažení cvachtají jako želé a po puštění se doklepou.
+- Přepínače mají zvuk: zapnutí jede nahoru, vypnutí klesá. V tichém režimu telefonu zvuky mlčí.
+
 ## 1.259 – 2026-12-26
 
 - Aplikace má pevné barvy: šedočervené pozadí a vše vybrané, zapnuté a zvýrazněné ve světle modré z loga. *Barva akcentu* teď mění jen klávesnici.

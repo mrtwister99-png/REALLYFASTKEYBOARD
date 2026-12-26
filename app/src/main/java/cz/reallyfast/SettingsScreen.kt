@@ -316,6 +316,9 @@ abstract class SettingsScreen : BaseScreen() {
         seek.progress = (current() - min) / step
         value.text = format(current())
         var lastWrite = 0L
+        UiSounds.prepare(this)
+        var heardAt = 0L
+        var heardProgress = 0
         fun commit(v: Int) {
             if (v == current()) return
             if (scale == 1) update(key, v) else update(key, v.toDouble() / scale)
@@ -325,6 +328,11 @@ abstract class SettingsScreen : BaseScreen() {
                 val v = progress * step + min
                 value.text = format(v)
                 if (fromUser) {
+                    // Zvuk zele: rychlost je v dilech cele drahy za sekundu.
+                    val moved = kotlin.math.abs(progress - heardProgress) / sb.max.coerceAtLeast(1).toFloat()
+                    UiSounds.jelly(moved * 1000f / (SystemClock.uptimeMillis() - heardAt).coerceIn(8L, 400L) / 2.5f)
+                    heardAt = SystemClock.uptimeMillis()
+                    heardProgress = progress
                     // Pri tahu se zapisuje nejvyse jednou za 100 ms, posledni hodnota az po pusteni.
                     val now = SystemClock.uptimeMillis()
                     if (now - lastWrite >= 100L) {
@@ -336,15 +344,18 @@ abstract class SettingsScreen : BaseScreen() {
 
             override fun onStartTrackingTouch(sb: SeekBar) {
                 thumb.setHeld(true)
+                heardAt = SystemClock.uptimeMillis()
+                heardProgress = sb.progress
                 onSettingTouched(key, col)
             }
             override fun onStopTrackingTouch(sb: SeekBar) {
                 thumb.setHeld(false)
+                UiSounds.jellyEnd()
                 commit(sb.progress * step + min)
             }
         })
-        minus.setOnClickListener { minus.flash(); val v = (current() - step).coerceAtLeast(min); seek.progress = (v - min) / step; commit(v); value.text = format(v); onSettingTouched(key, col) }
-        plus.setOnClickListener { plus.flash(); val v = (current() + step).coerceAtMost(max); seek.progress = (v - min) / step; commit(v); value.text = format(v); onSettingTouched(key, col) }
+        minus.setOnClickListener { minus.flash(); UiSounds.jelly(0.1f); val v = (current() - step).coerceAtLeast(min); seek.progress = (v - min) / step; commit(v); value.text = format(v); onSettingTouched(key, col) }
+        plus.setOnClickListener { plus.flash(); UiSounds.jelly(0.4f); val v = (current() + step).coerceAtMost(max); seek.progress = (v - min) / step; commit(v); value.text = format(v); onSettingTouched(key, col) }
         seekRow.addView(seek, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         seekRow.addView(plus, LinearLayout.LayoutParams(dp(26f), dp(26f)))
         col.addView(seekRow, rowParams())

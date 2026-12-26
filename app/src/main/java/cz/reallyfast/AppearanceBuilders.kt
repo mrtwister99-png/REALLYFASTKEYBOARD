@@ -404,7 +404,7 @@ private fun AppearanceActivity.notWordText(box: LinearLayout, build: (LinearLayo
 internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     val modes = listOf(MODE_LETTERS to R.string.layout_mode_letters, MODE_SYMBOLS to R.string.layout_mode_symbols, MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
     hintText(box, getString(R.string.cat_keys_intro))
-    val bar = StateBar(this, modes.map { getString(it.second) }, BarFill.HOLE) { i ->
+    val bar = StateBar(this, modes.map { getString(it.second) }, BarFill.SMOKE) { i ->
         // Pri nastavovani polohy se stranka neprepina: paintPills vrati listu zpatky.
         if (!adjusting) {
             currentBubble?.hide(immediate = true)

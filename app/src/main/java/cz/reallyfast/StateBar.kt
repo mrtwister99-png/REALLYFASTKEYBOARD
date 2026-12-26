@@ -24,12 +24,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** Cim se vybrany dil listy plni a jak dlouho prepnuti trva. */
-enum class BarFill(val ms: Long) { PIXELS(620L), WATER(1500L), MATRIX(1100L), HOLE(1300L) }
+enum class BarFill(val ms: Long) { PIXELS(620L), WATER(1500L), MATRIX(1100L), SMOKE(1300L) }
 
 /**
  * Vyber jedne moznosti v jedne zaoblene liste. Vybrany dil neco vyplnuje (`BarFill`): ctverecky a voda ve starem dilu
- * slezou dolu a v novem vyrostou odspodu, znaky v obou padaji shora a cerna dira se ve starem
- * vcucne do stredu a v novem rozvine. Popisky jsou obycejne TextView (kvuli odecitaci obrazovky).
+ * slezou dolu a v novem vyrostou odspodu, znaky v obou padaji shora a kour se ze stareho
+ * dilu odfoukne a novy zahali. Popisky jsou obycejne TextView (kvuli odecitaci obrazovky).
  */
 @SuppressLint("ViewConstructor")
 class StateBar(context: Context, names: List<String>, private val kind: BarFill, private val onPick: (Int) -> Unit) : LinearLayout(context) {
@@ -38,10 +38,10 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
     private val pixels = if (kind == BarFill.PIXELS) PixelRiseFx() else null
     private val pool = if (kind == BarFill.WATER) WaterFx() else null
     private val rain = if (kind == BarFill.MATRIX) MatrixFx() else null
-    private val hole = if (kind == BarFill.HOLE) HoleFx() else null
+    private val smoke = if (kind == BarFill.SMOKE) SmokeFx() else null
 
     /** Vypln je tmava bez ohledu na akcent: popisek na ni je bily se stinem a obrys ma barvu vyplne. */
-    private val dark = rain != null || hole != null
+    private val dark = rain != null || smoke != null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -69,7 +69,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
             val t = when (kind) {
                 BarFill.WATER -> smooth(run / WATER_FILL)
                 BarFill.MATRIX -> run
-                BarFill.HOLE -> smooth(run / HOLE_OPEN)
+                BarFill.SMOKE -> smooth(run / SMOKE_IN)
                 BarFill.PIXELS -> decel.getInterpolation(run)
             }
             waveTime = waveFrom + decel.getInterpolation(run) * kind.ms / 1000f
@@ -79,7 +79,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
         }
     }
 
-    /** Znaky padaji, dokud je lista videt; za prepnuti hodiny posouva `animator`. */
+    /** Znaky padaji a kour se prevaluje, dokud je lista videt; za prepnuti hodiny posouva `animator`. */
     private var falling = false
     private var tickAt = 0L
     private val tick = object : Runnable {
@@ -168,7 +168,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
-        fall(isVisible && rain != null && RustBridge.settings.animations)
+        fall(isVisible && dark && RustBridge.settings.animations)
     }
 
     private fun fall(on: Boolean) {
@@ -203,7 +203,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
             val fh = h - 2f * gap
             pool?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, waveTime + i * 1.7f, swing, fillColor)
             rain?.draw(canvas, l, gap, w, fh, fh / 2f, d, i, v, i != chosen, waveTime, fillColor)
-            hole?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, i != chosen, waveTime + i * 2.3f, fillColor)
+            smoke?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, if (i == chosen) 0f else if (i < chosen) 1f else -1f, waveTime + i * 2.3f, fillColor)
             pixels?.draw(canvas, l, gap, w, fh, fh / 2f, (w / (CELL_DP * d)).roundToInt().coerceAtLeast(1), i, v, fillColor)
             // Tenky obrys jako u ostatnich vybranych tlacitek.
             val sw = maxOf(1f, 0.75f * d)
@@ -217,7 +217,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
 
     private companion object {
         const val WATER_FILL = 0.6f
-        const val HOLE_OPEN = 0.65f
+        const val SMOKE_IN = 0.9f
         const val GAP_DP = 3f
         const val CELL_DP = 6f
         const val TICK_MS = 33L

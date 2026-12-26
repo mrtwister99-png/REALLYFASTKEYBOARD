@@ -59,12 +59,15 @@ class ToggleView(context: Context) : View(context) {
         isClickable = true
         isFocusable = true
         setOnClickListener { toggle() }
+        UiSounds.prepare(context)
     }
 
     /** Prepne s animaci a ohlasi zmenu (uzivatelske prepnuti). */
     fun toggle() {
         setChecked(!isChecked, true)
         onChange?.invoke(isChecked)
+        // Az po ohlaseni: kdyz zapnout nejde, prepinac se vratil a zni jako vypnuti.
+        UiSounds.toggle(isChecked)
     }
 
     fun setChecked(value: Boolean, animate: Boolean) {
