@@ -447,7 +447,7 @@
     <string name="tip_colors_base">Barvy pozadí, kláves a znaků.</string>
     <string name="tip_outline_color">Barva obrysu kláves. Výchozí = bez obrysu.</string>
     <string name="tip_outline_width">Tloušťka obrysu kláves.</string>
-    <string name="tip_accent">Barva akcentu: Enter, zapnutý Shift a zvýraznění v nastavení.</string>
+    <string name="tip_accent">Barva akcentu: Enter, zapnutý Shift a zvýraznění na klávesnici.</string>
     <string name="tip_popup_color">Barva bubliny nad stisknutou klávesou.</string>
     <string name="tip_alts_color">Barva lišty znaků, která vyskočí při podržení klávesy.</string>
     <string name="tip_digit_colors">Vlastní barvy kláves a znaků v řadě čísel.</string>

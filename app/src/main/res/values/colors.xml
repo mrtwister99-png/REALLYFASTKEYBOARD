@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="settings_bg">#111113</color>
-    <color name="settings_text">#F4F4F5</color>
-    <color name="accent">#0080FF</color>
+    <color name="settings_bg">#1F1617</color>
+    <color name="settings_text">#F6F1F1</color>
+    <color name="accent">#95D2FD</color>
     <color name="icon_bg">#FFFFFF</color>
 </resources>

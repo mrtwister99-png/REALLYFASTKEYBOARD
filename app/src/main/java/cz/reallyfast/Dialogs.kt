@@ -9,7 +9,7 @@ import android.view.WindowManager
 /** Tmave zaoblene pozadi okna s ukazkou nebo vyberem; `border` != 0 prida obrys. */
 internal fun BaseScreen.frameDialog(dialog: AlertDialog, border: Int = 0) {
     dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
-        setColor(0xFF1B1B1F.toInt())
+        setColor(AppColors.CARD)
         cornerRadius = dp(16f).toFloat()
         if (border != 0) setStroke(dp(2f), border)
     })

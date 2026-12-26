@@ -12,7 +12,7 @@ private const val COPY_MAIL = "tomovnice@klavesnice.cz"
 private const val COPY_WEB = "www.totujestenebylo.cz"
 
 internal fun SwipeActivity.showTypingHelp() {
-    val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+    val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val calcText = getString(R.string.typing_help_calc_text) + " "
     val view = DemoStageView(
         this, colors,

@@ -22,11 +22,11 @@ internal fun KeyboardView.drawRowEdit(canvas: Canvas) {
     dimPaint.style = Paint.Style.FILL
     // Volne misto nad prvni radou je ve stejne barve jako pruh lisly navrhu nad nim (lista pak lezi primo nad klavesami).
     val topGap = if (rowCount > 0) max(0f, rowTops[0]) else 0f
-    dimPaint.color = 0xFF101012.toInt()
+    dimPaint.color = AppColors.BG
     if (topGap > skipTopPx) canvas.drawRect(0f, skipTopPx.toFloat(), width.toFloat(), topGap, dimPaint)
-    dimPaint.color = 0xE6101012.toInt()
+    dimPaint.color = (AppColors.BG and 0x00FFFFFF) or (0xE6 shl 24)
     canvas.drawRect(0f, max(topGap, skipTopPx.toFloat()), width.toFloat(), height.toFloat(), dimPaint)
-    dimPaint.color = 0xFF3A3A40.toInt()
+    dimPaint.color = AppColors.RAISED
     for (k in keys) {
         rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
         canvas.drawRoundRect(rect, keyRadius, keyRadius, dimPaint)

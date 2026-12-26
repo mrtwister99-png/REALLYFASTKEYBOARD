@@ -297,7 +297,7 @@ abstract class SettingsScreen : BaseScreen() {
         val plus = ChevronView(this, true, dim)
         seekRow.addView(minus, LinearLayout.LayoutParams(dp(26f), dp(26f)))
         // Linka je od ctverecku odsazena o 4 dp z kazde strany.
-        val seek = GapSeekBar(this, dp(27f), dp(4f), accent, 0xFF3A3A42.toInt())
+        val seek = GapSeekBar(this, dp(27f), dp(4f), accent, AppColors.RAISED)
         // Posuvne tlacitko je ctverecek ze zele v barve akcentu (misto kulate vychozi podoby).
         val thumb = JellyThumb(dp(27f), accent, seek)
         seek.thumb = thumb
@@ -647,7 +647,7 @@ abstract class SettingsScreen : BaseScreen() {
         hex.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         hex.filters = arrayOf(android.text.InputFilter.LengthFilter(7))
         hex.contentDescription = getString(R.string.color_hex)
-        hex.background = rounded(0xFF2A2A30.toInt(), dp(10f).toFloat())
+        hex.background = rounded(AppColors.FIELD, dp(10f).toFloat())
         hex.setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
         hex.setSelectAllOnFocus(true)
         showHex(initial)

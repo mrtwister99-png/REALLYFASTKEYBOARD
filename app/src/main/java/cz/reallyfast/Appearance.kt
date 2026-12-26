@@ -100,7 +100,7 @@ class AppearanceActivity : SettingsScreen() {
     /** Zalozky nahore; `tabCats[i]` je obsah, ktery zalozka otevre. */
     private val tabPills = ArrayList<TextView>()
     private val tabCats = intArrayOf(CAT_STYLES, CAT_SHAPE, CAT_COLORS, CAT_TAP, CAT_KEYS, CAT_WAITING)
-    private lateinit var tabWater: FloodTabs
+    private lateinit var tabNeon: NeonTabs
     private lateinit var fxBar: StateBar
     internal var modeBar: StateBar? = null
     internal var shownMode = MODE_LETTERS
@@ -680,17 +680,20 @@ class AppearanceActivity : SettingsScreen() {
     private fun buildTabs(): View {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
-        val water = FloodTabs(this, tabCats.size)
-        tabWater = water
-        column.addView(water, rowParams())
+        val block = NeonTabs(this, tabCats.size)
+        tabNeon = block
+        val blockParams = rowParams()
+        blockParams.setMargins(dp(16f), dp(2f), dp(16f), dp(6f))
+        column.addView(block, blockParams)
         // Dve rady po trech, at je kazda zalozka videt bez posouvani.
         var bar = LinearLayout(this)
         val names = intArrayOf(R.string.tab_styles, R.string.tab_shape, R.string.tab_colors, R.string.tab_effects, R.string.tab_keys, R.string.cat_waiting)
         for ((i, res) in names.withIndex()) {
             if (i % 3 == 0) {
                 bar = LinearLayout(this)
-                bar.setPadding(dp(16f), dp(2f), dp(16f), dp(4f))
-                water.addView(bar, rowParams())
+                val rowLp = rowParams()
+                if (i > 0) rowLp.topMargin = dp(6f)
+                block.addView(bar, rowLp)
             }
             val p = tabPill(getString(res))
             p.setPadding(dp(4f), 0, dp(4f), 0)
@@ -701,7 +704,7 @@ class AppearanceActivity : SettingsScreen() {
                 if (catDefs[cat].locked) notice(R.string.tab_locked) else expandCat(cat)
             }
             tabPills.add(p)
-            water.register(p)
+            block.register(p)
             val lp = LinearLayout.LayoutParams(0, dp(36f), 1f)
             if (i % 3 > 0) lp.leftMargin = dp(8f)
             bar.addView(p, lp)
@@ -720,8 +723,8 @@ class AppearanceActivity : SettingsScreen() {
         for ((i, p) in tabPills.withIndex()) {
             p.alpha = if (catDefs.getOrNull(tabCats[i])?.locked == true) 0.45f else 1f
         }
-        tabWater.colors(card, accent, text, if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt())
-        tabWater.select(tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat))
+        tabNeon.colors(card, AppColors.RAISED, accent, dim)
+        tabNeon.select(tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat))
         val effects = expandedCat == CAT_TAP || expandedCat == CAT_SWIPE
         fxBar.colors(card, accent, text, text)
         if (effects) fxBar.select(if (expandedCat == CAT_TAP) 0 else 1)

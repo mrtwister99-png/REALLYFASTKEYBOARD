@@ -98,7 +98,7 @@ Ve struktuře `Settings` je **169 klíčů**; v tabulkách níže jsou ta, kter�
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
 | `theme` | `dark` | `dark`, `light`, `oled_black`, `custom` | Téma: tmavé, světlé, OLED černé nebo vlastní barvy. | Vzhled → Styly |
-| `accent_color` | `#0080FF` | `#RRGGBB` | Accent barva (zvýraznění, Enter, přepínače). | Vzhled → Barvy → Základ |
+| `accent_color` | `#0080FF` | `#RRGGBB` | Accent barva klávesnice (zvýraznění, Enter). Aplikace sama má barvy pevné. | Vzhled → Barvy → Základ |
 | `custom_background` | `#111113` | `#RRGGBB` | Barva pozadí ve vlastním tématu. | Vzhled → Barvy → Základ |
 | `custom_key` | prázdné | `#RRGGBB` / prázdné | Barva kláves. Prázdné (Výchozí) = klávesy bez výplně a stínu: kreslí se jen znaky a vrstvy efektů, Enter a Caps Lock mají znak v barvě akcentu. Zvolená barva klávesy vyplní a motiv přepne na vlastní. Číslice vyplní i samotná `digit_key_color`. | Vzhled → Barvy → Základ |
 | `custom_text` | `#F4F4F5` | `#RRGGBB` | Barva textu ve vlastním tématu. | Vzhled → Barvy → Základ |

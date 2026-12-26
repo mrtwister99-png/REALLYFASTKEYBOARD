@@ -42,7 +42,7 @@ internal class StyleSlotView(context: Context, private val number: String) : Vie
     private fun dim() {
         alpha = if (dimOthers && !chosen) 0.4f else 1f
     }
-    var ring = 0xFF0080FF.toInt()
+    var ring = AppColors.ACCENT
         set(value) {
             field = value
             invalidate()

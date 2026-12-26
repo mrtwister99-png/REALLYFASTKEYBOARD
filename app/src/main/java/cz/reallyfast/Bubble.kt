@@ -66,7 +66,7 @@ class Bubble(
 
     init {
         box.background = GradientDrawable().apply {
-            setColor(0xFF1B1B1F.toInt())
+            setColor(AppColors.CARD)
             setStroke(dp(1f), 0x33FFFFFF)
             cornerRadius = dp(12f).toFloat()
         }

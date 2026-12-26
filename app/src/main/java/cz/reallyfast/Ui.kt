@@ -28,15 +28,26 @@ internal fun hex(c: Int): String = String.format("#%06X", c and 0xFFFFFF)
 /** Spolecny helper: dp -> px z hustoty. Pouzivaji BaseScreen i Bubble. */
 internal fun dpOf(density: Float, v: Float): Int = (v * density + 0.5f).toInt()
 
+/** Pevne barvy aplikace (ne klavesnice): sedocervene plochy a svetle modra z loga pro vse vybrane a aktivni. */
+internal object AppColors {
+    const val BG = 0xFF1F1617.toInt()
+    const val CARD = 0xFF2D2123.toInt()
+    const val FIELD = 0xFF3B2D2F.toInt()
+    const val RAISED = 0xFF4A393C.toInt()
+    const val TEXT = 0xFFF6F1F1.toInt()
+    const val DIM = 0xFFB7A3A5.toInt()
+    const val ACCENT = 0xFF95D2FD.toInt()
+}
+
 /** Spolecny zaklad obrazovek nastaveni: barvy a male stavebni prvky (bez AndroidX, bez XML layoutu). */
 abstract class BaseScreen : Activity() {
-    internal val bg = 0xFF101012.toInt()
-    internal val card =0xFF1B1B1F.toInt()
-    internal val field = 0xFF26262B.toInt()
-    internal val text = 0xFFF4F4F5.toInt()
-    internal val dim = 0xFF9A9AA3.toInt()
+    internal val bg = AppColors.BG
+    internal val card = AppColors.CARD
+    internal val field = AppColors.FIELD
+    internal val text = AppColors.TEXT
+    internal val dim = AppColors.DIM
     internal val danger = 0xFFEF4444.toInt()
-    internal val accent: Int get() = Theme.parse(RustBridge.settings.accentColor, 0xFF0080FF.toInt())
+    internal val accent = AppColors.ACCENT
 
     /** Sipky obrazovky (zpet, dalsi obrazovka): po navratu na obrazovku se vrati do zakladu. */
     private val chevrons = ArrayList<ChevronView>()

@@ -10,7 +10,7 @@ internal fun DictionaryActivity.showDictionaryHelp() {
     val prefix = getString(R.string.dict_help_prefix) + " "
     val typed = getString(R.string.dict_help_typed)
     val hint = getString(R.string.add_word_hint)
-    val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+    val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val view = DemoStageView(
         this, colors,
         listOf(getString(R.string.dict_help_intro1), getString(R.string.dict_help_intro2), getString(R.string.dict_help_intro3)),

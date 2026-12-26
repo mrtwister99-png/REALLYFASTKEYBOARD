@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.259 – 2026-12-26
+
+- Aplikace má pevné barvy: šedočervené pozadí a vše vybrané, zapnuté a zvýrazněné ve světle modré z loga. *Barva akcentu* teď mění jen klávesnici.
+- *Vzhled*: hlavní záložky jsou v jednom bloku o dvou řadách a vybraná svítí jako neon.
+- *Efekty*: znaky ve vybraném dílu lišty padají pořád, dokud je lišta vidět, a jsou modré.
+
 ## 1.258 – 2026-12-26
 
 - *Vzhled*: hlavní záložky jsou zatopené vodou a jen ta vybraná je vypuštěná (místo rtuti).

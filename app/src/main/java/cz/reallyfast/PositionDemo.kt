@@ -11,7 +11,7 @@ import android.widget.TextView
 private const val STEP_MS = 30L
 
 internal fun AppearanceActivity.showPositionHelp() {
-    val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+    val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val view = DemoStageView(
         this, colors,
         listOf(getString(R.string.pos_help_intro_1), getString(R.string.pos_help_intro_2), getString(R.string.pos_help_intro_3)),

@@ -93,7 +93,7 @@ fun android.content.Context.openWebCard(url: String) {
     session.putBinder("android.support.customtabs.extra.SESSION", null)
     i.putExtras(session)
     // Barva listy = barva `bg` aplikace.
-    i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF101012.toInt())
+    i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", AppColors.BG)
     i.putExtra("androidx.browser.customtabs.extra.COLOR_SCHEME", 2) // tmave
     i.putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1) // ukazat nazev stranky
     i.putExtra("androidx.browser.customtabs.extra.SHARE_STATE", 2) // bez tlacitka sdilet

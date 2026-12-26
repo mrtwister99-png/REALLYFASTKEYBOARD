@@ -447,7 +447,7 @@
     <string name="tip_colors_base">Background, key and text colors.</string>
     <string name="tip_outline_color">Key outline color. Default = no outline.</string>
     <string name="tip_outline_width">Thickness of the key outline.</string>
-    <string name="tip_accent">Accent color: Enter, active Shift and highlights in settings.</string>
+    <string name="tip_accent">Accent color: Enter, active Shift and highlights on the keyboard.</string>
     <string name="tip_popup_color">Color of the bubble above a pressed key.</string>
     <string name="tip_alts_color">Color of the character strip shown when holding a key.</string>
     <string name="tip_digit_colors">Custom key and character colors for the number row.</string>

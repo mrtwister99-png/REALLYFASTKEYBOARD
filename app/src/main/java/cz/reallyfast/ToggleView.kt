@@ -215,10 +215,10 @@ class ToggleView(context: Context) : View(context) {
         const val TRACK_W = 52f
         const val TRACK_H = 30f
         const val INSET = 2f
-        const val OFF_FILL = 0xFF1E1E22.toInt()
-        const val ON_FILL = 0xFF2A2A30.toInt()
+        const val OFF_FILL = AppColors.BG
+        const val ON_FILL = AppColors.FIELD
         const val OFF_STROKE = 0xFF6A6A72.toInt()
         const val FADE_TO = 0xFF5A5A62.toInt()
-        const val ON_THUMB = 0xFF0080FF.toInt()
+        const val ON_THUMB = AppColors.ACCENT
     }
 }

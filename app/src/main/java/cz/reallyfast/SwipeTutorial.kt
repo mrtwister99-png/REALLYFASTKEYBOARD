@@ -6,7 +6,7 @@ import java.text.Normalizer
 // IV. posun kurzoru, V. oznacovani, VI. vejir znaku, VII. velikost; skutecna klavesnice a bod, ktery tahne.
 
 internal fun SwipeActivity.showSwipeHelp() {
-    val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+    val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val erase = getString(R.string.swipe_help_sample)
     val move = getString(R.string.swipe_help_cursor_sample)
     val select = getString(R.string.swipe_help_space_sample)

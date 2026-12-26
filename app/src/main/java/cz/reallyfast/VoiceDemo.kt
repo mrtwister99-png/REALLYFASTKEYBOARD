@@ -159,7 +159,7 @@ private fun VoiceActivity.buildTranslate(s: DemoStageView) {
 
 /** Okno ukazek: I. jak zacit diktovat (uvod, nastaveni, popis modelu), II. mluvim cesky a pise se anglicky. */
 internal fun VoiceActivity.showVoiceHelp() {
-    val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+    val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val column = LinearLayout(this)
     column.orientation = LinearLayout.VERTICAL
     val words = label("", 17f)

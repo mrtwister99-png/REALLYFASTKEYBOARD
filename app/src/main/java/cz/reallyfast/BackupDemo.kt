@@ -476,7 +476,7 @@ internal fun BackupActivity.showBackupHelp() {
         Part(R.string.backup_help_name_2, R.string.swipe_help_tab_erase, R.string.backup_help_intro_2, R.string.backup_help_outro_2) { importScript() },
         Part(R.string.backup_help_name_3, R.string.swipe_help_tab_space, R.string.backup_help_intro_3, 0) { codeScript() },
     )
-    val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+    val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val column = LinearLayout(this)
     column.orientation = LinearLayout.VERTICAL
     val words = label("", 16f)

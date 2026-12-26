@@ -12,6 +12,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
+import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.animation.DecelerateInterpolator
@@ -78,6 +79,22 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
         }
     }
 
+    /** Znaky padaji, dokud je lista videt; za prepnuti hodiny posouva `animator`. */
+    private var falling = false
+    private var tickAt = 0L
+    private val tick = object : Runnable {
+        override fun run() {
+            if (!falling) return
+            val now = SystemClock.uptimeMillis()
+            if (!animator.isRunning) {
+                waveTime += (now - tickAt).coerceAtMost(100L) / 1000f
+                invalidate()
+            }
+            tickAt = now
+            postOnAnimationDelayed(this, TICK_MS)
+        }
+    }
+
     init {
         setWillNotDraw(false)
         isBaselineAligned = false
@@ -101,7 +118,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
     /** Barvy listy, vyplne a popisku (mimo vypln a na ni). */
     fun colors(bar: Int, fill: Int, off: Int, on: Int) {
         barColor = bar
-        fillColor = if (rain != null) MatrixFx.GREEN else fill
+        fillColor = fill
         offText = off
         onText = if (dark) 0xFFFFFFFF.toInt() else on
         apply()
@@ -149,8 +166,24 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
         invalidate()
     }
 
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        fall(isVisible && rain != null && RustBridge.settings.animations)
+    }
+
+    private fun fall(on: Boolean) {
+        if (falling == on) return
+        falling = on
+        removeCallbacks(tick)
+        if (on) {
+            tickAt = SystemClock.uptimeMillis()
+            postOnAnimation(tick)
+        }
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        fall(false)
         if (animator.isRunning) animator.end()
     }
 
@@ -169,7 +202,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
             val w = p.width - 2f * gap
             val fh = h - 2f * gap
             pool?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, waveTime + i * 1.7f, swing, fillColor)
-            rain?.draw(canvas, l, gap, w, fh, fh / 2f, d, i, v, i != chosen, waveTime)
+            rain?.draw(canvas, l, gap, w, fh, fh / 2f, d, i, v, i != chosen, waveTime, fillColor)
             hole?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, i != chosen, waveTime + i * 2.3f, fillColor)
             pixels?.draw(canvas, l, gap, w, fh, fh / 2f, (w / (CELL_DP * d)).roundToInt().coerceAtLeast(1), i, v, fillColor)
             // Tenky obrys jako u ostatnich vybranych tlacitek.
@@ -187,6 +220,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
         const val HOLE_OPEN = 0.65f
         const val GAP_DP = 3f
         const val CELL_DP = 6f
+        const val TICK_MS = 33L
     }
 }
 

@@ -22,7 +22,7 @@ private const val USE_LETTER_MS = 320L
  * prikaz se promeni v ulozeny text. Porad dokola.
  */
 internal fun MacrosActivity.macroUseDemo(): DemoStageView {
-    val colors = MacroTutorialColors(bg, field, 0xFF2F2F36.toInt(), text, dim, accent)
+    val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val chat = getString(R.string.macro_help_chat).trimEnd() + " "
     val cut = chat.lastIndexOf(". ") + 2
     val start = chat.substring(0, cut)

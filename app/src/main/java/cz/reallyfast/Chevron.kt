@@ -306,7 +306,7 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
     private var startRawY = 0f
     private var startDp = 0
 
-    var accent = 0xFF0080FF.toInt()
+    var accent = AppColors.ACCENT
 
     var barDp = 44
         set(value) {
@@ -323,10 +323,10 @@ class BarEditView(context: Context, private val onChange: (Int) -> Unit) : View(
         val w = width.toFloat()
         val h = height.toFloat()
         paint.style = Paint.Style.FILL
-        paint.color = 0xFF101012.toInt()
+        paint.color = AppColors.BG
         canvas.drawRect(0f, 0f, w, h, paint)
         // Tri siluety navrhu a za nimi dve ikony (schranka, mikrofon) jako na skutecne liste.
-        paint.color = 0xFF3A3A40.toInt()
+        paint.color = AppColors.RAISED
         val left = 48f * d
         val gap = 6f * d
         val cell = (w - left - 100f * d - 2f * gap) / 3f
