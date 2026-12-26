@@ -50,7 +50,7 @@ private val INDEX = listOf(
     Found(R.string.dictionary_open, "slovnik slova export import dictionary", TOOLS, R.string.hub_tools, 1),
     Found(R.string.macros_open, "makra prikaz email emoji macro", TOOLS, R.string.hub_tools, 2),
     Found(R.string.voice_open, "diktovani mikrofon hlas offline povely voice", TOOLS, R.string.hub_tools, 3),
-    Found(R.string.privacy_ghost_title, "ghost soukromi privacy hesla", PRIVACY, R.string.hub_privacy, 0),
+    Found(R.string.privacy_ghost_title, "ghost soukromi privacy hesla cas minuty time", PRIVACY, R.string.hub_privacy, 0),
     Found(R.string.backup_open, "zaloha obnova heslo soubor backup", PRIVACY, R.string.hub_privacy, 1),
     Found(R.string.vibration, "vibrace zvuk klaves sound", PRIVACY, R.string.hub_privacy, 2),
     Found(R.string.sec_setup, "aktivace o aplikaci licence zdrojovy kod jazyk about", PRIVACY, R.string.hub_privacy, 3),

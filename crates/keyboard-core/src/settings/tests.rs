@@ -1019,7 +1019,7 @@ fn old_profiles_lose_the_former_default_outline_once() {
 const NON_STYLE_KEYS: &[&str] = &[
     "auto_capitalize", "auto_diacritics", "auto_replace", "autocorrect", "autosave_style", "clipboard_enabled", "clipboard_ttl_minutes",
     "double_space_to_period", "erase_full_at", "fan_left", "fan_right", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
-    "gesture_swipe_down_hide", "gesture_swipe_up_caps", "key_alts", "key_macros", "key_macros_hold", "key_map",
+    "gesture_swipe_down_hide", "gesture_swipe_up_caps", "ghost_minutes", "key_alts", "key_macros", "key_macros_hold", "key_map",
     "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
     "settings_version", "show_suggestions", "sound_enabled", "sound_style", "sound_volume", "style_slots", "swap_mode_enter",
     "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "tap_adapt", "vibration_ms",
@@ -1088,6 +1088,19 @@ fn erase_limit_is_clamped() {
     let s = Settings::from_json(r#"{"erase_full_at":99,"erase_slow_at":2}"#).unwrap();
     assert_eq!(s.erase_full_at, 8.0);
     assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+}
+
+#[test]
+fn ghost_minutes_snap_to_allowed_values() {
+    assert_eq!(Settings::default().ghost_minutes, 5);
+    // starsi nastaveni bez klice
+    assert_eq!(Settings::from_json("{}").unwrap().ghost_minutes, 5);
+    for (input, expected) in [(0, 5), (5, 5), (7, 5), (8, 10), (10, 10), (12, 10), (13, 15), (15, 15), (99, 15)] {
+        let s = Settings::from_json(&format!(r#"{{"ghost_minutes":{input}}}"#)).unwrap();
+        assert_eq!(s.ghost_minutes, expected, "vstup {input}");
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+    }
+    assert!(!STYLE_KEYS.contains(&"ghost_minutes") && !SHARE_EXTRA_KEYS.contains(&"ghost_minutes"));
 }
 
 #[test]

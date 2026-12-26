@@ -833,7 +833,7 @@
     <string name="clip_copied">Copied</string>
     <string name="clip_copied_ghost">Copied! Nothing is saved!</string>
     <string name="typing_name_6">VI. Ghost mode</string>
-    <string name="typing_help_intro_ghost">Double-tap the macro key and ghost mode turns on for 5 minutes. Nothing is recorded during that time: the keyboard does not learn words or keep swipes, clipboard history or recent emoji. A countdown runs in the space bar. Double-tap again to turn it off sooner.</string>
+    <string name="typing_help_intro_ghost">Double-tap the macro key and ghost mode turns on for %1$d minutes. Nothing is recorded during that time: the keyboard does not learn words or keep swipes, clipboard history or recent emoji. A countdown runs in the space bar. Double-tap again to turn it off sooner.</string>
     <string name="typing_help_ghost_text">The gift is under the bed</string>
     <string name="typing_help_ghost_tap">Double-tap the macro key.</string>
     <string name="typing_help_ghost_on">Ghost mode is on. Type as usual.</string>
@@ -1042,8 +1042,9 @@
     <string name="colors_main">What you see in this state</string>
     <string name="colors_digits">Digits</string>
     <string name="keys_open">Remap keys</string>
-    <string name="privacy_ghost_title">Ghost mode for 5 minutes</string>
-    <string name="privacy_ghost_text">Double-tap the macro button on the keyboard. For 5 minutes nothing from your typing is recorded. Double-tap again to end it sooner.</string>
+    <string name="privacy_ghost_title">Ghost mode</string>
+    <string name="privacy_ghost_text">Double-tap the macro button on the keyboard. For the time chosen below, nothing from your typing is recorded. Double-tap again to end it sooner.</string>
+    <string name="privacy_ghost_length">Length</string>
     <string name="privacy_sensitive">Nothing is learned or saved in password fields, and sensitive clipboard data is not stored.</string>
     <string name="dictionary_cleanup">Suggest a cleanup</string>
     <string name="cleanup_nothing">No likely typos found.</string>

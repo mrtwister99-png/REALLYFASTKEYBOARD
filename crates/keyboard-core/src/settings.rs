@@ -199,6 +199,8 @@ pub struct Settings {
     pub sound_style: String,
     /// Hlasitost zvuku klaves v procentech (10-100).
     pub sound_volume: u32,
+    /// Delka ghost modu v minutach (5, 10 nebo 15); mimo styl.
+    pub ghost_minutes: u32,
     pub key_height_dp: u32,
     pub bar_height_dp: u32,
     pub key_width_dp: u32,
@@ -476,6 +478,7 @@ impl Settings {
             sound_enabled: false,
             sound_style: "1".into(),
             sound_volume: 100,
+            ghost_minutes: 5,
             erase_full_at: 4.5,
             key_height_dp: 56,
             bar_height_dp: 44,

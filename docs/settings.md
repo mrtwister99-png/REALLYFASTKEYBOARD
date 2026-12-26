@@ -7,7 +7,7 @@ Přehled všech nastavení Tomovnice (`settings.json`). **Jediný zdroj pravdy j
 - **Kde v aplikaci:** čtyři oblasti se záložkami: *Psaní a gesta* (Klepání, Swipe, Gesta, Jazyk), *Vzhled* (Styly, Tvar, Barvy, Efekty, Klávesy, Waiting), *Nástroje* (Schránka, Osobní slovník, Makra, Hlas) a *Soukromí a systém* (Soukromí, Záloha, Zvuk, Aplikace). V Barvách a Waiting se nejdřív vybírá stav (Základ, Po klepnutí, Na stopě, Úspěšné slovo).
 - **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **168 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **169 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -52,10 +52,11 @@ Ve struktuře `Settings` je **168 klíčů**; v tabulkách níže jsou ta, kter�
 
 ## Gesta a schránka
 
-**Ghost mode** (nemá nastavení): dvojklep na tlačítko maker na 5 minut (při zkopírování blikne po stranách zelená a v mezerníku proběhne „Zkopírováno! Nic se neukládá!“) zastaví veškeré zaznamenávání z psaní – učení slov a oprav, přizpůsobení swipe, záznam tahů, přidávání do slovníku, historii schránky (zkopírovaný text se dál nabídne v liště, jen z paměti), nedávná emoji i počítadlo tahů. Mezerník ukazuje `ghost mode` a odpočet, okraje klávesnice ztmavnou do fialova, na začátku i na konci klávesnice třikrát zabrní. Dalším dvojklepem se vypne dřív; ukončí ho i nové spuštění služby klávesnice. Je-li tlačítko maker skryté (`macro_key`), ghost mode nejde zapnout.
+**Ghost mode** (délka `ghost_minutes`): dvojklep na tlačítko maker na zvolených 5, 10 nebo 15 minut (při zkopírování blikne po stranách zelená a v mezerníku proběhne „Zkopírováno! Nic se neukládá!“) zastaví veškeré zaznamenávání z psaní – učení slov a oprav, přizpůsobení swipe, záznam tahů, přidávání do slovníku, historii schránky (zkopírovaný text se dál nabídne v liště, jen z paměti), nedávná emoji i počítadlo tahů. Mezerník ukazuje `ghost mode` a odpočet, okraje klávesnice ztmavnou do fialova, na začátku i na konci klávesnice třikrát zabrní. Dalším dvojklepem se vypne dřív; ukončí ho i nové spuštění služby klávesnice. Je-li tlačítko maker skryté (`macro_key`), ghost mode nejde zapnout.
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
+| `ghost_minutes` | `5` | 5 / 10 / 15 | Délka ghost modu v minutách (jiná hodnota se srovná na nejbližší). Změna za běhu přepočítá odpočet od původního začátku. Mimo styl. | Soukromí a systém → Soukromí |
 | `gesture_delete_word` | `true` | zap / vyp | Gesto: tah vlevo z ⌫ smaže slovo. | Psaní a gesta → Gesta |
 | `gesture_space_cursor` | `true` | zap / vyp | Gesto: tah po mezerníku posouvá kurzor; po podržení (prst na místě) tah do strany označuje text po slovech a tah nahoru nebo dolů po řádcích. | Psaní a gesta → Gesta |
 | `gesture_swipe_up_caps` | `true` | zap / vyp | Gesto: švih nahoru přepne Caps. | Psaní a gesta → Gesta |

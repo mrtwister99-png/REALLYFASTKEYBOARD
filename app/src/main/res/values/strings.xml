@@ -833,7 +833,7 @@
     <string name="clip_copied">Zkopírováno</string>
     <string name="clip_copied_ghost">Zkopírováno! Nic se neukládá!</string>
     <string name="typing_name_6">VI. Ghost mode</string>
-    <string name="typing_help_intro_ghost">Dvakrát klepni na tlačítko maker a na 5 minut se zapne ghost mode. Po tu dobu se nic nezapisuje: klávesnice se neučí slova, neukládá tahy, historii schránky ani nedávná emoji. V mezerníku běží odpočet. Dalším dvojklepem ho vypneš dřív.</string>
+    <string name="typing_help_intro_ghost">Dvakrát klepni na tlačítko maker a na %1$d minut se zapne ghost mode. Po tu dobu se nic nezapisuje: klávesnice se neučí slova, neukládá tahy, historii schránky ani nedávná emoji. V mezerníku běží odpočet. Dalším dvojklepem ho vypneš dřív.</string>
     <string name="typing_help_ghost_text">Dárek je pod postelí</string>
     <string name="typing_help_ghost_tap">Dvakrát klepni na tlačítko maker.</string>
     <string name="typing_help_ghost_on">Ghost mode běží. Piš normálně.</string>
@@ -1042,8 +1042,9 @@
     <string name="colors_main">Co v tomhle stavu vidíš</string>
     <string name="colors_digits">Číslice</string>
     <string name="keys_open">Přemapování kláves</string>
-    <string name="privacy_ghost_title">Ghost mode na 5 minut</string>
-    <string name="privacy_ghost_text">Dvakrát klepni na tlačítko maker na klávesnici. Po dobu 5 minut se z psaní nic nezaznamenává. Dalším dvojklepem ho vypneš dřív.</string>
+    <string name="privacy_ghost_title">Ghost mode</string>
+    <string name="privacy_ghost_text">Dvakrát klepni na tlačítko maker na klávesnici. Po dobu zvolenou níže se z psaní nic nezaznamenává. Dalším dvojklepem ho vypneš dřív.</string>
+    <string name="privacy_ghost_length">Délka</string>
     <string name="privacy_sensitive">V polích pro hesla se nic neučí ani neukládá a citlivá data ze schránky se neukládají.</string>
     <string name="dictionary_cleanup">Návrh na pročištění</string>
     <string name="cleanup_nothing">Žádné podezřelé překlepy jsem nenašel.</string>

@@ -152,6 +152,7 @@ internal fun KeyboardService.onNetted() {
 internal fun KeyboardService.applySettings() {
     val t0 = Perf.now()
     applySettingsInner()
+    retimeGhost()
     Perf.end("applySettings", t0)
 }
 

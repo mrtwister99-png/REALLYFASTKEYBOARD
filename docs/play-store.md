@@ -40,7 +40,7 @@ SOUKROMÍ
 • Aplikace nemá oprávnění k internetu
 • Žádné reklamy, žádná analytika, žádné sledování
 • V polích pro hesla se nic neučí ani neukládá
-• Ghost mode: dvojklep na tlačítko maker a 5 minut se z psaní nic nezaznamenává
+• Ghost mode: dvojklep na tlačítko maker a 5–15 minut se z psaní nic nezaznamenává
 
 NÁSTROJE
 • Makra a zkratky pro texty, které píšeš pořád dokola
@@ -97,7 +97,7 @@ PRIVACY
 • The app has no internet permission
 • No ads, no analytics, no tracking
 • Nothing is learned or stored in password fields
-• Ghost mode: double-tap the macro key and nothing you type is recorded for 5 minutes
+• Ghost mode: double-tap the macro key and nothing you type is recorded for 5–15 minutes
 
 TOOLS
 • Macros and shortcuts for text you type again and again

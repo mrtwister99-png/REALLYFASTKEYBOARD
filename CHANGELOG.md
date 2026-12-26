@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.253 – 2026-12-26
+
+- Délku ghost modu jde v *Soukromí a systém → Soukromí* nastavit na 5, 10 nebo 15 minut a změna se projeví i na právě běžícím odpočtu.
+
 ## 1.252 – 2026-12-26
 
 - Galerie vzhledů se otevírá v kartě prohlížeče nad aplikací (aplikace dál nemá internet) a tlačítko **Použít** v galerii otevře výběr profilu i tehdy, když se stejná klávesnice použije znovu.

@@ -19,7 +19,7 @@ internal fun SwipeActivity.showTypingHelp() {
         listOf(
             getString(R.string.typing_help_intro4), getString(R.string.typing_help_intro2),
             getString(R.string.typing_help_intro5), getString(R.string.typing_help_intro3),
-            getString(R.string.typing_help_intro_paste), getString(R.string.typing_help_intro_ghost),
+            getString(R.string.typing_help_intro_paste), getString(R.string.typing_help_intro_ghost, RustBridge.settings.ghostMinutes),
         ),
         {
             when (it) {
@@ -392,10 +392,11 @@ private fun SwipeActivity.buildGhost(s: DemoStageView) {
         s.pressKey(macro())
     }
     val onAt = 2150L
+    val duration = Ghost.durationMs(RustBridge.settings.ghostMinutes)
     s.at(onAt) {
         s.tapDot(onAt)
         s.pressKey(macro())
-        s.keyboard.showGhost(Ghost.clock(Ghost.DURATION_MS))
+        s.keyboard.showGhost(Ghost.clock(duration))
         s.caption.text = getString(R.string.typing_help_ghost_on)
     }
     // Psani zacne, az probehne hlaska v mezerniku.
@@ -438,7 +439,7 @@ private fun SwipeActivity.buildGhost(s: DemoStageView) {
     val end = copyAt + 4800L
     var sec = 1L
     while (onAt + sec * 1000L < end) {
-        val left = Ghost.DURATION_MS - sec * 1000L
+        val left = duration - sec * 1000L
         s.at(onAt + sec * 1000L) { s.keyboard.setGhostClock(Ghost.clock(left)) }
         sec++
     }

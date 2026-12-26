@@ -206,7 +206,7 @@ V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znací
 
 ## Ghost mode
 
-Dvakrát klepni na tlačítko maker: na 5 minut se přestane cokoli zaznamenávat (učení slov, tahy, historie schránky, nedávná emoji). V mezerníku běží odpočet a okraje
+Dvakrát klepni na tlačítko maker: na zvolenou dobu (5, 10 nebo 15 minut, *Soukromí a systém → Soukromí*) se přestane cokoli zaznamenávat (učení slov, tahy, historie schránky, nedávná emoji). V mezerníku běží odpočet a okraje
 jsou fialové. Dalším dvojklepem ho vypneš dřív.
 
 ## Sdílení klávesnice

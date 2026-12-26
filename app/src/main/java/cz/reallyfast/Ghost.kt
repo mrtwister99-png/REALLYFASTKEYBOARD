@@ -3,11 +3,15 @@ package cz.reallyfast
 import android.os.SystemClock
 import android.os.VibrationEffect
 
-// Ghost mode: pet minut se z psani nic nezaznamenava (uceni, opravy, zaznam tahu, historie schranky, nedavna emoji,
+// Ghost mode: po zvolenou dobu (nastaveni 5, 10 nebo 15 minut) se z psani nic nezaznamenava (uceni, opravy, zaznam tahu, historie schranky, nedavna emoji,
 // pocitadlo tahu). Zapina i vypina se dvojklepem na tlacitko maker; stav zije jen v pameti.
 
 internal object Ghost {
-    const val DURATION_MS = 5 * 60_000L
+    fun durationMs(minutes: Int): Long = minutes * 60_000L
+
+    /** Zacatek v case `SystemClock.elapsedRealtime` a delka beziciho odpoctu v minutach. */
+    var startedAt = 0L
+    var minutes = 0
 
     /** Konec v case `SystemClock.elapsedRealtime` (0 = vypnuto). */
     var endAt = 0L
@@ -50,11 +54,13 @@ internal fun KeyboardService.toggleGhost() {
         return
     }
     settlePending()
-    Ghost.endAt = SystemClock.elapsedRealtime() + Ghost.DURATION_MS
+    Ghost.startedAt = SystemClock.elapsedRealtime()
+    Ghost.minutes = settings.ghostMinutes
+    Ghost.endAt = Ghost.startedAt + Ghost.durationMs(Ghost.minutes)
     RustBridge.setGhost(true)
     ghostEndPending = false
     buzzThree()
-    keyboard?.showGhost(Ghost.clock(Ghost.DURATION_MS))
+    keyboard?.showGhost(Ghost.clock(Ghost.durationMs(Ghost.minutes)))
     syncGhost()
 }
 
@@ -68,6 +74,15 @@ private fun KeyboardService.endGhost() {
     buzzThree()
     // Klavesnice neni videt: konec se ukaze pri pristim zobrazeni.
     if (isInputViewShown) keyboard?.hideGhost() else ghostEndPending = true
+}
+
+/** Zmena delky v nastaveni za behu: konec se pocita znovu od puvodniho zacatku; uz uplynuly ghost mode skonci. */
+internal fun KeyboardService.retimeGhost() {
+    val minutes = settings.ghostMinutes
+    if (!Ghost.active || minutes == Ghost.minutes) return
+    Ghost.minutes = minutes
+    Ghost.endAt = Ghost.startedAt + Ghost.durationMs(minutes)
+    syncGhost()
 }
 
 /** Posune odpocet, pripadne ghost mode ukonci; vola se kazdou sekundu a pri kazdem zobrazeni klavesnice. */

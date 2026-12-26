@@ -108,6 +108,9 @@ class PrivacyActivity : HubScreen() {
             0 -> {
                 var s = section(box, getString(R.string.privacy_ghost_title))
                 s.addView(label(getString(R.string.privacy_ghost_text), 14f).also { it.setPadding(0, dp(8f), 0, dp(8f)) }, rowParams())
+                val minutes = listOf(5, 10, 15)
+                choiceRow(s, R.string.privacy_ghost_length, minutes.map { it.toString() }, minutes.map { getString(R.string.unit_minutes, it) },
+                    { RustBridge.settings.ghostMinutes.toString() }, { update("ghost_minutes", it.toInt()) }, "ghost_minutes")
                 s = section(box, getString(R.string.tab_privacy))
                 switchRow(s, R.string.learn_from_typing, "learn_from_typing")
                 hintText(s, getString(R.string.privacy_sensitive))

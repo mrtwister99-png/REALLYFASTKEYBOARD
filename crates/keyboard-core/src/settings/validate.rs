@@ -182,6 +182,12 @@ impl Settings {
         }
         self.swipe_sensitivity = self.swipe_sensitivity.clamp(0.5, 1.5);
         self.vibration_ms = self.vibration_ms.min(50);
+        // Jen 5, 10 nebo 15: ostatni na nejblizsi (cela cisla shodu vzdalenosti nemaji).
+        self.ghost_minutes = match self.ghost_minutes {
+            0..=7 => 5,
+            8..=12 => 10,
+            _ => 15,
+        };
         if !VOICE_ENGINES.contains(&self.voice_engine.as_str()) {
             self.voice_engine = d.voice_engine.clone();
         }
