@@ -117,6 +117,8 @@
     <string name="preview">Náhled</string>
     <string name="key_height">Výška kláves</string>
     <string name="clip_pin_full">Připnout jde nejvýše 100 položek</string>
+    <string name="clip_pinned_hint">Další připneš špendlíkem v panelu schránky na klávesnici. Připnuté se samy nemažou.</string>
+    <string name="clip_unpinned">Odepnuto</string>
     <string name="clip_pinned_empty">Zatím nemáš žádné připnuté položky schránky</string>
     <string name="voice_learn_title">Nový povel: „%1$s“</string>
     <string name="voice_learn_macro">Použít makro</string>

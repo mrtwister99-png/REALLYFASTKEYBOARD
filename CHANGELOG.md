@@ -2,6 +2,14 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.262 – 2026-12-26
+
+- Kouř mají i záložky obrazovek *Psaní a gesta*, *Nástroje* a *Soukromí a systém*, výběr rozpoznávání řeči a přepínač CZ / EN na hlavní stránce.
+- Otazníky s ukázkami jsou nahoře vedle nadpisu: v *Nástrojích* tři (slovník, makra, hlas), v *Soukromí a systém* jeden (zálohy). Svítí jen ten, který patří k otevřené záložce; zhasnutý na ni přepne.
+- *Schránka* ukazuje připnuté položky a jde je odepnout.
+- *Zálohy* už nemají galerii a sdílení designu, zato mají pole na vyzkoušení psaní.
+- *Kam dál* na hlavní stránce: šipka se po klepnutí vyplní modrou, odletí doprava a pak se otevře obrazovka.
+
 ## 1.261 – 2026-12-26
 
 - Kouř je ve všech výběrech v jedné liště (Barvy, Efekty, Klávesy, Waiting i volby v ostatních nastaveních) a v bloku hlavních záložek: mimo vybraný díl je tmavě červený, ve vybraném modrý. Nahrazuje čtverečky, vodu a padající znaky.

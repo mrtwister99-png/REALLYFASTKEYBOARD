@@ -21,24 +21,34 @@ import android.widget.ScrollView
 abstract class SubScreen : SettingsScreen() {
     protected lateinit var container: LinearLayout
 
-    internal fun setUp(titleRes: Int, hub: Hub? = null) {
+    /** Co ukaze svitici "?" v nadpisu (jen zalozky rozcestniku). */
+    protected var onHelp: (() -> Unit)? = null
+
+    internal fun setUp(titleRes: Int, hub: Hub? = null, tryTyping: Boolean = false) {
         RustBridge.init(this)
         val scroll = ScrollView(this)
-        scroll.fitsSystemWindows = true
         container = LinearLayout(this)
         container.orientation = LinearLayout.VERTICAL
-        container.setPadding(dp(16f), dp(20f), dp(16f), dp(40f))
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        setContentView(scroll)
         if (hub == null) {
+            scroll.fitsSystemWindows = true
+            container.setPadding(dp(16f), dp(20f), dp(16f), dp(40f))
+            setContentView(scroll)
             title(container, getString(titleRes))
             return
         }
-        // Zalozka rozcestniku: stejny nadpis a zalozky jako rozcestnik.
-        title(container, getString(hub.titleRes))
-        container.addView(label(getString(hub.descRes), 13f, dim), rowParams())
+        // Zalozka rozcestniku: stejna hlavicka jako rozcestnik, roluje jen obsah pod ni.
+        container.setPadding(dp(16f), 0, dp(16f), dp(24f))
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.fitsSystemWindows = true
         val current = hub.screens.indexOf(javaClass as Class<*>)
-        container.addView(tabBar(hub.tabs, ArrayList(), current) { if (it != current) openHubTab(hub, it) }, rowParams())
+        val head = hubHead(root, hub.titleRes, hub.descRes, hub.tabs, hub, { if (it != current) openHubTab(hub, it, current) }) { onHelp?.invoke() }
+        head.start(cameFrom())
+        head.show(current)
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        if (tryTyping) testField(root)
+        setContentView(root)
     }
 
     protected fun input(hint: String, multiLine: Boolean = false): EditText = EditText(this).apply {
@@ -141,9 +151,7 @@ class DictionaryActivity : SubScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUp(R.string.sec_dictionary, TOOLS_HUB)
-        // Dole misto pro kulate "?", aby neprekryvalo posledni tlacitko.
-        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
-        addHelpButton(getString(R.string.swipe_help_title)) { showDictionaryHelp() }
+        onHelp = { showDictionaryHelp() }
 
         var box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         switchRow(box, R.string.learn_from_typing, "learn_from_typing")
@@ -422,9 +430,7 @@ class MacrosActivity : SubScreen() {
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
-        // Dole misto pro kulate "?", aby neprekryvalo posledni makro.
-        container.setPadding(container.paddingLeft, container.paddingTop, container.paddingRight, dp(90f))
-        addHelpButton(getString(R.string.macro_help_cd)) { showHelp() }
+        onHelp = { showHelp() }
     }
 
     private fun showHelp() {

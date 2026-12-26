@@ -19,9 +19,12 @@ private const val RING_ORANGE = 0xFFFF9500.toInt()
 private const val PULSE_MS = 5000L
 private const val FRAME_MS = 50L
 
+/** Zhasnuty otaznik: sedocervena, na ktere je vyriznuty znak jeste videt. */
+private const val UNLIT = 0xFF77636A.toInt()
+
 /**
  * Kulaty otaznik: zluta vypln, znak vyriznuty (prosvita pozadi) a obrys, ktery velmi pomalu prechazi z cervene do
- * oranzove. Kresleni nealokuje.
+ * oranzove. Zhasnuty (`lit` = false) je sedy a stoji. Kresleni nealokuje.
  */
 internal class HelpDot(context: Context) : View(context) {
     private val d = resources.displayMetrics.density
@@ -32,6 +35,13 @@ internal class HelpDot(context: Context) : View(context) {
         xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
     }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
+    var lit = true
+        set(value) {
+            field = value
+            fill.color = if (value) HELP_YELLOW else UNLIT
+            invalidate()
+        }
 
     init {
         // Vyriznuty znak potrebuje vlastni vrstvu, jinak by CLEAR smazal i to pod tlacitkem.
@@ -48,10 +58,10 @@ internal class HelpDot(context: Context) : View(context) {
         canvas.drawCircle(cx, cy, r, fill)
         hole.textSize = size * 0.66f
         canvas.drawText("?", cx, cy - (hole.ascent() + hole.descent()) / 2f, hole)
-        val moving = RustBridge.settings.animations
+        val moving = lit && RustBridge.settings.animations
         val phase = if (moving) (SystemClock.uptimeMillis() % PULSE_MS) / PULSE_MS.toFloat() else 0.5f
         ring.strokeWidth = stroke
-        ring.color = Theme.blend(RING_RED, RING_ORANGE, 0.5f - 0.5f * cos(phase * 2f * PI.toFloat()))
+        ring.color = if (lit) Theme.blend(RING_RED, RING_ORANGE, 0.5f - 0.5f * cos(phase * 2f * PI.toFloat())) else AppColors.RAISED
         canvas.drawCircle(cx, cy, r, ring)
         if (moving) postInvalidateDelayed(FRAME_MS)
     }

@@ -626,14 +626,23 @@ object RustBridge {
     }
 
     /** Pripne / odepne polozku; false, kdyz je uz pripnutych 100. */
-    fun clipPin(id: Long, pinned: Boolean): Boolean = call(OP_CLIP_PIN, if (pinned) "1" else "0", null, id) == "1"
+    /** Zavola se po pripnuti, smazani polozky a smazani historie (obrazovka se seznamem pripnutych). */
+    var onClipsChanged: (() -> Unit)? = null
+
+    fun clipPin(id: Long, pinned: Boolean): Boolean {
+        val ok = call(OP_CLIP_PIN, if (pinned) "1" else "0", null, id) == "1"
+        onClipsChanged?.invoke()
+        return ok
+    }
 
     fun clipDelete(id: Long) {
         call(OP_CLIP_DELETE, null, null, id)
+        onClipsChanged?.invoke()
     }
 
     fun clipClear() {
         call(OP_CLIP_CLEAR)
+        onClipsChanged?.invoke()
     }
 
     // ------------------------------------------------------------------ emoji

@@ -20,7 +20,7 @@ class BackupActivity : SubScreen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setUp(R.string.backup_open, PRIVACY_HUB)
+        setUp(R.string.backup_open, PRIVACY_HUB, tryTyping = true)
         val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         buttonRow(box, getString(R.string.backup_export), accent) { askProtection() }.leadingIcon(R.drawable.ic_ulozit_export)
         val load = buttonRow(box, getString(R.string.backup_import), accent) {
@@ -30,14 +30,8 @@ class BackupActivity : SubScreen() {
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
         }
         load.leadingIcon(R.drawable.ic_obnovit_import)
-        container.setPadding(dp(16f), dp(20f), dp(16f), dp(90f))
         // Snimek z minuleho nahrani uz neni k cemu pouzit (vraceni se nabizi jen hned po nahrani).
         if (savedInstanceState == null) snapshotFile().delete()
-
-        // Galerie a sdileni (Vlozit klavesnici / Sdilet klavesnici).
-        val gallery = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
-        buttonRow(gallery, getString(R.string.gallery_open)) { openGallery() }
-        buttonRow(gallery, getString(R.string.share_design), accent) { shareDesign() }
 
         val info = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         for (id in intArrayOf(R.string.backup_how, R.string.backup_privacy)) {
@@ -46,7 +40,7 @@ class BackupActivity : SubScreen() {
             p.setPadding(0, dp(10f), 0, dp(10f))
             info.addView(p, rowParams())
         }
-        addHelpButton(getString(R.string.backup_help)) { showBackupHelp() }
+        onHelp = { showBackupHelp() }
     }
 
     @Suppress("DEPRECATION") // bez AndroidX neni jina cesta k vysledku aktivity

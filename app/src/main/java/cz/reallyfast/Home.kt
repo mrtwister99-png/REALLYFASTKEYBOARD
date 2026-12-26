@@ -280,8 +280,20 @@ private fun SettingsActivity.buildHubs(container: LinearLayout) {
         onRefresh { tabs.setTextColor(accent) }
         column.addView(tabs)
         card.addView(column, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        card.addView(chevron(true, 24f), LinearLayout.LayoutParams(dp(24f), dp(24f)))
-        card.setOnClickListener { startActivity(Intent(this, h.target)) }
+        val arrow = chevron(true, 24f)
+        card.clipChildren = false
+        card.clipToPadding = false
+        card.addView(arrow, LinearLayout.LayoutParams(dp(24f), dp(24f)))
+        // Sipka se zleva doprava vyplni modrou, odleti za okraj displeje a pak se otevre obrazovka.
+        card.setOnClickListener {
+            if (!arrow.isEnabled) return@setOnClickListener
+            val at = IntArray(2)
+            arrow.getLocationInWindow(at)
+            arrow.play(accent, false, (window.decorView.width - at[0] + dp(8f)).toFloat()) {
+                startActivity(Intent(this, h.target))
+                arrow.postDelayed({ arrow.returnHome() }, 500L)
+            }
+        }
         container.addView(card, rowParams().also { it.bottomMargin = dp(10f) })
     }
 }

@@ -322,29 +322,15 @@ class SettingsActivity : SettingsScreen() {
         pulseNews(news)
         langRow.addView(news, LinearLayout.LayoutParams(dp(34f), dp(34f)))
         langRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        for ((code, caption) in listOf(UiLang.CS to "CZ", UiLang.EN to "EN")) {
-            val on = code == curLang
-            val pill = TextView(this)
-            pill.text = caption
-            pill.gravity = Gravity.CENTER
-            pill.typeface = android.graphics.Typeface.DEFAULT_BOLD
-            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            onRefresh {
-                val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-                pill.setTextColor(if (on) onAccent else text)
-                pill.background = if (on) selectedPill(accent, dp(15f).toFloat()) else rounded(field, dp(15f).toFloat())
-            }
-            pill.contentDescription = getString(R.string.ui_language)
-            pill.setOnClickListener {
-                if (!on) {
-                    UiLang.set(this, code)
-                    recreate()
-                }
-            }
-            val plp = LinearLayout.LayoutParams(dp(52f), dp(30f))
-            plp.leftMargin = dp(8f)
-            langRow.addView(pill, plp)
+        val codes = listOf(UiLang.CS, UiLang.EN)
+        val langBar = StateBar(this, listOf("CZ", "EN")) { i ->
+            UiLang.set(this, codes[i])
+            // Kour se stihne prelit, nez se obrazovka postavi znovu.
+            window.decorView.postDelayed({ if (!isDestroyed) recreate() }, if (RustBridge.settings.animations) 550L else 0L)
         }
+        langBar.contentDescription = getString(R.string.ui_language)
+        langBar.select(codes.indexOf(curLang))
+        langRow.addView(langBar, LinearLayout.LayoutParams(dp(120f), dp(34f)))
         val llp = rowParams()
         llp.topMargin = dp(10f)
         box.addView(langRow, llp)

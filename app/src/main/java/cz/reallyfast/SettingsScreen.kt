@@ -112,41 +112,13 @@ abstract class SettingsScreen : BaseScreen() {
         refreshers.add(paint)
     }
 
-    /** Vodorovne posuvna rada zalozek; pilulky se pridaji do `pills`, `current` se hned vybarvi (-1 = zadna). */
-    internal fun tabBar(titles: List<Int>, pills: MutableList<TextView>, current: Int, onPick: (Int) -> Unit): HorizontalScrollView {
-        val bar = LinearLayout(this)
-        bar.setPadding(0, dp(10f), 0, dp(6f))
-        for ((i, res) in titles.withIndex()) {
-            val p = tabPill(getString(res))
-            if (current >= 0) paintTabPill(p, i == current)
-            p.setOnClickListener { onPick(i) }
-            pills.add(p)
-            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f))
-            if (i > 0) lp.leftMargin = dp(8f)
-            bar.addView(p, lp)
-        }
-        val scroller = HorizontalScrollView(this)
-        scroller.isHorizontalScrollBarEnabled = false
-        scroller.addView(bar)
-        // Vybrana zalozka ma byt videt i na uzkem displeji.
-        if (current >= 0) scroller.post { bar.getChildAt(current)?.let { scroller.scrollTo(it.right - scroller.width + dp(8f), 0) } }
-        return scroller
-    }
-
-    /** Pilulka zalozky (vzhled viz `paintTabPill`). */
+    /** Pilulka zalozky. */
     internal fun tabPill(s: CharSequence): TextView {
         val p = label(s, 14f)
         p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         p.gravity = Gravity.CENTER
         p.setPadding(dp(16f), 0, dp(16f), 0)
         return p
-    }
-
-    internal fun paintTabPill(p: TextView, on: Boolean) {
-        val a = accent
-        p.background = if (on) selectedPill(a, dp(21f).toFloat()) else rounded(card, dp(21f).toFloat())
-        p.setTextColor(if (on) (if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()) else text)
-        p.isSelected = on
     }
 
     /** Pred vlozenim cizi klavesnice do profilu. */

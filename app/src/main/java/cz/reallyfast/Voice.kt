@@ -46,7 +46,7 @@ class VoiceActivity : SubScreen() {
 
     private lateinit var list: LinearLayout
     private lateinit var modelSection: LinearLayout
-    private val engineRows = ArrayList<TextView>()
+    private lateinit var engineBar: StateBar
     private var modelStatus: TextView? = null
     private var modelDelete: TextView? = null
     private var modelLoad: TextView? = null
@@ -78,9 +78,7 @@ class VoiceActivity : SubScreen() {
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
-        // Dole misto pro kulate "?", aby neprekryvalo posledni povel.
-        container.setPadding(container.paddingLeft, container.paddingTop, container.paddingRight, dp(90f))
-        addHelpButton(getString(R.string.voice_help_title)) { showVoiceHelp() }
+        onHelp = { showVoiceHelp() }
     }
 
     /** Po zapnuti kteregokoli spousteni se hned overi mikrofon. */
@@ -88,38 +86,29 @@ class VoiceActivity : SubScreen() {
         if ((key == "voice_input" || key == "voice_button") && value == true) ensureMicrophone()
     }
 
-    /** Tri volby, vybrana je zvyraznena; pod kazdou je vysvetleni vcetne toho, kam jde zvuk. */
+    /** Tri volby v liste s kourem; pod ni je vysvetleni vsech vcetne toho, kam jde zvuk (at je videt pred volbou). */
     private fun addEngineChoice(box: LinearLayout) {
+        engineBar = StateBar(this, ENGINE_LABELS.map { getString(it) }) { i ->
+            val j = RustBridge.settings.edit()
+            j.put("voice_engine", ENGINES[i])
+            RustBridge.setSettings(j)
+            paintEngine()
+            if (ENGINES[i] != "off") ensureMicrophone()
+        }
+        val lp = rowParams()
+        lp.height = dp(50f)
+        lp.topMargin = dp(8f)
+        lp.bottomMargin = dp(10f)
+        box.addView(engineBar, lp)
         for (i in ENGINES.indices) {
-            val p = label(getString(ENGINE_LABELS[i]), 15f)
-            p.setPadding(dp(14f), dp(11f), dp(14f), dp(11f))
-            p.setOnClickListener {
-                if (RustBridge.settings.voiceEngine == ENGINES[i]) return@setOnClickListener
-                val j = RustBridge.settings.edit()
-                j.put("voice_engine", ENGINES[i])
-                RustBridge.setSettings(j)
-                paintEngine()
-                if (ENGINES[i] != "off") ensureMicrophone()
-            }
-            engineRows.add(p)
-            val lp = rowParams()
-            lp.topMargin = dp(8f)
-            lp.bottomMargin = dp(4f)
-            box.addView(p, lp)
+            box.addView(label(getString(ENGINE_LABELS[i]), 14f), rowParams())
             hintText(box, getString(ENGINE_HINTS[i]))
         }
     }
 
     private fun paintEngine() {
-        val a = accent
-        val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         val engine = RustBridge.settings.voiceEngine
-        for ((i, p) in engineRows.withIndex()) {
-            val on = ENGINES[i] == engine
-            p.background = if (on) selectedPill(a, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
-            p.setTextColor(if (on) onA else text)
-            p.isSelected = on
-        }
+        engineBar.select(ENGINES.indexOf(engine))
         modelSection.visibility = if (engine == "offline") View.VISIBLE else View.GONE
     }
 

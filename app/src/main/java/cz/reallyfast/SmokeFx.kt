@@ -157,7 +157,7 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
     protected val smoke = SmokeFx()
 
     /** Kazda lista ukazuje jiny kus mraku. */
-    protected val smokeAt = 3.7f * (made++ % 40)
+    internal var smokeAt = 3.7f * (made++ % 40)
     private val seen = android.graphics.Rect()
     private var rolling = false
     private val tick = object : Runnable {

@@ -208,7 +208,7 @@ abstract class BaseScreen : Activity() {
     }
 
     /** Velky nadpis obrazovky se sipkou zpet. Vraci text nadpisu (kvuli animaci). */
-    protected fun title(parent: LinearLayout, s: CharSequence): TextView {
+    internal fun title(parent: LinearLayout, s: CharSequence): TextView {
         val row = LinearLayout(this)
         row.gravity = Gravity.CENTER_VERTICAL
         val arrow = chevron(false, 40f, back = true)
