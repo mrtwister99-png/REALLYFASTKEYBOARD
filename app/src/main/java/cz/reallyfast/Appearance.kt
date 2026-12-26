@@ -680,7 +680,7 @@ class AppearanceActivity : SettingsScreen() {
     private fun buildTabs(): View {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
-        val block = NeonTabs(this, tabCats.size, 3)
+        val block = NeonTabs(this, tabCats.size)
         tabNeon = block
         val blockParams = rowParams()
         blockParams.setMargins(dp(16f), dp(2f), dp(16f), dp(6f))
@@ -703,7 +703,7 @@ class AppearanceActivity : SettingsScreen() {
                 val cat = tabCats[i]
                 if (catDefs[cat].locked) notice(R.string.tab_locked) else {
                     val old = tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat)
-                    if (old != i) UiSounds.slide(i > old)
+                    if (old != i) UiSounds.tap(i > old)
                     expandCat(cat)
                 }
             }

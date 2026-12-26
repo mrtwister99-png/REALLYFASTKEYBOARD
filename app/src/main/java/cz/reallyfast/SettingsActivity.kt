@@ -325,8 +325,8 @@ class SettingsActivity : SettingsScreen() {
         val codes = listOf(UiLang.CS, UiLang.EN)
         val langBar = StateBar(this, listOf("CZ", "EN")) { i ->
             UiLang.set(this, codes[i])
-            // Kour se stihne prelit, nez se obrazovka postavi znovu.
-            window.decorView.postDelayed({ if (!isDestroyed) recreate() }, if (RustBridge.settings.animations) 550L else 0L)
+            // Kour stihne dojet, nez se obrazovka postavi znovu.
+            window.decorView.postDelayed({ if (!isDestroyed) recreate() }, if (RustBridge.settings.animations) SmokeLayout.SWITCH_MS else 0L)
         }
         langBar.contentDescription = getString(R.string.ui_language)
         langBar.select(codes.indexOf(curLang))

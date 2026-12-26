@@ -2,23 +2,31 @@
 
 package cz.reallyfast
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Build
 import android.os.SystemClock
+import android.view.animation.LinearInterpolator
 import android.widget.LinearLayout
+import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Kour vyberu: jeden spolecny mrak pres celou listu (tmave cerveny) a tentyz mrak modre ve vybranem dilu. Pri vyberu
- * se dil zahali, pri odchodu modrou odfoukne vitr smerem k novemu dilu. Sum je predpocitany v dlazdici, takze jeden bod
- * stoji jen tri cteni textury. Na Androidu 12 a starsim jen barevna plocha s oblacky.
+ * Kour vyberu: jeden mrak, ktery vyplnuje vybrany dil modre. Pri prepnuti z nej vyjede, mezi dily je tmave cerveny a v novem
+ * dilu zase zmodra. Sum je predpocitany v dlazdici, takze jeden bod stoji jen tri cteni textury. Na Androidu 12 a starsim
+ * jen barevna plocha s oblacky.
  */
 @TargetApi(Build.VERSION_CODES.TIRAMISU)
 class SmokeFx : ShaderFx(SRC) {
@@ -27,41 +35,54 @@ class SmokeFx : ShaderFx(SRC) {
     }
 
     /**
-     * `x0` = posun mraku (kazda lista ma jiny kus), `v` = hustota (0..1), `blow` = kam prave odfukuje (-1 vlevo, 1 vpravo,
-     * 0 = nemizi), `time` = cas v sekundach, `shine` = jak bile jsou hrebeny.
+     * Nakresli mrak do plochy `field` (zaobleni `radius`). `cloud` = kde mrak prave je, `a` a `b` = stary a novy dil (v nich je
+     * modry), `go` = jak moc je na ceste (0 stoji, 1 uprostred), `v` = hustota, `x0` = kazda lista ma jiny kus mraku.
      */
-    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, density: Float, x0: Float, v: Float, blow: Float, time: Float, color: Int, shine: Float) {
-        if (w <= 0f || h <= 0f || v <= 0f) return
+    fun draw(canvas: Canvas, field: RectF, radius: Float, cloud: RectF, a: RectF, b: RectF, go: Float, density: Float, x0: Float, v: Float, time: Float) {
+        if (field.width() <= 0f || field.height() <= 0f || v <= 0f) return
         val unit = UNIT_DP * density
         if (!modern) {
-            clipKey(canvas, left, top, w, h, radius)
-            ink(Theme.blend(0xFF000000.toInt(), color, 0.5f), v)
-            canvas.drawRect(left, top, left + w, top + h, paint)
-            val count = (w / unit * 1.4f).toInt() + 2
-            for (i in 0 until count) {
-                val x = left + w * (i + 0.5f) / count + blow * (1f - v) * w + sin(time * 0.7f + i * 1.9f) * 5f * density
-                val y = top + h * (0.5f + 0.3f * cos(time * 0.6f + i * 2.4f))
-                ink(Theme.blend(0xFF000000.toInt(), color, 0.55f + 0.2f * (i % 3)), 0.4f * v)
-                canvas.drawCircle(x, y, unit * (0.4f + 0.12f * (i % 2)), paint)
-            }
-            canvas.restore()
+            if (go > 0f) puffs(canvas, field, radius, cloud, unit, time, RED, v * go)
+            if (a != b) puffs(canvas, a, radius, cloud, unit, time, AppColors.ACCENT, v)
+            puffs(canvas, b, radius, cloud, unit, time, AppColors.ACCENT, v)
             return
         }
-        shader.setFloatUniform("size", w, h)
-        shader.setFloatUniform("rad", fitRadius(radius, w, h))
-        shader.setFloatUniform("origin", x0 + left / unit, top / unit)
+        val l = field.left
+        val t = field.top
+        shader.setFloatUniform("size", field.width(), field.height())
+        shader.setFloatUniform("rad", fitRadius(radius, field.width(), field.height()))
+        shader.setFloatUniform("cloud", cloud.centerX() - l, cloud.centerY() - t, cloud.width() / 2f, cloud.height() / 2f)
+        shader.setFloatUniform("pa", a.centerX() - l, a.centerY() - t, a.width() / 2f, a.height() / 2f)
+        shader.setFloatUniform("pb", b.centerX() - l, b.centerY() - t, b.width() / 2f, b.height() / 2f)
+        shader.setFloatUniform("go", go)
+        shader.setFloatUniform("x0", x0)
         shader.setFloatUniform("unit", unit)
         shader.setFloatUniform("v", v)
         shader.setFloatUniform("t", time)
-        shader.setFloatUniform("blow", blow)
-        shader.setFloatUniform("shine", shine)
-        shader.setRgb("c", color)
-        area(canvas, left, top, 0f, 0f, w, h)
+        shader.setRgb("blue", AppColors.ACCENT)
+        shader.setRgb("red", RED)
+        area(canvas, l, t, 0f, 0f, field.width(), field.height())
+    }
+
+    /** Nahrada pro starsi Android: plocha mraku s oblacky, oriznuta na dany dil. */
+    private fun puffs(canvas: Canvas, part: RectF, radius: Float, cloud: RectF, unit: Float, time: Float, color: Int, v: Float) {
+        clipKey(canvas, part.left, part.top, part.width(), part.height(), radius)
+        val r = cloud.height() / 2f
+        ink(Theme.blend(0xFF000000.toInt(), color, 0.5f), v)
+        canvas.drawRoundRect(cloud, r, r, paint)
+        val count = (cloud.width() / unit * 1.4f).toInt() + 2
+        for (i in 0 until count) {
+            val x = cloud.left + cloud.width() * (i + 0.5f) / count + sin(time * 0.7f + i * 1.9f) * unit * 0.1f
+            val y = cloud.top + cloud.height() * (0.5f + 0.3f * cos(time * 0.6f + i * 2.4f))
+            ink(Theme.blend(0xFF000000.toInt(), color, 0.55f + 0.2f * (i % 3)), 0.4f * v)
+            canvas.drawCircle(x, y, unit * (0.4f + 0.12f * (i % 2)), paint)
+        }
+        canvas.restore()
     }
 
     companion object {
-        /** Tmave cerveny kour mimo vybrany dil. */
-        const val RED = 0xFF78101A.toInt()
+        /** Barva koure na ceste mezi dily. */
+        private const val RED = 0xFF8E1420.toInt()
 
         /** Velikost oblaku nezavisi na velikosti listy. */
         private const val UNIT_DP = 44f
@@ -101,31 +122,40 @@ class SmokeFx : ShaderFx(SRC) {
             uniform shader tex;
             uniform float2 size;
             uniform float rad;
-            uniform float2 origin;
+            uniform float4 cloud;
+            uniform float4 pa;
+            uniform float4 pb;
+            uniform float go;
+            uniform float x0;
             uniform float unit;
             uniform float v;
             uniform float t;
-            uniform float blow;
-            uniform float shine;
-            uniform float3 c;
+            uniform float3 blue;
+            uniform float3 red;
 
             // Jeden dil mraku ma 32 bodu dlazdice; natoceni schova jeji mrizku.
             float2 tap(float2 p) {
                 return float2(tex.eval(float2(0.8 * p.x - 0.6 * p.y, 0.6 * p.x + 0.8 * p.y) * 32.0).rg);
             }
 
-            half4 main(float2 fc) {
-                float2 hs = size * 0.5;
-                float2 q = abs(fc - hs) - hs + rad;
-                float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
-                float inside = 1.0 - smoothstep(-1.0, 0.5, d);
+            // Vzdalenost od zaobleneho obdelniku: xy stred, zw polovina rozmeru.
+            float away(float2 p, float4 b, float r) {
+                float2 q = abs(p - b.xy) - b.zw + r;
+                return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+            }
 
-                float open = 1.0 - v;
-                float gust = abs(blow);
-                float2 p = fc / unit;
-                // Odfouknuti: kour ujizdi do strany a protahuje se.
-                p.x = p.x * (1.0 - 0.45 * gust * open) - blow * open * 2.6;
-                p = (p + origin) * 1.5;
+            float within(float2 p, float4 b) {
+                return 1.0 - smoothstep(-1.0, 0.5, away(p, b, min(b.z, b.w)));
+            }
+
+            half4 main(float2 fc) {
+                float inside = 1.0 - smoothstep(-1.0, 0.5, away(fc, float4(size * 0.5, size * 0.5), rad));
+                float part = max(within(fc, pa), within(fc, pb));
+
+                // Kour jede s mrakem a na ceste se protahuje.
+                float2 p = (fc - cloud.xy) / unit;
+                p.x *= 1.0 - 0.35 * go;
+                p = (p + float2(x0, 0.0)) * 1.5;
 
                 // Kour se prevaluje: zkresleni druhym mrakem, vse pomalu stoupa.
                 float2 rise = float2(t * 0.09, t * 0.3);
@@ -133,28 +163,33 @@ class SmokeFx : ShaderFx(SRC) {
                 float n = tap(p + 1.9 * warp + rise).x;
                 float n2 = tap(p * 1.6 + 2.4 * warp.yx - rise * 0.6 + 11.0).y;
 
-                // Houstnuti: ridka mista se zaplni posledni.
-                float cut = 1.0 - 1.3 * v;
-                float al = smoothstep(cut, cut + 0.42, n);
-                // Pri odfouknuti mizi dil od navetrne strany.
-                float along = blow < 0.0 ? 1.0 - fc.x / size.x : fc.x / size.x;
-                al *= mix(1.0, smoothstep(open * 1.5 - 0.5, open * 1.5, along), gust);
+                // Stojici mrak vyplni cely dil, na ceste ma rozplyle okraje a ridka mista mizi prvni.
+                float soft = go * unit * 0.75 + 0.01;
+                float full = v * (1.0 - smoothstep(-soft * 0.6, soft, away(fc, cloud, min(cloud.z, cloud.w))));
+                float cut = 1.0 - 1.3 * full;
+                float al = smoothstep(cut, cut + 0.42, n) * min(full * 6.0, 1.0);
+                al *= mix(min(go * 4.0, 1.0), 1.0, part);
 
+                float3 c = mix(red, blue, part);
+                float shine = mix(0.08, 0.35, part);
                 float light = smoothstep(0.2, 0.8, n * 0.62 + n2 * 0.38);
                 float3 col = mix(c * 0.24, mix(c, float3(1.0), 0.34 * shine) * 0.86, light);
                 // Svetlejsi hreben oblaku.
                 col = mix(col, float3(1.0), smoothstep(0.62, 0.85, n) * shine);
-                al = clamp(al, 0.0, 1.0) * inside * min(v * 8.0, 1.0);
+                al = clamp(al, 0.0, 1.0) * inside;
                 return half4(half3(clamp(col, 0.0, 1.0) * al), half(al));
             }
         """
     }
 }
 
-/** Zaklad vyberu s kourem: dokud je na obrazovce videt, kour se prevaluje (asi 30 snimku za sekundu). */
+/**
+ * Zaklad vyberu s kourem: drzi vybrany dil a cestu mraku mezi dily. Dokud je na obrazovce videt, kour se prevaluje (asi
+ * 30 snimku za sekundu). Potomek jen rekne, kde ktery dil lezi (`place`).
+ */
 abstract class SmokeLayout(context: Context) : LinearLayout(context) {
     protected val d = resources.displayMetrics.density
-    protected val smoke = SmokeFx()
+    private val smoke = SmokeFx()
 
     /** Kazda lista ukazuje jiny kus mraku. */
     internal var smokeAt = 3.7f * (made++ % 40)
@@ -169,13 +204,110 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
         }
     }
 
+    /** Vybrany dil (-1 = zadny) a dil, ze ktereho mrak vyjel. */
+    protected var chosen = -1
+        private set
+    protected var origin = -1
+        private set
+
+    /** Prubeh prepnuti 0..1 (1 = mrak stoji ve vybranem dilu). */
+    protected var run = 1f
+        private set
+    private var thick = 0f
+    private var thickFrom = 0f
+    private val start = RectF()
+    private val cloud = RectF()
+    private val partA = RectF()
+    private val partB = RectF()
+    private val field = RectF()
+    private val plate = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = AppColors.FIELD }
+
+    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = SWITCH_MS
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+            run = it.animatedFraction
+            thick = thickFrom + ((if (chosen < 0) 0f else 1f) - thickFrom) * run
+            onRun()
+            invalidate()
+        }
+    }
+
     init {
         setWillNotDraw(false)
         UiSounds.prepare(context)
     }
 
+    /** Kde lezi dil `i` (v souradnicich teto listy). */
+    protected abstract fun place(i: Int, out: RectF)
+
+    /** Prubeh prepnuti se zmenil. */
+    protected open fun onRun() {}
+
+    /** Posle mrak do dilu `i`; bez animace tam hned stoji. */
+    protected fun send(i: Int, animate: Boolean) {
+        if (i == chosen) return
+        val moving = animate && width > 0 && RustBridge.settings.animations
+        if (moving) {
+            // Preruseny prejezd pokracuje odtud, kde mrak prave je; modry zustane dil, ke kteremu ma bliz.
+            locate()
+            if (run >= 1f || nearer(partB, partA)) origin = chosen
+            start.set(cloud)
+        }
+        animator.cancel()
+        chosen = i
+        if (moving && origin == i) origin = -1
+        if (moving) {
+            thickFrom = thick
+            run = 0f
+            animator.start()
+        } else {
+            origin = -1
+            run = 1f
+            thick = if (i < 0) 0f else 1f
+            onRun()
+            invalidate()
+        }
+    }
+
+    private fun nearer(a: RectF, b: RectF) =
+        abs(a.centerX() - cloud.centerX()) + abs(a.centerY() - cloud.centerY()) <= abs(b.centerX() - cloud.centerX()) + abs(b.centerY() - cloud.centerY())
+
+    /** Spocita dily a misto mraku pro soucasny prubeh. */
+    private fun locate() {
+        if (chosen >= 0) place(chosen, partB)
+        if (origin >= 0) place(origin, partA) else partA.set(partB)
+        if (chosen < 0) partB.set(partA)
+        if (run >= 1f || start.isEmpty || thickFrom <= 0f) {
+            cloud.set(partB)
+            return
+        }
+        val x = run * run * (3f - 2f * run)
+        cloud.set(
+            start.left + (partB.left - start.left) * x, start.top + (partB.top - start.top) * x,
+            start.right + (partB.right - start.right) * x, start.bottom + (partB.bottom - start.bottom) * x,
+        )
+    }
+
+    /** Podklad listy a mrak; stojici mrak se pocita jen ve svem dilu, na ceste v cele liste. */
+    protected fun drawSmoke(canvas: Canvas, radius: Float) {
+        field.set(0f, 0f, width.toFloat(), height.toFloat())
+        canvas.drawRoundRect(field, radius, radius, plate)
+        locate()
+        val go = if (run >= 1f || thickFrom <= 0f || chosen < 0) 0f else sin(run * PI.toFloat())
+        if (go <= 0f) smoke.draw(canvas, partB, partB.height() / 2f, cloud, partB, partB, 0f, d, smokeAt, thick, smokeTime())
+        else smoke.draw(canvas, field, radius, cloud, partA, partB, go, d, smokeAt, thick, smokeTime())
+    }
+
+    /** Jak velkou cast dilu `r` mrak prave zakryva (0..1); plati po `drawSmoke`. */
+    protected fun cover(r: RectF): Float {
+        val x = (min(r.right, cloud.right) - max(r.left, cloud.left)) / r.width()
+        val y = (min(r.bottom, cloud.bottom) - max(r.top, cloud.top)) / r.height()
+        return x.coerceIn(0f, 1f) * y.coerceIn(0f, 1f) * thick
+    }
+
     /** Cas koure v sekundach; bez animaci stoji. */
-    protected fun smokeTime() = if (RustBridge.settings.animations) (SystemClock.uptimeMillis() % 3_600_000L) / 1000f else 12f
+    private fun smokeTime() = if (RustBridge.settings.animations) (SystemClock.uptimeMillis() % 3_600_000L) / 1000f else 12f
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
@@ -185,6 +317,7 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         roll(false)
+        if (animator.isRunning) animator.end()
     }
 
     private fun roll(on: Boolean) {
@@ -194,8 +327,10 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
         if (on) postOnAnimation(tick)
     }
 
-    private companion object {
-        const val TICK_MS = 33L
-        var made = 0
+    companion object {
+        /** Jak dlouho mrak jede z dilu do dilu. */
+        const val SWITCH_MS = 900L
+        private const val TICK_MS = 33L
+        private var made = 0
     }
 }

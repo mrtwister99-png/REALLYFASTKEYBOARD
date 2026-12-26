@@ -7,11 +7,11 @@ import android.os.SystemClock
 import kotlin.random.Random
 
 /**
- * Zvuky ovladacich prvku aplikace: cvachtani zele na posuvnicich zapnuti / vypnuti prepinace a zafouknuti pri prepnuti vyberu. Vlastni vzorky
+ * Zvuky ovladacich prvku aplikace: cvachtani zele na posuvnicich zapnuti / vypnuti prepinace a tuknuti pri prepnuti vyberu. Vlastni vzorky
  * (res/raw/ui_*.wav), hraji jako systemovy zvuk, takze v tichem rezimu mlci. Nacitaji se s prvnim ovladacim prvkem.
  */
 internal object UiSounds {
-    private val raw = intArrayOf(R.raw.ui_jelly1, R.raw.ui_jelly2, R.raw.ui_jelly3, R.raw.ui_jelly_end, R.raw.ui_on, R.raw.ui_off, R.raw.ui_slide)
+    private val raw = intArrayOf(R.raw.ui_jelly1, R.raw.ui_jelly2, R.raw.ui_jelly3, R.raw.ui_jelly_end, R.raw.ui_on, R.raw.ui_off, R.raw.ui_tap)
     private val ids = IntArray(raw.size)
     private var pool: SoundPool? = null
     private var lastAt = 0L
@@ -50,8 +50,8 @@ internal object UiSounds {
 
     fun toggle(on: Boolean) = play(if (on) 4 else 5, 0.7f, 1f)
 
-    /** Prepnuti vyberu: kratke zafouknuti, doprava o neco vyssi nez doleva. */
-    fun slide(forward: Boolean) = play(6, 0.6f, (if (forward) 1.08f else 0.9f) + Random.nextFloat() * 0.05f)
+    /** Prepnuti vyberu: kratke tuknuti, doprava o neco vyssi nez doleva. */
+    fun tap(forward: Boolean) = play(6, 0.7f, (if (forward) 1.05f else 0.95f) + Random.nextFloat() * 0.03f)
 
     private fun play(i: Int, volume: Float, rate: Float) {
         pool?.play(ids[i], volume, volume, 1, 0, rate)

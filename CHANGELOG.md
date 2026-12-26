@@ -2,6 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.263 – 2026-12-26
+
+- Kouř je jen ve vybrané volbě. Při přepnutí z ní vyjede, cestou je tmavě červený a v nové volbě zase zmodrá.
+- Přepnutí výběru zní jako krátké ťuknutí místo zafouknutí.
+
 ## 1.262 – 2026-12-26
 
 - Kouř mají i záložky obrazovek *Psaní a gesta*, *Nástroje* a *Soukromí a systém*, výběr rozpoznávání řeči a přepínač CZ / EN na hlavní stránce.
