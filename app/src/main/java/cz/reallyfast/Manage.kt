@@ -49,6 +49,7 @@ abstract class SubScreen : SettingsScreen() {
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         if (tryTyping) testField(root)
         setContentView(root)
+        if (hub === TOOLS_HUB && cameFrom() >= 0) slideIn(container)
     }
 
     protected fun input(hint: String, multiLine: Boolean = false): EditText = EditText(this).apply {

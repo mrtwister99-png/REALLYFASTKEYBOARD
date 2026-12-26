@@ -8,10 +8,15 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.view.animation.DecelerateInterpolator
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
+import kotlin.math.min
+import kotlin.random.Random
 
 /** Zalozka, na ktere se ma obrazovka otevrit. */
 internal const val EXTRA_TAB = "tab"
@@ -66,6 +71,7 @@ abstract class HubScreen : SettingsScreen() {
         }
         if (savedInstanceState == null) head.start(cameFrom())
         showTab(first)
+        if (h === TOOLS_HUB && savedInstanceState == null && cameFrom() >= 0) slideIn(content)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -92,16 +98,24 @@ internal class HubHead(private val bar: StateBar, private val dots: List<Pair<In
     fun start(from: Int) {
         if (from < 0) return
         bar.select(from)
+        light(from)
         pending = true
     }
 
     fun show(tab: Int, hasHelp: Boolean = true) {
-        if (pending) bar.post { bar.select(tab) } else bar.select(tab)
+        if (pending) bar.post { switch(tab) } else switch(tab)
         pending = false
-        for ((own, dot) in dots) {
-            // Jediny otaznik spolecny vsem zalozkam (-1) se bez ukazky schova, ostatni jen zhasnou.
-            if (own < 0) (dot.parent as View).visibility = if (hasHelp) View.VISIBLE else View.INVISIBLE else dot.lit = own == tab
-        }
+        // Jediny otaznik spolecny vsem zalozkam (-1) se bez ukazky schova, ostatni jen zhasnou.
+        for ((own, dot) in dots) if (own < 0) (dot.parent as View).visibility = if (hasHelp) View.VISIBLE else View.INVISIBLE
+    }
+
+    private fun switch(tab: Int) {
+        bar.select(tab)
+        light(tab)
+    }
+
+    private fun light(tab: Int) {
+        for ((own, dot) in dots) if (own >= 0) dot.lit = own == tab
     }
 }
 
@@ -148,6 +162,51 @@ internal fun SettingsScreen.testField(root: LinearLayout) {
     val lp = rowParams()
     lp.setMargins(dp(12f), dp(6f), dp(12f), dp(10f))
     root.addView(test, lp)
+}
+
+/**
+ * Karty obsahu prijedou po sobe ze stran; strana se losuje, ale nikdy tri za sebou stejna. Nadpis jede se svou kartou.
+ * Spusti se az pred prvnim snimkem, kdy je obsah sestaveny cely.
+ */
+internal fun SettingsScreen.slideIn(column: LinearLayout) {
+    if (!RustBridge.settings.animations) return
+    column.clipToPadding = false
+    column.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+        private var side = 0
+        private var same = 0
+        private var order = 0
+        private var titled = false
+
+        override fun onPreDraw(): Boolean {
+            column.viewTreeObserver.removeOnPreDrawListener(this)
+            walk(column)
+            return true
+        }
+
+        private fun walk(box: LinearLayout) {
+            for (i in 0 until box.childCount) {
+                val v = box.getChildAt(i)
+                if (v.visibility != View.VISIBLE) continue
+                // Obal bez pozadi jen drzi dalsi karty, kazda z nich jede sama.
+                if (v is LinearLayout && v.orientation == LinearLayout.VERTICAL && v.background == null) walk(v) else slide(v)
+            }
+        }
+
+        private fun slide(v: View) {
+            if (!titled) draw()
+            titled = v is TextView
+            v.translationX = side * resources.displayMetrics.widthPixels.toFloat()
+            v.animate().translationX(0f).setStartDelay(min(order - 1, 8) * 70L).setDuration(520L).setInterpolator(DecelerateInterpolator(2f)).start()
+        }
+
+        private fun draw() {
+            var next = if (Random.nextBoolean()) 1 else -1
+            if (next == side && same >= 2) next = -next
+            same = if (next == side) same + 1 else 1
+            side = next
+            order++
+        }
+    })
 }
 
 /** Zalozka, ze ktere se na obrazovku prislo (-1 = odjinud). */

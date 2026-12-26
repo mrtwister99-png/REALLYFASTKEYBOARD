@@ -185,9 +185,10 @@ class SmokeFx : ShaderFx(SRC) {
 
 /**
  * Zaklad vyberu s kourem: drzi vybrany dil a cestu mraku mezi dily. Dokud je na obrazovce videt, kour se prevaluje (asi
- * 30 snimku za sekundu). Potomek jen rekne, kde ktery dil lezi (`place`).
+ * 30 snimku za sekundu). Kolem vybraneho dilu sviti neonova trubice: pri prepnuti stara zhasne a nova se s kratkym bliknutim
+ * rozsviti. Potomek jen rekne, kde ktery dil lezi (`place`).
  */
-abstract class SmokeLayout(context: Context) : LinearLayout(context) {
+abstract class SmokeLayout(context: Context, count: Int) : LinearLayout(context) {
     protected val d = resources.displayMetrics.density
     private val smoke = SmokeFx()
 
@@ -222,6 +223,14 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
     private val field = RectF()
     private val plate = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = AppColors.FIELD }
 
+    /** Jak moc trubice kolem dilu sviti (0 zhasnuta .. 1 plne) a odkud bezici prepnuti vyslo. */
+    private val level = FloatArray(count)
+    private val levelFrom = FloatArray(count)
+    private val neon = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val neonAt = RectF()
+    private val glow = AppColors.ACCENT and 0x00FFFFFF
+    private val hot = Theme.blend(AppColors.ACCENT, 0xFFFFFFFF.toInt(), 0.65f) and 0x00FFFFFF
+
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = SWITCH_MS
         interpolator = LinearInterpolator()
@@ -241,8 +250,10 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
     /** Kde lezi dil `i` (v souradnicich teto listy). */
     protected abstract fun place(i: Int, out: RectF)
 
-    /** Prubeh prepnuti se zmenil. */
-    protected open fun onRun() {}
+    /** Prubeh prepnuti se zmenil: stara trubice zhasina hned, nova se rozsviti, az do ni kour vjizdi. */
+    private fun onRun() {
+        for (i in level.indices) level[i] = if (i == chosen) max(neonOff(levelFrom[i], run), neonOn(run)) else neonOff(levelFrom[i], run)
+    }
 
     /** Posle mrak do dilu `i`; bez animace tam hned stoji. */
     protected fun send(i: Int, animate: Boolean) {
@@ -255,6 +266,7 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
             start.set(cloud)
         }
         animator.cancel()
+        level.copyInto(levelFrom)
         chosen = i
         if (moving && origin == i) origin = -1
         if (moving) {
@@ -299,11 +311,23 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
         else smoke.draw(canvas, field, radius, cloud, partA, partB, go, d, smokeAt, thick, smokeTime())
     }
 
-    /** Jak velkou cast dilu `r` mrak prave zakryva (0..1); plati po `drawSmoke`. */
-    protected fun cover(r: RectF): Float {
-        val x = (min(r.right, cloud.right) - max(r.left, cloud.left)) / r.width()
-        val y = (min(r.bottom, cloud.bottom) - max(r.top, cloud.top)) / r.height()
-        return x.coerceIn(0f, 1f) * y.coerceIn(0f, 1f) * thick
+    /** Neonove trubice kolem dilu; zar tvori `rings` soustrednych obrysu, ktere se k trubici scitaji (kazdy sili `ring`). */
+    protected fun drawNeon(canvas: Canvas, rings: Int, ring: Float) {
+        for (i in level.indices) {
+            val v = level[i]
+            if (v <= 0f) continue
+            place(i, neonAt)
+            for (k in rings downTo 1) tube(canvas, 2f + k * 1.7f, glow, ring * v)
+            tube(canvas, 2.4f, glow, v)
+            tube(canvas, 1.1f, hot, v)
+        }
+    }
+
+    private fun tube(canvas: Canvas, wide: Float, rgb: Int, a: Float) {
+        neon.strokeWidth = wide * d
+        neon.color = rgb or ((255f * a).toInt().coerceIn(0, 255) shl 24)
+        val r = neonAt.height() / 2f
+        canvas.drawRoundRect(neonAt, r, r, neon)
     }
 
     /** Cas koure v sekundach; bez animaci stoji. */
@@ -331,6 +355,23 @@ abstract class SmokeLayout(context: Context) : LinearLayout(context) {
         /** Jak dlouho mrak jede z dilu do dilu. */
         const val SWITCH_MS = 900L
         private const val TICK_MS = 33L
+        private const val STRIKE_AT = 0.45f
         private var made = 0
+
+        /** Zhasinani svetla, ktere svitilo na `from`, v prubehu prepnuti `run`. */
+        internal fun neonOff(from: Float, run: Float) = from * (1f - run / 0.3f).coerceAtLeast(0f)
+
+        /** Rozsviceni v prubehu prepnuti: dve kratka bliknuti a pak plynuly nabeh. */
+        internal fun neonOn(run: Float): Float {
+            val x = (run - STRIKE_AT) / (1f - STRIKE_AT)
+            return when {
+                x <= 0f -> 0f
+                x < 0.14f -> 0.75f * x / 0.14f
+                x < 0.24f -> 0.18f
+                x < 0.38f -> 0.9f
+                x < 0.46f -> 0.35f
+                else -> 0.35f + 0.65f * ((x - 0.46f) / 0.4f).coerceAtMost(1f)
+            }
+        }
     }
 }

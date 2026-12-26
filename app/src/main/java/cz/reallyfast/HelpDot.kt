@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -8,9 +9,12 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.Typeface
 import android.os.SystemClock
 import android.view.View
+import android.view.animation.LinearInterpolator
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 private const val RING_RED = 0xFFFF3B30.toInt()
 private const val RING_ORANGE = 0xFFFF9500.toInt()
@@ -24,7 +28,7 @@ private const val UNLIT = 0xFF77636A.toInt()
 
 /**
  * Kulaty otaznik: zluta vypln, znak vyriznuty (prosvita pozadi) a obrys, ktery velmi pomalu prechazi z cervene do
- * oranzove. Zhasnuty (`lit` = false) je sedy a stoji. Kresleni nealokuje.
+ * oranzove. Zhasnuty (`lit` = false) je sedy a stoji; na obrazovce se rozsveci bliknutim a povyskocenim spolu se zalozkou. Kresleni nealokuje.
  */
 internal class HelpDot(context: Context) : View(context) {
     private val d = resources.displayMetrics.density
@@ -38,10 +42,35 @@ internal class HelpDot(context: Context) : View(context) {
 
     var lit = true
         set(value) {
+            if (field == value) return
             field = value
-            fill.color = if (value) HELP_YELLOW else UNLIT
-            invalidate()
+            animator.cancel()
+            powerFrom = power
+            if (isShown && RustBridge.settings.animations) animator.start() else glow(1f)
         }
+
+    /** Jak moc prave sviti (0 zhasnuty .. 1 plne) a odkud bezici zmena vysla. */
+    private var power = 1f
+    private var powerFrom = 1f
+    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = SmokeLayout.SWITCH_MS
+        interpolator = LinearInterpolator()
+        addUpdateListener { glow(it.animatedFraction) }
+    }
+
+    private fun glow(run: Float) {
+        power = if (lit) max(SmokeLayout.neonOff(powerFrom, run), SmokeLayout.neonOn(run)) else SmokeLayout.neonOff(powerFrom, run)
+        val pop = if (lit) 1f + 0.2f * sin(((run - 0.45f) / 0.55f).coerceIn(0f, 1f) * PI.toFloat()) else 1f
+        scaleX = pop
+        scaleY = pop
+        fill.color = Theme.blend(UNLIT, HELP_YELLOW, power)
+        invalidate()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        if (animator.isRunning) animator.end()
+    }
 
     init {
         // Vyriznuty znak potrebuje vlastni vrstvu, jinak by CLEAR smazal i to pod tlacitkem.
@@ -61,7 +90,7 @@ internal class HelpDot(context: Context) : View(context) {
         val moving = lit && RustBridge.settings.animations
         val phase = if (moving) (SystemClock.uptimeMillis() % PULSE_MS) / PULSE_MS.toFloat() else 0.5f
         ring.strokeWidth = stroke
-        ring.color = if (lit) Theme.blend(RING_RED, RING_ORANGE, 0.5f - 0.5f * cos(phase * 2f * PI.toFloat())) else AppColors.RAISED
+        ring.color = Theme.blend(AppColors.RAISED, Theme.blend(RING_RED, RING_ORANGE, 0.5f - 0.5f * cos(phase * 2f * PI.toFloat())), power)
         canvas.drawCircle(cx, cy, r, ring)
         if (moving) postInvalidateDelayed(FRAME_MS)
     }

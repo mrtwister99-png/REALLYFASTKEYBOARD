@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.264 – 2026-12-26
+
+- V *Nástrojích* karty po přepnutí záložky přijedou ze stran, zleva nebo zprava podle losu.
+- Otazník otevřené záložky se rozsvítí bliknutím a při odchodu zhasne.
+- Vybraná volba má ve všech lištách neonový obrys, který při přepnutí blikne jako hlavní záložky *Vzhledu*.
+
 ## 1.263 – 2026-12-26
 
 - Kouř je jen ve vybrané volbě. Při přepnutí z ní vyjede, cestou je tmavě červený a v nové volbě zase zmodrá.
