@@ -141,6 +141,9 @@
     <string name="share_choice_info">Kód obsahuje vzhled, rozložení a písmo, barvy, animace a swipe. Makra, povely a slovník se neposílají.</string>
     <string name="share_choice_send">Odeslat kamarádovi</string>
     <string name="share_choice_copy">Jen zkopírovat kód</string>
+    <string name="share_choice_save">Uložit snímek do telefonu</string>
+    <string name="share_snapshot_saved">Snímek je v obrázcích ve složce Tomovnice.</string>
+    <string name="share_snapshot_failed">Snímek se nepodařilo uložit.</string>
     <string name="share_import_info">Vlož kód od kamaráda. Potom vybereš, do kterého profilu se uloží, a hned se nastaví.</string>
     <string name="share_choice_qr">QR kód</string>
     <string name="share_qr_info">Kamarád ho může namířit fotoaparátem; stačí ale poslat odkaz. S aplikací se design otevře k potvrzení, bez ní web pošle do Google Play.</string>

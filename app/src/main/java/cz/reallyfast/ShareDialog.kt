@@ -59,7 +59,7 @@ internal fun AppearanceActivity.shareDesign() {
     dialog.show()
 }
 
-/** Volba, jak klavesnici sdilet: odeslat kamaradovi (zprava s obrazkem), nebo jen zkopirovat kod. */
+/** Volba, jak klavesnici sdilet: odeslat kamaradovi (zprava s obrazkem), jen zkopirovat kod, ulozit snimek, nebo QR. */
 private fun AppearanceActivity.shareChoiceDialog() {
     val (dialog, root) = shareDialogShell(getString(R.string.share_menu_share))
     val hint = label(getString(R.string.share_choice_info), 14f, dim)
@@ -73,6 +73,10 @@ private fun AppearanceActivity.shareChoiceDialog() {
     root.addView(buttonView(getString(R.string.share_choice_copy), accent) {
         dialog.dismiss()
         sendDesign(true)
+    }, lp())
+    root.addView(buttonView(getString(R.string.share_choice_save), accent) {
+        dialog.dismiss()
+        saveSnapshot()
     }, lp())
     root.addView(buttonView(getString(R.string.share_choice_qr), accent) {
         dialog.dismiss()

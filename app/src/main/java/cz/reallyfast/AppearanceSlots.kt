@@ -1,13 +1,18 @@
 package cz.reallyfast
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.View
 import android.view.ViewGroup
 import cz.reallyfast.AppearanceActivity.Companion.AUTOSAVE_MS
@@ -248,6 +253,21 @@ internal fun AppearanceActivity.sendDesign(copyOnly: Boolean) {
 
 /** Vykresli nahled klavesnice s aktualnim vzhledem do PNG v cache a vrati jeho content:// adresu; null = nepovedlo se. */
 internal fun AppearanceActivity.renderShareImage(): android.net.Uri? = try {
+    renderKeyboardBitmap(true)?.let { cacheImage(it, "tomovnice-design.png") }
+} catch (_: Throwable) {
+    null
+}
+
+/** Ulozi obrazek do cache pro sdileni, uvolni ho a vrati jeho content:// adresu. */
+private fun AppearanceActivity.cacheImage(bmp: Bitmap, name: String): android.net.Uri {
+    val f = java.io.File(ShareProvider.dir(this), name)
+    java.io.FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    bmp.recycle()
+    return ShareProvider.uriFor(f.name)
+}
+
+/** Nahled klavesnice s aktualnim vzhledem jako obrazek, s popiskem pod klavesnici nebo bez nej; null = nepovedlo se. */
+internal fun AppearanceActivity.renderKeyboardBitmap(caption: Boolean): Bitmap? = try {
     val s = RustBridge.settings
     val theme = Theme.from(s)
     val kw = resources.displayMetrics.widthPixels
@@ -262,24 +282,91 @@ internal fun AppearanceActivity.renderShareImage(): android.net.Uri? = try {
     kv.layout(0, 0, kw, kh)
     kv.reloadLayout()
     val margin = dp(16f)
-    val captionH = dp(44f)
-    val bmp = android.graphics.Bitmap.createBitmap(kw + 2 * margin, kh + 2 * margin + captionH, android.graphics.Bitmap.Config.ARGB_8888)
+    val captionH = if (caption) dp(44f) else 0
+    val bmp = Bitmap.createBitmap(kw + 2 * margin, kh + 2 * margin + captionH, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bmp)
     canvas.drawColor(theme.background)
     canvas.save()
     canvas.translate(margin.toFloat(), margin.toFloat())
     kv.draw(canvas)
     canvas.restore()
-    val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    p.color = theme.text
-    p.typeface = Typeface.DEFAULT_BOLD
-    p.textSize = dp(18f).toFloat()
-    p.textAlign = Paint.Align.CENTER
-    canvas.drawText(getString(R.string.share_caption), bmp.width / 2f, (kh + 2 * margin + captionH * 0.62f), p)
-    val f = java.io.File(ShareProvider.dir(this), "tomovnice-design.png")
-    java.io.FileOutputStream(f).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-    bmp.recycle()
-    ShareProvider.uriFor(f.name)
+    if (caption) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.color = theme.text
+        p.typeface = Typeface.DEFAULT_BOLD
+        p.textSize = dp(18f).toFloat()
+        p.textAlign = Paint.Align.CENTER
+        canvas.drawText(getString(R.string.share_caption), bmp.width / 2f, (kh + 2 * margin + captionH * 0.62f), p)
+    }
+    bmp
 } catch (_: Throwable) {
     null
+}
+
+/** Limit obrazku v galerii vzhledu (2 MB). */
+private const val SNAPSHOT_MAX_BYTES = 2_000_000
+private const val SNAPSHOT_WIDTH = 1080
+
+/** PNG pod limitem galerie: vyjde-li vetsi, zmensi se na sirku 1080 px (a kdyby ani to nestacilo, dal po petine). */
+private fun snapshotPng(src: Bitmap): ByteArray {
+    var bmp = src
+    var width = SNAPSHOT_WIDTH
+    while (true) {
+        val out = java.io.ByteArrayOutputStream()
+        check(bmp.compress(Bitmap.CompressFormat.PNG, 100, out))
+        if (bmp !== src) bmp.recycle()
+        if (out.size() < SNAPSHOT_MAX_BYTES || width < 200) return out.toByteArray()
+        if (width >= src.width) width = src.width * 4 / 5
+        bmp = Bitmap.createScaledBitmap(src, width, maxOf(1, src.height * width / src.width), true)
+        width = width * 4 / 5
+    }
+}
+
+/**
+ * Snimek klavesnice (bez popisku) do obrazku v telefonu, slozka Pictures/Tomovnice. Od API 29 pres MediaStore bez opravneni;
+ * na starsich se misto toho nabidne systemove sdileni samotneho obrazku.
+ */
+internal fun AppearanceActivity.saveSnapshot() {
+    try {
+        val bmp = renderKeyboardBitmap(false) ?: throw IllegalStateException()
+        val png = snapshotPng(bmp)
+        bmp.recycle()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            shareSnapshot(png)
+            return
+        }
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
+        val name = "tomovnice-$stamp.png"
+        val values = ContentValues()
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+        values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Tomovnice")
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1)
+        val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException()
+        try {
+            (contentResolver.openOutputStream(uri) ?: throw IllegalStateException()).use { it.write(png) }
+            val done = ContentValues()
+            done.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            check(contentResolver.update(uri, done, null, null) > 0)
+        } catch (e: Throwable) {
+            contentResolver.delete(uri, null, null)
+            throw e
+        }
+        notice(R.string.share_snapshot_saved, long = true)
+    } catch (_: Throwable) {
+        notice(R.string.share_snapshot_failed, long = true)
+    }
+}
+
+/** Starsi Android (pod API 29): obrazek se jen nabidne k odeslani pres ShareProvider. */
+private fun AppearanceActivity.shareSnapshot(png: ByteArray) {
+    val f = java.io.File(ShareProvider.dir(this), "tomovnice-snimek.png")
+    f.writeBytes(png)
+    val uri = ShareProvider.uriFor(f.name)
+    val send = Intent(Intent.ACTION_SEND)
+    send.type = "image/png"
+    send.putExtra(Intent.EXTRA_STREAM, uri)
+    send.clipData = android.content.ClipData.newRawUri("", uri)
+    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    startActivity(Intent.createChooser(send, getString(R.string.share_choice_save)))
 }

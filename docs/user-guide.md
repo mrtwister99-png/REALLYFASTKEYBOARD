@@ -213,7 +213,7 @@ jsou fialové. Dalším dvojklepem ho vypneš dřív.
 Tlačítko **Sdílet** (vpravo nahoře ve Vzhledu a rozložení, na záložce *Styly* a na hlavní obrazovce) otevře okno se dvěma volbami:
 
 - **Vložit klávesnici (import):** vložíš kód od kamaráda (pole se předvyplní kódem ze schránky, je-li tam platný). Pak vybereš profil 1–5, kam se design uloží; obsazený profil se před přepsáním potvrdí. Vybraný profil se hned nastaví.
-- **Sdílet klávesnici:** **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód** nebo **QR kód** (malá ukázka, odeslání odkazu nebo obrázku QR).
+- **Sdílet klávesnici:** **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód**, **Uložit snímek do telefonu** (obrázek klávesnice bez popisku do složky *Pictures/Tomovnice*, na Androidu 9 a starším se místo uložení nabídne k odeslání) nebo **QR kód** (malá ukázka, odeslání odkazu nebo obrázku QR).
 
 Kód začíná `NICE1-`; starší kódy `TOMO1-` a `FAZT1-` aplikace dál přijme. Obsahuje vzhled, rozložení a písmo, barvy, animace a swipe; makra, povely a slovník se neposílají.
 
