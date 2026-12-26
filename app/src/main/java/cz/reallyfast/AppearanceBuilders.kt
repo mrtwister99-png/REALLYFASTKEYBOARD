@@ -93,7 +93,7 @@ internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
 /** Barvy podle stavu: nahore se vybere stav, pod nim jsou jen barvy, ktere jsou v nem videt. */
 internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
     hintText(box, getString(R.string.colors_intro))
-    statePages(box, ::showColorState) { state, page ->
+    statePages(box, ::showColorState, bar = true) { state, page ->
         when (state) {
             0 -> buildRestColors(page)
             1 -> buildTapColors(page)
@@ -105,9 +105,9 @@ internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
 
 /**
  * Ctyri stavy (zaklad, po klepnuti, na stope, uspesne slovo) jako tlacitka vedle sebe a pod nimi obsah
- * vybraneho stavu (`build` sklada vsechny ctyri hned, prepina se jen viditelnost).
+ * vybraneho stavu (`build` sklada vsechny ctyri hned, prepina se jen viditelnost). `bar` = misto tlacitek jedna lista `StateBar`.
  */
-private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, inCard: Boolean = false, build: (Int, LinearLayout) -> Unit) {
+private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, inCard: Boolean = false, bar: Boolean = false, build: (Int, LinearLayout) -> Unit) {
     val names = intArrayOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
     val row = LinearLayout(this)
     // Dvouradkovy popisek nesmi tlacitko posunout niz nez ostatni.
@@ -115,7 +115,9 @@ private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Un
     val pills = ArrayList<TextView>()
     val pages = ArrayList<LinearLayout>()
     var chosen = 0
+    var stateBar: StateBar? = null
     fun paint() {
+        stateBar?.colors(card, accent, text, if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt())
         for ((i, p) in pills.withIndex()) {
             paintTabPill(p, i == chosen)
             // Na karte by nevybrane tlacitko splynulo s jejim pozadim.
@@ -123,7 +125,14 @@ private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Un
         }
         for ((i, page) in pages.withIndex()) page.visibility = if (i == chosen) View.VISIBLE else View.GONE
     }
-    for ((i, res) in names.withIndex()) {
+    if (bar) {
+        stateBar = StateBar(this, names.map { getString(it) }) { i ->
+            chosen = i
+            paint()
+            onPick(i)
+        }
+        box.addView(stateBar, rowParams().also { it.height = dp(50f) })
+    } else for ((i, res) in names.withIndex()) {
         val p = tabPill(getString(res))
         p.textSize = 12f
         p.maxLines = 2
@@ -138,7 +147,7 @@ private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Un
         if (i > 0) lp.leftMargin = dp(6f)
         row.addView(p, lp)
     }
-    box.addView(row, rowParams())
+    if (!bar) box.addView(row, rowParams())
     for (i in names.indices) {
         val page = LinearLayout(this)
         page.orientation = LinearLayout.VERTICAL

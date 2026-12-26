@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.255 – 2026-12-26
+
+- V záložce *Barvy* je výběr stavu jedna zaoblená lišta: vybraný díl vyplňují čtverečky jako u efektu Pixelious, při přepnutí ve starém slezou dolů a v novém vyrostou odspodu.
+
 ## 1.254 – 2026-12-26
 
 - Záložka *Waiting* má tři karty (*Obrys znaků a čísel*, *Barva nápovědy*, *Přechod*), každá s vlastním výběrem stavu (Základ, Po klepnutí, Na stopě, Úspěšné slovo), a náhled zvolený stav předvádí.
