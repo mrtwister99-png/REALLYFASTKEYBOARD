@@ -34,12 +34,10 @@ class BackupActivity : SubScreen() {
         // Snimek z minuleho nahrani uz neni k cemu pouzit (vraceni se nabizi jen hned po nahrani).
         if (savedInstanceState == null) snapshotFile().delete()
 
-        // Kod od kamarada se vklada ve Vzhledu a rozlozeni (Sdilet -> Vlozit klavesnici); tady zustava jen galerie.
+        // Galerie a sdileni (Vlozit klavesnici / Sdilet klavesnici).
         val gallery = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         buttonRow(gallery, getString(R.string.gallery_open)) { openGallery() }
-        buttonRow(gallery, getString(R.string.share_design), accent) {
-            startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_ACTION, AppearanceActivity.ACTION_SHARE))
-        }
+        buttonRow(gallery, getString(R.string.share_design), accent) { shareDesign() }
 
         val info = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18f) }
         for (id in intArrayOf(R.string.backup_how, R.string.backup_privacy)) {

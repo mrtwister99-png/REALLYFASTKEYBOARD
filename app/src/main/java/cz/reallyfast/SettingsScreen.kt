@@ -149,6 +149,14 @@ abstract class SettingsScreen : BaseScreen() {
         p.isSelected = on
     }
 
+    /** Pred vlozenim cizi klavesnice do profilu. */
+    internal open fun beforeDesignStore() {}
+
+    /** Po vlozeni cizi klavesnice do profilu: obrazovka si obnovi, co ukazuje. */
+    internal open fun afterDesignStore() {
+        recreate()
+    }
+
     /** Zavolano pri kazde zmene nastaveni, pred obnovenim radku. */
     protected open fun onSettingsChanged() {}
 

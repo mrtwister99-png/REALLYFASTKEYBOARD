@@ -44,16 +44,6 @@ internal fun AppearanceActivity.trackChange() {
 /** Ulozit svici, kdyz se vzhled lisi od vybraneho stylu (bez vybraneho stylu po jakekoli zmene). */
 internal fun AppearanceActivity.saveEnabled() = if (chosenSlot in 0 until STYLE_SLOTS) (!slotMatches(chosenSlot) || changedSinceSave) else changedSinceSave
 
-/** Duhove konfety z tlacitka `from` do vsech stran (pridaji se na celou obrazovku a po skonceni zmizi). */
-internal fun AppearanceActivity.confetti(from: View) {
-    val decor = window.decorView as? ViewGroup ?: return
-    val loc = IntArray(2)
-    from.getLocationInWindow(loc)
-    val v = ConfettiView(this, loc[0] + from.width / 2f, loc[1] + from.height / 2f)
-    decor.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-    v.start { decor.post { decor.removeView(v) } }
-}
-
 internal fun AppearanceActivity.updateActions() {
     val a = accent
     val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
@@ -90,14 +80,16 @@ internal fun AppearanceActivity.updateActions() {
     saveBtn.background = rounded(if (canSave) a else field, dp(21f).toFloat()).apply { setStroke(dp(1.5f), ringCol) }
 }
 
-internal fun AppearanceActivity.rememberSlot(i: Int) {
-    getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_CHOSEN_SLOT, i).apply()
-}
-
 /** Po navratu na obrazovku: mezitim mohl byt vybran jiny profil, prevezme se (nic se do nej neuklada). */
 internal fun AppearanceActivity.adoptChosenSlot() {
     val i = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).getInt(KEY_CHOSEN_SLOT, -1)
-    if (i !in 0 until STYLE_SLOTS || i == chosenSlot) return
+    if (i !in 0 until STYLE_SLOTS) return
+    if (i == chosenSlot) {
+        // Do stejneho profilu mohl mezitim zapsat uvod (nahodny styl, vlozeny kod).
+        paintSlots()
+        updateActions()
+        return
+    }
     ui.removeCallbacks(autosaveRun)
     chosenSlot = i
     changedSinceSave = false
@@ -115,18 +107,10 @@ internal fun AppearanceActivity.paintSlots() {
     }
 }
 
-/**
- * Klepnuti na slot: rovnou prepne a nacte styl. Ma-li soucasny styl neulozene zmeny, zepta se, zda
- * ho opravdu zmenit bez ulozeni (Ano = prepnout, Ne = zustat).
- */
+/** Klepnuti na slot: rovnou prepne a nacte styl (s neulozenymi zmenami se nejdriv zepta). */
 internal fun AppearanceActivity.pickSlot(i: Int) {
     flushAutosave()
-    val unsaved = if (chosenSlot in 0 until STYLE_SLOTS) !slotMatches(chosenSlot) else (0 until STYLE_SLOTS).none { slotMatches(it) }
-    if (unsaved) {
-        confirmDialog(getString(R.string.style_switch_unsaved), getString(R.string.yes), getString(R.string.no), false) { switchTo(i) }
-    } else {
-        switchTo(i)
-    }
+    askProfileSwitch(chosenSlot) { switchTo(i) }
 }
 
 internal fun AppearanceActivity.switchTo(i: Int) {
@@ -136,11 +120,6 @@ internal fun AppearanceActivity.switchTo(i: Int) {
     if (!slotMatches(i)) loadSlot(i)
     changedSinceSave = false
     updateActions()
-}
-
-internal fun AppearanceActivity.loadSlot(i: Int) {
-    RustBridge.loadStyle(i)
-    notice(getString(R.string.style_loaded, i + 1))
 }
 
 /** Obnova vybraneho profilu: po potvrzeni nacte vychozi vzhled; ulozi se az pozdeji. */
@@ -213,7 +192,7 @@ internal fun AppearanceActivity.saveSlot(): Boolean {
  * Sdileni designu: kod se zkopiruje do schranky a otevre se systemova nabidka sdileni. Do zpravy jde text s kodem a obrazek
  * nahledu klavesnice (kdyz se povedl vykreslit); kamarad kod zada v Zaloze a obnove.
  */
-internal fun AppearanceActivity.sendDesign(copyOnly: Boolean) {
+internal fun SettingsScreen.sendDesign(copyOnly: Boolean) {
     val code = ShareCode.encode(RustBridge.shareExport())
     if (code.isEmpty()) {
         notice(R.string.share_failed)
@@ -252,14 +231,14 @@ internal fun AppearanceActivity.sendDesign(copyOnly: Boolean) {
 }
 
 /** Vykresli nahled klavesnice s aktualnim vzhledem do PNG v cache a vrati jeho content:// adresu; null = nepovedlo se. */
-internal fun AppearanceActivity.renderShareImage(): android.net.Uri? = try {
+internal fun SettingsScreen.renderShareImage(): android.net.Uri? = try {
     renderKeyboardBitmap(true)?.let { cacheImage(it, "tomovnice-design.png") }
 } catch (_: Throwable) {
     null
 }
 
 /** Ulozi obrazek do cache pro sdileni, uvolni ho a vrati jeho content:// adresu. */
-private fun AppearanceActivity.cacheImage(bmp: Bitmap, name: String): android.net.Uri {
+private fun SettingsScreen.cacheImage(bmp: Bitmap, name: String): android.net.Uri {
     val f = java.io.File(ShareProvider.dir(this), name)
     java.io.FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     bmp.recycle()
@@ -267,7 +246,7 @@ private fun AppearanceActivity.cacheImage(bmp: Bitmap, name: String): android.ne
 }
 
 /** Nahled klavesnice s aktualnim vzhledem jako obrazek, s popiskem pod klavesnici nebo bez nej; null = nepovedlo se. */
-internal fun AppearanceActivity.renderKeyboardBitmap(caption: Boolean): Bitmap? = try {
+internal fun SettingsScreen.renderKeyboardBitmap(caption: Boolean): Bitmap? = try {
     val s = RustBridge.settings
     val theme = Theme.from(s)
     val kw = resources.displayMetrics.widthPixels
@@ -322,44 +301,85 @@ private fun snapshotPng(src: Bitmap): ByteArray {
     }
 }
 
-/**
- * Snimek klavesnice (bez popisku) do obrazku v telefonu, slozka Pictures/Tomovnice. Od API 29 pres MediaStore bez opravneni;
- * na starsich se misto toho nabidne systemove sdileni samotneho obrazku.
- */
-internal fun AppearanceActivity.saveSnapshot() {
+/** Snimek klavesnice bez popisku jako PNG pro galerii; vyjimka = nepovedlo se. */
+private fun SettingsScreen.snapshotBytes(): ByteArray {
+    val bmp = renderKeyboardBitmap(false) ?: throw IllegalStateException()
+    val png = snapshotPng(bmp)
+    bmp.recycle()
+    return png
+}
+
+/** Zapise PNG do Pictures/Tomovnice pres MediaStore (bez opravneni, od API 29); vyjimka = nepovedlo se. */
+private fun SettingsScreen.storeInPictures(png: ByteArray) {
+    val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
+    val name = "tomovnice-$stamp.png"
+    val values = ContentValues()
+    values.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+    values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+    values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Tomovnice")
+    values.put(MediaStore.MediaColumns.IS_PENDING, 1)
+    val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException()
     try {
-        val bmp = renderKeyboardBitmap(false) ?: throw IllegalStateException()
-        val png = snapshotPng(bmp)
-        bmp.recycle()
+        (contentResolver.openOutputStream(uri) ?: throw IllegalStateException()).use { it.write(png) }
+        val done = ContentValues()
+        done.put(MediaStore.MediaColumns.IS_PENDING, 0)
+        check(contentResolver.update(uri, done, null, null) > 0)
+    } catch (e: Throwable) {
+        contentResolver.delete(uri, null, null)
+        throw e
+    }
+}
+
+/**
+ * Snimek klavesnice do obrazku v telefonu; na starsich nez API 29 se misto toho nabidne systemove sdileni
+ * samotneho obrazku.
+ */
+internal fun SettingsScreen.saveSnapshot() {
+    try {
+        val png = snapshotBytes()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             shareSnapshot(png)
             return
         }
-        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
-        val name = "tomovnice-$stamp.png"
-        val values = ContentValues()
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-        values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Tomovnice")
-        values.put(MediaStore.MediaColumns.IS_PENDING, 1)
-        val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException()
-        try {
-            (contentResolver.openOutputStream(uri) ?: throw IllegalStateException()).use { it.write(png) }
-            val done = ContentValues()
-            done.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            check(contentResolver.update(uri, done, null, null) > 0)
-        } catch (e: Throwable) {
-            contentResolver.delete(uri, null, null)
-            throw e
-        }
+        storeInPictures(png)
         notice(R.string.share_snapshot_saved, long = true)
     } catch (_: Throwable) {
         notice(R.string.share_snapshot_failed, long = true)
     }
 }
 
+/**
+ * Pridani do galerie: snimek do telefonu (jen od API 29) a v prohlizeci stranka pro pridani s kodem za #.
+ * Nic se neodesila, formular vyplni a potvrdi clovek.
+ */
+internal fun SettingsScreen.addToGallery() {
+    val code = ShareCode.encode(RustBridge.shareExport())
+    if (code.isEmpty()) {
+        notice(R.string.share_failed)
+        return
+    }
+    val saved = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && try {
+        storeInPictures(snapshotBytes())
+        true
+    } catch (_: Throwable) {
+        false
+    }
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ShareCode.addLink(code))))
+    } catch (_: Throwable) {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.share_design), code))
+        notice(getString(R.string.gallery_add_no_browser, ShareCode.GALLERY_URL), long = true)
+        return
+    }
+    var message = getString(R.string.gallery_add_opened)
+    if (saved) message += " " + getString(R.string.gallery_add_snapshot)
+    if (KeyFonts.isUser(RustBridge.settings.keyFont)) message += " " + getString(R.string.gallery_add_own_font)
+    notice(message, long = true)
+}
+
 /** Starsi Android (pod API 29): obrazek se jen nabidne k odeslani pres ShareProvider. */
-private fun AppearanceActivity.shareSnapshot(png: ByteArray) {
+private fun SettingsScreen.shareSnapshot(png: ByteArray) {
     val f = java.io.File(ShareProvider.dir(this), "tomovnice-snimek.png")
     f.writeBytes(png)
     val uri = ShareProvider.uriFor(f.name)

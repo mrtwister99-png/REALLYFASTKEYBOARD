@@ -21,6 +21,27 @@ class ShareCodeTest {
     }
 
     @Test
+    fun addLinkKeepsCodeAfterHash() {
+        val code = ShareCode.encode("""{"key_radius_dp":9}""")
+        assertEquals("${ShareCode.GALLERY_URL}/pridat#$code", ShareCode.addLink(code))
+    }
+
+    @Test
+    fun codeFromAddress() {
+        val code = ShareCode.encode("""{"key_radius_dp":9}""")
+        // Fragment (odkaz z webu) ma prednost, jinak posledni dil cesty (tlacitko Pouzit).
+        assertEquals(code, ShareCode.fromAddress(ShareCode.link(code)))
+        assertEquals(code, ShareCode.fromAddress("tomovnice://k/$code"))
+        assertEquals(code, ShareCode.fromAddress("tomovnice://k/$code/"))
+        assertEquals(code, ShareCode.fromAddress("tomovnice://k/#$code"))
+        assertNull(ShareCode.fromAddress("tomovnice://k"))
+        assertNull(ShareCode.fromAddress("tomovnice://k/"))
+        assertNull(ShareCode.fromAddress("${ShareCode.GALLERY_URL}/k"))
+        // Nesmysl se vrati, ale neprojde dekodovanim (ukaze se hlaska o spatnem kodu).
+        assertNull(ShareCode.decode(ShareCode.fromAddress("tomovnice://k/nesmysl")!!))
+    }
+
+    @Test
     fun garbageGivesNull() {
         assertNull(ShareCode.decode(""))
         assertNull(ShareCode.decode("nic tu neni"))

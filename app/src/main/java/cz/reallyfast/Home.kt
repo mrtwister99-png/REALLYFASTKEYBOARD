@@ -65,12 +65,6 @@ private fun SettingsActivity.open(target: Class<*>, tab: Int, part: Int) {
     startActivity(Intent(this, target).putExtra(EXTRA_TAB, tab).putExtra(AppearanceActivity.EXTRA_PART, part))
 }
 
-private fun SettingsActivity.openLook(key: String, value: Any) {
-    val i = Intent(this, AppearanceActivity::class.java)
-    if (value is Int) i.putExtra(key, value) else i.putExtra(key, value.toString())
-    startActivity(i)
-}
-
 internal fun SettingsActivity.buildHome(container: LinearLayout) {
     buildProfiles(container)
     buildSearch(container)
@@ -90,35 +84,81 @@ private fun SettingsActivity.heading(parent: LinearLayout, res: Int) {
     parent.addView(t, lp)
 }
 
-/** Profily 1-5 jako male klavesnice a pod nimi Nahodny styl a Sdilet. */
+/** Profil vybrany na uvodu (stejny si prevezme obrazovka Vzhled). */
+private fun SettingsActivity.chosenProfile(): Int {
+    val i = getSharedPreferences(AppearanceActivity.UI_PREFS, Context.MODE_PRIVATE).getInt(AppearanceActivity.KEY_CHOSEN_SLOT, 0)
+    return if (i in 0 until AppearanceActivity.STYLE_SLOTS) i else 0
+}
+
+/** Profily 1-5 jako male klavesnice a pod nimi Nahodny styl a Sdilet. Vse se deje tady, bez dalsi obrazovky. */
 private fun SettingsActivity.buildProfiles(container: LinearLayout) {
     val row = LinearLayout(this)
     container.addView(row, rowParams().also { it.topMargin = dp(16f) })
-    paintProfiles = {
-        row.removeAllViews()
-        val prefs = getSharedPreferences(AppearanceActivity.UI_PREFS, Context.MODE_PRIVATE)
-        val chosen = prefs.getInt(AppearanceActivity.KEY_CHOSEN_SLOT, 0)
-        for (i in 0 until AppearanceActivity.STYLE_SLOTS) {
-            val tile = StyleSlotView(this, (i + 1).toString())
+    val tiles = ArrayList<StyleSlotView>()
+    for (i in 0 until AppearanceActivity.STYLE_SLOTS) {
+        val tile = StyleSlotView(this, (i + 1).toString())
+        tile.faint = dim
+        tile.dimOthers = true
+        tile.contentDescription = getString(R.string.style_slot_n, i + 1)
+        tile.setOnClickListener {
+            val chosen = chosenProfile()
+            if (i == chosen && slotMatches(i)) return@setOnClickListener
+            askProfileSwitch(chosen) {
+                rememberSlot(i)
+                if (!slotMatches(i)) loadSlot(i)
+                paintProfiles?.invoke()
+            }
+        }
+        tiles.add(tile)
+        val lp = LinearLayout.LayoutParams(0, dp(67f), 1f)
+        if (i > 0) lp.leftMargin = dp(6f)
+        row.addView(tile, lp)
+    }
+    val paint = {
+        val chosen = chosenProfile()
+        for ((i, tile) in tiles.withIndex()) {
             tile.look = slotJson(i)?.let { Settings(it) }
             tile.ring = accent
-            tile.faint = dim
             tile.chosen = i == chosen
-            tile.dimOthers = true
-            tile.contentDescription = getString(R.string.style_slot_n, i + 1)
-            tile.setOnClickListener { openLook(AppearanceActivity.EXTRA_SLOT, i) }
-            val lp = LinearLayout.LayoutParams(0, dp(67f), 1f)
-            if (i > 0) lp.leftMargin = dp(6f)
-            row.addView(tile, lp)
         }
     }
-    paintProfiles?.invoke()
+    paintProfiles = paint
+    onRefresh(paint)
     val actions = LinearLayout(this)
-    val random = buttonView(getString(R.string.style_random), text) { openLook(AppearanceActivity.EXTRA_ACTION, AppearanceActivity.ACTION_RANDOM) }
-    val share = buttonView(getString(R.string.share_design), text) { openLook(AppearanceActivity.EXTRA_ACTION, AppearanceActivity.ACTION_SHARE) }
-    actions.addView(random, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    actions.addView(share, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).also { it.leftMargin = dp(8f) })
+    val share = buttonView(getString(R.string.share_design), text) { shareDesign() }
+    actions.addView(randomButton(), LinearLayout.LayoutParams(0, dp(46f), 1f))
+    actions.addView(share, LinearLayout.LayoutParams(0, dp(46f), 1f).also { it.leftMargin = dp(8f) })
     container.addView(actions, rowParams().also { it.topMargin = dp(8f) })
+}
+
+/** Nahodny styl: stejne se vybarvujici vypln jako u kulateho tlacitka ve Vzhledu, ve tvaru tlacitka. */
+private fun SettingsActivity.randomButton(): View {
+    val radius = dp(12f).toFloat()
+    val button = FrameLayout(this)
+    button.background = rounded(field, radius)
+    button.addView(RandomRingView(this, radius), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    val caption = label(getString(R.string.style_random), 15f)
+    caption.gravity = Gravity.CENTER
+    caption.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+    // Tmavy stin drzi svetly text citelny na kazde barve vyplne.
+    caption.setShadowLayer(dp(3f).toFloat(), 0f, dp(1f).toFloat(), 0xFF000000.toInt())
+    caption.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    button.addView(caption, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    button.contentDescription = getString(R.string.style_random)
+    button.foreground = android.graphics.drawable.RippleDrawable(
+        android.content.res.ColorStateList.valueOf(0x33FFFFFF), null, rounded(0xFFFFFFFF.toInt(), radius),
+    )
+    button.setOnClickListener {
+        val slot = chosenProfile()
+        confirmDialog(getString(R.string.style_random_confirm_slot, slot + 1), getString(R.string.style_random_do), getString(R.string.cancel), false, accent) {
+            rememberSlot(slot)
+            randomStyle()
+            RustBridge.saveStyle(slot)
+            shakeIcon(button)
+            button.postDelayed({ confetti(button) }, 150L)
+        }
+    }
+    return button
 }
 
 /** Hledani nastaveni: vysledek otevre rozcestnik rovnou na spravne zalozce. */
@@ -235,7 +275,10 @@ private fun SettingsActivity.buildHubs(container: LinearLayout) {
         title.typeface = android.graphics.Typeface.DEFAULT_BOLD
         column.addView(title)
         column.addView(label(getString(h.desc), 13f, dim))
-        column.addView(label(h.tabs.joinToString("  \u00b7  ") { getString(it) }, 11.5f, accent).also { it.setPadding(0, dp(6f), 0, 0) })
+        val tabs = label(h.tabs.joinToString("  \u00b7  ") { getString(it) }, 11.5f, accent)
+        tabs.setPadding(0, dp(6f), 0, 0)
+        onRefresh { tabs.setTextColor(accent) }
+        column.addView(tabs)
         card.addView(column, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         card.addView(chevron(true, 24f), LinearLayout.LayoutParams(dp(24f), dp(24f)))
         card.setOnClickListener { startActivity(Intent(this, h.target)) }

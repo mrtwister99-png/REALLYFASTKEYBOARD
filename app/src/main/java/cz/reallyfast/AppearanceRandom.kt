@@ -2,7 +2,7 @@ package cz.reallyfast
 
 import android.view.View
 
-// Nahodny styl (kulate tlacitko s plnicim se obrysem).
+// Nahodny styl (tlacitko ve Vzhledu i na uvodu).
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
 /** Uplne nahodny styl: barvy, tvary klaves a efekty se vylosuji; citelnost textu se hlida jen minimalne. */
@@ -11,7 +11,7 @@ import android.view.View
  * (jedna az vsechny) skupin uprav navic: vsechny barvy (i z Waiting), druhe barvy s nahodnym smerem prechodu, cisla, obrysy, barvy po klepnuti a po tahu.
  * Co nevyjde, se vrati na vychozi (prazdne / top), aby po predchozim stylu nic nezustalo.
  */
-internal fun AppearanceActivity.randomStyle() {
+internal fun SettingsScreen.randomStyle() {
     val r = java.util.Random()
     fun hex(): String = hex(r.nextInt(0x1000000))
     fun hsv(v0: Float, v1: Float): String {

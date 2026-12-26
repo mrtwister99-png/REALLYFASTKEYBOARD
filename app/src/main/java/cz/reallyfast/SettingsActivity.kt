@@ -58,6 +58,7 @@ class SettingsActivity : SettingsScreen() {
     /** Tlacitko, jehoz obrys prave blika (krok nastaveni, ktery zbyva), a jeho animace. */
     private var blinkTarget: View? = null
     private var blinkAnim: ObjectAnimator? = null
+    private var blinkColor = 0
     private var enableMark: StepMark? = null
     private var selectMark: StepMark? = null
     private var markReady = false
@@ -65,6 +66,11 @@ class SettingsActivity : SettingsScreen() {
     private var splash: View? = null
     private var scrollView: ScrollView? = null
     internal var paintProfiles: (() -> Unit)? = null
+
+    /** Vlozena klavesnice: na uvodu staci prekreslit dlazdice, zbytek obnovi zmena nastaveni. */
+    override fun afterDesignStore() {
+        paintProfiles?.invoke()
+    }
     private var newsDot: View? = null
     /** Uvitani: okno se strankami a ztmaveni s otaznikem novinek. */
     private var introDialog: android.app.AlertDialog? = null
@@ -104,10 +110,10 @@ class SettingsActivity : SettingsScreen() {
         if (savedInstanceState == null) openSharedLink(intent)
     }
 
-    /** Odkaz na sdileny design (https://.../k#KOD): predá kod obrazovce Vzhled, ta se zepta na potvrzeni. */
+    /** Odkaz na sdileny design (https://.../k#KOD nebo tomovnice://k/KOD): preda kod obrazovce Vzhled, ta se zepta na potvrzeni. */
     private fun openSharedLink(i: Intent?) {
         if (i?.action != Intent.ACTION_VIEW) return
-        val code = i.data?.fragment ?: return
+        val code = ShareCode.fromAddress(i.data?.toString() ?: return) ?: return
         if (ShareCode.decode(code) == null) {
             notice(R.string.share_incoming_bad)
             return
@@ -320,7 +326,6 @@ class SettingsActivity : SettingsScreen() {
         // Prepinac jazyka aplikace CZ / EN (vychozi cesky), hned nahore.
         val langRow = LinearLayout(this)
         langRow.gravity = Gravity.END or Gravity.CENTER_VERTICAL
-        val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         val curLang = UiLang.get(this)
         // Zlute "?" vlevo: co je noveho.
         val news = HelpDot(this)
@@ -337,8 +342,11 @@ class SettingsActivity : SettingsScreen() {
             pill.gravity = Gravity.CENTER
             pill.typeface = android.graphics.Typeface.DEFAULT_BOLD
             pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            pill.setTextColor(if (on) onAccent else text)
-            pill.background = if (on) selectedPill(accent, dp(15f).toFloat()) else rounded(field, dp(15f).toFloat())
+            onRefresh {
+                val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
+                pill.setTextColor(if (on) onAccent else text)
+                pill.background = if (on) selectedPill(accent, dp(15f).toFloat()) else rounded(field, dp(15f).toFloat())
+            }
             pill.contentDescription = getString(R.string.ui_language)
             pill.setOnClickListener {
                 if (!on) {
@@ -395,6 +403,7 @@ class SettingsActivity : SettingsScreen() {
         // Kazdy krok ma vlevo znacku: obrys je videt vzdy, po splneni kroku pribude zelena vyplnena a znacka se zvetsi.
         fun stepButton(label: String, mark: (StepMark) -> Unit, onClick: () -> Unit): TextView {
             val b = buttonView(label, accent, onClick)
+            onRefresh { b.setTextColor(accent) }
             val holder = FrameLayout(this)
             holder.clipChildren = false
             holder.addView(b, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -454,6 +463,8 @@ class SettingsActivity : SettingsScreen() {
         buildHome(container)
 
         updateStatus()
+        // Blikajici obrys ma barvu akcentu: po zmene profilu se nakresli znovu.
+        onRefresh { if (blinkTarget != null && blinkColor != accent) blinkOutline(blinkTarget) }
     }
 
     /** Radek Galerie s obihajicim cervenomodrym obrysem (stejny pohyb jako u nahodneho stylu). */
@@ -557,8 +568,9 @@ class SettingsActivity : SettingsScreen() {
 
     /** Obrys `target` blika (plynule pulzuje); null = nic neblika. Pri vypnutych animacich obrys jen sviti. */
     private fun blinkOutline(target: View?) {
-        if (blinkTarget === target && (target == null || blinkAnim != null || !RustBridge.settings.animations)) return
+        if (blinkTarget === target && (target == null || (blinkColor == accent && (blinkAnim != null || !RustBridge.settings.animations)))) return
         stopBlink()
+        blinkColor = accent
         blinkTarget = target
         if (target == null) return
         val outline = android.graphics.drawable.GradientDrawable().apply {

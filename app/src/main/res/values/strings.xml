@@ -139,6 +139,11 @@
     <string name="share_menu_import">Vložit klávesnici (import)</string>
     <string name="share_menu_share">Sdílet klávesnici</string>
     <string name="share_choice_info">Kód obsahuje vzhled, rozložení a písmo, barvy, animace a swipe. Makra, povely a slovník se neposílají.</string>
+    <string name="share_choice_gallery">Přidat do galerie</string>
+    <string name="gallery_add_opened">Kód se v galerii vyplní sám.</string>
+    <string name="gallery_add_snapshot">Snímek najdeš v obrázcích ve složce Tomovnice.</string>
+    <string name="gallery_add_own_font">Vlastní písmo přidej v galerii odkazem.</string>
+    <string name="gallery_add_no_browser">Prohlížeč se nenašel. Kód je ve schránce, galerie: %1$s</string>
     <string name="share_choice_send">Odeslat kamarádovi</string>
     <string name="share_choice_copy">Jen zkopírovat kód</string>
     <string name="share_choice_save">Uložit snímek do telefonu</string>
@@ -379,6 +384,7 @@
     <string name="style_random">Náhodný styl</string>
     <string name="style_random_confirm">Náhodný styl přepíše barvy, rozměry a mezery kláves, písmo, obrysy a efekty tohoto vzhledu. Polohy znaků a řádků zůstanou. Pokračovat?</string>
     <string name="style_random_do">Zamíchat</string>
+    <string name="style_random_confirm_slot">Náhodný styl přepíše profil %1$d: barvy, rozměry a mezery kláves, písmo, obrysy a efekty. Polohy znaků a řádků zůstanou. Pokračovat?</string>
     <string name="paint_color2">Barva 2</string>
     <string name="paint_color3">Barva 3</string>
     <string name="notice_ok">OK</string>

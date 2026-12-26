@@ -342,7 +342,6 @@ class AppearanceActivity : SettingsScreen() {
 
         setContentView(root)
         build(container)
-        if (savedInstanceState == null) window.decorView.post { if (!isFinishing) runIntentAction() }
         // Z novinek: rovnou na vyber noveho efektu (jen pri prvnim vytvoreni obrazovky).
         val wanted = intent?.getStringExtra(EXTRA_EFFECT)
         if (savedInstanceState == null && wanted != null) window.decorView.post { if (!isFinishing) openEffect(wanted) }
@@ -351,14 +350,10 @@ class AppearanceActivity : SettingsScreen() {
         if (savedInstanceState == null && incoming != null) window.decorView.post { if (!isFinishing) askIncomingDesign(incoming) }
     }
 
-    /** Zadost z jine obrazovky: prepnout profil, sdilet, nebo nahodny styl. */
-    private fun runIntentAction() {
-        val slot = intent?.getIntExtra(EXTRA_SLOT, -1) ?: -1
-        if (slot in 0 until STYLE_SLOTS && slot != chosenSlot) pickSlot(slot)
-        when (intent?.getStringExtra(EXTRA_ACTION)) {
-            ACTION_SHARE -> shareDesign()
-            ACTION_RANDOM -> randomBtn.performClick()
-        }
+    override fun beforeDesignStore() {
+        // Nic z drive rozpracovaneho se uz do profilu nezapisuje.
+        ui.removeCallbacks(autosaveRun)
+        changedSinceSave = false
     }
 
     /** Odchod z obrazovky: nahled nejdriv plynule zajede dolu a az potom se obrazovka zavre. */
@@ -882,13 +877,8 @@ class AppearanceActivity : SettingsScreen() {
         const val REQ_FONT = 61
         const val EXTRA_EFFECT = "show_effect"
         const val EXTRA_SHARE_CODE = "share_code"
-        /** Profil (0-4), na ktery se ma po otevreni prepnout. */
-        const val EXTRA_SLOT = "pick_slot"
-        const val EXTRA_ACTION = "action"
         /** Cast obsahu (u efektu pri tahu: 0 ocas, 1 stopa, 2 uspesne slovo). */
         const val EXTRA_PART = "part"
-        const val ACTION_SHARE = "share"
-        const val ACTION_RANDOM = "random"
         const val EFFECT_DRAW = "draw"
         const val EFFECT_PIXEL = "pixel"
         const val STYLE_SLOTS = 5

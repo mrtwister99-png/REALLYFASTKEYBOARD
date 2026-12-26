@@ -142,6 +142,11 @@
     <string name="share_menu_import">Paste a keyboard (import)</string>
     <string name="share_menu_share">Share keyboard</string>
     <string name="share_choice_info">The code holds the look, layout and font, colors, animations and swipe. Macros, commands and the dictionary are not sent.</string>
+    <string name="share_choice_gallery">Add to gallery</string>
+    <string name="gallery_add_opened">The code is filled in by itself in the gallery.</string>
+    <string name="gallery_add_snapshot">The picture is in your images, in the Tomovnice folder.</string>
+    <string name="gallery_add_own_font">Add your own font in the gallery as a link.</string>
+    <string name="gallery_add_no_browser">No browser found. The code is in the clipboard, gallery: %1$s</string>
     <string name="share_choice_send">Send to a friend</string>
     <string name="share_choice_copy">Just copy the code</string>
     <string name="share_choice_save">Save picture to phone</string>
@@ -379,6 +384,7 @@
     <string name="style_random">Random style</string>
     <string name="style_random_confirm">A random style overwrites the colors, key sizes and gaps, font, outlines and effects of this look. The positions of characters and rows stay. Continue\?</string>
     <string name="style_random_do">Shuffle</string>
+    <string name="style_random_confirm_slot">A random style overwrites profile %1$d: colors, key sizes and gaps, font, outlines and effects. The positions of characters and rows stay. Continue\?</string>
     <string name="paint_color2">Color 2</string>
     <string name="paint_color3">Color 3</string>
     <string name="notice_ok">OK</string>

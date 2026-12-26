@@ -21,6 +21,20 @@ object ShareCode {
     /** Odkaz, ktery otevre aplikaci (kdyz je nainstalovana) nebo webovou stranku s odkazem do obchodu; kod je za #, na server nejde. */
     fun link(code: String): String = "$GALLERY_URL/k#$code"
 
+    /** Stranka galerie pro pridani klavesnice; kod je za #, na server nejde. */
+    fun addLink(code: String): String = "$GALLERY_URL/pridat#$code"
+
+    /**
+     * Cast adresy, ve ktere ma byt kod: fragment, jinak posledni dil cesty (`tomovnice://k/KOD`). Null = v adrese nic
+     * neni (i samotne `/k`). Jestli je to platny kod, pozna `decode`.
+     */
+    fun fromAddress(address: String): String? {
+        val fragment = address.substringAfter('#', "")
+        if (fragment.isNotEmpty()) return fragment
+        val path = address.substringBefore('#').substringBefore('?').substringAfter("://", "").substringAfter('/', "")
+        return path.trimEnd('/').substringAfterLast('/').takeIf { it.isNotEmpty() && it != "k" }
+    }
+
     /** Adresa aplikace v obchode Google Play. */
     const val STORE_URL = "https://play.google.com/store/apps/details?id=cz.reallyfast"
 

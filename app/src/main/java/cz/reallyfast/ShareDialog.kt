@@ -13,10 +13,10 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import cz.reallyfast.AppearanceActivity.Companion.STYLE_SLOTS
 
-// Okno sdileni na obrazovce Vzhled a rozlozeni: Vlozit klavesnici (import kodu) a Sdilet klavesnici (odeslat / jen kod).
+// Okno sdileni (Vzhled a rozlozeni, uvod, Zaloha): Vlozit klavesnici (import kodu) a Sdilet klavesnici (odeslat / jen kod).
 
 /** Prazdne okno v barvach aplikace: nadpis a zaoblena karta; tlacitka se pridavaji do vraceneho sloupce. */
-private fun AppearanceActivity.shareDialogShell(title: CharSequence): Pair<Dialog, LinearLayout> {
+private fun SettingsScreen.shareDialogShell(title: CharSequence): Pair<Dialog, LinearLayout> {
     val dialog = Dialog(this)
     dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
     val root = LinearLayout(this)
@@ -35,7 +35,7 @@ private fun AppearanceActivity.shareDialogShell(title: CharSequence): Pair<Dialo
     return dialog to root
 }
 
-private fun AppearanceActivity.dialogCancel(dialog: Dialog, root: LinearLayout) {
+private fun SettingsScreen.dialogCancel(dialog: Dialog, root: LinearLayout) {
     val cancel = label(getString(R.string.cancel), 15f, dim)
     cancel.gravity = Gravity.CENTER
     cancel.setPadding(dp(16f), dp(12f), dp(16f), dp(6f))
@@ -44,7 +44,7 @@ private fun AppearanceActivity.dialogCancel(dialog: Dialog, root: LinearLayout) 
 }
 
 /** Hlavni okno sdileni: Vlozit klavesnici, Sdilet klavesnici. */
-internal fun AppearanceActivity.shareDesign() {
+internal fun SettingsScreen.shareDesign() {
     val (dialog, root) = shareDialogShell(getString(R.string.share_menu_title))
     val lp = { rowParams().also { it.topMargin = dp(5f); it.bottomMargin = dp(5f) } }
     root.addView(buttonView(getString(R.string.share_menu_import), accent) {
@@ -60,16 +60,20 @@ internal fun AppearanceActivity.shareDesign() {
 }
 
 /** Volba, jak klavesnici sdilet: odeslat kamaradovi (zprava s obrazkem), jen zkopirovat kod, ulozit snimek, nebo QR. */
-private fun AppearanceActivity.shareChoiceDialog() {
+private fun SettingsScreen.shareChoiceDialog() {
     val (dialog, root) = shareDialogShell(getString(R.string.share_menu_share))
     val hint = label(getString(R.string.share_choice_info), 14f, dim)
     hint.setLineSpacing(0f, 1.15f)
     root.addView(hint, rowParams())
     val lp = { rowParams().also { it.topMargin = dp(5f); it.bottomMargin = dp(5f) } }
+    root.addView(buttonView(getString(R.string.share_choice_gallery), accent) {
+        dialog.dismiss()
+        addToGallery()
+    }, lp().also { it.topMargin = dp(12f) })
     root.addView(buttonView(getString(R.string.share_choice_send), accent) {
         dialog.dismiss()
         sendDesign(false)
-    }, lp().also { it.topMargin = dp(12f) })
+    }, lp())
     root.addView(buttonView(getString(R.string.share_choice_copy), accent) {
         dialog.dismiss()
         sendDesign(true)
@@ -87,7 +91,7 @@ private fun AppearanceActivity.shareChoiceDialog() {
 }
 
 /** Okno pro vlozeni kodu: pole je predvyplnene kodem ze schranky, je-li tam platny. */
-internal fun AppearanceActivity.importDesignDialog() {
+internal fun SettingsScreen.importDesignDialog() {
     val (dialog, root) = shareDialogShell(getString(R.string.share_menu_import))
     val hint = label(getString(R.string.share_import_info), 14f, dim)
     hint.setLineSpacing(0f, 1.15f)
@@ -125,9 +129,9 @@ internal fun AppearanceActivity.importDesignDialog() {
 
 /**
  * Kod se ulozi do profilu, ktery uzivatel vybere (5 ctvercu; obsazeny profil se pred prepsanim potvrdi).
- * Vybrany profil se hned pouzije a obrazovka se znovu nacte.
+ * Vybrany profil se hned pouzije a obrazovka si obnovi, co ukazuje.
  */
-private fun AppearanceActivity.applyDesignCode(json: String) {
+private fun SettingsScreen.applyDesignCode(json: String) {
     val used = RustBridge.slotsUsed()
     val (dialog, root) = shareDialogShell(getString(R.string.share_code_pick))
     val row = LinearLayout(this)
@@ -159,15 +163,13 @@ private fun AppearanceActivity.applyDesignCode(json: String) {
     dialog.show()
 }
 
-private fun AppearanceActivity.storeDesign(json: String, slot: Int) {
-    // Nic z drive rozpracovaneho se uz do profilu nezapisuje.
-    ui.removeCallbacks(autosaveRun)
-    changedSinceSave = false
+private fun SettingsScreen.storeDesign(json: String, slot: Int) {
+    beforeDesignStore()
     if (RustBridge.shareImport(json, slot)) {
         SaveSound.play(this)
         rememberSlot(slot)
         notice(getString(R.string.share_code_applied_slot, slot + 1), long = true)
-        recreate()
+        afterDesignStore()
     } else {
         notice(R.string.share_code_invalid)
     }
@@ -186,7 +188,7 @@ internal fun AppearanceActivity.askIncomingDesign(code: String) {
 }
 
 /** QR kod s odkazem na design (kamarad ho nacte fotoaparatem); obrazek jde i odeslat dal. */
-private fun AppearanceActivity.qrDialog() {
+private fun SettingsScreen.qrDialog() {
     val code = ShareCode.encode(RustBridge.shareExport())
     if (code.isEmpty()) {
         notice(R.string.share_failed)
@@ -237,7 +239,7 @@ private fun AppearanceActivity.qrDialog() {
 }
 
 /** Posle jen odkaz (otevre aplikaci, nebo ukaze web s odkazem do obchodu). */
-private fun AppearanceActivity.sendLink(link: String) {
+private fun SettingsScreen.sendLink(link: String) {
     val send = android.content.Intent(android.content.Intent.ACTION_SEND)
     send.type = "text/plain"
     send.putExtra(android.content.Intent.EXTRA_TEXT, getString(R.string.share_link_message, link, ShareCode.STORE_URL))
@@ -265,7 +267,7 @@ private fun qrBitmap(qr: QrMatrix, target: Int): android.graphics.Bitmap {
     return android.graphics.Bitmap.createBitmap(px, side, side, android.graphics.Bitmap.Config.ARGB_8888)
 }
 
-private fun AppearanceActivity.saveQrImage(bmp: android.graphics.Bitmap): android.net.Uri? = try {
+private fun SettingsScreen.saveQrImage(bmp: android.graphics.Bitmap): android.net.Uri? = try {
     val f = java.io.File(ShareProvider.dir(this), "tomovnice-qr.png")
     java.io.FileOutputStream(f).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     ShareProvider.uriFor(f.name)

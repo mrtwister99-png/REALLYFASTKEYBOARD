@@ -18,8 +18,9 @@ Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom z
 
 | Na hlavní obrazovce | K čemu |
 |---|---|
-| Profily 1–5 | uložené vzhledy; klepnutím profil otevřeš (nevybrané jsou ztlumené) |
-| Náhodný styl, Sdílet klávesnici | rychlé akce se vzhledem |
+| Profily 1–5 | uložené vzhledy; klepnutím profil rovnou přepneš (nevybrané jsou ztlumené; s neuloženými změnami se aplikace zeptá) |
+| Náhodný styl | po potvrzení vylosuje nový vzhled a přepíše jím vybraný profil |
+| Sdílet klávesnici | rovnou otevře okno *Vložit klávesnici / Sdílet klávesnici* |
 | Hledat v nastavení | najde volbu a otevře ji na správné záložce |
 | Čtyři rychlé přepínače | swipe, automatické opravy, vibrace, lišta návrhů |
 | **Psaní a gesta** | záložky *Klepání, Swipe, Gesta, Jazyk* |
@@ -213,7 +214,7 @@ jsou fialové. Dalším dvojklepem ho vypneš dřív.
 Tlačítko **Sdílet** (vpravo nahoře ve Vzhledu a rozložení, na záložce *Styly* a na hlavní obrazovce) otevře okno se dvěma volbami:
 
 - **Vložit klávesnici (import):** vložíš kód od kamaráda (pole se předvyplní kódem ze schránky, je-li tam platný). Pak vybereš profil 1–5, kam se design uloží; obsazený profil se před přepsáním potvrdí. Vybraný profil se hned nastaví.
-- **Sdílet klávesnici:** **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód**, **Uložit snímek do telefonu** (obrázek klávesnice bez popisku do složky *Pictures/Tomovnice*, na Androidu 9 a starším se místo uložení nabídne k odeslání) nebo **QR kód** (malá ukázka, odeslání odkazu nebo obrázku QR).
+- **Sdílet klávesnici:** **Přidat do galerie** (uloží snímek do *Pictures/Tomovnice*, na Androidu 9 a starším ho přeskočí, a otevře v prohlížeči stránku galerie pro přidání s vyplněným kódem; vlastní písmo se tam přidává odkazem), **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód**, **Uložit snímek do telefonu** (obrázek klávesnice bez popisku do složky *Pictures/Tomovnice*, na Androidu 9 a starším se místo uložení nabídne k odeslání) nebo **QR kód** (malá ukázka, odeslání odkazu nebo obrázku QR).
 
 Kód začíná `NICE1-`; starší kódy `TOMO1-` a `FAZT1-` aplikace dál přijme. Obsahuje vzhled, rozložení a písmo, barvy, animace a swipe; makra, povely a slovník se neposílají.
 
@@ -224,7 +225,7 @@ Nápovědu s ukázkou najdeš v *Soukromí a systém → Záloha → ? → III. 
 ## Galerie vzhledů
 
 Řádek **Galerie vzhledů** na hlavní obrazovce otevře v prohlížeči <https://galerie.totujestenebylo.cz>. Kód stylu si tam zkopíruješ a v aplikaci vložíš ve
-*Vzhled a rozložení → Sdílet → Vložit klávesnici*. Aplikace sama přístup k internetu nemá.
+*Sdílet → Vložit klávesnici*, nebo na webu klepneš na **Použít**: otevře se aplikace a zeptá se, do kterého profilu klávesnici uložit (obsazený profil se před přepsáním potvrdí). Aplikace sama přístup k internetu nemá.
 
 ## Natahovací mazání
 

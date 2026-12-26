@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.251 – 2026-12-26
+
+- Na hlavní obrazovce se profily, **Náhodný styl** i **Sdílet** dělají rovnou tam (náhodný styl po potvrzení přepíše vybraný profil), v nabídce sdílení přibylo **Přidat do galerie** a tlačítko **Použít** na webu galerie otevře aplikaci s výběrem profilu.
+
 ## 1.250 – 2026-12-26
 
 - V nabídce *Sdílet klávesnici* přibylo **Uložit snímek do telefonu**: obrázek klávesnice bez popisku se uloží do *Pictures/Tomovnice* (pod 2 MB, bez nového oprávnění; na Androidu 9 a starším se nabídne k odeslání).

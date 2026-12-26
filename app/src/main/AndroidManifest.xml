@@ -62,6 +62,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="galerie.totujestenebylo.cz" android:pathPrefix="/k" />
             </intent-filter>
+            <!-- Tlacitko Pouzit na webu galerie: tomovnice://k/KOD. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tomovnice" android:host="k" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".DictionaryActivity"

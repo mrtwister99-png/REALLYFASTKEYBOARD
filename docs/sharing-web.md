@@ -4,11 +4,13 @@ Aplikace sama internet nemá (žádné oprávnění `INTERNET`). Odkaz na sdíle
 
 ## 1. Stránka pro lidi bez aplikace
 
-Soubor [`web/k/index.html`](../web/k/index.html) nahraj tak, aby šel otevřít na `https://galerie.totujestenebylo.cz/k`. Ukáže tlačítko **Otevřít v aplikaci** (zkusí spustit aplikaci, jinak jde do Google Play), tlačítko do Google Play a kód ke zkopírování. Kód čte z části adresy za `#`, na server nejde.
+Adresu `https://galerie.totujestenebylo.cz/k` obsluhuje přímo galerie (repozitář `tominice-galerie`), nic se ručně nenahrává. Soubor [`web/k/index.html`](../web/k/index.html) je starší samostatná verze stránky. Kód je v části adresy za `#`, na server nejde.
+
+Tlačítko **Použít** v galerii otevírá `tomovnice://k/KÓD`; aplikace se zeptá, do kterého profilu klávesnici uložit. **Přidat do galerie** v aplikaci otevírá `/pridat#KÓD`.
 
 ## 2. Ověření odkazů (App Links)
 
-Bez něj Android 12+ otevře odkaz v prohlížeči, ne rovnou v aplikaci (tlačítko „Otevřít v aplikaci“ na stránce to obejde). Na `https://galerie.totujestenebylo.cz/.well-known/assetlinks.json` musí ležet soubor (bez přesměrování):
+Bez něj Android 12+ otevře odkaz v prohlížeči, ne rovnou v aplikaci (tlačítko „Otevřít v aplikaci“ na stránce to obejde). Soubor `https://galerie.totujestenebylo.cz/.well-known/assetlinks.json` (bez přesměrování) obsluhuje také přímo galerie, v tomto tvaru:
 
 ```json
 [{
@@ -21,11 +23,11 @@ Bez něj Android 12+ otevře odkaz v prohlížeči, ne rovnou v aplikaci (tlač�
 }]
 ```
 
-Otisk (SHA-256, dvojice znaků s dvojtečkami) je u klíče, kterým se aplikace podepisuje. Při podpisu přes Google Play (App Signing) ho vezmi z Play Console (*Nastavení → Integrita aplikace*), ne z lokálního klíče.
+Otisk (SHA-256, dvojice znaků s dvojtečkami) je dnes u klíče, kterým se podepisuje APK na GitHubu. Po vydání na Google Play se do souboru musí přidat i otisk z Play Console (*Nastavení → Integrita aplikace*, App Signing).
 
 ## Co zatím chybí
 
 - Aplikace v Google Play (odkaz `https://play.google.com/store/apps/details?id=cz.reallyfast`).
-- Nahraná stránka a `assetlinks.json`.
+- Otisk z Play Console v `assetlinks.json` (po vydání na Google Play).
 
-Do té doby funguje ruční vložení kódu (*Vzhled a rozložení → Sdílet → Vložit klávesnici*).
+Do té doby funguje ruční vložení kódu (*Sdílet → Vložit klávesnici*).

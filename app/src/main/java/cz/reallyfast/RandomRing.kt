@@ -6,11 +6,14 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.animation.LinearInterpolator
+import kotlin.math.hypot
 
 private const val FILL_MS = 1100f
 private const val HOLD_MS = 700f
@@ -26,14 +29,17 @@ private const val MODES = 4
 /**
  * Vypln tlacitka nahodneho stylu: kolecko se naplni od 0 do 100 %, chvili drzi a stejnou cestou zase zmizi. Kazde kolo
  * ma nahodny zpusob plneni, zacatek a smer; barva porad prechazi duhou. V onDraw se nic nealokuje.
+ * S polomerem rohu `corner` (px) vyplnuje misto kolecka zaobleny obdelnik.
  */
-internal class RandomRingView(context: Context) : View(context) {
+internal class RandomRingView(context: Context, private val corner: Float = 0f) : View(context) {
     private val d = resources.displayMetrics.density
     private val random = java.util.Random()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** Za jak dlouho projde barva celou duhu. */
     private val hueMs = 2400L
     private val oval = RectF()
+    /** Plocha, ke ktere se vztahuje plneni ze strany na stranu. */
+    private val box = RectF()
     private val hsv = floatArrayOf(0f, 0.85f, 1f)
     private var mode = MODE_AROUND
     private var start = -90f
@@ -64,10 +70,27 @@ internal class RandomRingView(context: Context) : View(context) {
         dir = if (random.nextBoolean()) 1f else -1f
     }
 
+    init {
+        if (corner > 0f) {
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, corner)
+            }
+            clipToOutline = true
+        }
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val ins = 3f * d
-        oval.set(ins, ins, w - ins, h - ins)
+        if (corner > 0f) {
+            // Kruh opsany obdelniku: vysece zaplni i rohy a zbytek orizne obrys pohledu.
+            box.set(0f, 0f, w.toFloat(), h.toFloat())
+            val r = hypot(w / 2f, h / 2f)
+            oval.set(w / 2f - r, h / 2f - r, w / 2f + r, h / 2f + r)
+        } else {
+            val ins = 3f * d
+            oval.set(ins, ins, w - ins, h - ins)
+            box.set(oval)
+        }
     }
 
     override fun onAttachedToWindow() {
@@ -110,14 +133,14 @@ internal class RandomRingView(context: Context) : View(context) {
             }
             // Zbyvajici zpusob: z jedne strany na protejsi.
             else -> {
-                val w = oval.width() * f
-                val h = oval.height() * f
+                val w = box.width() * f
+                val h = box.height() * f
                 canvas.save()
                 when (from) {
-                    0 -> canvas.clipRect(oval.left, oval.top, oval.left + w, oval.bottom)
-                    1 -> canvas.clipRect(oval.right - w, oval.top, oval.right, oval.bottom)
-                    2 -> canvas.clipRect(oval.left, oval.top, oval.right, oval.top + h)
-                    else -> canvas.clipRect(oval.left, oval.bottom - h, oval.right, oval.bottom)
+                    0 -> canvas.clipRect(box.left, box.top, box.left + w, box.bottom)
+                    1 -> canvas.clipRect(box.right - w, box.top, box.right, box.bottom)
+                    2 -> canvas.clipRect(box.left, box.top, box.right, box.top + h)
+                    else -> canvas.clipRect(box.left, box.bottom - h, box.right, box.bottom)
                 }
                 canvas.drawOval(oval, paint)
                 canvas.restore()
