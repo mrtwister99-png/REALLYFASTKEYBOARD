@@ -472,7 +472,7 @@
     <string name="glow_style_paint">Fill</string>
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_gradient">Gradient</string>
-    <string name="sec_waiting_outline">Character outline</string>
+    <string name="sec_waiting_outline">Character and digit outline</string>
     <string name="waiting_state_rest">Base</string>
     <string name="waiting_state_tap">After tap</string>
     <string name="waiting_state_trace">Under the swipe</string>
@@ -609,6 +609,7 @@
     <string name="waiting_digit_outline">Outline digits</string>
     <string name="waiting_digit_outline_hint">Digits get a thin outline even when the character outline is off.</string>
     <string name="waiting_digit_outline_color">Digit outline color</string>
+    <string name="waiting_digit_outline_swipe">A swipe only passes over letters, so digits have no color of their own here.</string>
     <string name="dict_help_intro1">When the text field is empty, tap the plus in the bar. Type the word and confirm with Enter.</string>
     <string name="dict_help_intro2">Type as usual. Tapping the plus saves the last typed word to the dictionary. Or a word you pick by moving the cursor into it.</string>
     <string name="dict_help_word">word</string>

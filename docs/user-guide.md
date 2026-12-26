@@ -141,7 +141,7 @@ Vlevo je šipka **Zpět**, vpravo **náhodný styl** (barevné tlačítko; vylos
 | **Barvy** | nahoře vybereš stav (*Základ, Po klepnutí, Na stopě, Úspěšné slovo*) a upravíš jen barvy, které v něm vidíš; náhled přehrává ukázku toho stavu |
 | **Efekty** | *Po klepnutí* a *Swipe* (ocas, stopa, úspěšné slovo); každý efekt má dlaždici s běžící ukázkou |
 | **Klávesy** | vlastní znaky, znaky při podržení, makra na klávesách, prohození kláves |
-| **Waiting** | po stavech druhé barvy a směr přechodu, obrys znaků a barva nápovědy |
+| **Waiting** | tři karty: *Obrys znaků a čísel*, *Barva nápovědy* a *Přechod*; v každé vybereš stav (*Základ, Po klepnutí, Na stopě, Úspěšné slovo*) a náhled ho předvádí |
 
 **Šířka kláves** jde zmenšit jen tak, aby se znak vybraného písma do klávesy vešel.
 

@@ -127,6 +127,8 @@ class AppearanceActivity : SettingsScreen() {
     internal val loopRun = Runnable { runLoopStep() }
     /** Vybrany stav v Barvach: 0 zaklad, 1 po klepnuti, 2 na stope, 3 uspesne slovo. */
     internal var colorState = 0
+    /** Naposledy vybrany stav ve Waiting; v zakladu (0) nahled stoji, jinak predvadi ten stav. */
+    internal var waitingState = 0
     // Waiting: za nazvem postupne naskakuji tecky (po 1 s), po treti zmizi a zacne se znovu.
     private var waitingTitle: TextView? = null
     private var waitingDots = 0
@@ -820,7 +822,7 @@ class AppearanceActivity : SettingsScreen() {
         for ((i, b) in catBodies.withIndex()) if (i != index) b.visibility = View.GONE
         expandedCat = index
         // Ukazky v Po klepnuti a Swipe maji bezet na klavesnici s pismeny, ne na cislech ci symbolech.
-        if (index == CAT_TAP || index == CAT_SWIPE || index == CAT_COLORS) ensureLettersForDemo()
+        if (index == CAT_TAP || index == CAT_SWIPE || index == CAT_COLORS || (index == CAT_WAITING && waitingState > 0)) ensureLettersForDemo()
         // Ukazka z predchozi zalozky skonci, nahled zase predvadi vsechno.
         if (::preview.isInitialized) {
             preview.stopDemos()

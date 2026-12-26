@@ -472,7 +472,7 @@
     <string name="glow_style_paint">Výplň</string>
     <string name="glow_style_ghost">Text</string>
     <string name="sec_waiting_gradient">Přechod</string>
-    <string name="sec_waiting_outline">Obrys znaků</string>
+    <string name="sec_waiting_outline">Obrys znaků a čísel</string>
     <string name="waiting_state_rest">Základ</string>
     <string name="waiting_state_tap">Po klepnutí</string>
     <string name="waiting_state_trace">Na stopě</string>
@@ -609,6 +609,7 @@
     <string name="waiting_digit_outline">Obrys čísel</string>
     <string name="waiting_digit_outline_hint">Číslice mají tenký obrys, i když je obrys znaků vypnutý.</string>
     <string name="waiting_digit_outline_color">Barva obrysu čísel</string>
+    <string name="waiting_digit_outline_swipe">Tah vede jen přes písmena, čísla tu vlastní barvu nemají.</string>
     <string name="dict_help_intro1">Když je textové pole prázdné, klepni v liště na plus. Slovo napiš a potvrď Enterem.</string>
     <string name="dict_help_intro2">Piš jako obvykle. Klepnutím na plus uložíš do slovníku poslední napsané slovo. Nebo slovo, které vybereš tak, že do něj přesuneš kurzor.</string>
     <string name="dict_help_word">slovo</string>

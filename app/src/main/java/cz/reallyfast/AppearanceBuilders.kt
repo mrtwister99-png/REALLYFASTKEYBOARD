@@ -107,7 +107,7 @@ internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
  * Ctyri stavy (zaklad, po klepnuti, na stope, uspesne slovo) jako tlacitka vedle sebe a pod nimi obsah
  * vybraneho stavu (`build` sklada vsechny ctyri hned, prepina se jen viditelnost).
  */
-private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit = {}, build: (Int, LinearLayout) -> Unit) {
+private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, inCard: Boolean = false, build: (Int, LinearLayout) -> Unit) {
     val names = intArrayOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
     val row = LinearLayout(this)
     // Dvouradkovy popisek nesmi tlacitko posunout niz nez ostatni.
@@ -116,7 +116,11 @@ private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Un
     val pages = ArrayList<LinearLayout>()
     var chosen = 0
     fun paint() {
-        for ((i, p) in pills.withIndex()) paintTabPill(p, i == chosen)
+        for ((i, p) in pills.withIndex()) {
+            paintTabPill(p, i == chosen)
+            // Na karte by nevybrane tlacitko splynulo s jejim pozadim.
+            if (inCard && i != chosen) p.background = rounded(field, dp(21f).toFloat())
+        }
         for ((i, page) in pages.withIndex()) page.visibility = if (i == chosen) View.VISIBLE else View.GONE
     }
     for ((i, res) in names.withIndex()) {
@@ -433,40 +437,46 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     updateStatus()
 }
 
-/** Waiting: po stavech druhe barvy a smer prechodu, obrys znaku a barva napovedy. */
+/** Waiting: obrys znaku a cisel, barva napovedy a prechod; kazda karta ma vlastni vyber stavu. */
 internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
+    // Obrys znaku a cisel.
+    statePages(section(box, getString(R.string.sec_waiting_outline)), ::showWaitingState, inCard = true) { state, s ->
+        when (state) {
+            0 -> {
+                switchRow(s, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)
+                colorRow(s, R.string.waiting_char_outline_color, "char_outline_color", allowAuto = true)
+                switchRow(s, R.string.waiting_digit_outline, "digit_char_outline", hintRes = R.string.waiting_digit_outline_hint)
+                colorRow(s, R.string.waiting_digit_outline_color, "digit_char_outline_color", allowAuto = true)
+            }
+            1 -> {
+                colorRow(s, R.string.waiting_char_outline_color, "tap_char_outline_color", allowAuto = true, allowRainbow = false)
+                colorRow(s, R.string.waiting_digit_outline_color, "tap_digit_char_outline_color", allowAuto = true, allowRainbow = false)
+            }
+            // Tah vede jen pres pismena, cisla tu vlastni barvu nemaji.
+            else -> {
+                colorRow(s, R.string.waiting_char_outline_color, if (state == 2) "trace_char_outline_color" else "passed_char_outline_color", allowAuto = true, allowRainbow = false)
+                hintText(s, getString(R.string.waiting_digit_outline_swipe))
+            }
+        }
+    }
+    // Barva napovedy.
+    statePages(section(box, getString(R.string.sec_waiting_hint)), ::showWaitingState, inCard = true) { state, s ->
+        colorRow(s, R.string.hint_color, listOf("hint_color", "tap_hint_color", "trace_hint_color", "passed_hint_color")[state], allowAuto = true)
+    }
+    // Prechod.
     val modeValues = listOf("grad", "next")
     val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))
     val dirValues = listOf("top", "bottom", "left", "right")
     val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
-    statePages(box) { state, page ->
-        // Prechod.
-        var s = section(page, getString(R.string.sec_waiting_gradient))
+    statePages(section(box, getString(R.string.sec_waiting_gradient)), ::showWaitingState, inCard = true) { state, s ->
         choiceRow(s, R.string.sec_waiting_color2, listOf("color2_rest", "color2_tap", "color2_swipe", "color2_done")[state], modeValues, modeLabels)
         s.addView(label(getString(R.string.sec_waiting_second), 14f, dim).also { it.setPadding(0, dp(8f), 0, dp(2f)) }, rowParams())
-        val rows = when (state) {
-            0 -> listOf(R.string.grad_part_bg to "bg_grad_dir", R.string.grad_part_key to "key_grad_dir", R.string.grad_part_text to "text_grad_dir", R.string.grad_part_outline to "outline_grad_dir")
-            1 -> listOf(R.string.grad_part_key to "tap_key_grad_dir", R.string.grad_part_text to "tap_text_grad_dir", R.string.grad_part_outline to "tap_outline_grad_dir")
-            2 -> listOf(R.string.grad_part_key to "trace_key_grad_dir", R.string.grad_part_text to "trace_text_grad_dir", R.string.grad_part_outline to "trace_outline_grad_dir")
-            else -> listOf(R.string.grad_part_key to "done_key_grad_dir", R.string.grad_part_text to "done_text_grad_dir", R.string.grad_part_outline to "done_outline_grad_dir")
-        }
-        for ((label, key) in rows) choiceRow(s, label, key, dirValues, dirLabels)
-        // Obrys znaku a cisel.
-        s = section(page, getString(R.string.sec_waiting_outline))
-        if (state == 0) {
-            switchRow(s, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)
-            colorRow(s, R.string.waiting_char_outline_color, "char_outline_color", allowAuto = true)
-            switchRow(s, R.string.waiting_digit_outline, "digit_char_outline", hintRes = R.string.waiting_digit_outline_hint)
-            colorRow(s, R.string.waiting_digit_outline_color, "digit_char_outline_color", allowAuto = true)
-        } else {
-            val keys = listOf("", "tap", "trace", "passed")[state]
-            colorRow(s, R.string.waiting_char_outline_color, "${keys}_char_outline_color", allowAuto = true, allowRainbow = false)
-            // Cisla maji vlastni barvu jen po klepnuti: na stope a u uspesneho slova se nepouzivaji.
-            if (state == 1) colorRow(s, R.string.waiting_digit_outline_color, "tap_digit_char_outline_color", allowAuto = true, allowRainbow = false)
-        }
-        // Barva napovedy.
-        s = section(page, getString(R.string.sec_waiting_hint))
-        colorRow(s, R.string.hint_color, listOf("hint_color", "tap_hint_color", "trace_hint_color", "passed_hint_color")[state], allowAuto = true)
+        // Pozadi se meni jen v zakladu, ostatni casti ma kazdy stav.
+        if (state == 0) choiceRow(s, R.string.grad_part_bg, "bg_grad_dir", dirValues, dirLabels)
+        val prefix = listOf("", "tap_", "trace_", "done_")[state]
+        choiceRow(s, R.string.grad_part_key, "${prefix}key_grad_dir", dirValues, dirLabels)
+        choiceRow(s, R.string.grad_part_text, "${prefix}text_grad_dir", dirValues, dirLabels)
+        choiceRow(s, R.string.grad_part_outline, "${prefix}outline_grad_dir", dirValues, dirLabels)
     }
 }
 

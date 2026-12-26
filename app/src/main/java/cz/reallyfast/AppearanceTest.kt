@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.view.View
 import android.view.animation.AccelerateInterpolator
 import cz.reallyfast.AppearanceActivity.Companion.CAT_COLORS
+import cz.reallyfast.AppearanceActivity.Companion.CAT_WAITING
 import cz.reallyfast.AppearanceActivity.Companion.CAT_KEYS
 import cz.reallyfast.AppearanceActivity.Companion.CAT_SWIPE
 import cz.reallyfast.AppearanceActivity.Companion.CAT_TAP
@@ -86,7 +87,7 @@ internal fun AppearanceActivity.userTouched() {
 
 /** Ukazka bezi dokola jen v kategoriich animaci, kdyz je nahled otevreny a nic jineho se nedeje. */
 internal fun AppearanceActivity.loopWanted(): Boolean =
-    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE || expandedCat == CAT_COLORS) && previewOpen && !leaving && !adjusting && editor == null && !testOff && !explicitTest() && !imeVisible &&
+    (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE || expandedCat == CAT_COLORS || (expandedCat == CAT_WAITING && waitingState > 0)) && previewOpen && !leaving && !adjusting && editor == null && !testOff && !explicitTest() && !imeVisible &&
         pickerKey != "popup_color" && pickerKey != "alts_color"
 
 /** Dve slova za sebou dokola: TOM a ahoj (98 %), jednou za cas NEČUM (2 %). */
@@ -116,12 +117,12 @@ internal fun AppearanceActivity.runLoopStep() {
     }
     // Dalsi kolo az po dobehnuti vsech animaci.
     val again = { restartLoop(200L) }
-    if (expandedCat != CAT_COLORS) {
+    if (expandedCat != CAT_COLORS && expandedCat != CAT_WAITING) {
         demoOnly(0)
         if (expandedCat == CAT_TAP) preview.demoFingerTap(loopWord(), again) else preview.demoFingerSwipe(swipeWord(), again)
         return
     }
-    when (colorState) {
+    when (if (expandedCat == CAT_WAITING) waitingState else colorState) {
         // Zaklad: nejdriv klepani, potom tah.
         0 -> {
             demoOnly(0)
@@ -159,7 +160,16 @@ internal fun AppearanceActivity.demoOnly(part: Int) {
 /** Prepnuti stavu v Barvach: rozehrana ukazka skonci a hned zacne ta pro novy stav. */
 internal fun AppearanceActivity.showColorState(state: Int) {
     colorState = state
-    if (expandedCat != CAT_COLORS) return
+    if (expandedCat == CAT_COLORS) replayState()
+}
+
+/** Totez ve Waiting; zaklad jen zastavi ukazku, aby byly klavesy videt v klidu. */
+internal fun AppearanceActivity.showWaitingState(state: Int) {
+    waitingState = state
+    if (expandedCat == CAT_WAITING) replayState()
+}
+
+private fun AppearanceActivity.replayState() {
     preview.stopDemos()
     demoOnly(0)
     // Obarveni z klepani by zustalo i v dalsim stavu.

@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.254 – 2026-12-26
+
+- Záložka *Waiting* má tři karty (*Obrys znaků a čísel*, *Barva nápovědy*, *Přechod*), každá s vlastním výběrem stavu (Základ, Po klepnutí, Na stopě, Úspěšné slovo), a náhled zvolený stav předvádí.
+
 ## 1.253 – 2026-12-26
 
 - Délku ghost modu jde v *Soukromí a systém → Soukromí* nastavit na 5, 10 nebo 15 minut a změna se projeví i na právě běžícím odpočtu.
