@@ -93,7 +93,7 @@ internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
 /** Barvy podle stavu: nahore se vybere stav, pod nim jsou jen barvy, ktere jsou v nem videt. */
 internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
     hintText(box, getString(R.string.colors_intro))
-    statePages(box, ::showColorState, bar = true) { state, page ->
+    statePages(box, ::showColorState) { state, page ->
         when (state) {
             0 -> buildRestColors(page)
             1 -> buildTapColors(page)
@@ -104,50 +104,20 @@ internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
 }
 
 /**
- * Ctyri stavy (zaklad, po klepnuti, na stope, uspesne slovo) jako tlacitka vedle sebe a pod nimi obsah
- * vybraneho stavu (`build` sklada vsechny ctyri hned, prepina se jen viditelnost). `bar` = misto tlacitek jedna lista `StateBar`.
+ * Ctyri stavy (zaklad, po klepnuti, na stope, uspesne slovo) v jedne liste a pod ni obsah vybraneho stavu
+ * (`build` sklada vsechny ctyri hned, prepina se jen viditelnost). `water` = lista se napousti vodou misto ctverecku.
  */
-private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, inCard: Boolean = false, bar: Boolean = false, build: (Int, LinearLayout) -> Unit) {
-    val names = intArrayOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
-    val row = LinearLayout(this)
-    // Dvouradkovy popisek nesmi tlacitko posunout niz nez ostatni.
-    row.isBaselineAligned = false
-    val pills = ArrayList<TextView>()
+private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, water: Boolean = false, build: (Int, LinearLayout) -> Unit) {
+    val names = listOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
     val pages = ArrayList<LinearLayout>()
-    var chosen = 0
-    var stateBar: StateBar? = null
-    fun paint() {
-        stateBar?.colors(card, accent, text, if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt())
-        for ((i, p) in pills.withIndex()) {
-            paintTabPill(p, i == chosen)
-            // Na karte by nevybrane tlacitko splynulo s jejim pozadim.
-            if (inCard && i != chosen) p.background = rounded(field, dp(21f).toFloat())
-        }
+    fun show(chosen: Int) {
         for ((i, page) in pages.withIndex()) page.visibility = if (i == chosen) View.VISIBLE else View.GONE
     }
-    if (bar) {
-        stateBar = StateBar(this, names.map { getString(it) }) { i ->
-            chosen = i
-            paint()
-            onPick(i)
-        }
-        box.addView(stateBar, rowParams().also { it.height = dp(50f) })
-    } else for ((i, res) in names.withIndex()) {
-        val p = tabPill(getString(res))
-        p.textSize = 12f
-        p.maxLines = 2
-        p.setPadding(dp(4f), 0, dp(4f), 0)
-        p.setOnClickListener {
-            chosen = i
-            paint()
-            onPick(i)
-        }
-        pills.add(p)
-        val lp = LinearLayout.LayoutParams(0, dp(46f), 1f)
-        if (i > 0) lp.leftMargin = dp(6f)
-        row.addView(p, lp)
+    val bar = StateBar(this, names.map { getString(it) }, water) { i ->
+        show(i)
+        onPick(i)
     }
-    if (!bar) box.addView(row, rowParams())
+    box.addView(bar, rowParams().also { it.height = dp(50f) })
     for (i in names.indices) {
         val page = LinearLayout(this)
         page.orientation = LinearLayout.VERTICAL
@@ -155,6 +125,8 @@ private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Un
         pages.add(page)
         box.addView(page, rowParams())
     }
+    show(0)
+    val paint = { bar.colors(card, accent, text, if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()) }
     fontPainters.add { paint() }
     paint()
 }
@@ -446,10 +418,15 @@ internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     updateStatus()
 }
 
-/** Waiting: obrys znaku a cisel, barva napovedy a prechod; kazda karta ma vlastni vyber stavu. */
+/** Waiting: nahore vyber stavu a pod nim vsechny jeho karty (obrys znaku a cisel, barva napovedy, prechod). */
 internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
-    // Obrys znaku a cisel.
-    statePages(section(box, getString(R.string.sec_waiting_outline)), ::showWaitingState, inCard = true) { state, s ->
+    val modeValues = listOf("grad", "next")
+    val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))
+    val dirValues = listOf("top", "bottom", "left", "right")
+    val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
+    statePages(box, ::showWaitingState, water = true) { state, page ->
+        // Obrys znaku a cisel.
+        var s = section(page, getString(R.string.sec_waiting_outline))
         when (state) {
             0 -> {
                 switchRow(s, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)
@@ -467,17 +444,11 @@ internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
                 hintText(s, getString(R.string.waiting_digit_outline_swipe))
             }
         }
-    }
-    // Barva napovedy.
-    statePages(section(box, getString(R.string.sec_waiting_hint)), ::showWaitingState, inCard = true) { state, s ->
+        // Barva napovedy.
+        s = section(page, getString(R.string.sec_waiting_hint))
         colorRow(s, R.string.hint_color, listOf("hint_color", "tap_hint_color", "trace_hint_color", "passed_hint_color")[state], allowAuto = true)
-    }
-    // Prechod.
-    val modeValues = listOf("grad", "next")
-    val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))
-    val dirValues = listOf("top", "bottom", "left", "right")
-    val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
-    statePages(section(box, getString(R.string.sec_waiting_gradient)), ::showWaitingState, inCard = true) { state, s ->
+        // Prechod.
+        s = section(page, getString(R.string.sec_waiting_gradient))
         choiceRow(s, R.string.sec_waiting_color2, listOf("color2_rest", "color2_tap", "color2_swipe", "color2_done")[state], modeValues, modeLabels)
         s.addView(label(getString(R.string.sec_waiting_second), 14f, dim).also { it.setPadding(0, dp(8f), 0, dp(2f)) }, rowParams())
         // Pozadi se meni jen v zakladu, ostatni casti ma kazdy stav.

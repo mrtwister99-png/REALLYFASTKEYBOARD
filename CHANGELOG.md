@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.256 – 2026-12-26
+
+- *Waiting* má zase jeden výběr stavu nahoře a pod ním všechny karty toho stavu (*Obrys znaků a čísel*, *Barva nápovědy*, *Přechod*). Výběr je lišta jako v Barvách, vybraný díl se ale napustí vodou a při přepnutí se vypustí.
+
 ## 1.255 – 2026-12-26
 
 - V záložce *Barvy* je výběr stavu jedna zaoblená lišta: vybraný díl vyplňují čtverečky jako u efektu Pixelious, při přepnutí ve starém slezou dolů a v novém vyrostou odspodu.

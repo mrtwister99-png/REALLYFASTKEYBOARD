@@ -8,26 +8,30 @@ import android.annotation.TargetApi
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
- * Vyber jednoho stavu v jedne zaoblene liste. Vybrany dil vyplnuji ctverecky jako u efektu Pixelious: pri prepnuti
- * vypln stareho dilu sleze dolu a v novem vyroste odspodu. Popisky jsou obycejne TextView (kvuli odecitaci obrazovky).
+ * Vyber jednoho stavu v jedne zaoblene liste. Vybrany dil vyplnuji ctverecky jako u efektu Pixelious, nebo (`water`) voda:
+ * pri prepnuti vypln stareho dilu sleze dolu (voda se vypusti) a v novem vyroste odspodu (napusti se). Popisky jsou obycejne TextView (kvuli odecitaci obrazovky).
  */
 @SuppressLint("ViewConstructor")
-class StateBar(context: Context, names: List<String>, private val onPick: (Int) -> Unit) : LinearLayout(context) {
+class StateBar(context: Context, names: List<String>, private val water: Boolean, private val onPick: (Int) -> Unit) : LinearLayout(context) {
     private val d = resources.displayMetrics.density
     private val labels = ArrayList<TextView>()
-    private val fx = PixelRiseFx()
+    private val pixels = if (water) null else PixelRiseFx()
+    private val pool = if (water) WaterFx() else null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -35,16 +39,26 @@ class StateBar(context: Context, names: List<String>, private val onPick: (Int) 
     private val level = FloatArray(names.size)
     private val from = FloatArray(names.size)
     private var chosen = 0
+
+    // Cas vlneni v sekundach (po dobehnuti stoji) a jak moc se hladina prave houpe (0..1).
+    private var waveTime = 0f
+    private var waveFrom = 0f
+    private var swing = 0f
     private var barColor = 0
     private var fillColor = 0
     private var offText = 0
     private var onText = 0
 
+    private val decel = DecelerateInterpolator(1.3f)
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = SWITCH_MS
-        interpolator = DecelerateInterpolator(1.3f)
+        duration = if (water) WATER_MS else SWITCH_MS
+        interpolator = LinearInterpolator()
         addUpdateListener { a ->
-            val t = a.animatedFraction
+            val run = a.animatedFraction
+            // Voda je natekla driv, nez se hladina uklidni.
+            val t = if (water) smooth(run / WATER_FILL) else decel.getInterpolation(run)
+            waveTime = waveFrom + decel.getInterpolation(run) * WATER_MS / 1000f
+            swing = (run / 0.12f).coerceAtMost(1f) * (1f - run) * (1f - run * 0.4f)
             for (i in level.indices) level[i] = from[i] + ((if (i == chosen) 1f else 0f) - from[i]) * t
             apply()
         }
@@ -86,12 +100,19 @@ class StateBar(context: Context, names: List<String>, private val onPick: (Int) 
         animator.cancel()
         if (RustBridge.settings.animations) {
             level.copyInto(from)
+            waveFrom = waveTime
             animator.start()
         } else {
             for (j in level.indices) level[j] = if (j == i) 1f else 0f
+            swing = 0f
             apply()
         }
         onPick(i)
+    }
+
+    private fun smooth(x: Float): Float {
+        val c = x.coerceIn(0f, 1f)
+        return c * c * (3f - 2f * c)
     }
 
     /** Popisek zmeni barvu, kdyz vypln prochazi jeho stredem. */
@@ -119,7 +140,8 @@ class StateBar(context: Context, names: List<String>, private val onPick: (Int) 
             val l = p.left + gap
             val w = p.width - 2f * gap
             val fh = h - 2f * gap
-            fx.draw(canvas, l, gap, w, fh, fh / 2f, (w / (CELL_DP * d)).roundToInt().coerceAtLeast(1), i, v, fillColor)
+            pool?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, waveTime + i * 1.7f, swing, fillColor)
+            pixels?.draw(canvas, l, gap, w, fh, fh / 2f, (w / (CELL_DP * d)).roundToInt().coerceAtLeast(1), i, v, fillColor)
             // Tenky obrys jako u ostatnich vybranych tlacitek.
             val sw = maxOf(1f, 0.75f * d)
             rect.set(l + sw / 2f, gap + sw / 2f, l + w - sw / 2f, gap + fh - sw / 2f)
@@ -132,6 +154,8 @@ class StateBar(context: Context, names: List<String>, private val onPick: (Int) 
 
     private companion object {
         const val SWITCH_MS = 620L
+        const val WATER_MS = 1500L
+        const val WATER_FILL = 0.6f
         const val GAP_DP = 3f
         const val CELL_DP = 6f
     }
@@ -223,6 +247,108 @@ class PixelRiseFx : ShaderFx(SRC) {
                 // Zablesk na hrane vyplne.
                 col = mix(col, float3(1.0), (1.0 - born) * 0.85);
                 float al = inside * mask;
+                return half4(half3(col * al), half(al));
+            }
+        """
+    }
+}
+
+/** Voda v dilu listy: hladina se zvlni, stoupa s ni par bublin; na Androidu 12 a starsim jen barevna plocha s vlnkou. */
+@TargetApi(Build.VERSION_CODES.TIRAMISU)
+class WaterFx : ShaderFx(SRC) {
+    private val wave = Path()
+
+    /** `v` = kolik je napusteno (0..1), `time` = cas vlneni v sekundach, `swing` = jak moc se hladina houpe (0..1). */
+    fun draw(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, density: Float, v: Float, time: Float, swing: Float, color: Int) {
+        if (w <= 0f || h <= 0f) return
+        if (!modern) {
+            simple(canvas, left, top, w, h, radius, density, v, time, swing, color)
+            return
+        }
+        shader.setFloatUniform("size", w, h)
+        shader.setFloatUniform("rad", fitRadius(radius, w, h))
+        shader.setFloatUniform("dp", density)
+        shader.setFloatUniform("v", v)
+        shader.setFloatUniform("t", time)
+        shader.setFloatUniform("swing", swing)
+        shader.setRgb("c", color)
+        area(canvas, left, top, 0f, 0f, w, h)
+    }
+
+    private fun simple(canvas: Canvas, left: Float, top: Float, w: Float, h: Float, radius: Float, density: Float, v: Float, time: Float, swing: Float, color: Int) {
+        val amp = density * (0.9f + 3.2f * swing) * (v * 5f).coerceAtMost(1f)
+        val level = top + h * (1f - FULL * v)
+        clipKey(canvas, left, top, w, h, radius)
+        wave.rewind()
+        wave.moveTo(left, top + h)
+        for (i in 0..STEPS) {
+            val x = i / STEPS.toFloat()
+            wave.lineTo(left + x * w, level + amp * sin(x * 7.5f + time * 5f))
+        }
+        wave.lineTo(left + w, top + h)
+        wave.close()
+        ink(color, 1f)
+        canvas.drawPath(wave, paint)
+        canvas.restore()
+    }
+
+    private companion object {
+        /** Plny dil ma hladinu kousek pod hornim okrajem, aby bylo videt, ze je to voda; stejne cislo je i v shaderu. */
+        const val FULL = 0.86f
+        const val STEPS = 24
+        const val SRC = """
+            uniform float2 size;
+            uniform float rad;
+            uniform float dp;
+            uniform float v;
+            uniform float t;
+            uniform float swing;
+            uniform float3 c;
+
+            float rnd(float n) { return fract(sin(n * 91.345) * 47453.5453); }
+
+            half4 main(float2 fc) {
+                float2 hs = size * 0.5;
+                float2 q = abs(fc - hs) - hs + rad;
+                float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
+                float inside = 1.0 - smoothstep(-1.0, 0.5, d);
+
+                // Hladina: dve vlny a naklon; u dna se zmensi, aby po vypusteni nic nezbylo.
+                float x = fc.x / size.x;
+                float amp = dp * min(v * 5.0, 1.0);
+                float level = size.y * (1.0 - 0.86 * v);
+                float tilt = (x - 0.5) * sin(t * 6.5) * swing * 9.0;
+                float front = level + amp * ((0.9 + 2.2 * swing) * sin(x * 7.5 + t * 5.0) + (0.4 + 1.1 * swing) * sin(x * 13.0 - t * 7.0) + tilt);
+                float back = level + amp * ((1.3 + 2.4 * swing) * sin(x * 6.2 - t * 4.2 + 2.1) - 1.2 - tilt * 0.6);
+
+                float inFront = smoothstep(-0.7, 0.7, fc.y - front);
+                float inBack = smoothstep(-0.7, 0.7, fc.y - back);
+
+                // Hloubka: nahore svetlejsi, u dna tmavsi, a jemne svetelne pruhy.
+                float deep = clamp((fc.y - front) / size.y, 0.0, 1.0);
+                float3 col = mix(mix(c, float3(1.0), 0.14), mix(c, float3(0.0), 0.3), deep);
+                float2 p = fc / (dp * 9.0);
+                float ray = sin(p.x * 1.3 + sin(p.y * 1.1 + t * 1.6) * 1.4) * sin(p.y * 1.7 - p.x * 0.5 + t * 1.2);
+                col = mix(col, float3(1.0), smoothstep(0.45, 1.0, ray) * 0.12);
+
+                // Bubliny stoupaji ke hladine; je jich videt nejvic, kdyz se voda houpe.
+                for (int i = 0; i < 7; i++) {
+                    float n = float(i) + 1.0;
+                    float rise = fract(rnd(n) + t * (0.35 + 0.4 * rnd(n + 20.0)));
+                    float2 at = float2(size.x * (0.12 + 0.76 * rnd(n + 40.0)) + sin(t * 5.0 + n * 2.0) * dp * 1.2, mix(size.y, front, rise));
+                    float r = dp * (1.0 + 1.5 * rnd(n + 60.0));
+                    float ring = abs(length(fc - at) - r);
+                    col = mix(col, float3(1.0), (1.0 - smoothstep(0.0, dp * 0.6, ring)) * (0.12 + 0.6 * min(swing * 2.0, 1.0)) * (1.0 - rise * 0.5));
+                }
+
+                // Svetla linka na hladine.
+                float line = 1.0 - smoothstep(0.0, dp * 1.3, abs(fc.y - front - dp * 0.5));
+                col = mix(col, float3(1.0), line * 0.6);
+
+                float3 far = mix(c, float3(1.0), 0.3);
+                float al = max(inFront, inBack * 0.45);
+                col = mix(far, col, inFront);
+                al *= inside * min(v * 20.0, 1.0);
                 return half4(half3(col * al), half(al));
             }
         """
