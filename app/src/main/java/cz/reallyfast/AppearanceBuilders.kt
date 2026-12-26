@@ -105,15 +105,15 @@ internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
 
 /**
  * Ctyri stavy (zaklad, po klepnuti, na stope, uspesne slovo) v jedne liste a pod ni obsah vybraneho stavu
- * (`build` sklada vsechny ctyri hned, prepina se jen viditelnost). `fill` = cim se vybrany dil plni.
+ * (`build` sklada vsechny ctyri hned, prepina se jen viditelnost).
  */
-private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, fill: BarFill = BarFill.PIXELS, build: (Int, LinearLayout) -> Unit) {
+private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, build: (Int, LinearLayout) -> Unit) {
     val names = listOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
     val pages = ArrayList<LinearLayout>()
     fun show(chosen: Int) {
         for ((i, page) in pages.withIndex()) page.visibility = if (i == chosen) View.VISIBLE else View.GONE
     }
-    val bar = StateBar(this, names.map { getString(it) }, fill) { i ->
+    val bar = StateBar(this, names.map { getString(it) }) { i ->
         show(i)
         onPick(i)
     }
@@ -126,9 +126,6 @@ private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Un
         box.addView(page, rowParams())
     }
     show(0)
-    val paint = { bar.colors(card, accent, text, if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()) }
-    fontPainters.add { paint() }
-    paint()
 }
 
 private fun AppearanceActivity.buildRestColors(box: LinearLayout) {
@@ -404,7 +401,7 @@ private fun AppearanceActivity.notWordText(box: LinearLayout, build: (LinearLayo
 internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     val modes = listOf(MODE_LETTERS to R.string.layout_mode_letters, MODE_SYMBOLS to R.string.layout_mode_symbols, MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
     hintText(box, getString(R.string.cat_keys_intro))
-    val bar = StateBar(this, modes.map { getString(it.second) }, BarFill.SMOKE) { i ->
+    val bar = StateBar(this, modes.map { getString(it.second) }) { i ->
         // Pri nastavovani polohy se stranka neprepina: paintPills vrati listu zpatky.
         if (!adjusting) {
             currentBubble?.hide(immediate = true)
@@ -432,7 +429,7 @@ internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
     val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))
     val dirValues = listOf("top", "bottom", "left", "right")
     val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
-    statePages(box, ::showWaitingState, BarFill.WATER) { state, page ->
+    statePages(box, ::showWaitingState) { state, page ->
         // Obrys znaku a cisel.
         var s = section(page, getString(R.string.sec_waiting_outline))
         when (state) {

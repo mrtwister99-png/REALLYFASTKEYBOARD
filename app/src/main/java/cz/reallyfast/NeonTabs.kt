@@ -12,12 +12,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * Zalozky ve vice radach v jednom spolecnem bloku; vybrana sviti jako neonova trubice. Pri prepnuti stara zhasne
- * a nova se s kratkym bliknutim rozsviti. Popisky jsou potomci, kresli se nad zari. onDraw nealokuje.
+ * Zalozky ve vice radach v jednom bloku plnem tmave cerveneho koure; vybrana je plna modreho a sviti kolem ni neonova
+ * trubice. Pri prepnuti stara zhasne a jeji kour odfoukne, nova se s kratkym bliknutim rozsviti a zahali. Popisky jsou potomci, kresli se nad zari. onDraw nealokuje.
  */
 @SuppressLint("ViewConstructor")
-class NeonTabs(context: Context, count: Int) : LinearLayout(context) {
-    private val d = resources.displayMetrics.density
+class NeonTabs(context: Context, count: Int, private val columns: Int) : SmokeLayout(context) {
     private val tabs = ArrayList<TextView>()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
@@ -26,46 +25,39 @@ class NeonTabs(context: Context, count: Int) : LinearLayout(context) {
     private val level = FloatArray(count)
     private val from = FloatArray(count)
     private var chosen = -1
-    private var block = 0
-    private var edge = 0
-    private var glow = 0
-    private var hot = 0
-    private var offText = 0
-    private var onText = 0
+
+    /** Hustota modreho koure v zalozkach, bez blikani. */
+    private val fog = FloatArray(count)
+    private val fogFrom = FloatArray(count)
+    private val glow = AppColors.ACCENT and 0x00FFFFFF
+    private val hot = Theme.blend(AppColors.ACCENT, WHITE, 0.65f) and 0x00FFFFFF
 
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = SWITCH_MS
         interpolator = LinearInterpolator()
         addUpdateListener {
-            val run = it.animatedFraction
+            val x = it.animatedFraction
+            val run = (x * SWITCH_MS / STRIKE_MS).coerceAtMost(1f)
+            val t = x * x * (3f - 2f * x)
             for (i in level.indices) {
                 level[i] = if (i == chosen) from[i] + (1f - from[i]) * strike(run) else from[i] * (1f - run / 0.4f).coerceAtLeast(0f)
+                fog[i] = fogFrom[i] + ((if (i == chosen) 1f else 0f) - fogFrom[i]) * t
             }
-            apply()
+            invalidate()
         }
     }
 
     init {
         orientation = VERTICAL
-        setWillNotDraw(false)
         val pad = (PAD_DP * d).toInt()
         setPadding(pad, pad, pad, pad)
     }
 
     /** Zaregistruje popisek; pridat do rady (potomka tohoto pohledu) ho musi volajici. */
     fun register(p: TextView) {
+        p.setTextColor(WHITE)
+        p.setShadowLayer(4f * d, 0f, 0f, 0xFF000000.toInt())
         tabs.add(p)
-    }
-
-    /** Barva bloku, jeho obrysu, neonu a zhasnuteho popisku. */
-    fun colors(block: Int, edge: Int, glow: Int, off: Int) {
-        this.block = block
-        this.edge = edge
-        this.glow = glow and 0x00FFFFFF
-        hot = Theme.blend(glow, WHITE, 0.65f) and 0x00FFFFFF
-        offText = off
-        onText = Theme.blend(glow, WHITE, 0.45f)
-        apply()
     }
 
     fun select(i: Int) {
@@ -76,10 +68,14 @@ class NeonTabs(context: Context, count: Int) : LinearLayout(context) {
         for ((j, p) in tabs.withIndex()) p.isSelected = j == i
         if (!first && width > 0 && isShown && RustBridge.settings.animations) {
             level.copyInto(from)
+            fog.copyInto(fogFrom)
             animator.start()
         } else {
-            for (j in level.indices) level[j] = if (j == i) 1f else 0f
-            apply()
+            for (j in level.indices) {
+                level[j] = if (j == i) 1f else 0f
+                fog[j] = level[j]
+            }
+            invalidate()
         }
     }
 
@@ -92,15 +88,6 @@ class NeonTabs(context: Context, count: Int) : LinearLayout(context) {
         else -> 0.35f + 0.65f * ((run - 0.46f) / 0.4f).coerceAtMost(1f)
     }
 
-    private fun apply() {
-        for ((i, p) in tabs.withIndex()) {
-            val v = level[i].coerceIn(0f, 1f)
-            p.setTextColor(Theme.blend(offText, onText, v))
-            if (v > 0f) p.setShadowLayer(9f * d * v, 0f, 0f, alpha(glow, 0.9f * v)) else if (p.shadowRadius > 0f) p.setShadowLayer(0f, 0f, 0f, 0)
-        }
-        invalidate()
-    }
-
     private fun alpha(rgb: Int, a: Float) = rgb or ((255f * a).toInt().coerceIn(0, 255) shl 24)
 
     override fun onDetachedFromWindow() {
@@ -109,27 +96,20 @@ class NeonTabs(context: Context, count: Int) : LinearLayout(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        val line = maxOf(1f, d)
-        rect.set(line / 2f, line / 2f, width - line / 2f, height - line / 2f)
-        val round = BLOCK_DP * d
-        paint.style = Paint.Style.FILL
-        paint.color = block
-        canvas.drawRoundRect(rect, round, round, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = line
-        paint.color = edge
-        canvas.drawRoundRect(rect, round, round, paint)
+        val time = smokeTime()
+        smoke.draw(canvas, 0f, 0f, width.toFloat(), height.toFloat(), BLOCK_DP * d, d, smokeAt, 1f, 0f, time, SmokeFx.RED, 0.06f)
         for (i in tabs.indices) {
             val v = level[i]
-            if (v <= 0f) continue
+            if (v <= 0f && fog[i] <= 0f) continue
             val p = tabs[i]
             val row = p.parent as View
             rect.set((row.left + p.left).toFloat(), (row.top + p.top).toFloat(), (row.left + p.right).toFloat(), (row.top + p.bottom).toFloat())
             rect.inset(2f * d, 2f * d)
             val r = rect.height() / 2f
-            paint.style = Paint.Style.FILL
-            paint.color = alpha(glow, 0.13f * v)
-            canvas.drawRoundRect(rect, r, r, paint)
+            // Vitr vane k nove zalozce; v tomtez sloupci doprava.
+            val blow = if (i == chosen) 0f else if (i % columns > chosen % columns) -1f else 1f
+            smoke.draw(canvas, rect.left, rect.top, rect.width(), rect.height(), r, d, smokeAt, fog[i], blow, time, AppColors.ACCENT, 0.35f)
+            if (v <= 0f) continue
             // Zare: soustredne obrysy od nejsirsiho, ktere se k trubici scitaji.
             paint.style = Paint.Style.STROKE
             for (k in HALO downTo 1) {
@@ -147,7 +127,8 @@ class NeonTabs(context: Context, count: Int) : LinearLayout(context) {
     }
 
     private companion object {
-        const val SWITCH_MS = 620L
+        const val SWITCH_MS = 1100L
+        const val STRIKE_MS = 620L
         const val PAD_DP = 7f
         const val BLOCK_DP = 24f
         const val HALO = 8

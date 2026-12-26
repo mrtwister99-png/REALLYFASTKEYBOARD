@@ -680,7 +680,7 @@ class AppearanceActivity : SettingsScreen() {
     private fun buildTabs(): View {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
-        val block = NeonTabs(this, tabCats.size)
+        val block = NeonTabs(this, tabCats.size, 3)
         tabNeon = block
         val blockParams = rowParams()
         blockParams.setMargins(dp(16f), dp(2f), dp(16f), dp(6f))
@@ -701,7 +701,11 @@ class AppearanceActivity : SettingsScreen() {
             if (res == R.string.cat_waiting) waitingTitle = p
             p.setOnClickListener {
                 val cat = tabCats[i]
-                if (catDefs[cat].locked) notice(R.string.tab_locked) else expandCat(cat)
+                if (catDefs[cat].locked) notice(R.string.tab_locked) else {
+                    val old = tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat)
+                    if (old != i) UiSounds.slide(i > old)
+                    expandCat(cat)
+                }
             }
             tabPills.add(p)
             block.register(p)
@@ -710,7 +714,7 @@ class AppearanceActivity : SettingsScreen() {
             bar.addView(p, lp)
         }
         // Efekty maji dve casti: po klepnuti a pri tahu.
-        fxBar = StateBar(this, listOf(getString(R.string.cat_tap_anim), getString(R.string.fx_sub_swipe)), BarFill.MATRIX) { expandCat(if (it == 0) CAT_TAP else CAT_SWIPE) }
+        fxBar = StateBar(this, listOf(getString(R.string.cat_tap_anim), getString(R.string.fx_sub_swipe))) { expandCat(if (it == 0) CAT_TAP else CAT_SWIPE) }
         fxBar.visibility = View.GONE
         val fxParams = rowParams()
         fxParams.height = dp(42f)
@@ -723,10 +727,8 @@ class AppearanceActivity : SettingsScreen() {
         for ((i, p) in tabPills.withIndex()) {
             p.alpha = if (catDefs.getOrNull(tabCats[i])?.locked == true) 0.45f else 1f
         }
-        tabNeon.colors(card, AppColors.RAISED, accent, dim)
         tabNeon.select(tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat))
         val effects = expandedCat == CAT_TAP || expandedCat == CAT_SWIPE
-        fxBar.colors(card, accent, text, text)
         if (effects) fxBar.select(if (expandedCat == CAT_TAP) 0 else 1)
         fxBar.visibility = if (effects) View.VISIBLE else View.GONE
     }
@@ -769,7 +771,7 @@ class AppearanceActivity : SettingsScreen() {
         body.visibility = View.GONE
         var partBar: StateBar? = null
         if (def.parts.isNotEmpty()) {
-            partBar = StateBar(this, def.parts.map { getString(it) }, BarFill.MATRIX) { catPart[index] = it; showLevel(index) }
+            partBar = StateBar(this, def.parts.map { getString(it) }) { catPart[index] = it; showLevel(index) }
             val lp = rowParams()
             lp.height = dp(44f)
             lp.bottomMargin = dp(8f)
@@ -839,14 +841,8 @@ class AppearanceActivity : SettingsScreen() {
 
     internal fun paintPills() {
         val a = accent
-        modeBar?.let {
-            it.colors(card, a, text, text)
-            it.select(when (shownMode) { MODE_SYMBOLS -> 1; MODE_SYMBOLS2 -> 2; else -> 0 })
-        }
-        for ((i, bar) in catPartBars.withIndex()) if (bar != null) {
-            bar.colors(card, a, text, text)
-            bar.select(catPart[i])
-        }
+        modeBar?.select(when (shownMode) { MODE_SYMBOLS -> 1; MODE_SYMBOLS2 -> 2; else -> 0 })
+        for ((i, bar) in catPartBars.withIndex()) bar?.select(catPart[i])
         // Tlacitko TEST: zapnuty test sviti zlute (vypln a mekka zare), vypnuty je zhasnuty (jen tlumeny obrys).
         testButton.background = if (testMode) {
             rounded(ChevronView.YELLOW, dp(18f).toFloat()).apply { setStroke(dp(3f), TEST_HALO) }

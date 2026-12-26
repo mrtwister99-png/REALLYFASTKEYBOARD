@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.261 – 2026-12-26
+
+- Kouř je ve všech výběrech v jedné liště (Barvy, Efekty, Klávesy, Waiting i volby v ostatních nastaveních) a v bloku hlavních záložek: mimo vybraný díl je tmavě červený, ve vybraném modrý. Nahrazuje čtverečky, vodu a padající znaky.
+- Volby v nastavení (třeba *Druhá barva* a směry přechodu ve *Waiting*) jsou místo samostatných tlačítek jedna lišta.
+- Přepnutí výběru má zvuk krátkého zafouknutí.
+
 ## 1.260 – 2026-12-26
 
 - *Klávesy*: výběr *Písmena / Symboly / Další symboly* plní kouř místo černé díry: starý díl se odfoukne směrem k novému a ten se zahalí.

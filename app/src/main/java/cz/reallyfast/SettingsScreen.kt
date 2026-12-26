@@ -381,7 +381,7 @@ abstract class SettingsScreen : BaseScreen() {
         choiceRow(box, labelRes, values, labels, { RustBridge.settings.json.optString(key) }, { update(key, it) }, key)
     }
 
-    /** Volba z pilulek; `current` vraci vybranou hodnotu (nebo cokoli mimo `values` = nic vybrano), `onPick` ji zapise. */
+    /** Volba v liste s kourem; `current` vraci vybranou hodnotu (nebo cokoli mimo `values` = nic vybrano), `onPick` ji zapise. */
     internal fun choiceRow(
         box: LinearLayout, labelRes: Int, values: List<String>, labels: List<String>,
         current: () -> String, onPick: (String) -> Unit, touchKey: String = "",
@@ -390,37 +390,16 @@ abstract class SettingsScreen : BaseScreen() {
         col.orientation = LinearLayout.VERTICAL
         col.setPadding(0, dp(10f), 0, dp(10f))
         col.addView(label(getString(labelRes)), rowParams())
-        val row = LinearLayout(this)
-        val pills = ArrayList<TextView>()
-        fun paint() {
-            val cur = current()
-            val a = accent
-            val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-            for ((i, p) in pills.withIndex()) {
-                val on = values[i] == cur
-                p.background = if (on) selectedPill(a, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
-                p.setTextColor(if (on) onA else text)
-            }
-        }
-        for (i in values.indices) {
-            val p = label(labels[i], 14f)
-            p.gravity = Gravity.CENTER
-            p.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
-            p.setOnClickListener {
-                onPick(values[i])
-                if (touchKey.isNotEmpty()) onSettingTouched(touchKey, col)
-            }
-            pills.add(p)
-            val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            if (i > 0) lp.leftMargin = dp(6f)
-            row.addView(p, lp)
+        val bar = StateBar(this, labels) { i ->
+            onPick(values[i])
+            if (touchKey.isNotEmpty()) onSettingTouched(touchKey, col)
         }
         val lp = rowParams()
+        lp.height = dp(44f)
         lp.topMargin = dp(8f)
-        col.addView(row, lp)
+        col.addView(bar, lp)
         box.addView(col, rowParams())
-        paint()
-        refreshers.add { paint() }
+        onRefresh { bar.select(values.indexOf(current())) }
     }
 
     /**
