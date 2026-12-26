@@ -23,11 +23,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** Cim se vybrany dil listy plni a jak dlouho prepnuti trva. */
-enum class BarFill(val ms: Long) { PIXELS(620L), WATER(1500L), MATRIX(1100L) }
+enum class BarFill(val ms: Long) { PIXELS(620L), WATER(1500L), MATRIX(1100L), HOLE(1300L) }
 
 /**
  * Vyber jedne moznosti v jedne zaoblene liste. Vybrany dil neco vyplnuje (`BarFill`): ctverecky a voda ve starem dilu
- * slezou dolu a v novem vyrostou odspodu, znaky v obou padaji shora. Popisky jsou obycejne TextView (kvuli odecitaci obrazovky).
+ * slezou dolu a v novem vyrostou odspodu, znaky v obou padaji shora a cerna dira se ve starem
+ * vcucne do stredu a v novem rozvine. Popisky jsou obycejne TextView (kvuli odecitaci obrazovky).
  */
 @SuppressLint("ViewConstructor")
 class StateBar(context: Context, names: List<String>, private val kind: BarFill, private val onPick: (Int) -> Unit) : LinearLayout(context) {
@@ -36,6 +37,10 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
     private val pixels = if (kind == BarFill.PIXELS) PixelRiseFx() else null
     private val pool = if (kind == BarFill.WATER) WaterFx() else null
     private val rain = if (kind == BarFill.MATRIX) MatrixFx() else null
+    private val hole = if (kind == BarFill.HOLE) HoleFx() else null
+
+    /** Vypln je tmava bez ohledu na akcent: popisek na ni je bily se stinem a obrys ma barvu vyplne. */
+    private val dark = rain != null || hole != null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -63,6 +68,7 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
             val t = when (kind) {
                 BarFill.WATER -> smooth(run / WATER_FILL)
                 BarFill.MATRIX -> run
+                BarFill.HOLE -> smooth(run / HOLE_OPEN)
                 BarFill.PIXELS -> decel.getInterpolation(run)
             }
             waveTime = waveFrom + decel.getInterpolation(run) * kind.ms / 1000f
@@ -95,10 +101,9 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
     /** Barvy listy, vyplne a popisku (mimo vypln a na ni). */
     fun colors(bar: Int, fill: Int, off: Int, on: Int) {
         barColor = bar
-        // Znaky maji vlastni zelenou a tmavy podklad, popisek je na nich vzdy svetly.
         fillColor = if (rain != null) MatrixFx.GREEN else fill
         offText = off
-        onText = if (rain != null) 0xFFFFFFFF.toInt() else on
+        onText = if (dark) 0xFFFFFFFF.toInt() else on
         apply()
     }
 
@@ -135,8 +140,8 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
 
     /** Popisek zmeni barvu, kdyz vypln prochazi jeho stredem. */
     private fun apply() {
-        if (rain != null) for ((i, p) in labels.withIndex()) {
-            // Tmava zare oddeli popisek od znaku za nim.
+        if (dark) for ((i, p) in labels.withIndex()) {
+            // Tmava zare oddeli popisek od vyplne za nim.
             val lit = level[i] > 0.4f
             if (lit != (p.shadowRadius > 0f)) p.setShadowLayer(if (lit) 4f * d else 0f, 0f, 0f, 0xFF000000.toInt())
         }
@@ -165,19 +170,21 @@ class StateBar(context: Context, names: List<String>, private val kind: BarFill,
             val fh = h - 2f * gap
             pool?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, waveTime + i * 1.7f, swing, fillColor)
             rain?.draw(canvas, l, gap, w, fh, fh / 2f, d, i, v, i != chosen, waveTime)
+            hole?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, i != chosen, waveTime + i * 2.3f, fillColor)
             pixels?.draw(canvas, l, gap, w, fh, fh / 2f, (w / (CELL_DP * d)).roundToInt().coerceAtLeast(1), i, v, fillColor)
             // Tenky obrys jako u ostatnich vybranych tlacitek.
             val sw = maxOf(1f, 0.75f * d)
             rect.set(l + sw / 2f, gap + sw / 2f, l + w - sw / 2f, gap + fh - sw / 2f)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = sw
-            paint.color = ((if (rain != null) fillColor else onText) and 0x00FFFFFF) or ((255f * v).toInt().coerceIn(0, 255) shl 24)
+            paint.color = ((if (dark) fillColor else onText) and 0x00FFFFFF) or ((255f * v).toInt().coerceIn(0, 255) shl 24)
             canvas.drawRoundRect(rect, fh / 2f, fh / 2f, paint)
         }
     }
 
     private companion object {
         const val WATER_FILL = 0.6f
+        const val HOLE_OPEN = 0.65f
         const val GAP_DP = 3f
         const val CELL_DP = 6f
     }

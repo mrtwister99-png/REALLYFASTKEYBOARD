@@ -100,9 +100,9 @@ class AppearanceActivity : SettingsScreen() {
     /** Zalozky nahore; `tabCats[i]` je obsah, ktery zalozka otevre. */
     private val tabPills = ArrayList<TextView>()
     private val tabCats = intArrayOf(CAT_STYLES, CAT_SHAPE, CAT_COLORS, CAT_TAP, CAT_KEYS, CAT_WAITING)
-    private lateinit var tabMetal: MercuryTabs
+    private lateinit var tabWater: FloodTabs
     private lateinit var fxBar: StateBar
-    internal val pills = ArrayList<TextView>()
+    internal var modeBar: StateBar? = null
     internal var shownMode = MODE_LETTERS
     internal val hintRange = FloatArray(4)
     internal val fontPainters = ArrayList<() -> Unit>()
@@ -680,9 +680,9 @@ class AppearanceActivity : SettingsScreen() {
     private fun buildTabs(): View {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
-        val metal = MercuryTabs(this)
-        tabMetal = metal
-        column.addView(metal, rowParams())
+        val water = FloodTabs(this, tabCats.size)
+        tabWater = water
+        column.addView(water, rowParams())
         // Dve rady po trech, at je kazda zalozka videt bez posouvani.
         var bar = LinearLayout(this)
         val names = intArrayOf(R.string.tab_styles, R.string.tab_shape, R.string.tab_colors, R.string.tab_effects, R.string.tab_keys, R.string.cat_waiting)
@@ -690,7 +690,7 @@ class AppearanceActivity : SettingsScreen() {
             if (i % 3 == 0) {
                 bar = LinearLayout(this)
                 bar.setPadding(dp(16f), dp(2f), dp(16f), dp(4f))
-                metal.addView(bar, rowParams())
+                water.addView(bar, rowParams())
             }
             val p = tabPill(getString(res))
             p.setPadding(dp(4f), 0, dp(4f), 0)
@@ -701,7 +701,7 @@ class AppearanceActivity : SettingsScreen() {
                 if (catDefs[cat].locked) notice(R.string.tab_locked) else expandCat(cat)
             }
             tabPills.add(p)
-            metal.register(p)
+            water.register(p)
             val lp = LinearLayout.LayoutParams(0, dp(36f), 1f)
             if (i % 3 > 0) lp.leftMargin = dp(8f)
             bar.addView(p, lp)
@@ -720,8 +720,8 @@ class AppearanceActivity : SettingsScreen() {
         for ((i, p) in tabPills.withIndex()) {
             p.alpha = if (catDefs.getOrNull(tabCats[i])?.locked == true) 0.45f else 1f
         }
-        tabMetal.colors(card, text)
-        tabMetal.select(tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat))
+        tabWater.colors(card, accent, text, if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt())
+        tabWater.select(tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat))
         val effects = expandedCat == CAT_TAP || expandedCat == CAT_SWIPE
         fxBar.colors(card, accent, text, text)
         if (effects) fxBar.select(if (expandedCat == CAT_TAP) 0 else 1)
@@ -836,13 +836,10 @@ class AppearanceActivity : SettingsScreen() {
 
     internal fun paintPills() {
         val a = accent
-        val onA = if (Theme.luminance(a) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
-        fun paint(p: TextView, on: Boolean) {
-            p.background = if (on) selectedPill(a, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
-            p.setTextColor(if (on) onA else text)
+        modeBar?.let {
+            it.colors(card, a, text, text)
+            it.select(when (shownMode) { MODE_SYMBOLS -> 1; MODE_SYMBOLS2 -> 2; else -> 0 })
         }
-        val order = listOf(MODE_LETTERS, MODE_SYMBOLS, MODE_SYMBOLS2)
-        for ((i, p) in pills.withIndex()) paint(p, order[i] == shownMode)
         for ((i, bar) in catPartBars.withIndex()) if (bar != null) {
             bar.colors(card, a, text, text)
             bar.select(catPart[i])

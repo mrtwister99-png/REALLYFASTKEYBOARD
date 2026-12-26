@@ -7,10 +7,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
@@ -694,52 +692,6 @@ class GearView(context: Context, res: Int, tint: Int, private val minDeg: Int, p
         const val PERIOD_MS = 10000L
         const val SPEED_DEG_PER_S = 45L
     }
-}
-
-/**
- * Posuvne tlacitko posuvniku: jeden ctverecek v barve akcentu. Kdyz ho prst drzi, je z nej jen obrys, aby
- * neprekryval nahled. Kresleni nealokuje.
- */
-class SquareThumb(private val sizePx: Int, private val color: Int, private val host: View) : android.graphics.drawable.Drawable(), HoldThumb {
-    private val d = host.resources.displayMetrics.density
-    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeJoin = Paint.Join.ROUND
-    }
-    private val rect = RectF()
-    private var held = false
-
-    /** Prst drzi posuvnik: ctverecek je jen obrys (bez vyplne). */
-    override fun setHeld(h: Boolean) {
-        if (held == h) return
-        held = h
-        invalidateSelf()
-        host.invalidate()
-    }
-
-    override fun draw(canvas: Canvas) {
-        val cx = bounds.exactCenterX()
-        val cy = bounds.exactCenterY()
-        rect.set(cx - sizePx / 2f, cy - sizePx / 2f, cx + sizePx / 2f, cy + sizePx / 2f)
-        if (held) {
-            val sw = 1.5f * d
-            rect.inset(sw / 2f, sw / 2f)
-            linePaint.strokeWidth = sw
-            linePaint.color = color
-            canvas.drawRoundRect(rect, 3f * d, 3f * d, linePaint)
-        } else {
-            fillPaint.color = color
-            canvas.drawRoundRect(rect, 3f * d, 3f * d, fillPaint)
-        }
-    }
-
-    override fun getIntrinsicWidth() = sizePx
-    override fun getIntrinsicHeight() = sizePx
-    override fun setAlpha(alpha: Int) {}
-    override fun setColorFilter(colorFilter: ColorFilter?) {}
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
 /**

@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.258 – 2026-12-26
+
+- *Vzhled*: hlavní záložky jsou zatopené vodou a jen ta vybraná je vypuštěná (místo rtuti).
+- *Klávesy*: výběr *Písmena / Symboly / Další symboly* je lišta s černou dírou, při přepnutí se ve starém dílu vcucne a v novém rozvine.
+- Želé mají všechny posuvníky v aplikaci.
+
 ## 1.257 – 2026-12-26
 
 - *Vzhled*: vybraná hlavní záložka je zalitá rtutí a při přepnutí se rtuť přelije do nové, i mezi řadami.

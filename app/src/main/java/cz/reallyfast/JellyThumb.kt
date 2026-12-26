@@ -14,7 +14,7 @@ import kotlin.math.abs
  * Posuvne tlacitko ze zele: pri jizde za prstem vlaje vrskem pozadu a protahne se, po zastaveni se klepe, stisk ho zmackne.
  * Pohyb pocitaji dve pruziny primo pri kresleni; kdyz se ustali, prekreslovani skonci. Kresleni nealokuje.
  */
-class JellyThumb(private val sizePx: Int, color: Int, private val host: View) : Drawable(), HoldThumb {
+class JellyThumb(private val sizePx: Int, color: Int, private val host: View) : Drawable() {
     private val d = host.resources.displayMetrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -40,7 +40,7 @@ class JellyThumb(private val sizePx: Int, color: Int, private val host: View) : 
     private var squashV = 0f
 
     /** Prst drzi posuvnik: zele je pruhledne, aby neprekryvalo linku. */
-    override fun setHeld(h: Boolean) {
+    fun setHeld(h: Boolean) {
         if (held == h) return
         held = h
         if (RustBridge.settings.animations) squashV += if (h) 5f else -6.5f
@@ -118,9 +118,4 @@ class JellyThumb(private val sizePx: Int, color: Int, private val host: View) : 
     override fun setColorFilter(colorFilter: ColorFilter?) {}
     @Deprecated("Deprecated in Java")
     override fun getOpacity() = PixelFormat.TRANSLUCENT
-}
-
-/** Posuvne tlacitko, ktere vi, ze ho drzi prst. */
-interface HoldThumb {
-    fun setHeld(h: Boolean)
 }

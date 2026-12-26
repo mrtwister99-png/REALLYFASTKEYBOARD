@@ -43,23 +43,23 @@ internal fun AppearanceActivity.buildShape(box: LinearLayout) {
 /** 1. I. Rozmery: vyska, sirka, zaobleni, velikost znaku a napovedy. */
 internal fun AppearanceActivity.buildLayoutDims(box: LinearLayout) {
     val s = section(box, getString(R.string.sec_layout_dims))
-    sliderRow(s, R.string.key_height, "key_height_dp", 40, 72, 1, jelly = true) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_height, "key_height_dp", 40, 72, 1) { getString(R.string.unit_dp, it) }
     // Prvni poloha (23) znamena automatickou sirku: Rust ji ulozi jako 0 nebo ji sam prepocte.
-    sliderRow(s, R.string.keyboard_key_width, "key_width_dp", 24, 48, 1, unset = 48, jelly = true) { if (it >= 48) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
-    sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1, jelly = true) { getString(R.string.unit_dp, it) }
-    sliderRow(s, R.string.key_text_size, "key_text_percent", 70, 200, 1, jelly = true) { getString(R.string.unit_percent, it) }
-    sliderRow(s, R.string.hint_size, "hint_percent", 60, 180, 1, jelly = true) { getString(R.string.unit_percent, it) }
+    sliderRow(s, R.string.keyboard_key_width, "key_width_dp", 24, 48, 1, unset = 48) { if (it >= 48) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
+    sliderRow(s, R.string.hint_size, "hint_percent", 60, 180, 1) { getString(R.string.unit_percent, it) }
 }
 
 /** 1. II. Mezery a tloustka pisma. */
 internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
     val s = section(box, getString(R.string.sec_layout_gaps))
-    sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1, jelly = true) { getString(R.string.unit_dp, it) }
-    sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1, jelly = true) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1) { getString(R.string.unit_dp, it) }
     // Tloustka se meni u systemoveho pisma a u pisma s vice rezy; ostatni maji tloustku pevnou, proto se posuvniky zatmi.
     val weights = { val f = RustBridge.settings.json.optString("key_font", "system"); f == "system" || KeyFonts.isFamily(assets, f) || (KeyFonts.isUser(f) && !KeyFonts.userFile(this, f).isFile) }
-    sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, weights, jelly = true) { it.toString() }
-    sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, weights, jelly = true) { it.toString() }
+    sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, weights) { it.toString() }
+    sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, weights) { it.toString() }
     hintText(s, getString(R.string.weight_fonts_hint))
 }
 
@@ -404,13 +404,21 @@ private fun AppearanceActivity.notWordText(box: LinearLayout, build: (LinearLayo
 internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     val modes = listOf(MODE_LETTERS to R.string.layout_mode_letters, MODE_SYMBOLS to R.string.layout_mode_symbols, MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
     hintText(box, getString(R.string.cat_keys_intro))
-    val row = LinearLayout(this)
-    for ((i, m) in modes.withIndex()) {
-        val p = label(getString(m.second), 14f); p.gravity = Gravity.CENTER; p.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
-        p.setOnClickListener { if (adjusting) return@setOnClickListener; currentBubble?.hide(immediate = true); shownMode = m.first; preview.setMode(m.first); paintPills() }
-        pills.add(p); val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); if (i > 0) lp.leftMargin = dp(6f); row.addView(p, lp)
+    val bar = StateBar(this, modes.map { getString(it.second) }, BarFill.HOLE) { i ->
+        // Pri nastavovani polohy se stranka neprepina: paintPills vrati listu zpatky.
+        if (!adjusting) {
+            currentBubble?.hide(immediate = true)
+            shownMode = modes[i].first
+            preview.setMode(shownMode)
+        }
+        paintPills()
     }
-    val rlp = rowParams(); rlp.topMargin = dp(10f); rlp.bottomMargin = dp(6f); box.addView(row, rlp)
+    modeBar = bar
+    val lp = rowParams()
+    lp.height = dp(50f)
+    lp.topMargin = dp(10f)
+    lp.bottomMargin = dp(6f)
+    box.addView(bar, lp)
     buttonRow(box, getString(R.string.layout_reset), danger) { confirmDanger(getString(R.string.layout_reset_confirm), getString(R.string.layout_reset_do)) { cancelSwap(); writeMaps(LinkedHashMap(), LinkedHashMap(), resetSwaps = true, clearMacros = true) } }
     // Radek se stavem se ukazuje jen behem prohazovani.
     statusView = label("", 14f, dim).also { it.setPadding(0, dp(10f), 0, dp(6f)); box.addView(it, rowParams()) }
