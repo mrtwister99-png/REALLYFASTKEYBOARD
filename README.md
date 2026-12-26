@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.251** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 289 testy Rustu
+**Stav:** verze **1.252** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 289 testy Rustu
 a 77 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
 Co zbývá před vydáním, je v [docs/todo-play.md](docs/todo-play.md).
 
@@ -108,7 +108,7 @@ Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je *Barvy �
 **profilů 1–5** (automaticky, nebo tlačítkem Uložit). Úplný seznam voleb je v [docs/settings.md](docs/settings.md).
 
 Vzhled jde poslat kódem (`NICE1-…`, starší `TOMO1-…` a `FAZT1-…` se dál berou), QR kódem nebo odkazem a kódy se dají sdílet i ve [veřejné galerii](https://galerie.totujestenebylo.cz);
-otevře ji řádek **Galerie vzhledů** na hlavní obrazovce (i tlačítko v Záloze) (v prohlížeči, aplikace sama internet nemá).
+otevře ji řádek **Galerie vzhledů** na hlavní obrazovce (i tlačítko v Záloze) (v kartě prohlížeče nad aplikací, aplikace sama internet nemá).
 
 ## 6. Struktura
 

@@ -82,10 +82,28 @@ object ShareCode {
     }
 }
 
+/**
+ * Otevre stranku v "custom tab": uzka lista nad nasi aplikaci, stranku nacita prohlizec (aplikace dal internet nema).
+ * Staci hole extras zameru; prohlizec bez podpory je ignoruje a stranku otevre normalne. Vyjimky resi volajici.
+ */
+fun android.content.Context.openWebCard(url: String) {
+    val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+    // Prazdna relace je to, co z obycejneho otevreni dela custom tab.
+    val session = android.os.Bundle()
+    session.putBinder("android.support.customtabs.extra.SESSION", null)
+    i.putExtras(session)
+    // Barva listy = barva `bg` aplikace.
+    i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF101012.toInt())
+    i.putExtra("androidx.browser.customtabs.extra.COLOR_SCHEME", 2) // tmave
+    i.putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1) // ukazat nazev stranky
+    i.putExtra("androidx.browser.customtabs.extra.SHARE_STATE", 2) // bez tlacitka sdilet
+    startActivity(i)
+}
+
 /** Webova galerie vzhledu v prohlizeci; bez prohlizece aspon ukaze adresu. */
 fun android.content.Context.openGallery() {
     try {
-        startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(ShareCode.GALLERY_URL)))
+        openWebCard(ShareCode.GALLERY_URL)
     } catch (_: Throwable) {
         notice(ShareCode.GALLERY_URL, long = true)
     }

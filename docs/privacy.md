@@ -36,7 +36,7 @@ Natahovací mazání si po dobu gesta drží obsah pole v paměti, aby ho uměl 
 
 ## Webová galerie vzhledů
 
-Tlačítko **Galerie vzhledů** jen otevře v prohlížeči web <https://galerie.totujestenebylo.cz>; aplikace na něj sama nic neposílá. Web je samostatná služba: kdo se na něm
+Tlačítko **Galerie vzhledů** jen otevře v kartě prohlížeče nad aplikací web <https://galerie.totujestenebylo.cz>; aplikace na něj sama nic neposílá. Web je samostatná služba: kdo se na něm
 dobrovolně zaregistruje, má tam uloženou přezdívku, otisk hesla a obnovovacího kódu, vložené kódy stylů, obrázky a hvězdičky; kvůli ochraně před zneužitím se ukládá
 i otisk IP adresy. E-mail se nevyžaduje. O smazání účtu požádej na adrese v části Kontakt.
 

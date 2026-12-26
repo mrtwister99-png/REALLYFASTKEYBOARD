@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.252 – 2026-12-26
+
+- Galerie vzhledů se otevírá v kartě prohlížeče nad aplikací (aplikace dál nemá internet) a tlačítko **Použít** v galerii otevře výběr profilu i tehdy, když se stejná klávesnice použije znovu.
+
 ## 1.251 – 2026-12-26
 
 - Na hlavní obrazovce se profily, **Náhodný styl** i **Sdílet** dělají rovnou tam (náhodný styl po potvrzení přepíše vybraný profil), v nabídce sdílení přibylo **Přidat do galerie** a tlačítko **Použít** na webu galerie otevře aplikaci s výběrem profilu.

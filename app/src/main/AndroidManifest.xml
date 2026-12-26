@@ -55,6 +55,16 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+
+        <!-- Odkazy na sdileny design: prijme je prostrednik, takze funguji i opakovane (viz LinkActivity). -->
+        <activity
+            android:name=".LinkActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="">
             <!-- Odkaz na sdileny design: otevre se rovnou k potvrzeni (viz ShareCode.link). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -70,6 +80,7 @@
                 <data android:scheme="tomovnice" android:host="k" />
             </intent-filter>
         </activity>
+
         <activity
             android:name=".DictionaryActivity"
             android:exported="false"

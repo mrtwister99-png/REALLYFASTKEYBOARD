@@ -365,7 +365,7 @@ internal fun SettingsScreen.addToGallery() {
         false
     }
     try {
-        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ShareCode.addLink(code))))
+        openWebCard(ShareCode.addLink(code))
     } catch (_: Throwable) {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
         cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.share_design), code))
