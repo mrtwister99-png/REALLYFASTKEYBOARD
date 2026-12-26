@@ -43,23 +43,23 @@ internal fun AppearanceActivity.buildShape(box: LinearLayout) {
 /** 1. I. Rozmery: vyska, sirka, zaobleni, velikost znaku a napovedy. */
 internal fun AppearanceActivity.buildLayoutDims(box: LinearLayout) {
     val s = section(box, getString(R.string.sec_layout_dims))
-    sliderRow(s, R.string.key_height, "key_height_dp", 40, 72, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_height, "key_height_dp", 40, 72, 1, jelly = true) { getString(R.string.unit_dp, it) }
     // Prvni poloha (23) znamena automatickou sirku: Rust ji ulozi jako 0 nebo ji sam prepocte.
-    sliderRow(s, R.string.keyboard_key_width, "key_width_dp", 24, 48, 1, unset = 48) { if (it >= 48) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
-    sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1) { getString(R.string.unit_dp, it) }
-    sliderRow(s, R.string.key_text_size, "key_text_percent", 70, 200, 1) { getString(R.string.unit_percent, it) }
-    sliderRow(s, R.string.hint_size, "hint_percent", 60, 180, 1) { getString(R.string.unit_percent, it) }
+    sliderRow(s, R.string.keyboard_key_width, "key_width_dp", 24, 48, 1, unset = 48, jelly = true) { if (it >= 48) getString(R.string.color_default) else getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_radius, "key_radius_dp", 2, 22, 1, jelly = true) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_text_size, "key_text_percent", 70, 200, 1, jelly = true) { getString(R.string.unit_percent, it) }
+    sliderRow(s, R.string.hint_size, "hint_percent", 60, 180, 1, jelly = true) { getString(R.string.unit_percent, it) }
 }
 
 /** 1. II. Mezery a tloustka pisma. */
 internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
     val s = section(box, getString(R.string.sec_layout_gaps))
-    sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1) { getString(R.string.unit_dp, it) }
-    sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.key_gap, "key_gap_dp", 0, 10, 1, jelly = true) { getString(R.string.unit_dp, it) }
+    sliderRow(s, R.string.row_gap, "row_gap_dp", 0, 16, 1, jelly = true) { getString(R.string.unit_dp, it) }
     // Tloustka se meni u systemoveho pisma a u pisma s vice rezy; ostatni maji tloustku pevnou, proto se posuvniky zatmi.
     val weights = { val f = RustBridge.settings.json.optString("key_font", "system"); f == "system" || KeyFonts.isFamily(assets, f) || (KeyFonts.isUser(f) && !KeyFonts.userFile(this, f).isFile) }
-    sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, weights) { it.toString() }
-    sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, weights) { it.toString() }
+    sliderRow(s, R.string.label_weight, "label_weight", 100, 900, 1, 100, weights, jelly = true) { it.toString() }
+    sliderRow(s, R.string.digit_weight, "digit_weight", 100, 900, 1, 100, weights, jelly = true) { it.toString() }
     hintText(s, getString(R.string.weight_fonts_hint))
 }
 
@@ -105,15 +105,15 @@ internal fun AppearanceActivity.buildColorStates(box: LinearLayout) {
 
 /**
  * Ctyri stavy (zaklad, po klepnuti, na stope, uspesne slovo) v jedne liste a pod ni obsah vybraneho stavu
- * (`build` sklada vsechny ctyri hned, prepina se jen viditelnost). `water` = lista se napousti vodou misto ctverecku.
+ * (`build` sklada vsechny ctyri hned, prepina se jen viditelnost). `fill` = cim se vybrany dil plni.
  */
-private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, water: Boolean = false, build: (Int, LinearLayout) -> Unit) {
+private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Unit, fill: BarFill = BarFill.PIXELS, build: (Int, LinearLayout) -> Unit) {
     val names = listOf(R.string.waiting_state_rest, R.string.waiting_state_tap, R.string.waiting_state_trace, R.string.waiting_state_done)
     val pages = ArrayList<LinearLayout>()
     fun show(chosen: Int) {
         for ((i, page) in pages.withIndex()) page.visibility = if (i == chosen) View.VISIBLE else View.GONE
     }
-    val bar = StateBar(this, names.map { getString(it) }, water) { i ->
+    val bar = StateBar(this, names.map { getString(it) }, fill) { i ->
         show(i)
         onPick(i)
     }
@@ -424,7 +424,7 @@ internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
     val modeLabels = listOf(getString(R.string.color2_grad), getString(R.string.color2_next))
     val dirValues = listOf("top", "bottom", "left", "right")
     val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
-    statePages(box, ::showWaitingState, water = true) { state, page ->
+    statePages(box, ::showWaitingState, BarFill.WATER) { state, page ->
         // Obrys znaku a cisel.
         var s = section(page, getString(R.string.sec_waiting_outline))
         when (state) {

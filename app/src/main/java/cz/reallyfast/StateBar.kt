@@ -22,16 +22,20 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
+/** Cim se vybrany dil listy plni a jak dlouho prepnuti trva. */
+enum class BarFill(val ms: Long) { PIXELS(620L), WATER(1500L), MATRIX(1100L) }
+
 /**
- * Vyber jednoho stavu v jedne zaoblene liste. Vybrany dil vyplnuji ctverecky jako u efektu Pixelious, nebo (`water`) voda:
- * pri prepnuti vypln stareho dilu sleze dolu (voda se vypusti) a v novem vyroste odspodu (napusti se). Popisky jsou obycejne TextView (kvuli odecitaci obrazovky).
+ * Vyber jedne moznosti v jedne zaoblene liste. Vybrany dil neco vyplnuje (`BarFill`): ctverecky a voda ve starem dilu
+ * slezou dolu a v novem vyrostou odspodu, znaky v obou padaji shora. Popisky jsou obycejne TextView (kvuli odecitaci obrazovky).
  */
 @SuppressLint("ViewConstructor")
-class StateBar(context: Context, names: List<String>, private val water: Boolean, private val onPick: (Int) -> Unit) : LinearLayout(context) {
+class StateBar(context: Context, names: List<String>, private val kind: BarFill, private val onPick: (Int) -> Unit) : LinearLayout(context) {
     private val d = resources.displayMetrics.density
     private val labels = ArrayList<TextView>()
-    private val pixels = if (water) null else PixelRiseFx()
-    private val pool = if (water) WaterFx() else null
+    private val pixels = if (kind == BarFill.PIXELS) PixelRiseFx() else null
+    private val pool = if (kind == BarFill.WATER) WaterFx() else null
+    private val rain = if (kind == BarFill.MATRIX) MatrixFx() else null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -51,13 +55,17 @@ class StateBar(context: Context, names: List<String>, private val water: Boolean
 
     private val decel = DecelerateInterpolator(1.3f)
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = if (water) WATER_MS else SWITCH_MS
+        duration = kind.ms
         interpolator = LinearInterpolator()
         addUpdateListener { a ->
             val run = a.animatedFraction
             // Voda je natekla driv, nez se hladina uklidni.
-            val t = if (water) smooth(run / WATER_FILL) else decel.getInterpolation(run)
-            waveTime = waveFrom + decel.getInterpolation(run) * WATER_MS / 1000f
+            val t = when (kind) {
+                BarFill.WATER -> smooth(run / WATER_FILL)
+                BarFill.MATRIX -> run
+                BarFill.PIXELS -> decel.getInterpolation(run)
+            }
+            waveTime = waveFrom + decel.getInterpolation(run) * kind.ms / 1000f
             swing = (run / 0.12f).coerceAtMost(1f) * (1f - run) * (1f - run * 0.4f)
             for (i in level.indices) level[i] = from[i] + ((if (i == chosen) 1f else 0f) - from[i]) * t
             apply()
@@ -87,18 +95,29 @@ class StateBar(context: Context, names: List<String>, private val water: Boolean
     /** Barvy listy, vyplne a popisku (mimo vypln a na ni). */
     fun colors(bar: Int, fill: Int, off: Int, on: Int) {
         barColor = bar
-        fillColor = fill
+        // Znaky maji vlastni zelenou a tmavy podklad, popisek je na nich vzdy svetly.
+        fillColor = if (rain != null) MatrixFx.GREEN else fill
         offText = off
-        onText = on
+        onText = if (rain != null) 0xFFFFFFFF.toInt() else on
         apply()
+    }
+
+    /** Vybere dil bez ohlaseni (vyber se zmenil jinde); animuje se, jen kdyz je lista videt. */
+    fun select(i: Int) {
+        if (i != chosen) choose(i, isShown && width > 0)
     }
 
     private fun pick(i: Int) {
         if (i == chosen) return
+        choose(i, true)
+        onPick(i)
+    }
+
+    private fun choose(i: Int, animate: Boolean) {
         chosen = i
         for ((j, p) in labels.withIndex()) p.isSelected = j == i
         animator.cancel()
-        if (RustBridge.settings.animations) {
+        if (animate && RustBridge.settings.animations) {
             level.copyInto(from)
             waveFrom = waveTime
             animator.start()
@@ -107,7 +126,6 @@ class StateBar(context: Context, names: List<String>, private val water: Boolean
             swing = 0f
             apply()
         }
-        onPick(i)
     }
 
     private fun smooth(x: Float): Float {
@@ -117,6 +135,11 @@ class StateBar(context: Context, names: List<String>, private val water: Boolean
 
     /** Popisek zmeni barvu, kdyz vypln prochazi jeho stredem. */
     private fun apply() {
+        if (rain != null) for ((i, p) in labels.withIndex()) {
+            // Tmava zare oddeli popisek od znaku za nim.
+            val lit = level[i] > 0.4f
+            if (lit != (p.shadowRadius > 0f)) p.setShadowLayer(if (lit) 4f * d else 0f, 0f, 0f, 0xFF000000.toInt())
+        }
         for ((i, p) in labels.withIndex()) p.setTextColor(Theme.blend(offText, onText, ((level[i] - 0.3f) / 0.3f).coerceIn(0f, 1f)))
         invalidate()
     }
@@ -141,20 +164,19 @@ class StateBar(context: Context, names: List<String>, private val water: Boolean
             val w = p.width - 2f * gap
             val fh = h - 2f * gap
             pool?.draw(canvas, l, gap, w, fh, fh / 2f, d, v, waveTime + i * 1.7f, swing, fillColor)
+            rain?.draw(canvas, l, gap, w, fh, fh / 2f, d, i, v, i != chosen, waveTime)
             pixels?.draw(canvas, l, gap, w, fh, fh / 2f, (w / (CELL_DP * d)).roundToInt().coerceAtLeast(1), i, v, fillColor)
             // Tenky obrys jako u ostatnich vybranych tlacitek.
             val sw = maxOf(1f, 0.75f * d)
             rect.set(l + sw / 2f, gap + sw / 2f, l + w - sw / 2f, gap + fh - sw / 2f)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = sw
-            paint.color = (onText and 0x00FFFFFF) or ((255f * v).toInt().coerceIn(0, 255) shl 24)
+            paint.color = ((if (rain != null) fillColor else onText) and 0x00FFFFFF) or ((255f * v).toInt().coerceIn(0, 255) shl 24)
             canvas.drawRoundRect(rect, fh / 2f, fh / 2f, paint)
         }
     }
 
     private companion object {
-        const val SWITCH_MS = 620L
-        const val WATER_MS = 1500L
         const val WATER_FILL = 0.6f
         const val GAP_DP = 3f
         const val CELL_DP = 6f

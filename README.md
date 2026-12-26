@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.256** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 290 testy Rustu
+**Stav:** verze **1.257** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 290 testy Rustu
 a 86 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
 Co zbývá před vydáním, je v [docs/todo-play.md](docs/todo-play.md).
 

@@ -282,7 +282,7 @@ abstract class SettingsScreen : BaseScreen() {
      * Posuvnik. `scale` = delitel (100 pro float hodnoty typu 0.5-1.5).
      * Hodnota se zapisuje uz behem tazeni, aby nahled reagoval okamzite.
      */
-    internal fun sliderRow(box: LinearLayout, labelRes: Int, key: String, min: Int, max: Int, scale: Int, step: Int = 1, enabledWhen: (() -> Boolean)? = null, unset: Int = min, format: (Int) -> String) {
+    internal fun sliderRow(box: LinearLayout, labelRes: Int, key: String, min: Int, max: Int, scale: Int, step: Int = 1, enabledWhen: (() -> Boolean)? = null, unset: Int = min, jelly: Boolean = false, format: (Int) -> String) {
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
         col.setPadding(0, dp(10f), 0, dp(6f))
@@ -299,8 +299,9 @@ abstract class SettingsScreen : BaseScreen() {
         // Linka je od ctverecku odsazena o 4 dp z kazde strany.
         val seek = GapSeekBar(this, dp(27f), dp(4f), accent, 0xFF3A3A42.toInt())
         // Posuvne tlacitko je ctverecek v barve akcentu (misto kulate vychozi podoby).
-        val thumb = SquareThumb(dp(27f), accent, seek)
-        seek.thumb = thumb
+        // V zalozce Tvar je ze zele a pri posouvani se klepe.
+        val thumb: HoldThumb = if (jelly) JellyThumb(dp(27f), accent, seek) else SquareThumb(dp(27f), accent, seek)
+        seek.thumb = thumb as android.graphics.drawable.Drawable
         // Zadne kolecko kolem prstu: je videt jen ctverecek.
         seek.background = null
         col.clipChildren = false

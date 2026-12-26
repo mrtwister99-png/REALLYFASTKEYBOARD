@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.257 – 2026-12-26
+
+- *Vzhled*: vybraná hlavní záložka je zalitá rtutí a při přepnutí se rtuť přelije do nové, i mezi řadami.
+- *Tvar*: tlačítka posuvníků jsou ze želé, při tažení se nakloní a po puštění se klepou.
+- *Efekty*: výběr *Po klepnutí / Při tahu* a *Ocas / Stopa / Úspěšné slovo* jsou lišty, které plní padající znaky.
+
 ## 1.256 – 2026-12-26
 
 - *Waiting* má zase jeden výběr stavu nahoře a pod ním všechny karty toho stavu (*Obrys znaků a čísel*, *Barva nápovědy*, *Přechod*). Výběr je lišta jako v Barvách, vybraný díl se ale napustí vodou a při přepnutí se vypustí.

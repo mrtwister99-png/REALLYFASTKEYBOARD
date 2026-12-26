@@ -96,12 +96,12 @@ class AppearanceActivity : SettingsScreen() {
     private val catBodies = ArrayList<LinearLayout>()
     private val catLevelBoxes = ArrayList<ArrayList<LinearLayout>>()
     private val catPart = IntArray(8)
-    private val catPartBtns = ArrayList<ArrayList<TextView>>()
+    private val catPartBars = ArrayList<StateBar?>()
     /** Zalozky nahore; `tabCats[i]` je obsah, ktery zalozka otevre. */
     private val tabPills = ArrayList<TextView>()
     private val tabCats = intArrayOf(CAT_STYLES, CAT_SHAPE, CAT_COLORS, CAT_TAP, CAT_KEYS, CAT_WAITING)
-    private val fxPills = ArrayList<TextView>()
-    private lateinit var fxRow: LinearLayout
+    private lateinit var tabMetal: MercuryTabs
+    private lateinit var fxBar: StateBar
     internal val pills = ArrayList<TextView>()
     internal var shownMode = MODE_LETTERS
     internal val hintRange = FloatArray(4)
@@ -680,6 +680,9 @@ class AppearanceActivity : SettingsScreen() {
     private fun buildTabs(): View {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
+        val metal = MercuryTabs(this)
+        tabMetal = metal
+        column.addView(metal, rowParams())
         // Dve rady po trech, at je kazda zalozka videt bez posouvani.
         var bar = LinearLayout(this)
         val names = intArrayOf(R.string.tab_styles, R.string.tab_shape, R.string.tab_colors, R.string.tab_effects, R.string.tab_keys, R.string.cat_waiting)
@@ -687,7 +690,7 @@ class AppearanceActivity : SettingsScreen() {
             if (i % 3 == 0) {
                 bar = LinearLayout(this)
                 bar.setPadding(dp(16f), dp(2f), dp(16f), dp(4f))
-                column.addView(bar, rowParams())
+                metal.addView(bar, rowParams())
             }
             val p = tabPill(getString(res))
             p.setPadding(dp(4f), 0, dp(4f), 0)
@@ -698,35 +701,31 @@ class AppearanceActivity : SettingsScreen() {
                 if (catDefs[cat].locked) notice(R.string.tab_locked) else expandCat(cat)
             }
             tabPills.add(p)
+            metal.register(p)
             val lp = LinearLayout.LayoutParams(0, dp(36f), 1f)
             if (i % 3 > 0) lp.leftMargin = dp(8f)
             bar.addView(p, lp)
         }
         // Efekty maji dve casti: po klepnuti a pri tahu.
-        val row = LinearLayout(this)
-        row.setPadding(dp(16f), dp(2f), dp(16f), dp(4f))
-        for ((i, res) in intArrayOf(R.string.cat_tap_anim, R.string.fx_sub_swipe).withIndex()) {
-            val p = tabPill(getString(res))
-            p.setOnClickListener { expandCat(if (i == 0) CAT_TAP else CAT_SWIPE) }
-            fxPills.add(p)
-            val lp = LinearLayout.LayoutParams(0, dp(36f), 1f)
-            if (i > 0) lp.leftMargin = dp(8f)
-            row.addView(p, lp)
-        }
-        row.visibility = View.GONE
-        fxRow = row
-        column.addView(row, rowParams())
+        fxBar = StateBar(this, listOf(getString(R.string.cat_tap_anim), getString(R.string.fx_sub_swipe)), BarFill.MATRIX) { expandCat(if (it == 0) CAT_TAP else CAT_SWIPE) }
+        fxBar.visibility = View.GONE
+        val fxParams = rowParams()
+        fxParams.height = dp(42f)
+        fxParams.setMargins(dp(16f), dp(2f), dp(16f), dp(4f))
+        column.addView(fxBar, fxParams)
         return column
     }
 
     private fun paintTabs() {
         for ((i, p) in tabPills.withIndex()) {
-            val on = tabCats[i] == expandedCat || (tabCats[i] == CAT_TAP && expandedCat == CAT_SWIPE)
-            paintTabPill(p, on)
             p.alpha = if (catDefs.getOrNull(tabCats[i])?.locked == true) 0.45f else 1f
         }
-        fxRow.visibility = if (expandedCat == CAT_TAP || expandedCat == CAT_SWIPE) View.VISIBLE else View.GONE
-        for ((i, p) in fxPills.withIndex()) paintTabPill(p, expandedCat == if (i == 0) CAT_TAP else CAT_SWIPE)
+        tabMetal.colors(card, text)
+        tabMetal.select(tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat))
+        val effects = expandedCat == CAT_TAP || expandedCat == CAT_SWIPE
+        fxBar.colors(card, accent, text, text)
+        if (effects) fxBar.select(if (expandedCat == CAT_TAP) 0 else 1)
+        fxBar.visibility = if (effects) View.VISIBLE else View.GONE
     }
 
     private fun build(container: LinearLayout) {
@@ -765,21 +764,13 @@ class AppearanceActivity : SettingsScreen() {
         val body = LinearLayout(this)
         body.orientation = LinearLayout.VERTICAL
         body.visibility = View.GONE
-        val partBtns = ArrayList<TextView>()
+        var partBar: StateBar? = null
         if (def.parts.isNotEmpty()) {
-            val row = LinearLayout(this)
-            row.setPadding(0, dp(2f), 0, dp(8f))
-            for ((p, res) in def.parts.withIndex()) {
-                val b = label(getString(res), 14f)
-                b.gravity = Gravity.CENTER
-                b.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
-                b.setOnClickListener { catPart[index] = p; showLevel(index) }
-                partBtns.add(b)
-                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-                if (p > 0) lp.leftMargin = dp(6f)
-                row.addView(b, lp)
-            }
-            body.addView(row, rowParams())
+            partBar = StateBar(this, def.parts.map { getString(it) }, BarFill.MATRIX) { catPart[index] = it; showLevel(index) }
+            val lp = rowParams()
+            lp.height = dp(44f)
+            lp.bottomMargin = dp(8f)
+            body.addView(partBar, lp)
         }
         val boxes = ArrayList<LinearLayout>()
         repeat(def.levels.size) {
@@ -792,7 +783,7 @@ class AppearanceActivity : SettingsScreen() {
         container.addView(body, rowParams())
         catBodies.add(body)
         catLevelBoxes.add(boxes)
-        catPartBtns.add(partBtns)
+        catPartBars.add(partBar)
     }
 
     /**
@@ -852,8 +843,9 @@ class AppearanceActivity : SettingsScreen() {
         }
         val order = listOf(MODE_LETTERS, MODE_SYMBOLS, MODE_SYMBOLS2)
         for ((i, p) in pills.withIndex()) paint(p, order[i] == shownMode)
-        for ((i, btns) in catPartBtns.withIndex()) {
-            for ((j, b) in btns.withIndex()) paint(b, j == catPart[i])
+        for ((i, bar) in catPartBars.withIndex()) if (bar != null) {
+            bar.colors(card, a, text, text)
+            bar.select(catPart[i])
         }
         // Tlacitko TEST: zapnuty test sviti zlute (vypln a mekka zare), vypnuty je zhasnuty (jen tlumeny obrys).
         testButton.background = if (testMode) {

@@ -700,7 +700,7 @@ class GearView(context: Context, res: Int, tint: Int, private val minDeg: Int, p
  * Posuvne tlacitko posuvniku: jeden ctverecek v barve akcentu. Kdyz ho prst drzi, je z nej jen obrys, aby
  * neprekryval nahled. Kresleni nealokuje.
  */
-class SquareThumb(private val sizePx: Int, private val color: Int, private val host: View) : android.graphics.drawable.Drawable() {
+class SquareThumb(private val sizePx: Int, private val color: Int, private val host: View) : android.graphics.drawable.Drawable(), HoldThumb {
     private val d = host.resources.displayMetrics.density
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -711,7 +711,7 @@ class SquareThumb(private val sizePx: Int, private val color: Int, private val h
     private var held = false
 
     /** Prst drzi posuvnik: ctverecek je jen obrys (bez vyplne). */
-    fun setHeld(h: Boolean) {
+    override fun setHeld(h: Boolean) {
         if (held == h) return
         held = h
         invalidateSelf()
