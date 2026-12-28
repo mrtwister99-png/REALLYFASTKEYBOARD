@@ -36,27 +36,33 @@ android {
         }
     }
 
-    // Release klic: v local.properties (mimo git) nastav release.keystore, release.storePassword,
-    // release.keyAlias a release.keyPassword. Bez nich sestaveni release selze (zadne podepsani debug klicem).
+    // Lokalni podpis se nastavuje v local.properties (mimo git), CI pouziva promenne ANDROID_*.
     val localProps = Properties().apply {
         val f = rootProject.file("local.properties")
         if (f.isFile) f.inputStream().use { load(it) }
     }
-    val hasReleaseKey = listOf("release.keystore", "release.storePassword", "release.keyAlias", "release.keyPassword")
-        .all { !localProps.getProperty(it).isNullOrBlank() }
+    val releaseSigning = mapOf(
+        "release.keystore" to "ANDROID_KEYSTORE_PATH",
+        "release.storePassword" to "ANDROID_KEYSTORE_PASSWORD",
+        "release.keyAlias" to "ANDROID_KEY_ALIAS",
+        "release.keyPassword" to "ANDROID_KEY_PASSWORD",
+    ).mapValues { (property, env) ->
+        System.getenv(env)?.takeUnless { it.isBlank() } ?: localProps.getProperty(property)
+    }
+    val hasReleaseKey = releaseSigning.values.all { !it.isNullOrBlank() }
     // Release bez klice se nesmi sestavit (jinak by se podepsal debug klicem); debug a testy tim nejsou dotceny.
     gradle.taskGraph.whenReady {
         val wantsRelease = allTasks.any { (it.name.startsWith("assemble") || it.name.startsWith("bundle")) && it.name.endsWith("Release") }
         if (wantsRelease && !hasReleaseKey) {
-            throw GradleException("reallyFAST!: chybi release.keystore, release.storePassword, release.keyAlias nebo release.keyPassword v local.properties - release se nepodepise debug klicem.")
+            throw GradleException("reallyFAST!: chybi konfigurace release podpisu v promennych ANDROID_* nebo v release.* v local.properties.")
         }
     }
     if (hasReleaseKey) {
         signingConfigs.create("release") {
-            storeFile = file(localProps.getProperty("release.keystore"))
-            storePassword = localProps.getProperty("release.storePassword")
-            keyAlias = localProps.getProperty("release.keyAlias")
-            keyPassword = localProps.getProperty("release.keyPassword")
+            storeFile = file(releaseSigning.getValue("release.keystore")!!)
+            storePassword = releaseSigning.getValue("release.storePassword")
+            keyAlias = releaseSigning.getValue("release.keyAlias")
+            keyPassword = releaseSigning.getValue("release.keyPassword")
         }
     }
 

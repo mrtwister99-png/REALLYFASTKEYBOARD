@@ -27,6 +27,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | Soubor | Pro koho a o čem |
 |---|---|
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
+| [docs/github-releases.md](docs/github-releases.md) | Nastavení GitHub Secrets a automatické vydávání podepsaného APK |
 | [docs/sharing-web.md](docs/sharing-web.md) | Sdílení odkazem: stránka a `assetlinks.json` na webu |
 | [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
 | [docs/settings.md](docs/settings.md) | Seznam nastavení (169 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |

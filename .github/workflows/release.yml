@@ -1,0 +1,99 @@
+name: Android release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-main
+  queue: max
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+
+      - name: Build signed release APK
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing repository secret $name"
+              exit 1
+            fi
+          done
+
+          ANDROID_KEYSTORE_PATH="$(mktemp "$RUNNER_TEMP/release-keystore.XXXXXX")"
+          export ANDROID_KEYSTORE_PATH
+          trap 'rm -f -- "$ANDROID_KEYSTORE_PATH"' EXIT
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH" ||
+            [[ ! -s "$ANDROID_KEYSTORE_PATH" ]]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 must contain a keystore encoded as Base64"
+            exit 1
+          fi
+          unset ANDROID_KEYSTORE_BASE64
+
+          # Match CI and package the Rust libraries tracked in app/src/main/jniLibs.
+          bash gradlew :app:assembleRelease -Preallyfast.buildRust=false --no-daemon --console=plain
+
+      - name: Verify and name the APK
+        id: apk
+        shell: bash
+        run: |
+          output_dir=app/build/outputs/apk/release
+          metadata="$output_dir/output-metadata.json"
+          version="$(jq -er '.elements | select(length == 1) | .[0].versionName | select(test("^[0-9]+(\\.[0-9]+)+$"))' "$metadata")"
+          apk_file="$(jq -er '.elements[0].outputFile' "$metadata")"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$output_dir/$apk_file"
+
+          asset="reallyfast-$version.apk"
+          cp -- "$output_dir/$apk_file" "$asset"
+          printf 'tag=v%s\nasset=%s\n' "$version" "$asset" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.apk.outputs.tag }}
+          ASSET: ${{ steps.apk.outputs.asset }}
+        run: |
+          if existing="$(gh release view "$TAG" --json isDraft,name,assets)"; then
+            if jq -e --arg tag "$TAG" --arg asset "$ASSET" \
+              '(.isDraft | not) and .name == $tag and any(.assets[]; .name == $asset)' \
+              <<< "$existing" > /dev/null; then
+              echo "Release $TAG already contains $ASSET."
+              exit 0
+            fi
+            echo "::error::Release $TAG already exists as a draft or has unexpected metadata or assets"
+            exit 1
+          fi
+
+          if git show-ref --verify --quiet "refs/tags/$TAG" &&
+            [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$GITHUB_SHA" ]]; then
+            echo "::error::Tag $TAG points to a different commit"
+            exit 1
+          fi
+
+          gh release create "$TAG" "$ASSET" --title "$TAG" --target "$GITHUB_SHA" --generate-notes
