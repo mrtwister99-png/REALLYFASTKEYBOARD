@@ -14,7 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 
-// Ukazky v Zaloze a obnoveni ("?"): I. ulozeni, II. nahrani, III. kod od kamarada. Napodobene obrazovky a bod, ktery
+// Ukazky v Zaloze a obnoveni ("?"): I. ulozeni, II. nahrani; a u sdileni ve Vzhledu: kod od kamarada. Napodobene obrazovky a bod, ktery
 // po nich klepe. Cely prubeh se sklada predem do snimku, kresleni nealokuje.
 
 private const val MOVE_MS = 700L
@@ -417,15 +417,15 @@ private fun BackupActivity.importScript(): List<Frame> {
     return s.frames
 }
 
-/** III.: ze Vzhledu a rozlozeni pres Sdilet, vlozit kod a vybrat profil. */
-private fun BackupActivity.codeScript(): List<Frame> {
+/** Ze Vzhledu a rozlozeni pres Sdilet, vlozit kod a vybrat profil. */
+private fun SettingsScreen.codeScript(): List<Frame> {
     val s = Script()
     val home = Screen().title(getString(R.string.app_name))
-    val rows = intArrayOf(R.string.appearance_open, R.string.swipe_open, R.string.macros_open, R.string.voice_open, R.string.typing_open, R.string.backup_open)
+    val rows = intArrayOf(R.string.hub_typing, R.string.hub_look, R.string.hub_tools, R.string.hub_privacy)
     for ((i, row) in rows.withIndex()) home.button(getString(row), 48f + i * 42f)
     s.caption = R.string.backup_help_cap_open
     s.show(home, 800L)
-    s.tap(home, 0.5f, 65f)
+    s.tap(home, 0.5f, 107f)
 
     val look = Screen().title(getString(R.string.appearance_open)).button(getString(R.string.share_design), 52f)
     s.show(look, 700L)
@@ -469,13 +469,19 @@ private fun BackupActivity.codeScript(): List<Frame> {
 /** Cast ukazky: nazev, popisek zalozky, uvodni text, prubeh a shrnuti (0 = bez shrnuti). */
 private class Part(val name: Int, val tab: Int, val intro: Int, val outro: Int, val frames: () -> List<Frame>)
 
-/** Okno ukazek: zalozky I.-III., kazda ma uvod, prubeh a pripadne shrnuti. */
+/** Okno ukazek: zalozky I. a II., kazda ma uvod, prubeh a pripadne shrnuti. */
 internal fun BackupActivity.showBackupHelp() {
     val parts = listOf(
         Part(R.string.backup_help_name_1, R.string.swipe_help_tab_write, R.string.backup_help_intro_1, R.string.backup_help_outro_1) { exportScript() },
         Part(R.string.backup_help_name_2, R.string.swipe_help_tab_erase, R.string.backup_help_intro_2, R.string.backup_help_outro_2) { importScript() },
-        Part(R.string.backup_help_name_3, R.string.swipe_help_tab_space, R.string.backup_help_intro_3, 0) { codeScript() },
     )
+    showParts(parts)
+}
+
+/** Ukazka u sdileni (Vzhled -> Styly): jak vlozit klavesnici od kamarada. */
+internal fun SettingsScreen.showSkinHelp() = showParts(listOf(Part(R.string.backup_help_name_3, 0, R.string.backup_help_intro_3, 0) { codeScript() }))
+
+private fun SettingsScreen.showParts(parts: List<Part>) {
     val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val column = LinearLayout(this)
     column.orientation = LinearLayout.VERTICAL
@@ -490,7 +496,7 @@ internal fun BackupActivity.showBackupHelp() {
     say.minLines = 2
     column.addView(say, rowParams())
     demo.onCaption = { if (it != 0) say.setText(it) }
-    val window = DemoWindow(this, parts[0].name, parts.map { it.tab }, column)
+    val window = DemoWindow(this, parts[0].name, if (parts.size > 1) parts.map { it.tab } else emptyList(), column)
     demo.onFinished = { window.finished() }
     // Uvodni text a shrnuti se pisou po znacich; nedopsany zbytek je pruhledny, aby se okno pod textem nehybalo.
     var full = ""

@@ -105,6 +105,7 @@ Náhradní hodnoty v `Settings.kt` (pro čtení JSON) musí být stejné jako v�
 
 ## Ukázky a bod prstu
 
+- Okna „?“ staví `showDemoDialog` (`DemoStage.kt`): ukázky hraje scéna se skutečnou klávesnicí, u položek v `screens` kopie obrazovky (`ScreenDemoView`). Panel schránky v ukázce je skutečný `ClipboardPanel` s vymyšlenými položkami (`sample`), historie uživatele se nedotkne.
 - Bod prstu má jedno kreslení (`drawFinger` v `DemoStage.kt`): plná tečka, klepnutí s kruhem a držení (tečka v bílém kolečku). Používá ho `DemoDot` (okna ukázek, výběr efektu) i `KeyboardView` přímo na klávesnici.
 - Smyčky náhledu v Po klepnutí a Swipe jsou `demoFingerTap` / `demoFingerSwipe` (`KeyboardDemos.kt`): běží po snímcích přes `demoToken`, po zvednutí prstu čekají, až doběhnou animace (`demoBusy`), a pak zavolají `onDone`. `RowSample.kt` používá totéž na jedné řadě kláves se slovem TOMOVNICE (`KeyboardView.sampleRow`) a se `sampleOnly` kreslí jen vybranou část tahu; je nahoře ve Swipe i v oknech výběru (`Picker.kt`).
 - Ocas za prstem (`KeyboardTrail.kt`) se počítá z časů vzorků: konec je tam, kde byl prst před `TAIL_DELAY_MS` × délka ocasu, takže po zastavení nebo zvednutí dojíždí.

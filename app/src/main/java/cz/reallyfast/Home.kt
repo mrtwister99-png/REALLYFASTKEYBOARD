@@ -90,7 +90,7 @@ private fun SettingsActivity.chosenProfile(): Int {
     return if (i in 0 until AppearanceActivity.STYLE_SLOTS) i else 0
 }
 
-/** Profily 1-5 jako male klavesnice a pod nimi Nahodny styl a Sdilet. Vse se deje tady, bez dalsi obrazovky. */
+/** Profily 1-5 jako male klavesnice. Nahodny styl a sdileni jsou ve Vzhledu. */
 private fun SettingsActivity.buildProfiles(container: LinearLayout) {
     val row = LinearLayout(this)
     container.addView(row, rowParams().also { it.topMargin = dp(16f) })
@@ -124,41 +124,6 @@ private fun SettingsActivity.buildProfiles(container: LinearLayout) {
     }
     paintProfiles = paint
     onRefresh(paint)
-    val actions = LinearLayout(this)
-    val share = buttonView(getString(R.string.share_design), text) { shareDesign() }
-    actions.addView(randomButton(), LinearLayout.LayoutParams(0, dp(46f), 1f))
-    actions.addView(share, LinearLayout.LayoutParams(0, dp(46f), 1f).also { it.leftMargin = dp(8f) })
-    container.addView(actions, rowParams().also { it.topMargin = dp(8f) })
-}
-
-/** Nahodny styl: stejne se vybarvujici vypln jako u kulateho tlacitka ve Vzhledu, ve tvaru tlacitka. */
-private fun SettingsActivity.randomButton(): View {
-    val radius = dp(12f).toFloat()
-    val button = FrameLayout(this)
-    button.background = rounded(field, radius)
-    button.addView(RandomRingView(this, radius), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-    val caption = label(getString(R.string.style_random), 15f)
-    caption.gravity = Gravity.CENTER
-    caption.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-    // Tmavy stin drzi svetly text citelny na kazde barve vyplne.
-    caption.setShadowLayer(dp(3f).toFloat(), 0f, dp(1f).toFloat(), 0xFF000000.toInt())
-    caption.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    button.addView(caption, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-    button.contentDescription = getString(R.string.style_random)
-    button.foreground = android.graphics.drawable.RippleDrawable(
-        android.content.res.ColorStateList.valueOf(0x33FFFFFF), null, rounded(0xFFFFFFFF.toInt(), radius),
-    )
-    button.setOnClickListener {
-        val slot = chosenProfile()
-        confirmDialog(getString(R.string.style_random_confirm_slot, slot + 1), getString(R.string.style_random_do), getString(R.string.cancel), false, accent) {
-            rememberSlot(slot)
-            randomStyle()
-            RustBridge.saveStyle(slot)
-            shakeIcon(button)
-            button.postDelayed({ confetti(button) }, 150L)
-        }
-    }
-    return button
 }
 
 /** Hledani nastaveni: vysledek otevre rozcestnik rovnou na spravne zalozce. */

@@ -12,6 +12,8 @@ class ToolsActivity : HubScreen() {
     override val tabs = TOOLS_HUB.tabs
     override val hub = TOOLS_HUB
 
+    override fun helpFor(tab: Int): (() -> Unit) = { showClipboardHelp() }
+
     private var pinned: LinearLayout? = null
     private val paintPinned: () -> Unit = { showPinned() }
 

@@ -5,6 +5,7 @@ import android.content.Context
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -23,6 +24,9 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
     private val tabs = LinearLayout(context)
     private var tab = TAB_RECENT
 
+    /** Vymyslene polozky misto skutecne historie (ukazka): tlacitka panelu pak s historii nic neudelaji. */
+    internal var sample: List<RustBridge.ClipItem>? = null
+
     init {
         tabs.orientation = HORIZONTAL
         tabs.gravity = Gravity.CENTER_VERTICAL
@@ -37,6 +41,7 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
             gravity = Gravity.CENTER
             setPadding(dp(14f), 0, dp(14f), 0)
             setOnClickListener {
+                if (sample != null) return@setOnClickListener
                 RustBridge.clipClear()
                 refresh()
             }
@@ -74,10 +79,8 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
                 setPadding(dp(12f), 0, dp(12f), 0)
                 setTextColor(if (on) theme.accent else theme.textDim)
                 background = if (on) rounded(theme.key, dp(14f).toFloat()) else null
-                setOnClickListener {
-                    tab = id
-                    refresh()
-                }
+                tag = id
+                setOnClickListener { openTab(id) }
             }
             val lp = LayoutParams(LayoutParams.WRAP_CONTENT, dp(32f))
             lp.rightMargin = dp(4f)
@@ -85,8 +88,25 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
         }
     }
 
+    internal fun openTab(id: Int) {
+        tab = id
+        refresh()
+    }
+
+    /** Tlacitko zalozky `id`; null, kdyz se prave neukazuje. */
+    internal fun tabView(id: Int): View? = tabs.findViewWithTag(id)
+
+    /** Posune radek zalozek tak, aby byla zalozka `id` videt. */
+    internal fun revealTab(id: Int) {
+        val v = tabView(id) ?: return
+        (tabs.parent as HorizontalScrollView).scrollTo(if (id == TAB_RECENT) 0 else v.left, 0)
+    }
+
+    /** Cast radku (`PART_*`) pro bod ukazky. */
+    internal fun rowPart(row: Int, part: Int): View? = (list.getChildAt(row) as? LinearLayout)?.getChildAt(part)
+
     fun refresh() {
-        val all = RustBridge.clipList()
+        val all = sample ?: RustBridge.clipList()
         val kinds = all.map { ClipOffer.kind(it.text) }
         buildTabs(all, kinds)
         val items = all.filterIndexed { i, it -> belongs(tab, it, kinds[i]) }
@@ -112,6 +132,7 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
                 filled = item.pinned
                 contentDescription = context.getString(if (item.pinned) R.string.unpin else R.string.pin)
                 setOnClickListener {
+                    if (sample != null) return@setOnClickListener
                     if (!RustBridge.clipPin(item.id, !item.pinned)) {
                         context.notice(R.string.clip_pin_full)
                     }
@@ -123,6 +144,7 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
                 color = theme.textDim
                 contentDescription = context.getString(R.string.delete)
                 setOnClickListener {
+                    if (sample != null) return@setOnClickListener
                     RustBridge.clipDelete(item.id)
                     refresh()
                 }
@@ -134,12 +156,17 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
         }
     }
 
-    private companion object {
+    internal companion object {
         const val TAB_RECENT = 0
         const val TAB_PINNED = 1
         const val TAB_LINKS = 2
         const val TAB_EMAILS = 3
         const val TAB_PHONES = 4
         const val TAB_NUMBERS = 5
+
+        /** Poradi casti v radku polozky. */
+        const val PART_TEXT = 0
+        const val PART_PIN = 1
+        const val PART_DELETE = 2
     }
 }

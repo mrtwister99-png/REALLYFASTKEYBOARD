@@ -21,6 +21,8 @@ class PrivacyActivity : HubScreen() {
     override val tabs = PRIVACY_HUB.tabs
     override val hub = PRIVACY_HUB
 
+    override fun helpFor(tab: Int): (() -> Unit)? = if (tab == 0) ({ showGhostHelp() }) else null
+
     private var clickPreview: KeyClicks? = null
 
     private val soundHandler = android.os.Handler(android.os.Looper.getMainLooper())

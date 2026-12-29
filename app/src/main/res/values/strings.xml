@@ -386,7 +386,6 @@
     <string name="style_random">Náhodný styl</string>
     <string name="style_random_confirm">Náhodný styl přepíše barvy, rozměry a mezery kláves, písmo, obrysy a efekty tohoto vzhledu. Polohy znaků a řádků zůstanou. Pokračovat?</string>
     <string name="style_random_do">Zamíchat</string>
-    <string name="style_random_confirm_slot">Náhodný styl přepíše profil %1$d: barvy, rozměry a mezery kláves, písmo, obrysy a efekty. Polohy znaků a řádků zůstanou. Pokračovat?</string>
     <string name="paint_color2">Barva 2</string>
     <string name="paint_color3">Barva 3</string>
     <string name="notice_ok">OK</string>
@@ -632,7 +631,7 @@
     <string name="dict_name_1">I. Přidání nového slova</string>
     <string name="dict_name_2">II. Přidání napsaného slova</string>
     <string name="typing_name_1">II. Kalkulačka</string>
-    <string name="typing_name_2">IV. Kopírování</string>
+    <string name="typing_name_2">I. Kopírování</string>
     <string name="typing_name_3">I. Lišta predikcí</string>
     <string name="swipe_help_cursor_intro">Když táhneš prstem po mezerníku doleva nebo doprava, posouvá se kurzor po znacích. Rychlý švih ho posune o celé slovo.\n\nKdyž z mezerníku táhneš hned nahoru nebo dolů a prst držíš, chodí kurzor po řádcích. Počítá se od místa, kde jsi začal: nad ním jede nahoru, pod ním dolů.</string>
     <string name="typing_help_intro2">Klávesnice má vestavěnou kalkulačku: sčítání, odčítání, násobení, dělení a procenta. Násobit jde hvězdičkou, písmenem x i znakem ×, dělit lomítkem. Zápis 10%250 znamená deset procent z 250. Výsledek se ukáže v liště: můžeš ho zkopírovat, nebo rovnou vložit.</string>
@@ -802,7 +801,7 @@
     <string name="backup_help">Ukázky: záloha a obnovení</string>
     <string name="backup_help_name_1">I. Uložení (export)</string>
     <string name="backup_help_name_2">II. Obnovení zálohy (import)</string>
-    <string name="backup_help_name_3">III. Skin od kamaráda</string>
+    <string name="backup_help_name_3">Skin od kamaráda</string>
     <string name="backup_help_intro_1">Klávesnici si můžeš zálohovat, a to bez hesla, nebo s heslem.</string>
     <string name="backup_help_intro_2">Nahrání uloženého souboru: vybereš soubor v telefonu. Máš-li zálohu uloženou bez hesla, nic dalšího nezadáváš. Je-li s heslem, bude po tobě chtít heslo.</string>
     <string name="backup_help_intro_3">Kód klávesnice pošleš kamarádovi (odkazem, QR kódem nebo textem) a od kamaráda ho vložíš ve Vzhledu a rozložení přes Sdílet. Potom si ji můžeš upravit podle sebe.</string>
@@ -835,7 +834,7 @@
     <string name="backup_help_cap_code_done">Hotovo, vzhled je nastavený.</string>
     <string name="clip_copied">Zkopírováno</string>
     <string name="clip_copied_ghost">Zkopírováno! Nic se neukládá!</string>
-    <string name="typing_name_6">VI. Ghost mode</string>
+    <string name="typing_name_6">Ghost mode</string>
     <string name="typing_help_intro_ghost">Dvakrát klepni na tlačítko maker a na %1$d minut se zapne ghost mode. Po tu dobu se nic nezapisuje: klávesnice se neučí slova, neukládá tahy, historii schránky ani nedávná emoji. V mezerníku běží odpočet. Dalším dvojklepem ho vypneš dřív.</string>
     <string name="typing_help_ghost_text">Dárek je pod postelí</string>
     <string name="typing_help_ghost_tap">Dvakrát klepni na tlačítko maker.</string>
@@ -990,7 +989,7 @@
     <string name="voice2_listening">Poslouchám…</string>
     <string name="macro_help_s_key">4. Chceš-li, vyber klávesu, jejímž podržením se makro vloží.</string>
     <string name="macro_help_s_face">5. Vyber obrázek makra.</string>
-    <string name="typing_name_5">V. Vkládání</string>
+    <string name="typing_name_5">II. Vkládání</string>
     <string name="typing_help_intro_paste">Nemusíš vkládat držením prstu někde v textu. Můžeš držet ikonku schránky a táhnout ji na místo, kam chceš vložit.</string>
     <string name="typing_help_paste_text">Toto vložím</string>
     <string name="typing_help_paste_select">Označ text mezerníkem a zkopíruj ho schránkou.</string>
@@ -1054,4 +1053,28 @@
     <string name="cleanup_item">%1$s   (podobné: %2$s)</string>
     <string name="cleanup_remove">Odebrat (%1$d)</string>
     <string name="cleanup_all">Označit vše</string>
+    <string name="clip_name_3">III. Schránka a funkce</string>
+    <string name="clip_help_intro">Schránka si pamatuje, co jsi zkopíroval: až 100 položek. Staré se samy smažou, připnuté zůstanou. Hesla a jiná citlivá data se neukládají.\n\nUkážu ti, jak ji otevřeš a co v ní jde dělat.</string>
+    <string name="clip_help_open">Když není nic označené, klepnutí na schránku otevře historii.</string>
+    <string name="clip_help_history">Tady je všechno, co jsi zkopíroval.</string>
+    <string name="clip_help_tabs">Záložky třídí odkazy, e-maily, telefony a čísla.</string>
+    <string name="clip_help_pin">Špendlík položku připne: vyjede nahoru a sama se nesmaže.</string>
+    <string name="clip_help_delete">Košem položku smažeš.</string>
+    <string name="clip_help_paste">Klepnutím na text ho vložíš.</string>
+    <string name="clip_help_done">Hotovo, text je vložený.</string>
+    <string name="clip_help_message">Sejdeme se večer u kina.</string>
+    <string name="dict_name_4">IV. Nauč se z mého textu</string>
+    <string name="dict_name_5">V. Návrh na pročištění</string>
+    <string name="dict_help_intro4">Nechceš čekat, až se klávesnice naučí tvoje slova sama? Vlož jí svoje zprávy nebo e-maily. Naučí se z nich slova i to, co po čem píšeš.\n\nText se neukládá a neopouští telefon.</string>
+    <string name="dict_help_intro5">Naučila se klávesnice i tvoje překlepy? Návrh na pročištění najde slova, která jsou podezřele podobná jiným. Nic nesmaže sám, vybíráš ty.</string>
+    <string name="dict_learn_open">Klepni na Nauč se z mého textu.</string>
+    <string name="dict_learn_paste">Vlož text a klepni na Naučit.</string>
+    <string name="dict_learn_sample">Přijede Toník. Zítra veze Toník Míšu.</string>
+    <string name="dict_learn_words">Toník,přijede,zítra,veze,Míšu</string>
+    <string name="dict_learn_done">%1$s je v textu dvakrát, takže ho klávesnice začne nabízet.</string>
+    <string name="dict_clean_open">Klepni na Návrh na pročištění.</string>
+    <string name="dict_clean_check">Zaškrtni, co je opravdu překlep.</string>
+    <string name="dict_clean_pairs">kdyz=když,ahooj=ahoj,Toník=tónik</string>
+    <string name="dict_clean_keep">%1$s je v pořádku, toho nech být.</string>
+    <string name="dict_clean_done">Smazalo se jen to, co bylo zaškrtnuté.</string>
 </resources>

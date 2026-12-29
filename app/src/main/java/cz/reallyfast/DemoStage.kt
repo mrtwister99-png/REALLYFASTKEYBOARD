@@ -291,7 +291,7 @@ internal class DemoStageView(
     val demoIndex: Int get() = if (page == outroPage) outroDemo else min(pairPage / 2, intros.size - 1)
 
     /** Stranka s animovanym prubehem (ne uvodni ani zaverecny text). */
-    private val animatedPage: Boolean get() = page != outroPage && pairPage % 2 == 1
+    val animatedPage: Boolean get() = page != outroPage && pairPage % 2 == 1
 
     /** Posledni stranka sve ukazky (tlacitko dal ukazky zavre). */
     val lastOfDemo: Boolean get() = if (outro != null && demoIndex == outroDemo) page == outroPage else animatedPage
@@ -353,6 +353,24 @@ internal class DemoStageView(
         applyTopGap()
     }
 
+    private var over: View? = null
+
+    /** Panel misto klaves (jako na skutecne klavesnici pod listou), jen k divani; null = zpatky klavesy. */
+    fun showOver(view: View?) {
+        over?.let { removeView(it) }
+        over = null
+        if (view == null) return
+        val glass = object : FrameLayout(context) {
+            override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean = true
+        }
+        glass.descendantFocusability = FOCUS_BLOCK_DESCENDANTS
+        glass.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        glass.addView(view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        val top = group.top + bar.top + barPx
+        addView(glass, indexOfChild(dot2), LayoutParams(LayoutParams.MATCH_PARENT, height - top).also { it.topMargin = top })
+        over = glass
+    }
+
     private var ghost: TextView? = null
 
     /** Text tazeny prstem (vlozeni ze schranky): jede s bodem; null = pustit. */
@@ -385,9 +403,10 @@ internal class DemoStageView(
         var y = v.height / 2f
         var cur: View = v
         while (cur !== this) {
-            x += cur.left
-            y += cur.top
-            cur = cur.parent as? View ?: break
+            val parent = cur.parent as? View ?: break
+            x += cur.left - parent.scrollX
+            y += cur.top - parent.scrollY
+            cur = parent
         }
         return x to y
     }
@@ -448,6 +467,7 @@ internal class DemoStageView(
         dot.held = false
         dot2.shown = false
         dot2.held = false
+        showOver(null)
         setKeyboardScale(1f)
         val demo = demoIndex
         val animated = animatedPage
@@ -839,17 +859,30 @@ internal class DemoStageView(
 
 /**
  * Ukazky v okne `DemoWindow`: nahore nazev aktualni ukazky, pod nim prepinac (Ukazka I, II, III).
- * `names` a `tabs` maji tolik polozek, kolik ukazek scena obsahuje.
+ * `names` ma tolik polozek, kolik ukazek scena obsahuje, `tabs` take (jedina ukazka je bez prepinace). Ukazky v `screens`
+ * (cislo ukazky -> kopie obrazovky) maji ze sceny jen uvod, prubeh se hraje na kopii obrazovky.
  */
-internal fun BaseScreen.showDemoDialog(view: DemoStageView, names: List<Int>, tabs: List<Int>) {
-    val window = DemoWindow(this, names[0], tabs, view)
+internal fun BaseScreen.showDemoDialog(view: DemoStageView, names: List<Int>, tabs: List<Int>, screens: Map<Int, ScreenDemoView> = emptyMap()) {
+    val column = LinearLayout(this)
+    column.orientation = LinearLayout.VERTICAL
+    column.addView(view, rowParams())
+    for (screen in screens.values) column.addView(screen, rowParams())
+    val window = DemoWindow(this, names[0], tabs, column)
+    fun current(): ScreenDemoView? = if (view.animatedPage) screens[view.demoIndex] else null
     fun show(page: Int) {
         view.page = page
+        val now = current()
+        view.visibility = if (now == null) View.VISIBLE else View.GONE
+        for (screen in screens.values) {
+            screen.visibility = if (screen === now) View.VISIBLE else View.GONE
+            if (screen === now) screen.restart() else screen.stop()
+        }
         window.show(names[view.demoIndex], view.demoIndex, finish = view.lastOfDemo, replay = true)
     }
     view.onFinished = { window.finished() }
+    for (screen in screens.values) screen.onFinished = { window.finished() }
     window.onTab = { show(view.startOf(it)) }
     window.onNext = { if (view.lastOfDemo) window.dismiss() else show(view.page + 1) }
-    window.onReplay = { view.restart() }
+    window.onReplay = { current()?.restart() ?: view.restart() }
     show(0)
 }

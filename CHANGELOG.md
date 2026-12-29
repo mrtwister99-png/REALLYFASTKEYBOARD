@@ -2,6 +2,13 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.266 – 2026-12-29
+
+- Z hlavní obrazovky zmizely *Náhodný styl* a *Sdílet design*; obojí je dál ve *Vzhledu a rozložení*.
+- *Schránka* má svoje ukázky: Kopírování a Vkládání (přesunuté z *Klepání*) a novou Schránka a funkce.
+- *Osobní slovník* má dvě nové ukázky: Nauč se z mého textu a Návrh na pročištění.
+- Ukázka Ghost mode je v *Soukromí*. V *Záloze* zůstalo Uložení a Obnovení, Skin od kamaráda je pod otazníkem u sdílení ve *Vzhled → Styly*.
+
 ## 1.265 – 2026-12-29
 
 - V *Nástrojích* karty při odchodu ze záložky odjedou do stran, každá podle losu, a teprve pak přijedou karty nové záložky.

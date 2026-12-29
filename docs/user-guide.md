@@ -19,8 +19,6 @@ Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom z
 | Na hlavní obrazovce | K čemu |
 |---|---|
 | Profily 1–5 | uložené vzhledy; klepnutím profil rovnou přepneš (nevybrané jsou ztlumené; s neuloženými změnami se aplikace zeptá) |
-| Náhodný styl | po potvrzení vylosuje nový vzhled a přepíše jím vybraný profil |
-| Sdílet klávesnici | rovnou otevře okno *Vložit klávesnici / Sdílet klávesnici* |
 | Hledat v nastavení | najde volbu a otevře ji na správné záložce |
 | Čtyři rychlé přepínače | swipe, automatické opravy, vibrace, lišta návrhů |
 | **Psaní a gesta** | záložky *Klepání, Swipe, Gesta, Jazyk* |
@@ -188,9 +186,11 @@ Podrobný technický popis všech voleb je v [settings.md](settings.md).
 
 Označený text zkopíruješ klepnutím na schránku v liště, nemusíš ho držet. Zkopírovaný text se nabídne přímo v liště nad klávesnicí (klepnutím se vloží). U telefonního čísla je jen ikona pro vložení a **Do kontaktů**, u odkazu **Sdílet?** a u e-mailu **Napsat?**. Panel schránky má nahoře záložky **Poslední**, **Připnuté**, **Odkazy**, **E-maily**, **Telefony** a **Čísla** (prázdné se neukazují), položku vložíš klepnutím.
 
+Ukázky najdeš v *Nástroje → Schránka → ?*: kopírování s rychlými akcemi, vkládání tažením a co umí panel schránky.
+
 ## Kalkulačka v liště
 
-Ukázku najdeš v *Psaní a gesta → Klepání → ? → I. Kalkulačka*; ukázky tam jsou i pro kopírování s rychlými akcemi, lištu predikcí (podržení návrhu ukáže další dva) a krok zpět. Posun kurzoru mezerníkem ukazuje *Psaní a gesta → Swipe → ? → IV*. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
+Ukázku najdeš v *Psaní a gesta → Klepání → ? → II. Kalkulačka*; ukázky tam jsou i pro lištu predikcí (podržení návrhu ukáže další dva) a krok zpět. Posun kurzoru mezerníkem ukazuje *Psaní a gesta → Swipe → ? → IV*. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
 
 Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se místo návrhů slov ukáže ikona pro zkopírování a **= výsledek**. Klepnutím na výsledek se doplní za výraz (`2+2 = 4`), ikona ho zkopíruje; když píšeš dál, nic se nevkládá. Umí + − × ÷ (násobit jde i `*` nebo písmenem `x`, dělit i `/`) a procenta (`10%250` = deset procent z 250), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
 
@@ -207,11 +207,11 @@ V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znací
 ## Ghost mode
 
 Dvakrát klepni na tlačítko maker: na zvolenou dobu (5, 10 nebo 15 minut, *Soukromí a systém → Soukromí*) se přestane cokoli zaznamenávat (učení slov, tahy, historie schránky, nedávná emoji). V mezerníku běží odpočet a okraje
-jsou fialové. Dalším dvojklepem ho vypneš dřív.
+jsou fialové. Dalším dvojklepem ho vypneš dřív. Ukázka je v *Soukromí a systém → Soukromí → ?*.
 
 ## Sdílení klávesnice
 
-Tlačítko **Sdílet** (vpravo nahoře ve Vzhledu a rozložení, na záložce *Styly* a na hlavní obrazovce) otevře okno se dvěma volbami:
+Tlačítko **Sdílet** (vpravo nahoře ve Vzhledu a rozložení, a na záložce *Styly*) otevře okno se dvěma volbami:
 
 - **Vložit klávesnici (import):** vložíš kód od kamaráda (pole se předvyplní kódem ze schránky, je-li tam platný). Pak vybereš profil 1–5, kam se design uloží; obsazený profil se před přepsáním potvrdí. Vybraný profil se hned nastaví.
 - **Sdílet klávesnici:** **Přidat do galerie** (uloží snímek do *Pictures/Tomovnice*, na Androidu 9 a starším ho přeskočí, a otevře v kartě prohlížeče stránku galerie pro přidání s vyplněným kódem; vlastní písmo se tam přidává odkazem), **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód**, **Uložit snímek do telefonu** (obrázek klávesnice bez popisku do složky *Pictures/Tomovnice*, na Androidu 9 a starším se místo uložení nabídne k odeslání) nebo **QR kód** (malá ukázka, odeslání odkazu nebo obrázku QR).
@@ -220,7 +220,7 @@ Kód začíná `NICE1-`; starší kódy `TOMO1-` a `FAZT1-` aplikace dál přijm
 
 **Odkaz** má tvar `https://galerie.totujestenebylo.cz/k#KÓD`. Kdo má aplikaci, odkaz (nebo naskenovaný QR) ji otevře a nabídne výběr profilu. Kdo ji nemá, uvidí webovou stránku s odkazem do Google Play a s kódem k ruční kopii. Kód je za `#`, takže na server nejde. Nastavení webu je v [sharing-web.md](sharing-web.md).
 
-Nápovědu s ukázkou najdeš v *Soukromí a systém → Záloha → ? → III. Skin od kamaráda*.
+Ukázku *Skin od kamaráda* najdeš ve *Vzhled a rozložení → Styly* pod otazníkem u sdílení.
 
 ## Galerie vzhledů
 

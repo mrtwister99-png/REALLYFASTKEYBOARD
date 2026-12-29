@@ -21,7 +21,7 @@ internal fun AppearanceActivity.buildStyles(box: LinearLayout) {
     presetRow(cardBox(box))
     val s = cardBox(box).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(16f) }
     switchRow(s, R.string.autosave_style, "autosave_style", hintRes = R.string.autosave_style_hint)
-    val share = section(box, getString(R.string.share_menu_title))
+    val share = helpSection(box, getString(R.string.share_menu_title), getString(R.string.swipe_help_title) + ": " + getString(R.string.backup_help_name_3)) { showSkinHelp() }
     buttonRow(share, getString(R.string.share_design), accent) { shareDesign() }
     buttonRow(share, getString(R.string.share_paste_code), accent) { importDesignDialog() }
     buttonRow(share, getString(R.string.gallery_open), accent) { openGallery() }
@@ -63,14 +63,13 @@ internal fun AppearanceActivity.buildLayoutPos(box: LinearLayout) {
     hintText(s, getString(R.string.weight_fonts_hint))
 }
 
-/** 1. III. Poloha: znaku, napovedy a radku. */
-internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
-    // Kulaty otaznik vpravo nahore: ukazka, jak nastavit polohu znaku a napovedy.
+/** Sekce s kulatym otaznikem hned vedle nadpisu. */
+private fun AppearanceActivity.helpSection(box: LinearLayout, title: String, helpLabel: String, onHelp: () -> Unit): LinearLayout {
     val hit = FrameLayout(this)
-    hit.contentDescription = getString(R.string.pos_help_cd)
+    hit.contentDescription = helpLabel
     hit.addView(HelpDot(this), FrameLayout.LayoutParams(dp(28f), dp(28f), Gravity.CENTER))
-    hit.setOnClickListener { showPositionHelp() }
-    val s = section(box, getString(R.string.sec_layout_pos))
+    hit.setOnClickListener { onHelp() }
+    val s = section(box, title)
     // Nadpis sekce se presune do radku a otaznik stoji hned vedle nej.
     val heading = box.getChildAt(box.childCount - 2)
     val headingParams = heading.layoutParams as LinearLayout.LayoutParams
@@ -84,6 +83,12 @@ internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
     rowLp.topMargin = headingParams.topMargin - dp(10f)
     rowLp.leftMargin = headingParams.leftMargin
     box.addView(helpRow, at, rowLp)
+    return s
+}
+
+/** 1. III. Poloha: znaku, napovedy a radku. */
+internal fun AppearanceActivity.buildLayoutBottom(box: LinearLayout) {
+    val s = helpSection(box, getString(R.string.sec_layout_pos), getString(R.string.pos_help_cd)) { showPositionHelp() }
     labelAdjustButton = adjustRow(s, R.string.label_pos, R.string.label_adjust, true)
     hintAdjustButton = adjustRow(s, R.string.layout_hint_pos, R.string.hint_adjust, false)
     // Uprava vysky radku: klavesnice se ztmavi a u kazde rady je sipka, kterou jde rada posunout nahoru / dolu.

@@ -296,7 +296,7 @@ internal class Hub(
     /** Obrazovka zalozky; null = obsah sklada `home`. */
     val screens: List<Class<*>?>,
     val home: Class<*>,
-    /** Zalozky, ktere maji v nadpisu sve "?"; sviti, jen kdyz je zalozka otevrena. Schranka zatim ukazku nema. */
+    /** Zalozky, ktere maji v nadpisu sve "?"; sviti, jen kdyz je zalozka otevrena. */
     val helps: List<Int>,
 )
 
@@ -313,7 +313,7 @@ internal val PRIVACY_HUB = Hub(
     listOf(R.string.tab_privacy, R.string.tab_backup, R.string.tab_sound, R.string.tab_app),
     listOf(null, BackupActivity::class.java, null, null),
     PrivacyActivity::class.java,
-    helps = listOf(1),
+    helps = listOf(0, 1),
 )
 
 /** Prepne na zalozku `i`: nahradi tuhle obrazovku bez prechodu, takze to vypada jako prepnuti zalozky. */
