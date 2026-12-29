@@ -51,7 +51,7 @@ class SettingsActivity : SettingsScreen() {
     private var gearViews: List<GearView> = emptyList()
     private var enableButton: TextView? = null
     private var selectButton: TextView? = null
-    private var testField: EditText? = null
+    internal var testField: EditText? = null
     /** Uzivatel uz do zkusebniho pole psal (blikani pole se pak uz nevraci). */
     private var typedOnce = false
     private var hintAnim: ObjectAnimator? = null

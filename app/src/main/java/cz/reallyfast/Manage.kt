@@ -34,7 +34,7 @@ abstract class SubScreen : SettingsScreen() {
 
     internal fun setUp(titleRes: Int, hub: Hub? = null, tryTyping: Boolean = false) {
         RustBridge.init(this)
-        val scroll = ScrollView(this)
+        val scroll = TabScroll(this)
         container = LinearLayout(this)
         container.orientation = LinearLayout.VERTICAL
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -54,6 +54,7 @@ abstract class SubScreen : SettingsScreen() {
         val head = hubHead(root, hub, { if (it != current) leaveTo(hub, it, current, container) }) { onHelp?.invoke() }
         head.start(cameFrom(), cameSince())
         head.show(current)
+        scroll.onSide = { head.step(current, it) }
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         val test = if (tryTyping) testField(root) else null
         setContentView(root)

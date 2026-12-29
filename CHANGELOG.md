@@ -2,6 +2,15 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.273 – 2026-12-29
+
+- *Vzhled a rozložení*: při otevření přijede zleva šipka zpět, zprava postupně náhodný styl, sdílení, obnova a uložení, pak se rozsvítí profily, shora přijedou záložky a nakonec karty ze stran. Při návratu zpět všechno odletí v opačném pořadí a až potom se obrazovka zavře.
+- Záložky ve Vzhledu se přepínají stejně jako jinde: staré karty odjedou do stran a nové přijedou.
+- Mezi záložkami se dá přejíždět tahem prstu doleva a doprava ve všech oblastech: Psaní a gesta, Vzhled a rozložení, Nástroje i Soukromí a systém.
+- Výběr jiného profilu ve Vzhledu: klávesnice sjede dolů a vyjede nová. Na hlavní stránce vyjede skutečná klávesnice už v novém vzhledu (otevřená nejdřív sjede) a dá se jako vždy shodit.
+- *Schránka*: *Smazat historii* je vidět rovnou, ne až v Pokročilých.
+- *Psaní a gesta*: při příjezdu už u kraje neproblikne posuvník a karty se na okraji neořezávají.
+
 ## 1.272 – 2026-12-29
 
 - Když klávesnice sama opraví slovo nebo doplní diakritiku, ukáže to na 2 sekundy v mezerníku: červeně původní slovo, zeleně nové. Dvojí klepnutí na mezerník v té chvíli vrátí původní slovo a příště se už neopraví.

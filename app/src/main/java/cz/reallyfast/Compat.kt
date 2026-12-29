@@ -49,6 +49,14 @@ internal fun navigationInset(insets: WindowInsets): Int =
 internal fun consumed(insets: WindowInsets): WindowInsets =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) WindowInsets.CONSUMED else insets.consumeSystemWindowInsets()
 
+/** Je nad oknem prave otevrena systemova klavesnice? */
+internal fun keyboardShown(v: View): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return v.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+    val frame = Rect()
+    v.getWindowVisibleDisplayFrame(frame)
+    return v.rootView.height - frame.bottom > v.rootView.height * 0.15f
+}
+
 /**
  * Hlasi otevreni a zavreni systemove klavesnice nad pohledem `root`. Pred Androidem 11 ji system neohlasuje, pozna se podle toho,
  * ze viditelna cast okna je vyrazne nizsi nez obrazovka.

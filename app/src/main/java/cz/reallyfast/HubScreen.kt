@@ -18,7 +18,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import kotlin.math.min
 import kotlin.random.Random
@@ -68,7 +67,7 @@ abstract class HubScreen : SettingsScreen() {
     protected var tab = 0
         private set
     private lateinit var content: LinearLayout
-    private lateinit var scroll: ScrollView
+    private lateinit var scroll: TabScroll
     private lateinit var head: HubHead
     private lateinit var root: LinearLayout
     private lateinit var test: EditText
@@ -85,7 +84,8 @@ abstract class HubScreen : SettingsScreen() {
         root.fitsSystemWindows = true
         head = hubHead(root, h, { i -> pickTab(h, i) }) { helpFor(tab)?.invoke() }
 
-        scroll = ScrollView(this)
+        scroll = TabScroll(this)
+        scroll.onSide = { head.step(tab, it) }
         content = contentColumn()
         content.setPadding(dp(16f), dp(4f), dp(16f), dp(24f))
         scroll.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -106,7 +106,14 @@ abstract class HubScreen : SettingsScreen() {
         }
         if (savedInstanceState == null) head.start(cameFrom(), cameSince())
         showTab(first)
-        if (savedInstanceState == null) arrive(root, head, bottom, content)
+        if (savedInstanceState == null) {
+            // Dokud karty prijizdeji, posuvnik u kraje se neukazuje.
+            if (canSlide()) {
+                scroll.isVerticalScrollBarEnabled = false
+                scroll.postDelayed({ scroll.isVerticalScrollBarEnabled = true }, ARRIVE_LEAD_MS + ENTER_MS)
+            }
+            arrive(root, head, bottom, content)
+        }
     }
 
     /** Zpet: karty odjedou do stran, hlavicka nahoru, spodek dolu a az potom se obrazovka zavre. */
@@ -174,7 +181,19 @@ abstract class HubScreen : SettingsScreen() {
 }
 
 /** Nadpis rozcestniku, zalozky v liste s kourem a otazniky; `show` prepne vyber i otazniky na danou zalozku. */
-internal class HubHead(val top: View, val bar: StateBar, private val dots: List<Pair<Int, HelpDot>>) {
+internal class HubHead(
+    val top: View,
+    val bar: StateBar,
+    private val dots: List<Pair<Int, HelpDot>>,
+    private val count: Int,
+    private val pick: (Int) -> Unit,
+) {
+    /** Tah do strany: sousedni zalozka, za krajnimi uz nic neni. */
+    fun step(from: Int, by: Int) {
+        val to = from + by
+        if (to in 0 until count) pick(to)
+    }
+
     private var pending = false
     private var since = 0L
 
@@ -252,7 +271,7 @@ internal fun SettingsScreen.hubHead(root: LinearLayout, hub: Hub, onPick: (Int) 
     lp.height = dp(48f)
     lp.setMargins(dp(16f), dp(10f), dp(16f), dp(6f))
     root.addView(bar, lp)
-    made = HubHead(head, bar, dots)
+    made = HubHead(head, bar, dots, hub.tabs.size, pick)
     return made
 }
 
@@ -274,11 +293,15 @@ internal fun SettingsScreen.testField(root: LinearLayout): EditText {
 }
 
 /** Karty obsahu shora dolu; obal bez pozadi jen drzi dalsi karty, kazda z nich jede sama. */
-private fun cards(box: LinearLayout, out: ArrayList<View> = ArrayList()): ArrayList<View> {
+internal fun cards(box: LinearLayout, out: ArrayList<View> = ArrayList()): ArrayList<View> {
     for (i in 0 until box.childCount) {
         val v = box.getChildAt(i)
         if (v.visibility != View.VISIBLE) continue
-        if (v is LinearLayout && v.orientation == LinearLayout.VERTICAL && v.background == null) cards(v, out) else out.add(v)
+        if (v is LinearLayout && v.orientation == LinearLayout.VERTICAL && v.background == null) {
+            // Karta pri jizde presahne svuj obal; ten ji nesmi oriznout.
+            v.clipChildren = false
+            cards(v, out)
+        } else out.add(v)
     }
     return out
 }
@@ -350,7 +373,7 @@ private fun goTo(v: View, y: Float, wait: Long) {
     v.animate().translationY(y).setStartDelay(wait).setDuration(DEPART_MS).setInterpolator(AccelerateInterpolator(1.5f)).start()
 }
 
-private fun Activity.closeIme() {
+internal fun Activity.closeIme() {
     val v = currentFocus ?: return
     (getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(v.windowToken, 0)
     v.clearFocus()
@@ -365,6 +388,7 @@ private fun comeFrom(v: View, y: Float, wait: Long) {
 internal fun SettingsScreen.slideIn(column: LinearLayout, lead: Long = 0L) {
     if (!RustBridge.settings.animations) return
     column.clipToPadding = false
+    column.clipChildren = false
     column.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
         override fun onPreDraw(): Boolean {
             column.viewTreeObserver.removeOnPreDrawListener(this)
@@ -380,11 +404,12 @@ internal fun SettingsScreen.slideIn(column: LinearLayout, lead: Long = 0L) {
 }
 
 /** Jsou animace zapnute v aplikaci i v telefonu? */
-private fun canSlide(): Boolean = RustBridge.settings.animations && ValueAnimator.areAnimatorsEnabled()
+internal fun canSlide(): Boolean = RustBridge.settings.animations && ValueAnimator.areAnimatorsEnabled()
 
 /** Karty, ktere jsou videt, odjedou po sobe do stran. Vrati, za jak dlouho (ms) budou pryc. */
-private fun SettingsScreen.slideOut(column: LinearLayout): Long {
+internal fun SettingsScreen.slideOut(column: LinearLayout): Long {
     column.clipToPadding = false
+    column.clipChildren = false
     val wide = resources.displayMetrics.widthPixels.toFloat()
     val sides = SideDraw()
     val seen = Rect()

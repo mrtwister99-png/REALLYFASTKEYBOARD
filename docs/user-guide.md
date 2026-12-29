@@ -27,6 +27,8 @@ Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom z
 | **Soukromí a systém** | záložky *Soukromí, Záloha, Zvuk, Aplikace* |
 | Galerie vzhledů | otevře web v kartě prohlížeče nad aplikací |
 
+Mezi záložkami přejíždíš i tahem prstu doleva a doprava. Výběr jiného profilu na hlavní stránce rovnou otevře klávesnici v novém vzhledu.
+
 ## 2. Psaní klepáním
 
 - **Shift:** jedno klepnutí = jedno velké písmeno, dvojité klepnutí = Caps Lock.

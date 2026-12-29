@@ -58,16 +58,14 @@ class ToolsActivity : HubScreen() {
         val s = section(box, getString(R.string.sec_clipboard))
         switchRow(s, R.string.clipboard_enabled, "clipboard_enabled")
         sliderRow(s, R.string.clipboard_ttl, "clipboard_ttl_minutes", 5, 240, 1) { getString(R.string.unit_minutes, it) }
+        buttonRow(s, getString(R.string.clipboard_clear), danger) {
+            confirmDanger(getString(R.string.clipboard_clear_confirm), getString(R.string.delete)) {
+                RustBridge.clipClear()
+                notice(R.string.clipboard_cleared)
+            }
+        }
         hintText(box, getString(R.string.privacy_sensitive))
         pinned = section(box, getString(R.string.clip_tab_pinned))
         showPinned()
-        advanced(box) { adv ->
-            buttonRow(adv, getString(R.string.clipboard_clear), danger) {
-                confirmDanger(getString(R.string.clipboard_clear_confirm), getString(R.string.delete)) {
-                    RustBridge.clipClear()
-                    notice(R.string.clipboard_cleared)
-                }
-            }
-        }
     }
 }

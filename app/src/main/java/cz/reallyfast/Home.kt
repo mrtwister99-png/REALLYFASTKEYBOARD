@@ -104,9 +104,11 @@ private fun SettingsActivity.buildProfiles(container: LinearLayout) {
             val chosen = chosenProfile()
             if (i == chosen && slotMatches(i)) return@setOnClickListener
             askProfileSwitch(chosen) {
-                rememberSlot(i)
-                if (!slotMatches(i)) loadSlot(i)
-                paintProfiles?.invoke()
+                swapKeyboard {
+                    rememberSlot(i)
+                    if (!slotMatches(i)) loadSlot(i)
+                    paintProfiles?.invoke()
+                }
             }
         }
         tiles.add(tile)
@@ -124,6 +126,42 @@ private fun SettingsActivity.buildProfiles(container: LinearLayout) {
     }
     paintProfiles = paint
     onRefresh(paint)
+}
+
+private const val IME_DOWN_MS = 320L
+private const val IME_RETRY_MS = 80L
+private const val IME_TRIES = 12
+
+/**
+ * Vymena klavesnice na uvodu: otevrena nejdriv sjede dolu, pak se provede `change` a skutecna klavesnice vyjede
+ * uz v novem vzhledu nad zkusebnim polem. Shodit jde jako vzdy. Kdyz Tomovnice neni vybrana, jen se provede `change`.
+ */
+private fun SettingsActivity.swapKeyboard(change: () -> Unit) {
+    val field = testField
+    val ime = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD) ?: ""
+    if (field == null || !ime.startsWith("$packageName/")) {
+        change()
+        return
+    }
+    val up = keyboardShown(field)
+    if (up) closeIme()
+    field.postDelayed({
+        if (!isFinishing && !isDestroyed) {
+            change()
+            raiseKeyboard(field, IME_TRIES)
+        }
+    }, if (up) IME_DOWN_MS else 0L)
+}
+
+/** Po zavreni dialogu okno chvili nema fokus a klavesnice by se neotevrela: zkusi se to znovu. */
+private fun SettingsActivity.raiseKeyboard(field: EditText, tries: Int) {
+    if (isFinishing || isDestroyed) return
+    if (!field.hasWindowFocus()) {
+        if (tries > 0) field.postDelayed({ raiseKeyboard(field, tries - 1) }, IME_RETRY_MS)
+        return
+    }
+    field.requestFocus()
+    (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(field, 0)
 }
 
 /** Hledani nastaveni: vysledek otevre rozcestnik rovnou na spravne zalozce. */

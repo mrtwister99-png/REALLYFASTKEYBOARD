@@ -30,13 +30,15 @@ internal fun AppearanceActivity.buildHeader(): LinearLayout {
     top.gravity = Gravity.CENTER_VERTICAL
     val right = LinearLayout(this)
     right.gravity = Gravity.CENTER_VERTICAL
+    right.clipChildren = false
+    headButtons = right
     // Zpetna sipka bez vyplne a obrysu (jako na ostatnich obrazovkach); po klepnuti vystreli doleva.
     val back = FrameLayout(this)
     back.clipChildren = false
     val arrow = chevron(false, 40f, back = true)
     arrow.contentDescription = getString(R.string.back)
     back.addView(arrow, FrameLayout.LayoutParams(dp(40f), dp(40f), Gravity.CENTER_VERTICAL))
-    back.setOnClickListener { if (arrow.isEnabled) playBack(arrow) { if (!onBackRequested()) finish() else arrow.returnHome() } }
+    back.setOnClickListener { if (arrow.isEnabled) playBack(arrow) { if (!onBackRequested()) finish() else if (!tabLeaving) arrow.returnHome() } }
     arrow.setOnClickListener { back.performClick() }
     backBtn = back
     backArrow = arrow

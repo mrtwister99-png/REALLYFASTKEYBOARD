@@ -110,7 +110,7 @@ internal fun AppearanceActivity.paintSlots() {
 /** Klepnuti na slot: rovnou prepne a nacte styl (s neulozenymi zmenami se nejdriv zepta). */
 internal fun AppearanceActivity.pickSlot(i: Int) {
     flushAutosave()
-    askProfileSwitch(chosenSlot) { switchTo(i) }
+    askProfileSwitch(chosenSlot) { swapBoard(i) }
 }
 
 internal fun AppearanceActivity.switchTo(i: Int) {

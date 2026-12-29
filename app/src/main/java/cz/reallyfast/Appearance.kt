@@ -43,8 +43,13 @@ class AppearanceActivity : SettingsScreen() {
 
     internal lateinit var preview: KeyboardView
     internal lateinit var previewBox: LinearLayout
-    private lateinit var previewHost: LinearLayout
+    internal lateinit var previewHost: LinearLayout
     internal lateinit var backBtn: View
+    /** Tlacitka vpravo nahore: nahodny styl, sdilet, obnovit, ulozit. */
+    internal lateinit var headButtons: LinearLayout
+    /** Zalozky i s castmi Efektu; pri prichodu prijedou shora. */
+    internal lateinit var tabsBox: LinearLayout
+    internal lateinit var column: LinearLayout
     internal lateinit var backArrow: ChevronView
     internal lateinit var restoreBtn: FrameLayout
     internal lateinit var randomBtn: TextView
@@ -89,7 +94,7 @@ class AppearanceActivity : SettingsScreen() {
     internal lateinit var captionView: TextView
     internal var statusView: TextView? = null
     internal var cancelSwapView: TextView? = null
-    private lateinit var tabScroll: ScrollView
+    internal lateinit var tabScroll: ScrollView
     internal var extraOpen = false
     internal var expandedCat = -1
     private val catDefs = ArrayList<CatDef>()
@@ -101,7 +106,7 @@ class AppearanceActivity : SettingsScreen() {
     private val tabPills = ArrayList<TextView>()
     private val tabCats = intArrayOf(CAT_STYLES, CAT_SHAPE, CAT_COLORS, CAT_TAP, CAT_KEYS, CAT_WAITING)
     private lateinit var tabNeon: NeonTabs
-    private lateinit var fxBar: StateBar
+    internal lateinit var fxBar: StateBar
     internal var modeBar: StateBar? = null
     internal var shownMode = MODE_LETTERS
     internal val hintRange = FloatArray(4)
@@ -192,9 +197,11 @@ class AppearanceActivity : SettingsScreen() {
         // Obsah jezdi pod hlavickou. Obal ScrollView orezava, aby obsah nikdy nepreleznul hlavicku
         // (root neorezava kvuli slovu "Slovo", ktere se kresli nad klavesnici).
         val scrollHolder = FrameLayout(this)
-        val scroll = ScrollView(this)
+        val scroll = TabScroll(this)
+        scroll.onSide = { stepCat(it) }
         tabScroll = scroll
         val container = contentColumn()
+        column = container
         scroll.addView(container, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         scrollHolder.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(scrollHolder, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -347,6 +354,7 @@ class AppearanceActivity : SettingsScreen() {
 
         setContentView(root)
         build(container)
+        if (savedInstanceState == null) arriveLook()
         // Z novinek: rovnou na vyber noveho efektu (jen pri prvnim vytvoreni obrazovky).
         val wanted = intent?.getStringExtra(EXTRA_EFFECT)
         if (savedInstanceState == null && wanted != null) window.decorView.post { if (!isFinishing) openEffect(wanted) }
@@ -361,11 +369,17 @@ class AppearanceActivity : SettingsScreen() {
         changedSinceSave = false
     }
 
-    /** Odchod z obrazovky: nahled nejdriv plynule zajede dolu a az potom se obrazovka zavre. */
+    /** Odchod z obrazovky: vsechno odleti opacne, nez prijelo, a az potom se obrazovka zavre. */
     public override fun onBackRequested(): Boolean {
-        if (!previewOpen || leaving) return false
+        if (leaving) return true
+        if (!canSlide() && !previewOpen) return false
         leaving = true
+        tabLeaving = true
         if (testMode) stopTest()
+        if (canSlide()) {
+            tabScroll.postDelayed({ if (!isFinishing && !isDestroyed) finish() }, departLook())
+            return true
+        }
         slidePreview(false)
         tabScroll.postDelayed({ finish() }, 300L)
         return true
@@ -684,6 +698,8 @@ class AppearanceActivity : SettingsScreen() {
     private fun buildTabs(): View {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
+        column.clipChildren = false
+        tabsBox = column
         val block = NeonTabs(this, tabCats.size)
         tabNeon = block
         val blockParams = rowParams()
@@ -708,7 +724,7 @@ class AppearanceActivity : SettingsScreen() {
                 if (catDefs[cat].locked) notice(R.string.tab_locked) else {
                     val old = tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat)
                     if (old != i) UiSounds.tap(i > old)
-                    expandCat(cat)
+                    switchCat(cat)
                 }
             }
             tabPills.add(p)
@@ -718,7 +734,7 @@ class AppearanceActivity : SettingsScreen() {
             bar.addView(p, lp)
         }
         // Efekty maji dve casti: po klepnuti a pri tahu.
-        fxBar = StateBar(this, listOf(getString(R.string.cat_tap_anim), getString(R.string.fx_sub_swipe))) { expandCat(if (it == 0) CAT_TAP else CAT_SWIPE) }
+        fxBar = StateBar(this, listOf(getString(R.string.cat_tap_anim), getString(R.string.fx_sub_swipe))) { switchCat(if (it == 0) CAT_TAP else CAT_SWIPE) }
         fxBar.visibility = View.GONE
         val fxParams = rowParams()
         fxParams.height = dp(42f)
@@ -727,11 +743,23 @@ class AppearanceActivity : SettingsScreen() {
         return column
     }
 
+    /** Tah do strany: sousedni zalozka (Efekty maji dve casti po sobe); zamcena se preskoci tim, ze se nic nestane. */
+    private fun stepCat(by: Int) {
+        val order = intArrayOf(CAT_STYLES, CAT_SHAPE, CAT_COLORS, CAT_TAP, CAT_SWIPE, CAT_KEYS, CAT_WAITING)
+        val cat = order.getOrNull(order.indexOf(expandedCat) + by) ?: return
+        if (catDefs[cat].locked) return
+        UiSounds.tap(by > 0)
+        switchCat(cat)
+    }
+
+    /** Presune svetlo zalozky na obsah `cat` (obe casti Efektu maji jednu zalozku). */
+    internal fun lightTab(cat: Int) = tabNeon.select(tabCats.indexOf(if (cat == CAT_SWIPE) CAT_TAP else cat))
+
     private fun paintTabs() {
         for ((i, p) in tabPills.withIndex()) {
             p.alpha = if (catDefs.getOrNull(tabCats[i])?.locked == true) 0.45f else 1f
         }
-        tabNeon.select(tabCats.indexOf(if (expandedCat == CAT_SWIPE) CAT_TAP else expandedCat))
+        lightTab(expandedCat)
         val effects = expandedCat == CAT_TAP || expandedCat == CAT_SWIPE
         if (effects) fxBar.select(if (expandedCat == CAT_TAP) 0 else 1)
         fxBar.visibility = if (effects) View.VISIBLE else View.GONE
@@ -817,7 +845,7 @@ class AppearanceActivity : SettingsScreen() {
         paintPills()
     }
 
-    private fun expandCat(index: Int) {
+    internal fun expandCat(index: Int) {
         currentBubble?.hide(immediate = true)
         for ((i, b) in catBodies.withIndex()) if (i != index) b.visibility = View.GONE
         expandedCat = index
