@@ -4,11 +4,12 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Key
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-// Stopa "Random linka": kazda dvojice pismen, ktera prst projede za sebou, se spoji kratkou carkou. Ta zacina i konci
-// na nahodnem miste klavesy. Mista jsou pripravena predem, kresleni nealokuje.
+// Stopa "Random linka": kazda dvojice pismen, ktera prst projede za sebou, se spoji kratkou carkou pres mezeru mezi
+// klavesami - z okraje jedne na okraj druhe, v nahodnem miste a sklonu. Mista jsou pripravena predem, kresleni nealokuje.
 
 /** Cista logika (test TraceLinesTest). */
 internal object LineTime {
@@ -33,8 +34,19 @@ internal object LineTime {
     /** Za jak dlouho po konci tahu zacne mizet `i`-ta z `n` carek: po rade, ale dlouhy tah nezdrzuje. */
     fun wait(i: Int, n: Int): Long = HOLD_MS + i * min(STEP_MS, SPREAD_MS / max(1, n))
 
-    /** Poloha na klavese (0..1) z nahody 0..1: od kraje ke kraji, jen ne uplne u hrany. */
-    fun place(rnd: Float): Float = 0.14f + 0.72f * rnd
+    /** Sklon carky (-0,3 az 0,3 vysky klavesy) z nahody 0..1: vetsinou mirny, obcas strmy. */
+    fun tilt(rnd: Float): Float = (2f * rnd - 1f).let { it * it * it } * 0.3f
+
+    /**
+     * Konec carky v jedne ose na klavese `lo`..`hi`, kdyz druha klavesa lezi v `otherLo`..`otherHi`. Vedle sebe = okraj
+     * klavesy (o `inset` dovnitr); prekryvaji-li se, nahodne misto `place` (0..1) v prekryvu posunute o `shift`.
+     */
+    fun end(lo: Float, hi: Float, otherLo: Float, otherHi: Float, inset: Float, place: Float, shift: Float): Float {
+        val a = max(lo, otherLo) + inset
+        val b = min(hi, otherHi) - inset
+        if (b > a) return (a + (b - a) * place + shift).coerceIn(a, b)
+        return if (lo + hi < otherLo + otherHi) hi - inset else lo + inset
+    }
 }
 
 internal class TraceLines {
@@ -44,6 +56,8 @@ internal class TraceLines {
     private val toY = FloatArray(MAX)
     private val mix = FloatArray(MAX)
     private val alt = BooleanArray(MAX)
+    private val one = arrayOfNulls<Key>(MAX)
+    private val two = arrayOfNulls<Key>(MAX)
     /** Kdy carka vznikla (0 = volne misto), kdy zacne mizet (0 = tah jeste trva) a kolikata v tahu je. */
     private val bornAt = LongArray(MAX)
     private val outAt = LongArray(MAX)
@@ -61,13 +75,43 @@ internal class TraceLines {
         if (from === k) return
         last = k
         if (from == null) return
+        // Rychly prst muze klavesu preskocit: carky vedou jen mezi sousedy, preskocene klavesy se dohledaji po ceste.
+        val ax = from.vx + from.vw / 2f
+        val ay = from.y + from.h / 2f
+        val dx = k.vx + k.vw / 2f - ax
+        val dy = k.y + k.h / 2f - ay
+        val steps = (4f * max(abs(dx) / max(1f, k.vw), abs(dy) / max(1f, k.h))).toInt()
+        var at: Key = from
+        for (i in 1 until steps) {
+            val mid = v.keyAt(ax + dx * i / steps, ay + dy * i / steps) ?: continue
+            if (mid === at || mid === k || !mid.isLetter) continue
+            link(v, at, mid, now)
+            at = mid
+        }
+        link(v, at, k, now)
+    }
+
+    /** Mezi dvema klavesami je v jednom tahu nejvys jedna carka, i kdyz se prst vrati. */
+    private fun link(v: KeyboardView, from: Key, k: Key, now: Long) {
+        for (i in 0 until MAX) {
+            if (bornAt[i] == 0L || outAt[i] != 0L) continue
+            if ((one[i] === from && two[i] === k) || (one[i] === k && two[i] === from)) return
+        }
         var slot = 0
         for (i in 0 until MAX) if (bornAt[i] < bornAt[slot]) slot = i
         val r = v.random
-        fromX[slot] = from.vx + from.vw * LineTime.place(r.nextFloat())
-        fromY[slot] = from.y + from.h * LineTime.place(r.nextFloat())
-        toX[slot] = k.vx + k.vw * LineTime.place(r.nextFloat())
-        toY[slot] = k.y + k.h * LineTime.place(r.nextFloat())
+        val px = r.nextFloat()
+        val py = r.nextFloat()
+        val tilt = LineTime.tilt(r.nextFloat()) * k.h
+        // Konec lezi kousek za hranou klavesy, aby bylo videt, ze carka klavesy spojuje.
+        val ix = v.padX + k.vw * REACH
+        val iy = v.padY + k.h * REACH
+        fromX[slot] = LineTime.end(from.vx, from.vx + from.vw, k.vx, k.vx + k.vw, ix, px, -tilt)
+        fromY[slot] = LineTime.end(from.y, from.y + from.h, k.y, k.y + k.h, iy, py, -tilt)
+        toX[slot] = LineTime.end(k.vx, k.vx + k.vw, from.vx, from.vx + from.vw, ix, px, tilt)
+        toY[slot] = LineTime.end(k.y, k.y + k.h, from.y, from.y + from.h, iy, py, tilt)
+        one[slot] = from
+        two[slot] = k
         mix[slot] = r.nextFloat()
         alt[slot] = v.isSecond(C2_TRACE_KEY, count)
         bornAt[slot] = now
@@ -122,7 +166,7 @@ internal class TraceLines {
             val y1 = fromY[i] + dy * b
             // Mekky okraj, aby carka vynikla i na klavese podobne barvy.
             paint.color = c or (70 shl 24)
-            paint.strokeWidth = wide * 2.4f
+            paint.strokeWidth = wide * 1.6f
             canvas.drawLine(x0, y0, x1, y1, paint)
             paint.color = c or (0xFF shl 24)
             paint.strokeWidth = wide
@@ -133,6 +177,8 @@ internal class TraceLines {
 
     private companion object {
         const val MAX = 64
+        /** Jak daleko za hranu klavesy carka zasahuje (dil jeji sirky a vysky). */
+        const val REACH = 0.05f
     }
 }
 

@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.285 – 2026-12-29
+
+- Stopa *Random linka* je jednodušší: mezi dvěma sousedními klávesami vede vždy jen jedna krátká čárka z okraje na okraj, pokaždé v jiné výšce a sklonu.
+
 ## 1.284 – 2026-12-29
 
 - Ghost mode: okraje klávesnice pulzují mezi fialovou a tmavě modrou, každá strana opačně (bez animací zůstanou fialové).
