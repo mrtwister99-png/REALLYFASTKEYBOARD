@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.288 – 2026-12-29
+
+- Automatická oprava v mezerníku už mezerník nepřebarví na černo: zůstane v barvě klávesnice a odstín červené a zelené se přizpůsobí, aby byla slova čitelná na světlém i tmavém stylu.
+
 ## 1.287 – 2026-12-29
 
 - Emoji: místo necelých 300 je jich přes 1700, přibyly kategorie *Cestování a věci* a *Vlajky*. Hledání dává napřed celá slova. Co telefon neumí nakreslit, se neukáže.

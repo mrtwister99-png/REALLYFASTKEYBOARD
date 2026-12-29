@@ -57,7 +57,7 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 ## 4. Návrhy a oprava
 
 Lišta nad klávesnicí nabízí doplnění slova, doplnění diakritiky, opravu překlepu a další slovo. Překlepy se opravují **automaticky jen u neznámého slova s jasnou opravou** při mezerníku nebo interpunkci (*Psaní a gesta → Klepání → Automatické opravy*, jde vypnout);
-Oprava (i doplněná diakritika) je 2 sekundy vidět v mezerníku: červeně původní slovo, zeleně nové. Dvojí rychlé klepnutí na mezerník, dokud je vidět, vrátí původní slovo a příště se už neopraví; u překlepu udělá totéž Backspace hned po opravě, slovo lze také nechat klepnutím na první návrh v liště. Ostatní opravy se jen nabídnou v liště. Dál je tu doplnění diakritiky neznámému slovu při mezerníku (*Klepání → Doplňovat diakritiku mezerníkem*, kdyz → když).
+Oprava (i doplněná diakritika) je 2 sekundy vidět v mezerníku: červeně původní slovo, zeleně nové, barva mezerníku se nemění. Dvojí rychlé klepnutí na mezerník, dokud je vidět, vrátí původní slovo a příště se už neopraví; u překlepu udělá totéž Backspace hned po opravě, slovo lze také nechat klepnutím na první návrh v liště. Ostatní opravy se jen nabídnou v liště. Dál je tu doplnění diakritiky neznámému slovu při mezerníku (*Klepání → Doplňovat diakritiku mezerníkem*, kdyz → když).
 
 Profil (styl 1–5) si pamatuje i rozložení: výšku a polohu řad a tlačítko maker ve spodní řadě; tlačítko *Obnovit profil* nahoře ve Vzhledu vrátí uložený stav profilu. Diktování se dá spouštět podržením Enteru, tlačítkem vedle schránky nebo obojím (*Nástroje → Hlas*).
 

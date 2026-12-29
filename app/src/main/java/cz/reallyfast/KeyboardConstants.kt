@@ -291,10 +291,12 @@ internal const val SENSITIVE_MS = 5200L
 internal const val FIX_SHOW_MS = 2000L
 internal const val FIX_IN_MS = 140L
 internal const val FIX_OUT_MS = 320L
-internal const val FIX_BACK = 0xFF15161B.toInt()
+/** Barvy slov opravy: svetlejsi pro tmavou klavesu, tmavsi pro svetlou. Pod timto kontrastem se vezme barva pisma. */
 internal const val FIX_OLD = 0xFFFF6B6B.toInt()
 internal const val FIX_NEW = 0xFF4ADE80.toInt()
-internal const val FIX_ARROW = 0xFF9CA3AF.toInt()
+internal const val FIX_OLD_DEEP = 0xFFB91C1C.toInt()
+internal const val FIX_NEW_DEEP = 0xFF166534.toInt()
+internal const val FIX_MIN_CONTRAST = 2.5f
 internal const val DEMO_SWIPE_STEPS = 32
 internal const val DEMO_ALTS_MS = 900L
 internal const val DEMO_PRESS_STEP_MS = 230L

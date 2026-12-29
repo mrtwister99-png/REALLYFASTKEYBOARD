@@ -292,10 +292,25 @@ internal fun KeyboardView.showFix(old: String, new: String) {
     if (dictating || rowEditMode || sensitiveStart != 0L || ghostBannerStart != 0L || infoStart != 0L) return
     fixOld = old
     fixNew = new
+    // Podklad mezerniku: vypln klavesy, jinak pozadi klavesnice; u prechodu oba jeho konce.
+    val filled = keyFill || keyCol2 != 0 || keyRainbow
+    val first = if (filled && (keyFill || keyRainbow)) theme.key else if (filled) keyCol2 else theme.background
+    val other = if (filled) keyCol2 else bgCol2
+    val second = if (other != 0) other else first
+    fixOldCol = fixTone(FIX_OLD, FIX_OLD_DEEP, first, second)
+    fixNewCol = fixTone(FIX_NEW, FIX_NEW_DEEP, first, second)
     fixStart = SystemClock.uptimeMillis()
     savedBannerStart = 0L
     copiedStart = 0L
     invalidate()
+}
+
+/** Citelnejsi ze dvou odstinu na podkladu `a` az `b`; kdyz nevyhovi zadny, barva pisma klaves. */
+private fun KeyboardView.fixTone(bright: Int, deep: Int, a: Int, b: Int): Int {
+    val cBright = min(Theme.contrast(bright, a), Theme.contrast(bright, b))
+    val cDeep = min(Theme.contrast(deep, a), Theme.contrast(deep, b))
+    if (max(cBright, cDeep) < FIX_MIN_CONTRAST) return theme.text or 0xFF000000.toInt()
+    return if (cBright >= cDeep) bright else deep
 }
 
 /** Oprava uz neplati (vracena nebo jine pole): z mezerniku zmizi hned. */
@@ -307,7 +322,7 @@ internal fun KeyboardView.hideFix() {
 }
 
 /**
- * Oprava pres cely mezernik: tmavy podklad (barvy jsou citelne na kazdem stylu), puvodni slovo, sipka, nove slovo.
+ * Oprava pres cely mezernik: puvodni slovo, sipka, nove slovo. Mezernik si necha svou barvu, prizpusobi se slova (`showFix`).
  * Dlouha slova se zmensi, aby se vesla. Bez alokace.
  */
 internal fun KeyboardView.drawFix(canvas: Canvas, now: Long): Boolean {
@@ -325,12 +340,6 @@ internal fun KeyboardView.drawFix(canvas: Canvas, now: Long): Boolean {
     val left = space.vx + padX
     val right = space.vx + space.vw - padX
     val cy = space.y + space.h / 2f
-    rect.set(left, space.y + padY, right, space.y + space.h - padY)
-    glowPaint.shader = null
-    glowPaint.color = FIX_BACK
-    glowPaint.alpha = alpha
-    canvas.drawRoundRect(rect, keyRadius, keyRadius, glowPaint)
-    glowPaint.alpha = 255
     textPaint.typeface = labelFace
     textPaint.textSize = min(rowH * 0.34f, 16f * density * fontScale)
     val gap = 7f * density
@@ -345,14 +354,15 @@ internal fun KeyboardView.drawFix(canvas: Canvas, now: Long): Boolean {
     val x = (left + right - need) / 2f
     val keepAlign = textPaint.textAlign
     textPaint.textAlign = Paint.Align.LEFT
-    textPaint.color = FIX_OLD
+    textPaint.color = fixOldCol
     textPaint.alpha = alpha
     canvas.drawText(fixOld, x, base, textPaint)
-    textPaint.color = FIX_NEW
+    textPaint.color = fixNewCol
     textPaint.alpha = alpha
     canvas.drawText(fixNew, x + wOld + 2f * gap + arrow, base, textPaint)
     // Sipka z car: vlastni pismo ji mit nemusi.
-    glowPaint.color = FIX_ARROW
+    glowPaint.shader = null
+    glowPaint.color = theme.text
     glowPaint.alpha = alpha
     val keepWidth = glowPaint.strokeWidth
     glowPaint.strokeWidth = 1.6f * density

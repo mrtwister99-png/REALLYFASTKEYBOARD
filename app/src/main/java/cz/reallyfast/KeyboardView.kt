@@ -563,6 +563,9 @@ class KeyboardView(context: Context) : View(context) {
     internal var fixStart = 0L
     internal var fixOld = ""
     internal var fixNew = ""
+    /** Barvy obou slov podle podkladu mezerniku; pocitaji se v `showFix`. */
+    internal var fixOldCol = 0
+    internal var fixNewCol = 0
     internal var copiedText = ""
     internal var copiedLeft: LinearGradient? = null
     internal var copiedRight: LinearGradient? = null
