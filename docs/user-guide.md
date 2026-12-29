@@ -74,15 +74,15 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | podržet Shift + klepat na ⌫ druhým prstem | **Zpět**: každé klepnutí vrátí další krok mazání (jen v paměti, v heslech ne) |
 | tah po mezerníku do stran | posouvá kurzor (rychlý švih = o slovo) |
 | tah z mezerníku nahoru / dolů | posouvá kurzor po řádcích, dokud držíš |
-| z mezerníku nahoru na čísla a hned zpátky na mezerník | otevře slovo u kurzoru k úpravě a uložení (ukázka: *Psaní a gesta → Swipe → ? → VIII*) |
+| z mezerníku nahoru na čísla a hned zpátky na mezerník | otevře slovo u kurzoru k úpravě a uložení (ukázka: *Psaní a gesta → Swipe → ? → V*) |
 | podržený mezerník + tah do strany | označuje text po slovech |
 | podržený mezerník + tah nahoru / dolů | označuje text po řádcích |
 | rychlý švih nahoru | Caps |
 | rychlý švih dolů | schová klávesnici |
-| dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Psaní a gesta → Gesta → ? → VI*) |
+| dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Psaní a gesta → Gesta → ? → III*) |
 | dva prsty vedle sebe od kraje dovnitř | jednoruční režim: klávesnice se zmenší a přilepí na stranu, ke které táhneš; šipky vedle ní ji vrátí na celou šířku (ukázka: *Psaní a gesta → Klepání → ? → IV*) |
 
-Gesta se zapínají a vypínají v *Psaní a gesta → Gesta*; tam se nastavují i znaky vějíře a místo plné rychlosti mazání. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše; po puštění se vějíř plynule zatáhne a vybraný znak zmizí jako poslední.
+Gesta se zapínají a vypínají v *Psaní a gesta → Gesta* (pod **?** tam mají ukázky); tam se nastavují i znaky vějíře a místo plné rychlosti mazání. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše; po puštění se vějíř plynule zatáhne a vybraný znak zmizí jako poslední.
 
 ## 6. Schránka a emoji
 
@@ -193,13 +193,13 @@ Ukázky najdeš v *Nástroje → Schránka → ?*: kopírování s rychlými akc
 
 ## Kalkulačka v liště
 
-Ukázku najdeš v *Psaní a gesta → Klepání → ? → II. Kalkulačka*; ukázky tam jsou i pro lištu predikcí (podržení návrhu ukáže další dva) a krok zpět. Posun kurzoru mezerníkem ukazuje *Psaní a gesta → Swipe → ? → IV*. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
+Ukázku najdeš v *Psaní a gesta → Klepání → ? → II. Kalkulačka*; ukázky tam jsou i pro lištu predikcí (podržení návrhu ukáže další dva) a krok zpět. Posun kurzoru mezerníkem ukazuje *Psaní a gesta → Swipe → ? → III*. Zkopírované telefonní číslo lišta ukáže celé, s malým tlačítkem pro vložení a s nabídkou *Do kontaktů*; odkaz, i zapsaný jako `[www.x.cz](https://www.x.cz)`, nabídne *Sdílet?* a e-mail *Napsat?*.
 
 Napiš do textu příklad (`2+2`, `12,5 × 2 =`, `360 / 3`) a v liště se místo návrhů slov ukáže ikona pro zkopírování a **= výsledek**. Klepnutím na výsledek se doplní za výraz (`2+2 = 4`), ikona ho zkopíruje; když píšeš dál, nic se nevkládá. Umí + − × ÷ (násobit jde i `*` nebo písmenem `x`, dělit i `/`) a procenta (`10%250` = deset procent z 250), přednost operací, záporná a desetinná čísla. Neplatný nebo neúplný výraz, datum, adresa nebo dělení nulou se nenabízí. V polích pro hesla a při vypnuté liště návrhů se nic nepočítá.
 
 ## Označování textu mezerníkem
 
-Ukázku najdeš v *Psaní a gesta → Swipe → ? → Ukázka V*.
+Ukázku najdeš v *Psaní a gesta → Swipe → ? → Ukázka IV*.
 
 Podrž mezerník, dokud nezavibruje (pokud máš vibrace zapnuté), a táhni. Doleva a doprava se od kurzoru označuje po slovech, nahoru a dolů po řádcích.
 Běží vždy jen jeden směr: zřetelným vyjetím nahoru nebo dolů se přepne na řádky, návratem na úroveň mezerníku a tahem do strany zase na slova, bez zvednutí prstu.

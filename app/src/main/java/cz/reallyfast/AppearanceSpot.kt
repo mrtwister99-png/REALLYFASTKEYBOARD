@@ -84,12 +84,27 @@ internal fun AppearanceActivity.demoFor(key: String) {
     }
 }
 
+/** Zablikne casti klavesnice, ktere meni jazyk, rozlozeni a spodni rada; false = klic sem nepatri. */
+internal fun KeyboardView.spotLayoutKey(key: String): Boolean {
+    when (key) {
+        "language" -> spotKeys { it.kind == KIND_SPACE }
+        "layout" -> spotKeys { it.isLetter && (it.code == 'y'.code || it.code == 'z'.code) }
+        // Bez rady cislic jsou cislice videt jako napoveda u pismen: blikne tam.
+        "show_number_row" -> if (RustBridge.settings.showNumberRow) spotKeys { it.isDigit }
+            else spotHints { it.hint.isNotEmpty() && it.hint[0].isDigit() }
+        "number_divider" -> spotDivider()
+        "macro_key" -> spotKeys { it.kind == KIND_MACRO }
+        else -> return false
+    }
+    return true
+}
+
 /** V nahledu zablikne to, k cemu nastaveni patri (v barve akcentu), ostatni klavesy se ztlumi. */
 internal fun AppearanceActivity.spotFor(key: String) {
     if (explicitTest() || adjusting || !previewOpen || loopWanted()) return
     val kv = preview
+    if (kv.spotLayoutKey(key)) return
     when (key) {
-        "number_divider" -> kv.spotDivider()
         "outline_width_dp", "outline_color", "outline_color2" -> kv.spotKeys(mode = SPOT_OUTLINE) { true }
         "custom_text", "text_color2" -> kv.spotKeys(mode = SPOT_TEXT) { it.kind == KIND_CHAR }
         "digit_text_color", "digit_text_color2" -> kv.spotKeys(mode = SPOT_TEXT) { it.isDigit }
@@ -105,14 +120,8 @@ internal fun AppearanceActivity.spotFor(key: String) {
         "row_gap_dp" -> kv.spotRowGaps()
         "hint_percent" -> kv.spotHints { it.hint.isNotEmpty() }
         "digit_weight" -> kv.spotKeys(mode = SPOT_TEXT) { it.isDigit }
-        // Bez rady cislic jsou cislice videt jako napoveda u pismen: blikne tam.
-        "show_number_row" -> if (RustBridge.settings.showNumberRow) kv.spotKeys { it.isDigit }
-            else kv.spotHints { it.hint.isNotEmpty() && it.hint[0].isDigit() }
         "digit_key_color", "digit_key_color2" -> kv.spotKeys { it.isDigit }
         "key_text_percent" -> kv.spotKeys(mode = SPOT_TEXT) { it.kind == KIND_CHAR }
-        "layout" -> kv.spotKeys { it.isLetter && (it.code == 'y'.code || it.code == 'z'.code) }
-        "language" -> kv.spotKeys { it.kind == KIND_SPACE }
-        "macro_key" -> kv.spotKeys { it.kind == KIND_MACRO }
         "special_outline" -> kv.spotKeys(mode = SPOT_OUTLINE) { it.kind == KIND_SHIFT || it.kind == KIND_MODE || it.kind == KIND_BACKSPACE || it.kind == KIND_EMOJI || it.kind == KIND_MACRO || it.kind == KIND_ENTER }
         // Akcent: Enter a (kdyz je ma uzivatel zapnute) obrysy specialnich klaves v barve akcentu.
         "accent_color" -> {

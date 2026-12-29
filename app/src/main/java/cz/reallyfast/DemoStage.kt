@@ -471,6 +471,8 @@ internal class DemoStageView(
         showOver(null)
         setKeyboardScale(1f)
         setOneHand(0)
+        setKeyboardHidden(false, animate = false)
+        keyboard.shiftState = SHIFT_OFF
         val demo = demoIndex
         val animated = animatedPage
         intro.visibility = if (animated) GONE else VISIBLE
@@ -827,6 +829,15 @@ internal class DemoStageView(
         keyboard.requestLayout()
     }
 
+    /** Klavesnice i s listou sjede dolu z ukazky, nebo zase vyjede. */
+    fun setKeyboardHidden(on: Boolean, animate: Boolean = true) {
+        val y = if (on) (barPx + keyboard.height).toFloat() else 0f
+        for (v in arrayOf(bar, keyboard)) {
+            v.animate().cancel()
+            if (animate) v.animate().translationY(y).setDuration(HIDE_MS).start() else v.translationY = y
+        }
+    }
+
     private var strip: OneHandStrip? = null
 
     /** Jednorucni rezim v ukazce: lista a klavesy u jedne strany (-1 vlevo, 1 vpravo), vedle pruh; 0 = cela sirka. */
@@ -889,6 +900,7 @@ internal class DemoStageView(
         private const val KEY_MS = 160L
         private const val MORE_ROW_DP = 44f
         private const val TAP_MS = 450L
+        private const val HIDE_MS = 260L
     }
 }
 

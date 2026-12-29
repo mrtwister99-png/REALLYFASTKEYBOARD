@@ -88,8 +88,8 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     val digitOwn = k.isDigit && (digitKeyCol != 0 || digitKeyCol2 != 0)
     val base = when {
         accentKey -> keyAccent
-        digitOwn -> if (restNext && k.odd && digitKeyCol2 != 0) digitKeyCol2 else if (digitKeyCol != 0) digitKeyCol else baseKey
-        k.kind == KIND_CHAR || k.kind == KIND_SPACE -> if (restNext && k.odd && keyCol2 != 0 && !keyRainbow) keyCol2 else baseKey
+        digitOwn -> if (restKeyNext && k.odd && digitKeyCol2 != 0) digitKeyCol2 else if (digitKeyCol != 0) digitKeyCol else baseKey
+        k.kind == KIND_CHAR || k.kind == KIND_SPACE -> if (restKeyNext && k.odd && keyCol2 != 0 && !keyRainbow) keyCol2 else baseKey
         else -> theme.keySpecial
     }
     val shader = if (digitOwn) digitKeyShader else keyShader
@@ -143,10 +143,10 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     if (drawing) {
         // nic
     } else if (k.passed) {
-        val pk = passAlt(k, passedKeyCol, traceKeyCol2)
+        val pk = passAlt(k, passedKeyCol, traceKeyCol2, traceKeyNext)
         keyColor = if (pk != 0) tint(keyColor, pk, 1f) else tint(keyColor, keyAccent, 0.55f)
     } else if (k.passedFadeAt != 0L) {
-        val pk = passAlt(k, passedKeyCol, traceKeyCol2)
+        val pk = passAlt(k, passedKeyCol, traceKeyCol2, traceKeyNext)
         val pkf = 1f - (now - k.passedFadeAt) / PASSED_FADE_MS
         // Bez vlastni barvy stopy se stejne plynule ztraci vychozi zvyrazneni akcentem.
         if (pkf > 0f) keyColor = if (pk != 0) tint(keyColor, pk, pkf) else tint(keyColor, keyAccent, 0.55f * pkf)
@@ -202,7 +202,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     if (fillSide >= 0 && frameFillAlpha > 0f) {
         // Vybarveni (shader): klavesa se zleva / zprava / zdola / shora zaplni barvou z 0 na 100 %, pak vybledne.
-        val fillC2 = if (doneGrad && !glowRainbow && glowCol2 != 0) glowCol2 else gCol
+        val fillC2 = if (!doneKeyNext && !glowRainbow && glowCol2 != 0) glowCol2 else gCol
         if (glowPixel) {
             val x01 = cx / max(1f, width.toFloat())
             val first = if (glowRainbow) rainbow(x01) else glowColor
@@ -268,7 +268,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     var fg = baseFg
     // Kolik zakladni barvy (i prechodu) pod docasnymi stavy zbyva; 1 = zadny stav.
     var share = 1f
-    if (restNext && k.odd && !accentKey && k.kind == KIND_CHAR) {
+    if (restTextNext && k.odd && !accentKey && k.kind == KIND_CHAR) {
         if (k.isDigit && digitTextCol2 != 0) fg = digitTextCol2 else if (textCol2 != 0 && !textRainbow && !(k.isDigit && digitTextCol != 0)) fg = textCol2
     }
     if (paintA > 0f && !accentKey) {
@@ -281,7 +281,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
             share *= 0.45f
         }
         // Znak stopy: vsechny projete klavesy, ne jen ta pod prstem.
-        val ttc = passAlt(k, traceTextCol, traceTextCol2)
+        val ttc = passAlt(k, traceTextCol, traceTextCol2, traceTextNext)
         if (ttc != 0) {
             fg = ttc
             share = 0f
@@ -292,7 +292,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
             fg = Theme.blend(fg, theme.onAccent, 0.55f * passedFade)
             share *= 1f - 0.55f * passedFade
         }
-        val ttc = passAlt(k, traceTextCol, traceTextCol2)
+        val ttc = passAlt(k, traceTextCol, traceTextCol2, traceTextNext)
         if (ttc != 0) {
             fg = Theme.blend(fg, ttc, passedFade)
             share *= 1f - passedFade
@@ -309,7 +309,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     // Znak uspesneho slova: az kdyz je slovo slozene (animace po tahu), ne pri pruchodu prstem.
     if (succAmt > 0f) {
-        val stc = succPick(passedTextCol, passedTextCol2, glow, cx)
+        val stc = succPick(passedTextCol, passedTextCol2, doneTextNext, glow, cx)
         if (stc != 0) {
             fg = Theme.blend(fg, stc, succAmt)
             share *= 1f - succAmt.coerceIn(0f, 1f)
@@ -426,14 +426,14 @@ internal fun KeyboardView.drawKeyOutline(canvas: Canvas, k: Key, cx: Float, cy: 
         val noOutline = !specialOutline && specialKind // vypnuty obrys specialnich klaves = zadny obrys (ani obecny)
         val digitOutOwn = k.isDigit && (digitOutlineCol != 0 || digitOutlineCol2 != 0)
         var baseOc = if (k.isDigit && digitOutlineCol != 0) digitOutlineCol else outlineCol
-        if (restNext && k.odd && baseOc != 0) {
+        if (restOutNext && k.odd && baseOc != 0) {
             if (k.isDigit && digitOutlineCol2 != 0) baseOc = digitOutlineCol2 else if (outlineCol2 != 0 && !outlineRainbow) baseOc = outlineCol2
         }
         var oc = if (special) keyAccent else baseOc
         // Kolik zakladu pod docasnymi stavy jeste zbyva (1 = zadny stav), pro plynuly navrat prechodu a obrysu znaku.
         var share = 1f
         // Obrys stopy: klavesy oznacene pri pruchodu prstem (po tahu doznivaji).
-        val toc = passAlt(k, traceOutCol, traceOutCol2)
+        val toc = passAlt(k, traceOutCol, traceOutCol2, traceOutNext)
         if (k.passed && toc != 0) {
             oc = toc
             share = 0f
@@ -447,7 +447,7 @@ internal fun KeyboardView.drawKeyOutline(canvas: Canvas, k: Key, cx: Float, cy: 
         }
         // Obrys uspesneho slova: az kdyz je slovo slozene (animace po tahu).
         if (succAmt > 0f) {
-            val soc = succPick(outlinePassedCol, outlinePassedCol2, glow, cx)
+            val soc = succPick(outlinePassedCol, outlinePassedCol2, doneOutNext, glow, cx)
             if (soc != 0) {
                 oc = mixArgb(oc, soc, succAmt)
                 share *= 1f - succAmt.coerceIn(0f, 1f)

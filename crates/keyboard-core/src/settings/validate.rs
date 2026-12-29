@@ -40,6 +40,11 @@ pub(super) fn fix_optional_color(value: &mut String) {
 }
 
 /// Neznamy smer prechodu = shora.
+/// `color2_<stav>_<cast>`: prechod / stridani jedne casti klavesy (spolecna volba stavu ma jen `color2_<stav>`).
+fn is_part_mode(key: &str) -> bool {
+    key.strip_prefix("color2_").is_some_and(|rest| rest.contains('_'))
+}
+
 pub(super) fn fix_grad_dir(value: &mut String) {
     if !GRAD_DIRS.contains(&value.as_str()) {
         *value = "top".into();
@@ -165,6 +170,9 @@ impl Settings {
         for k in STYLE_KEYS {
             if let Some(v) = slot.get(*k) {
                 all.insert((*k).to_string(), v.clone());
+            } else if is_part_mode(k) && slot.keys().any(|own| own.starts_with("color2_")) {
+                // Starsi styl zna jen spolecnou volbu stavu: volby casti z predchoziho vzhledu nesmi zustat.
+                all.insert((*k).to_string(), "".into());
             }
         }
         serde_json::from_value(serde_json::Value::Object(all)).ok()
@@ -399,6 +407,16 @@ impl Settings {
         {
             if value != "grad" && value != "next" {
                 value.clone_from(def);
+            }
+        }
+        for value in [
+            &mut self.color2_rest_key, &mut self.color2_rest_text, &mut self.color2_rest_outline,
+            &mut self.color2_tap_key, &mut self.color2_tap_text, &mut self.color2_tap_outline,
+            &mut self.color2_swipe_key, &mut self.color2_swipe_text, &mut self.color2_swipe_outline,
+            &mut self.color2_done_key, &mut self.color2_done_text, &mut self.color2_done_outline,
+        ] {
+            if value != "grad" && value != "next" {
+                value.clear();
             }
         }
         // Hranice gumy: konecne cislo 1 az 8 klaves.

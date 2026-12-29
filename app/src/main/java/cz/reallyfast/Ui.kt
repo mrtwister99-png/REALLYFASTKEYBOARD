@@ -143,6 +143,9 @@ abstract class BaseScreen : Activity() {
     /** Obrazovka muze zpet zachytit (true = zpracovano, napr. potvrzovaci dialog). */
     protected open fun onBackRequested(): Boolean = false
 
+    /** Obrazovka prave odjizdi: sipka zpet uz se nevraci na misto. */
+    protected open fun leavingNow(): Boolean = false
+
     internal fun dp(v: Float): Int = dpOf(resources.displayMetrics.density, v)
 
     internal fun rounded(color: Int, radius: Float) = GradientDrawable().apply {
@@ -213,7 +216,7 @@ abstract class BaseScreen : Activity() {
         row.gravity = Gravity.CENTER_VERTICAL
         val arrow = chevron(false, 40f, back = true)
         arrow.contentDescription = getString(R.string.back)
-        arrow.setOnClickListener { playBack(arrow) { if (!onBackRequested()) finish() else arrow.returnHome() } }
+        arrow.setOnClickListener { playBack(arrow) { if (!onBackRequested()) finish() else if (!leavingNow()) arrow.returnHome() } }
         row.addView(arrow, LinearLayout.LayoutParams(dp(40f), dp(40f)))
         row.addView(View(this), LinearLayout.LayoutParams(dp(8f), 1))
         val t = label(s, 26f)

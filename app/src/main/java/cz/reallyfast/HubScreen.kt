@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -42,55 +43,74 @@ private const val ARRIVE_WAIT_MS = 120L
 private const val ARRIVE_MS = 520L
 private const val ARRIVE_LEAD_MS = 460L
 
+/** Zpet: hlavicka a spodek vyrazi chvili po kartach. */
+private const val DEPART_LEAD_MS = 180L
+private const val DEPART_MS = 300L
+
 /**
  * Rozcestnik s nadpisem, zalozkami a zkusebnim polem ukotvenym dole (tam se otevre prava klavesnice,
  * takze je kazda zmena hned videt). Obsah zalozky se sklada az pri jejim otevreni.
  */
 abstract class HubScreen : SettingsScreen() {
-    protected abstract val titleRes: Int
-    protected abstract val descRes: Int
-    protected abstract val tabs: List<Int>
+    /** Nadpis, zalozky a ktere z nich maji vlastni obrazovku (slovnik, makra...). */
+    internal abstract val hub: Hub
 
     protected abstract fun buildTab(tab: Int, box: LinearLayout)
 
-    /** Zalozky s vlastni obrazovkou (slovnik, makra...); null = rozcestnik bez nich. */
-    internal open val hub: Hub? = null
-
     /** Ukazka k zalozce (kulate "?" v nadpisu); null = zadna. */
     protected open fun helpFor(tab: Int): (() -> Unit)? = null
+
+    /** Pohled, ktery u zalozky `dockTab` stoji dole misto zkusebniho pole; null = zadny. */
+    protected open fun makeDock(): View? = null
+
+    protected open val dockTab: Int = -1
 
     protected var tab = 0
         private set
     private lateinit var content: LinearLayout
     private lateinit var scroll: ScrollView
     private lateinit var head: HubHead
+    private lateinit var root: LinearLayout
+    private lateinit var test: EditText
+
+    /** Co prave stoji dole: zkusebni pole, nebo pohled zalozky. */
+    private lateinit var bottom: View
+    private var dock: View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val h = hub
-        val root = LinearLayout(this)
+        root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.fitsSystemWindows = true
-        head = hubHead(root, titleRes, descRes, tabs, h, { i -> pickTab(h, i) }) { helpFor(tab)?.invoke() }
+        head = hubHead(root, h, { i -> pickTab(h, i) }) { helpFor(tab)?.invoke() }
 
         scroll = ScrollView(this)
         content = contentColumn()
         content.setPadding(dp(16f), dp(4f), dp(16f), dp(24f))
         scroll.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        val test = testField(root)
+        test = testField(root)
+        bottom = test
+        dock = makeDock()?.also {
+            it.visibility = View.GONE
+            root.addView(it, rowParams())
+        }
         setContentView(root)
 
         val wanted = savedInstanceState?.getInt(EXTRA_TAB) ?: intent?.getIntExtra(EXTRA_TAB, 0) ?: 0
-        val first = wanted.coerceIn(0, tabs.size - 1)
-        if (h?.screens?.get(first) != null) {
+        val first = wanted.coerceIn(0, h.tabs.size - 1)
+        if (h.screens[first] != null) {
             openHubTab(h, first)
             return
         }
         if (savedInstanceState == null) head.start(cameFrom(), cameSince())
         showTab(first)
-        if (h != null && savedInstanceState == null) arrive(root, head, test, content)
+        if (savedInstanceState == null) arrive(root, head, bottom, content)
     }
+
+    /** Zpet: karty odjedou do stran, hlavicka nahoru, spodek dolu a az potom se obrazovka zavre. */
+    override fun onBackRequested(): Boolean = depart(head, bottom, content)
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -98,33 +118,57 @@ abstract class HubScreen : SettingsScreen() {
     }
 
     /** Prepnuti zalozky: v oblastech s vlastnimi obrazovkami karty nejdriv odjedou a nove pak prijedou. */
-    private fun pickTab(h: Hub?, i: Int) {
-        if (h?.screens?.get(i) != null) {
+    private fun pickTab(h: Hub, i: Int) {
+        if (h.screens[i] != null) {
             leaveTo(h, i, tab, content)
             return
         }
-        if (h == null || i == tab || !canSlide()) {
+        if (i == tab || !canSlide()) {
             showTab(i)
             return
         }
         tabLeaving = true
         currentBubble?.hide(immediate = true)
+        val old = bottom
+        val swap = bottomFor(i) !== old
+        if (swap) {
+            closeIme()
+            goTo(old, fallBelow(), 0L)
+        }
         content.postDelayed({
             tabLeaving = false
             if (!isFinishing && !isDestroyed) {
+                old.translationY = 0f
                 showTab(i)
+                if (swap) riseBottom()
                 slideIn(content)
             }
-        }, slideOut(content))
+        }, slideOut(content).coerceAtLeast(if (swap) LEAVE_MS else 0L))
+    }
+
+    private fun bottomFor(i: Int): View = dock?.takeIf { i == dockTab } ?: test
+
+    /** Nove vlozeny spodek vyjede zespoda. */
+    private fun riseBottom() {
+        val v = bottom
+        root.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                root.viewTreeObserver.removeOnPreDrawListener(this)
+                comeFrom(v, (root.height - v.top).toFloat(), 0L)
+                return true
+            }
+        })
     }
 
     protected fun showTab(i: Int) {
         currentBubble?.hide(immediate = true)
         tab = i
+        bottom = bottomFor(i)
+        for (v in listOfNotNull(test, dock)) v.visibility = if (v === bottom) View.VISIBLE else View.GONE
         resetRows()
         content.removeAllViews()
         buildTab(i, content)
-        head.show(i, helpFor(i) != null)
+        head.show(i)
         scroll.scrollTo(0, 0)
     }
 }
@@ -143,11 +187,9 @@ internal class HubHead(val top: View, val bar: StateBar, private val dots: List<
         pending = true
     }
 
-    fun show(tab: Int, hasHelp: Boolean = true) {
+    fun show(tab: Int) {
         if (pending) carryOn(tab) else switch(tab)
         pending = false
-        // Jediny otaznik spolecny vsem zalozkam (-1) se bez ukazky schova, ostatni jen zhasnou.
-        for ((own, dot) in dots) if (own < 0) (dot.parent as View).visibility = if (hasHelp) View.VISIBLE else View.INVISIBLE
     }
 
     /** Pred prvnim snimkem (kdy uz je lista rozmerena), at vyber ani na chvili neskoci zpatky. */
@@ -171,20 +213,19 @@ internal class HubHead(val top: View, val bar: StateBar, private val dots: List<
     }
 
     private fun light(tab: Int) {
-        for ((own, dot) in dots) if (own >= 0) dot.lit = own == tab
+        for ((own, dot) in dots) dot.lit = own == tab
     }
 }
 
 /** Postavi hlavicku do `root`. `onHelp` se vola jen u sviticiho otazniku, zhasnuty prepne na svou zalozku. */
-internal fun SettingsScreen.hubHead(root: LinearLayout, titleRes: Int, descRes: Int, tabs: List<Int>, hub: Hub?, onPick: (Int) -> Unit, onHelp: () -> Unit): HubHead {
+internal fun SettingsScreen.hubHead(root: LinearLayout, hub: Hub, onPick: (Int) -> Unit, onHelp: () -> Unit): HubHead {
     val head = LinearLayout(this)
     head.orientation = LinearLayout.VERTICAL
     head.setPadding(dp(16f), dp(14f), dp(16f), 0)
-    val titleRow = title(head, getString(titleRes)).parent as LinearLayout
+    val titleRow = title(head, getString(hub.titleRes)).parent as LinearLayout
     titleRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
     // Vic otazniku vedle sebe stoji tesne u sebe; pri rozsviceni kousek presahnou sve misto.
-    val helps = hub?.helps ?: listOf(-1)
-    val dotWidth = dp(if (helps.size > 1) 33f else 42f)
+    val dotWidth = dp(33f)
     titleRow.clipChildren = false
     val dots = ArrayList<Pair<Int, HelpDot>>()
     lateinit var made: HubHead
@@ -192,19 +233,19 @@ internal fun SettingsScreen.hubHead(root: LinearLayout, titleRes: Int, descRes: 
         made.switch(i)
         onPick(i)
     }
-    for (own in helps) {
+    for (own in hub.helps) {
         val dot = HelpDot(this)
         val hit = FrameLayout(this)
         hit.clipChildren = false
-        hit.contentDescription = getString(R.string.swipe_help_title) + if (own >= 0) ": " + getString(tabs[own]) else ""
+        hit.contentDescription = getString(R.string.swipe_help_title) + ": " + getString(hub.tabs[own])
         hit.addView(dot, FrameLayout.LayoutParams(dp(30f), dp(30f), Gravity.CENTER))
         hit.setOnClickListener { if (dot.lit) onHelp() else pick(own) }
         titleRow.addView(hit, LinearLayout.LayoutParams(dotWidth, dp(48f)))
         dots.add(own to dot)
     }
-    head.addView(label(getString(descRes), 13f, dim), rowParams())
+    head.addView(label(getString(hub.descRes), 13f, dim), rowParams())
     root.addView(head, rowParams())
-    val bar = StateBar(this, tabs.map { getString(it) }, pick)
+    val bar = StateBar(this, hub.tabs.map { getString(it) }, pick)
     // Stejny mrak na vsech zalozkach, at pri vymene obrazovky neposkoci.
     bar.smokeAt = 5f
     val lp = rowParams()
@@ -269,7 +310,7 @@ private class SideDraw {
  * Otevreni obrazovky: pri prepnuti zalozky prijedou jen karty. Pri prvnim vstupu prijede shora nadpis s otazniky a
  * zalozkami, zdola zkusebni pole, a az potom karty ze stran.
  */
-internal fun SettingsScreen.arrive(root: LinearLayout, head: HubHead, test: View?, column: LinearLayout) {
+internal fun SettingsScreen.arrive(root: LinearLayout, head: HubHead, bottom: View?, column: LinearLayout) {
     if (cameFrom() >= 0) {
         slideIn(column)
         return
@@ -279,17 +320,45 @@ internal fun SettingsScreen.arrive(root: LinearLayout, head: HubHead, test: View
         override fun onPreDraw(): Boolean {
             root.viewTreeObserver.removeOnPreDrawListener(this)
             val above = -head.bar.bottom.toFloat()
-            for (v in arrayOf(head.top, head.bar)) comeFrom(v, above)
-            if (test != null) comeFrom(test, (root.height - test.top).toFloat())
+            for (v in arrayOf(head.top, head.bar)) comeFrom(v, above, ARRIVE_WAIT_MS)
+            if (bottom != null) comeFrom(bottom, (root.height - bottom.top).toFloat(), ARRIVE_WAIT_MS)
             return true
         }
     })
     slideIn(column, ARRIVE_LEAD_MS)
 }
 
-private fun comeFrom(v: View, y: Float) {
+/** Zpet z obrazovky: opak `arrive`, na konci se obrazovka zavre. false = bez animaci, at se zavre hned. */
+internal fun SettingsScreen.depart(head: HubHead, bottom: View?, column: LinearLayout): Boolean {
+    if (tabLeaving) return true
+    if (!canSlide()) return false
+    tabLeaving = true
+    currentBubble?.hide(immediate = true)
+    closeIme()
+    val lead = min(slideOut(column), DEPART_LEAD_MS)
+    val above = -head.bar.bottom.toFloat()
+    for (v in arrayOf(head.top, head.bar)) goTo(v, above, lead)
+    if (bottom != null) goTo(bottom, fallBelow(), lead)
+    column.postDelayed({ if (!isFinishing && !isDestroyed) finish() }, lead + DEPART_MS)
+    return true
+}
+
+/** O kolik dolu musi neco sjet, aby to jiste nebylo videt (i kdyz se prave zavira klavesnice). */
+private fun Activity.fallBelow(): Float = resources.displayMetrics.heightPixels.toFloat()
+
+private fun goTo(v: View, y: Float, wait: Long) {
+    v.animate().translationY(y).setStartDelay(wait).setDuration(DEPART_MS).setInterpolator(AccelerateInterpolator(1.5f)).start()
+}
+
+private fun Activity.closeIme() {
+    val v = currentFocus ?: return
+    (getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(v.windowToken, 0)
+    v.clearFocus()
+}
+
+private fun comeFrom(v: View, y: Float, wait: Long) {
     v.translationY = y
-    v.animate().translationY(0f).setStartDelay(ARRIVE_WAIT_MS).setDuration(ARRIVE_MS).setInterpolator(DecelerateInterpolator(2f)).start()
+    v.animate().translationY(0f).setStartDelay(wait).setDuration(ARRIVE_MS).setInterpolator(DecelerateInterpolator(2f)).start()
 }
 
 /** Karty obsahu prijedou po sobe ze stran (prvni po `lead` ms). Spusti se az pred prvnim snimkem, kdy je obsah sestaveny cely. */
@@ -379,6 +448,14 @@ internal val PRIVACY_HUB = Hub(
     listOf(null, BackupActivity::class.java, null, null),
     PrivacyActivity::class.java,
     helps = listOf(0, 1),
+)
+
+internal val TYPING_HUB = Hub(
+    R.string.hub_typing, R.string.hub_typing_desc,
+    listOf(R.string.tab_tap, R.string.tab_swipe, R.string.tab_gestures, R.string.tab_language),
+    listOf(null, null, null, null),
+    SwipeActivity::class.java,
+    helps = listOf(0, 1, 2),
 )
 
 /** Prepne na zalozku `i`: nahradi tuhle obrazovku bez prechodu, takze to vypada jako prepnuti zalozky. */

@@ -165,10 +165,12 @@ class Settings(val json: JSONObject) {
     val outlinePassedColor2: String get() = json.optString("outline_passed_color2", "")
     val outlinePassedColor: String get() = json.optString("outline_passed_color", "")
     val outlineWidthDp: Int get() = json.optInt("outline_width_dp", 2).coerceIn(1, 6)
-    val color2Rest: String get() = json.optString("color2_rest", "grad")
-    val color2Tap: String get() = json.optString("color2_tap", "grad")
-    val color2Swipe: String get() = json.optString("color2_swipe", "grad")
-    val color2Done: String get() = json.optString("color2_done", "grad")
+    /**
+     * Stridaji se u casti `part` ("key", "text", "outline") ve stavu `state` ("rest", "tap", "swipe", "done") obe barvy po
+     * klavesach? Jinak je druha barva prechod uvnitr klavesy. Cast bez vlastni volby se ridi spolecnou volbou stavu.
+     */
+    fun color2Next(state: String, part: String): Boolean =
+        json.optString("color2_${state}_$part").ifEmpty { json.optString("color2_$state") } == "next"
     val trailLift: Boolean get() = json.optBoolean("trail_lift", false)
     val trailExtra: String get() = json.optString("trail_extra", "none")
     val charOutline: Boolean get() = json.optBoolean("char_outline", false)

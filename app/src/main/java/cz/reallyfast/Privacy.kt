@@ -16,9 +16,6 @@ private const val SAMPLE_GAP_MS = 260L
 internal const val DONE_GREEN = 0xFF10B981.toInt()
 
 class PrivacyActivity : HubScreen() {
-    override val titleRes = PRIVACY_HUB.titleRes
-    override val descRes = PRIVACY_HUB.descRes
-    override val tabs = PRIVACY_HUB.tabs
     override val hub = PRIVACY_HUB
 
     override fun helpFor(tab: Int): (() -> Unit)? = if (tab == 0) ({ showGhostHelp() }) else null

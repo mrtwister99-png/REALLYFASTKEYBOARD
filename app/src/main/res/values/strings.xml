@@ -421,7 +421,7 @@
     <string name="trail_kind_domino">Domino</string>
     <string name="sec_waiting_color2">Druhá barva</string>
     <string name="color2_grad">Přechod</string>
-    <string name="color2_next">Další klávesa</string>
+    <string name="color2_next">Střídání</string>
     <string name="waiting_char_outline_color">Barva obrysu znaku</string>
     <string name="waiting_char_outline">Obrys znaku</string>
     <string name="waiting_char_outline_hint">Znak na klávese má tenký obrys. Bez vlastní barvy má barvu obrysu klávesy (nebo akcentu). Vybráním barvy se obrys zapne.</string>
@@ -469,7 +469,6 @@
     <string name="digit_outline_color2">Druhá barva obrysu čísel</string>
     <string name="glow_style_paint">Výplň</string>
     <string name="glow_style_ghost">Text</string>
-    <string name="sec_waiting_gradient">Přechod</string>
     <string name="sec_waiting_outline">Obrys znaků a čísel</string>
     <string name="waiting_state_rest">Základ</string>
     <string name="waiting_state_tap">Po klepnutí</string>
@@ -623,7 +622,7 @@
     <string name="macro_help_cmd_hint">Příkaz může začít jak chceš. Třeba: !iban nebo -podpis</string>
     <string name="swipe_name_1">I. Psaní tahem</string>
     <string name="swipe_name_2">II. Diakritika a zdvojená písmena</string>
-    <string name="swipe_name_3">III. Mazání tahem</string>
+    <string name="swipe_name_3">I. Mazání tahem</string>
     <string name="dict_name_1">I. Přidání nového slova</string>
     <string name="dict_name_2">II. Přidání napsaného slova</string>
     <string name="typing_name_1">II. Kalkulačka</string>
@@ -667,7 +666,7 @@
     <string name="dict_help_pick">Nebo klepni doprostřed slova, které chceš přidat.</string>
     <string name="dict_help_pick_word">babičku</string>
     <string name="dict_help_done_pick">Přidá se celé slovo, ve kterém je kurzor.</string>
-    <string name="swipe_name_4">IV. Mezerník: posun kurzoru</string>
+    <string name="swipe_name_4">III. Mezerník: posun kurzoru</string>
     <string name="swipe_help_pinch_intro">Přibližoval sis někdy fotku na telefonu?\n\nTak stejně si můžeš zvětšit nebo zmenšit klávesnici přímo při psaní.</string>
     <string name="swipe_help_pinch_shrink">Dva prsty dál od sebe: přisuň je k sobě, klávesnice se zmenšuje.</string>
     <string name="swipe_help_pinch_grow">A naopak: roztáhni je od sebe, klávesnice se zvětšuje.</string>
@@ -676,7 +675,7 @@
     <string name="fan_hint">Tah z klávesy úplně vlevo (vpravo) v horní řadě po klávesách dovnitř rozvine vějíř znaků; pusť prst nad znakem. Funguje jen na základní klávesnici s písmeny. Každý znak má své políčko; když jsou všechna prázdná, vějíř z té strany se vypne.</string>
     <string name="fan_left">Vějíř zleva</string>
     <string name="fan_right">Vějíř zprava</string>
-    <string name="swipe_name_5">V. Mezerníkem označuj text</string>
+    <string name="swipe_name_5">IV. Mezerníkem označuj text</string>
     <string name="swipe_help_tab_v">Ukázka V</string>
     <string name="swipe_help_fan_intro">Z levé i z pravé strany si můžeš roztáhnout vějíř. Táhni z 1 nebo z 0 (když nemáš řadu číslic, tak z Q a P) směrem do středu.</string>
     <string name="swipe_help_fan_left">Z levého okraje táhni doprava.</string>
@@ -684,7 +683,7 @@
     <string name="swipe_help_fan_open">Rozvine se vějíř znaků. Jeď prstem ke znaku.</string>
     <string name="swipe_help_fan_release">Pusť prst nad znakem a napíše se.</string>
     <string name="swipe_help_fan_done">A znovu dokola.</string>
-    <string name="swipe_help_fan_outro">Samozřejmě si můžeš zvolit své znaky: ve Swipe v části Vějíř znaků.</string>
+    <string name="swipe_help_fan_outro">Samozřejmě si můžeš zvolit své znaky: tady v Gestech v části Vějíř znaků.</string>
     <string name="dict_name_3">III. Přidání předchozího slova</string>
     <string name="dict_help_intro3">Stalo se ti, že sis chtěl přidat slovo, které jsi napsal před chvílí? Jednoduše klikni kamkoliv do něj, nebo na jeho konec. Slovo se podtrhne a pak klasicky klepni na plus. A je to ;)</string>
     <string name="dict_help_prev_text">Pro tetu mám výborný makovec a čaj</string>
@@ -930,10 +929,8 @@
     <string name="intro_page4">Je to jednoduché: čím déle píšeš, tím se ti bude psát lépe a budeš psát rychleji.\n\nA když budeš využívat vymoženosti klávesnice, můžeš psát neskutečně rychle.</string>
     <string name="intro_next">Další</string>
     <string name="intro_back">Zpět</string>
-    <string name="swipe_name_6">VI. Vějíř znaků</string>
-    <string name="swipe_name_7">VII. Zvětšit a zmenšit</string>
-    <string name="swipe_help_tab_vi">Ukázka VI</string>
-    <string name="swipe_help_tab_vii">Ukázka VII</string>
+    <string name="swipe_name_6">IV. Vějíř znaků</string>
+    <string name="swipe_name_7">III. Zvětšit a zmenšit</string>
     <string name="typing_help_copy_tap">Klepni za text, který chceš zkopírovat.</string>
     <string name="typing_help_copy_select">Podrž mezerník a táhni doleva: text se označí.</string>
     <string name="typing_help_copy_button">Klepni na schránku v liště.</string>
@@ -1116,8 +1113,7 @@
     <string name="colors_help_trace">Swipe: jen stopa na projetých klávesách.</string>
     <string name="colors_help_word">Swipe: jen úspěšné slovo.</string>
     <string name="colors_help_all">A teď swipe se vším všudy.</string>
-    <string name="swipe_help_tab_viii">Ukázka VIII</string>
-    <string name="swipe_name_8">VIII. Uprav a ulož slovo</string>
+    <string name="swipe_name_8">V. Uprav a ulož slovo</string>
     <string name="swipe_help_edit_intro">Napsalo se jiné slovo, než chceš? Polož prst na mezerník, vyjeď nahoru na čísla a hned zpátky na mezerník. Slovo se otevře v liště, přepíšeš ho a Enterem uložíš do slovníku. Příště ho klávesnice nabídne.\n\nStejně upravíš i starší slovo: nejdřív do něj klepni.</string>
     <string name="swipe_help_edit_word">ahoj</string>
     <string name="swipe_help_edit_add">ky</string>
@@ -1133,6 +1129,7 @@
     <string name="gesture_one_hand">Tah dvěma prsty od kraje zapne jednoruční režim</string>
     <string name="one_hand">Jednoruční režim</string>
     <string name="one_hand_off">Vypnuto</string>
+    <string name="one_hand_right">Vpravo</string>
     <string name="one_hand_full">Klávesnice přes celou šířku</string>
     <string name="one_hand_demo_name">IV. Jednoruční režim</string>
     <string name="one_hand_demo_intro">Píšeš jednou rukou a na druhý konec klávesnice nedosáhneš?\n\nPolož dva prsty vedle sebe k jednomu kraji klávesnice a táhni je dovnitř. Klávesnice se zmenší a přilepí na stranu, ke které táhneš. Všechno na ní funguje stejně.</string>
@@ -1150,4 +1147,13 @@
     <string name="key_macro_remove">Odebrat makro „%1$s“ z klávesy? Samotné makro zůstane.</string>
     <string name="key_macro_remove_do">Odebrat</string>
     <string name="char_cell">Znak %1$d</string>
+    <string name="waiting_color2_hint">Platí pro části, které mají v Barvách nastavenou druhou barvu. Přechod ji rozlije uvnitř klávesy, Střídání dává barvy klávesám na střídačku.</string>
+    <string name="gesture_name_flick">II. Caps Lock a schování</string>
+    <string name="gesture_help_flick_intro">Rychlý svislý švih přes klávesnici jsou dvě zkratky: nahoru zapne Caps Lock, dolů klávesnici schová.</string>
+    <string name="gesture_help_flick_up">Švihni prstem zdola nahoru.</string>
+    <string name="gesture_help_flick_caps">Caps Lock je zapnutý, píšeš velkými písmeny.</string>
+    <string name="gesture_help_flick_off">Klepnutím na Shift ho vypneš.</string>
+    <string name="gesture_help_flick_down">A teď švihni shora dolů.</string>
+    <string name="gesture_help_flick_hidden">Klávesnice je schovaná. Klepni do textu a vrátí se.</string>
+    <string name="gesture_help_flick_word">ahoj</string>
 </resources>

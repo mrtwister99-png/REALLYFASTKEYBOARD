@@ -2,6 +2,14 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.271 – 2026-12-29
+
+- *Waiting*: ve všech čtyřech stavech má znak, klávesa i obrys vlastní volbu druhé barvy, *Přechod* (s výběrem, odkud začíná) nebo *Střídání*. Starší styly vypadají stejně jako dřív.
+- *Nástroje*, *Soukromí a systém* a *Psaní a gesta*: při návratu zpět odjedou karty do stran, nadpis s otazníky a záložkami nahoru a zkušební pole dolů, až potom se obrazovka zavře.
+- *Psaní a gesta* má stejné příjezdy a odjezdy karet jako Nástroje a tři otazníky: Klepání, Swipe a Gesta.
+- *Jazyk*: zespoda vyjede klávesnice a při každé volbě v ní zabliká to, čeho se týká (mezerník, Y a Z, řada číslic, oddělovač, tlačítko maker).
+- *Gesta* mají vlastní ukázky: Mazání tahem, nová Caps Lock a schování, Zvětšit a zmenšit a Vějíř znaků. Ve *Swipe* zůstalo psaní, diakritika, kurzor, označování a úprava slova.
+
 ## 1.270 – 2026-12-29
 
 - V *ghost modu* se **+** v liště návrhů přetvaruje na **G** a po jeho konci zase zpátky.

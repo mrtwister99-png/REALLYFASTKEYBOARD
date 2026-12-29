@@ -7,9 +7,6 @@ import android.widget.LinearLayout
 
 /** Rozcestnik Nastroje: schranka, slovnik, makra a diktovani. */
 class ToolsActivity : HubScreen() {
-    override val titleRes = TOOLS_HUB.titleRes
-    override val descRes = TOOLS_HUB.descRes
-    override val tabs = TOOLS_HUB.tabs
     override val hub = TOOLS_HUB
 
     override fun helpFor(tab: Int): (() -> Unit) = { showClipboardHelp() }

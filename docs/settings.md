@@ -202,18 +202,19 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 
 | Klíč | Výchozí | Rozsah | Popis | Kde v aplikaci |
 |---|---|---|---|---|
-| `color2_rest` | `grad` | `grad` / `next` | Druhá barva v klidu: přechod uvnitř klávesy, nebo střídání po klávesách. | Vzhled → Waiting → Přechod |
-| `color2_tap` | `grad` | `grad` / `next` | Druhá barva znaku a obrysu po klepnutí. | Vzhled → Waiting → Přechod |
-| `color2_swipe` | `grad` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Vzhled → Waiting → Přechod |
-| `color2_done` | `grad` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Vzhled → Waiting → Přechod |
+| `color2_rest` | `grad` | `grad` / `next` | Druhá barva v klidu: přechod uvnitř klávesy, nebo střídání po klávesách. | Vzhled → Waiting |
+| `color2_tap` | `grad` | `grad` / `next` | Druhá barva znaku a obrysu po klepnutí. | Vzhled → Waiting |
+| `color2_swipe` | `grad` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Vzhled → Waiting |
+| `color2_done` | `grad` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Vzhled → Waiting |
+| `color2_rest_*`, `color2_tap_*`, `color2_swipe_*`, `color2_done_*` (`key`, `text`, `outline`) | *(prázdné)* | `grad` / `next` nebo prázdné | Druhá barva klávesy, znaku a obrysu v daném stavu zvlášť: přechod, nebo střídání. Prázdné = platí společná volba stavu `color2_*` (tu mají starší styly). | Vzhled → Waiting |
 | `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Vzhled → Waiting → Obrys znaků a čísel |
 | `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). Vybráním barvy se obrys zapne. | Vzhled → Waiting → Obrys znaků a čísel |
 | `digit_char_outline` | `false` | zap / vyp | Číslice mají obrys i bez obrysu znaků. | Vzhled → Waiting → Obrys znaků a čísel |
 | `digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu čísel; prázdná = jako obrys znaku. Vybráním barvy se obrys čísel zapne. | Vzhled → Waiting → Obrys znaků a čísel |
 | `tap_char_outline_color`, `trace_char_outline_color`, `passed_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys znaku po klepnutí, na stopě a u úspěšného slova; prázdná = beze změny. Stav se vybírá v liště nahoře (Základ, Po klepnutí, Na stopě, Úspěšné slovo). | Vzhled → Waiting → Obrys znaků a čísel |
 | `tap_digit_char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys číslic po klepnutí; prázdná = jako obrys ostatních znaků. | Vzhled → Waiting → Obrys znaků a čísel |
-| `tap_*_grad_dir`, `trace_*_grad_dir`, `done_*_grad_dir` (`key`, `text`, `outline`) | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy klávesy, znaku a obrysu v daném stavu. | Vzhled → Waiting → Přechod |
-| `bg_grad_dir`, `key_grad_dir`, `text_grad_dir`, `outline_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, klávesy, znaky a obrysy v základu. | Vzhled → Waiting → Přechod |
+| `tap_*_grad_dir`, `trace_*_grad_dir`, `done_*_grad_dir` (`key`, `text`, `outline`) | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy klávesy, znaku a obrysu v daném stavu. | Vzhled → Waiting |
+| `bg_grad_dir`, `key_grad_dir`, `text_grad_dir`, `outline_grad_dir` | `top` | `top`, `bottom`, `left`, `right` | Začátek přechodu druhé barvy pro pozadí, klávesy, znaky a obrysy v základu. | Vzhled → Waiting |
 
 ## Přehled barev a efektů
 

@@ -449,11 +449,19 @@ class KeyboardView(context: Context) : View(context) {
     internal var charOutlineOn = false
     internal var digitCharOutlineOn = false
     internal var digitCharOutlineCol = 0
-    /** Druha barva po stavech: stridani klaves, nebo prechod uvnitr klavesy. */
-    internal var restNext = false
-    internal var tapNext = false
-    internal var swipeGrad = false
-    internal var doneGrad = false
+    /** Druha barva po stavech a castech (klavesa, znak, obrys): stridani klaves (true), nebo prechod uvnitr klavesy. */
+    internal var restKeyNext = false
+    internal var restTextNext = false
+    internal var restOutNext = false
+    internal var tapKeyNext = false
+    internal var tapTextNext = false
+    internal var tapOutNext = false
+    internal var traceKeyNext = false
+    internal var traceTextNext = false
+    internal var traceOutNext = false
+    internal var doneKeyNext = false
+    internal var doneTextNext = false
+    internal var doneOutNext = false
     private var tapCount = 0
     internal var traceKeyShader: Shader? = null
     internal var traceOutShader: Shader? = null
@@ -861,7 +869,7 @@ class KeyboardView(context: Context) : View(context) {
     /** Barva pismene pri otoceni po uspesnem tahu: barva pismen po tahu (a druha barva se s ni strida po pismenech). */
     internal fun flipColor(k: Key): Int = when {
         glowRainbow -> rainbow(k.flipMix)
-        glowCol2 != 0 && doneGrad -> if (glow2Rainbow) rainbow(k.flipMix) else mixArgb(glowColor, glowCol2, k.flipMix)
+        glowCol2 != 0 && !doneKeyNext -> if (glow2Rainbow) rainbow(k.flipMix) else mixArgb(glowColor, glowCol2, k.flipMix)
         glowCol2 != 0 -> if (k.flipIdx % 2 == 0) glowColor else glowCol2
         else -> glowColor
     }
@@ -1361,14 +1369,14 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /** Barva pismene uspesneho slova: sude pismeno prvni barva, liche druha (ve vybarveni podle sloupce klavesy). */
-    internal fun succPick(c1: Int, c2: Int, glow: Float, cx: Float): Int {
-        if (c2 == 0 || doneGrad) return c1
+    internal fun succPick(c1: Int, c2: Int, next: Boolean, glow: Float, cx: Float): Int {
+        if (c2 == 0 || !next) return c1
         val odd = if (glow > 0f) (glowHit and 1) == 1 else (cx / max(1f, width / 10f)).toInt() % 2 == 1
         return if (odd) c2 else c1
     }
 
     /** Barva klavesy `k` pri tahu: sude klavesy prvni barva, liche druha (kdyz je zadana). */
-    internal fun passAlt(k: Key, c1: Int, c2: Int): Int = if (!swipeGrad && c2 != 0 && (k.passSeq and 1) == 1) c2 else c1
+    internal fun passAlt(k: Key, c1: Int, c2: Int, next: Boolean): Int = if (next && c2 != 0 && (k.passSeq and 1) == 1) c2 else c1
 
     /**
      * Intenzita rozsviceni klavesy 0..1 ve stylu "postupne": rozsviti se na prvni pozici pismene ve slove
@@ -1379,8 +1387,8 @@ class KeyboardView(context: Context) : View(context) {
         glowRainbow && glow > 0f -> rainbow(if (glowCount > 1) glowHit / (glowCount - 1f) else 0f)
         glowRainbow && fillSide >= 0 -> rainbow(cx / max(1f, width.toFloat()))
         glowRainbow -> glowColor
-        glowCol2 != 0 && !doneGrad && glow > 0f -> if (glowHit % 2 == 0) glowColor else glowCol2
-        glowCol2 != 0 && !doneGrad && fillSide >= 0 -> if ((cx / max(1f, width / 10f)).toInt() % 2 == 0) glowColor else glowCol2
+        glowCol2 != 0 && doneKeyNext && glow > 0f -> if (glowHit % 2 == 0) glowColor else glowCol2
+        glowCol2 != 0 && doneKeyNext && fillSide >= 0 -> if ((cx / max(1f, width / 10f)).toInt() % 2 == 0) glowColor else glowCol2
         else -> glowColor
     }
 
@@ -1454,9 +1462,9 @@ class KeyboardView(context: Context) : View(context) {
             }
             if ((tapTextCol != 0 || outlineTapCol != 0 || tapTextCol2 != 0 || outlineTapCol2 != 0 || tapHintCol != 0 || tapCharOutlineCol != 0) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
                 // Druha barva jako "dalsi klavesa": kazde druhe klepnuti dostane druhou barvu.
-                val second = tapNext && (tapCount++ and 1) == 1
-                k.tapTxt = if (second && tapTextCol2 != 0) tapTextCol2 else tapTextCol
-                k.tapOut = if (second && outlineTapCol2 != 0) outlineTapCol2 else outlineTapCol
+                val second = (tapCount++ and 1) == 1
+                k.tapTxt = if (second && tapTextNext && tapTextCol2 != 0) tapTextCol2 else tapTextCol
+                k.tapOut = if (second && tapOutNext && outlineTapCol2 != 0) outlineTapCol2 else outlineTapCol
                 k.tapAt = now
             }
         } else if (k.neonAt == -1L) {

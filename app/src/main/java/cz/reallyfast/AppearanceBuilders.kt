@@ -459,16 +459,23 @@ internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
         // Barva napovedy.
         s = section(page, getString(R.string.sec_waiting_hint))
         colorRow(s, R.string.hint_color, listOf("hint_color", "tap_hint_color", "trace_hint_color", "passed_hint_color")[state], allowAuto = true)
-        // Prechod.
-        s = section(page, getString(R.string.sec_waiting_gradient))
-        choiceRow(s, R.string.sec_waiting_color2, listOf("color2_rest", "color2_tap", "color2_swipe", "color2_done")[state], modeValues, modeLabels)
-        s.addView(label(getString(R.string.sec_waiting_second), 14f, dim).also { it.setPadding(0, dp(8f), 0, dp(2f)) }, rowParams())
         // Pozadi se meni jen v zakladu, ostatni casti ma kazdy stav.
-        if (state == 0) choiceRow(s, R.string.grad_part_bg, "bg_grad_dir", dirValues, dirLabels)
+        if (state == 0) {
+            s = section(page, getString(R.string.grad_part_bg))
+            choiceRow(s, R.string.sec_waiting_second, "bg_grad_dir", dirValues, dirLabels)
+        }
+        // Druha barva kazde casti zvlast: prechod (a odkud zacina), nebo stridani.
         val prefix = listOf("", "tap_", "trace_", "done_")[state]
-        choiceRow(s, R.string.grad_part_key, "${prefix}key_grad_dir", dirValues, dirLabels)
-        choiceRow(s, R.string.grad_part_text, "${prefix}text_grad_dir", dirValues, dirLabels)
-        choiceRow(s, R.string.grad_part_outline, "${prefix}outline_grad_dir", dirValues, dirLabels)
+        val name = listOf("rest", "tap", "swipe", "done")[state]
+        for ((part, title) in listOf("text" to R.string.grad_part_text, "key" to R.string.grad_part_key, "outline" to R.string.grad_part_outline)) {
+            s = section(page, getString(title))
+            val key = "color2_${name}_$part"
+            choiceRow(s, R.string.sec_waiting_color2, modeValues, modeLabels, { if (RustBridge.settings.color2Next(name, part)) "next" else "grad" }, { update(key, it) }, key)
+            shownWhen(s, { !RustBridge.settings.color2Next(name, part) }) { rows ->
+                choiceRow(rows, R.string.sec_waiting_second, "$prefix${part}_grad_dir", dirValues, dirLabels)
+            }
+        }
+        hintText(s, getString(R.string.waiting_color2_hint))
     }
 }
 

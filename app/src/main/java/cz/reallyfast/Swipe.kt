@@ -3,6 +3,7 @@ package cz.reallyfast
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -11,6 +12,7 @@ import android.view.MotionEvent
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.Locale
@@ -18,13 +20,16 @@ import kotlin.math.abs
 
 /** Rozcestnik Psani a gesta: klepani, swipe, gesta a jazyk s rozlozenim. */
 class SwipeActivity : HubScreen() {
-    override val titleRes = R.string.hub_typing
-    override val descRes = R.string.hub_typing_desc
-    override val tabs = listOf(R.string.tab_tap, R.string.tab_swipe, R.string.tab_gestures, R.string.tab_language)
+    override val hub = TYPING_HUB
+    override val dockTab = TAB_LANGUAGE
+
+    /** Klavesnice pod zalozkou Jazyk. */
+    private var board: KeyboardView? = null
 
     override fun helpFor(tab: Int): (() -> Unit)? = when (tab) {
         0 -> ({ showTypingHelp() })
-        1, 2 -> ({ showSwipeHelp() })
+        1 -> ({ showSwipeHelp() })
+        2 -> ({ showGestureHelp() })
         else -> null
     }
 
@@ -35,6 +40,40 @@ class SwipeActivity : HubScreen() {
             2 -> buildGestureTab(box)
             else -> buildLanguageTab(box)
         }
+    }
+
+    /** Zmensena obdoba skutecne klavesnice, jen k divani. Nalezato by na nastaveni nezbylo misto, tam zustava zkusebni pole. */
+    override fun makeDock(): View? {
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) return null
+        val kv = KeyboardView(this)
+        kv.preview = true
+        kv.swipeAllowed = false
+        kv.voiceAllowed = false
+        board = kv
+        val glass = object : FrameLayout(this) {
+            override fun onInterceptTouchEvent(e: MotionEvent): Boolean = true
+            @SuppressLint("ClickableViewAccessibility")
+            override fun onTouchEvent(e: MotionEvent): Boolean = true
+        }
+        glass.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        glass.addView(kv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        paintBoard()
+        return glass
+    }
+
+    private fun paintBoard() {
+        val kv = board ?: return
+        val s = RustBridge.settings
+        kv.theme = Theme.from(s)
+        kv.desiredHeight = minOf(keyboardKeysHeight(resources, s, dp(s.barHeightDp.toFloat())), (resources.displayMetrics.heightPixels * 0.4f).toInt())
+        kv.reloadLayout()
+    }
+
+    override fun onSettingsChanged() = paintBoard()
+
+    /** V klavesnici zablika to, ceho se volba tyka. */
+    override fun onSettingTouched(key: String, anchor: View) {
+        if (tab == TAB_LANGUAGE) board?.spotLayoutKey(key)
     }
 
     private fun buildTapTab(container: LinearLayout) {
@@ -122,7 +161,7 @@ class SwipeActivity : HubScreen() {
         switchRow(box, R.string.gesture_one_hand, "gesture_one_hand")
         choiceRow(
             box, R.string.one_hand, "one_hand", listOf("off", "left", "right"),
-            listOf(getString(R.string.one_hand_off), getString(R.string.key_place_left), getString(R.string.key_place_right)),
+            listOf(getString(R.string.one_hand_off), getString(R.string.key_place_left), getString(R.string.one_hand_right)),
         )
 
         box = section(container, getString(R.string.erase_axis_title))
@@ -211,6 +250,7 @@ class SwipeActivity : HubScreen() {
     private companion object {
         const val REQ_LOG_EXPORT = 12
         const val REQ_LOG_IMPORT = 13
+        const val TAB_LANGUAGE = 3
     }
 }
 

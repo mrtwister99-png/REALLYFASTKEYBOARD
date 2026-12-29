@@ -51,14 +51,20 @@ abstract class SubScreen : SettingsScreen() {
         root.orientation = LinearLayout.VERTICAL
         root.fitsSystemWindows = true
         val current = hub.screens.indexOf(javaClass as Class<*>)
-        val head = hubHead(root, hub.titleRes, hub.descRes, hub.tabs, hub, { if (it != current) leaveTo(hub, it, current, container) }) { onHelp?.invoke() }
+        val head = hubHead(root, hub, { if (it != current) leaveTo(hub, it, current, container) }) { onHelp?.invoke() }
         head.start(cameFrom(), cameSince())
         head.show(current)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         val test = if (tryTyping) testField(root) else null
         setContentView(root)
         if (fresh) arrive(root, head, test, container)
+        leave = { depart(head, test, container) }
     }
+
+    /** Zpet ze zalozky rozcestniku: vsechno nejdriv odjede. */
+    private var leave: (() -> Boolean)? = null
+
+    override fun onBackRequested(): Boolean = leave?.invoke() ?: false
 
     protected fun input(hint: String, multiLine: Boolean = false): EditText = EditText(this).apply {
         this.hint = hint

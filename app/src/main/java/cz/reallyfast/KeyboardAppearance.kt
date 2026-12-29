@@ -174,10 +174,18 @@ internal fun KeyboardView.applyAppearance() {
     charOutlineOn = s.charOutline
     digitCharOutlineOn = s.digitCharOutline
     digitCharOutlineCol = Theme.parse(s.digitCharOutlineColor, 0)
-    restNext = s.color2Rest == "next"
-    tapNext = s.color2Tap == "next"
-    swipeGrad = s.color2Swipe == "grad"
-    doneGrad = s.color2Done == "grad"
+    restKeyNext = s.color2Next("rest", "key")
+    restTextNext = s.color2Next("rest", "text")
+    restOutNext = s.color2Next("rest", "outline")
+    tapKeyNext = s.color2Next("tap", "key")
+    tapTextNext = s.color2Next("tap", "text")
+    tapOutNext = s.color2Next("tap", "outline")
+    traceKeyNext = s.color2Next("swipe", "key")
+    traceTextNext = s.color2Next("swipe", "text")
+    traceOutNext = s.color2Next("swipe", "outline")
+    doneKeyNext = s.color2Next("done", "key")
+    doneTextNext = s.color2Next("done", "text")
+    doneOutNext = s.color2Next("done", "outline")
     applyTrailMotion(s.trailExtra, s.trailLift)
     charOutlineCol = Theme.parse(s.charOutlineColor, 0)
     tapCharOutlineCol = Theme.parse(s.tapCharOutlineColor, 0)
@@ -417,47 +425,47 @@ internal fun KeyboardView.updateMetrics() {
     val th = max(1f, labelSize * 0.4f)
     keyShader = when {
         keyRainbow -> gradShader(theme.key, 0, true, keyDir, kw, kh)
-        keyCol2 != 0 && !restNext -> gradShader(theme.key, keyCol2, false, keyDir, kw, kh)
+        keyCol2 != 0 && !restKeyNext -> gradShader(theme.key, keyCol2, false, keyDir, kw, kh)
         else -> null
     }
     outlineShader = when {
         outlineCol == 0 -> null
         outlineRainbow -> gradShader(outlineCol, 0, true, outlineDir, kw, kh)
-        outlineCol2 != 0 && !restNext -> gradShader(outlineCol, outlineCol2, false, outlineDir, kw, kh)
+        outlineCol2 != 0 && !restOutNext -> gradShader(outlineCol, outlineCol2, false, outlineDir, kw, kh)
         else -> null
     }
     val digitOutBase = if (digitOutlineCol != 0) digitOutlineCol else outlineCol
     digitOutlineShader = when {
         digitOutBase == 0 -> null
         digitOutlineRainbow -> gradShader(digitOutBase, 0, true, outlineDir, kw, kh)
-        digitOutlineCol2 != 0 && !restNext -> gradShader(digitOutBase, digitOutlineCol2, false, outlineDir, kw, kh)
+        digitOutlineCol2 != 0 && !restOutNext -> gradShader(digitOutBase, digitOutlineCol2, false, outlineDir, kw, kh)
         else -> null
     }
     textShader = when {
         labelSize <= 0f -> null
         textRainbow -> gradShader(theme.text, 0, true, textDir, tw, th)
-        textCol2 != 0 && !restNext -> gradShader(theme.text, textCol2, false, textDir, tw, th)
+        textCol2 != 0 && !restTextNext -> gradShader(theme.text, textCol2, false, textDir, tw, th)
         else -> null
     }
-    digitKeyShader = if (digitKeyCol2 != 0 && !restNext) gradShader(if (digitKeyCol != 0) digitKeyCol else theme.key, digitKeyCol2, rb2Mask and RB2_DIGIT_KEY != 0L, digitKeyDir, kw, kh) else null
-    digitTextShader = if (digitTextCol2 != 0 && !restNext && labelSize > 0f) gradShader(if (digitTextCol != 0) digitTextCol else theme.text, digitTextCol2, rb2Mask and RB2_DIGIT_TEXT != 0L, digitTextDir, tw, th) else null
+    digitKeyShader = if (digitKeyCol2 != 0 && !restKeyNext) gradShader(if (digitKeyCol != 0) digitKeyCol else theme.key, digitKeyCol2, rb2Mask and RB2_DIGIT_KEY != 0L, digitKeyDir, kw, kh) else null
+    digitTextShader = if (digitTextCol2 != 0 && !restTextNext && labelSize > 0f) gradShader(if (digitTextCol != 0) digitTextCol else theme.text, digitTextCol2, rb2Mask and RB2_DIGIT_TEXT != 0L, digitTextDir, tw, th) else null
     // Druhe barvy po klepnuti a neonu: prechod uvnitr jedne klavesy (shora dolu).
-    tapTextShader = if (tapTextCol2 != 0 && !tapNext && labelSize > 0f) gradShader(if (tapTextCol != 0) tapTextCol else theme.text, tapTextCol2, rb2Mask and RB2_TAP_TEXT != 0L, tapTextDir, tw, th) else null
-    tapOutShader = if (outlineTapCol2 != 0 && !tapNext) gradShader(if (outlineTapCol != 0) outlineTapCol else theme.accent, outlineTapCol2, rb2Mask and RB2_TAP_OUTLINE != 0L, tapOutlineDir, kw, kh) else null
+    tapTextShader = if (tapTextCol2 != 0 && !tapTextNext && labelSize > 0f) gradShader(if (tapTextCol != 0) tapTextCol else theme.text, tapTextCol2, rb2Mask and RB2_TAP_TEXT != 0L, tapTextDir, tw, th) else null
+    tapOutShader = if (outlineTapCol2 != 0 && !tapOutNext) gradShader(if (outlineTapCol != 0) outlineTapCol else theme.accent, outlineTapCol2, rb2Mask and RB2_TAP_OUTLINE != 0L, tapOutlineDir, kw, kh) else null
     val plainNeon = !(paintEffect || glitchEffect || ghostEffect || orbitEffect || popEffect || plasmaEffect || cutEffect)
     neonShader = when {
-        neon2 == 0 || neon2Rainbow || tapNext -> null
+        neon2 == 0 || neon2Rainbow || tapKeyNext -> null
         !neonEnabled -> if (plainTap != 0) gradShader(plainTap, neon2, false, tapKeyDir, kw, kh) else null
         plainNeon -> gradShader(neon, neon2, false, tapKeyDir, kw, kh)
         else -> null
     }
     // Prechod pri tahu a po uspesnem tahu: jen kdyz jsou zadane obe barvy daneho prvku.
-    traceKeyShader = if (swipeGrad && passedKeyCol != 0 && traceKeyCol2 != 0) gradShader(passedKeyCol, traceKeyCol2, rb2Mask and RB2_TRACE_KEY != 0L, traceKeyDir, kw, kh) else null
-    traceOutShader = if (swipeGrad && traceOutCol != 0 && traceOutCol2 != 0) gradShader(traceOutCol, traceOutCol2, rb2Mask and RB2_TRACE_OUTLINE != 0L, traceOutlineDir, kw, kh) else null
-    traceTextShader = if (swipeGrad && traceTextCol != 0 && traceTextCol2 != 0 && labelSize > 0f) gradShader(traceTextCol, traceTextCol2, rb2Mask and RB2_TRACE_TEXT != 0L, traceTextDir, tw, th) else null
-    doneKeyShader = if (doneGrad && !glowRainbow && glowCol2 != 0) gradShader(glowColor, glowCol2, rb2Mask and RB2_GLOW != 0L, doneKeyDir, kw, kh) else null
-    doneOutShader = if (doneGrad && outlinePassedCol != 0 && outlinePassedCol2 != 0) gradShader(outlinePassedCol, outlinePassedCol2, rb2Mask and RB2_DONE_OUTLINE != 0L, doneOutlineDir, kw, kh) else null
-    doneTextShader = if (doneGrad && passedTextCol != 0 && passedTextCol2 != 0 && labelSize > 0f) gradShader(passedTextCol, passedTextCol2, rb2Mask and RB2_DONE_TEXT != 0L, doneTextDir, tw, th) else null
+    traceKeyShader = if (!traceKeyNext && passedKeyCol != 0 && traceKeyCol2 != 0) gradShader(passedKeyCol, traceKeyCol2, rb2Mask and RB2_TRACE_KEY != 0L, traceKeyDir, kw, kh) else null
+    traceOutShader = if (!traceOutNext && traceOutCol != 0 && traceOutCol2 != 0) gradShader(traceOutCol, traceOutCol2, rb2Mask and RB2_TRACE_OUTLINE != 0L, traceOutlineDir, kw, kh) else null
+    traceTextShader = if (!traceTextNext && traceTextCol != 0 && traceTextCol2 != 0 && labelSize > 0f) gradShader(traceTextCol, traceTextCol2, rb2Mask and RB2_TRACE_TEXT != 0L, traceTextDir, tw, th) else null
+    doneKeyShader = if (!doneKeyNext && !glowRainbow && glowCol2 != 0) gradShader(glowColor, glowCol2, rb2Mask and RB2_GLOW != 0L, doneKeyDir, kw, kh) else null
+    doneOutShader = if (!doneOutNext && outlinePassedCol != 0 && outlinePassedCol2 != 0) gradShader(outlinePassedCol, outlinePassedCol2, rb2Mask and RB2_DONE_OUTLINE != 0L, doneOutlineDir, kw, kh) else null
+    doneTextShader = if (!doneTextNext && passedTextCol != 0 && passedTextCol2 != 0 && labelSize > 0f) gradShader(passedTextCol, passedTextCol2, rb2Mask and RB2_DONE_TEXT != 0L, doneTextDir, tw, th) else null
     // Prechod uvnitr klavesy jen u obvodu; ostatni efekty druhou barvu strida / losuje (nextNeon).
     drawnRainbow = if (rbMask and RB_TRACE_KEY != 0L) LinearGradient(0f, 0f, max(1f, width.toFloat()), 0f, Theme.RAINBOW_COLORS, null, Shader.TileMode.CLAMP) else null
     val bw = width.toFloat()

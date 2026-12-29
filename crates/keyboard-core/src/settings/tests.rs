@@ -44,6 +44,34 @@ fn char_outline_color_is_optional_style_key() {
 }
 
 #[test]
+fn second_color_mode_of_each_part() {
+    let parts: Vec<String> = ["rest", "tap", "swipe", "done"].iter()
+        .flat_map(|s| ["key", "text", "outline"].map(|p| format!("color2_{s}_{p}"))).collect();
+    let d = serde_json::to_value(Settings::default()).unwrap();
+    for k in &parts {
+        // prazdne = plati spolecna volba stavu, takze se starsi vzhledy nezmeni
+        assert_eq!(d[k], "", "{k}");
+        assert!(STYLE_KEYS.contains(&k.as_str()), "{k}");
+        for (given, kept) in [("next", "next"), ("grad", "grad"), ("x", ""), ("", "")] {
+            let s = Settings::from_json(&format!(r#"{{"{k}":"{given}"}}"#)).unwrap();
+            assert_eq!(serde_json::to_value(&s).unwrap()[k], kept, "{k}={given}");
+            assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+        }
+    }
+}
+
+#[test]
+fn older_style_resets_modes_of_parts() {
+    let s = Settings::from_json(r#"{"color2_rest_key":"next","color2_done_text":"next"}"#).unwrap();
+    let old: StyleSlot = serde_json::from_str(r#"{"color2_rest":"next","color2_tap":"grad"}"#).unwrap();
+    let back = s.with_style(&old);
+    assert_eq!((back.color2_rest.as_str(), back.color2_rest_key.as_str(), back.color2_done_text.as_str()), ("next", "", ""));
+    // novy styl si volby casti nese s sebou a cast bez techto klicu je nemeni
+    assert_eq!(back.with_style(&s.style_snapshot()).color2_done_text, "next");
+    assert_eq!(s.with_style(&StyleSlot::new()).color2_rest_key, "next");
+}
+
+#[test]
 fn second_color_modes_default_to_gradient_and_reject_other_values() {
     let d = Settings::default();
     assert_eq!((d.color2_rest.as_str(), d.color2_tap.as_str(), d.color2_swipe.as_str(), d.color2_done.as_str()), ("grad", "grad", "grad", "grad"));

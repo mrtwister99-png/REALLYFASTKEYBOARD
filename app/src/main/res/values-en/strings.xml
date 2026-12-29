@@ -421,7 +421,7 @@
     <string name="trail_kind_domino">Domino</string>
     <string name="sec_waiting_color2">Second color</string>
     <string name="color2_grad">Gradient</string>
-    <string name="color2_next">Next key</string>
+    <string name="color2_next">Alternate</string>
     <string name="waiting_char_outline_color">Character outline color</string>
     <string name="waiting_char_outline">Character outline</string>
     <string name="waiting_char_outline_hint">The character on each key gets a thin outline. Without its own color it uses the key outline color (or the accent). Picking a color turns the outline on.</string>
@@ -469,7 +469,6 @@
     <string name="digit_outline_color2">Second number outline color</string>
     <string name="glow_style_paint">Fill</string>
     <string name="glow_style_ghost">Text</string>
-    <string name="sec_waiting_gradient">Gradient</string>
     <string name="sec_waiting_outline">Character and digit outline</string>
     <string name="waiting_state_rest">Base</string>
     <string name="waiting_state_tap">After tap</string>
@@ -623,7 +622,7 @@
     <string name="macro_help_cmd_hint">A command can start with anything you like. For example: !iban or -signature</string>
     <string name="swipe_name_1">I. Swipe typing</string>
     <string name="swipe_name_2">II. Accents and double letters</string>
-    <string name="swipe_name_3">III. Swipe delete</string>
+    <string name="swipe_name_3">I. Swipe delete</string>
     <string name="dict_name_1">I. Adding a new word</string>
     <string name="dict_name_2">II. Adding a typed word</string>
     <string name="typing_name_1">II. Calculator</string>
@@ -667,7 +666,7 @@
     <string name="dict_help_pick">Or tap inside the word you want to add.</string>
     <string name="dict_help_pick_word">grandma</string>
     <string name="dict_help_done_pick">The whole word the cursor is in is added.</string>
-    <string name="swipe_name_4">IV. Space bar: moving the cursor</string>
+    <string name="swipe_name_4">III. Space bar: moving the cursor</string>
     <string name="swipe_help_pinch_intro">Have you ever zoomed a photo on your phone?\n\nThe same way you can make the keyboard bigger or smaller right while typing.</string>
     <string name="swipe_help_pinch_shrink">Start with two fingers apart and bring them together: the keyboard shrinks.</string>
     <string name="swipe_help_pinch_grow">And the other way: spread them apart and the keyboard grows.</string>
@@ -676,7 +675,7 @@
     <string name="fan_hint">Drag inwards from the far-left (far-right) key of the top row to open a fan of characters; lift your finger over one. Works on the basic letters keyboard only. Each character has its own box; leave them all empty to turn that side off.</string>
     <string name="fan_left">Left fan</string>
     <string name="fan_right">Right fan</string>
-    <string name="swipe_name_5">V. Select text with space</string>
+    <string name="swipe_name_5">IV. Select text with space</string>
     <string name="swipe_help_tab_v">Demo V</string>
     <string name="swipe_help_fan_intro">You can pull out a fan from the left and from the right. Drag from 1 or from 0 towards the middle (no number row? Then from Q and P).</string>
     <string name="swipe_help_fan_left">Drag right from the left edge.</string>
@@ -684,7 +683,7 @@
     <string name="swipe_help_fan_open">The fan opens. Move your finger to a character.</string>
     <string name="swipe_help_fan_release">Lift your finger over a character and it is typed.</string>
     <string name="swipe_help_fan_done">And once more.</string>
-    <string name="swipe_help_fan_outro">Of course you can pick your own characters: in Swipe, in the Character fan section.</string>
+    <string name="swipe_help_fan_outro">Of course you can pick your own characters: here in Gestures, in the Character fan section.</string>
     <string name="dict_name_3">III. Adding the previous word</string>
     <string name="dict_help_intro3">Want to add a word you typed a moment ago? Just tap anywhere in it, or at its end. The word gets underlined, then tap plus as usual. That is all ;)</string>
     <string name="dict_help_prev_text">I brought a delicious strudel and tea</string>
@@ -930,10 +929,8 @@
     <string name="intro_page4">It is simple: the longer you type, the easier it gets and the faster you type.\n\nAnd if you use what the keyboard offers, you can type incredibly fast.</string>
     <string name="intro_next">Next</string>
     <string name="intro_back">Back</string>
-    <string name="swipe_name_6">VI. Character fan</string>
-    <string name="swipe_name_7">VII. Enlarge and shrink</string>
-    <string name="swipe_help_tab_vi">Demo VI</string>
-    <string name="swipe_help_tab_vii">Demo VII</string>
+    <string name="swipe_name_6">IV. Character fan</string>
+    <string name="swipe_name_7">III. Enlarge and shrink</string>
     <string name="typing_help_copy_tap">Tap after the text you want to copy.</string>
     <string name="typing_help_copy_select">Hold space and drag left: the text gets selected.</string>
     <string name="typing_help_copy_button">Tap the clipboard on the bar.</string>
@@ -1116,8 +1113,7 @@
     <string name="colors_help_trace">Swipe: only the trace on the keys you passed.</string>
     <string name="colors_help_word">Swipe: only the successful word.</string>
     <string name="colors_help_all">And now a swipe with everything.</string>
-    <string name="swipe_help_tab_viii">Demo VIII</string>
-    <string name="swipe_name_8">VIII. Edit and save a word</string>
+    <string name="swipe_name_8">V. Edit and save a word</string>
     <string name="swipe_help_edit_intro">Got a different word than you wanted? Put your finger on the space bar, swipe up to the numbers and straight back to the space bar. The word opens in the bar, you rewrite it and Enter saves it to your dictionary. Next time the keyboard will offer it.\n\nAn older word works the same way: tap it first.</string>
     <string name="swipe_help_edit_word">hello</string>
     <string name="swipe_help_edit_add">ooo</string>
@@ -1133,6 +1129,7 @@
     <string name="gesture_one_hand">Two fingers from the edge turn on one-handed mode</string>
     <string name="one_hand">One-handed mode</string>
     <string name="one_hand_off">Off</string>
+    <string name="one_hand_right">Right</string>
     <string name="one_hand_full">Full-width keyboard</string>
     <string name="one_hand_demo_name">IV. One-handed mode</string>
     <string name="one_hand_demo_intro">Typing with one hand and can\'t reach the far side of the keyboard?\n\nPut two fingers next to each other at one edge of the keyboard and drag them inwards. The keyboard shrinks and sticks to the side you drag towards. Everything on it works the same.</string>
@@ -1150,4 +1147,13 @@
     <string name="key_macro_remove">Remove the macro “%1$s” from the key? The macro itself stays.</string>
     <string name="key_macro_remove_do">Remove</string>
     <string name="char_cell">Character %1$d</string>
+    <string name="waiting_color2_hint">Works for the parts that have a second color set in Colors. Gradient blends it inside the key, Alternate gives the two colors to keys in turn.</string>
+    <string name="gesture_name_flick">II. Caps Lock and hiding</string>
+    <string name="gesture_help_flick_intro">A quick vertical flick across the keyboard gives you two shortcuts: up turns on Caps Lock, down hides the keyboard.</string>
+    <string name="gesture_help_flick_up">Flick your finger from bottom to top.</string>
+    <string name="gesture_help_flick_caps">Caps Lock is on, you type in capitals.</string>
+    <string name="gesture_help_flick_off">Tap Shift to turn it off.</string>
+    <string name="gesture_help_flick_down">Now flick from top to bottom.</string>
+    <string name="gesture_help_flick_hidden">The keyboard is hidden. Tap the text and it comes back.</string>
+    <string name="gesture_help_flick_word">hello</string>
 </resources>

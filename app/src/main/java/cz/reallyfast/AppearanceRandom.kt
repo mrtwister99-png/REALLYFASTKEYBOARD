@@ -45,6 +45,8 @@ internal fun SettingsScreen.randomStyle() {
     m["color2_tap"] = "grad"
     m["color2_swipe"] = "grad"
     m["color2_done"] = "grad"
+    val partModes = listOf("rest", "tap", "swipe", "done").flatMap { state -> listOf("key", "text", "outline").map { "color2_${state}_$it" } }
+    for (k in partModes) m[k] = ""
     m["char_outline"] = false
     m["digit_char_outline"] = false
     m["swipe_glow"] = true
@@ -110,10 +112,7 @@ internal fun SettingsScreen.randomStyle() {
     items.add { for (k in listOf("tap_key_grad_dir", "tap_text_grad_dir", "tap_outline_grad_dir")) m[k] = dir() }
     items.add { for (k in listOf("trace_key_grad_dir", "trace_text_grad_dir", "trace_outline_grad_dir")) m[k] = dir() }
     items.add { for (k in listOf("done_key_grad_dir", "done_text_grad_dir", "done_outline_grad_dir")) m[k] = dir() }
-    items.add { m["color2_rest"] = pick("grad", "next") }
-    items.add { m["color2_tap"] = pick("grad", "next") }
-    items.add { m["color2_swipe"] = pick("grad", "next") }
-    items.add { m["color2_done"] = pick("grad", "next") }
+    for (k in partModes) items.add { m[k] = pick("grad", "next") }
     items.add { m["key_color2"] = rb(hex()); m["key_grad_dir"] = dir() }
     items.add { m["text_color2"] = rb(readable()); m["text_grad_dir"] = dir() }
     items.add { m["background_color2"] = rb(hex()); m["bg_grad_dir"] = dir() }

@@ -63,7 +63,7 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
             val c = rainbow(if (flyCount > 1) j / (flyCount - 1f) else 0f)
             val b = if (pop > 0f) Theme.blend(c, flyFlash, pop) else c
             flyFill.color = (b and 0x00FFFFFF) or (alpha shl 24)
-        } else if (glowCol2 != 0 && !doneGrad) {
+        } else if (glowCol2 != 0 && doneKeyNext) {
             val c = if (j % 2 == 0) glowColor else glowCol2
             val b = if (pop > 0f) Theme.blend(c, flyFlash, pop) else c
             flyFill.color = (b and 0x00FFFFFF) or (alpha shl 24)
@@ -115,7 +115,7 @@ internal fun KeyboardView.startFly(word: String) {
     val half = total * flyPopScale / 2f
     flyCenterX = if (half * 2f >= width) width / 2f else (width * flyPosX).coerceIn(half, width - half)
     var x = flyCenterX - total / 2f
-    flyShader = if (doneGrad && !glowRainbow && glowCol2 != 0 && total > 0f) {
+    flyShader = if (!doneKeyNext && !glowRainbow && glowCol2 != 0 && total > 0f) {
         if (glow2Rainbow) LinearGradient(x, 0f, x + total, 0f, Theme.rainbowFrom(glowColor), null, Shader.TileMode.CLAMP)
         else LinearGradient(x, 0f, x + total, 0f, glowColor, glowCol2, Shader.TileMode.CLAMP)
     } else null

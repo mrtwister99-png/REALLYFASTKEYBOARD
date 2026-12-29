@@ -93,6 +93,8 @@ abstract class SettingsScreen : BaseScreen() {
     /** Karty prave odjizdeji a za chvili se otevre jina zalozka: dotyky se do te doby neberou. */
     internal var tabLeaving = false
 
+    override fun leavingNow(): Boolean = tabLeaving
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean = tabLeaving || super.dispatchTouchEvent(ev)
 
     override fun onPause() {
