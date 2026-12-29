@@ -1,4 +1,5 @@
-@file:SuppressLint("UseRequiresApi")
+// ObsoleteSdkInt: lint veri @TargetApi, trida ale bezi i na starsim Androidu a kontrola verze je nutna.
+@file:SuppressLint("UseRequiresApi", "ObsoleteSdkInt")
 
 package cz.reallyfast
 

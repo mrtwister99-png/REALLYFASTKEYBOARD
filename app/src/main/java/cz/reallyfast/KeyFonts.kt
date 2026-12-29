@@ -11,6 +11,7 @@ import android.graphics.fonts.FontFamily
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
+import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -66,6 +67,7 @@ internal object KeyFonts {
     }
 
     /** Pismo `main` doplnene o Oxanium pro znaky, ktere v nem chybi. */
+    @SuppressLint("UseRequiresApi")
     @TargetApi(29)
     private fun withFallback(assets: AssetManager, main: Font): Typeface {
         val back = FontFamily.Builder(Font.Builder(assets, "fonts/$FALLBACK_FILE").build()).build()

@@ -214,7 +214,7 @@ class AppearanceActivity : SettingsScreen() {
         // Z novinek: rovnou na vyber noveho efektu (jen pri prvnim vytvoreni obrazovky).
         val wanted = intent?.getStringExtra(EXTRA_EFFECT)
         if (savedInstanceState == null && wanted != null) window.decorView.post { if (!isFinishing) openEffect(wanted) }
-        // Design z odkazu nebo QR od kamarada: nabidne se k potvrzeni (jen pri prvnim vytvoreni obrazovky).
+        // Design z odkazu od kamarada: nabidne se k potvrzeni (jen pri prvnim vytvoreni obrazovky).
         val incoming = intent?.getStringExtra(EXTRA_SHARE_CODE)
         if (savedInstanceState == null && incoming != null) window.decorView.post { if (!isFinishing) askIncomingDesign(incoming) }
     }

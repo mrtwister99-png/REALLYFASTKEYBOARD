@@ -59,14 +59,14 @@ internal fun KeyboardView.trailSeg(f: Float, x: Float): Int {
 }
 
 /** Barva duhy v miste `f` (0..1): prechod mezi sousednimi barvami. Bez alokace. */
-internal fun KeyboardView.rainbow(f: Float): Int {
+internal fun rainbow(f: Float): Int {
     val colors = Theme.RAINBOW_COLORS
     val x = f.coerceIn(0f, 1f) * (colors.size - 1)
     val i = x.toInt().coerceAtMost(colors.size - 2)
     return Theme.blend(colors[i], colors[i + 1], x - i)
 }
 
-internal fun KeyboardView.textOn(c: Int) = if (Theme.luminance(c) > 0.6f) 0xFF15151A.toInt() else WHITE
+internal fun textOn(c: Int) = if (Theme.luminance(c) > 0.6f) 0xFF15151A.toInt() else WHITE
 
 /** Dostane `i`-ta klavesa (pismeno, klepnuti) druhou barvu? Po sobe = kazda druha, nahodne = podle zrna. Bez alokace. */
 internal fun KeyboardView.isSecond(bit: Int, i: Int, seed: Int = mixSeed): Boolean = SecondColor.pick(randMask and bit != 0, bit, i, seed)

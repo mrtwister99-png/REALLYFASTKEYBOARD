@@ -7,6 +7,7 @@ package cz.reallyfast
 import android.annotation.SuppressLint
 import android.graphics.Path
 import android.graphics.PathMeasure
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -71,7 +72,7 @@ class OrbitFx : ShaderFx(SRC) {
             val dy = sin(ang)
             val hx = w / 2f
             val hy = h / 2f
-            val edge = minOf(hx / maxOf(Math.abs(dx), 0.0001f), hy / maxOf(Math.abs(dy), 0.0001f))
+            val edge = minOf(hx / maxOf(abs(dx), 0.0001f), hy / maxOf(abs(dy), 0.0001f))
             val mx = left + hx
             val my = top + hy
             ink(0xFFFFFFFF.toInt(), a * 0.245f, maxOf(1f, sw * 0.6f))

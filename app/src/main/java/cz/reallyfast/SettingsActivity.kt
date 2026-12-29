@@ -307,7 +307,7 @@ class SettingsActivity : SettingsScreen() {
         }
 
         // Prvni blok: jen jazyk a zkusebni pole. Odsazeni shora drzi kartu pod ozubenymi koly.
-        var box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(50f) }
+        val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(50f) }
         testCard = box
         mainColumn = container
         // Prepinac jazyka aplikace CZ / EN (vychozi cesky), hned nahore.

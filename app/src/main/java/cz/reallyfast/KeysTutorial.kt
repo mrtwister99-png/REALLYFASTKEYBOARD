@@ -44,7 +44,7 @@ private fun DemoStageView.relabel(src: Char, label: String, alts: String) {
     val kv = keyboard
     kv.keys = kv.keys.map { k ->
         if (k.kind != KIND_CHAR || k.src != src.code) k
-        else KeyboardView.Key(k.x, k.y, k.w, k.h, k.vx, k.vw, label.codePointAt(0), k.kind, label, alts, label, k.src).also { it.odd = k.odd }
+        else KeyboardView.Key(k.x, k.y, k.w, k.h, k.vx, k.vw, label.codePointAt(0), KIND_CHAR, label, alts, label, k.src).also { it.odd = k.odd }
     }
     kv.applyLocks()
     kv.updateMetrics()

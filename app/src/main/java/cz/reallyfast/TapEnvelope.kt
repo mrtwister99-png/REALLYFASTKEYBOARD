@@ -51,7 +51,7 @@ internal fun KeyboardView.tapEnvelope(k: Key, now: Long, paintA: Float): Float {
  * Neon a barva bez efektu: svici, dokud je klavesa drzena, pak zhasinaji spolecne s klavesou. Kdyz klavesa uz nesviti
  * (neonAt = 0, neon zhasl), je sila 0: barvy klepnuti nesmi po zhasnuti znovu naskocit.
  */
-private fun KeyboardView.neonLike(k: Key, now: Long): Float = when {
+private fun neonLike(k: Key, now: Long): Float = when {
     k.neonAt == -1L -> 1f
     k.neonAt > 0L -> TapEnvelope.neon(now - k.neonAt, NEON_FADE_MS)
     else -> 0f

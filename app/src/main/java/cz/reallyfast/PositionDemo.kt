@@ -124,7 +124,7 @@ private fun AppearanceActivity.buildPosition(s: DemoStageView, label: Boolean) {
     drag(9400L, 1400L, lowY, highY)
     say(11300L, R.string.pos_cap_save)
     tap(12200L, { s.posIn(save) }) {
-        save.animate().alpha(0.4f).setDuration(150L).withEndAction { save.animate().alpha(1f).setDuration(150L) }
+        save.animate().alpha(0.4f).setDuration(150L).withEndAction { save.animate().alpha(1f).duration = 150L }
     }
     s.endAt = 13200L
 }
@@ -214,7 +214,7 @@ private fun AppearanceActivity.buildRows(s: DemoStageView) {
     }
     say(11800L, R.string.pos_cap_save)
     tap(12800L, { s.posIn(save) }) {
-        save.animate().alpha(0.4f).setDuration(150L).withEndAction { save.animate().alpha(1f).setDuration(150L) }
+        save.animate().alpha(0.4f).setDuration(150L).withEndAction { save.animate().alpha(1f).duration = 150L }
     }
     s.endAt = 13800L
 }

@@ -5,8 +5,8 @@ import cz.reallyfast.KeyboardView.Key
 
 // Efekt po klepnuti "Plazma": vlna pres klavesu.
 
-/** Druha barva k `first` (barva efektu <-> druha barva); u duhy nahodny odstin. */
-internal fun KeyboardView.makePlasma(): PlasmaFx? = try {
+/** Plazma, nebo null, kdyz ji zarizeni neumi. */
+internal fun makePlasma(): PlasmaFx? = try {
     PlasmaFx()
 } catch (_: Throwable) {
     null

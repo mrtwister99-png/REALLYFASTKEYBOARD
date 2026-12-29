@@ -79,8 +79,8 @@ internal fun KeyboardService.finishEditWord(target: SwipeCommit, query: String) 
     val ic = currentInputConnection ?: return closeSearch(true)
     val span = editSpan
     if (span != null) commitComposing(ic)
-    val replace = if (span == null) ic.endsWithBefore(target.text)
-    else span.matches(ic.textBefore(span.left), ic.getTextAfterCursor(span.right, 0)?.toString() ?: "")
+    val replace = span?.matches(ic.textBefore(span.left), ic.getTextAfterCursor(span.right, 0)?.toString() ?: "")
+        ?: ic.endsWithBefore(target.text)
     bar?.markConfirmed()
     closeSearch(false)
     if (replace) {

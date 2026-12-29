@@ -2,6 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.282 – 2026-12-29
+
+- Sdílení klávesnice je bez QR kódu. Odkaz zůstává ve zprávě *Odeslat kamarádovi*.
+- Další úklid upozornění Android Studia, chování se nemění.
+
 ## 1.281.1 – 2026-12-29
 
 - Úklid upozornění Android Studia: nepoužité importy a proměnné, skládané texty přesunuté do překladů, popisy u správných funkcí. Chování se nemění, nové APK kvůli tomu nevyšlo.

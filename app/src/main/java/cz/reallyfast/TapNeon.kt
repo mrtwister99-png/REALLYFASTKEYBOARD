@@ -36,7 +36,7 @@ internal fun KeyboardView.otherNeon(first: Int): Int {
 }
 
 /** Intenzita neonu po klepnuti 0..1 (a vynulovani po dobehnuti). */
-internal fun KeyboardView.neonAmount(k: Key, now: Long): Float {
+internal fun neonAmount(k: Key, now: Long): Float {
     val at = k.neonAt
     if (at == 0L) return 0f
     if (at == -1L) return 1f

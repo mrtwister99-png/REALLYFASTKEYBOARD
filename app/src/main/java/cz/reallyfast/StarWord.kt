@@ -28,7 +28,7 @@ internal object StarWord {
 
     /** Promena klavesy 0 (klavesa) .. 1 (hvezda, s malym presahem) `t` ms po jejim zacatku. */
     fun shape(t: Long): Float {
-        if (t <= 0L || t >= KEY_MS) return 0f
+        if (t !in 1L until KEY_MS) return 0f
         if (t >= IN_MS + HOLD_MS) {
             val q = (t - IN_MS - HOLD_MS) / OUT_MS.toFloat()
             return 1f - q * q * (3f - 2f * q)
@@ -53,7 +53,7 @@ internal fun KeyboardView.drawStarSparks(canvas: Canvas, now: Long) {
     fill.style = Paint.Style.FILL
     for (run in glowRuns) for (j in 0 until run.count) {
         val t = now - run.start - j * StarWord.STEP_MS
-        if (t <= 0L || t >= StarWord.KEY_MS) continue
+        if (t !in 1L until StarWord.KEY_MS) continue
         val k = keys.getOrNull(run.seq[j]) ?: continue
         val cx = k.vx + k.vw / 2f
         val cy = k.y + k.h / 2f

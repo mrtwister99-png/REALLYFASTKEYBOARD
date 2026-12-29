@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -35,6 +36,8 @@ internal object WordsVault {
 
     fun has(c: Context): Boolean = load(c) != null
 
+    // Vysledek zapisu je potreba hned (navratova hodnota), proto commit a ne apply.
+    @SuppressLint("ApplySharedPref")
     fun save(c: Context, entropy: ByteArray): Boolean = try {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key())

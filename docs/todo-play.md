@@ -1,6 +1,6 @@
 # Finální TODO před Google Play
 
-Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.281). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.282). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
 
 Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to ještě bude doupravovat podle zkoušení v telefonu.
 
@@ -61,7 +61,7 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 - [ ] Kreslení prstem: barva, tloušťka, guma, krok zpět, smazat vše.
 - [ ] Zmenšení obrázku na velikost klávesnice, žádné alokace v `onDraw`.
 - [ ] Chování při změně výšky klávesnice, otočení displeje a u lišty návrhů.
-- [ ] Profily 1–5, záloha, smazání obrázku. Do kódu designu a QR se nevejde.
+- [ ] Profily 1–5, záloha, smazání obrázku. Do kódu designu se nevejde.
 - [ ] Zásady soukromí.
 
 ## 5. Kontrola kódu a angličtiny ✅ dvě kola (naposledy 1.275)

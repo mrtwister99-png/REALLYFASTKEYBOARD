@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Looper
 import android.os.SystemClock
@@ -9,7 +10,8 @@ import android.widget.Toast
 // Informacni hlasky: s otevrenou klavesnici prebehnou pres mezernik, jinak systemovy toast.
 
 internal object Notice {
-    /** Bezici sluzba klavesnice (nastavuje ji sama v onCreate / onDestroy). */
+    /** Bezici sluzba klavesnice (nastavuje ji sama v onCreate / onDestroy, takze po sobe nic nedrzi). */
+    @SuppressLint("StaticFieldLeak")
     var host: KeyboardService? = null
 
     /** Kdyz klavesnice zmizi driv nez za tuhle dobu od zacatku hlasky, ukaze se hlaska jeste toastem. */

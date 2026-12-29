@@ -266,7 +266,7 @@ internal fun KeyboardView.menuAt(x: Float, y: Float): Int {
 }
 
 /** Polozka, po ktere nabidka nezmizi (prepinani jazyka). */
-internal fun KeyboardView.keepsMenuOpen(kind: Int, index: Int): Boolean =
+internal fun keepsMenuOpen(kind: Int, index: Int): Boolean =
     kind == MENU_KIND_QUICK && index == MENU_LANGUAGE
 
 internal fun KeyboardView.closeMenu() {

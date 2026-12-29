@@ -219,11 +219,11 @@ jsou fialové. Dalším dvojklepem ho vypneš dřív. Ukázka je v *Soukromí a 
 Tlačítko **Sdílet** (vpravo nahoře ve Vzhledu a rozložení, a na záložce *Styly*) otevře okno se dvěma volbami:
 
 - **Vložit klávesnici (import):** vložíš kód od kamaráda (pole se předvyplní kódem ze schránky, je-li tam platný). Pak vybereš profil 1–5, kam se design uloží; obsazený profil se před přepsáním potvrdí. Vybraný profil se hned nastaví.
-- **Sdílet klávesnici:** **Přidat do galerie** (uloží snímek do *Pictures/Tomovnice*, na Androidu 9 a starším ho přeskočí, a otevře v kartě prohlížeče stránku galerie pro přidání s vyplněným kódem; vlastní písmo se tam přidává odkazem), **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód**, **Uložit snímek do telefonu** (obrázek klávesnice bez popisku do složky *Pictures/Tomovnice*, na Androidu 9 a starším se místo uložení nabídne k odeslání) nebo **QR kód** (malá ukázka, odeslání odkazu nebo obrázku QR).
+- **Sdílet klávesnici:** **Přidat do galerie** (uloží snímek do *Pictures/Tomovnice*, na Androidu 9 a starším ho přeskočí, a otevře v kartě prohlížeče stránku galerie pro přidání s vyplněným kódem; vlastní písmo se tam přidává odkazem), **Odeslat kamarádovi** (zpráva s obrázkem klávesnice, kódem a odkazem), **Jen zkopírovat kód** nebo **Uložit snímek do telefonu** (obrázek klávesnice bez popisku do složky *Pictures/Tomovnice*, na Androidu 9 a starším se místo uložení nabídne k odeslání).
 
 Kód začíná `NICE1-`; starší kódy `TOMO1-` a `FAZT1-` aplikace dál přijme. Obsahuje vzhled, rozložení a písmo, barvy, animace a swipe; makra, povely a slovník se neposílají.
 
-**Odkaz** má tvar `https://galerie.totujestenebylo.cz/k#KÓD`. Kdo má aplikaci, odkaz (nebo naskenovaný QR) ji otevře a nabídne výběr profilu. Kdo ji nemá, uvidí webovou stránku s odkazem do Google Play a s kódem k ruční kopii. Kód je za `#`, takže na server nejde. Nastavení webu je v [sharing-web.md](sharing-web.md).
+**Odkaz** má tvar `https://galerie.totujestenebylo.cz/k#KÓD`. Kdo má aplikaci, odkaz ji otevře a nabídne výběr profilu. Kdo ji nemá, uvidí webovou stránku s odkazem do Google Play a s kódem k ruční kopii. Kód je za `#`, takže na server nejde. Nastavení webu je v [sharing-web.md](sharing-web.md).
 
 Ukázku *Skin od kamaráda* najdeš ve *Vzhled a rozložení → Styly* pod otazníkem u sdílení.
 

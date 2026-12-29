@@ -9,8 +9,8 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.281** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 295 testy Rustu
-a 125 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
+**Stav:** verze **1.282** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 295 testy Rustu
+a 122 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
 Co zbývá před vydáním, je v [docs/todo-play.md](docs/todo-play.md).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -109,7 +109,7 @@ Hlavní obrazovka má profily, hledání v nastavení, čtyři rychlé přepína
 Klávesy jsou ve výchozím stavu **bez výplně a obrysu**; vyplní je *Barvy → Základ → Barva kláves*. Vzhled i rozložení se ukládají do
 **profilů 1–5** (automaticky, nebo tlačítkem Uložit). Úplný seznam voleb je v [docs/settings.md](docs/settings.md).
 
-Vzhled jde poslat kódem (`NICE1-…`, starší `TOMO1-…` a `FAZT1-…` se dál berou), QR kódem nebo odkazem a kódy se dají sdílet i ve [veřejné galerii](https://galerie.totujestenebylo.cz);
+Vzhled jde poslat kódem (`NICE1-…`, starší `TOMO1-…` a `FAZT1-…` se dál berou) nebo odkazem a kódy se dají sdílet i ve [veřejné galerii](https://galerie.totujestenebylo.cz);
 otevře ji řádek **Galerie vzhledů** na hlavní obrazovce (i tlačítko v Záloze) (v kartě prohlížeče nad aplikací, aplikace sama internet nemá).
 
 ## 6. Struktura
@@ -148,7 +148,7 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     Settings.kt                    pohled na nastavení + barvy tématu (Theme)
     Backup.kt, SealedBackup.kt     záloha a obnova, šifrování citlivých částí
     RecoveryWords.kt, WordsVault.kt, PasswordStrength.kt, ImportPreview.kt   12 slov, síla hesla, náhled před obnovou
-    ShareCode.kt, ShareDialog.kt, QrCode.kt, ShareProvider.kt sdílení designu kódem, odkazem, QR a obrázkem (web v web/k, viz docs/sharing-web.md)
+    ShareCode.kt, ShareDialog.kt, ShareProvider.kt sdílení designu kódem, odkazem a obrázkem (web v web/k, viz docs/sharing-web.md)
     Shaders*.kt, Plasma.kt, CrossFx.kt, Chevron.kt   efekty a animace
     Bubble.kt, ColorPlaneView.kt, ToggleView.kt   malé vlastní prvky
   src/main/res/                    texty (values = česky, values-en = anglicky), ikony, obrázky
