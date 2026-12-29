@@ -230,7 +230,7 @@ internal fun KeyboardView.applyAppearance() {
         smokeFx = TraceSmoke()
     }
     smokeGray = Theme.blend(theme.text, theme.background, 0.3f)
-    if (!traceDraw) { drawnLive = false; drawnEndAt = 0L; drawnRideMs = 0L }
+    if (!traceDraw) for (line in drawnLines) line.clear()
     drawnPaint.color = Theme.parse(s.traceKeyColor, 0).let { if (it == 0) theme.accent else it }
     drawnPaint.strokeWidth = (1.5f + s.trailWidthDp * 1.1f) * density
     if (sampleOnly != 0) applySampleOnly()

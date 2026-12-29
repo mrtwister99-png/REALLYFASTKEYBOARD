@@ -42,29 +42,29 @@ internal class TraceSmoke {
     private val dst = RectF()
 
     /** Oblacky jedne klavesy; vraci false, kdyz uz kour zmizel. Barva `c2` (0 = neni) se strida s `c1`. */
-    fun draw(canvas: Canvas, k: Key, t: Long, c1: Int, c2: Int, size: Float, rise: Float): Boolean {
+    fun draw(canvas: Canvas, k: Key, seed: Int, t: Long, c1: Int, c2: Int, size: Float, rise: Float): Boolean {
         if (t >= SmokePuff.TOTAL_MS) return false
         val cx = k.vx + k.vw / 2f
         val cy = k.y + k.h / 2f
         for (i in 0 until SmokePuff.COUNT) {
             val age = t - SmokePuff.birth(i)
             if (age <= 0L) continue
-            val q = age / SmokePuff.life(sparkRand(k.smokeSeed, i, 1))
+            val q = age / SmokePuff.life(sparkRand(seed, i, 1))
             val a = SmokePuff.alpha(q)
             if (a <= 0f) continue
             // Kour nejdriv visi na klavese, pak se odlepi a stoupa; do stran se vlni.
             val lift = q * q * (0.55f + 0.45f * q)
-            val side = sparkRand(k.smokeSeed, i, 2) - 0.5f
+            val side = sparkRand(seed, i, 2) - 0.5f
             val x = cx + side * size * 0.9f + sin(q * 5f + i * 1.7f) * size * 0.22f * q
-            val y = cy + (sparkRand(k.smokeSeed, i, 3) - 0.35f) * size * 0.6f - lift * rise * (0.75f + 0.5f * sparkRand(k.smokeSeed, i, 4))
-            val r = size * (0.5f + 0.75f * q) * (0.8f + 0.4f * sparkRand(k.smokeSeed, i, 5))
+            val y = cy + (sparkRand(seed, i, 3) - 0.35f) * size * 0.6f - lift * rise * (0.75f + 0.5f * sparkRand(seed, i, 4))
+            val r = size * (0.5f + 0.75f * q) * (0.8f + 0.4f * sparkRand(seed, i, 5))
             val c = if (c2 != 0 && i % 2 == 1) c2 else c1
-            val light = Theme.blend(c, 0xFFFFFFFF.toInt(), 0.28f * sparkRand(k.smokeSeed, i, 6))
+            val light = Theme.blend(c, 0xFFFFFFFF.toInt(), 0.28f * sparkRand(seed, i, 6))
             paint.color = (light and 0x00FFFFFF) or ((190f * a).toInt().coerceIn(0, 255) shl 24)
             dst.set(-r, -r, r, r)
             canvas.save()
             canvas.translate(x, y)
-            canvas.rotate(360f * sparkRand(k.smokeSeed, i, 7) + 70f * q * (if (i % 2 == 0) 1f else -1f))
+            canvas.rotate(360f * sparkRand(seed, i, 7) + 70f * q * (if (i % 2 == 0) 1f else -1f))
             canvas.drawBitmap(puffs[i % puffs.size], null, dst, paint)
             canvas.restore()
         }
@@ -100,9 +100,22 @@ internal class TraceSmoke {
 /** Klavesa se prave zakourila. */
 internal fun KeyboardView.startSmoke(k: Key) {
     if (!traceSmoke) return
-    k.smokeAt = SystemClock.uptimeMillis()
-    k.smokeSeed = random.nextInt(1 shl 20)
+    // Kour z minuleho tahu se dokouri vedle noveho; kdyz neni volne misto, skonci nejstarsi.
+    var slot = 0
+    for (i in 0 until SMOKE_SLOTS) {
+        if (k.smokeAt[i] < k.smokeAt[slot]) slot = i
+    }
+    k.smokeAt[slot] = SystemClock.uptimeMillis()
+    k.smokeSeed[slot] = random.nextInt(1 shl 20)
+    k.smokeAlt[slot] = isSecond(C2_TRACE_KEY, k.passSeq)
 }
+
+internal fun Key.smoking(): Boolean {
+    for (at in smokeAt) if (at != 0L) return true
+    return false
+}
+
+internal fun Key.clearSmoke() = smokeAt.fill(0L)
 
 /** Kour ze vsech projetych klaves (nad klavesami). Vraci true, dokud se jeste kouri. */
 internal fun KeyboardView.drawTraceSmoke(canvas: Canvas, now: Long): Boolean {
@@ -111,12 +124,15 @@ internal fun KeyboardView.drawTraceSmoke(canvas: Canvas, now: Long): Boolean {
     var live = false
     for (i in keys.indices) {
         val k = keys[i]
-        if (k.smokeAt == 0L) continue
+        if (!k.smoking()) continue
         applyRainbow(k.vx + k.vw / 2f)
         val first = if (passedKeyCol != 0) passedKeyCol else smokeGray
-        val c1 = if (traceKeyNext) passAlt(k, first, traceKeyCol2, true, C2_TRACE_KEY) else first
         val c2 = if (traceKeyNext) 0 else traceKeyCol2
-        if (fx.draw(canvas, k, now - k.smokeAt, c1, c2, min(k.vw, k.h) * 0.75f, k.h * 1.35f)) live = true else k.smokeAt = 0L
+        for (s in 0 until SMOKE_SLOTS) {
+            if (k.smokeAt[s] == 0L) continue
+            val c1 = if (traceKeyNext && traceKeyCol2 != 0 && k.smokeAlt[s]) traceKeyCol2 else first
+            if (fx.draw(canvas, k, k.smokeSeed[s], now - k.smokeAt[s], c1, c2, min(k.vw, k.h) * 0.75f, k.h * 1.35f)) live = true else k.smokeAt[s] = 0L
+        }
     }
     return live
 }

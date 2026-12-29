@@ -35,7 +35,7 @@ internal class WordOverlay(private val keyboard: KeyboardView) : View(keyboard.c
     private val under = IntArray(2)
 
     override fun onDraw(canvas: Canvas) {
-        if (keyboard.flyCount == 0) return
+        if (!keyboard.flying()) return
         getLocationOnScreen(own)
         keyboard.getLocationOnScreen(under)
         canvas.save()
@@ -48,6 +48,14 @@ internal class WordOverlay(private val keyboard: KeyboardView) : View(keyboard.c
 
 /** Ukaze vrstvu od `reach` px nad klavesnici po jeji spodek; false, kdyz okno nejde otevrit. */
 internal fun KeyboardView.showWordOverlay(reach: Int): Boolean {
+    val open = wordPopup
+    if (open != null && open.isShowing && open.width == width && open.height >= height + reach) {
+        // Predchozi slovo jeste dobiha: vrstva zustane, jen se prodlouzi.
+        removeCallbacks(wordClose)
+        postDelayed(wordClose, FLY_MS + FLY_HOLD_MS + FLY_FADE_MS + 80L)
+        open.contentView?.invalidate()
+        return true
+    }
     hideWordOverlay()
     if (!isAttachedToWindow || windowToken == null || width <= 0 || height <= 0) return false
     val popup = PopupWindow(WordOverlay(this), width, height + reach, false)

@@ -905,7 +905,7 @@
     <string name="fx_trace_press">Projeté klávesy zapadnou dovnitř, jako když je zmáčkneš.</string>
     <string name="fx_trace_wave">Za prstem se přes klávesy přelévá hrb.</string>
     <string name="fx_trace_domino">Po puštění prstu klávesy poskočí jedna po druhé v pořadí tahu.</string>
-    <string name="fx_trace_draw">Po klávesách zůstane tenká čára přesně po dráze prstu, znaky jsou nad ní. 2,5 s po zvednutí prstu celá odjede do klávesy Smazat a za okrajem zmizí.</string>
+    <string name="fx_trace_draw">Po klávesách zůstane tenká čára přesně po dráze prstu, znaky jsou nad ní. 2,5 s po zvednutí prstu celá odjede do klávesy Smazat a za okrajem zmizí. S dalším tahem odjede hned, vedle nové čáry.</string>
     <string name="fx_word_none">Po úspěšném slově se na klávesách nic neděje.</string>
     <string name="fx_word_neon">Klávesy slova se postupně rozsvítí a pak společně zhasnou.</string>
     <string name="fx_word_paint">Všechny klávesy slova se naráz zaplní barvou, každá z náhodné strany.</string>
@@ -1164,9 +1164,9 @@
     <string name="trail_style_ribbon">Stuha</string>
     <string name="trail_style_bolt">Blesk</string>
     <string name="glow_style_turn">3D obrat</string>
-    <string name="fx_word_turn">Písmena na klávesách slova se jedno po druhém otočí v prostoru kolem své osy.</string>
+    <string name="fx_word_turn">Písmena na klávesách slova se jedno po druhém dvakrát otočí v prostoru kolem své osy.</string>
     <string name="tap_effect_shape">Tvary</string>
-    <string name="fx_tap_shape">Klávesa se promění v trojúhelník, kolečko, čtverec, šestiúhelník nebo obdélník a po puštění se vrátí. Pokaždé jiný tvar.</string>
+    <string name="fx_tap_shape">Klávesa se promění v trojúhelník, kolečko, čtverec, šestiúhelník, obdélník, kosočtverec, kapku nebo srdíčko a po puštění se vrátí. Pokaždé jiný tvar.</string>
     <string name="trail_kind_smoke">Kouř</string>
     <string name="fx_trace_smoke">Projeté klávesy se zakouří, kouř stoupá vzhůru a rozplyne se. Má barvu stopy, bez ní je šedý.</string>
     <string name="gallery_font_warning">Tahle klávesnice používá tvoje vlastní písmo %1$s.\n\nDo galerie jde jen snímek a kód designu, soubor písma ne. Kdo si kód vloží, uvidí systémové písmo.\n\nPokračuj jen tehdy, když licence písma dovoluje veřejné a komerční použití. Odpovídáš za to ty, aplikace licenci nekontroluje.</string>

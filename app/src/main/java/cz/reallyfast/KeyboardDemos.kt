@@ -262,7 +262,9 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
     if (pts.size < 2) return
     stopFinger()
     handler.removeCallbacksAndMessages(demoToken)
-    for (k in keys) { k.passed = false; k.liftAt = 0L; k.smokeAt = 0L }
+    for (k in keys) { k.passed = false; k.stopMotion() }
+    dropLiveDrawn()
+    keepTail()
     motionStart()
     // Lomena cara pres klavesy slova do bufferu vzorku (stejny jako u skutecneho tahu).
     val segs = pts.size - 1
@@ -322,10 +324,11 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
  */
 internal fun KeyboardView.demoStrokeStart(x: Float, y: Float) {
     handler.removeCallbacksAndMessages(demoToken)
-    for (k in keys) { k.passed = false; k.liftAt = 0L; k.smokeAt = 0L }
+    for (k in keys) { k.passed = false; k.stopMotion() }
+    dropLiveDrawn()
+    keepTail()
     motionStart()
     touchMode = T_NONE
-    trailCount = 0
     trailHeld = true
     downTime = SystemClock.uptimeMillis()
     sampleCount = 0
@@ -374,9 +377,9 @@ private const val AFTER_PAUSE_MS = 500L
 
 /** Bezi jeste nejaka animace po klepnuti nebo po tahu? Obarveni klepnutim na klavese zustava, na to se neceka. */
 private fun KeyboardView.demoBusy(): Boolean =
-    glowCount > 0 || flyCount > 0 || burstAt != 0L || (drawTrailEnabled && trailCount > 0) ||
+    glowRunning() || flying() || bursting() || (drawTrailEnabled && trailCount > 0) ||
         keys.any {
-            it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.rubberAt != 0L || it.shapeAt != 0L || it.smokeAt != 0L || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
+            it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.rubberAt != 0L || it.shapeAt != 0L || it.smoking() || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
                 it.orbitAt != 0L || it.plasmaAt != 0L || it.ringAt != 0L || it.passedFadeAt != 0L
         }
 
@@ -576,14 +579,12 @@ fun KeyboardView.stopDemos() {
             if (k.pressed) press(k, false)
             k.passed = false
             k.flipAt = 0L
-            k.liftAt = 0L
-            k.smokeAt = 0L
+            k.flipNextAt = 0L
+            k.stopMotion()
         }
     }
     trailHeld = false
-    trailCount = 0
-    glowCount = 0
-    flyCount = 0
+    clearRuns()
     hideWordOverlay()
     spotUntil = 0L
     savedBannerStart = 0L

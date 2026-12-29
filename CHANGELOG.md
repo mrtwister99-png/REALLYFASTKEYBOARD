@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.279 – 2026-12-29
+
+- Nový tah už nepřeruší animaci toho předchozího: ocas, jiskry, čára, kouř, vlny, Domino i úspěšné slovo doběhnou a nové běží vedle nich.
+- *3D obrat*: písmeno se otočí dvakrát.
+- *Tvary*: přibyl kosočtverec, kapka a srdíčko.
+
 ## 1.278 – 2026-12-29
 
 - Úklid kódu beze změny chování: `KeyboardView.kt` a `Appearance.kt` rozdělené do menších souborů, starý název zůstává jen tam, kde na něm závisí data a odkazy, Clippy bez upozornění.

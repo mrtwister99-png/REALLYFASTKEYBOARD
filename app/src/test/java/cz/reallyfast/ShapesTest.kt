@@ -33,6 +33,15 @@ class ShapesTest {
         val tip = Shapes.POINTS * 3 / 4
         assertEquals(0f, Shapes.unit[0][tip * 2], 0.01f)
         assertEquals(-1.05f, Shapes.unit[0][tip * 2 + 1], 0.01f)
+        // kosoctverec a kapka maji spicku nahore, srdicko zarez nahore a spicku dole
+        val bottom = Shapes.POINTS / 4
+        assertEquals(-1.2f, Shapes.unit[5][tip * 2 + 1], 0.01f)
+        assertEquals(-1.15f, Shapes.unit[6][tip * 2 + 1], 0.01f)
+        assertTrue((0 until Shapes.POINTS).all { Shapes.unit[6][it * 2 + 1] >= -1.151f })
+        val heart = Shapes.unit[7]
+        assertEquals(0f, heart[tip * 2], 0.01f)
+        assertTrue((0 until Shapes.POINTS).minOf { heart[it * 2 + 1] } < heart[tip * 2 + 1] - 0.3f)
+        assertEquals((0 until Shapes.POINTS).maxOf { heart[it * 2 + 1] }, heart[bottom * 2 + 1], 0.001f)
         val p = FloatArray(2)
         for (i in 0 until Shapes.POINTS) {
             Shapes.keyPoint(i, 15f, 22f, 6f, p)

@@ -157,7 +157,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         if (pkf > 0f) keyColor = if (pk != 0) tint(keyColor, pk, pkf) else tint(keyColor, keyAccent, 0.55f * pkf)
     }
     val glow = if (frameGlowActive && !glowFill) glowAmount(ki, now) else 0f
-    val fillSide = if (frameGlowActive && glowFill) glowSide[ki] else -1
+    val fillSide = if (frameGlowActive && glowFill) pickFill(ki) else -1
     // Duha: v postupnem stylu podle poradi pismene ve slove, ve vybarveni podle vodorovne polohy klavesy.
     val gCol = swipeGlowCol(glow, fillSide, cx)
     val gText = if (glowRainbow || glowCol2 != 0) textOn(gCol) else glowText
@@ -523,16 +523,9 @@ internal fun KeyboardView.drawKeyEffects(canvas: Canvas, k: Key, now: Long, cx: 
     drawPlasma(canvas, k, now, cx, cy, hw, hh, radius, nc)
     if (k.ringAt != 0L) {
         // Vlna pri prejeti klavesy / pulz pri spatnem tahu (shader), orezano na klavesu.
-        val rt = now - k.ringAt
-        val rdur = if (k.ringBad) RING_BAD_MS else RING_MS
-        if (rt >= rdur) {
-            k.ringAt = 0L
-        } else if (rt >= 0L) {
-            frameAnimating = true
-            val rc = if (k.ringBad) 0xFFFF3B30.toInt() else if (trailCol != 0 && !fireTrail) (trailCol and 0x00FFFFFF) or 0xFF000000.toInt() else theme.accent
-            ringFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, rt / rdur.toFloat(), k.ringX * 2f * hw, k.ringY * 2f * hh, if (k.ringBad) 2f else 1f, rc)
-        }
+        if (!drawRing(canvas, now - k.ringAt, k.ringBad, k.ringX, k.ringY, cx, cy, hw, hh, radius)) k.ringAt = 0L
     }
+    if (k.ringAt2 != 0L && !drawRing(canvas, now - k.ringAt2, k.ringBad2, k.ringX2, k.ringY2, cx, cy, hw, hh, radius)) k.ringAt2 = 0L
     if (badRowAt != 0L && k.isDigit) {
         val bt = now - badRowAt
         if (bt >= BAD_ROW_MS) {
@@ -547,6 +540,19 @@ internal fun KeyboardView.drawKeyEffects(canvas: Canvas, k: Key, now: Long, cx: 
         val dt = now - deleteFillStart
         if (dt >= 700L) { deleteFillStart = 0L; deleteKey = null } else { frameAnimating = true; val fillQ = (dt / 300f).coerceIn(0f, 1f); val h = hh * 2f; fill.color = (0xFFFF3B30.toInt() and 0x00FFFFFF) or ((255f * 0.85f * ((700L - dt) / 300f).coerceIn(0f, 1f)).toInt() shl 24); canvas.save(); canvas.clipRect(cx - hw, cy + hh - h * fillQ, cx + hw, cy + hh); canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh,radius, radius, fill); canvas.restore() }
     }
+}
+
+/** Jedna vlna na klavese `t` ms po zacatku; false = uz dobehla. */
+private fun KeyboardView.drawRing(
+    canvas: Canvas, t: Long, bad: Boolean, x: Float, y: Float, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float,
+): Boolean {
+    val length = if (bad) RING_BAD_MS else RING_MS
+    if (t >= length) return false
+    if (t < 0L) return true
+    frameAnimating = true
+    val color = if (bad) 0xFFFF3B30.toInt() else if (trailCol != 0 && !fireTrail) (trailCol and 0x00FFFFFF) or 0xFF000000.toInt() else theme.accent
+    ringFx?.draw(canvas, cx - hw, cy - hh, 2f * hw, 2f * hh, radius, t / length.toFloat(), x * 2f * hw, y * 2f * hh, if (bad) 2f else 1f, color)
+    return true
 }
 
 /** Prechod druhe barvy pres znak v `charBuf` (pres zakladni vykresleni). */
@@ -586,15 +592,16 @@ internal fun KeyboardView.drawKeyFace(canvas: Canvas, ki: Int, k: Key, now: Long
                 textPaint.style = Paint.Style.FILL_AND_STROKE
                 textPaint.strokeWidth = wExtra
             }
-            if (flyCount > 0 && frameFlyLabel < 1f && isFlying(ki)) {
-                textPaint.color = (fg and 0x00FFFFFF) or ((255f * frameFlyLabel).toInt().coerceIn(0, 255) shl 24)
+            val flyA = if (frameFlying) flyLabel(ki, now) else 1f
+            if (flyA < 1f) {
+                textPaint.color = (fg and 0x00FFFFFF) or ((255f * flyA).toInt().coerceIn(0, 255) shl 24)
             }
             textPaint.textSize = labelSize
             // Prechod barvy znaku zustava pod docasnou barvou efektu a vraci se plynule.
             val dts = k.isDigit && digitTextShader != null
             val gShader: Shader? = if (dts) digitTextShader else textShader
             val grad = gShader != null && !accentKey && (dts || !(k.isDigit && digitTextCol != 0)) &&
-                !(flyCount > 0 && frameFlyLabel < 1f && isFlying(ki))
+                flyA >= 1f
             val n = labelChars(k.label, upper)
             val outlineColor = charOutlineColor(k, now, tapF, charOc)
             val outlined = outlineColor != 0

@@ -905,7 +905,7 @@
     <string name="fx_trace_press">The keys you pass sink in, as if pressed.</string>
     <string name="fx_trace_wave">A bump flows across the keys behind your finger.</string>
     <string name="fx_trace_domino">After you lift your finger the keys hop one by one in swipe order.</string>
-    <string name="fx_trace_draw">A thin line follows your exact finger path across the keys, under the characters. 2.5 s after you lift your finger it slides into the Backspace key and disappears past the edge.</string>
+    <string name="fx_trace_draw">A thin line follows your exact finger path across the keys, under the characters. 2.5 s after you lift your finger it slides into the Backspace key and disappears past the edge. With your next swipe it leaves right away, next to the new line.</string>
     <string name="fx_word_none">Nothing happens on the keys after a word.</string>
     <string name="fx_word_neon">The keys of the word light up one by one and then fade together.</string>
     <string name="fx_word_paint">All keys of the word fill with color at once, each from a random side.</string>
@@ -1164,9 +1164,9 @@
     <string name="trail_style_ribbon">Ribbon</string>
     <string name="trail_style_bolt">Lightning</string>
     <string name="glow_style_turn">3D turn</string>
-    <string name="fx_word_turn">The letters on the keys of the word turn around their own axis in space, one after another.</string>
+    <string name="fx_word_turn">The letters on the keys of the word turn around their own axis twice in space, one after another.</string>
     <string name="tap_effect_shape">Shapes</string>
-    <string name="fx_tap_shape">The key turns into a triangle, circle, square, hexagon or rectangle and changes back when you let go. A different shape every time.</string>
+    <string name="fx_tap_shape">The key turns into a triangle, circle, square, hexagon, rectangle, diamond, drop or heart and changes back when you let go. A different shape every time.</string>
     <string name="trail_kind_smoke">Smoke</string>
     <string name="fx_trace_smoke">The keys you pass fill with smoke that rises and fades away. It has the trace color, or gray if none is set.</string>
     <string name="gallery_font_warning">This keyboard uses your own font %1$s.\n\nOnly the picture and the design code go to the gallery, not the font file. Anyone who enters the code will see the system font.\n\nContinue only if the font license allows public and commercial use. This is your responsibility, the app does not check the license.</string>

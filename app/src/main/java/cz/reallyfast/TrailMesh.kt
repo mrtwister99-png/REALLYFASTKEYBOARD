@@ -82,9 +82,9 @@ internal class TrailMesh {
 
     /** Rozlozi viditelny ocas na stejne dlouhe kroky od konce k prstu; `spare` bodu necha volnych na zaobleni. */
     private fun sample(v: KeyboardView, wanted: Float, spare: Int) {
-        val s = v.samples
+        val s = v.tailPts
         val first = v.trailStart(TRAIL_POINTS)
-        val last = v.trailCount - 1
+        val last = v.tailCount - 1
         count = 0
         before = 0f
         for (i in 1..first) before += hypot(s[i * 3] - s[i * 3 - 3], s[i * 3 + 1] - s[i * 3 - 2])

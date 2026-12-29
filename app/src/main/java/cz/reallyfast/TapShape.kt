@@ -10,39 +10,59 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
-// Efekt po klepnuti "Tvary": klavesa se promeni v trojuhelnik, kolecko, ctverec, sestiuhelnik nebo obdelnik a zpet.
+// Efekt po klepnuti "Tvary": klavesa se promeni v trojuhelnik, kolecko, ctverec, sestiuhelnik, obdelnik,
+// kosoctverec, kapku nebo srdicko a zpet.
 
 /** Jak dlouho drzi klavesu "prst" v ukazce. */
 internal const val SHAPE_DEMO_MS = 260L
 
 /** Cista logika (test ShapesTest). */
 internal object Shapes {
-    const val KINDS = 5
+    const val KINDS = 8
     const val POINTS = 72
     const val IN_MS = 190L
     /** Nejkratsi doba, po kterou je tvar videt i pri rychlem klepnuti. */
     const val HOLD_MS = 420L
     const val OUT_MS = 380L
 
-    /** Body tvaru `kind` kolem nuly (x, y za sebou), velikost priblizne 1; bod i lezi ve smeru i * 360 / POINTS stupnu. */
+    /** Body tvaru `kind` kolem nuly (x, y za sebou), velikost priblizne 1; bod i lezi (u kapky a srdicka priblizne) ve smeru i * 360 / POINTS stupnu. */
     val unit: Array<FloatArray> = Array(KINDS) { kind ->
         FloatArray(POINTS * 2).also { out ->
             for (i in 0 until POINTS) {
                 val a = 2f * PI.toFloat() * i / POINTS
                 val c = cos(a)
                 val s = sin(a)
+                if (kind >= 6) {
+                    curve(kind, a + PI.toFloat() / 2f, i * 2, out)
+                    continue
+                }
                 val r = when (kind) {
                     0 -> 1.25f * polygon(a, 3)
                     1 -> 1f
                     2 -> 0.92f / max(abs(c), abs(s))
                     3 -> 1.1f * polygon(a, 6)
-                    else -> min(1.2f / max(abs(c), 0.001f), 0.69f / max(abs(s), 0.001f))
+                    4 -> min(1.2f / max(abs(c), 0.001f), 0.69f / max(abs(s), 0.001f))
+                    else -> 1f / (abs(c) / 0.88f + abs(s) / 1.2f)
                 }
                 out[i * 2] = r * c
                 // Trojuhelnik ma teziste niz: posune se, at je uprostred klavesy.
                 out[i * 2 + 1] = r * s + if (kind == 0) 0.2f else 0f
             }
+        }
+    }
+
+    /** Kapka (6) a srdicko (7) jako krivka; `t` = 0 je nahore uprostred (spicka, zarez) a roste po smeru hodin. */
+    private fun curve(kind: Int, t: Float, at: Int, out: FloatArray) {
+        if (kind == 6) {
+            val half = abs(sin(t / 2f))
+            out[at] = 1.15f * sin(t) * half * sqrt(half)
+            out[at + 1] = -1.15f * cos(t)
+        } else {
+            val s = sin(t)
+            out[at] = 1.12f * s * s * s
+            out[at + 1] = (-13f * cos(t) + 5f * cos(2f * t) + 2f * cos(3f * t) + cos(4f * t) - 2.5f) / 14.5f * 1.08f
         }
     }
 

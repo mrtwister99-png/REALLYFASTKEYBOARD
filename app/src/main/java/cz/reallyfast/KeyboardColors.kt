@@ -96,7 +96,7 @@ internal fun KeyboardView.flipRotation(k: KeyboardView.Key, now: Long): Float {
     if (dt < 0L) return 0f
     if (glowTurnStyle) {
         // 3D obrat kresli drawKeyFace pres kameru, v rovine se znak netoci.
-        if (dt >= LetterTurn.TOTAL_MS) k.flipAt = 0L
+        if (dt >= LetterTurn.TOTAL_MS) nextFlip(k)
         return 0f
     }
     val target = k.flipTarget
@@ -107,7 +107,7 @@ internal fun KeyboardView.flipRotation(k: KeyboardView.Key, now: Long): Float {
         dt < up + hold -> target
         dt < up + hold + up -> target * (1f - (dt - up - hold) / up)
         else -> {
-            k.flipAt = 0L
+            nextFlip(k)
             0f
         }
     }
@@ -117,7 +117,7 @@ internal fun KeyboardView.flipRotation(k: KeyboardView.Key, now: Long): Float {
 internal fun KeyboardView.flipColor(k: KeyboardView.Key): Int = when {
     glowRainbow -> rainbow(k.flipMix)
     glowCol2 != 0 && !doneKeyNext -> if (glow2Rainbow) rainbow(k.flipMix) else mixArgb(glowColor, glowCol2, k.flipMix)
-    glowCol2 != 0 -> if (isSecond(C2_DONE_KEY, k.flipIdx, doneSeed)) glowCol2 else glowColor
+    glowCol2 != 0 -> if (isSecond(C2_DONE_KEY, k.flipIdx, k.flipSeed)) glowCol2 else glowColor
     else -> glowColor
 }
 
@@ -145,8 +145,8 @@ internal fun KeyboardView.succPick(c1: Int, c2: Int, next: Boolean, glow: Float,
 
 /** Druha barva klavesy uspesneho slova: podle poradi pismene, ve vybarveni podle sloupce; nahodne podle zrna slova. */
 private fun KeyboardView.doneSecond(bit: Int, glow: Float, cx: Float): Boolean = when {
-    glow > 0f -> isSecond(bit, glowHit, doneSeed)
-    randMask and bit != 0 -> isSecond(bit, cx.toInt(), doneSeed)
+    glow > 0f -> isSecond(bit, glowHit, glowPicked.seed)
+    randMask and bit != 0 -> isSecond(bit, cx.toInt(), glowPicked.seed)
     else -> (cx / max(1f, width / 10f)).toInt() % 2 == 1
 }
 
@@ -155,7 +155,7 @@ internal fun KeyboardView.passAlt(k: KeyboardView.Key, c1: Int, c2: Int, next: B
 
 /** Barva klavesy po tahu: duha, nebo dve barvy (v postupnem stylu podle poradi pismene, ve vybarveni podle sloupce klavesy). */
 internal fun KeyboardView.swipeGlowCol(glow: Float, fillSide: Int, cx: Float): Int = when {
-    glowRainbow && glow > 0f -> rainbow(if (glowCount > 1) glowHit / (glowCount - 1f) else 0f)
+    glowRainbow && glow > 0f -> rainbow(if (glowPicked.count > 1) glowHit / (glowPicked.count - 1f) else 0f)
     glowRainbow && fillSide >= 0 -> rainbow(cx / max(1f, width.toFloat()))
     glowRainbow -> glowColor
     glowCol2 != 0 && doneKeyNext && (glow > 0f || fillSide >= 0) -> if (doneSecond(C2_DONE_KEY, glow, cx)) glowCol2 else glowColor
@@ -164,24 +164,62 @@ internal fun KeyboardView.swipeGlowCol(glow: Float, fillSide: Int, cx: Float): I
 
 /**
  * Intenzita rozsviceni klavesy 0..1 ve stylu "postupne": rozsviti se na prvni pozici pismene ve slove
- * (plynule, zpomalene) a zustane svitit; po prodleve zhasnou vsechna pismena spolecne.
+ * (plynule, zpomalene) a zustane svitit; po prodleve zhasnou vsechna pismena spolecne. Kdyz sviti vic slov, plati
+ * to, ktere je na klavese nejsilnejsi (pri shode novejsi).
  */
 internal fun KeyboardView.glowAmount(index: Int, now: Long): Float {
     glowHit = -1
-    val elapsed = now - glowStart
-    val fadeT = elapsed - ((glowCount - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS)
+    var best = 0f
+    for (run in glowRuns) {
+        if (run.count == 0) continue
+        val hit = letterOf(run, index)
+        if (hit < 0) continue
+        val a = runAmount(run, hit, now)
+        if (a > best || (a == best && a > 0f && run.start > glowPicked.start)) {
+            best = a
+            glowHit = hit
+            glowPicked = run
+        }
+    }
+    return best
+}
+
+/** Prvni pozice klavesy `index` ve slove, -1 = neni v nem. */
+private fun letterOf(run: GlowRun, index: Int): Int {
+    for (j in 0 until run.count) if (run.seq[j] == index) return j
+    return -1
+}
+
+/**
+ * Vybarveni klavesy `index`: vybere slovo, ktere je na ni nejsilnejsi, a nastavi jeho postup do frameFill*.
+ * Vraci stranu vyplne, -1 = klavesa v zadnem slove neni.
+ */
+internal fun KeyboardView.pickFill(index: Int): Int {
+    var best = -1f
+    var side = -1
+    for (run in glowRuns) {
+        if (run.count == 0 || index >= run.side.size || run.side[index] < 0) continue
+        val a = run.progress * run.alpha
+        if (a < best || (a == best && run.start < glowPicked.start)) continue
+        best = a
+        side = run.side[index]
+        glowPicked = run
+        frameFillProgress = run.progress
+        frameFillAlpha = run.alpha
+        frameFillTime = run.time
+    }
+    return side
+}
+
+private fun runAmount(run: GlowRun, hit: Int, now: Long): Float {
+    val elapsed = now - run.start
+    val fadeT = elapsed - ((run.count - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS)
     val out = (fadeT / BLINK_FADE_MS.toFloat()).coerceIn(0f, 1f)
     val fade = 1f - out * out * (3f - 2f * out)
-    if (fade <= 0f) return 0f
-    for (j in 0 until glowCount) {
-        if (glowSeq[j] != index) continue
-        glowHit = j
-        val t = elapsed - j * BLINK_STEP_MS
-        if (t <= 0L) return 0f
-        val x = min(1f, t / BLINK_RISE_MS.toFloat())
-        return (1f - (1f - x) * (1f - x)) * fade
-    }
-    return 0f
+    val t = elapsed - hit * BLINK_STEP_MS
+    if (fade <= 0f || t <= 0L) return 0f
+    val x = min(1f, t / BLINK_RISE_MS.toFloat())
+    return (1f - (1f - x) * (1f - x)) * fade
 }
 
 /** Zare po stranach pro hlasky: shadery se pripravi pri zmene velikosti, ne pri kresleni. */

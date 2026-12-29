@@ -4,6 +4,8 @@ import android.graphics.Canvas
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.sqrt
 
 // Pohyb klaves pri tahu (zdvih, zamacknuti, vlna, domino).
 // Presunuto z KeyboardView.kt (rozsireni tridy), kresleni nealokuje.
@@ -20,7 +22,7 @@ internal fun KeyboardView.applyTrailMotion(extra: String, lift: Boolean) {
     motionStay = when (trailMotion) { MOTION_PRESS -> 500L; MOTION_WAVE -> 200L; MOTION_DOMINO -> 90L; else -> 700L }
     motionDown = when (trailMotion) { MOTION_PRESS -> 350L; MOTION_WAVE -> 280L; MOTION_DOMINO -> 330L; else -> 450L }
     dominoCount = 0
-    for (k in keys) k.liftAt = 0L
+    for (k in keys) { k.liftAt = 0L; k.liftNextAt = 0L }
 }
 
 /** Zacatek tahu. */
@@ -43,8 +45,11 @@ internal fun KeyboardView.motionEnd() {
     val now = SystemClock.uptimeMillis()
     for (i in 0 until dominoCount) {
         val k = dominoKeys[i] ?: continue
-        k.liftAt = now + i * DOMINO_STEP_MS
+        val at = now + i * DOMINO_STEP_MS
         k.liftPow = 1f
+        // Klavesa jeste skace z minuleho slova: nejdriv doskoci, pak poskoci znovu.
+        val busyTo = if (k.liftAt == 0L) 0L else k.liftAt + motionUp + motionStay + motionDown
+        if (busyTo > now) k.liftNextAt = max(at, busyTo) else k.liftAt = at
     }
     dominoCount = 0
     invalidate()
@@ -62,7 +67,10 @@ internal fun KeyboardView.move(k: Key) {
     val t = now - k.liftAt
     k.liftPow = 1f
     if (k.liftAt == 0L || t >= motionUp + motionStay + motionDown) k.liftAt = now
-    else if (t >= motionUp) k.liftAt = now - motionUp
+    else if (t >= motionUp + motionStay) {
+        // Uz se vraci: zvedne se znovu z vysky, kde prave je, aby neposkocila.
+        k.liftAt = now - (motionUp * (1f - sqrt(1f - envelope(t)))).toLong()
+    } else if (t >= motionUp) k.liftAt = now - motionUp
     invalidate()
 }
 
@@ -99,8 +107,11 @@ internal fun KeyboardView.envelope(t: Long): Float {
 
 internal fun KeyboardView.updateMotion(k: Key, now: Long) {
     val t = now - k.liftAt
-    if (t >= motionUp + motionStay + motionDown) k.liftAt = 0L
-    val e = if (k.liftAt == 0L) 0f else envelope(t) * k.liftPow
+    if (t >= motionUp + motionStay + motionDown) {
+        k.liftAt = k.liftNextAt
+        k.liftNextAt = 0L
+    }
+    val e = if (k.liftAt == 0L) 0f else envelope(now - k.liftAt) * k.liftPow
     k.liftNow = k.h * e * when (trailMotion) {
         MOTION_PRESS -> -PRESS_PART
         MOTION_WAVE -> WAVE_PART

@@ -63,14 +63,16 @@ internal fun KeyboardView.updateRubber(k: Key, now: Long): Boolean {
 /** 3D obrat pismene kolem svisle osy; cista logika (test SpringsTest). */
 internal object LetterTurn {
     const val STEP_MS = 130L
-    private const val SPIN_MS = 760L
+    private const val SPIN_MS = 1300L
     private const val FADE_MS = 340L
+    /** Dve cele otacky. */
+    const val DEGREES = 720f
     const val TOTAL_MS = SPIN_MS + FADE_MS
 
-    /** Uhel ve stupnich: rozjede se, dojede a skonci presne po cele otacce. */
+    /** Uhel ve stupnich: rozjede se, dojede a skonci presne po dvou celych otackach. */
     fun angle(t: Long): Float {
         val q = (t / SPIN_MS.toFloat()).coerceIn(0f, 1f)
-        return 360f * q * q * (3f - 2f * q)
+        return DEGREES * q * q * (3f - 2f * q)
     }
 
     /** Sila barvy uspesneho slova: po dobu obratu naplno, pak plynule mizi. */

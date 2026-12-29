@@ -43,9 +43,7 @@ internal fun KeyboardView.reloadLayoutInner() {
     // Zmena velikosti dvema prsty prestavuje klavesy behem gesta: to se zrusit nesmi.
     if (!pinching) cancelTouch()
     previewKey = null
-    trailCount = 0
-    glowCount = 0
-    flyCount = 0
+    clearRuns()
     hideWordOverlay()
     clearGlitch()
     popupKey = null
@@ -126,7 +124,7 @@ internal fun KeyboardView.reloadLayoutInner() {
         k.odd = inRow % 2 == 1
         inRow++
     }
-    if (glowSide.size != parsed.size) glowSide = IntArray(parsed.size) { -1 }
+    sizeGlow(parsed.size)
     updateMetrics()
     updateHintInfo()
     // Zmena jazyka z nabidky prestavi klavesy: nabidka se otevre znovu nad novou klavesou ?123.
@@ -149,7 +147,7 @@ internal fun KeyboardView.loadSampleRow() {
         k.odd = i % 2 == 1
         k.paintId = -2 - i
     }
-    if (glowSide.size != keys.size) glowSide = IntArray(keys.size) { -1 }
+    sizeGlow(keys.size)
     updateMetrics()
     updateHintInfo()
     invalidate()
@@ -164,7 +162,7 @@ internal fun KeyboardView.loadSampleKey() {
     keys = listOf(Key(m, m, t.w, t.h, m + (t.vx - t.x), t.vw, t.code, KIND_CHAR, t.label, t.alts, t.desc, t.src))
     rowCount = 1
     rowTops[0] = m
-    if (glowSide.size != 1) glowSide = IntArray(1) { -1 }
+    sizeGlow(1)
     updateMetrics()
     updateHintInfo()
     invalidate()

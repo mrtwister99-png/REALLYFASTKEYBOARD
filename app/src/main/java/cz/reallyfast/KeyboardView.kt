@@ -73,6 +73,11 @@ class KeyboardView(context: Context) : View(context) {
         var ringX = 0.5f
         var ringY = 0.5f
         var ringBad = false
+        /** Predchozi vlna, ktera na klavese jeste dobiha. */
+        var ringAt2 = 0L
+        var ringX2 = 0.5f
+        var ringY2 = 0.5f
+        var ringBad2 = false
         var plasmaX = 0.5f
         var plasmaY = 0.5f
         /** Efekt Vybuch: cas klepnuti (0 = nic) a nahodne zrno, z ktereho se odvozuje draha kazde jiskry. */
@@ -99,9 +104,10 @@ class KeyboardView(context: Context) : View(context) {
         var shapeAt = 0L
         var shapeUp = 0L
         var shapeKind = 0
-        /** Stopa Kour: kdy se klavesa zakourila (0 = nekouri se) a zrno oblacku. */
-        var smokeAt = 0L
-        var smokeSeed = 0
+        /** Stopa Kour: kdy se klavesa zakourila (0 = nekouri se), zrno oblacku a druha barva; vic kouru vedle sebe. */
+        val smokeAt = LongArray(SMOKE_SLOTS)
+        val smokeSeed = IntArray(SMOKE_SLOTS)
+        val smokeAlt = BooleanArray(SMOKE_SLOTS)
         var stretchX = 1f
         var stretchY = 1f
         /** Kazda druha klavesa v rade (pro druhou barvu "dalsi klavesa"). */
@@ -109,12 +115,21 @@ class KeyboardView(context: Context) : View(context) {
         /** Pohyb pri tahu: kdy zacal, jak je silny (0..1) a posun v px a meritko v tomto snimku. */
         var liftAt = 0L
         var liftPow = 1f
+        /** Domino z dalsiho tahu: poskok, ktery ceka, az dobehne ten soucasny (0 = zadny). */
+        var liftNextAt = 0L
         var liftNow = 0f
         var scaleNow = 1f
         var flipTarget = 0f
         var flipMix = 0f
         /** Poradi pismene ve slove pri otoceni po tahu (stridani prvni a druhe barvy). */
         var flipIdx = 0
+        var flipSeed = 1
+        /** Otoceni z dalsiho slova, ktere ceka, az dojede to soucasne (0 = zadne). */
+        var flipNextAt = 0L
+        var flipNextTarget = 0f
+        var flipNextMix = 0f
+        var flipNextIdx = 0
+        var flipNextSeed = 1
 
         /** Makra na podrzeni klavesy podle mista v nabidce (klavesa si drzi znak i vzhled); nastavuje reloadLayout. */
         internal var holdMacros: List<HoldMacro> = emptyList()
@@ -260,10 +275,7 @@ class KeyboardView(context: Context) : View(context) {
     /** Kam doleti slovo po tahu (nastaveni word_x / word_y), jeho stred a prechod druhe barvy. */
     internal var flyPosX = 0.5f
     internal var flyPosY = 0f
-    internal var flyCenterX = 0f
-    internal var flyShader: Shader? = null
-    /** Kam slovo doleti (svisle, v souradnicich klavesnice) a pruhledna vrstva nad klavesnici, do ktere se kresli. */
-    internal var flyTargetY = 0f
+    /** Pruhledna vrstva nad klavesnici, do ktere se kresli letici slovo. */
     internal var wordPopup: android.widget.PopupWindow? = null
     internal val wordClose = Runnable { hideWordOverlay() }
     /** Bod ukazky kresleny primo na klavesnici (nahled v nastaveni). */
@@ -515,17 +527,9 @@ class KeyboardView(context: Context) : View(context) {
     internal var traceSmoke = false
     internal var smokeFx: TraceSmoke? = null
     internal var smokeGray = 0
-    internal val drawnPath = Path()
-    /** Cast jedouci cary, ktera uz prejela konec nakreslene drahy: ta jedina lezi nad klavesami. */
-    internal val drawnOverPath = Path()
-    /** "Kresleni": cara prstu je jeste ziva; po zvednuti od kdy (ms) dobiha jeji vydrz. */
-    internal var drawnLive = false
-    internal var drawnEndAt = 0L
-    /** Odjezd cary: trasa (cara + cesta pres Smazat za okraj), jeji mereni, delka cary a doba jizdy (0 = nejede). */
-    internal val drawnRoute = Path()
-    internal val drawnMeasure = PathMeasure()
-    internal var drawnLength = 0f
-    internal var drawnRideMs = 0L
+    /** "Kresleni": cary poslednich tahu; `drawnNow` je ta nejnovejsi, ostatni dojizdeji. */
+    internal val drawnLines = Array(DRAWN_SLOTS) { DrawnLine() }
+    internal var drawnNow = 0
     internal val drawnClip = Path()
     internal val drawnPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -608,12 +612,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var ringFx: RingFx? = null
     internal var burstFx: BurstFx? = null
     internal var fillFx: FillFx? = null
-    // Rozprsknuti cary: 32 bodu podel cary (v souradnicich ohraniceni), cas zacatku a ohraniceni.
-    internal val burstPts = FloatArray(TRAIL_BURST_N * 2)
-    internal var burstAt = 0L
-    internal var burstL = 0f
-    internal var burstT = 0f
-    internal var burstSeed = 0f
+    internal val burstRuns = Array(RUN_SLOTS) { BurstRun() }
     internal var popEffect = false
     internal var rubberEffect = false
     /** Efekt Tvary: posledni tvar a promena klavesy, ktera se prave kresli (-1 = obycejna klavesa). */
@@ -782,18 +781,8 @@ class KeyboardView(context: Context) : View(context) {
 
     // --- postupne rozsviceni pismen slova po swipe (indexy klaves)
     // --- styl "slovo": pismena leti z klaves nad klavesnici, kde se slozi do slova (vse predpocitano pri glowWord)
-    internal val flyChars = CharArray(GLOW_MAX_LETTERS)
-    internal val flyKey = IntArray(GLOW_MAX_LETTERS)
-    internal val flyFromX = FloatArray(GLOW_MAX_LETTERS)
-    internal val flyFromY = FloatArray(GLOW_MAX_LETTERS)
-    internal val flyToX = FloatArray(GLOW_MAX_LETTERS)
+    internal val flyRuns = Array(RUN_SLOTS) { FlyRun() }
     internal val flyWidths = FloatArray(GLOW_MAX_LETTERS)
-    internal var flyCount = 0
-    internal var flyStart = 0L
-    internal var flyStartSize = 0f
-    internal var flyEndSize = 0f
-    internal var flyPopScale = FLY_POP_SCALE
-    internal var flyFlash = FLY_FLASH
     internal val flyFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -804,15 +793,13 @@ class KeyboardView(context: Context) : View(context) {
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
     }
-    internal val glowSeq = IntArray(GLOW_MAX_LETTERS)
-    internal var glowCount = 0
-    // Styl "vybarveni": vsechny klavesy slova naraz, strana vybarveni (GLOW_SIDE_*) se losuje pro kazdou
-    // klavesu; -1 = klavesa neni ve slove. Pole se alokuje pri nacteni rozlozeni, ne za behu.
+    /** Rozsvicena slova; `glowPicked` je to, ktere prave urcuje barvu kreslene klavesy (vybira glowAmount / pickFill). */
+    internal val glowRuns = Array(GLOW_SLOTS) { GlowRun() }
+    internal var glowPicked = glowRuns[0]
+    // Styl "vybarveni": vsechny klavesy slova naraz.
     internal var glowFill = false
-    internal var glowSide = IntArray(0)
     internal val random = java.util.Random()
     internal val demoToken = Any()
-    internal var glowStart = 0L
 
     // --- efekt "glitch": pevny zasobnik klepnuti (klavesa, cas, pocet zablesku, nahodne hodnoty), bez alokace za behu
     internal val glitchKeys = arrayOfNulls<Key>(GLITCH_SLOTS)
@@ -848,6 +835,13 @@ class KeyboardView(context: Context) : View(context) {
     internal var previewEndedAt = 0L
     internal var trailCount = 0
     internal var trailEndedAt = 0L
+    /** Dojizdejici ocasy drivejsich tahu a ocas, ktery se prave kresli (draha, pocet vzorku, zacatek a konec tahu). */
+    internal val tailRuns = Array(RUN_SLOTS) { TailRun() }
+    internal var tailPts = FloatArray(0)
+    internal var tailCount = 0
+    internal var tailDown = 0L
+    internal var tailEnded = 0L
+    internal var tailLive = false
     internal var trailHeld = false // ukazka stopy v nastaveni: stopa nebledne, dokud se nenakresli cela
     internal var trailCol = theme.accent and 0x00FFFFFF
     internal var textCol2 = 0
@@ -1054,7 +1048,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var frameAnimating = false
     internal var frameWake = Long.MAX_VALUE
     internal var framePaintLive = false
-    internal var frameFlyLabel = 1f
+    internal var frameFlying = false
     internal var frameFillProgress = 0f
     internal var frameFillAlpha = 0f
     internal var frameGlowActive = false

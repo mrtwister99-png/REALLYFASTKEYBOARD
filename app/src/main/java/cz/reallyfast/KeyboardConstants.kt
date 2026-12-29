@@ -122,6 +122,11 @@ internal const val ICON_LANGUAGE = 4
 
 internal const val NEON_FADE_MS = 1000f
 internal const val GLOW_MAX_LETTERS = 48
+/** Kolik animaci drivejsich tahu dobiha vedle nove: ocas / jiskry / letici slovo, rozsvicena slova, cary Kresleni, kour na klavese. */
+internal const val RUN_SLOTS = 3
+internal const val GLOW_SLOTS = 5
+internal const val DRAWN_SLOTS = 4
+internal const val SMOKE_SLOTS = 3
 // Styl "postupne": pismeno i startuje v i * STEP, plynule se rozsviti za RISE a zustane svitit;
 // po rozsviceni posledniho a prodleve HOLD zhasnou vsechna naraz behem FADE (kratke casy = svizny prubeh).
 internal const val BLINK_STEP_MS = 280L

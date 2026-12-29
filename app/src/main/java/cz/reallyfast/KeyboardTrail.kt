@@ -18,20 +18,20 @@ import kotlin.math.sqrt
  * (nejvys `maxPoints` vzorku). Presny konec ulozi do trailTailX / trailTailY. Bez alokace.
  */
 internal fun KeyboardView.trailStart(maxPoints: Int, lengthDp: Float = LINE_TRAIL_LENGTH_DP): Int {
-    val lowest = max(0, trailCount - maxPoints)
+    val lowest = max(0, tailCount - maxPoints)
     val tailT = tailTime()
     val limit = lengthDp * trailLength * density
     var length = 0f
-    var i = trailCount - 1
+    var i = tailCount - 1
     while (i > lowest) {
         val j = i - 1
-        val ax = samples[i * 3]
-        val ay = samples[i * 3 + 1]
-        val dx = samples[j * 3] - ax
-        val dy = samples[j * 3 + 1] - ay
+        val ax = tailPts[i * 3]
+        val ay = tailPts[i * 3 + 1]
+        val dx = tailPts[j * 3] - ax
+        val dy = tailPts[j * 3 + 1] - ay
         val seg = sqrt(dx * dx + dy * dy)
-        val newer = samples[i * 3 + 2]
-        val older = samples[j * 3 + 2]
+        val newer = tailPts[i * 3 + 2]
+        val older = tailPts[j * 3 + 2]
         // Cast useku od noveho vzorku ke starsimu, ktera je jeste videt (0..1).
         var f = 1f
         if (older < tailT) f = if (newer <= tailT) 0f else (newer - tailT) / (newer - older)
@@ -44,47 +44,70 @@ internal fun KeyboardView.trailStart(maxPoints: Int, lengthDp: Float = LINE_TRAI
         length += seg
         i = j
     }
-    trailTailX = samples[i * 3]
-    trailTailY = samples[i * 3 + 1]
+    trailTailX = tailPts[i * 3]
+    trailTailY = tailPts[i * 3 + 1]
     return i
 }
 
 /** Cas (od zacatku tahu), ve kterem byl prst tam, kde je ted konec ocasu. */
-private fun KeyboardView.tailTime(): Float = (SystemClock.uptimeMillis() - downTime) - TAIL_DELAY_MS * trailLength
+private fun KeyboardView.tailTime(): Float = (SystemClock.uptimeMillis() - tailDown) - TAIL_DELAY_MS * trailLength
 
 /**
- * Ocas za prstem: zuzuje se a blednne smerem ke konci. Po zvednuti prstu dojede za nim.
+ * Ocasy: nejdriv ty, ktere po drivejsich tazich jeste dojizdeji, navrch ocas za prstem.
  * Vraci true, dokud dobiha animace.
  */
 internal fun KeyboardView.drawTrail(canvas: Canvas, now: Long): Boolean {
-    if (!drawTrailEnabled || trailCount < 2) return false
-    val live = touchMode == T_SWIPE || trailHeld
-    val caught = samples[(trailCount - 1) * 3 + 2] <= tailTime()
-    if (!live && (!animate || caught)) {
-        trailCount = 0
-        return false
+    if (!drawTrailEnabled) return false
+    var moving = false
+    for (run in tailRuns) {
+        if (run.count == 0) continue
+        useTail(run.pts, run.count, run.downTime, run.endedAt, false)
+        if (tailOver(now)) run.count = 0 else if (drawTail(canvas, now)) moving = true
     }
+    if (trailCount < 2) return moving
+    useTail(samples, trailCount, downTime, trailEndedAt, touchMode == T_SWIPE || trailHeld)
+    if (tailOver(now)) trailCount = 0 else if (drawTail(canvas, now)) moving = true
+    return moving
+}
+
+/** Ktery ocas se bude kreslit. */
+private fun KeyboardView.useTail(pts: FloatArray, count: Int, down: Long, ended: Long, live: Boolean) {
+    tailPts = pts
+    tailCount = count
+    tailDown = down
+    tailEnded = ended
+    tailLive = live
+}
+
+/** Dojel konec ocasu az tam, kde prst skoncil? */
+private fun KeyboardView.tailCaught(): Boolean = tailPts[(tailCount - 1) * 3 + 2] <= tailTime()
+
+private fun KeyboardView.tailOver(now: Long): Boolean =
+    !tailLive && (!animate || tailCaught() || (fireTrail && meshTrail == MESH_OFF && now - tailEnded >= FIRE_OUT_MS))
+
+/** Ocas se zuzuje a bledne smerem ke konci; po zvednuti prstu dojede za nim. */
+private fun KeyboardView.drawTail(canvas: Canvas, now: Long): Boolean {
     when {
         meshTrail != MESH_OFF -> trailMesh?.draw(this, canvas, now)
-        fireTrail -> return drawFire(canvas, now)
+        fireTrail -> { drawFire(canvas, now); return true }
         pixelTrail -> drawPixelTrail(canvas)
         dashedTrail -> drawDashedTrail(canvas)
         wavyTrail -> drawWavyTrail(canvas)
         else -> drawLineTrail(canvas)
     }
-    return !live || !caught
+    return !tailLive || !tailCaught()
 }
 
 private fun KeyboardView.drawLineTrail(canvas: Canvas) {
     val first = trailStart(TRAIL_POINTS)
-    val span = max(1f, (trailCount - first - 1).toFloat())
+    val span = max(1f, (tailCount - first - 1).toFloat())
     stroke.style = Paint.Style.STROKE
     var px = trailTailX
     var py = trailTailY
-    for (i in first + 1 until trailCount) {
+    for (i in first + 1 until tailCount) {
         val f = (i - first) / span
-        val x = samples[i * 3]
-        val y = samples[i * 3 + 1]
+        val x = tailPts[i * 3]
+        val y = tailPts[i * 3 + 1]
         val segRgb = trailSeg(f, x)
         stroke.color = segRgb or ((200f * f).toInt().coerceIn(0, 255) shl 24)
         stroke.strokeWidth = (1.5f + 5f * f) * density * (trailWidthDp / 4f)
@@ -93,17 +116,17 @@ private fun KeyboardView.drawLineTrail(canvas: Canvas) {
         py = y
     }
     fill.color = trailSeg(1f, px) or (255 shl 24)
-    canvas.drawCircle(samples[(trailCount - 1) * 3], samples[(trailCount - 1) * 3 + 1], 4.5f * density * (trailWidthDp / 4f), fill)
+    canvas.drawCircle(tailPts[(tailCount - 1) * 3], tailPts[(tailCount - 1) * 3 + 1], 4.5f * density * (trailWidthDp / 4f), fill)
 }
 
 /** Pixelova linka: ctverecky podel tahu. Sirka z trail_width_dp. */
 private fun KeyboardView.drawPixelTrail(canvas: Canvas) {
     val s = (3f + trailWidthDp * 0.9f) * density
     val first = trailStart(TRAIL_POINTS)
-    for (i in first until trailCount) {
-        val f = (i - first + 1) / max(1f, (trailCount - first).toFloat())
-        val x = if (i == first) trailTailX else samples[i * 3]
-        val y = if (i == first) trailTailY else samples[i * 3 + 1]
+    for (i in first until tailCount) {
+        val f = (i - first + 1) / max(1f, (tailCount - first).toFloat())
+        val x = if (i == first) trailTailX else tailPts[i * 3]
+        val y = if (i == first) trailTailY else tailPts[i * 3 + 1]
         val c = trailSeg(f, x)
         fill.color = c or ((230f * f).toInt().coerceIn(0, 255) shl 24)
         canvas.drawRect(x - s / 2f, y - s / 2f, x + s / 2f, y + s / 2f, fill)
@@ -113,15 +136,15 @@ private fun KeyboardView.drawPixelTrail(canvas: Canvas) {
 /** Carkovana linka: kratsi useky s mezerami. */
 private fun KeyboardView.drawDashedTrail(canvas: Canvas) {
     val first = trailStart(TRAIL_POINTS)
-    val span = max(1f, (trailCount - first - 1).toFloat())
+    val span = max(1f, (tailCount - first - 1).toFloat())
     stroke.style = Paint.Style.STROKE
     stroke.strokeCap = Paint.Cap.ROUND
     var px = trailTailX
     var py = trailTailY
-    for (i in first + 1 until trailCount) {
+    for (i in first + 1 until tailCount) {
         val f = (i - first) / span
-        val x = samples[i * 3]
-        val y = samples[i * 3 + 1]
+        val x = tailPts[i * 3]
+        val y = tailPts[i * 3 + 1]
         if (i % 3 != 0) {
             px = x
             py = y
@@ -143,15 +166,15 @@ private fun KeyboardView.drawDashedTrail(canvas: Canvas) {
 private fun KeyboardView.drawWavyTrail(canvas: Canvas) {
     val first = trailStart(TRAIL_POINTS)
     var before = 0f
-    for (i in 1..first) before += hypot(samples[i * 3] - samples[(i - 1) * 3], samples[i * 3 + 1] - samples[(i - 1) * 3 + 1])
-    before -= hypot(samples[first * 3] - trailTailX, samples[first * 3 + 1] - trailTailY)
+    for (i in 1..first) before += hypot(tailPts[i * 3] - tailPts[(i - 1) * 3], tailPts[i * 3 + 1] - tailPts[(i - 1) * 3 + 1])
+    before -= hypot(tailPts[first * 3] - trailTailX, tailPts[first * 3 + 1] - trailTailY)
     var total = 0f
     var px = trailTailX
     var py = trailTailY
-    for (i in first + 1 until trailCount) {
-        total += hypot(samples[i * 3] - px, samples[i * 3 + 1] - py)
-        px = samples[i * 3]
-        py = samples[i * 3 + 1]
+    for (i in first + 1 until tailCount) {
+        total += hypot(tailPts[i * 3] - px, tailPts[i * 3 + 1] - py)
+        px = tailPts[i * 3]
+        py = tailPts[i * 3 + 1]
     }
     val step = 3f * density
     val wave = (24f + trailWidthDp * 1.5f) * density
@@ -167,9 +190,9 @@ private fun KeyboardView.drawWavyTrail(canvas: Canvas) {
     var outY = py
     var done = 0f
     var next = step
-    for (i in first + 1 until trailCount) {
-        val x = samples[i * 3]
-        val y = samples[i * 3 + 1]
+    for (i in first + 1 until tailCount) {
+        val x = tailPts[i * 3]
+        val y = tailPts[i * 3 + 1]
         val seg = hypot(x - px, y - py)
         while (seg > 0f && next <= done + seg) {
             val t = (next - done) / seg
@@ -208,32 +231,25 @@ private fun KeyboardView.drawWavyTrail(canvas: Canvas) {
 /**
  * Horici cara: za prstem hori plamen, jehoz hlava je nejhorejsi; zpet po draze tahu zustavaji zhavici stopy,
  * ktere hori mene a mene (zlute, oranzove, cervene), a po zvednuti prstu cela cara postupne dohori.
- * Plamen se chveje (nahoda se meni po FIRE_FLICKER_MS). Bez alokace; vraci true, dokud neco hori.
+ * Plamen se chveje (nahoda se meni po FIRE_FLICKER_MS). Bez alokace.
  */
-internal fun KeyboardView.drawFire(canvas: Canvas, now: Long): Boolean {
+private fun KeyboardView.drawFire(canvas: Canvas, now: Long) {
     // Sirka stopy (trail_width_dp, vychozi 4) meni velikost cele ohnive stopy: tloustku, plamen i zari hlavy.
     val dn = density * (trailWidthDp / 4f)
-    var burn = 0f
-    if (touchMode != T_SWIPE && !trailHeld) {
-        burn = (now - trailEndedAt) / FIRE_OUT_MS
-        if (burn >= 1f) {
-            trailCount = 0
-            return false
-        }
-    }
+    val burn = if (tailLive) 0f else ((now - tailEnded) / FIRE_OUT_MS).coerceIn(0f, 1f)
     val first = trailStart(FIRE_POINTS, TRAIL_LENGTH_DP)
-    val span = max(1f, (trailCount - first - 1).toFloat())
+    val span = max(1f, (tailCount - first - 1).toFloat())
     val bucket = (now / FIRE_FLICKER_MS).toInt()
     val life = 1f - burn
     stroke.style = Paint.Style.STROKE
     var px = trailTailX
     var py = trailTailY
-    for (i in first + 1 until trailCount) {
+    for (i in first + 1 until tailCount) {
         val f = (i - first) / span
         // Zhavost: hlava (f = 1) hori naplno, ocas rychle uhasina; po zvednuti prstu klesa vse.
         val heat = f * f * life
-        val x = samples[i * 3]
-        val y = samples[i * 3 + 1]
+        val x = tailPts[i * 3]
+        val y = tailPts[i * 3 + 1]
         val flick = 0.75f + 0.5f * sparkRand(bucket, i, 7)
         val col = if (heat > 0.5f) Theme.blend(FIRE_MID, FIRE_HOT, (heat - 0.5f) * 2f) else Theme.blend(FIRE_COLD, FIRE_MID, heat * 2f)
         stroke.color = (col and 0x00FFFFFF) or ((230f * heat).toInt().coerceIn(0, 255) shl 24)
@@ -263,5 +279,4 @@ internal fun KeyboardView.drawFire(canvas: Canvas, now: Long): Boolean {
         val sx = (sparkRand(bucket, t, 12) - 0.5f) * 10f * dn
         canvas.drawCircle(px + sx, py - h, (1.6f + 1.6f * sparkRand(bucket, t, 13)) * dn * hot, fill)
     }
-    return true
 }

@@ -18,10 +18,10 @@ class SpringsTest {
     }
 
     @Test
-    fun letterMakesOneFullTurnAndFades() {
+    fun letterMakesTwoFullTurnsAndFades() {
         assertEquals(0f, LetterTurn.angle(0L), 0.001f)
-        assertEquals(180f, LetterTurn.angle(380L), 0.5f)
-        assertEquals(360f, LetterTurn.angle(LetterTurn.TOTAL_MS), 0.001f)
+        assertEquals(360f, LetterTurn.angle(650L), 0.5f)
+        assertEquals(720f, LetterTurn.angle(LetterTurn.TOTAL_MS), 0.001f)
         assertEquals(1f, LetterTurn.strength(300L), 0.001f)
         assertEquals(0f, LetterTurn.strength(LetterTurn.TOTAL_MS), 0.001f)
         assertEquals(0f, LetterTurn.strength(-5L), 0.001f)

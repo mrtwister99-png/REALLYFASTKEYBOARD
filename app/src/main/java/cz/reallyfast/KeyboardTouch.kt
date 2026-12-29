@@ -22,10 +22,7 @@ internal fun KeyboardView.inVoiceButton(x: Float, y: Float, cx: Float): Boolean 
 /** Vlna po prejeti klavesy `k` z bodu (x, y); jen s animacemi. */
 internal fun KeyboardView.startRipple(k: Key, x: Float, y: Float) {
     if (!animate || ringFx == null || traceDraw || traceSmoke) return
-    k.ringAt = SystemClock.uptimeMillis()
-    k.ringBad = false
-    k.ringX = ((x - k.vx) / max(1f, k.vw)).coerceIn(0f, 1f)
-    k.ringY = ((y - k.y) / max(1f, k.h)).coerceIn(0f, 1f)
+    startRing(k, SystemClock.uptimeMillis(), false, ((x - k.vx) / max(1f, k.vw)).coerceIn(0f, 1f), ((y - k.y) / max(1f, k.h)).coerceIn(0f, 1f))
 }
 
 /** Spatny tah (dost dlouhy, ale nerozpoznany): prejete klavesy dvakrat cervene zapulzuji. */
@@ -37,12 +34,7 @@ internal fun KeyboardView.badPulse(start: Key) {
     val now = SystemClock.uptimeMillis()
     val last = keyAt(samples[(sampleCount - 1) * 3], samples[(sampleCount - 1) * 3 + 1])
     for (key in keys) {
-        if (key.passed || key === start || key === last) {
-            key.ringAt = now
-            key.ringBad = true
-            key.ringX = 0.5f
-            key.ringY = 0.5f
-        }
+        if (key.passed || key === start || key === last) startRing(key, now, true, 0.5f, 0.5f)
     }
     invalidate()
 }
@@ -50,6 +42,8 @@ internal fun KeyboardView.badPulse(start: Key) {
 /** Rozprsknuti cary: z 32 bodu podel poslednich vzorku cary se rozleti jiskry. */
 internal fun KeyboardView.startBurst(now: Long) {
     if (!animate || !drawTrailEnabled || burstFx == null || trailCount < 2) return
+    var run = burstRuns[0]
+    for (r in burstRuns) if (r.at < run.at) run = r
     val first = max(0, trailCount - BURST_POINTS)
     val n = trailCount - first
     var minX = Float.MAX_VALUE
@@ -60,37 +54,41 @@ internal fun KeyboardView.startBurst(now: Long) {
         val si = first + (i * (n - 1)) / (TRAIL_BURST_N - 1)
         val x = samples[si * 3]
         val y = samples[si * 3 + 1]
-        burstPts[i * 2] = x
-        burstPts[i * 2 + 1] = y
+        run.pts[i * 2] = x
+        run.pts[i * 2 + 1] = y
         if (x < minX) minX = x
         if (x > maxX) maxX = x
         if (y < minY) minY = y
         if (y > maxY) maxY = y
     }
     val m = 60f * density
-    burstL = minX - m
-    burstT = minY - m
+    run.left = minX - m
+    run.top = minY - m
     for (i in 0 until TRAIL_BURST_N) {
-        burstPts[i * 2] -= burstL
-        burstPts[i * 2 + 1] -= burstT
+        run.pts[i * 2] -= run.left
+        run.pts[i * 2 + 1] -= run.top
     }
-    burstSeed = random.nextFloat() * 1000f
-    burstAt = now
+    run.seed = random.nextFloat() * 1000f
+    run.at = now
     invalidate()
 }
 
 internal fun KeyboardView.drawBurst(canvas: Canvas, now: Long): Boolean {
-    if (burstAt == 0L) return false
-    val t = now - burstAt
-    if (t >= TRAIL_BURST_MS) {
-        burstAt = 0L
-        return false
-    }
-    if (t < 0L) return true
+    if (!bursting()) return false
     val c1 = if (trailCol != 0 && !fireTrail) (trailCol and 0x00FFFFFF) or 0xFF000000.toInt() else theme.accent
     val c2 = if (trailCol2 != 0) (trailCol2 and 0x00FFFFFF) or 0xFF000000.toInt() else Theme.blend(c1, WHITE, 0.6f)
-    burstFx?.draw(canvas, burstL, burstT, t.toFloat(), burstSeed, density, burstPts, c1, c2)
-    return true
+    var live = false
+    for (run in burstRuns) {
+        if (run.at == 0L) continue
+        val t = now - run.at
+        if (t >= TRAIL_BURST_MS) {
+            run.at = 0L
+            continue
+        }
+        live = true
+        if (t >= 0L) burstFx?.draw(canvas, run.left, run.top, t.toFloat(), run.seed, density, run.pts, c1, c2)
+    }
+    return live
 }
 
 internal fun KeyboardView.cancelTouch() {
@@ -207,6 +205,8 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
     downKey = k
     downX = x
     downY = y
+    // Ocas predchoziho tahu dojede, i kdyz uz zacal dalsi dotyk.
+    keepTail()
     downTime = time
     moved = false
     longPressFired = false
@@ -220,7 +220,6 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
     repeatCount = 0
     sampleCount = 0
     addSample(x, y, time)
-    trailCount = 0
     press(k, true)
     startPreview(k)
     listener?.onPressFeedback(k)
