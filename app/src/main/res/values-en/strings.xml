@@ -1132,4 +1132,15 @@
     <string name="swipe_help_edit_enter">Enter corrects the word and saves it.</string>
     <string name="swipe_help_edit_saved">Done. The keyboard will offer it next time.</string>
     <string name="swipe_help_edit_tap">An older word: tap it.</string>
+    <string name="gesture_one_hand">Two fingers from the edge turn on one-handed mode</string>
+    <string name="one_hand">One-handed mode</string>
+    <string name="one_hand_off">Off</string>
+    <string name="one_hand_full">Full-width keyboard</string>
+    <string name="one_hand_demo_name">IV. One-handed mode</string>
+    <string name="one_hand_demo_intro">Typing with one hand and can\'t reach the far side of the keyboard?\n\nPut two fingers next to each other at one edge of the keyboard and drag them inwards. The keyboard shrinks and sticks to the side you drag towards. Everything on it works the same.</string>
+    <string name="one_hand_demo_right">Two fingers from left to right: the keyboard jumps to the right.</string>
+    <string name="one_hand_demo_left">From right to left: the keyboard jumps to the left.</string>
+    <string name="one_hand_demo_same">The bar, tapping, swiping and gestures keep working.</string>
+    <string name="one_hand_demo_word">one hand</string>
+    <string name="one_hand_demo_full">The arrows next to it stretch it back.</string>
 </resources>

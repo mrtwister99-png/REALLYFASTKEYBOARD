@@ -62,6 +62,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     internal class SwipeCommit(var text: String, var word: String, val before: String)
 
     internal var root: LinearLayout? = null
+    internal var oneHand: OneHandFrame? = null
     internal var shoal: Shoal? = null
     internal val shoreSpot = Rect()
     internal val shoreAt = IntArray(2)
@@ -203,8 +204,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     internal val barHeight: Int get() = (settings.barHeightDp * resources.displayMetrics.density + 0.5f).toInt()
 
-    /** Vyska plochy klaves: radky * key_height_dp, nejvyse 50 % obrazovky. */
-    internal fun keysHeight(): Int = keyboardKeysHeight(resources, settings, barHeight)
+    /** Vyska plochy klaves: radky * key_height_dp, nejvyse 50 % obrazovky; v jednorucnim rezimu na vysku o neco nizsi. */
+    internal fun keysHeight(): Int {
+        val h = keyboardKeysHeight(resources, settings, barHeight)
+        val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+        return if (settings.oneHandSide != 0 && portrait) (h * ONE_HAND_HEIGHT).toInt() else h
+    }
 
     override fun onCreateInputView(): View = handleCreateInputView()
 
@@ -712,6 +717,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onPinchEnd() {
         pinchBase = null
     }
+
+    override fun onOneHand(side: Int) = setOneHand(side)
 
     // ------------------------------------------------------------------ diktovani
 

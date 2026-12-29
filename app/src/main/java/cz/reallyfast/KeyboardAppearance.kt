@@ -83,7 +83,7 @@ internal fun KeyboardView.loadKeyFont(name: String, weight: Int): Typeface {
 }
 
 /** Kod smeru prechodu: 0 shora, 1 zdola, 2 zleva, 3 zprava. */
-private fun gradDirCode(v: String): Int = when (v) {
+internal fun gradDirCode(v: String): Int = when (v) {
     "bottom" -> 1
     "left" -> 2
     "right" -> 3
@@ -136,7 +136,7 @@ internal fun KeyboardView.applyAppearance() {
     glowEnabled = s.swipeGlow
     neonEnabled = s.keyGlow
     showPreview = s.keyPopup
-    keyRadius = s.keyRadiusDp * density
+    keyRadius = s.keyRadiusDp * density * fit
     gapDp = s.keyGapDp
     rowGapDp = s.rowGapDp
     showDivider = s.numberDivider
@@ -330,8 +330,29 @@ internal fun KeyboardView.applyAppearance() {
 internal fun KeyboardView.minKeyUnit(): Float {
     val p = android.graphics.Paint()
     p.typeface = labelFace
-    p.textSize = LABEL_BASE_DP * density * textPercent / 100f
-    return max(p.measureText("W"), p.measureText("M")) + gapDp * density + 4f * density
+    p.textSize = LABEL_BASE_DP * density * fit * textPercent / 100f
+    return max(p.measureText("W"), p.measureText("M")) + gapDp * density * fit + 4f * density
+}
+
+/** Sirka obycejne klavesy z nastaveni v px; na sirku a v jednorucnim rezimu ve stejnem pomeru k rade jako na vysku. */
+internal fun KeyboardView.fixedKeyWidth(unit: Float): Float {
+    val wanted = if (squeezed()) keyWidthDp * density * unit * 10f / max(1f, shortSide()) else keyWidthDp * density
+    return min(max(wanted, minKeyUnit()), unit)
+}
+
+private fun KeyboardView.shortSide(): Float = resources.displayMetrics.let { min(it.widthPixels, it.heightPixels) }.toFloat()
+
+/** Jsou klavesy jinak velke, nez jak je popisuje nastaveni (telefon na sirku, jednorucni rezim)? */
+private fun KeyboardView.squeezed(): Boolean = sampleKey == null && sampleRow.isEmpty() &&
+    (compact || resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE)
+
+/** Meritko znaku, napoved, mezer a zaobleni podle skutecne velikosti klaves (1 = presne podle nastaveni). */
+internal fun KeyboardView.updateFit() {
+    fit = 1f
+    if (!squeezed() || width <= 0 || height <= 0) return
+    val s = look ?: RustBridge.settings
+    val natural = (if (s.showNumberRow) 5 else 4) * (s.keyHeightDp + s.rowGapDp - 8) * density
+    fit = fitScale(height.toFloat(), natural, if (compact) width.toFloat() else shortSide(), shortSide())
 }
 
 /** Vypne casti tahu, ktere ukazka zrovna nepredvadi. */
@@ -382,11 +403,11 @@ private fun colorDistance(a: Int, b: Int): Float {
  * Velikost znaku (key_text_percent) a napovedy (hint_percent) nezavisi na rozmerech klaves: meni se jen tim jednim nastavenim.
  */
 internal fun KeyboardView.updateMetrics() {
-    padX = gapDp * 0.5f * density
-    padY = rowGapDp * 0.5f * density
+    padX = gapDp * 0.5f * density * fit
+    padY = rowGapDp * 0.5f * density * fit
     if (rowH > 1f) padY = min(padY, rowH * 0.3f)
-    labelSize = LABEL_BASE_DP * density * textPercent / 100f
-    val effUnitW = if (keyWidthDp > 0) min(max(keyWidthDp * density, minKeyUnit()), unitW) else unitW
+    labelSize = LABEL_BASE_DP * density * fit * textPercent / 100f
+    val effUnitW = if (keyWidthDp > 0) fixedKeyWidth(unitW) else unitW
     // Prechod klavesy je vystredeny na stred klavesy (onDraw posune platno), pozadi pokryva cely pohled.
     // Prechody jsou vystredene na nulu; kresleni posune platno na stred klavesy (zadna matice, zadny novy shader pri kresleni).
     val kw = max(1f, effUnitW - 2f * padX) / 2f

@@ -119,6 +119,11 @@ class SwipeActivity : HubScreen() {
         switchRow(box, R.string.gesture_swipe_up_caps, "gesture_swipe_up_caps")
         switchRow(box, R.string.gesture_swipe_down_hide, "gesture_swipe_down_hide")
         switchRow(box, R.string.gesture_pinch_resize, "gesture_pinch_resize")
+        switchRow(box, R.string.gesture_one_hand, "gesture_one_hand")
+        choiceRow(
+            box, R.string.one_hand, "one_hand", listOf("off", "left", "right"),
+            listOf(getString(R.string.one_hand_off), getString(R.string.key_place_left), getString(R.string.key_place_right)),
+        )
 
         box = section(container, getString(R.string.erase_axis_title))
         hintText(box, getString(R.string.erase_axis_hint))

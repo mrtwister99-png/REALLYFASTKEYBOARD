@@ -10,6 +10,7 @@ import org.json.JSONObject
 // Presunuto z KeyboardView.kt (rozsireni tridy).
 
 internal fun KeyboardView.reloadLayoutInner() {
+    updateFit()
     applyAppearance()
     RustBridge.settings.json.optJSONArray("row_locks").let { a -> for (i in 0 until 5) rowLocked[i] = a?.optBoolean(i, false) ?: false }
     if (width <= 0 || height <= 0) return
@@ -27,7 +28,7 @@ internal fun KeyboardView.reloadLayoutInner() {
         }
         val key = if (t == null) "" else "${t.w},${t.h},${t.vw},${t.vx - t.x},${t.label},${t.alts},$sampleMargin"
         val narrow = if (keyWidthDp > 0) minKeyUnit().toInt() else 0
-        val shape = "$width,$height,$mode,$previewTouch,$keyWidthDp,$narrow,$sampleRow,$key,$layoutJson"
+        val shape = "$width,$height,$mode,$previewTouch,$keyWidthDp,$narrow,$fit,$sampleRow,$key,$layoutJson"
         if (shape == layoutShape && keys.isNotEmpty()) {
             resolveMacros()
             applyLocks()
@@ -97,7 +98,7 @@ internal fun KeyboardView.reloadLayoutInner() {
         // Jadro neni k dispozici: klavesnice zustane prazdna, ale nespadne.
     }
     val adjusted = if (keyWidthDp > 0 && parsed.isNotEmpty()) {
-        val unit = width / 10f; val fixed = min(max(keyWidthDp * density, minKeyUnit()), unit)
+        val unit = width / 10f; val fixed = fixedKeyWidth(unit)
         parsed.map { k -> val units = if (unit > 0f) k.vw / unit else 1f; val newVw = fixed * units.coerceIn(1f, 5f); val centre = k.vx + k.vw / 2f; val newVx = (centre - newVw / 2f).coerceIn(k.x, maxOf(k.x, k.x + k.w - newVw)); Key(k.x, k.y, k.w, k.h, newVx, newVw, k.code, k.kind, k.label, k.alts, k.desc, k.src) }
     } else parsed
     keys = adjusted

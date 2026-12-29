@@ -281,6 +281,9 @@ impl Settings {
             self.key_hint_x = x;
             self.key_hint_y = y;
         }
+        if !ONE_HAND.contains(&self.one_hand.as_str()) {
+            self.one_hand = d.one_hand.clone();
+        }
         if !KEY_PLACES.contains(&self.macro_key.as_str()) {
             self.macro_key = d.macro_key.clone();
         }

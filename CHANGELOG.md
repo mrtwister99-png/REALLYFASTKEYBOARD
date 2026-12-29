@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.269 – 2026-12-29
+
+- Klávesnice naležato: klávesy drží stejný poměr šířky k řadě jako na výšku (žádné velké díry) a písmena, nápovědy, mezery i zaoblení se zmenší podle výšky řady, takže nepřetékají.
+- Jednoruční režim: tah dvěma prsty od kraje dovnitř zmenší klávesnici a přilepí ji na stranu, ke které táhneš. Šipky vedle ní ji vrátí na celou šířku; vypnout gesto nebo zvolit stranu jde v *Psaní a gesta → Gesta*.
+- *Klepání* má čtvrtou ukázku: Jednoruční režim.
+
 ## 1.268 – 2026-12-29
 
 - Nové gesto: z mezerníku nahoru na čísla a hned zpátky na mezerník otevře v liště slovo u kurzoru (po swipu to poslední). Přepíšeš ho a Enter ho opraví a uloží do slovníku. Funguje i na starší slovo, do kterého předtím klepneš.

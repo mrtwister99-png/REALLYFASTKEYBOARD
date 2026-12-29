@@ -1,6 +1,6 @@
 package cz.reallyfast
 
-// Ukazky v Psani ("?"): I. lista predikci, II. kalkulacka, III. krok zpet.
+// Ukazky v Psani ("?"): I. lista predikci, II. kalkulacka, III. krok zpet, IV. jednorucni rezim (OneHand.kt).
 
 private const val LETTER_MS = 480L
 internal const val BAR_LETTER_MS = 360L
@@ -12,25 +12,27 @@ internal fun SwipeActivity.showTypingHelp() {
         this, colors,
         listOf(
             getString(R.string.typing_help_intro4), getString(R.string.typing_help_intro2),
-            getString(R.string.typing_help_intro5),
+            getString(R.string.typing_help_intro5), getString(R.string.one_hand_demo_intro),
         ),
         {
             when (it) {
                 0 -> getString(R.string.typing_help_bar_prefix) + " "
                 1 -> calcText
-                else -> getString(R.string.typing_help_undo_text)
+                2 -> getString(R.string.typing_help_undo_text)
+                else -> ""
             }
         },
     ) { s, demo ->
         when (demo) {
             0 -> buildBar(s)
             1 -> buildCalc(s, calcText)
-            else -> buildUndo(s)
+            2 -> buildUndo(s)
+            else -> buildOneHand(s)
         }
     }
     showDemoDialog(
-        view, listOf(R.string.typing_name_3, R.string.typing_name_1, R.string.typing_name_4),
-        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space),
+        view, listOf(R.string.typing_name_3, R.string.typing_name_1, R.string.typing_name_4, R.string.one_hand_demo_name),
+        listOf(R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv),
     )
 }
 

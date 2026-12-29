@@ -65,11 +65,13 @@ internal fun KeyboardService.handleCreateInputView(): View {
     tip.visibility = View.GONE
     outer.addView(tip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     learnTip = tip
-    outer.addView(root, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    val frame = OneHandFrame(root) { setOneHand(0) }
+    outer.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     this.shoal?.stop()
     this.shoal = shoal
 
     this.root = root
+    oneHand = frame
     this.bar = bar
     this.content = content
     this.keyboard = keyboard
@@ -159,6 +161,7 @@ internal fun KeyboardService.applySettings() {
 internal fun KeyboardService.applySettingsInner() {
     theme = Theme.from(settings)
     root?.setBackgroundColor(theme.backgroundBottom)
+    syncOneHand()
     bar?.applyTheme(theme)
     bar?.layoutParams?.let { lp ->
         if (lp.height != barHeight) {
@@ -206,6 +209,7 @@ internal fun KeyboardService.updateBarVisibility() {
     bar?.visibility = if (visible) View.VISIBLE else View.GONE
     bar?.setClipboardVisible(s.clipboardEnabled)
     bar?.setMicVisible(s.voiceByButton && !passwordField)
+    syncOneHand()
     keyboard?.overflowTop = if (visible) barHeight else 0
     keyboard?.pushTopGap()
 }

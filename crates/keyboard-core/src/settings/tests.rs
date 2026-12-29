@@ -538,6 +538,18 @@ fn hint_look_and_tap_effect() {
 }
 
 #[test]
+fn one_hand_validation() {
+    let d = Settings::default();
+    assert_eq!((d.one_hand.as_str(), d.gesture_one_hand), ("off", true));
+    for side in ["off", "left", "right"] {
+        let s = Settings::from_json(&format!(r#"{{"one_hand":"{side}","gesture_one_hand":false}}"#)).unwrap();
+        assert_eq!((s.one_hand.as_str(), s.gesture_one_hand), (side, false));
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+    }
+    assert_eq!(Settings::from_json(r#"{"one_hand":"middle"}"#).unwrap().one_hand, "off");
+}
+
+#[test]
 fn bottom_keys_validation() {
     let s = Settings::default();
     assert_eq!(s.macro_key, "right");
@@ -1018,9 +1030,9 @@ fn old_profiles_lose_the_former_default_outline_once() {
 /// bud ve `STYLE_KEYS` / `SHARE_EXTRA_KEYS`, nebo tady - jinak test selze (zapomenuty klic ve stylu).
 const NON_STYLE_KEYS: &[&str] = &[
     "auto_capitalize", "auto_diacritics", "auto_replace", "autocorrect", "autosave_style", "clipboard_enabled", "clipboard_ttl_minutes",
-    "double_space_to_period", "erase_full_at", "fan_left", "fan_right", "gesture_delete_word", "gesture_pinch_resize", "gesture_space_cursor",
+    "double_space_to_period", "erase_full_at", "fan_left", "fan_right", "gesture_delete_word", "gesture_one_hand", "gesture_pinch_resize", "gesture_space_cursor",
     "gesture_swipe_down_hide", "gesture_swipe_up_caps", "ghost_minutes", "key_alts", "key_macros", "key_macros_hold", "key_map",
-    "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "predictions",
+    "keyboard_height_percent", "learn_from_typing", "long_press_delay_ms", "macro_faces", "one_hand", "predictions",
     "settings_version", "show_suggestions", "sound_enabled", "sound_style", "sound_volume", "style_slots", "swap_mode_enter",
     "swap_shift_delete", "swipe_adapt", "swipe_enabled", "swipe_log", "swipe_sensitivity", "tap_adapt", "vibration_ms",
     "voice_button", "voice_engine", "voice_input", "voice_silence_ds",

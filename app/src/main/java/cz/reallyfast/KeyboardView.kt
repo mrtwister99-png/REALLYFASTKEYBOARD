@@ -171,6 +171,8 @@ class KeyboardView(context: Context) : View(context) {
         fun onPinchScale(scale: Float)
         /** Pinch skoncil. */
         fun onPinchEnd() {}
+        /** Tah dvema prsty od kraje: klavesnice se prilepi k prave (1) nebo leve (-1) strane. */
+        fun onOneHand(side: Int) {}
         /** Polozka nabidky po dlouhem stisku ?123: 0 = schranka, 1 = nastaveni (emoji jsou jen na podrzeni tlacitka maker). */
         fun onMenuAction(kind: Int, index: Int)
         /** Tesne pred dekodovanim noveho swipe (sluzba uzavre uceni predchoziho slova). */
@@ -594,6 +596,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var drawTrailEnabled = true
     internal var showPreview = true
     internal var keyRadius = 10f * density
+    /** Zmensena klavesnice jednorucniho rezimu. */
+    internal var compact = false
+    /** Meritko znaku a mezer (viz `updateFit`). */
+    internal var fit = 1f
     internal val shadowOffset = 1.5f * density
     internal var fontScale = 1f
     internal var gapDp = 5
@@ -776,7 +782,7 @@ class KeyboardView(context: Context) : View(context) {
         val k = hintSample ?: keys.firstOrNull { it.kind == KIND_CHAR } ?: return false
         val hw = max(1f, k.vw / 2f - padX)
         val hh = max(1f, k.h / 2f - padY)
-        val pb = LABEL_BASE_DP * density // poloha napovedy nezavisi na velikosti znaku
+        val pb = LABEL_BASE_DP * density * fit // poloha napovedy nezavisi na velikosti znaku
         val mx = pb * 0.34f
         val spanX = max(1f, 2f * (hw - mx))
         val yT = -hh + pb * 0.52f
@@ -1033,6 +1039,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var spaceAxis = 0
     internal var lineDir = 0
     internal val tripWatch = TripWatch()
+    internal val sideDrag = SideDrag()
     internal var lineY = 0f
     internal val lineRepeat = object : Runnable {
         override fun run() {

@@ -52,7 +52,7 @@ internal fun KeyboardView.positionSpan(label: Boolean, span: FloatArray, range: 
         range[2] = 0f
         range[3] = 1f
     } else {
-        val pb = LABEL_BASE_DP * density
+        val pb = LABEL_BASE_DP * density * fit
         span[0] = 2f * (hw - pb * 0.34f)
         span[1] = 2f * hh - pb * 0.74f
         if (!hintRange(range)) return false

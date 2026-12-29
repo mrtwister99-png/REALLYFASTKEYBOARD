@@ -60,6 +60,9 @@ class Settings(val json: JSONObject) {
     /** Znaky vejire z leveho a praveho okraje horni rady (prazdne = vejir vypnuty). */
     val fanLeft: String get() = json.optString("fan_left", "+×÷=%")
     val fanRight: String get() = json.optString("fan_right", "()[]&")
+    val gestureOneHand: Boolean get() = json.optBoolean("gesture_one_hand", true)
+    /** Jednorucni rezim: -1 = u leveho okraje, 1 = u praveho, 0 = pres celou sirku. */
+    val oneHandSide: Int get() = when (json.optString("one_hand", "off")) { "left" -> -1; "right" -> 1; else -> 0 }
     val gesturePinchResize: Boolean get() = json.optBoolean("gesture_pinch_resize", true)
     val clipboardEnabled: Boolean get() = json.optBoolean("clipboard_enabled", true)
 

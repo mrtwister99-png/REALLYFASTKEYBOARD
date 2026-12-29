@@ -80,6 +80,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | rychlý švih nahoru | Caps |
 | rychlý švih dolů | schová klávesnici |
 | dva prsty od sebe / k sobě (pinch) | mění výšku klávesnice živě během pohybu prstů (ukázka: *Psaní a gesta → Gesta → ? → VI*) |
+| dva prsty vedle sebe od kraje dovnitř | jednoruční režim: klávesnice se zmenší a přilepí na stranu, ke které táhneš; šipky vedle ní ji vrátí na celou šířku (ukázka: *Psaní a gesta → Klepání → ? → IV*) |
 
 Gesta se zapínají a vypínají v *Psaní a gesta → Gesta*; tam se nastavují i znaky vějíře a místo plné rychlosti mazání. Vybraný znak ve vějíři se i s kolečkem zvětší, aby bylo vidět, co se napíše; po puštění se vějíř plynule zatáhne a vybraný znak zmizí jako poslední.
 

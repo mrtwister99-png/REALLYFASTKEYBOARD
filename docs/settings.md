@@ -62,6 +62,8 @@ Ve struktuře `Settings` je **169 klíčů**; v tabulkách níže jsou ta, kter�
 | `gesture_swipe_up_caps` | `true` | zap / vyp | Gesto: švih nahoru přepne Caps. | Psaní a gesta → Gesta |
 | `gesture_swipe_down_hide` | `true` | zap / vyp | Gesto: švih dolů schová klávesnici. | Psaní a gesta → Gesta |
 | `gesture_pinch_resize` | `true` | zap / vyp | Gesto: pinch mění výšku klávesnice. | Psaní a gesta → Gesta |
+| `gesture_one_hand` | `true` | zap / vyp | Gesto: tah dvěma prsty od kraje dovnitř zapne jednoruční režim. | Psaní a gesta → Gesta |
+| `one_hand` | `off` | `off`, `left`, `right` | Jednoruční režim: zmenšená klávesnice u levého nebo pravého okraje. Mimo styl. | Psaní a gesta → Gesta, gesto dvěma prsty |
 | `clipboard_enabled` | `true` | zap / vyp | Historie schránky. | Nástroje → Schránka |
 | `clipboard_ttl_minutes` | `60` | 1 – 1440 | Za jak dlouho se položky schránky automaticky mažou (min). | Nástroje → Schránka |
 

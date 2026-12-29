@@ -85,7 +85,7 @@ internal fun KeyboardView.drawHint(canvas: Canvas, k: Key, text: String, p: Floa
     if (doneHintCol != 0 && k.hintDone > 0f) color = mixArgb(color, doneHintCol, k.hintDone)
     if (tapHintCol != 0 && k.hintTap > 0f) color = mixArgb(color, tapHintCol, k.hintTap)
     textPaint.color = if (blink > 0f) Theme.blend(color, theme.accent, blink) else color
-    textPaint.textSize = HINT_BASE_DP * density * hintScale
+    textPaint.textSize = HINT_BASE_DP * density * fit * hintScale
     // Zaobleny roh ukroji d = r * (1 - 1/sqrt2); posun dovnitr jen blizko rohu.
     val atX = if (k.hintLockX.isNaN()) hintX else k.hintLockX
     val atY = if (k.hintLockY.isNaN()) hintY else k.hintLockY
@@ -93,7 +93,7 @@ internal fun KeyboardView.drawHint(canvas: Canvas, k: Key, text: String, p: Floa
     val fy = min(1f, abs(2f * atY - 1f))
     val d = min(radius, min(hw, hh)) * 0.2929f * fx * fy
     // Poloha napovedy se nemeni s velikosti znaku (pevny zaklad), znak se zase nehybe podle napovedy.
-    val pb = LABEL_BASE_DP * density
+    val pb = LABEL_BASE_DP * density * fit
     val xL = cx - (hw - pb * 0.34f - d)
     val xR = cx + (hw - pb * 0.34f - d)
     val yT = cy - hh + pb * 0.52f + d
@@ -102,7 +102,7 @@ internal fun KeyboardView.drawHint(canvas: Canvas, k: Key, text: String, p: Floa
     val y = (yT + (yB - yT) * atY).coerceIn(k.y - padY, k.y + k.h + padY)
     if (text.isEmpty() && bitmap != null) {
         // Makro na podrzeni: maly obrazek makra na miste napovedy (hybe se spolu s ni).
-        val bh = HINT_BASE_DP * 1.09f * density * hintScale // stejne velke jako znak napovedy
+        val bh = HINT_BASE_DP * 1.09f * density * fit * hintScale // stejne velke jako znak napovedy
         val bw = bh * bitmap.width / bitmap.height
         val by = y - bh * 0.35f
         rect.set(x - bw / 2f, by - bh / 2f, x + bw / 2f, by + bh / 2f)

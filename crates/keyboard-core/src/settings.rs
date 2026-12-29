@@ -14,6 +14,8 @@ pub const DEFAULT_ACCENT: &str = "#0080FF";
 pub const LANGUAGES: [&str; 3] = ["cs", "en", "cs+en"];
 pub const LAYOUTS: [&str; 2] = ["qwertz", "qwerty"];
 pub const KEY_PLACES: [&str; 2] = ["left", "right"];
+/// Jednorucni rezim: vypnuty, nebo strana, ke ktere je zmensena klavesnice prilepena.
+pub const ONE_HAND: [&str; 3] = ["off", "left", "right"];
 pub const THEMES: [&str; 4] = ["dark", "light", "oled_black", "custom"];
 pub const GLOW_STYLES: [&str; 5] = ["neon", "paint", "ghost", "flip", "pixel"];
 pub const TAP_EFFECTS: [&str; 8] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma"];
@@ -308,6 +310,10 @@ pub struct Settings {
     pub gesture_swipe_up_caps: bool,
     pub gesture_swipe_down_hide: bool,
     pub gesture_pinch_resize: bool,
+    /// Tah dvema prsty od kraje pres klavesnici zapne jednorucni rezim.
+    pub gesture_one_hand: bool,
+    /// Jednorucni rezim, viz `ONE_HAND`.
+    pub one_hand: String,
     /// Znaky vejire z leveho a praveho okraje horni rady (tah po klavesach dovnitr); prazdne = vejir vypnuty.
     pub fan_left: String,
     pub fan_right: String,
@@ -539,6 +545,8 @@ impl Settings {
             gesture_swipe_up_caps: true,
             gesture_swipe_down_hide: true,
             gesture_pinch_resize: true,
+            gesture_one_hand: true,
+            one_hand: "off".into(),
             fan_left: "+×÷=%".into(),
             fan_right: "()[]&".into(),
             clipboard_enabled: true,

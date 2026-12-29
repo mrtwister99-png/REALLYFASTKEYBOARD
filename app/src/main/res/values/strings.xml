@@ -1132,4 +1132,15 @@
     <string name="swipe_help_edit_enter">Enter slovo opraví a uloží.</string>
     <string name="swipe_help_edit_saved">Hotovo. Příště ho klávesnice nabídne.</string>
     <string name="swipe_help_edit_tap">Starší slovo: klepni do něj.</string>
+    <string name="gesture_one_hand">Tah dvěma prsty od kraje zapne jednoruční režim</string>
+    <string name="one_hand">Jednoruční režim</string>
+    <string name="one_hand_off">Vypnuto</string>
+    <string name="one_hand_full">Klávesnice přes celou šířku</string>
+    <string name="one_hand_demo_name">IV. Jednoruční režim</string>
+    <string name="one_hand_demo_intro">Píšeš jednou rukou a na druhý konec klávesnice nedosáhneš?\n\nPolož dva prsty vedle sebe k jednomu kraji klávesnice a táhni je dovnitř. Klávesnice se zmenší a přilepí na stranu, ke které táhneš. Všechno na ní funguje stejně.</string>
+    <string name="one_hand_demo_right">Dva prsty zleva doprava: klávesnice skočí doprava.</string>
+    <string name="one_hand_demo_left">Zprava doleva: klávesnice skočí doleva.</string>
+    <string name="one_hand_demo_same">Lišta, klepání, swipe i gesta fungují dál.</string>
+    <string name="one_hand_demo_word">jednou rukou</string>
+    <string name="one_hand_demo_full">Šipky vedle ní ji roztáhnou zpátky.</string>
 </resources>

@@ -470,6 +470,7 @@ internal class DemoStageView(
         dot2.held = false
         showOver(null)
         setKeyboardScale(1f)
+        setOneHand(0)
         val demo = demoIndex
         val animated = animatedPage
         intro.visibility = if (animated) GONE else VISIBLE
@@ -824,6 +825,39 @@ internal class DemoStageView(
         if (keyboard.desiredHeight == h) return
         keyboard.desiredHeight = h
         keyboard.requestLayout()
+    }
+
+    private var strip: OneHandStrip? = null
+
+    /** Jednorucni rezim v ukazce: lista a klavesy u jedne strany (-1 vlevo, 1 vpravo), vedle pruh; 0 = cela sirka. */
+    fun setOneHand(side: Int) {
+        strip?.let { removeView(it) }
+        strip = null
+        val own = if (side == 0) LayoutParams.MATCH_PARENT else (width * ONE_HAND_WIDTH).toInt()
+        for (v in listOf(bar, keyboard)) {
+            val lp = v.layoutParams as? LinearLayout.LayoutParams ?: continue
+            lp.width = own
+            lp.gravity = if (side > 0) Gravity.RIGHT else Gravity.LEFT
+            v.layoutParams = lp
+        }
+        keyboard.compact = side != 0
+        setKeyboardScale(if (side == 0) 1f else ONE_HAND_HEIGHT)
+        if (side == 0) return
+        val v = OneHandStrip(context)
+        v.paintWith(theme)
+        v.side = side
+        addView(v, indexOfChild(dot2), LayoutParams(width - own, keyboard.desiredHeight, Gravity.BOTTOM or if (side > 0) Gravity.LEFT else Gravity.RIGHT))
+        strip = v
+    }
+
+    /** Tlacitko v pruhu vedle zmensene klavesnice. */
+    fun stripPos(): Pair<Float, Float>? = strip?.let { posIn(it) }
+
+    /** Bod sceny: `x` z cele sirky, `y` z vysky klaves (0 az 1). */
+    fun stagePos(x: Float, y: Float): Pair<Float, Float> = (width * x) to (group.top + keyboard.top + keyboard.height * y)
+
+    fun holdDot2(on: Boolean) {
+        dot2.held = on
     }
 
     /** Jeden krok pinche: dva prsty ve vzdalenosti `span` (0..1 z pul sirky) a klavesnice v meritku `scale`. */

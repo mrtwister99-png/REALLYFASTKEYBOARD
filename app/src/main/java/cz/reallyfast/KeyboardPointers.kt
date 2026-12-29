@@ -104,13 +104,22 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
                 span0 = span(e)
                 lastSpan = span0
                 pinching = false
+                if (e.pointerCount >= 2) sideDrag.start(e.getX(0), e.getY(0), e.getX(1), e.getY(1), width.toFloat(), unitW, RustBridge.settings.gestureOneHand && !preview)
             }
         }
         MotionEvent.ACTION_MOVE -> {
             if (secondId != -1) {
                 if (e.pointerCount >= 2) {
                     lastSpan = span(e)
-                    if (!pinching && RustBridge.settings.gesturePinchResize && span0 > 0f &&
+                    if (!pinching) {
+                        val side = sideDrag.move(e.getX(0), e.getY(0), e.getX(1), e.getY(1))
+                        if (side != 0) {
+                            endSideDrag()
+                            listener?.onOneHand(side)
+                            return true
+                        }
+                    }
+                    if (!pinching && !sideDrag.waiting && RustBridge.settings.gesturePinchResize && span0 > 0f &&
                         abs(lastSpan / span0 - 1f) > 0.10f) {
                         pinching = true
                         press(downKey, false)
@@ -141,6 +150,9 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
             } else if (secondId != -1 && (id == activeId || id == secondId)) {
                 if (pinching) {
                     finishPinch()
+                } else if (sideDrag.dragged) {
+                    // Nedotazeny tah dvema prsty nic nenapise.
+                    endSideDrag()
                 } else if (id == activeId) {
                     // Prvni prst nahoru driv: potvrdit jeho klavesu, druhy prst pokracuje jako tap.
                     commitSimple(downKey)
@@ -179,4 +191,14 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
         MotionEvent.ACTION_CANCEL -> cancelTouch()
     }
     return true
+}
+
+/** Konec tahu dvema prsty: zbytek dotyku se uz nevyhodnocuje a nic se nenapise. */
+private fun KeyboardView.endSideDrag() {
+    press(downKey, false)
+    press(secondKey, false)
+    endPreview()
+    touchMode = T_CONSUMED
+    secondId = -1
+    secondKey = null
 }
