@@ -2,6 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.283 – 2026-12-29
+
+- Nová písma: GLF Cikutra (8 tlouštěk, umí háčky), Pixel12x10, Pixel12x10 Mono a Geet Block. Znaky, které v písmu chybí, se doplní z Oxania.
+- První APK se změnami z 1.282.1 (stropy importu, práce na pozadí, obnova databáze, bez Super Bopstar).
+
 ## 1.282.1 – 2026-12-29
 
 - Import zálohy, slovníku i záznamu tahů má stropy: poškozený nebo škodný soubor už klávesnici trvale nezpomalí. Čtení, import i export běží na pozadí, obrazovka nezamrzne.

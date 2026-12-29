@@ -1,6 +1,6 @@
 # Finální TODO před Google Play
 
-Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.282). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.283). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
 
 Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to ještě bude doupravovat podle zkoušení v telefonu.
 
@@ -15,7 +15,7 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 ## Co ještě chybí u písma
 
 1. **Licence:** ✅ pět písem od Khurasana bez výslovného souhlasu je z aplikace pryč (1.276).
-2. **Důkazy (před vydáním):** snímky stránek s licencí a datem u písem Vectroid, You're Gone a Gameplay.
+2. **Důkazy (před vydáním):** snímek stránky s licencí a datem ještě u písma Gameplay (ostatní jsou v `docs/licence-snimky`).
 3. **Přejmenování vlastního písma (může počkat):** nahrání, kontrola, mazání i doplnění háčků hotové jsou.
 
 ## Doporučené pořadí
@@ -85,7 +85,8 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 
 - [x] **Khurasan** (Abrakadaboom, Eazy Chat, Showclick, This Cafe, Matcha Block): odebráno ve verzi 1.276. Ve starší historii gitu soubory zůstávají.
 - [x] **Super Bopstar:** odebráno ve verzi 1.282.1 (stejný důvod jako u Khurasana).
-- [ ] **Vectroid, You're Gone, Gameplay:** znovu projít podmínky, schovat si snímky stránek s datem.
+- [x] **Vectroid, You're Gone:** snímky stránek z 29. 12. 2026 jsou v `docs/licence-snimky`.
+- [ ] **Gameplay:** znovu projít podmínky, schovat si snímek stránky s datem.
 - [x] **Vlastní písma uživatelů** (1.277): základ přibalený od nás, vlastní soubor na odpovědnost uživatele, upozornění při vložení i před galerií.
 - [x] Galerie (web 1.25): pravidla `/pravidla` (za práva k písmu na snímku odpovídá autor příspěvku), kontakt, tlačítka *Nahlásit* a *Smazat*, přehled nahlášených pro správce. **Zbývá na serveru:** nastavit `GALLERY_ADMINS` a galerii restartovat.
 - [ ] Podmínky AI nástroje, kterým vznikly ikony a obličeje (komerční použití).

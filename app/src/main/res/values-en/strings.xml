@@ -884,7 +884,7 @@
     <string name="font_import_too_big">The file is too big (10 MB at most).</string>
     <string name="font_import_failed">Could not add the font.</string>
     <string name="share_font_not_included">Your own font is not in the code, the recipient will see the system font.</string>
-    <string name="about_fonts">• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Bungee – The Bungee Project Authors (OFL)\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
+    <string name="about_fonts">• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Bungee – The Bungee Project Authors (OFL)\n• GLF Cikutra – Gliftype Foundry (OFL)\n• Pixel12x10 – Corne2Plum3 (OFL)\n• Geet Block – Gitika (CC BY-ND 3.0)\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
     <string name="about_sounds_title">Sounds</string>
     <string name="about_sounds">• Shot “Shotgun Blast” – Universfield (pixabay.com)\n• Reload “Shotgun Shoot and Reload” – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened\n• Key sound “Sound 2” – recorded by the author of the app\n• Key sound “Space” – original, made for Tomovnice\n• Slider, switch and selector sounds – original, made for Tomovnice</string>
     <string name="about_images_title">Images and icons</string>

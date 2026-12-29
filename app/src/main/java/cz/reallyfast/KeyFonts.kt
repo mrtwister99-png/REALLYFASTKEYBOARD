@@ -21,8 +21,8 @@ import java.io.IOException
 
 internal object KeyFonts {
     private val STYLES = mapOf(
-        "Thin" to 100, "ExtraLight" to 200, "Light" to 300, "Regular" to 400, "Medium" to 500,
-        "SemiBold" to 600, "Bold" to 700, "ExtraBold" to 800, "Black" to 900,
+        "Thin" to 100, "ExtraLight" to 200, "UltraLight" to 200, "Light" to 300, "Regular" to 400, "Medium" to 500,
+        "SemiBold" to 600, "Bold" to 700, "ExtraBold" to 800, "UltraBold" to 800, "Black" to 900,
     )
 
     /** Pismo s vice rezy: nazev -> (tloustka, soubor). */
