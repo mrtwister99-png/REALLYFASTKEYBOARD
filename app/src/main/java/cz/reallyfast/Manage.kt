@@ -430,63 +430,7 @@ class MacrosActivity : SubScreen() {
         list.orientation = LinearLayout.VERTICAL
         container.addView(list, rowParams())
         refresh()
-        onHelp = { showHelp() }
-    }
-
-    private fun showHelp() {
-        val view = MacroTutorialView(this, getString(R.string.macro_help_intro), MacroTutorialColors(bg, card, field, text, dim, accent))
-        val holder = LinearLayout(this)
-        holder.orientation = LinearLayout.VERTICAL
-        holder.setPadding(dp(8f), dp(8f), dp(8f), 0)
-        holder.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        // Druha stranka je kopie skutecneho okna noveho makra.
-        val form = macroFormDemo()
-        holder.addView(form, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        // Treti stranka: pouziti makra na klavesnici.
-        val use = macroUseDemo()
-        holder.addView(use, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.macro_help_title)
-            .setView(ScrollView(this).apply { addView(holder) })
-            .setPositiveButton(R.string.macro_help_next, null)
-            .setNeutralButton(R.string.macro_help_replay, null)
-            .setNegativeButton(R.string.macro_help_close, null)
-            .show()
-        val next = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-        val blink = TutorialBlink(next, accent)
-        var current = 0
-        view.onFinished = { if (current == 0) blink.start() }
-        form.onFinished = { if (current == 1) blink.start() }
-        use.onFinished = { if (current == 2) blink.start() }
-        dialog.setOnDismissListener {
-            blink.stop()
-            form.stop()
-        }
-        fun show(page: Int) {
-            blink.stop()
-            current = page
-            view.visibility = if (page == 0) View.VISIBLE else View.GONE
-            use.visibility = if (page == 2) View.VISIBLE else View.GONE
-            use.page = if (page == 2) 1 else 0
-            form.visibility = if (page == 1) View.VISIBLE else View.GONE
-            if (page == 1) form.restart() else form.stop()
-            if (page == 0) view.restart()
-            dialog.setTitle(getString(R.string.macro_help_title) + " " + (page + 1) + "/" + MacroTutorialView.PAGES)
-            next.setText(if (page < MacroTutorialView.PAGES - 1) R.string.macro_help_next else R.string.macro_help_finish)
-        }
-        show(0)
-        // Pokracovat jde na dalsi stranku (na posledni navod zavre), Znovu prehraje aktualni; zadne z nich okno samo nezavre.
-        next.setOnClickListener {
-            if (current < MacroTutorialView.PAGES - 1) show(current + 1) else dialog.dismiss()
-        }
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-            blink.stop()
-            when (current) {
-                0 -> view.restart()
-                1 -> form.restart()
-                else -> use.restart()
-            }
-        }
+        onHelp = { showMacroHelp() }
     }
 
     private fun refresh() {

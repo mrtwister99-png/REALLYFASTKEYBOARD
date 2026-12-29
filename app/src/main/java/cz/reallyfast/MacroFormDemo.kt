@@ -20,8 +20,6 @@ private const val EXAMPLE_COMMAND = "/email"
 private const val DEMO_FACE = 1
 private const val FACES_PER_ROW = 5
 
-internal fun MacrosActivity.macroFormDemo(): ScreenDemoView = ScreenDemoView(this, accent, text, 430) { s -> buildForm(s) }
-
 private fun MacrosActivity.demoField(hint: String, lines: Int): TextView {
     val v = label("", 15f)
     v.hint = hint
@@ -44,7 +42,7 @@ private fun MacrosActivity.demoFace(on: Boolean) = GradientDrawable().apply {
     setStroke(dp(if (on) 3f else 1f), if (on) accent else 0x33FFFFFF)
 }
 
-private fun MacrosActivity.buildForm(s: ScreenDemoView) {
+internal fun MacrosActivity.buildForm(s: ScreenDemoView) {
     val form = LinearLayout(this)
     form.orientation = LinearLayout.VERTICAL
     form.background = rounded(DIALOG_BG, dp(4f).toFloat())

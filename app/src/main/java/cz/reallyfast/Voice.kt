@@ -47,6 +47,7 @@ class VoiceActivity : SubScreen() {
     private lateinit var list: LinearLayout
     private lateinit var modelSection: LinearLayout
     private lateinit var engineBar: StateBar
+    private lateinit var engineHint: TextView
     private var modelStatus: TextView? = null
     private var modelDelete: TextView? = null
     private var modelLoad: TextView? = null
@@ -86,7 +87,7 @@ class VoiceActivity : SubScreen() {
         if ((key == "voice_input" || key == "voice_button") && value == true) ensureMicrophone()
     }
 
-    /** Tri volby v liste s kourem; pod ni je vysvetleni vsech vcetne toho, kam jde zvuk (at je videt pred volbou). */
+    /** Tri volby v liste s kourem; pod ni je popis prave vybrane vcetne toho, kam jde zvuk. */
     private fun addEngineChoice(box: LinearLayout) {
         engineBar = StateBar(this, ENGINE_LABELS.map { getString(it) }) { i ->
             val j = RustBridge.settings.edit()
@@ -100,15 +101,15 @@ class VoiceActivity : SubScreen() {
         lp.topMargin = dp(8f)
         lp.bottomMargin = dp(10f)
         box.addView(engineBar, lp)
-        for (i in ENGINES.indices) {
-            box.addView(label(getString(ENGINE_LABELS[i]), 14f), rowParams())
-            hintText(box, getString(ENGINE_HINTS[i]))
-        }
+        engineHint = hintText(box, "")
+        engineHint.textSize = 14f
     }
 
     private fun paintEngine() {
         val engine = RustBridge.settings.voiceEngine
-        engineBar.select(ENGINES.indexOf(engine))
+        val i = ENGINES.indexOf(engine).coerceAtLeast(0)
+        engineBar.select(i)
+        engineHint.setText(ENGINE_HINTS[i])
         modelSection.visibility = if (engine == "offline") View.VISIBLE else View.GONE
     }
 

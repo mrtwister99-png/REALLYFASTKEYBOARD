@@ -20,7 +20,10 @@ private fun VoiceActivity.buildSetup(s: ScreenDemoView, colors: MacroTutorialCol
     box.addView(label(getString(R.string.voice_open), 20f).also { it.typeface = android.graphics.Typeface.DEFAULT_BOLD }, rowParams())
     val engines = section(box, getString(R.string.sec_voice_engine))
     val pills = ArrayList<TextView>()
+    val hints = intArrayOf(R.string.voice_engine_off_hint, R.string.voice_engine_offline_hint, R.string.voice_engine_system_hint)
+    val hint = label("", 12f, dim)
     fun paintEngine(chosen: Int) {
+        hint.setText(hints[chosen])
         val onAccent = if (Theme.luminance(accent) > 0.55f) 0xFF111113.toInt() else 0xFFFFFFFF.toInt()
         for ((i, p) in pills.withIndex()) {
             p.background = if (i == chosen) selectedPill(accent, dp(12f).toFloat()) else rounded(field, dp(12f).toFloat())
@@ -28,14 +31,13 @@ private fun VoiceActivity.buildSetup(s: ScreenDemoView, colors: MacroTutorialCol
         }
     }
     val names = intArrayOf(R.string.voice_engine_off, R.string.voice_engine_offline, R.string.voice_engine_system)
-    val hints = intArrayOf(R.string.voice_engine_off_hint, R.string.voice_engine_offline_hint, R.string.voice_engine_system_hint)
     for (i in names.indices) {
         val p = label(getString(names[i]), 15f)
         p.setPadding(dp(14f), dp(11f), dp(14f), dp(11f))
         pills.add(p)
         engines.addView(p, rowParams().also { it.topMargin = dp(8f) })
-        engines.addView(label(getString(hints[i]), 12f, dim), rowParams())
     }
+    engines.addView(hint, rowParams().also { it.topMargin = dp(8f) })
     paintEngine(0)
     val model = LinearLayout(this)
     model.orientation = LinearLayout.VERTICAL
