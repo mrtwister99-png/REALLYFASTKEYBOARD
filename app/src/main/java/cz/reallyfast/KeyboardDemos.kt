@@ -376,7 +376,7 @@ private const val AFTER_PAUSE_MS = 500L
 private fun KeyboardView.demoBusy(): Boolean =
     glowCount > 0 || flyCount > 0 || burstAt != 0L || (drawTrailEnabled && trailCount > 0) ||
         keys.any {
-            it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
+            it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.rubberAt != 0L || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
                 it.orbitAt != 0L || it.plasmaAt != 0L || it.ringAt != 0L || it.passedFadeAt != 0L
         }
 

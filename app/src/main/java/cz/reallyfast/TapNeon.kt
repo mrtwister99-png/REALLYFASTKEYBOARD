@@ -10,7 +10,7 @@ internal fun KeyboardView.nextNeon(): Int {
     // Obvod: druha barva tvori prechod po obrysu (shader), barva efektu je jedna.
     if (!has2 || orbitEffect || neonShader != null) return mainNeon()
     // Glitch losuje barvu pri kazdem zablesku, ostatni efekty se po klepnuti stridaji.
-    val second = if (glitchEffect) random.nextBoolean() else { neonToggle = !neonToggle; neonToggle }
+    val second = if (glitchEffect || randMask and C2_TAP_KEY != 0) random.nextBoolean() else { neonToggle = !neonToggle; neonToggle }
     if (!second) return mainNeon()
     return if (neon2Rainbow) rainbow(random.nextFloat()) else neon2
 }
@@ -22,7 +22,7 @@ internal fun KeyboardView.mainNeon(): Int = if (rbMask and RB_NEON != 0L) rainbo
 internal fun KeyboardView.nextPlain(): Int {
     val main = if (rbMask and RB_PLAIN != 0L) rainbow(random.nextFloat()) else plainTap
     if ((neon2 == 0 && !neon2Rainbow) || neonShader != null) return main
-    neonToggle = !neonToggle
+    neonToggle = if (randMask and C2_TAP_KEY != 0) random.nextBoolean() else !neonToggle
     if (!neonToggle) return main
     return if (neon2Rainbow) rainbow(random.nextFloat()) else neon2
 }

@@ -64,7 +64,7 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
             val b = if (pop > 0f) Theme.blend(c, flyFlash, pop) else c
             flyFill.color = (b and 0x00FFFFFF) or (alpha shl 24)
         } else if (glowCol2 != 0 && doneKeyNext) {
-            val c = if (j % 2 == 0) glowColor else glowCol2
+            val c = if (isSecond(C2_DONE_KEY, j, doneSeed)) glowCol2 else glowColor
             val b = if (pop > 0f) Theme.blend(c, flyFlash, pop) else c
             flyFill.color = (b and 0x00FFFFFF) or (alpha shl 24)
         }
@@ -158,6 +158,7 @@ private fun KeyboardView.placeFly() {
  */
 fun KeyboardView.glowWord(word: String) {
     if (!glowEnabled || word.isEmpty()) return
+    doneSeed = random.nextInt(1, 1 shl 20)
     if (glowFlipStyle) {
         val now = SystemClock.uptimeMillis()
         var n = 0
@@ -169,7 +170,7 @@ fun KeyboardView.glowWord(word: String) {
             val k = keys.getOrNull(wordKeyIndex(code, position)) ?: continue
             k.flipMix = if (total > 1) n / (total - 1f) else 0f
             k.flipIdx = n
-            k.flipAt = now + n * 110L
+            k.flipAt = now + n * (if (glowTurnStyle) LetterTurn.STEP_MS else 110L)
             k.flipTarget = (if (random.nextBoolean()) 1f else -1f) * (90f + random.nextFloat() * 90f)
             n++
         }

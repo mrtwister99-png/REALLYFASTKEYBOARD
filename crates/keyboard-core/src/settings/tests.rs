@@ -52,7 +52,7 @@ fn second_color_mode_of_each_part() {
         // prazdne = plati spolecna volba stavu, takze se starsi vzhledy nezmeni
         assert_eq!(d[k], "", "{k}");
         assert!(STYLE_KEYS.contains(&k.as_str()), "{k}");
-        for (given, kept) in [("next", "next"), ("grad", "grad"), ("x", ""), ("", "")] {
+        for (given, kept) in [("next", "next"), ("rand", "rand"), ("grad", "grad"), ("x", ""), ("", "")] {
             let s = Settings::from_json(&format!(r#"{{"{k}":"{given}"}}"#)).unwrap();
             assert_eq!(serde_json::to_value(&s).unwrap()[k], kept, "{k}={given}");
             assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
@@ -78,6 +78,7 @@ fn second_color_modes_default_to_gradient_and_reject_other_values() {
     let s = Settings::from_json(r#"{"color2_rest":"next","color2_tap":"x","color2_swipe":"grad","color2_done":""}"#).unwrap();
     assert_eq!((s.color2_rest.as_str(), s.color2_tap.as_str(), s.color2_swipe.as_str(), s.color2_done.as_str()), ("next", "grad", "grad", "grad"));
     assert_eq!(Settings::from_json(&s.to_json()).unwrap().color2_swipe, "grad");
+    assert_eq!(Settings::from_json(r#"{"color2_rest":"rand"}"#).unwrap().color2_rest, "rand");
     for k in ["color2_rest", "color2_tap", "color2_swipe", "color2_done"] {
         assert!(STYLE_KEYS.contains(&k));
     }
@@ -945,7 +946,7 @@ fn outline_and_effect_color2_are_style_keys() {
 
 #[test]
 fn orbit_and_pop_tap_effects_are_valid() {
-    for e in ["orbit", "pop", "cut", "plasma"] {
+    for e in ["orbit", "pop", "cut", "plasma", "rubber"] {
         let s = Settings::from_json(&format!(r#"{{"tap_effect":"{e}"}}"#)).unwrap();
         assert_eq!(s.tap_effect, e);
         let back = Settings::from_json(&s.to_json()).unwrap();
@@ -965,6 +966,10 @@ fn trail_style_is_validated_and_part_of_styles() {
     let s = Settings::from_json(r#"{"trail_style":"fire"}"#).unwrap();
     assert_eq!(s.trail_style, "fire");
     assert_eq!(Settings::from_json(&s.to_json()).unwrap().trail_style, "fire");
+    for ok in ["neon", "ribbon", "bolt"] {
+        let s = Settings::from_json(&format!(r#"{{"trail_style":"{ok}"}}"#)).unwrap();
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap().trail_style, ok);
+    }
     // Zruseny styl a neznama hodnota se vrati na caru.
     for bad in ["memorocht", "zigzag"] {
         let s = Settings::from_json(&format!(r#"{{"trail_style":"{bad}"}}"#)).unwrap();
@@ -980,7 +985,7 @@ fn removed_glow_styles_and_face_effect() {
         let s = Settings::from_json(&format!(r#"{{"glow_style":"{old}"}}"#)).unwrap();
         assert_eq!(s.glow_style, "neon");
     }
-    for ok in ["neon", "paint", "ghost", "flip"] {
+    for ok in ["neon", "paint", "ghost", "flip", "turn"] {
         let s = Settings::from_json(&format!(r#"{{"glow_style":"{ok}"}}"#)).unwrap();
         assert_eq!(s.glow_style, ok);
     }

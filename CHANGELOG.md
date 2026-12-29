@@ -2,6 +2,13 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.274 – 2026-12-29
+
+- *Waiting*: u *Střídání* se vybírá i pořadí barev, *Po sobě* nebo *Náhodně*, pro každý stav a každou část (znak, klávesa, obrys) zvlášť. V klidu se náhodné barvy rozdají znovu při každém otevření klávesnice.
+- Nový efekt po klepnutí *Guma*: klávesa se pod prstem zmáčkne a po puštění se vypruží zpět.
+- Tři nové ocasy: *Neonový*, *Stuha* a *Blesk* (Android 10 a novější, na starším se kreslí *Čára*).
+- Nová animace úspěšného slova *3D obrat*: písmena se jedno po druhém otočí v prostoru.
+
 ## 1.273 – 2026-12-29
 
 - *Vzhled a rozložení*: při otevření přijede zleva šipka zpět, zprava postupně náhodný styl, sdílení, obnova a uložení, pak se rozsvítí profily, shora přijedou záložky a nakonec karty ze stran. Při návratu zpět všechno odletí v opačném pořadí a až potom se obrazovka zavře.

@@ -349,8 +349,8 @@ internal fun KeyboardView.drawHalos(canvas: Canvas, now: Long, radius: Float) {
         val gpad = 10f * density
         for (gi in keys.indices) {
             val gk = keys[gi]
-            // Bez efektu se klavesa jen prebarvi, zadna zare kolem.
-            if (!neonEnabled || gk.neonAt == 0L || (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE)) continue
+            // Bez efektu se klavesa jen prebarvi, zadna zare kolem; u Gumy by zare prozrazovala puvodni tvar.
+            if (!neonEnabled || rubberEffect || gk.neonAt == 0L || (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE)) continue
             val ga = neonAmount(gk, now)
             if (ga <= 0f) continue
             val gcx = gk.vx + gk.vw / 2f

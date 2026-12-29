@@ -65,6 +65,7 @@ internal fun KeyboardView.drawTrail(canvas: Canvas, now: Long): Boolean {
         return false
     }
     when {
+        meshTrail != MESH_OFF -> trailMesh?.draw(this, canvas, now)
         fireTrail -> return drawFire(canvas, now)
         pixelTrail -> drawPixelTrail(canvas)
         dashedTrail -> drawDashedTrail(canvas)

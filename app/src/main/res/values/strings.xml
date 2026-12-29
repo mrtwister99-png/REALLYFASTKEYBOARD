@@ -455,7 +455,7 @@
     <string name="tip_tap_text">Barva znaku po klepnutí. Po chvíli vybledne.</string>
     <string name="tip_outline_tap">Barva obrysu klávesy po klepnutí.</string>
     <string name="tip_swipe_trail">Čára, která jede za prstem při psaní tahem.</string>
-    <string name="tip_trail_style">Vzhled ocasu: čára, čárkovaná, vlnitá, pixely nebo oheň.</string>
+    <string name="tip_trail_style">Vzhled ocasu: čára, čárkovaná, vlnitá, pixely, oheň, neonový, stuha nebo blesk.</string>
     <string name="tip_trail_color">Barva ocasu za prstem.</string>
     <string name="tip_trail_width">Tloušťka ocasu.</string>
     <string name="tip_swipe_glow">Po tahu se písmena napsaného slova rozsvítí.</string>
@@ -1147,7 +1147,7 @@
     <string name="key_macro_remove">Odebrat makro „%1$s“ z klávesy? Samotné makro zůstane.</string>
     <string name="key_macro_remove_do">Odebrat</string>
     <string name="char_cell">Znak %1$d</string>
-    <string name="waiting_color2_hint">Platí pro části, které mají v Barvách nastavenou druhou barvu. Přechod ji rozlije uvnitř klávesy, Střídání dává barvy klávesám na střídačku.</string>
+    <string name="waiting_color2_hint">Platí pro části, které mají v Barvách nastavenou druhou barvu. Přechod ji rozlije uvnitř klávesy, Střídání dává barvy klávesám po sobě, nebo náhodně.</string>
     <string name="gesture_name_flick">II. Caps Lock a schování</string>
     <string name="gesture_help_flick_intro">Rychlý svislý švih přes klávesnici jsou dvě zkratky: nahoru zapne Caps Lock, dolů klávesnici schová.</string>
     <string name="gesture_help_flick_up">Švihni prstem zdola nahoru.</string>
@@ -1156,4 +1156,14 @@
     <string name="gesture_help_flick_down">A teď švihni shora dolů.</string>
     <string name="gesture_help_flick_hidden">Klávesnice je schovaná. Klepni do textu a vrátí se.</string>
     <string name="gesture_help_flick_word">ahoj</string>
+    <string name="color2_order">Pořadí barev</string>
+    <string name="color2_order_next">Po sobě</string>
+    <string name="color2_order_rand">Náhodně</string>
+    <string name="tap_effect_rubber">Guma</string>
+    <string name="fx_tap_rubber">Klávesa se pod prstem zmáčkne jako guma a po puštění se vypruží zpět.</string>
+    <string name="trail_style_neon">Neonový</string>
+    <string name="trail_style_ribbon">Stuha</string>
+    <string name="trail_style_bolt">Blesk</string>
+    <string name="glow_style_turn">3D obrat</string>
+    <string name="fx_word_turn">Písmena na klávesách slova se jedno po druhém otočí v prostoru kolem své osy.</string>
 </resources>

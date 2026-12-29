@@ -17,10 +17,12 @@ pub const KEY_PLACES: [&str; 2] = ["left", "right"];
 /// Jednorucni rezim: vypnuty, nebo strana, ke ktere je zmensena klavesnice prilepena.
 pub const ONE_HAND: [&str; 3] = ["off", "left", "right"];
 pub const THEMES: [&str; 4] = ["dark", "light", "oled_black", "custom"];
-pub const GLOW_STYLES: [&str; 5] = ["neon", "paint", "ghost", "flip", "pixel"];
-pub const TAP_EFFECTS: [&str; 8] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma"];
+pub const GLOW_STYLES: [&str; 6] = ["neon", "paint", "ghost", "flip", "pixel", "turn"];
+pub const TAP_EFFECTS: [&str; 9] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma", "rubber"];
 /// Vzhled stopy za prstem pri tahu: cara, nebo horici cara (ohen a dohorivajici stopy).
-pub const TRAIL_STYLES: [&str; 5] = ["line", "dashed", "fire", "pixel", "wavy"];
+pub const TRAIL_STYLES: [&str; 8] = ["line", "dashed", "fire", "pixel", "wavy", "neon", "ribbon", "bolt"];
+/// Druha barva: prechod uvnitr klavesy, stridani po sobe, stridani nahodne.
+pub const COLOR2_MODES: [&str; 3] = ["grad", "next", "rand"];
 /// Cim se diktuje: vypnuto, model v telefonu, sluzba rozpoznavani v telefonu.
 pub const VOICE_ENGINES: [&str; 3] = ["off", "offline", "system"];
 /// Zacatek prechodu druhych barev: odkud (shora, zdola, zleva, zprava) se prechod rozbiha.
@@ -409,12 +411,12 @@ pub struct Settings {
     pub tap_hint_color: String,
     pub trace_hint_color: String,
     pub passed_hint_color: String,
-    /// Druha barva po stavech (v klidu, po klepnuti, pri tahu, po uspesnem tahu): "grad" prechod uvnitr klavesy, "next" strida klavesy.
+    /// Druha barva po stavech (v klidu, po klepnuti, pri tahu, po uspesnem tahu): "grad" prechod uvnitr klavesy, "next" strida klavesy po sobe, "rand" nahodne.
     pub color2_rest: String,
     pub color2_tap: String,
     pub color2_swipe: String,
     pub color2_done: String,
-    /// Totez pro kazdou cast zvlast (klavesa, znak, obrys): "grad" / "next"; prazdne = podle spolecneho `color2_*` stavu.
+    /// Totez pro kazdou cast zvlast (klavesa, znak, obrys): "grad" / "next" / "rand"; prazdne = podle spolecneho `color2_*` stavu.
     pub color2_rest_key: String,
     pub color2_rest_text: String,
     pub color2_rest_outline: String,

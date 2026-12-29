@@ -261,6 +261,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             setInputView(onCreateInputView())
         }
         calmShoal()
+        if (!restarting) keyboard?.mixColors()
         val type = info?.inputType ?: 0
         val cls = type and InputType.TYPE_MASK_CLASS
         val variation = type and InputType.TYPE_MASK_VARIATION

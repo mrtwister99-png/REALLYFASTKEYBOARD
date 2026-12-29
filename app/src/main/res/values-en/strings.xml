@@ -455,7 +455,7 @@
     <string name="tip_tap_text">Character color after a tap. It fades after a moment.</string>
     <string name="tip_outline_tap">Key outline color after a tap.</string>
     <string name="tip_swipe_trail">The line that follows your finger when swiping.</string>
-    <string name="tip_trail_style">Tail look: line, dashed, wavy, pixels or fire.</string>
+    <string name="tip_trail_style">Tail look: line, dashed, wavy, pixels, fire, neon, ribbon or lightning.</string>
     <string name="tip_trail_color">Color of the tail behind your finger.</string>
     <string name="tip_trail_width">Thickness of the tail.</string>
     <string name="tip_swipe_glow">After a swipe the letters of the word light up.</string>
@@ -1147,7 +1147,7 @@
     <string name="key_macro_remove">Remove the macro “%1$s” from the key? The macro itself stays.</string>
     <string name="key_macro_remove_do">Remove</string>
     <string name="char_cell">Character %1$d</string>
-    <string name="waiting_color2_hint">Works for the parts that have a second color set in Colors. Gradient blends it inside the key, Alternate gives the two colors to keys in turn.</string>
+    <string name="waiting_color2_hint">Works for the parts that have a second color set in Colors. Gradient blends it inside the key, Alternate gives the two colors to keys in turn or at random.</string>
     <string name="gesture_name_flick">II. Caps Lock and hiding</string>
     <string name="gesture_help_flick_intro">A quick vertical flick across the keyboard gives you two shortcuts: up turns on Caps Lock, down hides the keyboard.</string>
     <string name="gesture_help_flick_up">Flick your finger from bottom to top.</string>
@@ -1156,4 +1156,14 @@
     <string name="gesture_help_flick_down">Now flick from top to bottom.</string>
     <string name="gesture_help_flick_hidden">The keyboard is hidden. Tap the text and it comes back.</string>
     <string name="gesture_help_flick_word">hello</string>
+    <string name="color2_order">Color order</string>
+    <string name="color2_order_next">In turn</string>
+    <string name="color2_order_rand">Random</string>
+    <string name="tap_effect_rubber">Rubber</string>
+    <string name="fx_tap_rubber">The key squashes under your finger like rubber and springs back when you let go.</string>
+    <string name="trail_style_neon">Neon</string>
+    <string name="trail_style_ribbon">Ribbon</string>
+    <string name="trail_style_bolt">Lightning</string>
+    <string name="glow_style_turn">3D turn</string>
+    <string name="fx_word_turn">The letters on the keys of the word turn around their own axis in space, one after another.</string>
 </resources>

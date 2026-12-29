@@ -405,7 +405,7 @@ impl Settings {
         for (value, def) in [(&mut self.color2_rest, &d.color2_rest), (&mut self.color2_tap, &d.color2_tap),
             (&mut self.color2_swipe, &d.color2_swipe), (&mut self.color2_done, &d.color2_done)]
         {
-            if value != "grad" && value != "next" {
+            if !COLOR2_MODES.contains(&value.as_str()) {
                 value.clone_from(def);
             }
         }
@@ -415,7 +415,7 @@ impl Settings {
             &mut self.color2_swipe_key, &mut self.color2_swipe_text, &mut self.color2_swipe_outline,
             &mut self.color2_done_key, &mut self.color2_done_text, &mut self.color2_done_outline,
         ] {
-            if value != "grad" && value != "next" {
+            if !COLOR2_MODES.contains(&value.as_str()) {
                 value.clear();
             }
         }

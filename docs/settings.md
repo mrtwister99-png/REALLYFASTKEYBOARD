@@ -116,12 +116,12 @@ Ve struktuře `Settings` je **169 klíčů**; v tabulkách níže jsou ta, kter�
 | `animations` | `true` | zap / vyp | Plynulé animace (stisk, přechody panelů, návrhy). | bez ovládání (jen v profilech a sdíleném designu) |
 | `special_outline` | `false` | zap / vyp | Obrys speciálních kláves (Shift, ?123, ⌫, Enter, tlačítko maker) v barvě akcentu; vypnuto = tyto klávesy nemají žádný obrys (ani obecný z `outline_color`). | Vzhled → Tvar |
 | `swipe_trail` | `true` | zap / vyp | Ocas: čára, která jede za prstem při tahu. | Vzhled → Efekty → Swipe → Ocas |
-| `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel`, `wavy` | Vzhled ocasu: čára, čárkovaná, hořící, pixely nebo vlnitá. Konec ocasu dojíždí za prstem se zpožděním. | Vzhled → Efekty → Swipe → Ocas |
+| `trail_style` | `line` | `line`, `dashed`, `fire`, `pixel`, `wavy`, `neon`, `ribbon`, `bolt` | Vzhled ocasu: čára, čárkovaná, hořící, pixely, vlnitá, neonový, stuha nebo blesk (poslední tři od Androidu 10, jinak čára). Konec ocasu dojíždí za prstem se zpožděním. | Vzhled → Efekty → Swipe → Ocas |
 | `swipe_glow` | `true` | zap / vyp | Animace po úspěšném tahu (zapíná se výběrem animace, „Bez animace“ ji vypne). | Vzhled → Efekty → Swipe → Úspěšné slovo |
 | `key_glow` | `true` | zap / vyp | Efekt po klepnutí (zapíná se výběrem efektu). | Vzhled → Efekty → Po klepnutí |
-| `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `orbit` (nenápadná čárka dojede ze středu klávesy na hranu na libovolné straně, odtud zářící čára obejde klávesu dokola, vrátí se kolem ní a čárka zajede zpět do středu) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (dva pulzy po sobě), Barvy (vlna barvy) i Plazma jsou od Androidu 13 shadery (AGSL); na Androidu 8 až 12 je kreslí jednodušší náhrada z obyčejných tvarů. | Vzhled → Efekty → Po klepnutí |
+| `tap_effect` | `neon` | `neon`, `glitch`, `paint`, `ghost`, `orbit`, `pop`, `cut`, `plasma`, `rubber` | Který efekt se spustí po klepnutí (když je zapnutý `key_glow`). `rubber` (Guma) klávesu pod prstem zmáčkne a po puštění ji nechá vypružit zpět. `orbit` (nenápadná čárka dojede ze středu klávesy na hranu na libovolné straně, odtud zářící čára obejde klávesu dokola, vrátí se kolem ní a čárka zajede zpět do středu) a `pop` (písmeno se rozprskne na jiskry s náhodnými směry, rychlostmi, časy a zakřivením drah a znovu se zrodí); `plasma` je shader. Neon (záře kolem klávesy), Výbuch (jiskry a kusy), Obvod (zářící obrys), Duch (dva pulzy po sobě), Barvy (vlna barvy) i Plazma jsou od Androidu 13 shadery (AGSL); na Androidu 8 až 12 je kreslí jednodušší náhrada z obyčejných tvarů. | Vzhled → Efekty → Po klepnutí |
 | `neon_color` | `#0080FF` | `#RRGGBB` | Barva efektu po klepnutí (Neon, Glitch, Duch). | Vzhled → Barvy → Po klepnutí |
-| `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip`, `pixel` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°). Starší hodnoty se převedou na `neon`. | Vzhled → Efekty → Swipe → Úspěšné slovo |
+| `glow_style` | `neon` | `neon`, `paint`, `ghost`, `flip`, `pixel`, `turn` | Animace po úspěšném tahu (když je zapnutý `swipe_glow`): Neon, Výplň (`paint`), Text (`ghost` = písmena složí slovo nad klávesnicí), Otočení písmen (`flip` = písmena slova se za sebou otočí o 90–180°), 3D obrat (`turn` = písmena se za sebou otočí o celou otáčku kolem svislé osy). Starší hodnoty se převedou na `neon`. | Vzhled → Efekty → Swipe → Úspěšné slovo |
 | `glow_color` | `#0080FF` | `#RRGGBB` nebo `rainbow` | Barva písmen po úspěšném tahu. Smí být `rainbow`. | Vzhled → Barvy → Úspěšné slovo |
 
 ## Další barvy a obrys
@@ -202,11 +202,11 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 
 | Klíč | Výchozí | Rozsah | Popis | Kde v aplikaci |
 |---|---|---|---|---|
-| `color2_rest` | `grad` | `grad` / `next` | Druhá barva v klidu: přechod uvnitř klávesy, nebo střídání po klávesách. | Vzhled → Waiting |
-| `color2_tap` | `grad` | `grad` / `next` | Druhá barva znaku a obrysu po klepnutí. | Vzhled → Waiting |
-| `color2_swipe` | `grad` | `grad` / `next` | Druhé barvy projetých kláves při tahu. | Vzhled → Waiting |
-| `color2_done` | `grad` | `grad` / `next` | Druhé barvy po úspěšném tahu. | Vzhled → Waiting |
-| `color2_rest_*`, `color2_tap_*`, `color2_swipe_*`, `color2_done_*` (`key`, `text`, `outline`) | *(prázdné)* | `grad` / `next` nebo prázdné | Druhá barva klávesy, znaku a obrysu v daném stavu zvlášť: přechod, nebo střídání. Prázdné = platí společná volba stavu `color2_*` (tu mají starší styly). | Vzhled → Waiting |
+| `color2_rest` | `grad` | `grad` / `next` / `rand` | Druhá barva v klidu: přechod uvnitř klávesy, střídání po klávesách po sobě (`next`), nebo náhodně (`rand`, nově při každém otevření klávesnice). | Vzhled → Waiting |
+| `color2_tap` | `grad` | `grad` / `next` / `rand` | Druhá barva znaku a obrysu po klepnutí. | Vzhled → Waiting |
+| `color2_swipe` | `grad` | `grad` / `next` / `rand` | Druhé barvy projetých kláves při tahu. | Vzhled → Waiting |
+| `color2_done` | `grad` | `grad` / `next` / `rand` | Druhé barvy po úspěšném tahu. | Vzhled → Waiting |
+| `color2_rest_*`, `color2_tap_*`, `color2_swipe_*`, `color2_done_*` (`key`, `text`, `outline`) | *(prázdné)* | `grad` / `next` / `rand` nebo prázdné | Druhá barva klávesy, znaku a obrysu v daném stavu zvlášť: přechod, střídání po sobě, nebo náhodně. Prázdné = platí společná volba stavu `color2_*` (tu mají starší styly). | Vzhled → Waiting |
 | `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Vzhled → Waiting → Obrys znaků a čísel |
 | `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). Vybráním barvy se obrys zapne. | Vzhled → Waiting → Obrys znaků a čísel |
 | `digit_char_outline` | `false` | zap / vyp | Číslice mají obrys i bez obrysu znaků. | Vzhled → Waiting → Obrys znaků a čísel |

@@ -58,12 +58,12 @@ internal fun SettingsScreen.randomStyle() {
     m["custom_key"] = if (filled) keyc else ""
     m["custom_text"] = readable()
     m["key_glow"] = true
-    m["tap_effect"] = pick("neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma")
+    m["tap_effect"] = pick("neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma", "rubber")
     m["neon_color"] = rb(hex())
     for (i in 1..6) m["paint_color$i"] = hex()
-    m["glow_style"] = pick("neon", "paint", "ghost", "flip", "pixel")
+    m["glow_style"] = pick("neon", "paint", "ghost", "flip", "pixel", "turn")
     m["glow_color"] = rb(hex())
-    m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy")
+    m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy", "neon", "ribbon", "bolt")
     m["trail_color"] = rb(hex())
     m["swipe_trail"] = true
     val fonts = listOf("system") + KeyFonts.list(assets)

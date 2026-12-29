@@ -169,8 +169,11 @@ class Settings(val json: JSONObject) {
      * Stridaji se u casti `part` ("key", "text", "outline") ve stavu `state` ("rest", "tap", "swipe", "done") obe barvy po
      * klavesach? Jinak je druha barva prechod uvnitr klavesy. Cast bez vlastni volby se ridi spolecnou volbou stavu.
      */
-    fun color2Next(state: String, part: String): Boolean =
-        json.optString("color2_${state}_$part").ifEmpty { json.optString("color2_$state") } == "next"
+    fun color2Next(state: String, part: String): Boolean = color2Mode(state, part).let { it == "next" || it == "rand" }
+
+    /** Zpusob druhe barvy casti: "grad" prechod, "next" stridani po sobe, "rand" stridani nahodne. */
+    fun color2Mode(state: String, part: String): String =
+        json.optString("color2_${state}_$part").ifEmpty { json.optString("color2_$state") }
     val trailLift: Boolean get() = json.optBoolean("trail_lift", false)
     val trailExtra: String get() = json.optString("trail_extra", "none")
     val charOutline: Boolean get() = json.optBoolean("char_outline", false)

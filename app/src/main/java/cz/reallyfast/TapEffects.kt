@@ -41,6 +41,11 @@ internal fun KeyboardView.startTapEffect(k: Key, at: Long, demo: Boolean = false
         else -> {
             k.neonCol = nextNeon()
             k.neonAt = if (demo) at else -1L
+            // Guma: klavesa se pod prstem zmackne a po pusteni se rozkmita zpatky; barvi se jako Neon.
+            if (rubberEffect && animate) {
+                k.rubberAt = at
+                k.rubberUp = if (demo) at + RUBBER_DEMO_MS else 0L
+            }
         }
     }
 }

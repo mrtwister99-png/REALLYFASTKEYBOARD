@@ -164,7 +164,9 @@ internal fun KeyboardView.applyAppearance() {
     if (burstFx == null) burstFx = try { BurstFx() } catch (_: Throwable) { null }
     if (fillFx == null) fillFx = try { FillFx() } catch (_: Throwable) { null }
     popEffect = s.tapEffect == "pop"
-    glowFlipStyle = s.glowStyle == "flip"
+    glowTurnStyle = s.glowStyle == "turn"
+    glowFlipStyle = s.glowStyle == "flip" || glowTurnStyle
+    rubberEffect = s.tapEffect == "rubber"
     bgDir = gradDirCode(s.bgGradDir)
     keyDir = gradDirCode(s.keyGradDir)
     digitKeyDir = gradDirCode(s.digitKeyGradDir)
@@ -186,6 +188,9 @@ internal fun KeyboardView.applyAppearance() {
     doneKeyNext = s.color2Next("done", "key")
     doneTextNext = s.color2Next("done", "text")
     doneOutNext = s.color2Next("done", "outline")
+    var mask = 0
+    for ((i, state) in COLOR2_STATES.withIndex()) for ((j, part) in COLOR2_PARTS.withIndex()) if (s.color2Mode(state, part) == "rand") mask = mask or (1 shl (i * 3 + j))
+    randMask = mask
     applyTrailMotion(s.trailExtra, s.trailLift)
     charOutlineCol = Theme.parse(s.charOutlineColor, 0)
     tapCharOutlineCol = Theme.parse(s.tapCharOutlineColor, 0)
@@ -205,6 +210,14 @@ internal fun KeyboardView.applyAppearance() {
     dashedTrail = s.trailStyle == "dashed"
     pixelTrail = s.trailStyle == "pixel"
     trailWidthDp = s.trailWidthDp
+    // Neonovy, Stuha a Blesk kresli sit s barvou v kazdem bode; ta jde na graficke karte az od Androidu 10, jinak Cara.
+    meshTrail = if (android.os.Build.VERSION.SDK_INT < 29) MESH_OFF else when (s.trailStyle) {
+        "neon" -> MESH_NEON
+        "ribbon" -> MESH_RIBBON
+        "bolt" -> MESH_BOLT
+        else -> MESH_OFF
+    }
+    if (meshTrail != MESH_OFF && trailMesh == null) trailMesh = TrailMesh()
     wavyTrail = s.trailStyle == "wavy"
     trailLength = s.trailLengthPercent / 100f
     traceOn = s.trailExtra != "off"
