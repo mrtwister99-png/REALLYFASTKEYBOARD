@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.276 – 2026-12-29
+
+- Z aplikace zmizela písma Abrakadaboom, Eazy Chat, Matcha Block, Showclick a This Cafe (licence nezmiňuje přibalení do aplikace). Profil, který některé používal, přejde na systémové písmo; vlastní soubor jde vložit v *Tvar → Písmo*.
+
 ## 1.275 – 2026-12-29
 
 - Nový zvuk kláves *Vesmír*: jedenáct krátkých kosmických tónů, mezerník, Enter a ⌫ znějí hlouběji.

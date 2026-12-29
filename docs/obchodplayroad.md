@@ -1,10 +1,10 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **29. 12. 2026**, verze **1.275**. Řádky s „ověřeno 16. 12.“ se od té doby znovu neověřovaly. Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **29. 12. 2026**, verze **1.276**. Řádky s „ověřeno 16. 12.“ se od té doby znovu neověřovaly. Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
-Technická příprava, texty a grafika jsou hotové. Účet je založený. Zbývá: **písma od Khurasana, snímky obrazovky, zkouška na telefonech a vyplnění prohlášení**. Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
+Technická příprava, texty a grafika jsou hotové. Účet je založený. Zbývá: **snímky obrazovky, zkouška na telefonech a vyplnění prohlášení**. Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
 
 ## 1. Co už je hotové (ověřeno)
 
@@ -36,7 +36,7 @@ Podrobnosti v [licence.md](licence.md).
 - [x] `drawable-nodpi/guest.png` – vyměněný za obrázek dodaný autorem.
 - [x] Ikony `ic_*.png` – vytvořil autor s pomocí AI a upravil je; u použitého AI nástroje ověřit, že výstupy smí být použité komerčně.
 - [x] Písma **Vectroid** a **You're Gone** – licence ověřené na stránkách písem.
-- [ ] Písma od autora **Khurasan** (Abrakadaboom, Eazy Chat, Matcha Block, Showclick, This Cafe) – zdarma i komerčně, ale o přibalení do aplikace se prohlášení nezmiňuje. Čeká se na odpověď autora; bez ní písma do vydání odstranit.
+- [x] Písma od autora **Khurasan** – z aplikace odebraná ve verzi 1.276 (chyběl výslovný souhlas s přibalením).
 - [x] Obličeje u maker – vytvořené s pomocí AI.
 - [x] Všechny obličeje u maker vytvořil autor s pomocí AI, aby nepřebíral cizí kresby.
 - [x] `face_youdontsay` – autor potvrdil, že obrázek vytvořila AI.

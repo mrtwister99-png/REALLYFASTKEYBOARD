@@ -1,6 +1,6 @@
 # Cizí obsah v aplikaci a jeho licence
 
-Stav k verzi 1.275. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
+Stav k verzi 1.276. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
 
 Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-later (viz [LICENSE](../LICENSE)), protože obsahuje slovník odvozený z Hunspell.
 
@@ -13,14 +13,11 @@ Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-lat
 | Gameplay | GeronimoFonts | CC BY-SA 3.0 (uvedeno v souboru písma) | autora je nutné uvést |
 | Vectroid | Ray Larabie | public domain; stránka písma uvádí volné osobní i komerční použití (ověřil autor aplikace 13. 12. 2026) | |
 | You're Gone | Raymond Larabie | CC0 1.0 (poznámka autora na DaFont, ověřil autor aplikace 13. 12. 2026) | |
-| Matcha Block | Khurasan | „100% FREE for Personal & Commercial Use“ (DaFont, ověřil autor aplikace 13. 12. 2026) | o přibalení do aplikace se prohlášení výslovně nezmiňuje |
 | Black Ops One | The Black-Ops Project Authors | SIL Open Font License 1.1 (`BlackOpsOne-OFL.txt`) | přibalení do aplikace je povolené |
-| Eazy Chat | Khurasan | „This font is free 100% for personal use and commercial use“ (FontSpace, licence Freeware, ověřil autor aplikace 20. 12. 2026) | o přibalení do aplikace se prohlášení výslovně nezmiňuje |
 | Bungee | The Bungee Project Authors (David Jonathan Ross) | SIL Open Font License 1.1 (`Bungee-OFL.txt`) | přibalení do aplikace je povolené |
-| Showclick, Abrakadaboom, This Cafe | Khurasan | „This product 100% free for personal use & commercial use“ (soubor od autora a FontSpace, ověřil autor aplikace 20. 12. 2026) | o přibalení do aplikace se prohlášení výslovně nezmiňuje |
 | Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (poznámka autora na stránce písma na DaFont, ověřil autor aplikace 13. 12. 2026) | |
 
-Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají).
+Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají). Ve verzi 1.276 z aplikace odešlo i pět písem od autora Khurasan (Abrakadaboom, Eazy Chat, Matcha Block, Showclick, This Cafe): jsou zdarma i komerčně, ale souhlas s přibalením do aplikace výslovný nebyl. Kdo je chce, vloží si je jako vlastní písmo.
 
 ## Slovníky, knihovny a modely
 
@@ -54,7 +51,6 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 
 | Soubory | Co zjistit |
 |---|---|
-| `Abrakadaboom.ttf`, `Eazy Chat.ttf`, `Matcha Block.ttf`, `Showclick.ttf`, `This Cafe.ttf` (Khurasan) | výslovný souhlas s **přibalením do aplikace**. E-mail autorovi je odeslaný, čeká se na odpověď. Bez ní do vydání soubory odstranit |
 | `Super Bopstar.ttf` | prohlášení autora je na DaFont jen jako poznámka: uložit snímek stránky s datem |
 | `vectroid.ttf`, `youregone.ttf`, `Gameplay.ttf` | uložit snímky stránek s licencí a datem; `youregone.ttf` používá profil 4, takže při odstranění je nutné změnit i `looks.rs` |
 

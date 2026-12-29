@@ -1,26 +1,26 @@
 # Finální TODO před Google Play
 
-Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.275). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.276). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
 
 Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to ještě bude doupravovat podle zkoušení v telefonu.
 
 ## Co zbývá podle toho, kdo to musí udělat
 
-**Jen ty:** odpověď od Khurasana a snímky licencí písem (6), ověření názvu (6), záloha klíče a hesel (10.2), testeři (10.3), prohlášení v Play Console (10.6), zkouška na telefonech (8), rozhodnutí o galerii (3) a pozadí (4).
+**Jen ty:** snímky licencí písem (6), ověření názvu (6), záloha klíče a hesel (10.2), testeři (10.3), prohlášení v Play Console (10.6), zkouška na telefonech (8), rozhodnutí o galerii (3) a pozadí (4).
 
-**Umí udělat Claude, stačí říct:** odebrání nebo výměna písem (6), přejmenování vlastního písma (1), obrázek na pozadí (4), rozdělení velkých souborů (5), okno *Co je nového* (10.5), měření výkonu s připojeným telefonem (8), `.aab` (10.4).
+**Umí udělat Claude, stačí říct:** přejmenování vlastního písma (1), obrázek na pozadí (4), rozdělení velkých souborů (5), okno *Co je nového* (10.5), měření výkonu s připojeným telefonem (8), `.aab` (10.4).
 
-**Bez čeho vydat nejde:** písma (6), testeři na 14 dní (10.3), klíč v záloze (10.2), snímky obrazovky (10.5), prohlášení (10.6). Přejmenování písma, pozadí a galerie počkají na aktualizaci.
+**Bez čeho vydat nejde:** testeři na 14 dní (10.3), klíč v záloze (10.2), snímky obrazovky (10.5), prohlášení (10.6). Přejmenování písma, pozadí a galerie počkají na aktualizaci.
 
 ## Co ještě chybí u písma
 
-1. **Licence (blokuje vydání):** pět písem od Khurasana nemá výslovný souhlas s přibalením do aplikace. Buď přijde odpověď, nebo se soubory odeberou. Kde všude, je v [licence.md](licence.md).
+1. **Licence:** ✅ pět písem od Khurasana bez výslovného souhlasu je z aplikace pryč (1.276).
 2. **Důkazy (před vydáním):** snímky stránek s licencí a datem u Super Bopstar, Vectroid, You're Gone a Gameplay.
 3. **Přejmenování vlastního písma (může počkat):** nahrání, kontrola, mazání i doplnění háčků hotové jsou.
 
 ## Doporučené pořadí
 
-1. **Hned:** licence písem (6), testeři (10.3), záloha klíče (10.2). Uzavřený test trvá nejméně 14 dní, proto začít co nejdřív.
+1. **Hned:** snímky licencí písem (6), testeři (10.3), záloha klíče (10.2). Uzavřený test trvá nejméně 14 dní, proto začít co nejdřív.
 2. Zkouška na telefonech a měření (8), hlavně Android 8–14.
 3. Snímky obrazovky, *Co je nového*, prohlášení (10), finální kontrola (9).
 4. Uzavřený test, potom produkce.
@@ -83,8 +83,7 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 
 ## 6. Licence a oficiality
 
-- [ ] **Khurasan** (Abrakadaboom, Eazy Chat, Showclick, This Cafe, Matcha Block): e-mail odeslán, čeká se na odpověď. Uložit si ji.
-- [ ] Bez odpovědi do vydání: písma z aplikace i z repozitáře odstranit (uživatel si je může nahrát sám, bod 1). Ve starší historii gitu zůstanou.
+- [x] **Khurasan** (Abrakadaboom, Eazy Chat, Showclick, This Cafe, Matcha Block): odebráno ve verzi 1.276. Ve starší historii gitu soubory zůstávají.
 - [ ] **Super Bopstar, Vectroid, You're Gone, Gameplay:** znovu projít podmínky, schovat si snímky stránek s datem.
 - [ ] Podmínky AI nástroje, kterým vznikly ikony a obličeje (komerční použití).
 - [ ] Zvuky, slovníky, whisper.cpp: porovnat [licence.md](licence.md), `NOTICE` a `licenses.txt`.
