@@ -84,8 +84,8 @@ internal fun KeyboardView.mixColors() {
 /** Sila barvy otaceneho pismene: pri otaceni zpet plynule mizi do vychozi barvy. */
 internal fun KeyboardView.flipStrength(k: KeyboardView.Key, now: Long): Float {
     if (glowTurnStyle) return LetterTurn.strength(now - k.flipAt, doneTime)
-    val up = abs(k.flipTarget) / 10f * 30L
-    val back = now - k.flipAt - up - 250L * doneTime
+    val up = abs(k.flipTarget) / 10f * FLIP_STEP_MS
+    val back = now - k.flipAt - up - FLIP_HOLD_MS * doneTime
     return if (back <= 0f) 1f else (1f - back / (up * doneTime)).coerceIn(0f, 1f)
 }
 
@@ -100,8 +100,8 @@ internal fun KeyboardView.flipRotation(k: KeyboardView.Key, now: Long): Float {
         return 0f
     }
     val target = k.flipTarget
-    val up = abs(target) / 10f * 30L // 30 ms na 10 stupnu
-    val hold = 250L * doneTime
+    val up = abs(target) / 10f * FLIP_STEP_MS
+    val hold = FLIP_HOLD_MS * doneTime
     val down = up * doneTime
     return when {
         dt < up -> target * (dt / up)

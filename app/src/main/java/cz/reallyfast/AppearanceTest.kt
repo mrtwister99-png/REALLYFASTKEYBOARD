@@ -16,9 +16,9 @@ import kotlin.random.Random
 // Zkusebni psani v nahledu a opakovana ukazka animaci.
 
 /** Za jak dlouho se znovu prehraje animace uspesneho slova (i s nejdelsi z nich). */
-private const val WORD_LOOP_MS = 2600L
+private const val WORD_LOOP_MS = 3900L
 /** Nejdelsi vydrz a zmizeni uspesneho slova; o ni se smycka natahne, kdyz je doba barev delsi. */
-private const val WORD_FADE_MS = 1100L
+private const val WORD_FADE_MS = 1900L
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
 /** Klepnuti na klavesu v nahledu: pri nastavovani polohy ji zamkne, v Konfiguraci klavesnice (mimo test) upravi. */

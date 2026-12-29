@@ -56,7 +56,7 @@ internal fun KeyboardView.drawGlitch(canvas: Canvas, now: Long): Boolean {
     for (i in 0 until GLITCH_SLOTS) {
         val k = glitchKeys[i] ?: continue
         val count = glitchCount[i]
-        val rel = now - glitchAt[i]
+        val rel = (now - glitchAt[i]).slowed()
         if (rel >= (count - 1) * GLITCH_PERIOD_MS + GLITCH_ON_MS) {
             glitchKeys[i] = null
             continue

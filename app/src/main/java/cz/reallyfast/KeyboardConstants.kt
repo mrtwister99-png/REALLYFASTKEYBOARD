@@ -125,7 +125,7 @@ internal const val ICON_GEAR = 2
 internal const val ICON_BOLT = 3
 internal const val ICON_LANGUAGE = 4
 
-internal const val NEON_FADE_MS = 1000f
+internal const val NEON_FADE_MS = 1800f
 internal const val GLOW_MAX_LETTERS = 48
 /** Kolik animaci drivejsich tahu dobiha vedle nove: ocas / jiskry / letici slovo, rozsvicena slova, cary Kresleni, kour na klavese. */
 internal const val RUN_SLOTS = 3
@@ -133,11 +133,14 @@ internal const val GLOW_SLOTS = 5
 internal const val DRAWN_SLOTS = 4
 internal const val SMOKE_SLOTS = 3
 // Styl "postupne": pismeno i startuje v i * STEP, plynule se rozsviti za RISE a zustane svitit;
-// po rozsviceni posledniho a prodleve HOLD zhasnou vsechna naraz behem FADE (kratke casy = svizny prubeh).
-internal const val BLINK_STEP_MS = 280L
-internal const val BLINK_RISE_MS = 520L
-internal const val BLINK_HOLD_MS = 400L
-internal const val BLINK_FADE_MS = 300L
+// po rozsviceni posledniho a prodleve HOLD zhasnou vsechna naraz behem FADE.
+/** Otoceni: doba na 10 stupnu a vydrz. */
+internal const val FLIP_STEP_MS = 45L
+internal const val FLIP_HOLD_MS = 500L
+internal const val BLINK_STEP_MS = 320L
+internal const val BLINK_RISE_MS = 650L
+internal const val BLINK_HOLD_MS = 900L
+internal const val BLINK_FADE_MS = 900L
 internal const val HINT_MIN = -1f
 internal const val HINT_MAX = 2f
 // Efekt "glitch": 2-4 zablesky (55 ms svit, 45 ms pauza) dvou obrysu klavesy; nahodne hodnoty se losuji pri klepnuti.
@@ -158,10 +161,10 @@ internal const val PAINT_SPAN_MS = 4500
 internal const val PAINT_FADE_MS = 1500f
 internal const val TAP_TEXT_MS = 2500L
 internal const val TAP_TEXT_FADE_MS = 400f
-internal const val PASSED_FADE_MS = 750f
+internal const val PASSED_FADE_MS = 1200f
 // Duch: dva pulzy po sobe; druhy vyrazi, az prvni dojede a zmizi.
-internal const val GHOST_MS = 500L
-internal const val GHOST_SECOND_MS = 540L
+internal const val GHOST_MS = 900L
+internal const val GHOST_SECOND_MS = 970L
 // Efekt Obvod: obrys o 2 dp tlustsi probehne obvodem od nahodneho bodu (RUN), chvili drzi (HOLD) a zhasne (FADE).
 internal const val DRAWN_HOLD_MS = 2500L
 /** Odjezd cary do klavesy Smazat: nejkratsi a nejdelsi doba. */
@@ -207,13 +210,13 @@ internal const val RB2_DONE_OUTLINE = 1L shl 9
 internal const val RB2_GLOW = 1L shl 10
 internal const val RB2_TRAIL = 1L shl 11
 /** Obvod: vyjeti ze stredu klavesy na hranu, cely okruh, chvilka klidu, zpetny okruh a navrat do stredu. */
-internal const val ORBIT_IN_MS = 260L
-internal const val ORBIT_RUN_MS = 1000L
-internal const val ORBIT_HOLD_MS = 200L
-internal const val ORBIT_BACK_MS = 800L
-internal const val ORBIT_OUT_MS = 260L
+internal const val ORBIT_IN_MS = 325L
+internal const val ORBIT_RUN_MS = 1250L
+internal const val ORBIT_HOLD_MS = 250L
+internal const val ORBIT_BACK_MS = 1000L
+internal const val ORBIT_OUT_MS = 325L
 internal const val ORBIT_TOTAL_MS = ORBIT_IN_MS + ORBIT_RUN_MS + ORBIT_HOLD_MS + ORBIT_BACK_MS + ORBIT_OUT_MS
-internal const val PLASMA_MS = 950L
+internal const val PLASMA_MS = 1700L
 
 /** Informacni hlaska v mezerniku: rychlost posunu (dp za ms) a nejkratsi doba behu. */
 internal const val INFO_DP_PER_MS = 0.14f
@@ -244,17 +247,18 @@ internal const val FIRE_HOT = 0xFFFFE070.toInt()
 internal const val FIRE_MID = 0xFFFF7A00.toInt()
 internal const val FIRE_COLD = 0xFFB3200A.toInt()
 // Styl "rez": po dopadu slovo chvili drzi, pak se kazde pismeno rozrizne (30-70 % vysky, nahodny sklon) a poloviny odpadnou.
+// Casy Vybuchu, Rezu a Glitche plati ve zpomalenem case (viz slowed).
 internal const val CUT_FLY_MS = 420L
 internal const val CUT_GAP_MS = 140L
 internal const val CUT_BORN_MS = 360L
 internal const val CUT_TOTAL_MS = CUT_FLY_MS + CUT_GAP_MS + CUT_BORN_MS
 // Styl "slovo": pismena vzletnou z klaves, slozi slovo, chvili drzi a vybledou.
-internal const val FLY_MS = 450L
+internal const val FLY_MS = 600L
 // Po slozeni slovo vyskoci na 1.5x a problikne (POP), pomalu se vrati na 100 % (SETTLE), pak zmizi.
-internal const val FLY_POP_MS = 130L
-internal const val FLY_SETTLE_MS = 650L
+internal const val FLY_POP_MS = 180L
+internal const val FLY_SETTLE_MS = 1100L
 internal const val FLY_HOLD_MS = FLY_POP_MS + FLY_SETTLE_MS
-internal const val FLY_FADE_MS = 300L
+internal const val FLY_FADE_MS = 600L
 /** Pohyb klaves pri tahu: druh, vyska jako cast vysky klavesy, zmenseni pri zamacknuti. */
 internal const val MOTION_NONE = 0
 internal const val MOTION_LIFT = 1
@@ -272,9 +276,9 @@ internal const val DOMINO_MAX = 32
 internal const val FLY_POP_SCALE = 1.5f
 internal const val FLY_FLASH = 0xFFFFE600.toInt()
 internal const val FLY_FLASH_ALT = 0xFFFF2D55.toInt()
-internal const val FILL_IN_MS = 450L
-internal const val FILL_HOLD_MS = 150L
-internal const val FILL_OUT_MS = 700L
+internal const val FILL_IN_MS = 700L
+internal const val FILL_HOLD_MS = 450L
+internal const val FILL_OUT_MS = 1100L
 /** Vyplni (styl Vypln) se skladani zpomalilo o ctvrt sekundy. */
 internal const val FILL_SLOW_MS = 250L
 /** Pixelious trva dele nez vybarveni: o tolik se prodlouzi skladani a drzeni. */

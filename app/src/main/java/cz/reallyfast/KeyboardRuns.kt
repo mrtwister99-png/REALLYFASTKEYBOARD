@@ -160,7 +160,7 @@ internal fun KeyboardView.sizeGlow(n: Int) {
 
 /** Jak dlouho trva otoceni pismene na klavese. */
 private fun KeyboardView.flipLength(k: Key): Long =
-    if (glowTurnStyle) LetterTurn.total(doneTime) else (kotlin.math.abs(k.flipTarget) / 10f * 30L * (1f + doneTime) + 250L * doneTime).toLong()
+    if (glowTurnStyle) LetterTurn.total(doneTime) else (kotlin.math.abs(k.flipTarget) / 10f * FLIP_STEP_MS * (1f + doneTime) + FLIP_HOLD_MS * doneTime).toLong()
 
 internal fun KeyboardView.startFlip(k: Key, at: Long, target: Float, mix: Float, idx: Int, now: Long) {
     val busyTo = if (k.flipAt == 0L) 0L else k.flipAt + flipLength(k)

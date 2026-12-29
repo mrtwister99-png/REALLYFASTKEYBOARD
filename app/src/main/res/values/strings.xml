@@ -1152,7 +1152,7 @@
     <string name="char_cell">Znak %1$d</string>
     <string name="sec_waiting_time">Čas efektu</string>
     <string name="waiting_time">Jak dlouho drží barvy</string>
-    <string name="waiting_time_hint">Za jak dlouho zmizí barva klávesy, znaku a obrysu. 100 % je původní doba, 200 % dvakrát delší.</string>
+    <string name="waiting_time_hint">Za jak dlouho zmizí barva klávesy, znaku a obrysu. 100 % je běžná doba, 200 % dvakrát delší.</string>
     <string name="waiting_color2_hint">Platí pro části, které mají v Barvách nastavenou druhou barvu. Přechod ji rozlije uvnitř klávesy, Střídání dává barvy klávesám po sobě, nebo náhodně.</string>
     <string name="gesture_name_flick">II. Caps Lock a schování</string>
     <string name="gesture_help_flick_intro">Rychlý svislý švih přes klávesnici jsou dvě zkratky: nahoru zapne Caps Lock, dolů klávesnici schová.</string>

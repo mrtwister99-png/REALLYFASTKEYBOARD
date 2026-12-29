@@ -11,7 +11,7 @@ import kotlin.math.exp
 /** Jak dlouho drzi klavesu "prst" v ukazce efektu Guma. */
 internal const val RUBBER_DEMO_MS = 130L
 private const val RUBBER_IN_MS = 70L
-internal const val RUBBER_OUT_MS = 750L
+internal const val RUBBER_OUT_MS = 1300L
 private const val RUBBER_FLAT = 0.3f
 private const val RUBBER_WIDE = 0.13f
 
@@ -27,7 +27,7 @@ internal object Rubber {
     fun released(t: Long): Float {
         if (t <= 0L) return 1f
         if (t >= RUBBER_OUT_MS) return 0f
-        return exp(-t / 150f) * cos(2f * PI.toFloat() * t / 230f) * (1f - t / RUBBER_OUT_MS.toFloat())
+        return exp(-t / 260f) * cos(2f * PI.toFloat() * t / 380f) * (1f - t / RUBBER_OUT_MS.toFloat())
     }
 }
 
@@ -63,8 +63,8 @@ internal fun KeyboardView.updateRubber(k: Key, now: Long): Boolean {
 /** 3D obrat pismene kolem svisle osy; cista logika (test SpringsTest). */
 internal object LetterTurn {
     const val STEP_MS = 130L
-    private const val SPIN_MS = 1300L
-    private const val FADE_MS = 340L
+    private const val SPIN_MS = 1900L
+    private const val FADE_MS = 750L
     /** Dve cele otacky. */
     const val DEGREES = 720f
     const val TOTAL_MS = SPIN_MS + FADE_MS

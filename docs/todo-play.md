@@ -1,6 +1,6 @@
 # Finální TODO před Google Play
 
-Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.289). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.290). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
 
 Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to ještě bude doupravovat podle zkoušení v telefonu.
 

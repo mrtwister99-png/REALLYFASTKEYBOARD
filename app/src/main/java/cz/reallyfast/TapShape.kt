@@ -24,10 +24,10 @@ internal object Shapes {
     /** Hvezda: jen pro uspesne slovo All Stars, Tvary ji nelosuji. */
     const val STAR = KINDS
     const val POINTS = 72
-    const val IN_MS = 190L
+    const val IN_MS = 260L
     /** Nejkratsi doba, po kterou je tvar videt i pri rychlem klepnuti. */
-    const val HOLD_MS = 420L
-    const val OUT_MS = 380L
+    const val HOLD_MS = 760L
+    const val OUT_MS = 700L
 
     /** Body tvaru `kind` kolem nuly (x, y za sebou), velikost priblizne 1; bod i lezi (u kapky a srdicka priblizne) ve smeru i * 360 / POINTS stupnu. */
     val unit: Array<FloatArray> = Array(KINDS + 1) { kind ->

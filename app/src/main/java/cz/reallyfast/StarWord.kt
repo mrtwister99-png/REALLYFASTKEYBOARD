@@ -14,14 +14,14 @@ import kotlin.math.sin
 
 /** Cista logika (test StarWordTest). */
 internal object StarWord {
-    const val STEP_MS = 95L
-    private const val IN_MS = 260L
-    private const val HOLD_MS = 620L
-    private const val OUT_MS = 340L
+    const val STEP_MS = 120L
+    private const val IN_MS = 340L
+    private const val HOLD_MS = 1000L
+    private const val OUT_MS = 650L
     const val KEY_MS = IN_MS + HOLD_MS + OUT_MS
     const val SPARKS = 8
     private const val SPARK_FROM_MS = 90L
-    private const val SPARK_MS = 900L
+    private const val SPARK_MS = 1400L
     const val GROW = 0.14f
 
     fun total(count: Int, by: Float = 1f): Long = (count - 1) * STEP_MS + keyMs(by)

@@ -2,6 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.290 – 2026-12-29
+
+- Efekty po klepnutí běží skoro dvakrát déle (Neon, Plazma, Duch, Výbuch, Řez, Glitch, Guma, Tvary; Obvod o čtvrtinu, Barvy držely dlouho už dřív).
+- Úspěšné slovo déle drží a pomaleji mizí ve všech stylech, stopa na klávesách bledne pomaleji. *Waiting → Čas efektu* se počítá z téhle delší doby.
+
 ## 1.289 – 2026-12-29
 
 - *Waiting → Čas efektu*: po klepnutí, na stopě i u úspěšného slova jde zvlášť nastavit, jak dlouho drží barva klávesy, znaku a obrysu (50 až 400 % původní doby).

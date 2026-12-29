@@ -26,6 +26,9 @@ internal object TapEnvelope {
 /** Doba prodlouzena nebo zkracena nastavenim (1 = beze zmeny). */
 internal fun Long.stretch(by: Float): Long = if (by == 1f) this else (this * by).toLong()
 
+/** Vybuch, Rez a Glitch bezi 1,8krat pomaleji, nez rikaji jejich casy (i castice v shaderu). */
+internal fun Long.slowed(): Long = this * 5L / 9L
+
 /**
  * Cas efektu, ktery sam barvi klavesu (Duch, Obvod, Plazma): s delsi dobou barev bezi cely pomaleji, aby klavesa, znak
  * i obrys zmizely spolecne. Vybuch, Rez a Glitch bezi porad stejne rychle, dele u nich drzi jen barvy.
@@ -41,7 +44,7 @@ internal fun KeyboardView.tapEnvelope(k: Key, now: Long, paintA: Float): Float {
     if (!neonEnabled) return if (plainTap != 0) neonLike(k, now) else -1f
     return when {
         paintEffect -> paintA
-        glitchEffect -> TapEnvelope.timeline(now - k.tapAt, ((GLITCH_MAX_FLASHES - 1) * GLITCH_PERIOD_MS + GLITCH_ON_MS).stretch(tapTime))
+        glitchEffect -> TapEnvelope.timeline((now - k.tapAt).slowed(), ((GLITCH_MAX_FLASHES - 1) * GLITCH_PERIOD_MS + GLITCH_ON_MS).stretch(tapTime))
         ghostEffect -> if (k.ghostAt == 0L) 0f else TapEnvelope.timeline(tapClock(now - k.ghostAt), GHOST_SECOND_MS + GHOST_MS)
         orbitEffect -> if (k.orbitAt == 0L) 0f else {
             val t = tapClock(now - k.orbitAt)
@@ -49,8 +52,8 @@ internal fun KeyboardView.tapEnvelope(k: Key, now: Long, paintA: Float): Float {
             val out = ((t - ORBIT_IN_MS - ORBIT_RUN_MS - ORBIT_HOLD_MS - ORBIT_BACK_MS) / ORBIT_OUT_MS.toFloat()).coerceIn(0f, 1f)
             1f - out * out * (3f - 2f * out)
         }
-        popEffect -> TapEnvelope.timeline(now - k.tapAt, POP_TOTAL_MS.stretch(tapTime))
-        cutEffect -> TapEnvelope.timeline(now - k.tapAt, CUT_TOTAL_MS.stretch(tapTime))
+        popEffect -> TapEnvelope.timeline((now - k.tapAt).slowed(), POP_TOTAL_MS.stretch(tapTime))
+        cutEffect -> TapEnvelope.timeline((now - k.tapAt).slowed(), CUT_TOTAL_MS.stretch(tapTime))
         plasmaEffect -> if (k.plasmaAt == 0L) 0f else TapEnvelope.timeline(tapClock(now - k.plasmaAt), PLASMA_MS)
         else -> neonLike(k, now)
     }

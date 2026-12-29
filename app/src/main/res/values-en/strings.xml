@@ -1152,7 +1152,7 @@
     <string name="char_cell">Character %1$d</string>
     <string name="sec_waiting_time">Effect time</string>
     <string name="waiting_time">How long the colors last</string>
-    <string name="waiting_time_hint">How soon the color of the key, character and outline disappears. 100 % is the original time, 200 % is twice as long.</string>
+    <string name="waiting_time_hint">How soon the color of the key, character and outline disappears. 100 % is the normal time, 200 % is twice as long.</string>
     <string name="waiting_color2_hint">Works for the parts that have a second color set in Colors. Gradient blends it inside the key, Alternate gives the two colors to keys in turn or at random.</string>
     <string name="gesture_name_flick">II. Caps Lock and hiding</string>
     <string name="gesture_help_flick_intro">A quick vertical flick across the keyboard gives you two shortcuts: up turns on Caps Lock, down hides the keyboard.</string>

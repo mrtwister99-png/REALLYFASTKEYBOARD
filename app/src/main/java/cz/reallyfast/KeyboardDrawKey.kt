@@ -113,7 +113,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     var cutT = -1L
     var cutS = 1f
     if (k.cutAt != 0L) {
-        cutT = now - k.cutAt
+        cutT = (now - k.cutAt).slowed()
         if (cutT >= CUT_TOTAL_MS) {
             k.cutAt = 0L
             cutT = -1L
@@ -357,7 +357,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     var popS = 1f
     var popA = 1f
     if (k.popAt != 0L) {
-        popTime = now - k.popAt
+        popTime = (now - k.popAt).slowed()
         if (popTime >= POP_TOTAL_MS) {
             k.popAt = 0L
             popTime = -1L
