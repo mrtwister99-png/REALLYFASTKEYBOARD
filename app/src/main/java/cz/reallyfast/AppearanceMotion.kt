@@ -52,7 +52,7 @@ internal fun AppearanceActivity.arriveLook() {
             }
             for ((i, v) in slotViews.withIndex()) {
                 v.alpha = 0f
-                v.animate().alpha(1f).setStartDelay(IN_SLOT_AT + i * IN_SLOT_STEP).setDuration(IN_FADE_MS).start()
+                v.animate().alpha(v.restAlpha).setStartDelay(IN_SLOT_AT + i * IN_SLOT_STEP).setDuration(IN_FADE_MS).start()
             }
             tabsBox.translationY = -tabsBox.bottom.toFloat()
             moveIn(tabsBox, IN_TABS_AT)
@@ -74,6 +74,7 @@ internal fun AppearanceActivity.departLook(): Long {
     val wide = rootView.width.toFloat()
     moveOut(previewHost, 0f, rootView.height / 2f, OUT_TABS_AT)
     moveOut(tabsBox, 0f, -tabsBox.bottom.toFloat(), OUT_TABS_AT)
+    slotLight.settle()
     val slots = slotViews.size - 1
     for ((i, v) in slotViews.withIndex()) {
         v.animate().alpha(0f).setStartDelay(OUT_SLOT_AT + (slots - i) * OUT_SLOT_STEP).setDuration(OUT_MS).start()
@@ -128,7 +129,6 @@ internal fun AppearanceActivity.swapBoard(i: Int) {
     }
     tabLeaving = true
     currentBubble?.hide(immediate = true)
-    for ((j, v) in slotViews.withIndex()) v.chosen = j == i
     val host = previewHost
     host.animate().translationY(host.height.toFloat()).setStartDelay(0L).setDuration(BOARD_OUT_MS).setInterpolator(AccelerateInterpolator(1.5f)).start()
     host.postDelayed({

@@ -28,8 +28,16 @@ internal fun slotJson(i: Int): JSONObject? = RustBridge.settings.json.optJSONArr
 internal fun slotMatches(i: Int): Boolean {
     val slot = slotJson(i) ?: return false
     val cur = RustBridge.settings.json
-    for (k in slot.keys()) if (cur.opt(k)?.toString() != slot.opt(k)?.toString()) return false
+    for (k in slot.keys()) if (!sameValue(cur.opt(k), slot.opt(k))) return false
     return true
+}
+
+/** Stejna hodnota nastaveni; cisla se smi lisit zaokrouhlenim (0.356 a 0.35600000619888306), jinak by se profil tvaril jako neulozeny. */
+internal fun sameValue(a: Any?, b: Any?): Boolean = when {
+    a is Number && b is Number -> kotlin.math.abs(a.toDouble() - b.toDouble()) < 1e-5
+    a is org.json.JSONObject && b is org.json.JSONObject -> a.length() == b.length() && a.keys().asSequence().all { b.has(it) && sameValue(a.opt(it), b.opt(it)) }
+    a is org.json.JSONArray && b is org.json.JSONArray -> a.length() == b.length() && (0 until a.length()).all { sameValue(a.opt(it), b.opt(it)) }
+    else -> a?.toString() == b?.toString()
 }
 
 /** Pozna, ze se nastaveni od posledne zmenilo (rozsviti Ulozit). */
@@ -109,7 +117,10 @@ internal fun AppearanceActivity.paintSlots() {
 /** Klepnuti na slot: rovnou prepne a nacte styl (s neulozenymi zmenami se nejdriv zepta). */
 internal fun AppearanceActivity.pickSlot(i: Int) {
     flushAutosave()
-    askProfileSwitch(chosenSlot) { swapBoard(i) }
+    askProfileSwitch(chosenSlot) {
+        slotLight.go(i)
+        swapBoard(i)
+    }
 }
 
 internal fun AppearanceActivity.switchTo(i: Int) {

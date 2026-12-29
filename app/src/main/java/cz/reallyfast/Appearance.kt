@@ -47,6 +47,7 @@ class AppearanceActivity : SettingsScreen() {
     internal lateinit var restoreIcon: RestoreIconView
     internal lateinit var saveBtn: TextView
     internal val slotViews = ArrayList<StyleSlotView>()
+    internal val slotLight = SlotLight(slotViews)
     internal var previewOpen = false
     internal var leaving = false
     internal var slideAnim: ValueAnimator? = null

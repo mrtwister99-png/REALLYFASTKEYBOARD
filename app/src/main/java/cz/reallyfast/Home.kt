@@ -94,6 +94,8 @@ private fun SettingsActivity.buildProfiles(container: LinearLayout) {
     val row = LinearLayout(this)
     container.addView(row, rowParams().also { it.topMargin = dp(16f) })
     val tiles = ArrayList<StyleSlotView>()
+    val light = SlotLight(tiles)
+    var waiting: Runnable? = null
     for (i in 0 until AppearanceActivity.STYLE_SLOTS) {
         val tile = StyleSlotView(this, (i + 1).toString())
         tile.faint = dim
@@ -101,9 +103,11 @@ private fun SettingsActivity.buildProfiles(container: LinearLayout) {
         tile.contentDescription = getString(R.string.style_slot_n, i + 1)
         tile.setOnClickListener {
             val chosen = chosenProfile()
-            if (i == chosen && slotMatches(i)) return@setOnClickListener
+            if (tile.chosen && slotMatches(i)) return@setOnClickListener
             askProfileSwitch(chosen) {
-                swapKeyboard {
+                // Nacteni profilu na chvili zabrzdi kresleni: pocka, az svetlo dobehne. Dalsi klepnuti cekani nahradi.
+                waiting?.let { row.removeCallbacks(it) }
+                waiting = swapKeyboard(row, light.go(i)) {
                     rememberSlot(i)
                     if (!slotMatches(i)) loadSlot(i)
                     paintProfiles?.invoke()
@@ -133,23 +137,23 @@ private const val IME_TRIES = 12
 
 /**
  * Vymena klavesnice na uvodu: otevrena nejdriv sjede dolu, pak se provede `change` a skutecna klavesnice vyjede
- * uz v novem vzhledu nad zkusebnim polem. Shodit jde jako vzdy. Kdyz Tomovnice neni vybrana, jen se provede `change`.
+ * uz v novem vzhledu nad zkusebnim polem. `change` se provede nejdriv za `wait` ms; vracena uloha
+ * ceka na `host` a jde z nej odebrat. Shodit jde jako vzdy. Kdyz Tomovnice neni vybrana, jen se provede `change`.
  */
-private fun SettingsActivity.swapKeyboard(change: () -> Unit) {
+private fun SettingsActivity.swapKeyboard(host: LinearLayout, wait: Long, change: () -> Unit): Runnable {
     val field = testField
     val ime = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD) ?: ""
-    if (field == null || !ime.startsWith("$packageName/")) {
-        change()
-        return
-    }
-    val up = keyboardShown(field)
+    val ours = field != null && ime.startsWith("$packageName/")
+    val up = ours && field != null && keyboardShown(field)
     if (up) closeIme()
-    field.postDelayed({
+    val run = Runnable {
         if (!isFinishing && !isDestroyed) {
             change()
-            raiseKeyboard(field, IME_TRIES)
+            if (ours && field != null) raiseKeyboard(field, IME_TRIES)
         }
-    }, if (up) IME_DOWN_MS else 0L)
+    }
+    host.postDelayed(run, maxOf(wait, if (up) IME_DOWN_MS else 0L))
+    return run
 }
 
 /** Po zavreni dialogu okno chvili nema fokus a klavesnice by se neotevrela: zkusi se to znovu. */

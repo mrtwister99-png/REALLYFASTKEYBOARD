@@ -2,6 +2,13 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.280 – 2026-12-29
+
+- Přepnutí profilu (Vzhled i úvod): starý profil zhasne, světlo po sobě problikne přes profily po cestě a rozsvítí se na novém.
+- Náhodný vzhled losuje opravdu ze všeho: přibylo střídání barev *Náhodně*, duha u zbývajících barev a vlastní vložená písma.
+- Po otevření Vzhledu zůstanou nevybrané profily ztlumené.
+- Oprava: přepnutí z výchozího profilu 1 se zbytečně ptalo na neuložené změny.
+
 ## 1.279 – 2026-12-29
 
 - Nový tah už nepřeruší animaci toho předchozího: ocas, jiskry, čára, kouř, vlny, Domino i úspěšné slovo doběhnou a nové běží vedle nich.

@@ -5,10 +5,10 @@ import android.view.View
 // Nahodny styl (tlacitko ve Vzhledu i na uvodu).
 // Presunuto z Appearance.kt (rozsireni obrazovky Vzhled a rozlozeni).
 
-/** Uplne nahodny styl: barvy, tvary klaves a efekty se vylosuji; citelnost textu se hlida jen minimalne. */
 /**
  * Cisty nahodny styl: vzdy nova zakladni paleta (s citelnym textem), efekty a jejich barvy; k tomu nahodny pocet
  * (jedna az vsechny) skupin uprav navic: vsechny barvy (i z Waiting), druhe barvy s nahodnym smerem prechodu, cisla, obrysy, barvy po klepnuti a po tahu.
+ * Losuje se ze vsech hodnot, ktere zna Rust (hlida test `random_style_offers_everything`).
  * Co nevyjde, se vrati na vychozi (prazdne / top), aby po predchozim stylu nic nezustalo.
  */
 internal fun SettingsScreen.randomStyle() {
@@ -34,7 +34,7 @@ internal fun SettingsScreen.randomStyle() {
         "key_color2", "text_color2", "background_color2", "digit_key_color2", "digit_text_color2", "outline_color", "outline_color2", "digit_outline_color", "digit_outline_color2",
         "tap_key_color", "neon_color2", "trail_color2", "glow_color2", "tap_text_color", "tap_text_color2", "outline_tap_color", "outline_tap_color2",
         "hover_text_color", "passed_text_color", "outline_hover_color", "outline_passed_color",
- "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
+        "trace_key_color", "trace_key_color2", "trace_outline_color", "trace_outline_color2", "trace_text_color", "trace_text_color2", "hover_text_color2", "outline_hover_color2", "passed_text_color2", "outline_passed_color2",
         "popup_color", "alts_color", "hint_color", "digit_key_color", "digit_text_color", "char_outline_color", "digit_char_outline_color",
         "tap_hint_color", "trace_hint_color", "passed_hint_color",
         "tap_char_outline_color", "trace_char_outline_color", "passed_char_outline_color",
@@ -60,13 +60,13 @@ internal fun SettingsScreen.randomStyle() {
     m["key_glow"] = true
     m["tap_effect"] = pick("neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma", "rubber", "shape")
     m["neon_color"] = rb(hex())
-    for (i in 1..6) m["paint_color$i"] = hex()
+    for (i in 1..6) m["paint_color$i"] = rb(hex())
     m["glow_style"] = pick("neon", "paint", "ghost", "flip", "pixel", "turn")
     m["glow_color"] = rb(hex())
     m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy", "neon", "ribbon", "bolt")
     m["trail_color"] = rb(hex())
     m["swipe_trail"] = true
-    val fonts = listOf("system") + KeyFonts.list(assets)
+    val fonts = listOf("system") + KeyFonts.list(assets) + KeyFonts.userList(this)
     m["key_font"] = fonts[r.nextInt(fonts.size)]
     m["label_weight"] = pick(300, 400, 500, 600, 700, 800, 900)
     m["digit_weight"] = pick(300, 400, 500, 600, 700, 800, 900)
@@ -89,22 +89,22 @@ internal fun SettingsScreen.randomStyle() {
     // Polohy znaku, napoved, radku a tlacitek i cislicova rada zustavaji podle uzivatele.
     items.add { m["number_divider"] = r.nextBoolean() }
     items.add { m["tap_key_color"] = rb(hex()) }
-    items.add { m["digit_outline_color"] = hex() }
-    items.add { m["digit_outline_color"] = hex(); m["digit_outline_color2"] = rb(hex()) }
+    items.add { m["digit_outline_color"] = rb(hex()) }
+    items.add { m["digit_outline_color"] = rb(hex()); m["digit_outline_color2"] = rb(hex()) }
     items.add { m["key_shadow"] = r.nextBoolean() }
     items.add { m["special_outline"] = r.nextBoolean() }
     items.add { m["paint_more"] = r.nextBoolean() }
     items.add { m["outline_width_dp"] = int(1, 6) }
-    items.add { m["popup_color"] = hex() }
-    items.add { m["alts_color"] = hex() }
-    items.add { m["hint_color"] = readable() }
-    items.add { m["digit_key_color"] = hex() }
-    items.add { m["digit_text_color"] = readable() }
-    items.add { m["char_outline"] = true; m["char_outline_color"] = hex() }
-    items.add { m["digit_char_outline"] = true; m["digit_char_outline_color"] = hex() }
-    items.add { m["tap_hint_color"] = hex() }
-    items.add { m["trace_hint_color"] = hex() }
-    items.add { m["passed_hint_color"] = hex() }
+    items.add { m["popup_color"] = rb(hex()) }
+    items.add { m["alts_color"] = rb(hex()) }
+    items.add { m["hint_color"] = rb(readable()) }
+    items.add { m["digit_key_color"] = rb(hex()) }
+    items.add { m["digit_text_color"] = rb(readable()) }
+    items.add { m["char_outline"] = true; m["char_outline_color"] = rb(hex()) }
+    items.add { m["digit_char_outline"] = true; m["digit_char_outline_color"] = rb(hex()) }
+    items.add { m["tap_hint_color"] = rb(hex()) }
+    items.add { m["trace_hint_color"] = rb(hex()) }
+    items.add { m["passed_hint_color"] = rb(hex()) }
     items.add { m["tap_char_outline_color"] = hex() }
     items.add { m["trace_char_outline_color"] = hex() }
     items.add { m["passed_char_outline_color"] = hex() }
@@ -112,32 +112,31 @@ internal fun SettingsScreen.randomStyle() {
     items.add { for (k in listOf("tap_key_grad_dir", "tap_text_grad_dir", "tap_outline_grad_dir")) m[k] = dir() }
     items.add { for (k in listOf("trace_key_grad_dir", "trace_text_grad_dir", "trace_outline_grad_dir")) m[k] = dir() }
     items.add { for (k in listOf("done_key_grad_dir", "done_text_grad_dir", "done_outline_grad_dir")) m[k] = dir() }
-    for (k in partModes) items.add { m[k] = pick("grad", "next") }
+    for (k in partModes) items.add { m[k] = pick("grad", "next", "rand") }
     items.add { m["key_color2"] = rb(hex()); m["key_grad_dir"] = dir() }
     items.add { m["text_color2"] = rb(readable()); m["text_grad_dir"] = dir() }
     items.add { m["background_color2"] = rb(hex()); m["bg_grad_dir"] = dir() }
     items.add { m["digit_key_color2"] = rb(hex()); m["digit_key_grad_dir"] = dir() }
     items.add { m["digit_text_color2"] = rb(readable()); m["digit_text_grad_dir"] = dir() }
-    items.add { m["outline_color"] = hex(); m["outline_grad_dir"] = dir() }
-    items.add { m["outline_color"] = hex(); m["outline_color2"] = rb(hex()); m["outline_grad_dir"] = dir() }
+    items.add { m["outline_color"] = rb(hex()); m["outline_grad_dir"] = dir() }
+    items.add { m["outline_color"] = rb(hex()); m["outline_color2"] = rb(hex()); m["outline_grad_dir"] = dir() }
     items.add { m["neon_color2"] = rb(hex()) }
-    items.add { m["tap_text_color"] = hex() }
-    items.add { m["tap_text_color2"] = hex() }
-    items.add { m["outline_tap_color"] = hex() }
-    items.add { m["outline_tap_color2"] = hex() }
-    items.add { m["trace_text_color"] = hex() }      
-    items.add { m["passed_text_color"] = hex() }
-    items.add { m["trace_key_color"] = hex() }
-    items.add { m["trace_key_color2"] = hex() }
-    items.add { m["trace_outline_color"] = hex() }
-    items.add { m["trace_outline_color2"] = hex() }
-   items.add { m["trace_text_color2"] = hex() }
-    items.add { m["passed_text_color2"] = hex() }
-    items.add { m["outline_passed_color2"] = hex() }
-     // outline_hover smazano - uz se nepouziva, outline_passed uz je v seznamu o radek niz.
-    items.add { m["outline_passed_color"] = hex() }
-    items.add { m["glow_color2"] = hex() }
-    items.add { m["trail_color2"] = hex() }
+    items.add { m["tap_text_color"] = rb(hex()) }
+    items.add { m["tap_text_color2"] = rb(hex()) }
+    items.add { m["outline_tap_color"] = rb(hex()) }
+    items.add { m["outline_tap_color2"] = rb(hex()) }
+    items.add { m["trace_text_color"] = rb(hex()) }
+    items.add { m["passed_text_color"] = rb(hex()) }
+    items.add { m["trace_key_color"] = rb(hex()) }
+    items.add { m["trace_key_color2"] = rb(hex()) }
+    items.add { m["trace_outline_color"] = rb(hex()) }
+    items.add { m["trace_outline_color2"] = rb(hex()) }
+    items.add { m["trace_text_color2"] = rb(hex()) }
+    items.add { m["passed_text_color2"] = rb(hex()) }
+    items.add { m["outline_passed_color2"] = rb(hex()) }
+    items.add { m["outline_passed_color"] = rb(hex()) }
+    items.add { m["glow_color2"] = rb(hex()) }
+    items.add { m["trail_color2"] = rb(hex()) }
     val chance = r.nextFloat()
     var any = false
     for (it in items) if (r.nextFloat() < chance) {

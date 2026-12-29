@@ -28,9 +28,23 @@ internal class StyleSlotView(context: Context, private val number: String) : Vie
         set(value) {
             if (field != value) {
                 field = value
+                if (!running) light = if (value) 1f else 0f
+            }
+        }
+    /** Svetlo dlazdice 0..1 (ramecek, cislo a jas); behem behu ho ridi SlotLight, jinak plati `chosen`. */
+    var light = 0f
+        set(value) {
+            if (field != value) {
+                field = value
                 dim()
                 invalidate()
             }
+        }
+    /** True: svetlo prave ridi SlotLight. */
+    var running = false
+        set(value) {
+            field = value
+            if (!value) light = if (chosen) 1f else 0f
         }
     /** True: ostatni profily jsou ztlumene, at je videt, ktery je vybrany. */
     var dimOthers = false
@@ -40,8 +54,11 @@ internal class StyleSlotView(context: Context, private val number: String) : Vie
         }
 
     private fun dim() {
-        alpha = if (dimOthers && !chosen) 0.4f else 1f
+        alpha = restAlpha
     }
+    /** Jas dlazdice podle svetla. */
+    val restAlpha: Float
+        get() = if (dimOthers) 0.4f + 0.6f * light else 1f
     var ring = AppColors.ACCENT
         set(value) {
             field = value
@@ -60,22 +77,22 @@ internal class StyleSlotView(context: Context, private val number: String) : Vie
         if (w <= 0f || h <= 0f) return
         paint.style = Paint.Style.FILL
         paint.textAlign = Paint.Align.CENTER
-        paint.typeface = if (chosen) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        paint.typeface = if (light > 0.5f) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         paint.textSize = 12f * d
-        paint.color = if (chosen) ring else faint
+        paint.color = mixArgb(faint, ring, light)
         canvas.drawText(number, w / 2f, height - 4f * d, paint)
 
-        drawMiniKeyboard(canvas, paint, rect, w, h, d, colors, filled, if (chosen) ring else 0)
+        drawMiniKeyboard(canvas, paint, rect, w, h, d, colors, filled, ring, light)
     }
 }
 
 /**
  * Miniatura klavesnice v barvach `colors` (null = jen ramecek) v obdelniku `w` x `h`. `ring` = barva ramecku
- * vybrane dlazdice, 0 = nevybrana. Nic nealokuje, vola se z onDraw.
+ * vybrane dlazdice, 0 = nevybrana; `light` = jak moc je ramecek rozsviceny. Nic nealokuje, vola se z onDraw.
  */
 internal fun drawMiniKeyboard(
     canvas: Canvas, paint: Paint, rect: android.graphics.RectF, w: Float, h: Float, d: Float,
-    colors: Theme?, filled: Boolean, ring: Int,
+    colors: Theme?, filled: Boolean, ring: Int, light: Float = if (ring != 0) 1f else 0f,
 ) {
     val r = 12f * d
     if (colors != null) {
@@ -107,8 +124,8 @@ internal fun drawMiniKeyboard(
         canvas.drawRoundRect(rect, kr, kr, paint)
     }
     paint.style = Paint.Style.STROKE
-    paint.strokeWidth = (if (ring != 0) 2.5f else 1f) * d
-    paint.color = if (ring != 0) ring else 0x33FFFFFF
+    paint.strokeWidth = (1f + 1.5f * light) * d
+    paint.color = mixArgb(0x33FFFFFF, ring, light)
     rect.set(1.5f * d, 1.5f * d, w - 1.5f * d, h - 1.5f * d)
     canvas.drawRoundRect(rect, r, r, paint)
 }

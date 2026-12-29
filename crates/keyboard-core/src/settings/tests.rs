@@ -192,6 +192,42 @@ fn kotlin_fallbacks_match_rust_defaults() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Nahodny styl v Kotlinu losuje ze vsech efektu a sahne na kazde nastaveni vzhledu krome tech, ktera patri uzivateli.
+#[test]
+fn random_style_offers_everything() {
+    let kotlin = include_str!("../../../../app/src/main/java/cz/reallyfast/AppearanceRandom.kt");
+    let line = |start: &str| kotlin.lines().find(|l| l.contains(start)).unwrap_or_else(|| panic!("chybi radek {start}"));
+    let mut wrong = Vec::new();
+    let traces = ["press", "wave", "domino", "draw", "smoke"];
+    for (start, values) in [
+        ("m[\"tap_effect\"] = pick(", &TAP_EFFECTS[..]),
+        ("m[\"glow_style\"] = pick(", &GLOW_STYLES[..]),
+        ("m[\"trail_style\"] = pick(", &TRAIL_STYLES[..]),
+        ("val trace = pick(", &traces[..]),
+        ("for (k in partModes) items.add", &COLOR2_MODES[..]),
+        ("fun dir()", &GRAD_DIRS[..]),
+    ] {
+        for value in values {
+            if !line(start).contains(&format!("\"{value}\"")) {
+                wrong.push(format!("{start} {value}"));
+            }
+        }
+    }
+    // Polohy, rozlozeni, napovedy a zapinani animaci zustavaji podle uzivatele; hover_* se uz nepouziva.
+    let kept = [
+        "bar_height_dp", "key_label_x", "key_label_y", "word_x", "word_y", "key_hint_x", "key_hint_y", "key_hint_pos", "label_locks",
+        "hint_locks", "key_popup", "key_hints", "animations", "row_offsets", "row_locks", "macro_key",
+    ];
+    for key in STYLE_KEYS {
+        // Tyto dve skupiny sklada Kotlin z casti nazvu.
+        let built = key.starts_with("paint_color") || (key.starts_with("color2_") && key.matches('_').count() == 2);
+        if !built && !kept.contains(key) && !kotlin.contains(&format!("\"{key}\"")) {
+            wrong.push((*key).to_string());
+        }
+    }
+    assert!(wrong.is_empty(), "nahodny styl nezna: {}", wrong.join(", "));
+}
+
 #[test]
 fn trail_length_and_wavy_style() {
     assert_eq!(Settings::default().trail_length_percent, 100);

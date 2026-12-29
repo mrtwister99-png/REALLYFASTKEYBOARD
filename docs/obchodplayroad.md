@@ -17,7 +17,7 @@ Technická příprava, texty a grafika jsou hotové. Účet je založený. Zbýv
 | Bez oprávnění `INTERNET`, bez reklamních a analytických knihoven | ✅ |
 | Systémová záloha a přenos dat vypnuté | ✅ |
 | Veřejná adresa zásad ochrany soukromí | ✅ <https://mrtwister99-png.github.io/tomovnice-privacy/> odpovídá a aplikace na ni odkazuje v *O aplikaci*; **web je potřeba doplnit o část Webová galerie z [privacy.md](privacy.md)** |
-| Testy | ✅ 294 testů Rustu, 104 JVM testů, lint bez chyb |
+| Testy | ✅ 295 testů Rustu, 115 JVM testů, lint bez chyb |
 | Texty česky a anglicky | ✅ |
 | Ikona 512 × 512 | ✅ `branding/play-store-512.png`, 32bit PNG s alfou |
 | Hlavní grafika 1024 × 500 | ✅ `branding/play/feature-graphic-cs.png` a `-en.png`, PNG bez alfy |
