@@ -160,7 +160,7 @@ internal fun KeyboardView.sizeGlow(n: Int) {
 
 /** Jak dlouho trva otoceni pismene na klavese. */
 private fun KeyboardView.flipLength(k: Key): Long =
-    if (glowTurnStyle) LetterTurn.TOTAL_MS else (kotlin.math.abs(k.flipTarget) / 10f * 30L * 2f).toLong() + 250L
+    if (glowTurnStyle) LetterTurn.total(doneTime) else (kotlin.math.abs(k.flipTarget) / 10f * 30L * (1f + doneTime) + 250L * doneTime).toLong()
 
 internal fun KeyboardView.startFlip(k: Key, at: Long, target: Float, mix: Float, idx: Int, now: Long) {
     val busyTo = if (k.flipAt == 0L) 0L else k.flipAt + flipLength(k)
@@ -226,7 +226,7 @@ internal fun KeyboardView.nextDrawn(now: Long): DrawnLine {
             free = true
         } else {
             if (!free && l.endAt < drawnLines[slot].endAt) slot = i
-            if (l.rideMs == 0L) l.endAt = min(l.endAt, now - DRAWN_HOLD_MS)
+            if (l.rideMs == 0L) l.endAt = min(l.endAt, now - drawnHold())
         }
     }
     drawnNow = slot
@@ -262,7 +262,7 @@ internal fun KeyboardView.nextFly(now: Long): FlyRun {
 internal fun KeyboardView.flyLabel(ki: Int, now: Long): Float {
     var a = 1f
     for (r in flyRuns) for (j in 0 until r.count) if (r.key[j] == ki) {
-        a = min(a, ((now - r.fadeAt) / FLY_FADE_MS.toFloat()).coerceIn(0f, 1f))
+        a = min(a, ((now - r.fadeAt) / (FLY_FADE_MS * doneTime)).coerceIn(0f, 1f))
     }
     return a
 }

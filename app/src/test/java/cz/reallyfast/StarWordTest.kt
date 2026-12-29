@@ -14,6 +14,13 @@ class StarWordTest {
         assertEquals(0f, StarWord.shape(StarWord.KEY_MS), 0f)
         assertTrue((1L..StarWord.KEY_MS).all { StarWord.shape(it) in 0f..1.15f })
         assertEquals(StarWord.KEY_MS + 3 * StarWord.STEP_MS, StarWord.total(4))
+        // Delsi doba: nabeh stejny, drzi a mizi dele; na konci zmizi uplne.
+        for (by in listOf(0.5f, 1f, 2f, 4f)) {
+            assertEquals(StarWord.shape(200L), StarWord.shape(200L, by), 0f)
+            assertEquals(0f, StarWord.shape(StarWord.keyMs(by), by), 0f)
+            assertTrue(StarWord.shape(StarWord.keyMs(by) - 1L, by) in 0f..0.01f)
+        }
+        assertEquals(1f, StarWord.shape(1400L, 2f), 0.001f)
     }
 
     @Test

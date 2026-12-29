@@ -2,6 +2,13 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.289 – 2026-12-29
+
+- *Waiting → Čas efektu*: po klepnutí, na stopě i u úspěšného slova jde zvlášť nastavit, jak dlouho drží barva klávesy, znaku a obrysu (50 až 400 % původní doby).
+- Stopa *Kouř* plápolá na klávesách, ale pod znaky, takže jsou písmena pořád vidět; výchozí šedá je o něco klidnější.
+- Úspěšné slovo *All Stars* má menší hvězdičky i jiskry.
+- Odebrané písmo Geet Block; vzhledy, které ho měly, použijí systémové.
+
 ## 1.288 – 2026-12-29
 
 - Automatická oprava v mezerníku už mezerník nepřebarví na černo: zůstane v barvě klávesnice a odstín červené a zelené se přizpůsobí, aby byla slova čitelná na světlém i tmavém stylu.

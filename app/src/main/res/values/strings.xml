@@ -890,7 +890,7 @@
     <string name="font_import_too_big">Soubor je moc velký (nejvýš 10 MB).</string>
     <string name="font_import_failed">Písmo se nepodařilo vložit.</string>
     <string name="share_font_not_included">Vlastní písmo v kódu není, příjemce uvidí systémové.</string>
-    <string name="about_fonts">• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Bungee – The Bungee Project Authors (OFL)\n• GLF Cikutra – Gliftype Foundry (OFL)\n• Pixel12x10 – Corne2Plum3 (OFL)\n• Geet Block – Gitika (CC BY-ND 3.0)\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
+    <string name="about_fonts">• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Bungee – The Bungee Project Authors (OFL)\n• GLF Cikutra – Gliftype Foundry (OFL)\n• Pixel12x10 – Corne2Plum3 (OFL)\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
     <string name="about_sounds_title">Zvuky</string>
     <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno\n• Zvuk kláves „Zvuk 2“ – nahrál ho osobně autor aplikace\n• Zvuk kláves „Vesmír“ – vlastní, vytvořený pro Tomovnici\n• Zvuky posuvníků, přepínačů a výběrů – vlastní, vytvořené pro Tomovnici</string>
     <string name="about_images_title">Obrázky a ikony</string>
@@ -1150,6 +1150,9 @@
     <string name="key_macro_remove">Odebrat makro „%1$s“ z klávesy? Samotné makro zůstane.</string>
     <string name="key_macro_remove_do">Odebrat</string>
     <string name="char_cell">Znak %1$d</string>
+    <string name="sec_waiting_time">Čas efektu</string>
+    <string name="waiting_time">Jak dlouho drží barvy</string>
+    <string name="waiting_time_hint">Za jak dlouho zmizí barva klávesy, znaku a obrysu. 100 % je původní doba, 200 % dvakrát delší.</string>
     <string name="waiting_color2_hint">Platí pro části, které mají v Barvách nastavenou druhou barvu. Přechod ji rozlije uvnitř klávesy, Střídání dává barvy klávesám po sobě, nebo náhodně.</string>
     <string name="gesture_name_flick">II. Caps Lock a schování</string>
     <string name="gesture_help_flick_intro">Rychlý svislý švih přes klávesnici jsou dvě zkratky: nahoru zapne Caps Lock, dolů klávesnici schová.</string>
@@ -1172,7 +1175,7 @@
     <string name="tap_effect_shape">Tvary</string>
     <string name="fx_tap_shape">Klávesa se promění v trojúhelník, kolečko, čtverec, šestiúhelník, obdélník, kosočtverec, kapku nebo srdíčko a po puštění se vrátí. Pokaždé jiný tvar.</string>
     <string name="trail_kind_smoke">Kouř</string>
-    <string name="fx_trace_smoke">Projeté klávesy se zakouří, kouř stoupá vzhůru a rozplyne se. Má barvu stopy, bez ní je šedý.</string>
+    <string name="fx_trace_smoke">Projeté klávesy se zakouří, kouř pod znaky plápolá, stoupá vzhůru a rozplyne se. Má barvu stopy, bez ní je šedý.</string>
     <string name="gallery_font_warning">Tahle klávesnice používá tvoje vlastní písmo %1$s.\n\nDo galerie jde jen snímek a kód designu, soubor písma ne. Kdo si kód vloží, uvidí systémové písmo.\n\nPokračuj jen tehdy, když licence písma dovoluje veřejné a komerční použití. Odpovídáš za to ty, aplikace licenci nekontroluje.</string>
     <string name="trail_kind_lines">Random linka</string>
     <string name="fx_trace_lines">Projetá písmena spojí krátké čárky. Každá začíná i končí na náhodném místě klávesy, po zvednutí prstu zmizí jedna po druhé.</string>

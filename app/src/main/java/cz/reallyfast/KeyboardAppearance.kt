@@ -222,6 +222,9 @@ internal fun KeyboardView.applyAppearance() {
     if (meshTrail != MESH_OFF && trailMesh == null) trailMesh = TrailMesh()
     wavyTrail = s.trailStyle == "wavy"
     trailLength = s.trailLengthPercent / 100f
+    tapTime = s.tapTimePercent / 100f
+    traceTime = s.traceTimePercent / 100f
+    doneTime = s.doneTimePercent / 100f
     traceOn = s.trailExtra != "off"
     traceDraw = s.trailExtra == "draw"
     // Bez animaci se klavesy jen obarvi jako u klasicke stopy.
@@ -233,7 +236,8 @@ internal fun KeyboardView.applyAppearance() {
         TraceSmoke.warm()
         smokeFx = TraceSmoke()
     }
-    smokeGray = Theme.blend(theme.text, theme.background, 0.3f)
+    // Napul cesty mezi znakem a pozadim: znak nad kourem zustane citelny.
+    smokeGray = Theme.blend(theme.text, theme.background, 0.58f)
     if (!traceDraw) for (line in drawnLines) line.clear()
     drawnPaint.color = Theme.parse(s.traceKeyColor, 0).let { if (it == 0) theme.accent else it }
     drawnPaint.strokeWidth = (1.5f + s.trailWidthDp * 1.1f) * density

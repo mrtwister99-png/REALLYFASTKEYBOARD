@@ -99,6 +99,9 @@ internal fun KeyboardView.buildDrawnPath() {
     for (i in 1 until n) line.path.lineTo(samples[i * 3], max(top, samples[i * 3 + 1]))
 }
 
+/** Jak dlouho cara "Kresleni" po tahu stoji. */
+internal fun KeyboardView.drawnHold(): Long = DRAWN_HOLD_MS.stretch(traceTime)
+
 /**
  * Cara "Kresleni": po zvednuti prstu drzi DRAWN_HOLD_MS a pak cela odjede po sve draze do klavesy Smazat a dal za
  * okraj. Pripravi caru pro tento snimek: po klavesach (frameDrawnA > 0) se kresli stojici cara i ta cast jedouci, ktera
@@ -108,6 +111,7 @@ internal fun KeyboardView.buildDrawnPath() {
 internal fun KeyboardView.prepareDrawn(now: Long) {
     frameDrawnA = 0f
     frameDrawnRide = false
+    val hold = drawnHold()
     if (!(traceOn && traceDraw)) return
     for (i in drawnLines.indices) {
         val line = drawnLines[i]
@@ -115,14 +119,14 @@ internal fun KeyboardView.prepareDrawn(now: Long) {
         line.riding = false
         if (!line.live && line.endAt != 0L) {
             val t = now - line.endAt
-            if (t < DRAWN_HOLD_MS) {
+            if (t < hold) {
                 line.shown = true
-                frameWake = min(frameWake, DRAWN_HOLD_MS - t)
+                frameWake = min(frameWake, hold - t)
             } else if (i == drawnNow && frameGlowActive && line.rideMs == 0L) {
                 // Dokud sviti uspesne slovo, cara stoji (jedouci by ho prekryla).
                 line.shown = true
-                line.endAt = now - DRAWN_HOLD_MS
-            } else if (rideDrawn(line, t - DRAWN_HOLD_MS)) {
+                line.endAt = now - hold
+            } else if (rideDrawn(line, t - hold)) {
                 line.shown = true
                 line.riding = true
                 frameDrawnRide = true
@@ -196,7 +200,9 @@ internal fun KeyboardView.drawDrawnInKey(canvas: Canvas, cx: Float, cy: Float, h
 
 private fun KeyboardView.fillInMs(): Long = if (glowPixel) FILL_IN_MS + PIXEL_IN_EXTRA_MS else FILL_IN_MS + FILL_SLOW_MS
 
-private fun KeyboardView.fillHoldMs(): Long = if (glowPixel) FILL_HOLD_MS + PIXEL_HOLD_EXTRA_MS else FILL_HOLD_MS
+private fun KeyboardView.fillHoldMs(): Long = (if (glowPixel) FILL_HOLD_MS + PIXEL_HOLD_EXTRA_MS else FILL_HOLD_MS).stretch(doneTime)
+
+private fun KeyboardView.fillOutMs(): Long = FILL_OUT_MS.stretch(doneTime)
 
 internal fun KeyboardView.drawKeys(canvas: Canvas) {
     if (traceOn && traceDraw) buildDrawnPath()
@@ -226,9 +232,9 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     frameGlowActive = false
     for (run in glowRuns) {
         if (run.count == 0) continue
-        val total = if (glowFill) fillInMs() + fillHoldMs() + FILL_OUT_MS
-        else if (glowStarStyle) StarWord.total(run.count)
-        else (run.count - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS + BLINK_FADE_MS
+        val total = if (glowFill) fillInMs() + fillHoldMs() + fillOutMs()
+        else if (glowStarStyle) StarWord.total(run.count, doneTime)
+        else (run.count - 1) * BLINK_STEP_MS + BLINK_RISE_MS + (BLINK_HOLD_MS + BLINK_FADE_MS).stretch(doneTime)
         if (now - run.start >= total) run.count = 0 else frameGlowActive = true
     }
     if (frameGlowActive) frameAnimating = true
@@ -241,10 +247,10 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
         val fillIn = fillInMs()
         val fillHold = fillHoldMs()
         val f = min(1f, t / fillIn.toFloat())
-        run.time = (t / (fillIn + fillHold + FILL_OUT_MS).toFloat()).coerceIn(0f, 1f)
+        run.time = (t / (fillIn + fillHold + fillOutMs()).toFloat()).coerceIn(0f, 1f)
         run.progress = 1f - (1f - f) * (1f - f) // zpomalovani
         // Zmizeni s pozvolnym zacatkem i koncem, at na konci nic neblikne.
-        val out = ((t - fillIn - fillHold) / FILL_OUT_MS.toFloat()).coerceIn(0f, 1f)
+        val out = ((t - fillIn - fillHold) / fillOutMs().toFloat()).coerceIn(0f, 1f)
         run.alpha = 1f - out * out * (3f - 2f * out)
     }
 
@@ -252,7 +258,7 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     frameFlying = false
     for (run in flyRuns) {
         if (run.count == 0) continue
-        if (now >= run.fadeAt + FLY_FADE_MS) run.count = 0 else frameFlying = true
+        if (now >= run.fadeAt + FLY_FADE_MS.stretch(doneTime)) run.count = 0 else frameFlying = true
     }
     if (frameFlying) frameAnimating = true
 
@@ -261,6 +267,7 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
 
     // Hvezdy presahuji sve klavesy, proto prijdou na radu az po ostatnich.
     val stars = frameGlowActive && glowStarStyle
+    frameLateFaces = smokeShown()
     for (ki in keys.indices) {
         val key = keys[ki]
         if (stars && glowAmount(ki, now) > 0f) continue
@@ -274,6 +281,15 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     }
 
     if (stars) for (ki in keys.indices) if (glowAmount(ki, now) > 0f) drawKey(canvas, ki, keys[ki], now, radius, upper)
+    // Kour lezi na klavesach, ale pod znaky; do listy navrhu smi, nad ni uz ne.
+    if (frameLateFaces) {
+        canvas.save()
+        canvas.clipRect(0f, -topReach.toFloat(), width.toFloat(), height.toFloat())
+        if (drawTraceSmoke(canvas, now)) frameAnimating = true
+        canvas.restore()
+        drawLateFaces(canvas, now, upper)
+        frameLateFaces = false
+    }
 
     if (frameDrawnRide) drawDrawnRide(canvas)
     drawGhosts(canvas, now, radius)
@@ -390,7 +406,6 @@ internal fun KeyboardView.drawOverlays(canvas: Canvas, now: Long, radius: Float)
     canvas.save()
     canvas.clipRect(0f, -topReach.toFloat(), width.toFloat(), height.toFloat())
     if (frameGlowActive && glowStarStyle) drawStarSparks(canvas, now)
-    if (drawTraceSmoke(canvas, now)) frameAnimating = true
     if (traceLines && lineFx.draw(this, canvas, now)) frameAnimating = true
     if (drawTrail(canvas, now)) frameAnimating = true
     if (drawBurst(canvas, now)) frameAnimating = true

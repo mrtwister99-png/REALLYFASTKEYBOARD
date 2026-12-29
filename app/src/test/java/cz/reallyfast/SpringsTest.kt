@@ -25,5 +25,8 @@ class SpringsTest {
         assertEquals(1f, LetterTurn.strength(300L), 0.001f)
         assertEquals(0f, LetterTurn.strength(LetterTurn.TOTAL_MS), 0.001f)
         assertEquals(0f, LetterTurn.strength(-5L), 0.001f)
+        assertEquals(LetterTurn.TOTAL_MS, LetterTurn.total(1f))
+        assertTrue(LetterTurn.strength(LetterTurn.TOTAL_MS, 3f) > 0.5f)
+        assertEquals(0f, LetterTurn.strength(LetterTurn.total(3f), 3f), 0.001f)
     }
 }

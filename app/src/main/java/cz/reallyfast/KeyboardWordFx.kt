@@ -20,11 +20,11 @@ internal fun KeyboardView.drawFly(canvas: Canvas, now: Long) {
 }
 
 private fun KeyboardView.drawFlyRun(canvas: Canvas, now: Long, run: FlyRun) {
-    if (now >= run.fadeAt + FLY_FADE_MS) return
+    if (now >= run.fadeAt + FLY_FADE_MS.stretch(doneTime)) return
     val t = now - run.start
     val f = min(1f, t / FLY_MS.toFloat())
     val e = 1f - (1f - f) * (1f - f)
-    val fade = if (now < run.fadeAt) 1f else 1f - (now - run.fadeAt) / FLY_FADE_MS.toFloat()
+    val fade = if (now < run.fadeAt) 1f else 1f - (now - run.fadeAt) / (FLY_FADE_MS * doneTime)
     val alpha = (255f * fade).toInt().coerceIn(0, 255)
     // Faze po dopadu: rychle zvetseni + probliknuti, pak pomaly navrat na 100 %.
     var pop = 0f
@@ -133,7 +133,7 @@ internal fun KeyboardView.startFly(word: String) {
     }
     run.count = n
     run.start = now
-    run.fadeAt = now + FLY_MS + FLY_HOLD_MS
+    run.fadeAt = now + FLY_MS + FLY_HOLD_MS.stretch(doneTime)
     run.seed = doneSeed
     if (flyLandY < 0f) placeFly(run)
     invalidate()

@@ -176,7 +176,7 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|
-| `tap_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku po klepnutí (drží asi 2,5 s, pak 0,4 s bledne); prázdná = vypnuto. | Vzhled → Barvy → Po klepnutí |
+| `tap_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku po klepnutí (mizí společně s efektem; bez efektu drží asi 2,5 s a 0,4 s bledne; dobu mění `tap_time_percent`); prázdná = vypnuto. | Vzhled → Barvy → Po klepnutí |
 | `trace_key_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva stopy: klávesy označené při průjezdu prstem (barva ocasu je samostatná); prázdná = akcent. Platí, když vzhled stopy není `off`. | Vzhled → Barvy → Na stopě |
 | `trace_key_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva stopy: klávesy se při průjezdu střídají (sudé první, liché druhá barva). | Vzhled → Barvy → Na stopě |
 | `trace_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Obrys stopy: obrys kláves označených při průjezdu prstem (po tahu bledne). | Vzhled → Barvy → Na stopě |
@@ -194,7 +194,7 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `outline_passed_color2` | *(prázdné)* | `#RRGGBB` nebo prázdné | Druhá barva obrysu úspěšného slova (střídá se po písmenech slova). | Vzhled → Barvy → Úspěšné slovo |
 | `hover_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku klávesy pod prstem při tahu; prázdná = automatická. Funguje jen se zapnutým `swipe_glow`. | bez ovládání (starý klíč) |
 | `passed_text_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva znaku písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | Vzhled → Barvy → Úspěšné slovo |
-| `outline_tap_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu po klepnutí (drží asi 2,5 s, pak 0,4 s bledne). | Vzhled → Barvy → Po klepnutí |
+| `outline_tap_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu po klepnutí (mizí společně s efektem; bez efektu drží asi 2,5 s a 0,4 s bledne; dobu mění `tap_time_percent`). | Vzhled → Barvy → Po klepnutí |
 | `outline_hover_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu klávesy pod prstem. Funguje jen se zapnutým `swipe_glow`. | bez ovládání (starý klíč) |
 | `outline_passed_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu písmen úspěšného slova: uplatní se až při animaci po úspěšném tahu, ne při průchodu prstem. | Vzhled → Barvy → Úspěšné slovo |
 
@@ -207,6 +207,7 @@ Druhé barvy fungují i bez první barvy: místo ní se doplní nenápadný zák
 | `color2_swipe` | `grad` | `grad` / `next` / `rand` | Druhé barvy projetých kláves při tahu. | Vzhled → Waiting |
 | `color2_done` | `grad` | `grad` / `next` / `rand` | Druhé barvy po úspěšném tahu. | Vzhled → Waiting |
 | `color2_rest_*`, `color2_tap_*`, `color2_swipe_*`, `color2_done_*` (`key`, `text`, `outline`) | *(prázdné)* | `grad` / `next` / `rand` nebo prázdné | Druhá barva klávesy, znaku a obrysu v daném stavu zvlášť: přechod, střídání po sobě, nebo náhodně. Prázdné = platí společná volba stavu `color2_*` (tu mají starší styly). | Vzhled → Waiting |
+| `tap_time_percent`, `trace_time_percent`, `done_time_percent` | `100` | 50 – 400 | Jak dlouho drží a mizí barvy klávesy, znaku a obrysu po klepnutí, na stopě a u úspěšného slova, v procentech původní doby (od 1.289). Duch, Obvod a Plazma, kouř a čáry stopy trvají celé stejně dlouho jako barvy; Výbuch, Řez, Glitch a pohyb kláves běží pořád stejně rychle. | Vzhled → Waiting → Čas efektu |
 | `char_outline` | `false` | zap / vyp | Znak na klávese má tenký obrys. | Vzhled → Waiting → Obrys znaků a čísel |
 | `char_outline_color` | *(prázdné)* | `#RRGGBB` nebo prázdné | Barva obrysu znaku; prázdná = barva obrysu klávesy (bez ní akcent). Vybráním barvy se obrys zapne. | Vzhled → Waiting → Obrys znaků a čísel |
 | `digit_char_outline` | `false` | zap / vyp | Číslice mají obrys i bez obrysu znaků. | Vzhled → Waiting → Obrys znaků a čísel |

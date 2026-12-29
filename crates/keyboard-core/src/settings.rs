@@ -37,6 +37,7 @@ pub const STYLE_SLOTS: usize = 5;
 pub const STYLE_KEYS: &[&str] = &[
     "theme", "accent_color", "custom_background", "custom_key", "custom_text",
     "key_height_dp", "bar_height_dp", "key_width_dp", "key_radius_dp", "key_text_percent", "key_gap_dp", "row_gap_dp", "key_font", "trail_width_dp", "trail_length_percent",
+    "tap_time_percent", "trace_time_percent", "done_time_percent",
     "key_label_x", "key_label_y", "word_x", "word_y", "key_hint_x", "key_hint_y", "key_hint_pos", "label_locks", "hint_locks",
     "key_popup", "key_hints", "key_shadow", "animations", "swipe_trail", "swipe_glow", "key_glow",
     "hint_color", "hint_percent", "tap_effect", "tap_key_color", "neon_color", "glow_color", "glow_style",
@@ -455,6 +456,10 @@ pub struct Settings {
     pub trail_width_dp: u32,
     /// Delka ocasu za prstem v procentech vychozi delky (30 az 200).
     pub trail_length_percent: u32,
+    /// Jak dlouho drzi a miznou barvy po klepnuti, na stope a u uspesneho slova, v procentech vychozi doby (50 az 400).
+    pub tap_time_percent: u32,
+    pub trace_time_percent: u32,
+    pub done_time_percent: u32,
     /// Pismo klaves: "system", nazev souboru pisma z assets/fonts (bez cesty), nebo vlastni pismo uzivatele
     /// "user:<nazev souboru>" (soubor lezi v telefonu, viz `USER_FONT_PREFIX`).
     pub key_font: String,
@@ -659,6 +664,9 @@ impl Settings {
             done_outline_grad_dir: "top".into(),
             trail_width_dp: 4,
             trail_length_percent: 100,
+            tap_time_percent: 100,
+            trace_time_percent: 100,
+            done_time_percent: 100,
             key_font: "system".into(),
             special_outline: false,
             paint_more: false,

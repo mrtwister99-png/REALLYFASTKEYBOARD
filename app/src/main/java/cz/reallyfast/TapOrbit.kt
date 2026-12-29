@@ -10,7 +10,7 @@ import kotlin.math.max
 internal fun KeyboardView.drawOrbit(canvas: Canvas, k: Key, now: Long, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, nc: Int) {
     if (k.orbitAt != 0L) {
         // Obvod: zarici obrys (shader) probehne po cele klavese od nahodneho bodu (0 az 100 %), pak zhasne.
-        val ot = now - k.orbitAt
+        val ot = tapClock(now - k.orbitAt)
         if (ot >= ORBIT_TOTAL_MS) {
             k.orbitAt = 0L
         } else {

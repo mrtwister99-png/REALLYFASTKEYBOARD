@@ -107,6 +107,8 @@ class KeyboardView(context: Context) : View(context) {
         val smokeAt = LongArray(SMOKE_SLOTS)
         val smokeSeed = IntArray(SMOKE_SLOTS)
         val smokeAlt = BooleanArray(SMOKE_SLOTS)
+        /** Znak odlozeny az nad kour (viz drawLateFaces). */
+        internal val face = LateFace()
         var stretchX = 1f
         var stretchY = 1f
         /** Kazda druha klavesa v rade (pro druhou barvu "dalsi klavesa"). */
@@ -515,6 +517,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var wavyTrail = false
     /** Delka ocasu jako nasobek vychozi (trail_length_percent). */
     internal var trailLength = 1f
+    /** Jak dlouho drzi a miznou barvy po klepnuti, na stope a u uspesneho slova (nasobek vychozi doby). */
+    internal var tapTime = 1f
+    internal var traceTime = 1f
+    internal var doneTime = 1f
     /** Presny konec viditelneho ocasu (pocita trailStart). */
     internal var trailTailX = 0f
     internal var trailTailY = 0f
@@ -525,6 +531,8 @@ class KeyboardView(context: Context) : View(context) {
     /** Stopa "Kour": z projetych klaves stoupa kour (viz TraceSmoke). */
     internal var traceSmoke = false
     internal var smokeFx: TraceSmoke? = null
+    /** V tomto snimku se nektera klavesa kouri: znaky se kresli az po kouri. */
+    internal var frameLateFaces = false
     /** Stopa "Random linka": carky mezi projetymi pismeny (viz TraceLines). */
     internal var traceLines = false
     internal val lineFx = TraceLines()

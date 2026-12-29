@@ -69,6 +69,9 @@ internal object LetterTurn {
     const val DEGREES = 720f
     const val TOTAL_MS = SPIN_MS + FADE_MS
 
+    /** Cela delka, kdyz barva mizi `by`krat dele. */
+    fun total(by: Float): Long = SPIN_MS + (FADE_MS * by).toLong()
+
     /** Uhel ve stupnich: rozjede se, dojede a skonci presne po dvou celych otackach. */
     fun angle(t: Long): Float {
         val q = (t / SPIN_MS.toFloat()).coerceIn(0f, 1f)
@@ -76,10 +79,10 @@ internal object LetterTurn {
     }
 
     /** Sila barvy uspesneho slova: po dobu obratu naplno, pak plynule mizi. */
-    fun strength(t: Long): Float = when {
+    fun strength(t: Long, by: Float = 1f): Float = when {
         t < 0L -> 0f
         t <= SPIN_MS -> 1f
-        else -> (1f - (t - SPIN_MS) / FADE_MS.toFloat()).coerceIn(0f, 1f)
+        else -> (1f - (t - SPIN_MS) / (FADE_MS * by)).coerceIn(0f, 1f)
     }
 }
 

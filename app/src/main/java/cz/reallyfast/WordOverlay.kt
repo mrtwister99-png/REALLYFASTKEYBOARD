@@ -52,7 +52,7 @@ internal fun KeyboardView.showWordOverlay(reach: Int): Boolean {
     if (open != null && open.isShowing && open.width == width && open.height >= height + reach) {
         // Predchozi slovo jeste dobiha: vrstva zustane, jen se prodlouzi.
         removeCallbacks(wordClose)
-        postDelayed(wordClose, FLY_MS + FLY_HOLD_MS + FLY_FADE_MS + 80L)
+        postDelayed(wordClose, FLY_MS + (FLY_HOLD_MS + FLY_FADE_MS).stretch(doneTime) + 80L)
         open.contentView?.invalidate()
         return true
     }
@@ -66,7 +66,7 @@ internal fun KeyboardView.showWordOverlay(reach: Int): Boolean {
     return try {
         popup.showAsDropDown(this, 0, -(height + reach))
         wordPopup = popup
-        postDelayed(wordClose, FLY_MS + FLY_HOLD_MS + FLY_FADE_MS + 80L)
+        postDelayed(wordClose, FLY_MS + (FLY_HOLD_MS + FLY_FADE_MS).stretch(doneTime) + 80L)
         true
     } catch (_: Throwable) {
         false

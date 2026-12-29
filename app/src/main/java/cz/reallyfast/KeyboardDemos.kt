@@ -711,6 +711,7 @@ fun KeyboardView.demoNeon(word: String = "ahoj") {
                 val k = demoKeyFor(ch)
                 if (k != null && n < 6) {
                     startTapEffect(k, now + n * 140L, demo = true)
+                    if (k.tapAt != 0L) k.tapAt = now + n * 140L
                     n++
                 }
             }

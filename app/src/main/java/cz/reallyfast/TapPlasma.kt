@@ -16,7 +16,7 @@ internal fun makePlasma(): PlasmaFx? = try {
 internal fun KeyboardView.drawPlasma(canvas: Canvas, k: Key, now: Long, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, nc: Int) {
     if (k.plasmaAt != 0L) {
         // Plazma: shader jen pres tuhle klavesu, pak nic.
-        val pt = now - k.plasmaAt
+        val pt = tapClock(now - k.plasmaAt)
         val fx = plasma
         if (pt >= PLASMA_MS || fx == null) {
             k.plasmaAt = 0L

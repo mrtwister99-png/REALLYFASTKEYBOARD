@@ -72,6 +72,7 @@ internal fun SettingsScreen.randomStyle() {
     m["digit_weight"] = pick(300, 400, 500, 600, 700, 800, 900)
     m["trail_width_dp"] = int(3, 8)
     m["trail_length_percent"] = int(60, 160)
+    for (k in listOf("tap_time_percent", "trace_time_percent", "done_time_percent")) m[k] = int(80, 200)
     // Vzhled stopy: klasicka a zdvih drzi trail_lift, ostatni trail_extra.
     val trace = pick("classic", "lift", "press", "wave", "domino", "draw", "smoke", "lines")
     m["trail_extra"] = if (trace == "classic" || trace == "lift") "none" else trace

@@ -240,6 +240,19 @@ fn trail_length_and_wavy_style() {
 }
 
 #[test]
+fn effect_times_of_each_state() {
+    let times = |s: &Settings| (s.tap_time_percent, s.trace_time_percent, s.done_time_percent);
+    assert_eq!(times(&Settings::default()), (100, 100, 100));
+    let s = Settings::from_json(r#"{"tap_time_percent":250,"trace_time_percent":60,"done_time_percent":400}"#).unwrap();
+    assert_eq!(times(&Settings::from_json(&s.to_json()).unwrap()), (250, 60, 400));
+    let s = Settings::from_json(r#"{"tap_time_percent":0,"trace_time_percent":9000,"done_time_percent":49}"#).unwrap();
+    assert_eq!(times(&s), (50, 400, 50));
+    for key in ["tap_time_percent", "trace_time_percent", "done_time_percent"] {
+        assert!(STYLE_KEYS.contains(&key), "{key}");
+    }
+}
+
+#[test]
 fn trail_lift_is_off_by_default_and_a_style_key() {
     let d = Settings::default();
     assert!(!d.trail_lift);

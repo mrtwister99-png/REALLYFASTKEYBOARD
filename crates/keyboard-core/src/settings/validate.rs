@@ -229,6 +229,9 @@ impl Settings {
         };
         self.trail_width_dp = self.trail_width_dp.clamp(1, 12);
         self.trail_length_percent = self.trail_length_percent.clamp(30, 200);
+        for time in [&mut self.tap_time_percent, &mut self.trace_time_percent, &mut self.done_time_percent] {
+            *time = (*time).clamp(50, 400);
+        }
         // Nazev pisma: jen jednoduchy nazev souboru (zadna cesta), jinak systemove.
         if !valid_key_font(&self.key_font) {
             self.key_font = "system".into();

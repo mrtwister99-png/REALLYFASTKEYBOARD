@@ -83,10 +83,10 @@ internal fun KeyboardView.mixColors() {
 
 /** Sila barvy otaceneho pismene: pri otaceni zpet plynule mizi do vychozi barvy. */
 internal fun KeyboardView.flipStrength(k: KeyboardView.Key, now: Long): Float {
-    if (glowTurnStyle) return LetterTurn.strength(now - k.flipAt)
+    if (glowTurnStyle) return LetterTurn.strength(now - k.flipAt, doneTime)
     val up = abs(k.flipTarget) / 10f * 30L
-    val back = now - k.flipAt - up - 250L
-    return if (back <= 0f) 1f else (1f - back / up).coerceIn(0f, 1f)
+    val back = now - k.flipAt - up - 250L * doneTime
+    return if (back <= 0f) 1f else (1f - back / (up * doneTime)).coerceIn(0f, 1f)
 }
 
 /** Rotace pismenka po uspesnem tahu (styl "otoceni"): cil 90-180 stupnu na jednu stranu, krok 10 stupnu, vydrz 0,25 s, zpet. */
@@ -96,16 +96,17 @@ internal fun KeyboardView.flipRotation(k: KeyboardView.Key, now: Long): Float {
     if (dt < 0L) return 0f
     if (glowTurnStyle) {
         // 3D obrat kresli drawKeyFace pres kameru, v rovine se znak netoci.
-        if (dt >= LetterTurn.TOTAL_MS) nextFlip(k)
+        if (dt >= LetterTurn.total(doneTime)) nextFlip(k)
         return 0f
     }
     val target = k.flipTarget
     val up = abs(target) / 10f * 30L // 30 ms na 10 stupnu
-    val hold = 250L
+    val hold = 250L * doneTime
+    val down = up * doneTime
     return when {
         dt < up -> target * (dt / up)
         dt < up + hold -> target
-        dt < up + hold + up -> target * (1f - (dt - up - hold) / up)
+        dt < up + hold + down -> target * (1f - (dt - up - hold) / down)
         else -> {
             nextFlip(k)
             0f
@@ -213,9 +214,9 @@ internal fun KeyboardView.pickFill(index: Int): Int {
 
 private fun KeyboardView.runAmount(run: GlowRun, hit: Int, now: Long): Float {
     val elapsed = now - run.start
-    if (glowStarStyle) return StarWord.shape(elapsed - hit * StarWord.STEP_MS).coerceIn(0f, 1f)
-    val fadeT = elapsed - ((run.count - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS)
-    val out = (fadeT / BLINK_FADE_MS.toFloat()).coerceIn(0f, 1f)
+    if (glowStarStyle) return StarWord.shape(elapsed - hit * StarWord.STEP_MS, doneTime).coerceIn(0f, 1f)
+    val fadeT = elapsed - ((run.count - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS.stretch(doneTime))
+    val out = (fadeT / (BLINK_FADE_MS * doneTime)).coerceIn(0f, 1f)
     val fade = 1f - out * out * (3f - 2f * out)
     val t = elapsed - hit * BLINK_STEP_MS
     if (fade <= 0f || t <= 0L) return 0f

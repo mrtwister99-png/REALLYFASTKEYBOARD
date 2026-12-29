@@ -439,8 +439,15 @@ internal fun AppearanceActivity.buildCatWaiting(box: LinearLayout) {
     val dirValues = listOf("top", "bottom", "left", "right")
     val dirLabels = listOf(getString(R.string.grad_top), getString(R.string.grad_bottom), getString(R.string.grad_left), getString(R.string.grad_right))
     statePages(box, ::showWaitingState) { state, page ->
+        var s: LinearLayout
+        // Jak dlouho drzi barvy stavu, nez zmizi (zaklad zadne docasne barvy nema).
+        if (state > 0) {
+            s = section(page, getString(R.string.sec_waiting_time))
+            sliderRow(s, R.string.waiting_time, listOf("tap", "trace", "done")[state - 1] + "_time_percent", 50, 400, 1, 10) { getString(R.string.unit_percent, it) }
+            hintText(s, getString(R.string.waiting_time_hint))
+        }
         // Obrys znaku a cisel.
-        var s = section(page, getString(R.string.sec_waiting_outline))
+        s = section(page, getString(R.string.sec_waiting_outline))
         when (state) {
             0 -> {
                 switchRow(s, R.string.waiting_char_outline, "char_outline", hintRes = R.string.waiting_char_outline_hint)

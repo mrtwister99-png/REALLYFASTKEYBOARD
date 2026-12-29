@@ -87,7 +87,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
                 }
                 frameWake = min(frameWake, hold - t)
             } else {
-                val f = (t - hold) / PAINT_FADE_MS
+                val f = (t - hold) / (PAINT_FADE_MS * tapTime)
                 if (f >= 1f) {
                     paintIdx[slot] = -1
                 } else {
@@ -160,7 +160,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         keyColor = if (pk != 0) tint(keyColor, pk, 1f) else tint(keyColor, keyAccent, 0.55f)
     } else if (k.passedFadeAt != 0L) {
         val pk = passAlt(k, passedKeyCol, traceKeyCol2, traceKeyNext, C2_TRACE_KEY)
-        val pkf = 1f - (now - k.passedFadeAt) / PASSED_FADE_MS
+        val pkf = 1f - (now - k.passedFadeAt) / (PASSED_FADE_MS * traceTime)
         // Bez vlastni barvy stopy se stejne plynule ztraci vychozi zvyrazneni akcentem.
         if (pkf > 0f) keyColor = if (pk != 0) tint(keyColor, pk, pkf) else tint(keyColor, keyAccent, 0.55f * pkf)
     }
@@ -171,7 +171,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     val gText = if (glowRainbow || glowCol2 != 0) textOn(gCol) else glowText
     // Uspesne slovo: jak moc je pismeno prave v animaci po tahu (rozsviceni, nebo vybarveni).
     val succAmt = if (glow > 0f) glow else if (fillSide >= 0) (frameFillProgress * frameFillAlpha).coerceIn(0f, 1f) else 0f
-    keyTraceA = if (k.passed) 1f else if (k.passedFadeAt != 0L) (1f - (now - k.passedFadeAt) / PASSED_FADE_MS).coerceIn(0f, 1f) else 0f
+    keyTraceA = if (k.passed) 1f else if (k.passedFadeAt != 0L) (1f - (now - k.passedFadeAt) / (PASSED_FADE_MS * traceTime)).coerceIn(0f, 1f) else 0f
     keyDoneA = succAmt
     if (glow > 0f) keyColor = tint(keyColor, gCol, glow)
     val neonA = if (k.neonAt != 0L) neonAmount(k, now) else 0f
@@ -233,7 +233,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     // Doznivani barvy po projeti tahem a po klepnuti: spolecne pro znak i obrys (bez alokace).
     var passedFade = 0f
     if (!k.passed && k.passedFadeAt != 0L) {
-        val f = (now - k.passedFadeAt) / PASSED_FADE_MS
+        val f = (now - k.passedFadeAt) / (PASSED_FADE_MS * traceTime)
         if (f >= 1f) {
             k.passedFadeAt = 0L
         } else {
@@ -253,11 +253,12 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         }
     } else if (k.tapAt != 0L) {
         val t = now - k.tapAt
-        if (t < TAP_TEXT_MS) {
+        val hold = TAP_TEXT_MS.stretch(tapTime)
+        if (t < hold) {
             tapF = 1f
-            frameWake = min(frameWake, TAP_TEXT_MS - t)
+            frameWake = min(frameWake, hold - t)
         } else {
-            val f = (t - TAP_TEXT_MS) / TAP_TEXT_FADE_MS
+            val f = (t - hold) / (TAP_TEXT_FADE_MS * tapTime)
             if (f >= 1f) {
                 k.tapAt = 0L
             } else {
@@ -394,7 +395,8 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         val top = if (k.flipAt != 0L && now >= k.flipAt) max(succAmt, flipStrength(k, now)) else succAmt
         if (top < 1f) drawDrawnInKey(canvas, cx, cy, hw, hh, radius, 1f - top.coerceAtLeast(0f))
     }
-    drawKeyFace(canvas, ki, k, now, cx, cy, hw, hh, dimKey, accentKey, fg, share, tapF, charOc, popTime, popS, popA, upper)
+    if (frameLateFaces) k.face.keep(hw, hh, dimKey, accentKey, fg, share, tapF, charOc, popTime, popS, popA, keyTraceA, keyDoneA, moving, star)
+    else drawKeyFace(canvas, ki, k, now, cx, cy, hw, hh, dimKey, accentKey, fg, share, tapF, charOc, popTime, popS, popA, upper)
     if (k.popAt != 0L && popTime >= 0L) drawPopSparks(canvas, k, cx, cy, hw, hh, radius, nc, popTime)
     frameShape = -1
     if (moving) canvas.restore()
@@ -586,6 +588,63 @@ internal fun KeyboardView.charOutlineColor(k: Key, now: Long, tapF: Float, charO
     // Cislice mohou mit v kazdem stavu vlastni barvu obrysu; bez ni plati barva ostatnich znaku.
     val tapC = if (k.isDigit && tapDigitCharOutlineCol != 0) tapDigitCharOutlineCol else tapCharOutlineCol
     return CharOutline.color(base, tapC, tapF, traceCharOutlineCol, keyTraceA, doneCharOutlineCol, doneA)
+}
+
+/** Co drawKey spocital o znaku, ktery se nakresli az nad kourem. */
+internal class LateFace {
+    var hw = 0f
+    var hh = 0f
+    var dim = false
+    var accent = false
+    var fg = 0
+    var share = 1f
+    var tap = 0f
+    var outline = 0
+    var popTime = -1L
+    var popS = 1f
+    var popA = 1f
+    var trace = 0f
+    var done = 0f
+    var moving = false
+    var star = 0f
+
+    fun keep(hw: Float, hh: Float, dim: Boolean, accent: Boolean, fg: Int, share: Float, tap: Float, outline: Int, popTime: Long, popS: Float, popA: Float, trace: Float, done: Float, moving: Boolean, star: Float) {
+        this.hw = hw
+        this.hh = hh
+        this.dim = dim
+        this.accent = accent
+        this.fg = fg
+        this.share = share
+        this.tap = tap
+        this.outline = outline
+        this.popTime = popTime
+        this.popS = popS
+        this.popA = popA
+        this.trace = trace
+        this.done = done
+        this.moving = moving
+        this.star = star
+    }
+}
+
+/** Druhy pruchod pri stope Kour: znaky vsech klaves nad kourem, se stejnym posunem jako klavesa. Bez alokace. */
+internal fun KeyboardView.drawLateFaces(canvas: Canvas, now: Long, upper: Boolean) {
+    for (ki in keys.indices) {
+        val k = keys[ki]
+        val f = k.face
+        val cx = k.vx + k.vw / 2f
+        val cy = k.y + k.h / 2f
+        applyRainbow(cx)
+        keyTraceA = f.trace
+        keyDoneA = f.done
+        if (f.moving) {
+            canvas.save()
+            applyMotion(canvas, k)
+            if (f.star > 0f) (1f + StarWord.GROW * f.star).let { canvas.scale(it, it, cx, cy) }
+        }
+        drawKeyFace(canvas, ki, k, now, cx, cy, f.hw, f.hh, f.dim, f.accent, f.fg, f.share, f.tap, f.outline, f.popTime, f.popS, f.popA, upper)
+        if (f.moving) canvas.restore()
+    }
 }
 
 /** Znak nebo ikona na klavese. */

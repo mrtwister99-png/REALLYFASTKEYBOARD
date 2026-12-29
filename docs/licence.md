@@ -17,9 +17,8 @@ Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-lat
 | Bungee | The Bungee Project Authors (David Jonathan Ross) | SIL Open Font License 1.1 (`Bungee-OFL.txt`) | přibalení do aplikace je povolené |
 | GLF Cikutra (8 tlouštěk) | Gliftype Foundry | SIL Open Font License 1.1 (`GLFCikutra-OFL.txt`) | přibalení do aplikace je povolené; [snímek](licence-snimky/glf-cikutra-2026-12-29.png) |
 | Pixel12x10, Pixel12x10 Mono | Corne2Plum3 | SIL Open Font License 1.1 (`Pixel12x10-OFL.txt`) | přibalení do aplikace je povolené; [snímek](licence-snimky/pixel12x10-2026-12-29.png) |
-| Geet Block | Gitika | CC BY-ND 3.0 (<https://www.1001fonts.com/geet-block-font.html>) | autorku nebo autora je nutné uvést a **soubor se nesmí upravovat** (ani doplnit háčky); [snímek](licence-snimky/geet-block-2026-12-29.png) |
 
-Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají). Ve verzi 1.276 z aplikace odešlo i pět písem od autora Khurasan (Abrakadaboom, Eazy Chat, Matcha Block, Showclick, This Cafe): jsou zdarma i komerčně, ale souhlas s přibalením do aplikace výslovný nebyl. Ze stejného důvodu odešel ve verzi 1.282.1 i Super Bopstar (fsuarez913, DaFont). Kdo je chce, vloží si je jako vlastní písmo.
+Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají). Ve verzi 1.276 z aplikace odešlo i pět písem od autora Khurasan (Abrakadaboom, Eazy Chat, Matcha Block, Showclick, This Cafe): jsou zdarma i komerčně, ale souhlas s přibalením do aplikace výslovný nebyl. Ze stejného důvodu odešel ve verzi 1.282.1 i Super Bopstar (fsuarez913, DaFont). Ve verzi 1.289 odešel na přání autora aplikace i Geet Block (Gitika). Kdo je chce, vloží si je jako vlastní písmo.
 
 **Flowline Demo** (Taras Pasternak) se nepřibaluje: stránka 1001Fonts sice uvádí komerční použití, ale přímo v souboru písma je „Free for personal use only“ a pro komerční použití odkaz na placenou licenci.
 

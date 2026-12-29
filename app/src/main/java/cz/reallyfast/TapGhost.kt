@@ -23,7 +23,7 @@ internal fun KeyboardView.drawGhosts(canvas: Canvas, now: Long, radius: Float) {
         for (gi in keys.indices) {
             val k = keys[gi]
             if (k.ghostAt == 0L) continue
-            val gt = now - k.ghostAt
+            val gt = tapClock(now - k.ghostAt)
             if (gt >= GHOST_SECOND_MS + GHOST_MS) {
                 k.ghostAt = 0L
                 continue

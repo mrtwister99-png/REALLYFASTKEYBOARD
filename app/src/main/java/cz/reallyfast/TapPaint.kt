@@ -36,7 +36,7 @@ internal fun KeyboardView.paintKey(k: Key, now: Long) {
     paintSrc[slot] = k.paintId
     paintIdx[slot] = paintNext
     paintAt[slot] = now
-    paintHold[slot] = PAINT_MIN_MS + random.nextInt(PAINT_SPAN_MS + 1)
+    paintHold[slot] = ((PAINT_MIN_MS + random.nextInt(PAINT_SPAN_MS + 1)) * tapTime).toInt()
     paintNext = (paintNext + 1) % paintCount
 }
 

@@ -29,6 +29,10 @@ class Settings(val json: JSONObject) {
     val keyFont: String get() = json.optString("key_font", "system")
     val trailWidthDp: Int get() = json.optInt("trail_width_dp", 4).coerceIn(1, 12)
     val trailLengthPercent: Int get() = json.optInt("trail_length_percent", 100).coerceIn(30, 200)
+    /** Doba barev po klepnuti, na stope a u uspesneho slova v procentech vychozi doby. */
+    val tapTimePercent: Int get() = json.optInt("tap_time_percent", 100).coerceIn(50, 400)
+    val traceTimePercent: Int get() = json.optInt("trace_time_percent", 100).coerceIn(50, 400)
+    val doneTimePercent: Int get() = json.optInt("done_time_percent", 100).coerceIn(50, 400)
     val theme: String get() = json.optString("theme", "dark")
     val accentColor: String get() = json.optString("accent_color", "#0080FF")
     val showNumberRow: Boolean get() = json.optBoolean("show_number_row", true)

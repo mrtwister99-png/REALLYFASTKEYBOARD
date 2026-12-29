@@ -52,12 +52,12 @@ internal class TraceSmoke {
             val q = age / SmokePuff.life(sparkRand(seed, i, 1))
             val a = SmokePuff.alpha(q)
             if (a <= 0f) continue
-            // Kour nejdriv visi na klavese, pak se odlepi a stoupa; do stran se vlni.
+            // Kour nejdriv visi na klavese, pak se odlepi a stoupa; do stran plapola jako plamen.
             val lift = q * q * (0.55f + 0.45f * q)
             val side = sparkRand(seed, i, 2) - 0.5f
-            val x = cx + side * size * 0.9f + sin(q * 5f + i * 1.7f) * size * 0.22f * q
+            val x = cx + side * size * 0.9f + sin(q * 9f + i * 1.7f) * size * 0.3f * q
             val y = cy + (sparkRand(seed, i, 3) - 0.35f) * size * 0.6f - lift * rise * (0.75f + 0.5f * sparkRand(seed, i, 4))
-            val r = size * (0.5f + 0.75f * q) * (0.8f + 0.4f * sparkRand(seed, i, 5))
+            val r = size * (0.5f + 0.75f * q) * (0.8f + 0.4f * sparkRand(seed, i, 5)) * (1f + 0.1f * sin(q * 15f + i * 2.3f))
             val c = if (c2 != 0 && i % 2 == 1) c2 else c1
             val light = Theme.blend(c, 0xFFFFFFFF.toInt(), 0.28f * sparkRand(seed, i, 6))
             paint.color = (light and 0x00FFFFFF) or ((190f * a).toInt().coerceIn(0, 255) shl 24)
@@ -97,6 +97,13 @@ internal class TraceSmoke {
     }
 }
 
+/** Kouri se prave nektera klavesa? */
+internal fun KeyboardView.smokeShown(): Boolean {
+    if (!traceSmoke) return false
+    for (i in keys.indices) if (keys[i].smoking()) return true
+    return false
+}
+
 /** Klavesa se prave zakourila. */
 internal fun KeyboardView.startSmoke(k: Key) {
     if (!traceSmoke) return
@@ -117,7 +124,7 @@ internal fun Key.smoking(): Boolean {
 
 internal fun Key.clearSmoke() = smokeAt.fill(0L)
 
-/** Kour ze vsech projetych klaves (nad klavesami). Vraci true, dokud se jeste kouri. */
+/** Kour ze vsech projetych klaves (nad klavesami, pod znaky). Vraci true, dokud se jeste kouri. */
 internal fun KeyboardView.drawTraceSmoke(canvas: Canvas, now: Long): Boolean {
     val fx = smokeFx ?: return false
     if (!traceSmoke) return false
@@ -131,7 +138,7 @@ internal fun KeyboardView.drawTraceSmoke(canvas: Canvas, now: Long): Boolean {
         for (s in 0 until SMOKE_SLOTS) {
             if (k.smokeAt[s] == 0L) continue
             val c1 = if (traceKeyNext && traceKeyCol2 != 0 && k.smokeAlt[s]) traceKeyCol2 else first
-            if (fx.draw(canvas, k, k.smokeSeed[s], now - k.smokeAt[s], c1, c2, min(k.vw, k.h) * 0.75f, k.h * 1.35f)) live = true else k.smokeAt[s] = 0L
+            if (fx.draw(canvas, k, k.smokeSeed[s], ((now - k.smokeAt[s]) / traceTime).toLong(), c1, c2, min(k.vw, k.h) * 0.75f, k.h * 1.15f)) live = true else k.smokeAt[s] = 0L
         }
     }
     return live

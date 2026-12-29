@@ -890,7 +890,7 @@
     <string name="font_import_too_big">The file is too big (10 MB at most).</string>
     <string name="font_import_failed">Could not add the font.</string>
     <string name="share_font_not_included">Your own font is not in the code, the recipient will see the system font.</string>
-    <string name="about_fonts">• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Bungee – The Bungee Project Authors (OFL)\n• GLF Cikutra – Gliftype Foundry (OFL)\n• Pixel12x10 – Corne2Plum3 (OFL)\n• Geet Block – Gitika (CC BY-ND 3.0)\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
+    <string name="about_fonts">• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Bungee – The Bungee Project Authors (OFL)\n• GLF Cikutra – Gliftype Foundry (OFL)\n• Pixel12x10 – Corne2Plum3 (OFL)\n• Vectroid and You\'re Gone – Ray Larabie (public domain)</string>
     <string name="about_sounds_title">Sounds</string>
     <string name="about_sounds">• Shot “Shotgun Blast” – Universfield (pixabay.com)\n• Reload “Shotgun Shoot and Reload” – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, shortened\n• Key sound “Sound 2” – recorded by the author of the app\n• Key sound “Space” – original, made for Tomovnice\n• Slider, switch and selector sounds – original, made for Tomovnice</string>
     <string name="about_images_title">Images and icons</string>
@@ -1150,6 +1150,9 @@
     <string name="key_macro_remove">Remove the macro “%1$s” from the key? The macro itself stays.</string>
     <string name="key_macro_remove_do">Remove</string>
     <string name="char_cell">Character %1$d</string>
+    <string name="sec_waiting_time">Effect time</string>
+    <string name="waiting_time">How long the colors last</string>
+    <string name="waiting_time_hint">How soon the color of the key, character and outline disappears. 100 % is the original time, 200 % is twice as long.</string>
     <string name="waiting_color2_hint">Works for the parts that have a second color set in Colors. Gradient blends it inside the key, Alternate gives the two colors to keys in turn or at random.</string>
     <string name="gesture_name_flick">II. Caps Lock and hiding</string>
     <string name="gesture_help_flick_intro">A quick vertical flick across the keyboard gives you two shortcuts: up turns on Caps Lock, down hides the keyboard.</string>
@@ -1172,7 +1175,7 @@
     <string name="tap_effect_shape">Shapes</string>
     <string name="fx_tap_shape">The key turns into a triangle, circle, square, hexagon, rectangle, diamond, drop or heart and changes back when you let go. A different shape every time.</string>
     <string name="trail_kind_smoke">Smoke</string>
-    <string name="fx_trace_smoke">The keys you pass fill with smoke that rises and fades away. It has the trace color, or gray if none is set.</string>
+    <string name="fx_trace_smoke">The keys you pass fill with smoke that flickers under the characters, rises and fades away. It has the trace color, or gray if none is set.</string>
     <string name="gallery_font_warning">This keyboard uses your own font %1$s.\n\nOnly the picture and the design code go to the gallery, not the font file. Anyone who enters the code will see the system font.\n\nContinue only if the font license allows public and commercial use. This is your responsibility, the app does not check the license.</string>
     <string name="trail_kind_lines">Random line</string>
     <string name="fx_trace_lines">Short strokes connect the letters you pass. Each one starts and ends at a random spot of the key, and they vanish one by one when you lift your finger.</string>

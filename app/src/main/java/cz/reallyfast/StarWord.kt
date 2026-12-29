@@ -22,15 +22,19 @@ internal object StarWord {
     const val SPARKS = 8
     private const val SPARK_FROM_MS = 90L
     private const val SPARK_MS = 900L
-    const val GROW = 0.32f
+    const val GROW = 0.14f
 
-    fun total(count: Int): Long = (count - 1) * STEP_MS + KEY_MS
+    fun total(count: Int, by: Float = 1f): Long = (count - 1) * STEP_MS + keyMs(by)
+
+    /** Delka na jedne klavese, kdyz hvezda drzi a mizi `by`krat dele. */
+    fun keyMs(by: Float): Long = IN_MS + (HOLD_MS + OUT_MS).stretch(by)
 
     /** Promena klavesy 0 (klavesa) .. 1 (hvezda, s malym presahem) `t` ms po jejim zacatku. */
-    fun shape(t: Long): Float {
-        if (t !in 1L until KEY_MS) return 0f
-        if (t >= IN_MS + HOLD_MS) {
-            val q = (t - IN_MS - HOLD_MS) / OUT_MS.toFloat()
+    fun shape(t: Long, by: Float = 1f): Float {
+        if (t !in 1L until keyMs(by)) return 0f
+        val hold = IN_MS + HOLD_MS.stretch(by)
+        if (t >= hold) {
+            val q = min(1f, (t - hold) / (OUT_MS * by))
             return 1f - q * q * (3f - 2f * q)
         }
         val x = min(1f, t / IN_MS.toFloat()) - 1f
@@ -46,14 +50,14 @@ internal object StarWord {
 
 /** Promena klavesy v tomto snimku podle slova, ktere vybral glowAmount. */
 internal fun KeyboardView.starShape(now: Long): Float =
-    if (glowHit < 0) 0f else StarWord.shape(now - glowPicked.start - glowHit * StarWord.STEP_MS)
+    if (glowHit < 0) 0f else StarWord.shape(now - glowPicked.start - glowHit * StarWord.STEP_MS, doneTime)
 
 /** Jiskry kolem hvezd: kazda obleti kus klavesy, vzdaluje se a hasne. */
 internal fun KeyboardView.drawStarSparks(canvas: Canvas, now: Long) {
     fill.style = Paint.Style.FILL
     for (run in glowRuns) for (j in 0 until run.count) {
         val t = now - run.start - j * StarWord.STEP_MS
-        if (t !in 1L until StarWord.KEY_MS) continue
+        if (t !in 1L until StarWord.keyMs(min(1f, doneTime))) continue
         val k = keys.getOrNull(run.seq[j]) ?: continue
         val cx = k.vx + k.vw / 2f
         val cy = k.y + k.h / 2f
@@ -62,12 +66,13 @@ internal fun KeyboardView.drawStarSparks(canvas: Canvas, now: Long) {
         val size = min(k.vw, k.h) / 2f
         val seed = run.seed + j * 31
         for (i in 0 until StarWord.SPARKS) {
-            val q = StarWord.spark(t, i)
+            // Pri kratsi dobe barev jiskry proleti rychleji, aby dobehly s hvezdou.
+            val q = StarWord.spark(if (doneTime < 1f) (t / doneTime).toLong() else t, i)
             if (q < 0f) continue
             val turn = if (i % 2 == 0) 1f else -1f
             val a = 2f * PI.toFloat() * (i + sparkRand(seed, i, 41)) / StarWord.SPARKS + turn * 1.1f * q
             val far = size * (0.9f + (0.8f + 0.7f * sparkRand(seed, i, 42)) * (1f - (1f - q) * (1f - q)))
-            val s = size * (0.16f + 0.14f * sparkRand(seed, i, 43)) * min(1f, q * 6f) * (1f - q * q * 0.6f)
+            val s = size * (0.13f + 0.11f * sparkRand(seed, i, 43)) * min(1f, q * 6f) * (1f - q * q * 0.6f)
             val c = Theme.blend(base, WHITE, 0.25f + 0.55f * sparkRand(seed, i, 44))
             fill.color = (c and 0x00FFFFFF) or ((255f * min(1f, 2.2f * (1f - q))).toInt().coerceIn(0, 255) shl 24)
             canvas.save()

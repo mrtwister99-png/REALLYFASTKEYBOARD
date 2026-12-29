@@ -120,8 +120,8 @@ internal class TraceLines {
     }
 
     /** Konec tahu: jeho carky chvili zustanou a pak po rade zmizi, i kdyz uz jede dalsi tah. */
-    fun end(now: Long) {
-        for (i in 0 until MAX) if (bornAt[i] != 0L && outAt[i] == 0L) outAt[i] = now + LineTime.wait(order[i], count)
+    fun end(now: Long, by: Float) {
+        for (i in 0 until MAX) if (bornAt[i] != 0L && outAt[i] == 0L) outAt[i] = now + LineTime.wait(order[i], count).stretch(by)
         count = 0
         last = null
     }
@@ -144,11 +144,11 @@ internal class TraceLines {
         for (i in 0 until MAX) {
             if (bornAt[i] == 0L) continue
             val out = if (outAt[i] == 0L) -1L else now - outAt[i]
-            if (out >= LineTime.OUT_MS || (out >= 0L && !v.animate)) {
+            if (out >= LineTime.OUT_MS.stretch(v.traceTime) || (out >= 0L && !v.animate)) {
                 bornAt[i] = 0L
                 continue
             }
-            val a = LineTime.gone(max(0L, out))
+            val a = LineTime.gone((max(0L, out) / v.traceTime).toLong())
             val b = if (v.animate) LineTime.grown(now - bornAt[i]) else 1f
             if (outAt[i] != 0L || b < 1f) moving = true
             val dx = toX[i] - fromX[i]
@@ -184,5 +184,5 @@ internal class TraceLines {
 
 /** Konec tahu pro stopu "Random linka". */
 internal fun KeyboardView.endLines(now: Long = SystemClock.uptimeMillis()) {
-    lineFx.end(now)
+    lineFx.end(now, traceTime)
 }
