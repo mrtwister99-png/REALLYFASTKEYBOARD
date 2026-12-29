@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "reallyFAST"
+rootProject.name = "Tomovnice"
 include(":app")

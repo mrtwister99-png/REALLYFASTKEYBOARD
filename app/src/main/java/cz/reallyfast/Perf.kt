@@ -5,11 +5,11 @@ import android.os.SystemClock
 import android.util.Log
 
 /**
- * Mereni vykonu jen pro debug build (logcat, znacka "fazt-perf"). V release buildu je `enabled` false
+ * Mereni vykonu jen pro debug build (logcat, znacka "tomovnice-perf"). V release buildu je `enabled` false
  * a cela cena je jedno porovnani. Po kazdych WINDOW vzorcich jednoho druhu vypise pocet, median, p90 a max.
  */
 object Perf {
-    const val TAG = "fazt-perf"
+    const val TAG = "tomovnice-perf"
     private const val WINDOW = 8
 
     @JvmField

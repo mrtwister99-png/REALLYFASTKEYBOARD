@@ -98,7 +98,7 @@ internal fun KeyboardService.dropStaleComposing(ic: InputConnection) {
     // Kdyz editor text neprecte (null), nic se nezahazuje.
     val before = ic.getTextBeforeCursor(composing.length, 0)?.toString() ?: return
     if (before == composing.toString()) return
-    Log.w("fAZT", "rozepsane slovo v poli chybi, zahazuji: ${composing.length} znaku")
+    Log.w("tomovnice", "rozepsane slovo v poli chybi, zahazuji: ${composing.length} znaku")
     composing.setLength(0)
     reattached = null
     retypedFrom = null

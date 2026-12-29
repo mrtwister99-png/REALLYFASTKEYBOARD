@@ -62,7 +62,7 @@ class WhisperDictation(
                 it.startRecording()
             }
         } catch (t: Throwable) {
-            Log.w("fAZT", "nahravani nezacalo", t)
+            Log.w("tomovnice", "nahravani nezacalo", t)
             main.post { if (mine == round) listener.onError(SpeechRecognizer.ERROR_AUDIO) }
             return
         }
@@ -157,7 +157,7 @@ class WhisperDictation(
                 WhisperNative.nativeTranscribe(handle, samples, language, translate, threads)?.let { String(it, Charsets.UTF_8).trim() }
             }
         } catch (t: Throwable) {
-            Log.w("fAZT", "prepis selhal", t)
+            Log.w("tomovnice", "prepis selhal", t)
             null
         }
         main.post {

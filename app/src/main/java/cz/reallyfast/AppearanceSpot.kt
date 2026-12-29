@@ -11,7 +11,6 @@ import cz.reallyfast.AppearanceActivity.Companion.DEMO_POPUP
 import cz.reallyfast.AppearanceActivity.Companion.DEMO_PRESS
 import cz.reallyfast.AppearanceActivity.Companion.DEMO_SWIPE
 import cz.reallyfast.AppearanceActivity.Companion.DEMO_TAP
-import cz.reallyfast.AppearanceActivity.Companion.TIPS
 import cz.reallyfast.AppearanceActivity.Companion.USER_IDLE_MS
 import kotlin.random.Random
 
@@ -143,7 +142,7 @@ internal fun AppearanceActivity.spotFor(key: String) {
 /** Napoveda k radku: bublina s popiskem nad radkem, po chvilce se sama zasune. */
 internal fun AppearanceActivity.showTip(key: String, anchor: View) {
     if (editor != null || adjusting) return
-    val res = TIPS[key] ?: return
+    val res = SETTING_TIPS[key] ?: return
     val tv = label(getString(res), 13.5f)
     tv.setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
     val bubble = Bubble(this, tv, passThrough = true, autoHideMs = 3500L)

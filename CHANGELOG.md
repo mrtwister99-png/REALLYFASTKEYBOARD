@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.278 – 2026-12-29
+
+- Úklid kódu beze změny chování: `KeyboardView.kt` a `Appearance.kt` rozdělené do menších souborů, starý název zůstává jen tam, kde na něm závisí data a odkazy, Clippy bez upozornění.
+
 ## 1.277 – 2026-12-29
 
 - Nová stopa *Kouř*: projeté klávesy se zakouří, kouř stoupá vzhůru a rozplyne se.

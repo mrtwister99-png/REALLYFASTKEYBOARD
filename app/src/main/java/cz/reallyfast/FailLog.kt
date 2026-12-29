@@ -8,7 +8,7 @@ import android.util.Log
  */
 internal fun logFail(where: String, e: Throwable) {
     try {
-        Log.w("reallyfast", "$where: ${e.javaClass.name}")
+        Log.w("tomovnice", "$where: ${e.javaClass.name}")
     } catch (_: Throwable) {
         // v JVM testech android.util.Log neni
     }

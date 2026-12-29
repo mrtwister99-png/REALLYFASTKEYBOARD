@@ -259,10 +259,7 @@ fn defaults_match_spec() {
 
 #[test]
 fn json_roundtrip() {
-    let mut s = Settings::default();
-    s.language = "en".into();
-    s.swipe_sensitivity = 1.3;
-    s.theme = "oled_black".into();
+    let s = Settings { language: "en".into(), swipe_sensitivity: 1.3, theme: "oled_black".into(), ..Settings::default() };
     let back = Settings::from_json(&s.to_json()).unwrap();
     assert_eq!(back, s);
 }
@@ -663,11 +660,7 @@ fn swipe_pass_colors_default_empty_validated_and_style_keys() {
 
 #[test]
 fn share_snapshot_roundtrip_and_limits() {
-    let mut a = Settings::default();
-    a.key_radius_dp = 9;
-    a.language = "en".into();
-    a.paint_more = true;
-    a.voice_button = false;
+    let a = Settings { key_radius_dp: 9, language: "en".into(), paint_more: true, voice_button: false, ..Settings::default() };
     let snap = a.share_snapshot();
     // jen vzhled a "Rychle": zadna makra, povely, mapy ani hlas
     assert!(snap.contains_key("key_radius_dp") && snap.contains_key("language") && snap.contains_key("show_number_row"));
@@ -935,9 +928,7 @@ fn outline_and_effect_color2_are_style_keys() {
               "outline_passed_color", "outline_width_dp"] {
         assert!(STYLE_KEYS.contains(&k), "{k}");
     }
-    let mut s = Settings::default();
-    s.outline_color = "#123456".into();
-    s.neon_color2 = "rainbow".into();
+    let s = Settings { outline_color: "#123456".into(), neon_color2: "rainbow".into(), ..Settings::default() };
     let slot = s.style_snapshot();
     assert_eq!(slot["outline_color"], "#123456");
     let back = Settings::default().with_style(&slot);
@@ -1214,8 +1205,7 @@ fn older_settings_switch_second_swipe_colours_to_gradient() {
 #[test]
 fn user_font_is_accepted_and_round_trips() {
     for name in ["user:Moje pismo.ttf", "user:\u{11b}\u{161}.otf"] {
-        let mut s = Settings::default();
-        s.key_font = name.into();
+        let mut s = Settings { key_font: name.into(), ..Settings::default() };
         s.validate_fields();
         assert_eq!(s.key_font, name);
         assert_eq!(Settings::from_json(&s.to_json()).unwrap().key_font, name);
@@ -1226,8 +1216,7 @@ fn user_font_is_accepted_and_round_trips() {
 fn bad_user_font_falls_back_to_system() {
     let long = format!("user:{}.ttf", "a".repeat(60));
     for name in ["user:", "user:   ", "user:../x.ttf", "user:a/b.ttf", "user:a\\b.ttf", "user:a\nb.ttf", long.as_str()] {
-        let mut s = Settings::default();
-        s.key_font = name.into();
+        let mut s = Settings { key_font: name.into(), ..Settings::default() };
         s.validate_fields();
         assert_eq!(s.key_font, "system", "{name:?}");
     }
@@ -1235,8 +1224,7 @@ fn bad_user_font_falls_back_to_system() {
 
 #[test]
 fn user_font_stays_in_profiles_but_is_not_shared() {
-    let mut s = Settings::default();
-    s.key_font = "user:Moje.ttf".into();
+    let s = Settings { key_font: "user:Moje.ttf".into(), ..Settings::default() };
     assert_eq!(s.style_snapshot()["key_font"], "user:Moje.ttf");
     assert_eq!(s.share_snapshot()["key_font"], "system");
 }

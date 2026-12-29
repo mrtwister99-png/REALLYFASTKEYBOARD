@@ -9,6 +9,7 @@ use crate::storage::SwipeTrace;
 use crate::voice::VoiceCommand;
 use serde::{Deserialize, Serialize};
 
+// Puvodni nazev aplikace zustava: je to znacka souboru, podle ktere se poznaji i starsi zalohy.
 pub const APP_NAME: &str = "reallyFAST";
 /// 2 = zaloha muze nest pole `sealed` (sifrovana makra a pripnute polozky; sifruje a rozsifruje Kotlin). Rust pole ignoruje.
 pub const BACKUP_VERSION: u32 = 2;

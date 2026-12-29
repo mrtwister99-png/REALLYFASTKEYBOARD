@@ -1,8 +1,8 @@
 [package]
 name = "keyboard-core"
-version = "1.277.0"
+version = "1.278.0"
 edition = "2021"
-description = "reallyFAST! - jadro klavesnice (swipe decoder, slovnik, predikce, nastaveni, uceni)"
+description = "Tomovnice - jadro klavesnice (swipe decoder, slovnik, predikce, nastaveni, uceni)"
 license = "GPL-2.0-or-later"
 
 [lib]

@@ -177,7 +177,7 @@ internal fun KeyboardService.handleSuggestionPicked(index: Int, word: String) {
             midWordPicked = true
             if (!noLearning && !word.equals(tw.word, ignoreCase = true)) RustBridge.correction(tw.word, word)
         } else if (tail.isNotEmpty() && tail.length <= REATTACH_MAX && word.startsWith(tail, ignoreCase = true)) {
-            Log.w("fAZT", "navrh nahradil ztracene slovo: ${tail.length} -> ${word.length} znaku")
+            Log.w("tomovnice", "navrh nahradil ztracene slovo: ${tail.length} -> ${word.length} znaku")
             before = raw.dropLast(tail.length)
             ic.deleteSurroundingText(tail.length, 0)
             ic.commitText("$insert ", 1)

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(faztwhisper C CXX)
+project(tomowhisper C CXX)
 
 # Offline diktovani: whisper.cpp (MIT, v1.9.6) a nase tenke JNI. Prekladaji se jen potrebne soubory, bez GPU.
 set(CMAKE_C_STANDARD 11)
@@ -54,8 +54,8 @@ function(whisper_variant name)
 endfunction()
 
 if(ANDROID_ABI STREQUAL "arm64-v8a")
-    whisper_variant(faztwhisper -march=armv8-a)
-    whisper_variant(faztwhisper_dotprod -march=armv8.2-a+fp16+dotprod)
+    whisper_variant(tomowhisper -march=armv8-a)
+    whisper_variant(tomowhisper_dotprod -march=armv8.2-a+fp16+dotprod)
 else()
-    whisper_variant(faztwhisper -mfpu=neon-vfpv4)
+    whisper_variant(tomowhisper -mfpu=neon-vfpv4)
 endif()

@@ -2,6 +2,7 @@ package cz.reallyfast
 
 import android.content.Intent
 import android.graphics.Typeface
+import android.net.Uri
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -197,4 +198,37 @@ internal fun AppearanceActivity.fontRow(box: LinearLayout, labelRes: Int) {
     box.addView(col, rowParams())
     paint()
     fontPainters.add { paint() }
+}
+
+/** Zkopiruje vybrany soubor pisma na pozadi, rekne vysledek a pismo nastavi. */
+internal fun AppearanceActivity.importFont(uri: Uri) {
+    val app = applicationContext
+    Thread {
+        val result = KeyFonts.importUser(app, uri)
+        runOnUiThread {
+            if (result.status != KeyFonts.ImportStatus.OK) {
+                // Text z obrazovky: applicationContext nezna jazyk vybrany v aplikaci.
+                app.notice(
+                    getText(when (result.status) {
+                        KeyFonts.ImportStatus.NOT_A_FONT -> R.string.font_import_not_font
+                        KeyFonts.ImportStatus.NO_LETTERS -> R.string.font_import_no_letters
+                        KeyFonts.ImportStatus.TOO_BIG -> R.string.font_import_too_big
+                        else -> R.string.font_import_failed
+                    }),
+                    long = true,
+                )
+                return@runOnUiThread
+            }
+            if (result.missing.isEmpty()) app.notice(getText(R.string.font_import_done))
+            else app.notice(getString(R.string.font_import_missing, result.missing.toList().joinToString(" ")), long = true)
+            if (isDestroyed) return@runOnUiThread
+            if (inFront) useUserFont(result.name) else pendingFont = result.name
+        }
+    }.start()
+}
+
+internal fun AppearanceActivity.useUserFont(name: String) {
+    fontFaces.remove(name)
+    reloadFonts?.invoke()
+    update("key_font", name)
 }

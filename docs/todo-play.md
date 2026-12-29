@@ -1,14 +1,14 @@
 # Finální TODO před Google Play
 
-Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.277). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.278). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
 
 Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to ještě bude doupravovat podle zkoušení v telefonu.
 
 ## Co zbývá podle toho, kdo to musí udělat
 
-**Jen ty:** snímky licencí písem (6), ověření názvu (6), záloha klíče a hesel (10.2), testeři (10.3), prohlášení v Play Console (10.6), zkouška na telefonech (8), rozhodnutí o galerii (3) a pozadí (4).
+**Jen ty:** snímky licencí písem (6), záloha klíče a hesel (10.2), testeři (10.3), prohlášení v Play Console (10.6), zkouška na telefonech (8), rozhodnutí o galerii (3) a pozadí (4).
 
-**Umí udělat Claude, stačí říct:** přejmenování vlastního písma (1), obrázek na pozadí (4), rozdělení velkých souborů (5), okno *Co je nového* (10.5), měření výkonu s připojeným telefonem (8), `.aab` (10.4).
+**Umí udělat Claude, stačí říct:** přejmenování vlastního písma (1), obrázek na pozadí (4), okno *Co je nového* (10.5), měření výkonu s připojeným telefonem (8), `.aab` (10.4).
 
 **Bez čeho vydat nejde:** testeři na 14 dní (10.3), klíč v záloze (10.2), snímky obrazovky (10.5), prohlášení (10.6). Přejmenování písma, pozadí a galerie počkají na aktualizaci.
 
@@ -24,7 +24,7 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 2. Zkouška na telefonech a měření (8), hlavně Android 8–14.
 3. Snímky obrazovky, *Co je nového*, prohlášení (10), finální kontrola (9).
 4. Uzavřený test, potom produkce.
-5. Až po vydání: přejmenování písma (1), pozadí (4), galerie (3), dělení souborů (5).
+5. Až po vydání: přejmenování písma (1), pozadí (4), galerie (3).
 
 ## 1. Vlastní písmo uživatele
 
@@ -51,7 +51,7 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 - [ ] Zadání od tebe.
 - [ ] Rozhodnout: galerie v aplikaci, na webu, nebo obojí. Aplikace nemá internet, takže stahování z webu v ní nejde.
 - [ ] Web `galerie.totujestenebylo.cz`: nasadit, nahrát `web/k/index.html` a `assetlinks.json` ([sharing-web.md](sharing-web.md)).
-- [ ] Pokud budou designy nahrávat uživatelé: schvalování, nahlášení, mazání, pravidla a doplnění zásad soukromí (ověřit pravidla Play pro obsah od uživatelů).
+- [ ] Pokud budou designy nahrávat uživatelé: schvalování (zatím není). Nahlášení, mazání, pravidla a zásady soukromí webu ✅; ověřit pravidla Play pro obsah od uživatelů.
 - [ ] Staré kódy designu (NICE1) musí dál fungovat.
 
 ## 4. Obrázek nebo kresba na pozadí
@@ -71,9 +71,9 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 - [x] Angličtina v textech aplikace (popis v obchodě až v bodě 10).
 - [x] Android lint a dokumentace (počty testů a klíčů).
 - [x] Druhé kolo (1.275): opraven pád na Androidu 8–14 z verze 1.274, sjednocené názvy v angličtině, zdvojené kreslení hlášek a ikon, nepoužitá operace jádra.
-- [ ] Rozdělit největší soubory: `KeyboardView.kt` (1560 řádků, stav všech efektů) a `Appearance.kt` (1020). Vydání to neblokuje.
-- [ ] Zbytky starého názvu: `reallyFAST` v souboru zálohy musí zůstat (jinak by nešly nahrát staré zálohy), značka `fAZT` v logu je neškodná. Balíček `cz.reallyfast` po vydání změnit nejde, rozhodni se před ním.
-- [ ] Zbývající upozornění Clippy v testech Rustu.
+- [x] Rozdělit největší soubory (1.278): `KeyboardView.kt` z 1580 na 1170 řádků (zbyl hlavně stav efektů), `Appearance.kt` z 1020 na 480.
+- [x] Zbytky starého názvu (1.278): log, hlášky sestavení, knihovna diktování a popisy přejmenované. Zůstává jen to, na čem závisí data a odkazy: značka `reallyFAST` a šifrovací značky `fazt-…` v záloze, `reallyfast.db`, názvy uložených předvoleb, kódy `FAZT1-`, adresa repozitáře. Balíček `cz.reallyfast` zůstává (rozhodnuto 29. 12. 2026), po vydání už změnit nejde.
+- [x] Upozornění Clippy v testech Rustu (1.278): žádné nezbývá.
 
 ## Hotovo navíc ✅ (ještě budeme doupravovat)
 
@@ -86,10 +86,10 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 - [x] **Khurasan** (Abrakadaboom, Eazy Chat, Showclick, This Cafe, Matcha Block): odebráno ve verzi 1.276. Ve starší historii gitu soubory zůstávají.
 - [ ] **Super Bopstar, Vectroid, You're Gone, Gameplay:** znovu projít podmínky, schovat si snímky stránek s datem.
 - [x] **Vlastní písma uživatelů** (1.277): základ přibalený od nás, vlastní soubor na odpovědnost uživatele, upozornění při vložení i před galerií.
-- [ ] Galerie: do pravidel napsat, že za práva k písmu na snímku odpovídá autor příspěvku, a mít kontakt pro nahlášení a smazání.
+- [x] Galerie (web 1.25): pravidla `/pravidla` (za práva k písmu na snímku odpovídá autor příspěvku), kontakt, tlačítka *Nahlásit* a *Smazat*, přehled nahlášených pro správce. **Zbývá na serveru:** nastavit `GALLERY_ADMINS` a galerii restartovat.
 - [ ] Podmínky AI nástroje, kterým vznikly ikony a obličeje (komerční použití).
 - [ ] Zvuky, slovníky, whisper.cpp: porovnat [licence.md](licence.md), `NOTICE` a `licenses.txt`.
-- [ ] Název „Tomovnice“: ověřit, že není cizí ochranná známka ani aplikace v Play.
+- [x] Název „Tomovnice“: ověřeno vlastníkem 29. 12. 2026, nic takového neexistuje.
 - [ ] GPL: tag `vX.Y` u každé vydané verze (vede na něj tlačítko *Zdrojový kód*; bez tagu odkaz nefunguje), zdrojový kód veřejný.
 - [ ] Zásady soukromí na webu doplnit (galerie, vlastní písma, obrázky).
 - [ ] DONATE nechat schovaný; vlastní platební brána v aplikaci z Play obecně není dovolená.

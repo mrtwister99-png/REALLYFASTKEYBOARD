@@ -103,7 +103,7 @@ internal fun KeyboardService.liftAboveNavigation(v: View) {
     }
     val bottom = maxOf(navInset, overlap)
     if (bottom != v.paddingBottom) {
-        Log.i("fAZT", "spodni lista: ohlaseno=$navInset zmereno=$overlap")
+        Log.i("tomovnice", "spodni lista: ohlaseno=$navInset zmereno=$overlap")
         v.setPadding(0, 0, 0, bottom)
     }
 }

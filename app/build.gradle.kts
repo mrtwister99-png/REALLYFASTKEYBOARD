@@ -15,8 +15,8 @@ android {
         applicationId = "cz.reallyfast"
         minSdk = 26
         targetSdk = 36
-        versionCode = 308
-        versionName = "1.277"
+        versionCode = 309
+        versionName = "1.278"
         ndk {
             // 64bit (arm64-v8a) i starsi 32bit telefony (armeabi-v7a); emulator x86_64 se nepodporuje.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -162,9 +162,9 @@ val cargoNdkBuild = tasks.register<Exec>("cargoNdkBuild") {
     }
     doFirst {
         if (!canBuildRust) {
-            logger.warn("reallyFAST!: VAROVANI - Rust se neprekladal (chybi cargo, cargo-ndk nebo NDK), pouzije se starsi libkeyboard_core.so z jniLibs")
+            logger.warn("Tomovnice: VAROVANI - Rust se neprekladal (chybi cargo, cargo-ndk nebo NDK), pouzije se starsi libkeyboard_core.so z jniLibs")
         }
-        logger.lifecycle("reallyFAST!: prekladam keyboard-core pres cargo-ndk (NDK ${ndkDir?.name})")
+        logger.lifecycle("Tomovnice: prekladam keyboard-core pres cargo-ndk (NDK ${ndkDir?.name})")
     }
 }
 

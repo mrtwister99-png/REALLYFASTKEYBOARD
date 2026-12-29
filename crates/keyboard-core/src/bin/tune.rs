@@ -85,7 +85,7 @@ fn main() {
         }
     };
     if file.app != "reallyFAST" {
-        eprintln!("Soubor {} neni export z reallyFAST.", args[2]);
+        eprintln!("Soubor {} neni zaloha z Tomovnice.", args[2]);
         std::process::exit(1);
     }
 

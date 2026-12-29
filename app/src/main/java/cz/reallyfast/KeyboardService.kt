@@ -377,7 +377,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             SystemClock.uptimeMillis() - reattachAt < REATTACH_GRACE_MS
         if (composing.isNotEmpty() && !staleAfterReattach &&
             (candidatesStart == -1 || newSelStart != candidatesEnd || newSelEnd != candidatesEnd)) {
-            Log.w("fAZT", "editor zrusil skladani: cand=$candidatesStart..$candidatesEnd sel=$newSelStart composing=${composing.length}")
+            Log.w("tomovnice", "editor zrusil skladani: cand=$candidatesStart..$candidatesEnd sel=$newSelStart composing=${composing.length}")
             composing.setLength(0)
             reattached = null
             retypedFrom = null

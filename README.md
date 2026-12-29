@@ -121,6 +121,7 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     ServiceViews.kt  ServiceVoice.kt  ServiceWords.kt  ServicePanels.kt
                                    rozšíření služby: pohledy, diktování, slova a návrhy, panely a schránka
     KeyboardView.kt                vykreslení kláves (Canvas), efekty, TalkBack
+    Keyboard{Colors,Hit,Press,HintPlace}.kt      barvy kreslené klávesy, klávesa pod prstem, stisk, poloha nápovědy a znaku
     Keyboard{Touch,Trail,Icons,Voice,Demos}.kt   dotyk, ocas za prstem, ikony a nabídka, diktování, ukázky s bodem
     Keyboard{Appearance,Frame,Load,Pointers,Access}.kt   vzhled z nastavení, kreslení snímku, načtení kláves, prsty, TalkBack
     Keyboard{DrawKey,Hints,Popups,Banners,WordFx,Motion,RowEdit}.kt   kreslení kláves, nápověd, bublin, upozornění, efektů
@@ -134,7 +135,8 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     AboutActivity.kt               o aplikaci: zdroje dat, odkaz na zdrojový kód a licence (assets/licenses.txt)
     SettingsActivity.kt            hlavní obrazovka: aktivace, rozcestník, schránka, ladění (záloha je v Backup.kt)
     Service{Typing,Suggest,Search,Dictation}.kt   části služby klávesnice
-    Appearance.kt                  Vzhled a rozložení (kategorie, živý náhled)
+    Appearance.kt                  Vzhled a rozložení (stav obrazovky)
+    Appearance{Tabs,Preview,Tips}.kt   záložky, živý náhled, texty nápověd
     Picker.kt, RowSample.kt        okno s výběrem vzhledu a ukázka na jedné řadě kláves
     KeyFonts.kt                    písma z assets/fonts (soubory Název-Tloušťka tvoří jedno písmo)
     Appearance{Builders,Slots,Editor}.kt   obsah kategorií, profily, editor kláves

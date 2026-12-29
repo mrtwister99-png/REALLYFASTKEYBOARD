@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -20,9 +19,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeProvider
-import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Vykresleni klaves pres Canvas a zpracovani dotyku.
@@ -357,7 +354,7 @@ class KeyboardView(context: Context) : View(context) {
 
     // Duha v barve pismen po tahu: odstin se pocita bez alokace; `glowHit` = poradi pismene posledniho glowAmount.
     internal var glowRainbow = false
-    private var glowHit = -1
+    internal var glowHit = -1
 
     /** Ktere prvni barvy jsou duha (RB_*): kazda klavesa pak dostane odstin podle sve vodorovne polohy. */
     internal var rbMask = 0L
@@ -369,66 +366,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var keyAccent = 0
     internal var drawnRainbow: LinearGradient? = null
 
-    /** Nastavi barvy pro klavesu se stredem `cx` (bez alokace). */
-    internal fun applyRainbow(cx: Float) {
-        baseKey = theme.key
-        baseText = theme.text
-        keyAccent = theme.accent
-        val m = rbMask
-        if (m == 0L) return
-        val c = rainbow(cx / max(1f, width.toFloat()))
-        if (m and RB_KEY != 0L) baseKey = c
-        if (m and RB_TEXT != 0L) baseText = c
-        if (m and RB_ACCENT != 0L) keyAccent = c
-        if (m and RB_OUTLINE != 0L) outlineCol = c
-        if (m and RB_DIGIT_KEY != 0L) digitKeyCol = c
-        if (m and RB_DIGIT_TEXT != 0L) digitTextCol = c
-        if (m and RB_DIGIT_OUTLINE != 0L) digitOutlineCol = c
-        if (m and RB_NEON != 0L) { neon = c; neonText = textOn(c) }
-        if (m and RB_PLAIN != 0L) plainTap = c
-        if (m and RB_TAP_TEXT != 0L) tapTextCol = c
-        if (m and RB_TAP_OUTLINE != 0L) outlineTapCol = c
-        if (m and RB_TRACE_KEY != 0L) passedKeyCol = c
-        if (m and RB_TRACE_OUTLINE != 0L) traceOutCol = c
-        if (m and RB_TRACE_TEXT != 0L) traceTextCol = c
-        if (m and RB_DONE_OUTLINE != 0L) outlinePassedCol = c
-        if (m and RB_DONE_TEXT != 0L) passedTextCol = c
-        if (m and RB_HINT != 0L) hintColor = c
-        if (m and RB_TAP_HINT != 0L) tapHintCol = c
-        if (m and RB_TRACE_HINT != 0L) traceHintCol = c
-        if (m and RB_DONE_HINT != 0L) doneHintCol = c
-        if (m and RB_CHAR_OUTLINE != 0L) charOutlineCol = c
-        if (m and RB_DIGIT_CHAR_OUTLINE != 0L) digitCharOutlineCol = c
-    }
-
-    /** Duha v bublinach: odstin podle klavesy, nad kterou se otviraji. */
-    internal fun tintBubbles(cx: Float) {
-        if (rbMask and (RB_POPUP or RB_ALTS) == 0L) return
-        val c = rainbow(cx / max(1f, width.toFloat()))
-        if (rbMask and RB_POPUP != 0L) { popupFill = c; popupFg = textOn(c) }
-        if (rbMask and RB_ALTS != 0L) { altsFill = c; altsFg = textOn(c) }
-    }
-
     /** Ma druha barva uspesneho slova duhu? */
     internal val glow2Rainbow: Boolean get() = rb2Mask and RB2_GLOW != 0L
-
-    /** Barva useku ocasu (bez pruhlednosti): `f` 0..1 od konce k prstu, `x` vodorovna poloha (pro duhu). */
-    internal fun trailSeg(f: Float, x: Float): Int {
-        val c1 = if (rbMask and RB_TRAIL != 0L) rainbow(x / max(1f, width.toFloat())) and 0x00FFFFFF else trailCol
-        if (trailCol2 == 0) return c1
-        val c2 = if (rb2Mask and RB2_TRAIL != 0L) rainbow(1f - f) and 0x00FFFFFF else trailCol2
-        return Theme.blend(c2, c1, f) and 0x00FFFFFF
-    }
-
-    /** Barva duhy v miste `f` (0..1): prechod mezi sousednimi barvami. Bez alokace. */
-    internal fun rainbow(f: Float): Int {
-        val colors = Theme.RAINBOW_COLORS
-        val x = f.coerceIn(0f, 1f) * (colors.size - 1)
-        val i = x.toInt().coerceAtMost(colors.size - 2)
-        return Theme.blend(colors[i], colors[i + 1], x - i)
-    }
-
-    internal fun textOn(c: Int) = if (Theme.luminance(c) > 0.6f) 0xFF15151A.toInt() else WHITE
 
     // Barvy bubliny nad klavesou a listy znaku pri podrzeni (pocita applyAppearance, ne onDraw).
     internal var popupFill = Theme.autoPopup(theme.key)
@@ -476,22 +415,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var doneOutNext = false
     /** Ktere casti stridaji barvy nahodne (bity C2_*) a zrna nahody: pro klavesnici a pro posledni uspesne slovo. */
     internal var randMask = 0
-    private var mixSeed = 1 + (SystemClock.uptimeMillis() and 0xFFFFF).toInt()
+    internal var mixSeed = 1 + (SystemClock.uptimeMillis() and 0xFFFFF).toInt()
     internal var doneSeed = 1
 
-    /** Dostane `i`-ta klavesa (pismeno, klepnuti) druhou barvu? Po sobe = kazda druha, nahodne = podle zrna. Bez alokace. */
-    internal fun isSecond(bit: Int, i: Int, seed: Int = mixSeed): Boolean = SecondColor.pick(randMask and bit != 0, bit, i, seed)
-
-    /** Druha barva klavesy v klidu: po sobe v rade, nebo nahodne (stejne az do dalsiho otevreni klavesnice). */
-    internal fun restSecond(k: Key, bit: Int): Boolean = if (randMask and bit != 0) isSecond(bit, k.paintId) else k.odd
-
-    /** Nove nahodne rozdani barev (pri otevreni klavesnice). */
-    internal fun mixColors() {
-        if (randMask == 0) return
-        mixSeed = 1 + random.nextInt(1 shl 20)
-        invalidate()
-    }
-    private var tapCount = 0
+    internal var tapCount = 0
     internal var traceKeyShader: Shader? = null
     internal var traceOutShader: Shader? = null
     internal var traceTextShader: Shader? = null
@@ -758,7 +685,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var traceTextCol2 = 0
     internal var passedTextCol2 = 0
     internal var outlinePassedCol2 = 0
-    private var passCounter = 0
+    internal var passCounter = 0
     internal var outlineW = 2f * density
     internal var outlineShader: LinearGradient? = null
     // Obrys klaves cisel: vlastni barva a druha barva (prechod), stavi se jen pri zmene nastaveni.
@@ -823,7 +750,7 @@ class KeyboardView(context: Context) : View(context) {
     internal var labelOverride = false
 
     // Rezim nastavovani napovedy: ukazuje napovedy i kdyz jsou vypnute, klavesy bez napovedy ztlumi.
-    private var anyHint = false
+    internal var anyHint = false
     internal var hintSample: Key? = null
     var hintFocus = false
         set(value) {
@@ -834,131 +761,9 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
 
-    /** Ziva poloha napovedy bez ukladani (tazeni v nastaveni). */
-    fun setHintOverride(x: Float, y: Float) {
-        hintOverride = true
-        hintX = x.coerceIn(HINT_MIN, HINT_MAX)
-        hintY = y.coerceIn(HINT_MIN, HINT_MAX)
-        invalidate()
-    }
-
-    /**
-     * Rozsah polohy napovedy pro soucasne mezery: out = [xMin, xMax, yMin, yMax] v normalizovanych
-     * souradnicich (0..1 = uvnitr klavesy). Krajni hodnota klade napovedu na obrys sousedni klavesy.
-     * Vraci false, kdyz neni zadna znakova klavesa.
-     */
-    fun hintRange(out: FloatArray): Boolean {
-        val k = hintSample ?: keys.firstOrNull { it.kind == KIND_CHAR } ?: return false
-        val hw = max(1f, k.vw / 2f - padX)
-        val hh = max(1f, k.h / 2f - padY)
-        val pb = LABEL_BASE_DP * density * fit // poloha napovedy nezavisi na velikosti znaku
-        val mx = pb * 0.34f
-        val spanX = max(1f, 2f * (hw - mx))
-        val yT = -hh + pb * 0.52f
-        val yB = hh - pb * 0.22f
-        val spanY = max(1f, yB - yT)
-        out[0] = (-(2f * padX + mx) / spanX).coerceIn(HINT_MIN, 0f)
-        out[1] = (1f + (2f * padX + mx) / spanX).coerceIn(1f, HINT_MAX)
-        out[2] = (-(2f * padY + pb * 0.52f) / spanY).coerceIn(HINT_MIN, 0f)
-        out[3] = (1f + (2f * padY + pb * 0.22f) / spanY).coerceIn(1f, HINT_MAX)
-        return true
-    }
-
-    /** Ziva poloha hlavniho znaku bez ukladani (tazeni v nastaveni). */
-    fun setLabelOverride(x: Float, y: Float) {
-        labelOverride = true
-        labelX = x.coerceIn(0f, 1f)
-        labelY = y.coerceIn(0f, 1f)
-        invalidate()
-    }
-
-    fun clearLabelOverride() {
-        labelOverride = false
-        applyAppearance()
-        invalidate()
-    }
-
-    fun clearHintOverride() {
-        hintOverride = false
-        applyAppearance()
-        invalidate()
-    }
-
-    /** Pocita se pri zmene klaves / rezimu, ne v onDraw. */
-    internal fun updateHintInfo() {
-        anyHint = false
-        hintSample = null
-        for (k in keys) if (k.hint.isNotEmpty() && k.holdMacro == null) anyHint = true
-        if (hintFocus && !anyHint) hintSample = keys.firstOrNull { it.kind == KIND_CHAR }
-    }
-
-    /** Sila barvy otaceneho pismene: pri otaceni zpet plynule mizi do vychozi barvy. */
-    internal fun flipStrength(k: Key, now: Long): Float {
-        if (glowTurnStyle) return LetterTurn.strength(now - k.flipAt)
-        val up = abs(k.flipTarget) / 10f * 30L
-        val back = now - k.flipAt - up - 250L
-        return if (back <= 0f) 1f else (1f - back / up).coerceIn(0f, 1f)
-    }
-
-    /** Rotace pismenka po uspesnem tahu (styl "otoceni"): cil 90-180 stupnu na jednu stranu, krok 10 stupnu, vydrz 0,25 s, zpet. */
-    internal fun flipRotation(k: Key, now: Long): Float {
-        if (k.flipAt == 0L) return 0f
-        val dt = now - k.flipAt
-        if (dt < 0L) return 0f
-        if (glowTurnStyle) {
-            // 3D obrat kresli drawKeyFace pres kameru, v rovine se znak netoci.
-            if (dt >= LetterTurn.TOTAL_MS) k.flipAt = 0L
-            return 0f
-        }
-        val target = k.flipTarget
-        val up = abs(target) / 10f * 30L // 30 ms na 10 stupnu
-        val hold = 250L
-        return when {
-            dt < up -> target * (dt / up)
-            dt < up + hold -> target
-            dt < up + hold + up -> target * (1f - (dt - up - hold) / up)
-            else -> {
-                k.flipAt = 0L
-                0f
-            }
-        }
-    }
-
-    /** Barva pismene pri otoceni po uspesnem tahu: barva pismen po tahu (a druha barva se s ni strida po pismenech). */
-    internal fun flipColor(k: Key): Int = when {
-        glowRainbow -> rainbow(k.flipMix)
-        glowCol2 != 0 && !doneKeyNext -> if (glow2Rainbow) rainbow(k.flipMix) else mixArgb(glowColor, glowCol2, k.flipMix)
-        glowCol2 != 0 -> if (isSecond(C2_DONE_KEY, k.flipIdx, doneSeed)) glowCol2 else glowColor
-        else -> glowColor
-    }
-
     internal var neonToggle = false
 
-    internal fun tint(cur: Int, x: Int, t: Float): Int {
-        // Prechod i klavesa bez vyplne: barvy efektu se skladaji do samostatne pruhledne vrstvy.
-        if ((gradKey || !curFill) && t > 0f) {
-            val keep = 1f - t
-            val na = 1f - (1f - ovA) * keep
-            if (na > 0f) {
-                ovR = (ovR * ovA * keep + Color.red(x) * t) / na
-                ovG = (ovG * ovA * keep + Color.green(x) * t) / na
-                ovB = (ovB * ovA * keep + Color.blue(x) * t) / na
-            }
-            ovA = na
-        }
-        return Theme.blend(cur, x, t)
-    }
-
     // --- nabidka po dlouhem stisku ?123
-    internal fun quickLabels(): List<String> = listOf(
-        context.getString(R.string.clipboard),
-        context.getString(R.string.menu_language, context.getString(when (RustBridge.settings.language) {
-            "cs" -> R.string.menu_lang_cs
-            "en" -> R.string.menu_lang_en
-            else -> R.string.menu_lang_auto
-        })),
-        context.getString(R.string.menu_settings),
-    )
     internal val quickIcons = intArrayOf(ICON_CLIPBOARD, ICON_LANGUAGE, ICON_GEAR)
 
     // Ikony schranky a nastaveni v rychle nabidce (podrzeni ?123): obrazky jako alfa masky (barvi se podle stavu polozky),
@@ -1048,20 +853,6 @@ class KeyboardView(context: Context) : View(context) {
     internal var textCol2 = 0
     internal var textShader: Shader? = null
 
-    internal fun startPreview(k: Key) {
-        if (!showPreview || !popupAllowed || k.kind != KIND_CHAR) return
-        previewKey = k
-        previewStartedAt = SystemClock.uptimeMillis()
-        previewEndedAt = 0L
-    }
-
-    internal fun endPreview() {
-        if (previewKey != null && previewEndedAt == 0L) {
-            previewEndedAt = SystemClock.uptimeMillis()
-            invalidate()
-        }
-    }
-
     // --- kresleni (vse predalokovano)
     internal val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     internal val baseFace: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -1143,34 +934,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var eraseStrength = 0f
 
     /** Ukazka: natazena klavesa mazani bez skutecneho dotyku. */
-    private var demoErase = false
+    internal var demoErase = false
 
-    /** Ukazka: natahne klavesu `k` (mazani vpravo) az k prstu `x`. */
-    fun demoStretch(k: Key, x: Float, look: Int, strength: Float) {
-        if (!demoErase) {
-            prepareErase()
-            demoErase = true
-        }
-        eraseKey = k
-        eraseInwardLeft = k.vx + k.vw / 2f > width / 2f
-        eraseX = if (eraseInwardLeft) min(x, k.x) else max(x, k.x + k.w)
-        eraseLook = look
-        eraseStrength = strength
-        invalidate()
-    }
-
-    fun demoStretchEnd() {
-        if (!demoErase) return
-        demoErase = false
-        eraseKey = null
-        invalidate()
-    }
-
-    fun showEraseState(look: Int, strength: Float) {
-        eraseLook = look
-        eraseStrength = strength
-        if (touchMode == T_ERASE) invalidate()
-    }
     internal var secondId = -1
     internal var secondKey: Key? = null
     /** Sipka Zpet na klavese smazani (viz UndoArrow.kt). */
@@ -1262,97 +1027,14 @@ class KeyboardView(context: Context) : View(context) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        // Zare po stranach pro hlasku o citlive informaci: oranzova do 15 % sirky (shadery se pripravi tady, ne pri kresleni).
-        val edge = w * 0.15f
-        glowLeft = LinearGradient(0f, 0f, edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        glowRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, LOCK_ON, LOCK_ON and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        copiedLeft = LinearGradient(0f, 0f, edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        copiedRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        ghostLeft = LinearGradient(0f, 0f, edge, 0f, GHOST_EDGE, GHOST_EDGE and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        ghostRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, GHOST_EDGE, GHOST_EDGE and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        savedGreenLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_GREEN, SAVED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        savedGreenRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_GREEN, SAVED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        savedBlueLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_BLUE, SAVED_BLUE and 0x00FFFFFF, Shader.TileMode.CLAMP)
-        savedBlueRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_BLUE, SAVED_BLUE and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        prepareEdgeGlow(w)
         reloadLayout()
     }
 
     /** Posuny pismen (dx, dy v sirkach / vyskach klavesy) pro a az z; same nuly = bez prizpusobeni. */
     internal val tapOffsets = FloatArray(52)
 
-    /** Nacte posuny z jadra (viz `RustBridge.tapOffsets`). */
-    internal fun setTapOffsets(encoded: String) {
-        tapOffsets.fill(0f)
-        encoded.split(';').take(26).forEachIndexed { i, pair ->
-            val c = pair.indexOf(',')
-            if (c > 0) {
-                tapOffsets[2 * i] = pair.substring(0, c).toFloatOrNull() ?: 0f
-                tapOffsets[2 * i + 1] = pair.substring(c + 1).toFloatOrNull() ?: 0f
-            }
-        }
-    }
-
-    /**
-     * Klavesa pod dotykem pro psani. Mezi pismeny rozhoduji posunute klavesy (kam uzivatel opravdu klepa);
-     * ostatni klavesy se nehybou.
-     */
-    internal fun tapKeyAt(x: Float, y: Float): Key? {
-        val hit = keyAt(x, y) ?: return null
-        var best = hit
-        if (hit.isLetter && mode == MODE_LETTERS && !preview) {
-            var bestD = Float.MAX_VALUE
-            var bestC = Float.MAX_VALUE
-            for (k in keys) {
-                if (!k.isLetter) continue
-                val i = 2 * (k.code - 'a'.code)
-                val left = k.x + tapOffsets[i] * k.w
-                val top = k.y + tapOffsets[i + 1] * k.h
-                val dx = max(max(left - x, 0f), x - (left + k.w))
-                val dy = max(max(top - y, 0f), y - (top + k.h))
-                val d = dx * dx + dy * dy
-                val cx = (x - left) / k.w - 0.5f
-                val cy = (y - top) / k.h - 0.5f
-                val c = cx * cx + cy * cy
-                if (d < bestD || d == bestD && c < bestC) {
-                    bestD = d
-                    bestC = c
-                    best = k
-                }
-            }
-        }
-        best.hitX = x
-        best.hitY = y
-        return best
-    }
-
-    internal fun keyAt(x: Float, y: Float): Key? {
-        var best: Key? = null
-        var bestD = Float.MAX_VALUE
-        for (k in keys) {
-            val dx = max(max(k.x - x, 0f), x - (k.x + k.w))
-            val dy = max(max(k.y - y, 0f), y - (k.y + k.h))
-            val d = dx * dx + dy * dy
-            if (d == 0f) return k
-            if (d < bestD) {
-                bestD = d
-                best = k
-            }
-        }
-        return best
-    }
-
     // ------------------------------------------------------------------ kresleni
-
-    internal fun pressAmount(k: Key, now: Long): Float {
-        if (!animate) return if (k.pressed) 1f else 0f
-        // Stisk je rychly (80 ms), uvolneni doznniva pomaleji a mekceji.
-        return if (k.pressed) {
-            min(1f, (now - k.changedAt) / PRESS_ANIM_MS)
-        } else {
-            val t = 1f - min(1f, (now - k.changedAt) / RELEASE_ANIM_MS)
-            t * t
-        }
-    }
 
     override fun onDraw(canvas: Canvas) {
         val t0 = Perf.now()
@@ -1411,72 +1093,6 @@ class KeyboardView(context: Context) : View(context) {
     /** Lista variant zustane videt, dokud je `on` (vyber barvy listy v nastaveni); po vypnuti zmizi. */
     internal var altsHeld = false
 
-    /** Je klavesa v nejnizsi rade klaves (spodni rada se mezernikem)? */
-    fun isBottomRow(key: Key): Boolean {
-        var lowest = 0f
-        for (k in keys) if (k.y > lowest) lowest = k.y
-        return key.y >= lowest - 0.5f
-    }
-
-    /** Horni okraj nabidky variant (souradnice pohledu), kdyz je zobrazena pro `key`; jinak horni okraj klavesy. */
-    fun stripTopFor(key: Key): Float = if (altsDemo && popupKey === key) popupTop else key.y
-
-    internal fun markPassed(k: Key) {
-        if (!k.passed) {
-            k.passSeq = passCounter++
-            startSmoke(k)
-        }
-        k.passed = true
-    }
-
-    /** Barva pismene uspesneho slova: sude pismeno prvni barva, liche druha (ve vybarveni podle sloupce klavesy). */
-    internal fun succPick(c1: Int, c2: Int, next: Boolean, glow: Float, cx: Float, bit: Int): Int {
-        if (c2 == 0 || !next) return c1
-        val odd = doneSecond(bit, glow, cx)
-        return if (odd) c2 else c1
-    }
-
-    /** Druha barva klavesy uspesneho slova: podle poradi pismene, ve vybarveni podle sloupce; nahodne podle zrna slova. */
-    private fun doneSecond(bit: Int, glow: Float, cx: Float): Boolean = when {
-        glow > 0f -> isSecond(bit, glowHit, doneSeed)
-        randMask and bit != 0 -> isSecond(bit, cx.toInt(), doneSeed)
-        else -> (cx / max(1f, width / 10f)).toInt() % 2 == 1
-    }
-
-    /** Barva klavesy `k` pri tahu: sude klavesy prvni barva, liche druha (kdyz je zadana). */
-    internal fun passAlt(k: Key, c1: Int, c2: Int, next: Boolean, bit: Int): Int = if (next && c2 != 0 && isSecond(bit, k.passSeq)) c2 else c1
-
-    /** Barva klavesy po tahu: duha, nebo dve barvy (v postupnem stylu podle poradi pismene, ve vybarveni podle sloupce klavesy). */
-    internal fun swipeGlowCol(glow: Float, fillSide: Int, cx: Float): Int = when {
-        glowRainbow && glow > 0f -> rainbow(if (glowCount > 1) glowHit / (glowCount - 1f) else 0f)
-        glowRainbow && fillSide >= 0 -> rainbow(cx / max(1f, width.toFloat()))
-        glowRainbow -> glowColor
-        glowCol2 != 0 && doneKeyNext && (glow > 0f || fillSide >= 0) -> if (doneSecond(C2_DONE_KEY, glow, cx)) glowCol2 else glowColor
-        else -> glowColor
-    }
-
-    /**
-     * Intenzita rozsviceni klavesy 0..1 ve stylu "postupne": rozsviti se na prvni pozici pismene ve slove
-     * (plynule, zpomalene) a zustane svitit; po prodleve zhasnou vsechna pismena spolecne.
-     */
-    internal fun glowAmount(index: Int, now: Long): Float {
-        glowHit = -1
-        val elapsed = now - glowStart
-        val fadeT = elapsed - ((glowCount - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS)
-        val out = (fadeT / BLINK_FADE_MS.toFloat()).coerceIn(0f, 1f)
-        val fade = 1f - out * out * (3f - 2f * out)
-        if (fade <= 0f) return 0f
-        for (j in 0 until glowCount) {
-            if (glowSeq[j] != index) continue
-            glowHit = j
-            val t = elapsed - j * BLINK_STEP_MS
-            if (t <= 0L) return 0f
-            val x = min(1f, t / BLINK_RISE_MS.toFloat())
-            return (1f - (1f - x) * (1f - x)) * fade
-        }
-        return 0f
-    }
-
     // ------------------------------------------------------------------ diktovani
 
     /** Hlasitost reci 0..1 - ridi velikost mikrofonu. */
@@ -1511,36 +1127,6 @@ class KeyboardView(context: Context) : View(context) {
     internal val voiceModeBox = RectF()
     internal var voiceModeTouch = false
     // ------------------------------------------------------------------ dotyk
-
-    internal fun press(k: Key?, down: Boolean) {
-        if (k == null || k.pressed == down) return
-        k.pressed = down
-        val now = SystemClock.uptimeMillis()
-        k.changedAt = now
-        if (down) {
-            // Neon svici po dobu stisku i bez animaci; doznivani po pusteni jen s animacemi.
-            if (k.kind == KIND_BACKSPACE) { deleteFillStart = now; deleteKey = k }
-            if (k.kind == KIND_ENTER) { enterSlideStart = now; enterSlideKey = k }
-            if (neonEnabled && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
-                startTapEffect(k, now)
-            } else if (plainTap != 0 && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
-                k.neonCol = nextPlain()
-                k.neonAt = -1L
-            }
-            if ((tapTextCol != 0 || outlineTapCol != 0 || tapTextCol2 != 0 || outlineTapCol2 != 0 || tapHintCol != 0 || tapCharOutlineCol != 0) && (k.kind == KIND_CHAR || k.kind == KIND_SPACE)) {
-                // Druha barva jako "dalsi klavesa": kazde druhe klepnuti dostane druhou barvu.
-                val n = tapCount++
-                k.tapTxt = if (tapTextNext && tapTextCol2 != 0 && isSecond(C2_TAP_TEXT, n)) tapTextCol2 else tapTextCol
-                k.tapOut = if (tapOutNext && outlineTapCol2 != 0 && isSecond(C2_TAP_OUT, n)) outlineTapCol2 else outlineTapCol
-                k.tapAt = now
-            }
-        } else {
-            if (k.neonAt == -1L) k.neonAt = if (animate) now else 0L
-            if (k.rubberAt != 0L && k.rubberUp == 0L) k.rubberUp = now
-            if (k.shapeAt != 0L && k.shapeUp == 0L) k.shapeUp = now
-        }
-        invalidate()
-    }
 
     internal var voiceDeleting = false
     internal val voiceDeleteRepeat = object : Runnable {

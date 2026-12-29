@@ -221,7 +221,7 @@ object RustBridge {
                 dictLoading = false
                 mainHandler.post { notifyListeners() }
             }
-        }, "reallyfast-dictionary").start()
+        }, "tomovnice-dictionary").start()
     }
 
     fun loadDictionary(path: String): Boolean = call(OP_LOAD_DICT, path) == "1"

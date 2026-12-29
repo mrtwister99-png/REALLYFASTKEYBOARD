@@ -7,7 +7,7 @@ object WhisperNative {
     /** false = knihovna na tomhle telefonu nejde nacist. */
     val available: Boolean by lazy {
         try {
-            System.loadLibrary(if (hasDotProduct()) "faztwhisper_dotprod" else "faztwhisper")
+            System.loadLibrary(if (hasDotProduct()) "tomowhisper_dotprod" else "tomowhisper")
             true
         } catch (_: Throwable) {
             false

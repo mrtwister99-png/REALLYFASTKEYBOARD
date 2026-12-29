@@ -9,9 +9,9 @@ static std::atomic<bool> stopRequested{false};
 
 static bool shouldStop(void *) { return stopRequested.load(); }
 
-#define FAZT(ret, name) extern "C" __attribute__((visibility("default"))) JNIEXPORT ret JNICALL Java_cz_reallyfast_WhisperNative_##name
+#define WHISPER_FN(ret, name) extern "C" __attribute__((visibility("default"))) JNIEXPORT ret JNICALL Java_cz_reallyfast_WhisperNative_##name
 
-FAZT(jlong, nativeLoad)(JNIEnv *env, jobject, jstring path) {
+WHISPER_FN(jlong, nativeLoad)(JNIEnv *env, jobject, jstring path) {
     const char *p = env->GetStringUTFChars(path, nullptr);
     if (p == nullptr) return 0;
     whisper_context_params params = whisper_context_default_params();
@@ -21,16 +21,16 @@ FAZT(jlong, nativeLoad)(JNIEnv *env, jobject, jstring path) {
     return reinterpret_cast<jlong>(ctx);
 }
 
-FAZT(void, nativeFree)(JNIEnv *, jobject, jlong handle) {
+WHISPER_FN(void, nativeFree)(JNIEnv *, jobject, jlong handle) {
     if (handle != 0) whisper_free(reinterpret_cast<whisper_context *>(handle));
 }
 
-FAZT(void, nativeAbort)(JNIEnv *, jobject, jboolean stop) {
+WHISPER_FN(void, nativeAbort)(JNIEnv *, jobject, jboolean stop) {
     stopRequested.store(stop == JNI_TRUE);
 }
 
 // Vraci text v UTF-8 jako pole bajtu, nebo null pri chybe ci preruseni.
-FAZT(jbyteArray, nativeTranscribe)(JNIEnv *env, jobject, jlong handle, jfloatArray samples, jstring language, jboolean translate, jint threads) {
+WHISPER_FN(jbyteArray, nativeTranscribe)(JNIEnv *env, jobject, jlong handle, jfloatArray samples, jstring language, jboolean translate, jint threads) {
     if (handle == 0) return nullptr;
     auto *ctx = reinterpret_cast<whisper_context *>(handle);
     const char *lang = env->GetStringUTFChars(language, nullptr);
