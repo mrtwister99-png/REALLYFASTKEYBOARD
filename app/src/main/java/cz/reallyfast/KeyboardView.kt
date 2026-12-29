@@ -593,6 +593,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var infoText = ""
     internal var infoStart = 0L
     internal var infoDur = 0L
+    /** Samocinna oprava ve mezerniku: zacatek (0 = nic), slovo pred opravou a po ni. */
+    internal var fixStart = 0L
+    internal var fixOld = ""
+    internal var fixNew = ""
     internal var copiedText = ""
     internal var copiedLeft: LinearGradient? = null
     internal var copiedRight: LinearGradient? = null

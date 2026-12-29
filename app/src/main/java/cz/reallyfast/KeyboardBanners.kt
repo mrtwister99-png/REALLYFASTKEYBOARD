@@ -306,3 +306,86 @@ internal fun KeyboardView.drawInfoNotice(canvas: Canvas, now: Long): Boolean {
     textPaint.typeface = baseFace
     return true
 }
+
+/** Samocinna oprava: puvodni slovo cervene a nove zelene uvnitr mezerniku. Dulezitejsi bezici hlasku neprerusi. */
+internal fun KeyboardView.showFix(old: String, new: String) {
+    if (dictating || rowEditMode || sensitiveStart != 0L || ghostBannerStart != 0L || infoStart != 0L) return
+    fixOld = old
+    fixNew = new
+    fixStart = SystemClock.uptimeMillis()
+    savedBannerStart = 0L
+    copiedStart = 0L
+    invalidate()
+}
+
+/** Oprava uz neplati (vracena nebo jine pole): z mezerniku zmizi hned. */
+internal fun KeyboardView.hideFix() {
+    if (fixStart == 0L) return
+    fixStart = 0L
+    savedBannerEndedAt = SystemClock.uptimeMillis()
+    invalidate()
+}
+
+/**
+ * Oprava pres cely mezernik: tmavy podklad (barvy jsou citelne na kazdem stylu), puvodni slovo, sipka, nove slovo.
+ * Dlouha slova se zmensi, aby se vesla. Bez alokace.
+ */
+internal fun KeyboardView.drawFix(canvas: Canvas, now: Long): Boolean {
+    if (fixStart == 0L) return false
+    val dt = now - fixStart
+    var space: Key? = null
+    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
+    if (space == null || dt >= FIX_SHOW_MS || sensitiveStart != 0L || ghostBannerStart != 0L || infoStart != 0L ||
+        savedBannerStart != 0L || copiedStart != 0L) {
+        fixStart = 0L
+        savedBannerEndedAt = now
+        return true
+    }
+    val show = min(dt / FIX_IN_MS.toFloat(), (FIX_SHOW_MS - dt) / FIX_OUT_MS.toFloat()).coerceIn(0f, 1f)
+    val alpha = (255f * show).toInt()
+    val left = space.vx + padX
+    val right = space.vx + space.vw - padX
+    val cy = space.y + space.h / 2f
+    rect.set(left, space.y + padY, right, space.y + space.h - padY)
+    glowPaint.shader = null
+    glowPaint.color = FIX_BACK
+    glowPaint.alpha = alpha
+    canvas.drawRoundRect(rect, keyRadius, keyRadius, glowPaint)
+    glowPaint.alpha = 255
+    textPaint.typeface = labelFace
+    textPaint.textSize = min(rowH * 0.34f, 16f * density * fontScale)
+    val gap = 7f * density
+    val room = right - left - 16f * density
+    val arrow = textPaint.textSize * 0.8f
+    val need = textPaint.measureText(fixOld) + textPaint.measureText(fixNew) + arrow + 2f * gap
+    val scale = min(1f, room / need)
+    val wOld = textPaint.measureText(fixOld)
+    canvas.save()
+    canvas.scale(scale, scale, (left + right) / 2f, cy)
+    val base = cy - (textPaint.ascent() + textPaint.descent()) / 2f
+    val x = (left + right - need) / 2f
+    val keepAlign = textPaint.textAlign
+    textPaint.textAlign = Paint.Align.LEFT
+    textPaint.color = FIX_OLD
+    textPaint.alpha = alpha
+    canvas.drawText(fixOld, x, base, textPaint)
+    textPaint.color = FIX_NEW
+    textPaint.alpha = alpha
+    canvas.drawText(fixNew, x + wOld + 2f * gap + arrow, base, textPaint)
+    // Sipka z car: vlastni pismo ji mit nemusi.
+    glowPaint.color = FIX_ARROW
+    glowPaint.alpha = alpha
+    val keepWidth = glowPaint.strokeWidth
+    glowPaint.strokeWidth = 1.6f * density
+    val ax = x + wOld + gap + arrow
+    val head = arrow * 0.32f
+    canvas.drawLine(ax - arrow, cy, ax, cy, glowPaint)
+    canvas.drawLine(ax - head, cy - head, ax, cy, glowPaint)
+    canvas.drawLine(ax - head, cy + head, ax, cy, glowPaint)
+    glowPaint.strokeWidth = keepWidth
+    glowPaint.alpha = 255
+    textPaint.textAlign = keepAlign
+    canvas.restore()
+    textPaint.typeface = baseFace
+    return true
+}

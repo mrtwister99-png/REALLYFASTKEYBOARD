@@ -99,10 +99,10 @@
     <string name="autocorrect">Suggest typo corrections</string>
     <string name="auto_diacritics">Add accents when you press space</string>
     <string name="auto_replace">Automatic corrections</string>
-    <string name="auto_replace_hint">Space or punctuation after an unknown word fixes it by itself when the fix is clear. Backspace right after the fix brings back your original word, and it will not be fixed again. To keep a word as typed, tap the first suggestion in the bar. Works only while corrections are on.</string>
+    <string name="auto_replace_hint">Space or punctuation after an unknown word fixes it by itself when the fix is clear. The fix shows inside the space bar for 2 seconds: your word in red, the new one in green. Double-tap the space bar while it shows to bring your word back, and it will not be fixed again (Backspace right after the fix does the same). To keep a word as typed, tap the first suggestion in the bar. Works only while corrections are on.</string>
     <string name="autosave_style">Autosave</string>
     <string name="autosave_style_hint">Changes to the look and layout are saved to the selected profile automatically. Off: you save with the Save button.</string>
-    <string name="auto_diacritics_hint">After a space, an unknown word without accents is fixed (e.g. kdyz → když). Known words stay as typed.</string>
+    <string name="auto_diacritics_hint">After a space, an unknown word without accents is fixed (e.g. kdyz → když). Known words stay as typed. The change shows inside the space bar for 2 seconds and a double tap on it brings your word back.</string>
     <string name="predictions">Predict the next word</string>
     <string name="show_suggestions">Show suggestion bar</string>
     <string name="auto_capitalize">Auto-capitalization</string>

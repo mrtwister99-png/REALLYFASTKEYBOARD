@@ -45,6 +45,7 @@ private fun KeyboardService.settlePending() {
     currentInputConnection?.let { commitComposing(it) }
     lastFix = null
     pendingFix = null
+    accentFix = null
 }
 
 /** Dvojklep na tlacitko maker: ghost mode zapne, bezici vypne. */

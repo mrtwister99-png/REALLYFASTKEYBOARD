@@ -277,6 +277,14 @@ internal const val DEMO_SWIPE_MS = 1600L
 /** Jak dlouho banner "slovo ulozeno" projizdi pres mezernik. */
 internal const val SAVED_BANNER_MS = 5200L
 internal const val SENSITIVE_MS = 5200L
+/** Jak dlouho je v mezerniku videt samocinna oprava, z toho najezd a zmizeni. */
+internal const val FIX_SHOW_MS = 2000L
+internal const val FIX_IN_MS = 140L
+internal const val FIX_OUT_MS = 320L
+internal const val FIX_BACK = 0xFF15161B.toInt()
+internal const val FIX_OLD = 0xFFFF6B6B.toInt()
+internal const val FIX_NEW = 0xFF4ADE80.toInt()
+internal const val FIX_ARROW = 0xFF9CA3AF.toInt()
 internal const val DEMO_SWIPE_STEPS = 32
 internal const val DEMO_ALTS_MS = 900L
 internal const val DEMO_PRESS_STEP_MS = 230L

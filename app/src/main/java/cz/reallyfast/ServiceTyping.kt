@@ -9,6 +9,7 @@ import android.view.inputmethod.InputConnection
 import cz.reallyfast.KeyboardService.AutoFix
 import cz.reallyfast.KeyboardService.Companion.AUTOFIX_REVERT_MS
 import cz.reallyfast.KeyboardService.Companion.AUTOFIX_STOP
+import cz.reallyfast.KeyboardService.Companion.FIX_DOUBLE_MS
 import cz.reallyfast.KeyboardService.Companion.REATTACH_MAX
 import cz.reallyfast.KeyboardService.Companion.SUGGEST_DELAY_MS
 
@@ -109,6 +110,7 @@ internal fun KeyboardService.dropStaleComposing(ic: InputConnection) {
  * (kdyz -> když), je-li to zapnute. Znama slova a osobni slova se nemeni.
  */
 internal fun KeyboardService.fixAccents(ic: InputConnection) {
+    accentFix = null
     if (composing.isEmpty() || !settings.autoDiacritics) return
     val typed = composing.toString()
     if (typed == rejectedFix) return
@@ -117,6 +119,7 @@ internal fun KeyboardService.fixAccents(ic: InputConnection) {
     composing.setLength(0)
     composing.append(fixed)
     ic.setComposingText(composing, 1)
+    accentFix = typed to fixed
 }
 
 /**
@@ -139,18 +142,70 @@ internal fun KeyboardService.autoReplace(ic: InputConnection) {
     pendingFix = typed to fixed
 }
 
-/** Za opravenym slovem se vlozil `tail`: zapamatuje si opravu pro Backspace. */
+/** Za opravenym slovem se vlozil `tail`: zapamatuje si opravu pro vraceni a ukaze ji v mezerniku. */
 internal fun KeyboardService.finishFix(tail: String) {
     val p = pendingFix
+    val a = accentFix
     pendingFix = null
-    lastFix = if (p == null) null else AutoFix(p.first, p.second, tail, SystemClock.uptimeMillis())
+    accentFix = null
+    fixTapAt = 0L
+    lastFix = null
+    val original = a?.first ?: p?.first ?: return
+    val fixed = p?.second ?: a?.second ?: return
+    if (original == fixed) return
+    lastFix = AutoFix(original, fixed, tail, SystemClock.uptimeMillis(), p != null)
+    keyboard?.showFix(original, fixed)
+}
+
+/** Kolik znaku je za slovem `fixed` na konci textu: jen mezery a interpunkce po oprave, jinak -1. */
+internal fun fixRest(before: String, fixed: String): Int {
+    val at = before.lastIndexOf(fixed)
+    if (at < 0) return -1
+    val rest = before.length - at - fixed.length
+    if (rest !in 1..FIX_REST_MAX) return -1
+    for (i in before.length - rest until before.length) if (" .,!?:;".indexOf(before[i]) < 0) return -1
+    return rest
+}
+
+private const val FIX_REST_MAX = 6
+
+/**
+ * Mezernik po samocinne oprave: prvni klepnuti (dokud je oprava videt) pise jako vzdy, druhe hned po nem vrati puvodni slovo
+ * i se znakem, ktery za nim byl; mezery nebo tecka z dvojiteho klepnuti zmizi. Vraci true, kdyz se slovo vratilo.
+ */
+private fun KeyboardService.undoFixBySpace(ic: InputConnection): Boolean {
+    val fx = lastFix ?: return false
+    val now = SystemClock.uptimeMillis()
+    val second = fixTapAt != 0L && now - fixTapAt <= FIX_DOUBLE_MS
+    fixTapAt = if (composing.isEmpty() && now - fx.at <= FIX_SHOW_MS) now else 0L
+    if (!second || composing.isNotEmpty()) {
+        if (fixTapAt == 0L) lastFix = null
+        return false
+    }
+    lastFix = null
+    fixTapAt = 0L
+    val before = ic.getTextBeforeCursor(fx.fixed.length + FIX_REST_MAX, 0)?.toString() ?: return false
+    val rest = fixRest(before, fx.fixed)
+    if (rest < 0) return false
+    ic.beginBatchEdit()
+    ic.deleteSurroundingText(fx.fixed.length + rest, 0)
+    composing.setLength(0)
+    composing.append(fx.original)
+    ic.setComposingText(composing, 1)
+    rejectedFix = fx.original
+    if (!noLearning) RustBridge.correction(fx.original, "")
+    commitComposing(ic)
+    ic.commitText(fx.tail, 1)
+    ic.endBatchEdit()
+    keyboard?.hideFix()
+    return true
 }
 
 /** Backspace hned po samocinne oprave: vrati puvodni slovo (jako rozepsane) a zapamatuje si, ze oprava nepatri. */
 internal fun KeyboardService.revertFix(ic: InputConnection): Boolean {
     val fx = lastFix
     lastFix = null
-    if (fx == null || composing.isNotEmpty() || SystemClock.uptimeMillis() - fx.at > AUTOFIX_REVERT_MS) return false
+    if (fx == null || !fx.byBackspace || composing.isNotEmpty() || SystemClock.uptimeMillis() - fx.at > AUTOFIX_REVERT_MS) return false
     val done = fx.fixed + fx.tail
     if (!ic.endsWithBefore(done)) return false
     ic.beginBatchEdit()
@@ -161,6 +216,7 @@ internal fun KeyboardService.revertFix(ic: InputConnection): Boolean {
     ic.endBatchEdit()
     rejectedFix = fx.original
     if (!noLearning) RustBridge.correction(fx.original, "")
+    keyboard?.hideFix()
     return true
 }
 
@@ -202,9 +258,15 @@ internal fun KeyboardService.space() {
     }
     val ic = currentInputConnection ?: return
     flushSwipeLearning()
-    lastFix = null
     dropStaleComposing(ic)
+    if (undoFixBySpace(ic)) {
+        autoSpace = false
+        updateShift()
+        scheduleSuggestions()
+        return
+    }
     if (expandShortcut(ic)) {
+        lastFix = null
         autoSpace = true
         updateShift()
         scheduleSuggestions()

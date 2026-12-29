@@ -52,6 +52,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         const val SUGGEST_DELAY_MS = 35L
         /** Backspace vrati samocinnou opravu jen par vterin po ni. */
         const val AUTOFIX_REVERT_MS = 15_000L
+        /** Nejdelsi pauza mezi dvema klepnutimi na mezernik, ktera vrati opravu. */
+        const val FIX_DOUBLE_MS = 450L
         /** Pred timto znakem (hned pred slovem) se neopravuje: adresy, e-maily, hashtagy, cesty. */
         const val AUTOFIX_STOP = "@#/\\._-:"
         const val REATTACH_MAX = 48
@@ -91,8 +93,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Pole, kde se nikdy neopravuje samo: hesla, URL, e-mail, jmena, pole bez navrhu a inkognito. */
     internal var noAutoFix = false
 
-    /** Samocinna oprava slova: puvodni podoba, opravena podoba a znak, ktery se za ni vlozil. */
-    internal class AutoFix(val original: String, val fixed: String, val tail: String, val at: Long)
+    /**
+     * Samocinna oprava slova: puvodni podoba, opravena podoba a znak, ktery se za ni vlozil.
+     * `byBackspace`: vrati ji i Backspace (preklep ano, samotne doplneni diakritiky ne).
+     */
+    internal class AutoFix(val original: String, val fixed: String, val tail: String, val at: Long, val byBackspace: Boolean)
+    /** Diakritika doplnena prave ted: slovo, jak bylo napsane, a jak je po doplneni. */
+    internal var accentFix: Pair<String, String>? = null
+    /** Prvni klepnuti na mezernik po oprave (0 = zadne): druhe hned po nem opravu vrati. */
+    internal var fixTapAt = 0L
     internal var pendingFix: Pair<String, String>? = null
     internal var lastFix: AutoFix? = null
     /** Slovo, jehoz opravu uzivatel vratil: v teto relaci se uz samo neopravuje (i kdyz se uceni vypne). */
@@ -273,6 +282,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
             (type and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
         lastFix = null
         pendingFix = null
+        accentFix = null
+        fixTapAt = 0L
+        keyboard?.hideFix()
 
         if (!restarting) {
                 composing.setLength(0)

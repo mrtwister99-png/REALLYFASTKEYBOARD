@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.272 – 2026-12-29
+
+- Když klávesnice sama opraví slovo nebo doplní diakritiku, ukáže to na 2 sekundy v mezerníku: červeně původní slovo, zeleně nové. Dvojí klepnutí na mezerník v té chvíli vrátí původní slovo a příště se už neopraví.
+
 ## 1.271 – 2026-12-29
 
 - *Waiting*: ve všech čtyřech stavech má znak, klávesa i obrys vlastní volbu druhé barvy, *Přechod* (s výběrem, odkud začíná) nebo *Střídání*. Starší styly vypadají stejně jako dřív.
