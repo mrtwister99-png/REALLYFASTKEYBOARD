@@ -37,6 +37,11 @@ private const val LEAVE_STEP_MS = 40L
 private const val ENTER_MS = 900L
 private const val ENTER_STEP_MS = 90L
 
+/** Prvni vstup: hlavicka shora a zkusebni pole zdola, karty az po nich. */
+private const val ARRIVE_WAIT_MS = 120L
+private const val ARRIVE_MS = 520L
+private const val ARRIVE_LEAD_MS = 460L
+
 /**
  * Rozcestnik s nadpisem, zalozkami a zkusebnim polem ukotvenym dole (tam se otevre prava klavesnice,
  * takze je kazda zmena hned videt). Obsah zalozky se sklada az pri jejim otevreni.
@@ -73,7 +78,7 @@ abstract class HubScreen : SettingsScreen() {
         content.setPadding(dp(16f), dp(4f), dp(16f), dp(24f))
         scroll.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        testField(root)
+        val test = testField(root)
         setContentView(root)
 
         val wanted = savedInstanceState?.getInt(EXTRA_TAB) ?: intent?.getIntExtra(EXTRA_TAB, 0) ?: 0
@@ -84,7 +89,7 @@ abstract class HubScreen : SettingsScreen() {
         }
         if (savedInstanceState == null) head.start(cameFrom(), cameSince())
         showTab(first)
-        if (h != null && savedInstanceState == null && cameFrom() >= 0) slideIn(content)
+        if (h != null && savedInstanceState == null) arrive(root, head, test, content)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -125,7 +130,7 @@ abstract class HubScreen : SettingsScreen() {
 }
 
 /** Nadpis rozcestniku, zalozky v liste s kourem a otazniky; `show` prepne vyber i otazniky na danou zalozku. */
-internal class HubHead(private val bar: StateBar, private val dots: List<Pair<Int, HelpDot>>) {
+internal class HubHead(val top: View, val bar: StateBar, private val dots: List<Pair<Int, HelpDot>>) {
     private var pending = false
     private var since = 0L
 
@@ -206,12 +211,12 @@ internal fun SettingsScreen.hubHead(root: LinearLayout, titleRes: Int, descRes: 
     lp.height = dp(48f)
     lp.setMargins(dp(16f), dp(10f), dp(16f), dp(6f))
     root.addView(bar, lp)
-    made = HubHead(bar, dots)
+    made = HubHead(head, bar, dots)
     return made
 }
 
 /** Zkusebni pole ukotvene dole: otevre se v nem prava klavesnice. */
-internal fun SettingsScreen.testField(root: LinearLayout) {
+internal fun SettingsScreen.testField(root: LinearLayout): EditText {
     val test = EditText(this)
     test.hint = getString(R.string.test_hint)
     test.setHintTextColor(dim)
@@ -224,6 +229,7 @@ internal fun SettingsScreen.testField(root: LinearLayout) {
     val lp = rowParams()
     lp.setMargins(dp(12f), dp(6f), dp(12f), dp(10f))
     root.addView(test, lp)
+    return test
 }
 
 /** Karty obsahu shora dolu; obal bez pozadi jen drzi dalsi karty, kazda z nich jede sama. */
@@ -259,8 +265,35 @@ private class SideDraw {
     }
 }
 
-/** Karty obsahu prijedou po sobe ze stran. Spusti se az pred prvnim snimkem, kdy je obsah sestaveny cely. */
-internal fun SettingsScreen.slideIn(column: LinearLayout) {
+/**
+ * Otevreni obrazovky: pri prepnuti zalozky prijedou jen karty. Pri prvnim vstupu prijede shora nadpis s otazniky a
+ * zalozkami, zdola zkusebni pole, a az potom karty ze stran.
+ */
+internal fun SettingsScreen.arrive(root: LinearLayout, head: HubHead, test: View?, column: LinearLayout) {
+    if (cameFrom() >= 0) {
+        slideIn(column)
+        return
+    }
+    if (!canSlide()) return
+    root.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+        override fun onPreDraw(): Boolean {
+            root.viewTreeObserver.removeOnPreDrawListener(this)
+            val above = -head.bar.bottom.toFloat()
+            for (v in arrayOf(head.top, head.bar)) comeFrom(v, above)
+            if (test != null) comeFrom(test, (root.height - test.top).toFloat())
+            return true
+        }
+    })
+    slideIn(column, ARRIVE_LEAD_MS)
+}
+
+private fun comeFrom(v: View, y: Float) {
+    v.translationY = y
+    v.animate().translationY(0f).setStartDelay(ARRIVE_WAIT_MS).setDuration(ARRIVE_MS).setInterpolator(DecelerateInterpolator(2f)).start()
+}
+
+/** Karty obsahu prijedou po sobe ze stran (prvni po `lead` ms). Spusti se az pred prvnim snimkem, kdy je obsah sestaveny cely. */
+internal fun SettingsScreen.slideIn(column: LinearLayout, lead: Long = 0L) {
     if (!RustBridge.settings.animations) return
     column.clipToPadding = false
     column.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
@@ -270,7 +303,7 @@ internal fun SettingsScreen.slideIn(column: LinearLayout) {
             val sides = SideDraw()
             for (v in cards(column)) {
                 v.translationX = sides.next(v) * wide
-                v.animate().translationX(0f).setStartDelay(min(sides.order, 8) * ENTER_STEP_MS).setDuration(ENTER_MS).setInterpolator(DecelerateInterpolator(2f)).start()
+                v.animate().translationX(0f).setStartDelay(lead + min(sides.order, 8) * ENTER_STEP_MS).setDuration(ENTER_MS).setInterpolator(DecelerateInterpolator(2f)).start()
             }
             return true
         }

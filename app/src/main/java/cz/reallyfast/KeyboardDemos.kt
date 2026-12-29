@@ -608,24 +608,24 @@ fun KeyboardView.demoPress(word: String = "ahoj") {
     }
 }
 
-/**
- * Ukaze nad klavesou nabidku variant presne jako pri dlouhem stisku (staticky, vybrana prvni).
- * Prazdne `alts` nabidku skryje.
- */
-fun KeyboardView.showAltsDemo(key: Key, alts: String) {
-    if (alts.isEmpty()) {
+/** Ukaze nad klavesou nabidku presne jako pri dlouhem stisku: znaky `alts` a makra, ktera na klavese jsou. */
+fun KeyboardView.showAltsDemo(key: Key, alts: String) = showHoldDemo(key, mergeHold(alts, key.holdMacros))
+
+/** Ukaze nad klavesou nabidku slozenou z `items` (staticky, vybrana prvni); prazdna nabidku skryje. */
+internal fun KeyboardView.showHoldDemo(key: Key, items: List<HoldItem>) {
+    if (items.isEmpty()) {
         hideAltsDemo()
         return
     }
     // Carka a tecka ve spodni rade oteviraji nabidku svisle nahoru, stejne jako pri skutecnem podrzeni.
-    if (key.kind == KIND_CHAR && (key.src == ','.code || key.src == '.'.code) && isBottomRow(key)) {
+    if (stacksAlts(key)) {
         val shown = altsDemo && popupVertical && popupKey === key
         val since = popupStart
-        openStackPopup(key, alts)
-        // Pri psani do pole Podrz se uz otevrena nabidka znovu nenatahuje.
+        openStackPopup(key, items)
+        // Pri uprave znaku se uz otevrena nabidka znovu nenatahuje.
         if (shown) popupStart = since
     } else {
-        openPopup(key, alts)
+        openPopup(key, items)
     }
     popupSel = 0
     altsDemo = true

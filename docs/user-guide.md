@@ -95,11 +95,11 @@ Gesta se zapínají a vypínají v *Psaní a gesta → Gesta*; tam se nastavují
 
 Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 
-1. *Nástroje → Makra* (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`), volitelné **tlačítko na klávesnici** (podržením té klávesy se makro vloží) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant, lebka nebo jeden ze šesti obličejů). Kulaté **?** vpravo dole ukáže animovaný návod.
+1. *Nástroje → Makra* (v seznamu je před názvem vidět obrázek makra) → **+ Nové makro**: název, text, volitelný **příkaz** (třeba `/email`), volitelné **tlačítko na klávesnici** (makro se přidá na podržení té klávesy) a **obrázek** makra (čtyřlístek, srdce, káry, piky, kříže, vločka, diamant, lebka nebo jeden ze šesti obličejů). Kulaté **?** vpravo dole ukáže animovaný návod.
 2. **Vložení:** klepni na tlačítko maker (s brokovnicí) ve spodní řadě a vyber makro, **nebo** napiš příkaz a mezeru (`/email` + mezera → tvoje e-mailová adresa, `mfg` + mezera → „S pozdravem“).
 3. V textu můžeš použít `{datum}` a `{cas}`, které se při vložení nahradí aktuálním datem a časem.
-4. **Makro na klávesu:** *Vzhled a rozložení → Klávesy* → klepni na písmeno v náhledu → **Makro** a vyber ho ze seznamu. Vloží se **na podržení** klávesy (klávesa zůstane, jak je,
-   a v rohu má malý obrázek makra). Má-li klávesa i znaky při podržení (háčky, čárky), ukážou se spolu s makrem; makro je nahoře a vloží se, když prstem nehneš. Na klávesy jde dát nejvýše 16 maker.
+4. **Makro na klávesu:** *Vzhled a rozložení → Klávesy* → **Makro** → vyber ho ze seznamu a klepni na klávesu v náhledu. Přidá se **na podržení** klávesy na další volné místo (klávesa zůstane, jak je;
+   je-li makro první, má v rohu jeho malý obrázek). Když je klávesa plná, vybereš, co se nahradí. Je-li makro na klávese samo, vloží se rovnou; jinak si z nabídky vybereš tahem. Na jednu klávesu se vejdou až tři makra (na čárku a tečku pět), dohromady nejvýše 48.
 
 **Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nástroje → Osobní slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty. Po přidání projede mezerníkem hláška a po stranách klávesnice dvakrát blikne záře (žlutě a modře).
 
@@ -156,7 +156,7 @@ Vlevo je šipka **Zpět**, vpravo **náhodný styl** (barevné tlačítko; vylos
 
 ### Úprava kláves
 
-Na záložce *Klávesy* klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, které znaky se nabídnou **při podržení** (nejvýš 3, u čárky a tečky 5), nebo na něj dej **makro**. Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zeptá **Ano / Ne**). *Obnovit původní rozložení* vrátí všechno zpět.
+Na záložce *Klávesy* klepni na písmeno v náhledu a zvol, **jaký znak na něm má být**, co se nabídne **při podržení** (3 políčka, u čárky a tečky 5; v každém znak nebo makro). Změny se uloží samy, když klepneš vedle. Klepnutím na obrázek makra v políčku ho odebereš, *Původní* vrátí celou klávesu. Klepnutím na `?123`/Enter a na Shift/⌫ prohodíš jejich pozice (vždy se zeptá **Ano / Ne**). *Obnovit původní rozložení* vrátí všechno zpět.
 
 ## 10. Záloha a obnova
 
@@ -209,7 +209,7 @@ V heslech a citlivých polích se text nečte a výběr se rozšiřuje po znací
 
 ## Ghost mode
 
-Dvakrát klepni na tlačítko maker: na zvolenou dobu (5, 10 nebo 15 minut, *Soukromí a systém → Soukromí*) se přestane cokoli zaznamenávat (učení slov, tahy, historie schránky, nedávná emoji). V mezerníku běží odpočet a okraje
+Dvakrát klepni na tlačítko maker: na zvolenou dobu (5, 10 nebo 15 minut, *Soukromí a systém → Soukromí*) se přestane cokoli zaznamenávat (učení slov, tahy, historie schránky, nedávná emoji). Tlačítko **+** v liště se změní na **G**, v mezerníku běží odpočet a okraje
 jsou fialové. Dalším dvojklepem ho vypneš dřív. Ukázka je v *Soukromí a systém → Soukromí → ?*.
 
 ## Sdílení klávesnice

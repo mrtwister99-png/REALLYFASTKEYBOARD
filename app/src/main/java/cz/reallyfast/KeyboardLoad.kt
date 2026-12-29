@@ -185,22 +185,10 @@ internal fun KeyboardView.wordKeyIndex(code: Int, position: Int): Int {
  * kresleni ani klepnuti.
  */
 internal fun KeyboardView.resolveMacros() {
-    val s = RustBridge.settings
-    val hold = s.keyMacrosHold
-    if (hold.size() == 0) {
-        for (k in keys) {
-            k.holdMacro = null
-            k.macroFace = 0
-        }
-    } else {
-        val list = RustBridge.macros()
-        val faces = s.macroFaces
-        for (k in keys) {
-            val holdId = if (k.kind == KIND_CHAR) hold.get(k.src, 0) else 0
-            k.holdMacro = if (holdId > 0) list.firstOrNull { it.id == holdId.toLong() } else null
-            // Obrazek patri makru (zvoleny pri jeho tvorbe).
-            val shown = k.holdMacro
-            k.macroFace = if (shown == null) 0 else faces.get(shown.id.toInt(), 0).coerceIn(0, faceBitmaps.size - 1)
-        }
+    if (RustBridge.settings.keyMacrosHold.size() == 0) {
+        for (k in keys) k.holdMacros = emptyList()
+        return
     }
+    val list = RustBridge.macros()
+    for (k in keys) k.holdMacros = if (k.kind == KIND_CHAR) holdMacrosOf(k.src, list) else emptyList()
 }

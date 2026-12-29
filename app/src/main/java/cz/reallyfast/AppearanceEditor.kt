@@ -5,10 +5,8 @@ import android.app.AlertDialog
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
-import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -18,16 +16,18 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import cz.reallyfast.AppearanceActivity.Companion.MACRO_MAPS
-import cz.reallyfast.AppearanceActivity.Companion.MAX_ALTS_EDIT
-import cz.reallyfast.AppearanceActivity.Companion.MAX_PUNCT_ALTS
 import kotlin.math.max
 import org.json.JSONObject
 
 // Uprava jedne klavesy: pismeno, dalsi znaky, makro, prohozeni.
 
+/** Sirka bubliny editoru v dp. */
+private const val EDITOR_WIDTH = 300f
+
 internal fun AppearanceActivity.cancelSwap() {
     pendingSrc = -1
     pendingChar = ""
+    pendingMacro = null
     preview.markedSrc = Int.MIN_VALUE
     updateStatus()
 }
@@ -64,8 +64,9 @@ internal fun writeMaps(
     j.put("key_map", obj)
     j.put("key_alts", altsObj)
     for (name in MACRO_MAPS) {
-        if (clearMacros) j.put(name, JSONObject()) else if (dropMacroFor != null) j.optJSONObject(name)?.remove(dropMacroFor)
+        if (clearMacros) j.put(name, JSONObject()) 
     }
+    if (dropMacroFor != null) dropHold(j) { src, _ -> src == dropMacroFor }
     if (resetSwaps) {
         j.put("swap_mode_enter", false)
         j.put("swap_shift_delete", false)
@@ -86,7 +87,7 @@ internal fun AppearanceActivity.onPick(key: KeyboardView.Key) {
             KIND_SHIFT, KIND_BACKSPACE -> "swap_shift_delete"
             else -> null
         }
-        if (swapKey == null) {
+        if (swapKey == null || pendingMacro != null) {
             notice(R.string.layout_not_editable)
             return
         }
@@ -120,6 +121,11 @@ internal fun AppearanceActivity.onPick(key: KeyboardView.Key) {
         } else {
             cancelSwap() // klepnuti na tu samou klavesu = zrusit
         }
+        return
+    }
+    pendingMacro?.let {
+        cancelSwap()
+        placeMacro(srcString(key), key.label.uppercase(), key.alts, it)
         return
     }
     askChar(key)
@@ -157,8 +163,10 @@ internal fun AppearanceActivity.keyRectInWindow(key: KeyboardView.Key): Rect {
 
 internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     val theme = preview.theme
-    val maxAlts = if (key.src == ','.code || key.src == '.'.code) MAX_PUNCT_ALTS else MAX_ALTS_EDIT
-    val preAlts = key.alts.take(maxAlts)
+    val was = key.holdItems()
+    // Starsi nastaveni muze mit makro navic: to se ukaze taky, aby se o nic neprislo.
+    val slots = arrayOfNulls<HoldItem>(maxOf(holdLimit(srcString(key)), minOf(was.size, MAX_HOLD_SLOTS)))
+    for (i in slots.indices) slots[i] = was.getOrNull(i)
 
     // Levy sloupec: "Klik" + pole vypadajici jako klavesa.
     val keyW = max(dp(44f), (key.vw - dp(5f)).toInt())
@@ -180,20 +188,37 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     left.addView(label(getString(R.string.key_editor_click), 12f, dim).also { it.setPadding(0, 0, 0, dp(4f)) })
     left.addView(charEdit, LinearLayout.LayoutParams(keyW, keyH))
 
-    // Pravy sloupec: "Podrz" + pole pro znaky pri podrzeni.
-    val altsEdit = EditText(this)
-    altsEdit.background = rounded(field, dp(10f).toFloat())
-    altsEdit.setTextColor(text)
-    altsEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-    altsEdit.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
-    altsEdit.isSingleLine = true
-    altsEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-    altsEdit.filters = arrayOf(InputFilter.LengthFilter(maxAlts))
-    altsEdit.setText(preAlts)
+    // Pravy sloupec: "Podrz" + policko pro kazdou polozku nabidky (znak, nebo obrazek makra).
+    val cells = LinearLayout(this)
+    val cellW = minOf(dp(44f), (dp(EDITOR_WIDTH - 24f - 12f - 4f) - keyW - dp(6f) * (slots.size - 1)) / slots.size)
+    lateinit var fillCell: (Int) -> Unit
+    val changed = {
+        // Nabidka jako pri dlouhem stisku, zive podle policek.
+        preview.showHoldDemo(key, slots.filterNotNull())
+        repositionEditor(animate = true)
+    }
+    fillCell = { i ->
+        val item = slots[i]
+        val cell: View = if (item?.macro != null) macroCell(item) {
+            confirmDialog(getString(R.string.key_macro_remove, item.macro.name), getString(R.string.key_macro_remove_do), getString(R.string.cancel), true) {
+                slots[i] = null
+                fillCell(i)
+                changed()
+            }
+        } else charCell(item?.text ?: "", i + 1) {
+            slots[i] = if (it.isEmpty()) null else HoldItem(it)
+            changed()
+        }
+        val lp = LinearLayout.LayoutParams(cellW, keyH)
+        if (i > 0) lp.leftMargin = dp(6f)
+        if (i < cells.childCount) cells.removeViewAt(i)
+        cells.addView(cell, i, lp)
+    }
+    for (i in slots.indices) fillCell(i)
     val right = LinearLayout(this)
     right.orientation = LinearLayout.VERTICAL
     right.addView(label(getString(R.string.key_editor_hold), 12f, dim).also { it.setPadding(0, 0, 0, dp(4f)) })
-    right.addView(altsEdit, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, keyH))
+    right.addView(cells)
 
     val top = LinearLayout(this)
     top.addView(left, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -201,15 +226,35 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     rlp.leftMargin = dp(12f)
     top.addView(right, rlp)
 
-    // Tlacitka Prohodit / Puvodni / Ulozit jsou nad nahledem (editBar); tady jen jejich akce.
+    // Zmeny se zapisou samy pri zavreni bubliny; tlacitka Prohodit / Puvodni / Makro jsou nad nahledem (editBar).
+    var savedChar = key.label
+    var savedItems: List<HoldItem> = was.take(slots.size)
+    editSave = {
+        val typed = charEdit.text.toString().trim()
+        val items = slots.filterNotNull()
+        val sameItems = items.size == savedItems.size && items.indices.all { items[it].text == savedItems[it].text && items[it].macro?.id == savedItems[it].macro?.id }
+        // Neplatny znak se nezapise, klavese zustane jeji dosavadni.
+        val valid = typed == savedChar || validChar(typed)
+        if (!valid) notice(R.string.layout_char_invalid)
+        val char = if (valid) typed else savedChar
+        if (char != savedChar || !sameItems) {
+            savedChar = char
+            savedItems = items
+            saveKey(key, char, if (sameItems) null else items)
+        }
+    }
     editSwap = {
+        editSave?.invoke()
         closeEditor()
+        pendingMacro = null
         pendingSrc = key.src
-        pendingChar = key.label
+        pendingChar = savedChar
         preview.markedSrc = key.src
         updateStatus()
     }
     editOriginal = {
+        // Rozepsane zmeny se zahodi, klavesa se vraci do puvodniho stavu.
+        editSave = null
         closeEditor()
         val map = readMap()
         val altsMap = readAlts()
@@ -217,36 +262,20 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
         altsMap.remove(srcString(key))
         writeMaps(map, altsMap, dropMacroFor = srcString(key))
     }
-    editMacro = { pickMacro(key) }
-    editSave = {
-        val typedAlts = altsEdit.text.toString()
-        // Nezmenene pole zustane beze zmeny (vychozi varianty delsi nez 5 se tak neorezou).
-        val outAlts = if (typedAlts == preAlts) key.alts else typedAlts
-        if (saveChar(key, charEdit.text.toString().trim(), outAlts, key.alts)) closeEditor()
+    editMacro = {
+        editSave?.invoke()
+        closeEditor()
+        pickMacro(key.src)
     }
 
     val form = LinearLayout(this)
     form.orientation = LinearLayout.VERTICAL
     form.setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
     form.addView(top, rowParams())
-    // Prirazena makra klavesy: male tlumene radky pod polem.
-    key.holdMacro?.let { m ->
-        val row = LinearLayout(this)
-        row.gravity = Gravity.CENTER_VERTICAL
-        row.setPadding(0, dp(10f), 0, 0)
-        val face = android.widget.ImageView(this)
-        face.setImageResource(MacroFaces.IMAGES[RustBridge.settings.macroFaces.get(m.id.toInt(), 0).coerceIn(0, MacroFaces.COUNT - 1)])
-        face.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-        row.addView(face, LinearLayout.LayoutParams(dp(36f), dp(36f)).also { it.rightMargin = dp(10f) })
-        val name = label(getString(R.string.key_editor_macro_hold, if (m.shortcut.isEmpty()) m.name else "${m.name}  (${m.shortcut})"), 15f)
-        name.maxLines = 2
-        row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        form.addView(row, rowParams())
-    }
     // Fokus drzi nepsaci pohled, aby se skutecna klavesnice neotevrela sama.
     form.isFocusableInTouchMode = true
 
-    val bubble = Bubble(this, form, passThrough = false, widthDp = 300)
+    val bubble = Bubble(this, form, passThrough = false, widthDp = EDITOR_WIDTH.toInt())
     bubble.outline(accent)
     bubble.passViews = listOf(editBar) // tlacitka v radku nahledu zustavaji pouzitelna
     editor = bubble
@@ -254,6 +283,7 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
     editorKeyRect.set(keyRectInWindow(key))
     bubble.onHidden = {
         removeEditorListener()
+        val save = editSave
         editor = null
         editorKey = null
         editSwap = null
@@ -262,51 +292,52 @@ internal fun AppearanceActivity.askChar(key: KeyboardView.Key) {
         editMacro = null
         preview.hideAltsDemo()
         setEditing()
+        save?.invoke()
     }
-    // Nabidka variant jako pri dlouhem stisku, zive podle pole "Podrz".
-    preview.showAltsDemo(key, preAlts)
-    altsEdit.addTextChangedListener(object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        override fun afterTextChanged(s: Editable?) {
-            if (editor == null) return
-            preview.showAltsDemo(key, s?.toString() ?: "")
-            repositionEditor(animate = true)
-        }
-    })
+    preview.showHoldDemo(key, slots.filterNotNull())
     setEditing()
     bubble.show(editorAnchor())
     form.requestFocus()
     rootView.viewTreeObserver.addOnGlobalLayoutListener(editorLayoutListener)
 }
 
+/** Policko s obrazkem makra; klepnuti nabidne jeho odebrani. */
+private fun AppearanceActivity.macroCell(item: HoldItem, onClick: () -> Unit): View {
+    val face = android.widget.ImageView(this)
+    face.setImageResource(MacroFaces.IMAGES[item.face])
+    face.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+    face.setPadding(dp(5f), dp(5f), dp(5f), dp(5f))
+    face.background = rounded(field, dp(10f).toFloat())
+    face.contentDescription = getString(R.string.key_macro_item, item.macro?.name ?: "")
+    face.setOnClickListener { onClick() }
+    return face
+}
+
 /**
- * Seznam ulozenych maker (nazev + zkratka) a "Bez makra". Zvolene makro se rovnou priradi vybrane klavese
- * na podrzeni (klavesa si drzi znak) a editor se zavre.
+ * Seznam ulozenych maker (nazev + zkratka). Zvolene makro se prida na podrzeni klavesy `src`; bez ni se ceka na
+ * klepnuti na klavesu v nahledu.
  */
-internal fun AppearanceActivity.pickMacro(key: KeyboardView.Key) {
+internal fun AppearanceActivity.pickMacro(src: Int?) {
     val macros = RustBridge.macros()
     if (macros.isEmpty()) {
         notice(R.string.key_macro_empty, long = true)
         return
     }
-    val names = ArrayList<String>(macros.size + 1)
-    names.add(getString(R.string.key_macro_none))
-    for (m in macros) names.add(if (m.shortcut.isEmpty()) m.name else "${m.name}  (${m.shortcut})")
+    cancelSwap()
+    val names = macros.map { if (it.shortcut.isEmpty()) it.name else "${it.name}  (${it.shortcut})" }
     AlertDialog.Builder(this)
         .setTitle(R.string.key_macro_title)
-        .setItems(names.toTypedArray()) { _, which -> writeKeyMacro(key, if (which == 0) 0L else macros[which - 1].id) }
+        .setItems(names.toTypedArray()) { _, which ->
+            val m = macros[which]
+            val key = if (src == null) null else preview.keys.firstOrNull { it.kind == KIND_CHAR && it.src == src }
+            if (key != null) {
+                placeMacro(srcString(key), key.label.uppercase(), key.alts, m)
+            } else {
+                pendingMacro = m
+                updateStatus()
+            }
+        }
         .show()
-}
-
-/** Zapise makro klavese na podrzeni (`id` 0 = smazat) a zavre editor. */
-internal fun AppearanceActivity.writeKeyMacro(key: KeyboardView.Key, id: Long) {
-    closeEditor()
-    val src = srcString(key)
-    val j = RustBridge.settings.edit()
-    val o = j.optJSONObject("key_macros_hold") ?: JSONObject().also { j.put("key_macros_hold", it) }
-    if (id == 0L) o.remove(src) else o.put(src, id)
-    RustBridge.setSettings(j)
 }
 
 internal fun AppearanceActivity.removeEditorListener() {
@@ -365,19 +396,18 @@ internal fun AppearanceActivity.repositionEditor(animate: Boolean = false) {
     b.moveTo(editorAnchor(), animate)
 }
 
-/** Ulozi znak a znaky pri podrzeni; false = neplatny znak (editor zustane otevreny). */
-internal fun AppearanceActivity.saveChar(key: KeyboardView.Key, typed: String, typedAlts: String, oldAlts: String): Boolean {
-    // Podporuje se jen jeden znak z zakladni roviny (jedna Rust `char` = jeden UTF-16 znak).
+/** Podporuje se jen jeden znak z zakladni roviny (jedna Rust `char` = jeden UTF-16 znak). */
+private fun validChar(typed: String): Boolean {
     val cp = if (typed.isEmpty()) -1 else typed.codePointAt(0)
-    if (cp !in 0..0xFFFF || Character.isWhitespace(cp) || Character.isISOControl(cp)) {
-        notice(R.string.layout_char_invalid)
-        return false
-    }
-    val map = readMap()
-    map[srcString(key)] = String(Character.toChars(cp))
-    val altsMap = readAlts()
-    val cleanAlts = typedAlts.filter { !it.isWhitespace() && !Character.isISOControl(it) }
-    if (cleanAlts != oldAlts) altsMap[srcString(key)] = cleanAlts
-    writeMaps(map, altsMap)
-    return true
+    return cp in 0..0xFFFF && !Character.isWhitespace(cp) && !Character.isISOControl(cp)
+}
+
+/** Zapise znak klavesy a jeji nabidku pri podrzeni (`items` null = nabidka se nemenila). */
+private fun saveKey(key: KeyboardView.Key, char: String, items: List<HoldItem>?) {
+    val src = srcString(key)
+    val j = RustBridge.settings.edit()
+    val map = j.optJSONObject("key_map") ?: JSONObject().also { j.put("key_map", it) }
+    if (char == src) map.remove(src) else map.put(src, char)
+    if (items != null) putHold(j, src, key.alts, items)
+    RustBridge.setSettings(j)
 }

@@ -237,7 +237,7 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
     }
     val delay = RustBridge.settings.longPressDelayMs.toLong()
     if (k.kind == KIND_SHIFT) handler.postDelayed(arrowRun, maxOf(delay, 250L))
-    if (k.kind == KIND_CHAR && (k.holdMacro != null || k.alts.isNotEmpty())) {
+    if (k.kind == KIND_CHAR && (k.holdMacros.isNotEmpty() || k.alts.isNotEmpty())) {
         handler.postDelayed(longPress, delay)
     } else if (k.kind == KIND_MODE && (k.code == CODE_SYMBOLS || k.code == CODE_LETTERS)) {
         handler.postDelayed(longPress, maxOf(delay, 300L))
@@ -424,7 +424,7 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
         e.getX(idx) in k.x - unitW..k.x + k.w + unitW && tripWatch.done(e.getY(idx), e.eventTime, k.y)
     when (touchMode) {
         T_POPUP -> popupAlts.getOrNull(popupSel)?.let {
-            if (it == MACRO_ITEM) popupKey?.let { key -> l.onKeyHold(key) } else l.onAltText(it)
+            if (it == MACRO_ITEM) popupKey?.let { key -> l.onKeyHold(key, popupItems.getOrNull(popupSel)?.macro) } else l.onAltText(it)
         }
         T_MENU -> if (menuSel >= 0) {
             val sel = menuSel
@@ -524,22 +524,23 @@ internal fun KeyboardView.onLongPress() {
         touchMode = T_CONSUMED
         press(k, false)
         listener?.onPressFeedback(k)
-        listener?.onKeyHold(k)
+        listener?.onKeyHold(k, null)
         return
     }
-    // Makro se vlozi rovnou jen u klavesy bez dalsich znaku; jinak je jednou z polozek nabidky.
-    if (touchMode == T_TAP && !moved && k.kind == KIND_CHAR && k.holdMacro != null && k.alts.isEmpty()) {
+    // Makro se vlozi rovnou, jen kdyz je na klavese samo; jinak je jednou z polozek nabidky.
+    if (touchMode == T_TAP && !moved && k.kind == KIND_CHAR && k.holdMacros.size == 1 && k.alts.isEmpty()) {
         // Makro na podrzeni: misto nabidky variant se vlozi makro.
         longPressFired = true
         touchMode = T_CONSUMED
         press(k, false)
         listener?.onPressFeedback(k)
-        listener?.onKeyHold(k)
+        listener?.onKeyHold(k, k.holdMacros[0].macro)
         return
     }
-    if (touchMode != T_TAP || k.alts.isEmpty()) return
-    val stack = stackAlts(k)
-    if (stack != null) openStackPopup(k, stack) else openPopup(k, k.alts)
+    if (touchMode != T_TAP) return
+    val items = k.holdItems()
+    if (items.isEmpty()) return
+    if (stacksAlts(k)) openStackPopup(k, items) else openPopup(k, items)
     popupSel = 0
     previewKey = null
     longPressFired = true
@@ -549,22 +550,19 @@ internal fun KeyboardView.onLongPress() {
 }
 
 /**
- * Znaky svisle nabidky pro klavesy , a . ve spodni rade pismen (zdola nahoru) presne podle nastaveni uzivatele.
- * Jine klavesy: null (vodorovna nabidka).
+ * Ma klavesa svislou nabidku (zdola nahoru)? Jen , a . ve spodni rade pismen; jine klavesy ji maji kolem sebe.
+ * Poradi polozek urcuje uzivatel v zalozce Klavesy; vychozi jsou primo v rozlozeni.
  */
-internal fun KeyboardView.stackAlts(k: Key): String? {
+internal fun KeyboardView.stacksAlts(k: Key): Boolean {
     // Podle pozice (src), ne podle znaku: plati i po premapovani klaves a na obou strankach symbolu.
-    if (k.kind != KIND_CHAR || k.alts.isEmpty()) return null
-    if (k.src != ','.code && k.src != '.'.code) return null
-    val lowest = keys.maxOfOrNull { it.y } ?: return null
-    if (k.y < lowest - 1f) return null
-    // Znaky a jejich poradi (zdola nahoru) urcuje uzivatel v Konfiguraci klavesnice; vychozi jsou primo v rozlozeni.
-    return k.alts
+    if (k.kind != KIND_CHAR || (k.src != ','.code && k.src != '.'.code)) return false
+    val lowest = keys.maxOfOrNull { it.y } ?: return false
+    return k.y >= lowest - 1f
 }
 
 /** Svisla nabidka nad klavesou: bunky od klavesy nahoru, nejvyse do radku cisel (a pet znaku). */
-internal fun KeyboardView.openStackPopup(k: Key, altsText: String) {
-    openPopup(k, altsText)
+internal fun KeyboardView.openStackPopup(k: Key, items: List<HoldItem>) {
+    openPopup(k, items)
     val first = keys.minOfOrNull { it.y } ?: k.y
     var n = minOf(popupAlts.size, 6)
     // Nahoru jen tolik bunek, kolik je radku nad klavesou (a kolik se vejde nad horni okraj).
@@ -578,25 +576,14 @@ internal fun KeyboardView.openStackPopup(k: Key, altsText: String) {
     popupStart = SystemClock.uptimeMillis()
 }
 
-/** Pripravi nabidku variant (`alts` = znaky, kazdy jedna varianta) nad klavesou `k`. */
-internal fun KeyboardView.openPopup(k: Key, altsText: String) {
+/** Pripravi nabidku nad klavesou `k`: znaky a makra v poradi, v jakem jsou na klavese. */
+internal fun KeyboardView.openPopup(k: Key, items: List<HoldItem>) {
     popupVertical = false
     popupEndAt = 0L
-    val alts = ArrayList<String>(8)
-    var i = 0
     val upper = shiftState != SHIFT_OFF && mode == MODE_LETTERS
-    while (i < altsText.length) {
-        val cp = altsText.codePointAt(i)
-        val s = String(Character.toChars(cp))
-        alts.add(if (upper) s.uppercase() else s)
-        i += Character.charCount(cp)
-    }
-    if (k.holdMacro != null && altsText.isNotEmpty()) {
-        alts.add(0, MACRO_ITEM)
-        popupMacroFace = k.macroFace
-    }
     popupKey = k
-    popupAlts = alts
+    popupItems = items
+    popupAlts = items.map { if (it.macro != null) MACRO_ITEM else if (upper) it.text.uppercase() else it.text }
     popupCell = max(unitW, 44f * density)
     placeAlts(k)
 }

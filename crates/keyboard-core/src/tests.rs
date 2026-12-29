@@ -334,6 +334,7 @@ fn restore_keeps_macros_on_their_keys() {
     let mut s = a.settings().clone();
     s.key_macros.insert("q".into(), b as u32);
     s.key_macros_hold.insert("w".into(), c as u32);
+    s.key_macros_hold.insert("w1".into(), b as u32);
     s.macro_faces.insert(c.to_string(), 2);
     a.set_settings(s);
     let backup = a.export_backup(NOW);
@@ -343,6 +344,7 @@ fn restore_keeps_macros_on_their_keys() {
         let id = |name: &str| phone.macros().iter().find(|m| m.name == name).unwrap().id as u32;
         assert_eq!(phone.settings().key_macros_hold.get("q"), Some(&id("B")));
         assert_eq!(phone.settings().key_macros_hold.get("w"), Some(&id("C")));
+        assert_eq!(phone.settings().key_macros_hold.get("w1"), Some(&id("B")));
         assert_eq!(phone.settings().macro_faces.get(&id("C").to_string()), Some(&2));
         assert_eq!(phone.macros().len(), 2);
     }

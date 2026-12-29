@@ -496,13 +496,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onAltText(text: String) = typeText(text, alreadyCased = true)
 
-    override fun onKeyHold(key: KeyboardView.Key) {
+    override fun onKeyHold(key: KeyboardView.Key, macro: RustBridge.Macro?) {
         if (dictating) cancelDictation()
         if (key.kind == KIND_MACRO) {
             showEmoji()
             return
         }
-        val macro = key.holdMacro
         if (macro != null && !searchMode) insertMacro(macro)
     }
 

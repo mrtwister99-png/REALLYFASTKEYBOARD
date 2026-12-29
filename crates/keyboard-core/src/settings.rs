@@ -452,7 +452,8 @@ pub struct Settings {
     pub outline_tap_color2: String,
     /// Makro prirazene primo klavese: puvodni znak pozice -> id makra.
     pub key_macros: BTreeMap<String, u32>,
-    /// Makro prirazene podrzeni klavesy (klavesa si drzi znak i vzhled): puvodni znak pozice -> id makra.
+    /// Makra na podrzeni klavesy (klavesa si drzi znak i vzhled): puvodni znak pozice -> id makra. Za znakem muze byt
+    /// poradi v nabidce (`q2` = treti misto klavesy q); bez nej je makro prvni.
     pub key_macros_hold: BTreeMap<String, u32>,
     /// Obrazek makra (zvoleny pri tvorbe makra): id makra -> 0 (trol), 1 (chocho), 2 (dollo) nebo 3 (maskot); plati vsude, kde se makro na klavese ukaze (klik i podrzeni).
     pub macro_faces: BTreeMap<String, u32>,
@@ -804,9 +805,11 @@ pub const MAX_KEY_MAP: usize = 64;
 /// Nejvyse tolik klaves s vlastnimi znaky pro dlouhy stisk.
 pub const MAX_KEY_ALTS: usize = 64;
 /// Nejvyse tolik znaku ma vejir (z kazde strany).
-pub const MAX_FAN_LEN: usize = 8;
-/// Nejvyse tolik klaves s prirazenym makrem.
-pub const MAX_KEY_MACROS: usize = 16;
+pub const MAX_FAN_LEN: usize = 5;
+/// Nejvyse tolik maker na klavesach dohromady; musi sedet s MAX_KEY_MACROS v Kotlinu.
+pub const MAX_KEY_MACROS: usize = 48;
+/// Kolik mist ma nabidka pri podrzeni klavesy (carka a tecka maji pet).
+pub const MAX_HOLD_SLOTS: u32 = 5;
 /// Pocet obrazku makra (ctyrlistek, srdce, kary, piky, krize, vlocka, diamant, lebka); musi sedet s MacroFaces.COUNT v Kotlinu.
 pub const MACRO_FACES: u32 = 15;
 /// Nejvyse tolik maker ma v nastaveni zvoleny obrazek.

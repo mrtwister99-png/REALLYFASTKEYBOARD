@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.269** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 292 testy Rustu
+**Stav:** verze **1.270** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 293 testy Rustu
 a 86 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
 Co zbývá před vydáním, je v [docs/todo-play.md](docs/todo-play.md).
 
@@ -88,12 +88,12 @@ takže nic odeslat nemůže.
 | Gesta | tah vlevo z ⌫ = smazat slovo, tah po mezerníku = kurzor (rychlý švih = o slovo), podržený mezerník = označování po slovech (do stran) a po řádcích (nahoru a dolů), švih nahoru = Caps, švih dolů = schovat, pinch = výška; vše vypínatelné |
 | Jazyk | podrž ?123 a klepej na „Jazyk“: čeština → english → automaticky |
 | Rychlé přidání slova | tlačítko + vlevo v liště návrhů přidá rozepsané nebo poslední slovo do osobního slovníku |
-| Makra a zkratky | tlačítko makra (malá brokovnice) otevře seznam vlastních textových bloků; makro se zkratkou se vloží i napsáním zkratky a mezery (`mfg` → „S pozdravem“); v textu lze použít `{datum}` a `{cas}`; makro lze přiřadit i přímo klávese (na podržení, i hned při jeho tvorbě) a každé má vlastní obrázek |
+| Makra a zkratky | tlačítko makra (malá brokovnice) otevře seznam vlastních textových bloků; makro se zkratkou se vloží i napsáním zkratky a mezery (`mfg` → „S pozdravem“); v textu lze použít `{datum}` a `{cas}`; na podržení klávesy jdou dát až tři makra (i hned při tvorbě makra) a každé má vlastní obrázek |
 | Diktování | ve výchozím stavu vypnuté, zapíná se v nastavení Hlas (offline model Whisper, nebo služba telefonu); spouští ho podržení Enteru nebo tlačítko s mikrofonem; po každé promluvě se pozastaví a pokračuje se ▶; křížek ho ukončí; vlastní hlasové povely (smazat slovo, nový řádek, vložit text …) |
 | Rychlá nabídka | podržení `?123`: schránka, nastavení klávesnice |
 | Schránka | historie 100 položek, automatické mazání (výchozí 60 min), připnutí, smazání všeho, hesla a kódy se neukládají; podržením ikony v liště a tažením nahoru se zkopírovaný text přetáhne na místo vložení (v aplikacích, které přetažení textu přijímají) |
 | Emoji | podržením tlačítka maker; nedávné, smajlíci, zvířata, jídlo, aktivity, symboly + hledání podle názvu (česky i anglicky) |
-| Úprava kláves | v nastavení lze na libovolnou klávesu dát jiný znak, nabídku znaků pro dlouhý stisk nebo makro a prohodit ?123/Enter a Shift/⌫ (vždy s potvrzením Ano/Ne) |
+| Úprava kláves | v nastavení lze na libovolnou klávesu dát jiný znak, až tři možnosti pro dlouhý stisk (znaky i makra, každá ve svém políčku) a prohodit ?123/Enter a Shift/⌫ (vždy s potvrzením Ano/Ne) |
 | Záloha a obnova | s heslem (citlivé šifrované, heslo nebo 12 slov) nebo bez hesla, vše nebo jednotlivě, volba které profily ponechat, náhled a vrácení, ukázky pod „?“ |
 | Záznam tahů | volitelný, ve výchozím stavu vypnutý; ukládá dráhy tahů s potvrzenými slovy pro ladění vah (nástroj `tune`) |
 | Přístupnost | TalkBack (popis každé klávesy), S Pen (hover nic nestiskne), landscape, split screen |
@@ -191,7 +191,7 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (292 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (293 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
 gradlew.bat :app:testDebugUnitTest # 86 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```

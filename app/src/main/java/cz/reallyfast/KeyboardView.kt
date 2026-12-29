@@ -107,11 +107,20 @@ class KeyboardView(context: Context) : View(context) {
         /** Poradi pismene ve slove pri otoceni po tahu (stridani prvni a druhe barvy). */
         var flipIdx = 0
 
-        /** Makro na podrzeni klavesy (klavesa si drzi znak i vzhled; null = zadne); nastavuje reloadLayout. */
-        var holdMacro: RustBridge.Macro? = null
+        /** Makra na podrzeni klavesy podle mista v nabidce (klavesa si drzi znak i vzhled); nastavuje reloadLayout. */
+        internal var holdMacros: List<HoldMacro> = emptyList()
+            set(value) {
+                field = value
+                val first = value.firstOrNull()?.takeIf { it.slot == 0 || alts.isEmpty() }
+                holdMacro = first?.macro
+                macroFace = first?.face ?: 0
+            }
 
-        /** Ktery obrazek (index do `faceBitmaps`) je na klavese s makrem na podrzeni; nastavuje reloadLayout. */
+        /** Makro na prvnim miste nabidky (null = je tam znak nebo nic) a jeho obrazek (index do `faceBitmaps`). */
+        var holdMacro: RustBridge.Macro? = null
+            private set
         var macroFace = 0
+            private set
 
         /** Zamcena poloha znaku a napovedy (NaN = ridi se spolecnou); nastavuje applyLocks. */
         var labelLockX = Float.NaN
@@ -149,8 +158,8 @@ class KeyboardView(context: Context) : View(context) {
         fun onUndoAvailable(): Boolean = false
         /** Znak vybrany z nabidky dlouheho stisku. */
         fun onAltText(text: String)
-        /** Dlouhy stisk klavesy s makrem na podrzeni (`Key.holdMacro`). */
-        fun onKeyHold(key: Key)
+        /** Dlouhy stisk: `macro` vybrane z nabidky klavesy (nebo jedine na ni), null u tlacitka maker. */
+        fun onKeyHold(key: Key, macro: RustBridge.Macro?)
         /** Dvojklep na tlacitko maker (druhy klep prijde do otevrene nabidky). */
         fun onMacroDoubleTap() {}
         fun onSwipeWords(words: List<String>)
@@ -1048,8 +1057,8 @@ class KeyboardView(context: Context) : View(context) {
             handler.postDelayed(this, lineDelay(lineY))
         }
     }
-    /** Klavesa s makrem a znaky: makro je jedna z polozek nabidky. */
-    internal var popupMacroFace = 0
+    /** Polozky otevrene nabidky: ktera je makro a s jakym obrazkem. */
+    internal var popupItems: List<HoldItem> = emptyList()
     /** Posledni poloha prstu a misto, kde se podrzel mezernik (od nej se meri vychyleni pri oznacovani). */
     internal var lastX = 0f
     internal var lastY = 0f

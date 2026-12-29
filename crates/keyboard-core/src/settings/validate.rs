@@ -75,6 +75,17 @@ pub(super) fn legacy_hint_xy(pos: &str) -> (f32, f32) {
     (x, y)
 }
 
+/// Klic mapy maker na podrzeni: znak pozice a za nim pripadne poradi v nabidce (1 az 4).
+fn is_hold_slot(k: &str) -> bool {
+    let mut chars = k.chars();
+    let Some(first) = chars.next() else { return false };
+    let place = match chars.next() {
+        None => true,
+        Some(c) => c.to_digit(10).is_some_and(|d| (1..MAX_HOLD_SLOTS).contains(&d)),
+    };
+    single_char(first.encode_utf8(&mut [0; 4])).is_some() && place && chars.next().is_none()
+}
+
 impl Settings {
     /// Orizne hodnoty do povolenych rozsahu a nahradi neplatne volby vychozimi (vcetne slotu stylu).
     pub fn validate(&mut self) {
@@ -246,7 +257,7 @@ impl Settings {
         }
         self.key_macros_hold = std::mem::take(&mut self.key_macros_hold)
             .into_iter()
-            .filter(|(k, v)| single_char(k).is_some() && *v > 0)
+            .filter(|(k, v)| is_hold_slot(k) && *v > 0)
             .take(MAX_KEY_MACROS)
             .collect();
         self.macro_faces = std::mem::take(&mut self.macro_faces)

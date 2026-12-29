@@ -214,34 +214,27 @@ class SwipeActivity : HubScreen() {
     }
 }
 
-/** Radek se znaky vejiru: popisek a pole (nejvyse 8 znaku, mezery se zahodi, prazdne = vejir z teto strany vypnuty). */
+/** Musi sedet s MAX_FAN_LEN v settings.rs. */
+private const val FAN_CELLS = 5
+
+/** Znaky vejiru: popisek a pod nim policko pro kazdy znak (prazdna se preskoci, vsechna prazdna = vejir z teto strany vypnuty). */
 private fun SwipeActivity.fanRow(box: LinearLayout, labelRes: Int, key: String) {
+    box.addView(label(getString(labelRes)).also { it.setPadding(0, dp(12f), 0, dp(8f)) }, rowParams())
     val row = LinearLayout(this)
-    row.gravity = Gravity.CENTER_VERTICAL
-    row.minimumHeight = dp(52f)
-    row.addView(label(getString(labelRes)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    val edit = android.widget.EditText(this)
-    edit.setTextColor(text)
-    edit.setHintTextColor(dim)
-    edit.setSingleLine()
-    edit.filters = arrayOf(android.text.InputFilter.LengthFilter(8))
-    edit.background = rounded(field, dp(10f).toFloat())
-    edit.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
-    edit.setText(RustBridge.settings.json.optString(key))
-    var saved = edit.text.toString()
-    edit.addTextChangedListener(object : android.text.TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        override fun afterTextChanged(s: android.text.Editable?) {
-            val v = s?.toString()?.filter { !it.isWhitespace() } ?: ""
-            if (v == saved) return
-            saved = v
+    row.setPadding(0, 0, 0, dp(8f))
+    val chars = mergeHold(RustBridge.settings.json.optString(key), emptyList())
+    val values = Array(FAN_CELLS) { chars.getOrNull(it)?.text ?: "" }
+    for (i in values.indices) {
+        val cell = charCell(values[i], i + 1) {
+            values[i] = it
             val j = RustBridge.settings.edit()
-            j.put(key, v)
+            j.put(key, values.joinToString(""))
             RustBridge.setSettings(j)
         }
-    })
-    row.addView(edit, LinearLayout.LayoutParams(dp(150f), ViewGroup.LayoutParams.WRAP_CONTENT))
+        val lp = LinearLayout.LayoutParams(0, dp(48f), 1f)
+        if (i > 0) lp.leftMargin = dp(8f)
+        row.addView(cell, lp)
+    }
     box.addView(row, rowParams())
 }
 

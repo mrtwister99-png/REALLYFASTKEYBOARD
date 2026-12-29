@@ -8,6 +8,8 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PathMeasure
+import android.graphics.RectF
 import android.view.View
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.OvershootInterpolator
@@ -52,6 +54,89 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
 
     val busy: Boolean get() = anim?.isRunning == true
 
+    // Ghost mode: obrys plusu se pretvaruje na G. Oba tvary jsou rozdelene na stejny pocet bodu, ktere si odpovidaji.
+    private val letter = Path()
+    private val mix = Path()
+    private val plusPts = FloatArray(POINTS * 2)
+    private val letterPts = FloatArray(POINTS * 2)
+    private var morph = 0f
+    private var morphAnim: ValueAnimator? = null
+    var ghost = false
+        private set
+
+    /** Pretvaruje plus na G (`on`) nebo zpatky; bez animace hned. */
+    fun setGhost(on: Boolean, animate: Boolean) {
+        ghost = on
+        morphAnim?.cancel()
+        val to = if (on) 1f else 0f
+        if (!animate) {
+            morph = to
+            invalidate()
+            return
+        }
+        val a = ValueAnimator.ofFloat(morph, to)
+        a.duration = 700L
+        a.addUpdateListener {
+            morph = it.animatedValue as Float
+            invalidate()
+        }
+        morphAnim = a
+        a.start()
+    }
+
+    /** Tvar znaku v tomto snimku; `mix` se jen prepisuje. */
+    private fun shape(): Path {
+        if (morph <= 0f) return plus
+        if (morph >= 1f) return letter
+        mix.rewind()
+        for (i in 0 until POINTS) {
+            val x = plusPts[2 * i] + (letterPts[2 * i] - plusPts[2 * i]) * morph
+            val y = plusPts[2 * i + 1] + (letterPts[2 * i + 1] - plusPts[2 * i + 1]) * morph
+            if (i == 0) mix.moveTo(x, y) else mix.lineTo(x, y)
+        }
+        mix.close()
+        return mix
+    }
+
+    /** Obrys pismene G se stejne silnymi tahy jako plus a body obou tvaru (vola se pri zmene velikosti). */
+    private fun buildLetter(r: Float, a: Float) {
+        val out = r * 0.92f
+        val inner = out - 2f * a
+        val edge = Math.toDegrees(kotlin.math.asin((a / inner).toDouble())).toFloat()
+        letter.reset()
+        letter.moveTo(out, -a)
+        letter.lineTo(out, 0f)
+        letter.arcTo(RectF(-out, -out, out, out), 0f, 318f, false)
+        letter.arcTo(RectF(-inner, -inner, inner, inner), 318f, edge - 318f, false)
+        letter.lineTo(a, a)
+        letter.lineTo(a, -a)
+        letter.close()
+        sample(plus, plusPts, 0)
+        // Pocatek G se posune tak, aby body cestovaly co nejkratsi cestou.
+        var best = 0
+        var least = Float.MAX_VALUE
+        for (shift in 0 until POINTS step 4) {
+            sample(letter, letterPts, shift)
+            var sum = 0f
+            for (i in letterPts.indices) sum += (letterPts[i] - plusPts[i]) * (letterPts[i] - plusPts[i])
+            if (sum < least) {
+                least = sum
+                best = shift
+            }
+        }
+        sample(letter, letterPts, best)
+    }
+
+    private fun sample(path: Path, into: FloatArray, shift: Int) {
+        val measure = PathMeasure(path, true)
+        val at = FloatArray(2)
+        for (i in 0 until POINTS) {
+            measure.getPosTan(measure.length * ((i + shift) % POINTS) / POINTS, at, null)
+            into[2 * i] = at[0]
+            into[2 * i + 1] = at[1]
+        }
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         half = minOf(w, h) * 0.34f
@@ -83,6 +168,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         plus.quadTo(-r, -a, -r + q, -a)
         plus.lineTo(-a, -a)
         plus.close()
+        if (half > 0f) buildLetter(r, a)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -93,25 +179,27 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
         }
         canvas.save()
         canvas.translate(width / 2f, height / 2f)
-        canvas.rotate(rot)
+        // Behem premeny se znak jednou otoci.
+        canvas.rotate(rot + 360f * ease(morph))
         canvas.scale(gs, gs)
         strokePaint.strokeWidth = line / gs
+        val shape = shape()
         if (fillP > 0f) {
             // Vypln roste zespoda.
             canvas.save()
             canvas.clipRect(-half - 4f, half - 2f * half * fillP, half + 4f, half + 4f)
             fillPaint.color = Theme.blend(GREEN, RED, redP)
-            canvas.drawPath(plus, fillPaint)
+            canvas.drawPath(shape, fillPaint)
             canvas.restore()
         }
         strokePaint.color = Theme.blend(color, RED, redP)
-        canvas.drawPath(plus, strokePaint)
+        canvas.drawPath(shape, strokePaint)
         if (fillP > 0f) {
             // Zluty obrys roste shora.
             canvas.save()
             canvas.clipRect(-half - 4f, -half - 4f, half + 4f, -half + 2f * half * fillP)
             strokePaint.color = Theme.blend(YELLOW, RED, redP)
-            canvas.drawPath(plus, strokePaint)
+            canvas.drawPath(shape, strokePaint)
             canvas.restore()
         }
         canvas.restore()
@@ -322,6 +410,7 @@ class CrossFxView(context: Context, startAsCross: Boolean) : View(context) {
 
     private companion object {
         const val CROSS_SCALE = 1.5f
+        const val POINTS = 120
         const val GREEN = 0xFF22C55E.toInt()
         const val YELLOW = 0xFFFFD60A.toInt()
         const val RED = 0xFFEF4444.toInt()

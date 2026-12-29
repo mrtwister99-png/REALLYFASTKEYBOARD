@@ -114,6 +114,13 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     /** Zobrazeny stavovy text (null = normalni navrhy); pri zmene motivu se vykresli znovu. */
     private var status: String? = null
 
+    /** Ghost mode: plus se pretvaruje na G a po jeho konci zpatky. */
+    fun setGhost(on: Boolean) {
+        if (addButton.ghost == on) return
+        addButton.setGhost(on, animate = isShown && RustBridge.settings.animations)
+        addButton.contentDescription = context.getString(if (on) R.string.ghost_label else R.string.add_word)
+    }
+
     /** Plus po klepnuti: zvetsi se, otoci, vyplni (zelene zespoda, zlute obrys shora) a dootoci na cerveny krizek; pak se vrati. */
     fun spinPlus() {
         if (addButton.busy || hiding) return

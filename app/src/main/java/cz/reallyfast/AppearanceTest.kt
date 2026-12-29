@@ -28,7 +28,8 @@ internal fun AppearanceActivity.applyPickMode() {
 }
 
 internal fun AppearanceActivity.applyTestButton() {
-    testButton.visibility = if (adjusting) View.GONE else View.VISIBLE
+    // Pri vyberu klavesy potrebuje misto v radku vyzva.
+    testButton.visibility = if (adjusting || pendingSrc >= 0 || pendingMacro != null) View.GONE else View.VISIBLE
 }
 
 /**

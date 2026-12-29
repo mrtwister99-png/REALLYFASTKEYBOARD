@@ -74,6 +74,7 @@ private fun KeyboardService.endGhost() {
     buzzThree()
     // Klavesnice neni videt: konec se ukaze pri pristim zobrazeni.
     if (isInputViewShown) keyboard?.hideGhost() else ghostEndPending = true
+    bar?.setGhost(false)
 }
 
 /** Zmena delky v nastaveni za behu: konec se pocita znovu od puvodniho zacatku; uz uplynuly ghost mode skonci. */
@@ -100,4 +101,5 @@ internal fun KeyboardService.syncGhost() {
         ghostEndPending = false
         keyboard?.hideGhost()
     }
+    bar?.setGhost(Ghost.active)
 }

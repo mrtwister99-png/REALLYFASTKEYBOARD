@@ -61,7 +61,7 @@ private fun DemoStageView.tapAt(t: Long, where: () -> Pair<Float, Float>?, run: 
     }
 }
 
-/** I.: X dostane jiny znak a znaky pri podrzeni, Y a Z se prohodi, na M se da makro a X se vrati do puvodniho stavu. */
+/** I.: X dostane jiny znak a znaky pri podrzeni, Y a Z se prohodi, makro se da na M a X se vrati do puvodniho stavu. */
 private fun AppearanceActivity.buildKeyEdit(s: DemoStageView) {
     val kv = s.keyboard
     val changed = getString(R.string.key_help_char)
@@ -77,19 +77,23 @@ private fun AppearanceActivity.buildKeyEdit(s: DemoStageView) {
     column.addView(caption, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36f)))
     val form = LinearLayout(this)
     form.visibility = View.INVISIBLE
-    fun box(title: Int, background: Int, color: Int): TextView {
+    fun box(title: String, background: Int, color: Int): TextView {
         val side = LinearLayout(this)
         side.orientation = LinearLayout.VERTICAL
-        side.addView(label(getString(title), 12f, dim))
+        side.addView(label(title, 12f, dim))
         val value = label("", 18f, color)
         value.gravity = Gravity.CENTER
         value.background = rounded(background, dp(10f).toFloat())
         side.addView(value, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(38f)))
-        form.addView(side, LinearLayout.LayoutParams(if (title == R.string.key_editor_click) dp(52f) else dp(150f), LinearLayout.LayoutParams.WRAP_CONTENT).also { it.rightMargin = dp(12f) })
+        form.addView(side, LinearLayout.LayoutParams(dp(46f), LinearLayout.LayoutParams.WRAP_CONTENT).also { it.rightMargin = dp(if (title == getString(R.string.key_editor_click)) 16f else 6f) })
         return value
     }
-    val click = box(R.string.key_editor_click, s.theme.key, s.theme.text)
-    val alts = box(R.string.key_editor_hold, field, text)
+    val click = box(getString(R.string.key_editor_click), s.theme.key, s.theme.text)
+    // Pri podrzeni ma kazdy znak sve policko.
+    val alts = List(3) { box(if (it == 0) getString(R.string.key_editor_hold) else "", field, text) }
+    fun fillAlts(chars: String) {
+        for ((i, v) in alts.withIndex()) v.text = chars.getOrNull(i)?.toString() ?: ""
+    }
     form.gravity = Gravity.CENTER
     column.addView(form, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
     val buttons = LinearLayout(this)
@@ -104,7 +108,6 @@ private fun AppearanceActivity.buildKeyEdit(s: DemoStageView) {
     }
     val swap = button(R.string.swap_short, AppearanceActivity.BLUE)
     val original = button(R.string.original_short, AppearanceActivity.ORANGE)
-    val save = button(R.string.save, AppearanceActivity.GREEN)
     val macro = button(R.string.macro_short, AppearanceActivity.PURPLE)
     column.addView(buttons, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
     s.usePanel(column)
@@ -114,7 +117,7 @@ private fun AppearanceActivity.buildKeyEdit(s: DemoStageView) {
     fun open(src: Char) {
         val key = s.keyAtSrc(src) ?: return
         click.text = key.label
-        alts.text = key.alts.take(3)
+        fillAlts(key.alts)
         form.visibility = View.VISIBLE
         kv.showAltsDemo(key, key.alts.take(3))
     }
@@ -135,17 +138,17 @@ private fun AppearanceActivity.buildKeyEdit(s: DemoStageView) {
     s.tapAt(3700L, { s.posIn(click) }) { click.text = "" }
     s.at(4300L) { click.text = changed }
     say(5200L, R.string.key_help_hold)
-    s.tapAt(6400L, { s.posIn(alts) }) {
-        alts.text = ""
+    s.tapAt(6400L, { s.posIn(alts[0]) }) {
+        fillAlts("")
         kv.hideAltsDemo()
     }
     for (i in hold.indices) s.at(7000L + i * TYPE_CHAR_MS) {
         val part = hold.substring(0, i + 1)
-        alts.text = part
+        fillAlts(part)
         s.keyAtSrc('x')?.let { kv.showAltsDemo(it, part) }
     }
     say(9200L, R.string.key_help_save)
-    s.tapAt(10400L, { s.posIn(save) }) {
+    s.tapAt(10400L, { s.posIn(caption) }) {
         close()
         s.relabel('x', changed, hold)
     }
@@ -171,31 +174,29 @@ private fun AppearanceActivity.buildKeyEdit(s: DemoStageView) {
     // Makro na podrzeni.
     var row: View? = null
     say(17500L, R.string.key_help_macro_pick)
-    s.tapAt(18700L, { s.posOf(s.keyAtSrc('m')) }) { open('m') }
-    s.tapAt(20000L, { s.posIn(macro) }) {
-        kv.hideAltsDemo()
+    s.tapAt(18900L, { s.posIn(macro) }) {
         val list = LinearLayout(this)
         list.orientation = LinearLayout.VERTICAL
         list.background = rounded(AppColors.RAISED, dp(16f).toFloat())
         list.setPadding(dp(18f), dp(14f), dp(18f), dp(10f))
         list.addView(label(getString(R.string.key_macro_title), 17f), rowParams())
-        for (name in listOf(getString(R.string.key_macro_none), "$macroName  (/mail)")) {
-            val item = label(name, 15f)
-            item.setPadding(0, dp(12f), 0, dp(12f))
-            list.addView(item, rowParams())
-            row = item
-        }
+        val item = label("$macroName  (/mail)", 15f)
+        item.setPadding(0, dp(12f), 0, dp(12f))
+        list.addView(item, rowParams())
+        row = item
         val holder = FrameLayout(this)
         holder.setBackgroundColor(0xAA000000.toInt())
         holder.addView(list, FrameLayout.LayoutParams(dp(250f), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         s.showOver(holder)
     }
-    s.tapAt(21600L, { row?.let { s.posIn(it) } }) {
+    s.tapAt(20500L, { row?.let { s.posIn(it) } }) {
         s.showOver(null)
-        close()
+        caption.text = getString(R.string.key_help_macro_key)
+    }
+    s.tapAt(22000L, { s.posOf(s.keyAtSrc('m')) }) {
         s.keyAtSrc('m')?.let {
-            it.holdMacro = RustBridge.Macro(0L, macroName, "", "/mail")
-            it.macroFace = 0
+            it.holdMacros = listOf(HoldMacro(it.alts.length, RustBridge.Macro(0L, macroName, "", "/mail"), 0))
+            kv.showAltsDemo(it, it.alts)
         }
         kv.updateHintInfo()
         kv.invalidate()
@@ -203,14 +204,15 @@ private fun AppearanceActivity.buildKeyEdit(s: DemoStageView) {
     }
 
     // Zpatky na puvodni klavesu.
-    say(24200L, R.string.key_help_original)
-    s.tapAt(25400L, { s.posOf(s.keyAtSrc('x')) }) { open('x') }
-    s.tapAt(26800L, { s.posIn(original) }) {
+    s.at(24900L) { kv.hideAltsDemo() }
+    say(24900L, R.string.key_help_original)
+    s.tapAt(26100L, { s.posOf(s.keyAtSrc('x')) }) { open('x') }
+    s.tapAt(27500L, { s.posIn(original) }) {
         close()
         before?.let { s.relabel('x', it.label, it.alts) }
     }
-    say(27800L, R.string.key_help_special)
-    s.endAt = 31000L
+    say(28500L, R.string.key_help_special)
+    s.endAt = 31700L
 }
 
 /** II.: podrzet tlacitko maker, zalozky a vyber v panelu, potom hledani podle nazvu. Nedavna emoji se nemeni. */

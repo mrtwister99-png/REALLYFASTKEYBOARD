@@ -102,7 +102,7 @@ internal fun KeyboardView.drawPopup(canvas: Canvas) {
             textPaint.color = altsFg
         }
         if (popupAlts[i] == MACRO_ITEM) {
-            val face = faceBitmaps[popupMacroFace]
+            val face = faceBitmaps[popupItems[i].face]
             if (face != null) drawMacroImage(canvas, face, (left + right) / 2f, (top + bottom) / 2f, (right - left) / 2f, (bottom - top) / 2f, false)
         } else {
             canvas.drawText(popupAlts[i], (left + right) / 2f, (top + bottom) / 2f - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
@@ -157,7 +157,7 @@ internal fun KeyboardView.drawStackPopup(canvas: Canvas) {
         } else {
             textPaint.color = altsFg
         }
-        val face = if (popupAlts[i] == MACRO_ITEM) faceBitmaps[popupMacroFace] else null
+        val face = if (popupAlts[i] == MACRO_ITEM) faceBitmaps[popupItems[i].face] else null
         if (face != null) drawMacroImage(canvas, face, (left + right) / 2f, cy, (right - left) / 2f, popupCell / 2f, false)
         else canvas.drawText(popupAlts[i], (left + right) / 2f, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
         if (i < n - 1 && i != popupSel && i + 1 != popupSel) {

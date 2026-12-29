@@ -169,7 +169,10 @@ class AppearanceActivity : SettingsScreen() {
     internal var pendingSrc = -1
     internal var pendingChar = ""
 
-    // Akce tri tlacitek v radku nahledu (nastavuje editor klavesy).
+    /** Vybrane makro, ktere ceka na klepnuti na klavesu. */
+    internal var pendingMacro: RustBridge.Macro? = null
+
+    // Akce tlacitek v radku nahledu a zapis zmen pri zavreni (nastavuje editor klavesy).
     internal var editSwap: (() -> Unit)? = null
     internal var editOriginal: (() -> Unit)? = null
     internal var editSave: (() -> Unit)? = null
@@ -233,8 +236,8 @@ class AppearanceActivity : SettingsScreen() {
         }
         editButton(R.string.swap_short, BLUE, true) { editSwap }
         editButton(R.string.original_short, ORANGE, false) { editOriginal }
-        editButton(R.string.save, GREEN, false) { editSave }
-        editButton(R.string.macro_short, PURPLE, false) { editMacro }
+        // Makro jde vybrat i bez klavesy: ta se zvoli az potom.
+        editButton(R.string.macro_short, PURPLE, false) { editMacro ?: if (testMode) null else ({ pickMacro(null) }) }
         box.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         editBar = bar
         box.addView(captionRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -401,6 +404,7 @@ class AppearanceActivity : SettingsScreen() {
     override fun onPause() {
         // Odejiti z obrazovky ukonci nastavovani napovedy (bez ulozeni) i zkusebni rezim.
         if (adjusting) finishAdjust()
+        editSave?.invoke()
         if (testMode) stopTest()
         flushAutosave()
         inFront = false
@@ -601,7 +605,7 @@ class AppearanceActivity : SettingsScreen() {
     internal fun applyEditBar() {
         val show = !adjusting && (expandedCat == CAT_KEYS || editor != null)
         editBar.visibility = if (show) View.VISIBLE else View.GONE
-        captionRow.visibility = if (show && !testMode) View.GONE else View.VISIBLE
+        captionRow.visibility = if (show && !testMode && pendingSrc < 0 && pendingMacro == null) View.GONE else View.VISIBLE
     }
 
     // ------------------------------------------------------------------ zkusebni rezim nahledu
@@ -646,8 +650,8 @@ class AppearanceActivity : SettingsScreen() {
             afterLetter()
         }
 
-        override fun onKeyHold(key: KeyboardView.Key) {
-            key.holdMacro?.let { testAppend(it.text) }
+        override fun onKeyHold(key: KeyboardView.Key, macro: RustBridge.Macro?) {
+            macro?.let { testAppend(it.text) }
         }
 
         override fun onSwipeWords(words: List<String>) {
@@ -857,9 +861,20 @@ class AppearanceActivity : SettingsScreen() {
 
     internal fun updateStatus() {
         val swapping = pendingSrc >= 0
-        statusView?.text = if (swapping) getString(R.string.layout_status_swap, pendingChar) else ""
-        statusView?.visibility = if (swapping) View.VISIBLE else View.GONE
-        cancelSwapView?.visibility = if (swapping) View.VISIBLE else View.GONE
+        val macro = pendingMacro
+        statusView?.text = if (swapping) getString(R.string.layout_status_swap, pendingChar) else if (macro != null) getString(R.string.key_macro_pick_key, macro.name) else ""
+        cancelSwapView?.setText(if (macro != null) R.string.cancel else R.string.layout_swap_cancel)
+        val shown = if (swapping || macro != null) View.VISIBLE else View.GONE
+        statusView?.visibility = shown
+        cancelSwapView?.visibility = shown
+        // Vyzva je i nad nahledem, kde se klepe (radek nize na strance nemusi byt videt).
+        val waiting = swapping || macro != null
+        captionView.text = if (waiting) statusView?.text else getString(R.string.preview).uppercase()
+        captionView.letterSpacing = if (waiting) 0f else 0.08f
+        captionView.textSize = if (waiting) 13f else 11f
+        captionView.maxLines = 2
+        applyTestButton()
+        applyEditBar()
     }
 
     internal companion object {

@@ -701,12 +701,22 @@ fn label_position_text_colors_and_key_macros() {
     let s = Settings::from_json(r#"{"key_macros":{"a":3,"bb":4,"c":0," ":5,"d":7}}"#).unwrap();
     let keys: Vec<(&str, u32)> = s.key_macros_hold.iter().map(|(k, v)| (k.as_str(), *v)).collect();
     assert_eq!(keys, vec![("a", 3), ("d", 7)]);
-    let many: BTreeMap<String, u32> = (0..40u32).map(|i| (char::from_u32(0x100 + i).unwrap().to_string(), i + 1)).collect();
+    let many: BTreeMap<String, u32> = (0..60u32).map(|i| (char::from_u32(0x100 + i).unwrap().to_string(), i + 1)).collect();
     let mut s = Settings { key_macros: many, ..Settings::default() };
     s.validate();
     assert_eq!(s.key_macros_hold.len(), MAX_KEY_MACROS);
     let back = Settings::from_json(&s.to_json()).unwrap();
     assert_eq!(back, s);
+}
+
+#[test]
+fn several_macros_on_one_key() {
+    let json = r#"{"key_macros_hold":{"q":1,"q1":2,"q2":3,"q5":4,"q0":5,"q12":6,"12":7,",4":8," 1":9,"1":10}}"#;
+    let s = Settings::from_json(json).unwrap();
+    let keys: Vec<(&str, u32)> = s.key_macros_hold.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+    // poradi 1 az 4 za znakem pozice; jine klice se zahodi
+    assert_eq!(keys, vec![(",4", 8), ("1", 10), ("12", 7), ("q", 1), ("q1", 2), ("q2", 3)]);
+    assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
 }
 
 #[test]
@@ -726,7 +736,7 @@ fn hold_macros_and_macro_faces() {
     let s = Settings::from_json(r#"{"macro_faces":{"1":0,"2":1,"3":2,"4":14,"5":15,"x":1}}"#).unwrap();
     let faces: Vec<(&str, u32)> = s.macro_faces.iter().map(|(k, v)| (k.as_str(), *v)).collect();
     assert_eq!(faces, vec![("1", 0), ("2", 1), ("3", 2), ("4", 14)]);
-    let many: BTreeMap<String, u32> = (0..40u32).map(|i| (char::from_u32(0x100 + i).unwrap().to_string(), i + 1)).collect();
+    let many: BTreeMap<String, u32> = (0..60u32).map(|i| (char::from_u32(0x100 + i).unwrap().to_string(), i + 1)).collect();
     let faces: BTreeMap<String, u32> = (0..300u32).map(|i| (i.to_string(), i % 2)).collect();
     let mut s = Settings { key_macros_hold: many, macro_faces: faces, ..Settings::default() };
     s.validate();
@@ -1061,7 +1071,7 @@ fn fan_characters_are_validated() {
     let d = Settings::default();
     assert_eq!((d.fan_left.as_str(), d.fan_right.as_str()), ("+×÷=%", "()[]&"));
     let s = Settings::from_json(r#"{"fan_left":" a b  c123456789 ","fan_right":""}"#).unwrap();
-    assert_eq!(s.fan_left, "abc12345");
+    assert_eq!(s.fan_left, "abc12");
     assert_eq!(s.fan_right, "");
     assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
     assert!(!STYLE_KEYS.contains(&"fan_left"));

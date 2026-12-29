@@ -2,6 +2,14 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.270 – 2026-12-29
+
+- V *ghost modu* se **+** v liště návrhů přetvaruje na **G** a po jeho konci zase zpátky.
+- *Nástroje* a *Soukromí a systém*: při otevření přijede nadpis s otazníky a záložkami shora, zkušební pole zespoda a až potom karty ze stran.
+- *Vějíř znaků*: každý z pěti znaků má své políčko a mění se zvlášť.
+- *Klávesy*: i možnosti při podržení mají každá své políčko (3, u čárky a tečky 5) a v každém může být znak nebo makro, takže na jednu klávesu jdou dát až tři makra. Změny se uloží samy při zavření bubliny, zůstala jen tlačítka Prohodit, Původní a Makro.
+- Tlačítko *Makro*: vybereš makro, klepneš na klávesu a přidá se na další volné místo; když je klávesa plná, vybereš, co nahradí. Stejně se chová i volba klávesy v editoru makra. Maker na klávesách může být dohromady 48.
+
 ## 1.269 – 2026-12-29
 
 - Klávesnice naležato: klávesy drží stejný poměr šířky k řadě jako na výšku (žádné velké díry) a písmena, nápovědy, mezery i zaoblení se zmenší podle výšky řady, takže nepřetékají.

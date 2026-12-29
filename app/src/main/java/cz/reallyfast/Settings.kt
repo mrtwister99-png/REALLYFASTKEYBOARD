@@ -201,8 +201,21 @@ class Settings(val json: JSONObject) {
     val outlineTapColor2: String get() = json.optString("outline_tap_color2", "")
 
 
-    /** Makra na podrzeni klavesy (klavesa si drzi znak i vzhled): puvodni znak pozice -> id makra. */
-    val keyMacrosHold: SparseIntArray by lazy { intMap("key_macros_hold") }
+    /** Makra na podrzeni klavesy (klavesa si drzi znak i vzhled): puvodni znak pozice -> id makra podle mista v nabidce (0 = zadne). */
+    val keyMacrosHold: android.util.SparseArray<IntArray> by lazy {
+        val out = android.util.SparseArray<IntArray>()
+        val o = json.optJSONObject("key_macros_hold")
+        if (o != null) for (k in o.keys()) {
+            if (k.isEmpty()) continue
+            val src = holdSrc(k)
+            val slot = if (k.length == src.length) 0 else k.substring(src.length).toIntOrNull() ?: continue
+            val id = o.optInt(k, 0)
+            if (id <= 0 || slot !in 0 until MAX_HOLD_SLOTS) continue
+            val code = src.codePointAt(0)
+            (out.get(code) ?: IntArray(MAX_HOLD_SLOTS).also { out.put(code, it) })[slot] = id
+        }
+        out
+    }
 
     /** Obrazek makra: id makra -> poradi v MacroFaces (0 az 7); chybejici = 0. */
     val macroFaces: SparseIntArray by lazy {
@@ -210,17 +223,6 @@ class Settings(val json: JSONObject) {
         val o = json.optJSONObject("macro_faces")
         if (o != null) for (k in o.keys()) k.toIntOrNull()?.let { out.put(it, o.optInt(k, 0)) }
         out
-    }
-
-    private fun intMap(key: String, allowZero: Boolean = false): SparseIntArray {
-        val out = SparseIntArray()
-        val o = json.optJSONObject(key) ?: return out
-        for (name in o.keys()) {
-            if (name.isEmpty()) continue
-            val v = o.optInt(name, 0)
-            if (v > 0 || (allowZero && v == 0)) out.put(name.codePointAt(0), v)
-        }
-        return out
     }
 
     /** Kopie k uprave (SettingsActivity). */

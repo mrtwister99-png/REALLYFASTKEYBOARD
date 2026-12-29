@@ -24,6 +24,14 @@ abstract class SubScreen : SettingsScreen() {
     /** Co ukaze svitici "?" v nadpisu (jen zalozky rozcestniku). */
     protected var onHelp: (() -> Unit)? = null
 
+    /** Obrazovka se prave otevrela (ne obnova po otoceni). */
+    private var fresh = true
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        fresh = savedInstanceState == null
+    }
+
     internal fun setUp(titleRes: Int, hub: Hub? = null, tryTyping: Boolean = false) {
         RustBridge.init(this)
         val scroll = ScrollView(this)
@@ -47,9 +55,9 @@ abstract class SubScreen : SettingsScreen() {
         head.start(cameFrom(), cameSince())
         head.show(current)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        if (tryTyping) testField(root)
+        val test = if (tryTyping) testField(root) else null
         setContentView(root)
-        if (cameFrom() >= 0) slideIn(container)
+        if (fresh) arrive(root, head, test, container)
     }
 
     protected fun input(hint: String, multiLine: Boolean = false): EditText = EditText(this).apply {
@@ -380,9 +388,6 @@ class DictionaryActivity : SubScreen() {
 }
 
 private const val FACES_IN_ROW = 5
-/** Musi sedet s MAX_KEY_MACROS v settings.rs. */
-private const val MAX_KEY_MACROS = 16
-
 /** Nejdelsi text pro uceni najednou. */
 private const val MAX_LEARN_CHARS = 200_000
 
@@ -538,7 +543,7 @@ class MacrosActivity : SubScreen() {
     /** Klavesy (puvodni znak pozice), na kterych makro `id` lezi. */
     private fun keysOfMacro(id: Long): List<String> {
         val o = RustBridge.settings.json.optJSONObject("key_macros_hold") ?: return emptyList()
-        return o.keys().asSequence().filter { o.optLong(it) == id }.sorted().toList()
+        return o.keys().asSequence().filter { o.optLong(it) == id }.map { holdSrc(it) }.distinct().sorted().toList()
     }
 
     /** Znak, ktery je na klavese videt (muze byt premapovany). */
@@ -550,13 +555,12 @@ class MacrosActivity : SubScreen() {
     /** Nabidka klaves: zadna, pismena a cisla; u obsazenych je videt, ktere makro tam je. */
     private fun pickKey(id: Long, done: (String?) -> Unit) {
         val keys = ('a'..'z').map { it.toString() } + ('0'..'9').map { it.toString() }
-        val macros = RustBridge.macros().associateBy { it.id }
-        val o = RustBridge.settings.json.optJSONObject("key_macros_hold")
+        val macros = RustBridge.macros()
         val names = ArrayList<String>()
         names.add(getString(R.string.macro_button_none))
         for (k in keys) {
-            val other = o?.optLong(k)?.takeIf { it != 0L && it != id }?.let { macros[it] }
-            names.add(if (other == null) keyName(k) else "${keyName(k)}  (${other.name})")
+            val others = holdMacrosOf(k.codePointAt(0), macros).filter { it.macro.id != id }
+            names.add(if (others.isEmpty()) keyName(k) else "${keyName(k)}  (${others.joinToString(", ") { it.macro.name }})")
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.macro_button_title)
@@ -564,19 +568,18 @@ class MacrosActivity : SubScreen() {
             .show()
     }
 
-    /** Makro `id` bude jen na klavese `src` (null = na zadne); jadro drzi nejvys 16 klaves s makrem. */
+    /** Makro `id` bude jen na klavese `src` (null = na zadne): na dalsim volnem miste, u plne klavesy si uzivatel vybere. */
     private fun assignKey(id: Long, src: String?) {
-        val j = RustBridge.settings.edit()
-        val o = j.optJSONObject("key_macros_hold") ?: org.json.JSONObject().also { j.put("key_macros_hold", it) }
-        for (k in o.keys().asSequence().toList()) if (o.optLong(k) == id) o.remove(k)
-        if (src != null) {
-            if (!o.has(src) && o.length() >= MAX_KEY_MACROS) {
-                notice(R.string.macro_button_full, long = true)
-                return
-            }
-            o.put(src, id)
+        if (src == null) {
+            val j = RustBridge.settings.edit()
+            dropHold(j) { _, on -> on == id }
+            RustBridge.setSettings(j)
+            refresh()
+            return
         }
-        RustBridge.setSettings(j)
+        if (src in keysOfMacro(id)) return
+        val m = RustBridge.macros().firstOrNull { it.id == id } ?: return
+        placeMacro(src, keyName(src), holdAltsOf(src), m, before = { j -> dropHold(j) { _, on -> on == id } }, done = { refresh() })
     }
 
     /** Klavesa makra: znak v obrysu akcentu, bez klavesy seda s krizkem. */
@@ -710,9 +713,9 @@ class MacrosActivity : SubScreen() {
                 notice(R.string.macro_save_failed, long = true)
             } else {
                 RustBridge.setMacroFace(id, face)
-                if (keyChanged) assignKey(id, chosen)
                 shown.dismiss()
                 refresh()
+                if (keyChanged) assignKey(id, chosen)
             }
         }
     }
