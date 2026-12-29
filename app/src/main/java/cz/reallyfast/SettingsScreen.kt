@@ -90,6 +90,11 @@ abstract class SettingsScreen : BaseScreen() {
         RustBridge.listeners.add(listener)
     }
 
+    /** Karty prave odjizdeji a za chvili se otevre jina zalozka: dotyky se do te doby neberou. */
+    internal var tabLeaving = false
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean = tabLeaving || super.dispatchTouchEvent(ev)
+
     override fun onPause() {
         colorDialog?.dismiss()
         super.onPause()

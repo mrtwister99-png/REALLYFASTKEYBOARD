@@ -282,6 +282,11 @@ abstract class SmokeLayout(context: Context, count: Int) : LinearLayout(context)
         }
     }
 
+    /** Prave spustene prepnuti pokracuje, jako by bezelo uz `ms` (zacalo na predchozi obrazovce). */
+    internal fun resume(ms: Long) {
+        if (animator.isRunning) animator.currentPlayTime = ms.coerceIn(0L, SWITCH_MS)
+    }
+
     private fun nearer(a: RectF, b: RectF) =
         abs(a.centerX() - cloud.centerX()) + abs(a.centerY() - cloud.centerY()) <= abs(b.centerX() - cloud.centerX()) + abs(b.centerY() - cloud.centerY())
 

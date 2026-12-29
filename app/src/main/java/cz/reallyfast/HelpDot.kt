@@ -58,6 +58,11 @@ internal class HelpDot(context: Context) : View(context) {
         addUpdateListener { glow(it.animatedFraction) }
     }
 
+    /** Prave spustena zmena pokracuje, jako by bezela uz `ms` (zacala na predchozi obrazovce). */
+    fun resume(ms: Long) {
+        if (animator.isRunning) animator.currentPlayTime = ms.coerceIn(0L, SmokeLayout.SWITCH_MS)
+    }
+
     private fun glow(run: Float) {
         power = if (lit) max(SmokeLayout.neonOff(powerFrom, run), SmokeLayout.neonOn(run)) else SmokeLayout.neonOff(powerFrom, run)
         val pop = if (lit) 1f + 0.2f * sin(((run - 0.45f) / 0.55f).coerceIn(0f, 1f) * PI.toFloat()) else 1f

@@ -43,8 +43,8 @@ abstract class SubScreen : SettingsScreen() {
         root.orientation = LinearLayout.VERTICAL
         root.fitsSystemWindows = true
         val current = hub.screens.indexOf(javaClass as Class<*>)
-        val head = hubHead(root, hub.titleRes, hub.descRes, hub.tabs, hub, { if (it != current) openHubTab(hub, it, current) }) { onHelp?.invoke() }
-        head.start(cameFrom())
+        val head = hubHead(root, hub.titleRes, hub.descRes, hub.tabs, hub, { if (it != current) leaveTo(hub, it, current, container) }) { onHelp?.invoke() }
+        head.start(cameFrom(), cameSince())
         head.show(current)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         if (tryTyping) testField(root)

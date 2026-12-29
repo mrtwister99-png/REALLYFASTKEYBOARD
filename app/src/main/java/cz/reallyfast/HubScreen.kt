@@ -1,14 +1,18 @@
 package cz.reallyfast
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -23,6 +27,12 @@ internal const val EXTRA_TAB = "tab"
 
 /** Zalozka, ze ktere se prislo: vyber se z ni po otevreni obrazovky prepne. */
 private const val EXTRA_FROM = "from_tab"
+
+/** Kdy prepnuti zacalo (`uptimeMillis`): vyber a otazniky na nove obrazovce na nej navazou. */
+private const val EXTRA_SINCE = "since"
+
+/** Jak dlouho odjizdi jedna karta. */
+private const val LEAVE_MS = 260L
 
 /**
  * Rozcestnik s nadpisem, zalozkami a zkusebnim polem ukotvenym dole (tam se otevre prava klavesnice,
@@ -53,7 +63,7 @@ abstract class HubScreen : SettingsScreen() {
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.fitsSystemWindows = true
-        head = hubHead(root, titleRes, descRes, tabs, h, { i -> if (h?.screens?.get(i) != null) openHubTab(h, i, tab) else showTab(i) }) { helpFor(tab)?.invoke() }
+        head = hubHead(root, titleRes, descRes, tabs, h, { i -> if (h?.screens?.get(i) != null) leaveTo(h, i, tab, content) else showTab(i) }) { helpFor(tab)?.invoke() }
 
         scroll = ScrollView(this)
         content = contentColumn()
@@ -69,7 +79,7 @@ abstract class HubScreen : SettingsScreen() {
             openHubTab(h, first)
             return
         }
-        if (savedInstanceState == null) head.start(cameFrom())
+        if (savedInstanceState == null) head.start(cameFrom(), cameSince())
         showTab(first)
         if (h === TOOLS_HUB && savedInstanceState == null && cameFrom() >= 0) slideIn(content)
     }
@@ -93,23 +103,40 @@ abstract class HubScreen : SettingsScreen() {
 /** Nadpis rozcestniku, zalozky v liste s kourem a otazniky; `show` prepne vyber i otazniky na danou zalozku. */
 internal class HubHead(private val bar: StateBar, private val dots: List<Pair<Int, HelpDot>>) {
     private var pending = false
+    private var since = 0L
 
-    /** Obrazovka se otevrela prepnutim ze zalozky `from`: vyber zacne na ni a prvni `show` ho prepne s animaci. */
-    fun start(from: Int) {
+    /** Obrazovka se otevrela prepnutim ze zalozky `from` v case `since`: prvni `show` v te animaci pokracuje. */
+    fun start(from: Int, since: Long) {
         if (from < 0) return
         bar.select(from)
         light(from)
+        this.since = since
         pending = true
     }
 
     fun show(tab: Int, hasHelp: Boolean = true) {
-        if (pending) bar.post { switch(tab) } else switch(tab)
+        if (pending) carryOn(tab) else switch(tab)
         pending = false
         // Jediny otaznik spolecny vsem zalozkam (-1) se bez ukazky schova, ostatni jen zhasnou.
         for ((own, dot) in dots) if (own < 0) (dot.parent as View).visibility = if (hasHelp) View.VISIBLE else View.INVISIBLE
     }
 
-    private fun switch(tab: Int) {
+    /** Pred prvnim snimkem (kdy uz je lista rozmerena), at vyber ani na chvili neskoci zpatky. */
+    private fun carryOn(tab: Int) {
+        bar.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                bar.viewTreeObserver.removeOnPreDrawListener(this)
+                switch(tab)
+                val ran = SystemClock.uptimeMillis() - since
+                bar.resume(ran)
+                for ((_, dot) in dots) dot.resume(ran)
+                return true
+            }
+        })
+    }
+
+    /** Prepne jen vyber a svetla otazniku. */
+    fun switch(tab: Int) {
         bar.select(tab)
         light(tab)
     }
@@ -127,25 +154,31 @@ internal fun SettingsScreen.hubHead(root: LinearLayout, titleRes: Int, descRes: 
     val titleRow = title(head, getString(titleRes)).parent as LinearLayout
     titleRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
     val dots = ArrayList<Pair<Int, HelpDot>>()
+    lateinit var made: HubHead
+    val pick: (Int) -> Unit = { i ->
+        made.switch(i)
+        onPick(i)
+    }
     for (own in hub?.helps ?: listOf(-1)) {
         val dot = HelpDot(this)
         val hit = FrameLayout(this)
         hit.contentDescription = getString(R.string.swipe_help_title) + if (own >= 0) ": " + getString(tabs[own]) else ""
         hit.addView(dot, FrameLayout.LayoutParams(dp(30f), dp(30f), Gravity.CENTER))
-        hit.setOnClickListener { if (dot.lit) onHelp() else onPick(own) }
+        hit.setOnClickListener { if (dot.lit) onHelp() else pick(own) }
         titleRow.addView(hit, LinearLayout.LayoutParams(dp(42f), dp(48f)))
         dots.add(own to dot)
     }
     head.addView(label(getString(descRes), 13f, dim), rowParams())
     root.addView(head, rowParams())
-    val bar = StateBar(this, tabs.map { getString(it) }, onPick)
+    val bar = StateBar(this, tabs.map { getString(it) }, pick)
     // Stejny mrak na vsech zalozkach, at pri vymene obrazovky neposkoci.
     bar.smokeAt = 5f
     val lp = rowParams()
     lp.height = dp(48f)
     lp.setMargins(dp(16f), dp(10f), dp(16f), dp(6f))
     root.addView(bar, lp)
-    return HubHead(bar, dots)
+    made = HubHead(bar, dots)
+    return made
 }
 
 /** Zkusebni pole ukotvene dole: otevre se v nem prava klavesnice. */
@@ -164,53 +197,96 @@ internal fun SettingsScreen.testField(root: LinearLayout) {
     root.addView(test, lp)
 }
 
-/**
- * Karty obsahu prijedou po sobe ze stran; strana se losuje, ale nikdy tri za sebou stejna. Nadpis jede se svou kartou.
- * Spusti se az pred prvnim snimkem, kdy je obsah sestaveny cely.
- */
+/** Karty obsahu shora dolu; obal bez pozadi jen drzi dalsi karty, kazda z nich jede sama. */
+private fun cards(box: LinearLayout, out: ArrayList<View> = ArrayList()): ArrayList<View> {
+    for (i in 0 until box.childCount) {
+        val v = box.getChildAt(i)
+        if (v.visibility != View.VISIBLE) continue
+        if (v is LinearLayout && v.orientation == LinearLayout.VERTICAL && v.background == null) cards(v, out) else out.add(v)
+    }
+    return out
+}
+
+/** Losuje kartam stranu (-1 vlevo, 1 vpravo), ale nikdy tri za sebou stejne. Nadpis jede se svou kartou. */
+private class SideDraw {
+    private var side = 0
+    private var same = 0
+    private var titled = false
+
+    /** Kolikata karta jede (od 0). */
+    var order = -1
+        private set
+
+    fun next(v: View): Int {
+        if (!titled) {
+            var drawn = if (Random.nextBoolean()) 1 else -1
+            if (drawn == side && same >= 2) drawn = -drawn
+            same = if (drawn == side) same + 1 else 1
+            side = drawn
+            order++
+        }
+        titled = v is TextView
+        return side
+    }
+}
+
+/** Karty obsahu prijedou po sobe ze stran. Spusti se az pred prvnim snimkem, kdy je obsah sestaveny cely. */
 internal fun SettingsScreen.slideIn(column: LinearLayout) {
     if (!RustBridge.settings.animations) return
     column.clipToPadding = false
     column.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-        private var side = 0
-        private var same = 0
-        private var order = 0
-        private var titled = false
-
         override fun onPreDraw(): Boolean {
             column.viewTreeObserver.removeOnPreDrawListener(this)
-            walk(column)
-            return true
-        }
-
-        private fun walk(box: LinearLayout) {
-            for (i in 0 until box.childCount) {
-                val v = box.getChildAt(i)
-                if (v.visibility != View.VISIBLE) continue
-                // Obal bez pozadi jen drzi dalsi karty, kazda z nich jede sama.
-                if (v is LinearLayout && v.orientation == LinearLayout.VERTICAL && v.background == null) walk(v) else slide(v)
+            val wide = resources.displayMetrics.widthPixels.toFloat()
+            val sides = SideDraw()
+            for (v in cards(column)) {
+                v.translationX = sides.next(v) * wide
+                v.animate().translationX(0f).setStartDelay(min(sides.order, 8) * 70L).setDuration(520L).setInterpolator(DecelerateInterpolator(2f)).start()
             }
-        }
-
-        private fun slide(v: View) {
-            if (!titled) draw()
-            titled = v is TextView
-            v.translationX = side * resources.displayMetrics.widthPixels.toFloat()
-            v.animate().translationX(0f).setStartDelay(min(order - 1, 8) * 70L).setDuration(520L).setInterpolator(DecelerateInterpolator(2f)).start()
-        }
-
-        private fun draw() {
-            var next = if (Random.nextBoolean()) 1 else -1
-            if (next == side && same >= 2) next = -next
-            same = if (next == side) same + 1 else 1
-            side = next
-            order++
+            return true
         }
     })
 }
 
+/** Karty, ktere jsou videt, odjedou po sobe do stran. Vrati, za jak dlouho (ms) budou pryc. */
+private fun SettingsScreen.slideOut(column: LinearLayout): Long {
+    column.clipToPadding = false
+    val wide = resources.displayMetrics.widthPixels.toFloat()
+    val sides = SideDraw()
+    val seen = Rect()
+    var total = 0L
+    for (v in cards(column)) {
+        // Karta mimo obrazovku (odrolovana, nebo jeste neprijela) zustane, kde je.
+        if (!v.getGlobalVisibleRect(seen)) {
+            v.animate().cancel()
+            continue
+        }
+        val to = sides.next(v) * wide
+        val wait = min(sides.order, 5) * 40L
+        v.animate().translationX(to).setStartDelay(wait).setDuration(LEAVE_MS).setInterpolator(AccelerateInterpolator(1.5f)).start()
+        total = wait + LEAVE_MS
+    }
+    return total
+}
+
+/** Prepne na zalozku `i` na jine obrazovce; v Nastrojich nejdriv odjedou karty soucasne zalozky (`column`). */
+internal fun SettingsScreen.leaveTo(hub: Hub, i: Int, from: Int, column: LinearLayout) {
+    if (tabLeaving) return
+    val since = SystemClock.uptimeMillis()
+    if (hub !== TOOLS_HUB || !RustBridge.settings.animations || !ValueAnimator.areAnimatorsEnabled()) {
+        openHubTab(hub, i, from, since)
+        return
+    }
+    tabLeaving = true
+    currentBubble?.hide(immediate = true)
+    column.postDelayed({ if (!isFinishing && !isDestroyed) openHubTab(hub, i, from, since) }, slideOut(column))
+}
+
 /** Zalozka, ze ktere se na obrazovku prislo (-1 = odjinud). */
 internal fun Activity.cameFrom(): Int = intent?.getIntExtra(EXTRA_FROM, -1) ?: -1
+
+/** Kdy prepnuti na tuhle obrazovku zacalo (`uptimeMillis`). */
+internal fun Activity.cameSince(): Long = intent?.getLongExtra(EXTRA_SINCE, 0L) ?: 0L
 
 /** Rozcestnik, jehoz nektere zalozky jsou samostatne obrazovky; nadpis a zalozky maji spolecne. */
 internal class Hub(
@@ -220,7 +296,7 @@ internal class Hub(
     /** Obrazovka zalozky; null = obsah sklada `home`. */
     val screens: List<Class<*>?>,
     val home: Class<*>,
-    /** Zalozky s ukazkou: kazda ma v nadpisu sve "?", ktere sviti, jen kdyz je otevrena. */
+    /** Zalozky, ktere maji v nadpisu sve "?"; sviti, jen kdyz je zalozka otevrena. Schranka zatim ukazku nema. */
     val helps: List<Int>,
 )
 
@@ -229,7 +305,7 @@ internal val TOOLS_HUB = Hub(
     listOf(R.string.clipboard, R.string.sec_dictionary, R.string.macros, R.string.voice_open),
     listOf(null, DictionaryActivity::class.java, MacrosActivity::class.java, VoiceActivity::class.java),
     ToolsActivity::class.java,
-    helps = listOf(1, 2, 3),
+    helps = listOf(0, 1, 2, 3),
 )
 
 internal val PRIVACY_HUB = Hub(
@@ -241,9 +317,9 @@ internal val PRIVACY_HUB = Hub(
 )
 
 /** Prepne na zalozku `i`: nahradi tuhle obrazovku bez prechodu, takze to vypada jako prepnuti zalozky. */
-internal fun Activity.openHubTab(hub: Hub, i: Int, from: Int = -1) {
+internal fun Activity.openHubTab(hub: Hub, i: Int, from: Int = -1, since: Long = 0L) {
     val own = hub.screens[i]
-    startActivity(Intent(this, own ?: hub.home).putExtra(EXTRA_FROM, from).also { if (own == null) it.putExtra(EXTRA_TAB, i) })
+    startActivity(Intent(this, own ?: hub.home).putExtra(EXTRA_FROM, from).putExtra(EXTRA_SINCE, since).also { if (own == null) it.putExtra(EXTRA_TAB, i) })
     finish()
     @Suppress("DEPRECATION") overridePendingTransition(0, 0)
 }

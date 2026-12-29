@@ -2,6 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.265 – 2026-12-29
+
+- V *Nástrojích* karty při odchodu ze záložky odjedou do stran, každá podle losu, a teprve pak přijedou karty nové záložky.
+- *Nástroje* mají čtyři otazníky, přibyl první pro *Schránku* (zatím bez ukázky).
+
 ## 1.264 – 2026-12-26
 
 - V *Nástrojích* karty po přepnutí záložky přijedou ze stran, zleva nebo zprava podle losu.
