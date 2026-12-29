@@ -366,7 +366,8 @@ internal class DemoStageView(
         glass.descendantFocusability = FOCUS_BLOCK_DESCENDANTS
         glass.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         glass.addView(view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        val top = group.top + bar.top + barPx
+        // S vlastnim ovladacim panelem lista chybi: prekryvaji se jen klavesy.
+        val top = if (panel != null) group.top + keyboard.top else group.top + bar.top + barPx
         addView(glass, indexOfChild(dot2), LayoutParams(LayoutParams.MATCH_PARENT, height - top).also { it.topMargin = top })
         over = glass
     }
@@ -397,10 +398,10 @@ internal class DemoStageView(
     /** Bod v souradnicich klavesnice prepocteny na scenu. */
     fun keyboardPos(x: Float, y: Float): Pair<Float, Float> = (keyboard.left + x) to (group.top + keyboard.top + y)
 
-    /** Stred pohledu uvnitr sceny (pro bod ukazky). */
-    fun posIn(v: View): Pair<Float, Float> {
-        var x = v.width / 2f
-        var y = v.height / 2f
+    /** Stred pohledu (nebo zadany bod v nem) uvnitr sceny, pro bod ukazky. */
+    fun posIn(v: View, px: Float = v.width / 2f, py: Float = v.height / 2f): Pair<Float, Float> {
+        var x = px
+        var y = py
         var cur: View = v
         while (cur !== this) {
             val parent = cur.parent as? View ?: break

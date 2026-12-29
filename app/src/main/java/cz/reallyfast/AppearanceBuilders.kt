@@ -134,7 +134,8 @@ private fun AppearanceActivity.statePages(box: LinearLayout, onPick: (Int) -> Un
 }
 
 private fun AppearanceActivity.buildRestColors(box: LinearLayout) {
-    var s = section(box, getString(R.string.colors_main))
+    // Ukazka projde vsechny stavy, otaznik je jen v Zakladu.
+    var s = helpSection(box, getString(R.string.colors_main), getString(R.string.swipe_help_title) + ": " + getString(R.string.colors_help_name)) { showColorsHelp() }
     colorRow(s, R.string.custom_background, "custom_background")
     colorRow(s, R.string.custom_key, "custom_key", allowAuto = true)
     colorRow(s, R.string.custom_text, "custom_text")
@@ -405,7 +406,8 @@ private fun AppearanceActivity.notWordText(box: LinearLayout, build: (LinearLayo
 /** Konfigurace klavesnice: klik + podrzeni = uprava pismenka / makra. */
 internal fun AppearanceActivity.buildCatKeys(box: LinearLayout) {
     val modes = listOf(MODE_LETTERS to R.string.layout_mode_letters, MODE_SYMBOLS to R.string.layout_mode_symbols, MODE_SYMBOLS2 to R.string.layout_mode_symbols2)
-    hintText(box, getString(R.string.cat_keys_intro))
+    val about = helpSection(box, getString(R.string.key_help_name_1), getString(R.string.swipe_help_title) + ": " + getString(R.string.key_help_name_1) + ", " + getString(R.string.key_help_name_2)) { showKeysHelp() }
+    hintText(about, getString(R.string.cat_keys_intro))
     val bar = StateBar(this, modes.map { getString(it.second) }) { i ->
         // Pri nastavovani polohy se stranka neprepina: paintPills vrati listu zpatky.
         if (!adjusting) {

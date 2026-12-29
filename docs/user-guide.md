@@ -86,7 +86,7 @@ Gesta se zapínají a vypínají v *Psaní a gesta → Gesta*; tam se nastavují
 - **Schránka:** podrž `?123` → *Schránka*. Je-li v poli označený text, tlačítko schránky ho místo otevření zkopíruje (ne v poli pro heslo); v mezerníku proběhne „Zkopírováno“ a strany se zeleně rozsvítí. Pamatuje si 100 položek, po nastavené době je maže (výchozí 60 minut), umí **připnout** položku a smazat všechno.
   Hesla a kódy se neukládají; když něco takového zkopíruješ, telefon dvakrát silně zabzučí, ve mezerníku proběhne oranžová hláška „Citlivá data zkopírována. Nikam se neukládají!“ se zámkem a po stranách klávesnice (pod klávesami) se plynule rozsvítí oranžová. Zkopírovanou citlivou informaci lze v liště predikce na chvíli vložit (je tam jen zámek s tečkami a nikam se neukládá). Schránka se plní, jen když je Tomovnice aktivní klávesnice. Zapnutí, doba mazání a vymazání jsou v *Nástroje → Schránka*.
 - **Emoji:** kategorie (nedávné, smajlíci, zvířata, jídlo, aktivity, symboly) a hledání podle názvu česky i anglicky. Otevřou se podržením tlačítka maker ve spodní řadě
-  (zda je tlačítko vlevo, nebo vpravo, se volí v *Psaní a gesta → Jazyk*).
+  (zda je tlačítko vlevo, nebo vpravo, se volí v *Psaní a gesta → Jazyk*). Ukázka je pod **?** ve *Vzhled a rozložení → Klávesy*.
 
 ## 7. Makra a zkratky
 

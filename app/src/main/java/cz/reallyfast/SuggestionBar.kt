@@ -674,6 +674,9 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         }
     }
 
+    /** Vysledek hledani na `index`-tem miste (cil bodu v ukazce). */
+    internal fun resultView(index: Int): View? = resultsRow.getChildAt(index)
+
     /** Je v liste videt pole hledani / opravy (s krizkem)? */
     val searchShown: Boolean get() = searchRow.visibility == VISIBLE
 

@@ -27,6 +27,9 @@ class EmojiGrid(context: Context) : View(context) {
         }
     var textColor: Int = 0xFFFFFFFF.toInt()
 
+    /** Stred policka `index` (pro bod ukazky). */
+    internal fun cellCenter(index: Int): Pair<Float, Float> = ((index % cols + 0.5f) * cell) to ((index / cols + 0.5f) * cell)
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private var cols = 8
     private var cell = 1f
@@ -81,7 +84,9 @@ class EmojiPanel(context: Context, theme: Theme, private val callbacks: Callback
     }
 
     private val tabs = ArrayList<TextView>(6)
-    private val grid = EmojiGrid(context)
+    internal val grid = EmojiGrid(context)
+    /** Tlacitko hledani (cil bodu v ukazce). */
+    internal val searchView: View
     private val empty: TextView
     private var category = 1
 
@@ -105,6 +110,7 @@ class EmojiPanel(context: Context, theme: Theme, private val callbacks: Callback
             setOnClickListener { callbacks.onEmojiSearch() }
         }
         header.addView(search, LayoutParams(dp(44f), LayoutParams.MATCH_PARENT))
+        searchView = search
         val del = IconView(context, IconView.BACKSPACE).apply {
             color = theme.text
             contentDescription = context.getString(R.string.delete)
@@ -121,6 +127,11 @@ class EmojiPanel(context: Context, theme: Theme, private val callbacks: Callback
     fun open() {
         select(if (RustBridge.emojiCategory(0).isEmpty()) 1 else 0)
     }
+
+    /** Zalozka pro bod ukazky a jeji otevreni. */
+    internal fun tabView(i: Int): View = tabs[i]
+
+    internal fun openTab(i: Int) = select(i)
 
     private fun select(cat: Int) {
         category = cat

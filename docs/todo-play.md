@@ -82,7 +82,7 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 
 - [ ] Sepsat, co všechno má mít ukázku: psaní, swipe, diakritika, mazání, gesta, vějíř, schránka, kalkulačka, makra, diktování, záloha, sdílení, vzhled a efekty.
 - [ ] Zkontrolovat stávající ukázky a nápovědy „?“: sedí s dnešním rozložením, názvy a texty (CZ i EN), běží plynule a dokola.
-- [ ] Doplnit chybějící ukázky (např. barvy podle stavu; pročištění slovníku a Nauč se z mého textu jsou hotové).
+- [x] Doplnit chybějící ukázky (barvy podle stavu, úprava kláves, emoji, vlastní hlasové povely, pročištění slovníku, Nauč se z mého textu).
 - [ ] Opravit nebo smazat zastaralé.
 - [ ] Natočit videa pro web a stránku v obchodě a zkontrolovat je.
 

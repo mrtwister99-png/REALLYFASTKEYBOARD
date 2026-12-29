@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.267 – 2026-12-29
+
+- *Vzhled a rozložení → Klávesy* má otazník se dvěma ukázkami: Úprava kláves (jiný znak, znaky při podržení, prohození, makro, návrat k původní) a Emoji (podržení tlačítka maker, záložky, hledání podle názvu).
+- *Nástroje → Hlas* má třetí ukázku: jak si přidat vlastní hlasový povel a jak ho použít při diktování.
+- *Barvy → Základ* má otazník s ukázkou všech stavů: klepání, potom tah jen s ocasem, jen se stopou, jen s úspěšným slovem a nakonec se vším.
+
 ## 1.266 – 2026-12-29
 
 - Z hlavní obrazovky zmizely *Náhodný styl* a *Sdílet design*; obojí je dál ve *Vzhledu a rozložení*.
