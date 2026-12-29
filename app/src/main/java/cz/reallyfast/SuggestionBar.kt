@@ -508,6 +508,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         for (d in dividers) d.visibility = GONE
         offerShown = false
         offerActionShown = false
+        wideOffer = false
         calcShown = false
         slots[1].setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         slotWidth(slots[1], false)
@@ -537,15 +538,29 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
     private var calc: String? = null
     private var calcShown = false
 
-    /** Uzke policko (jen ikona), nebo obycejne se stejnym dilem sirky. */
-    private fun slotWidth(tv: TextView, narrow: Boolean) {
+    /** Odkaz a e-mail maji listu pro sebe: vlevo text pres vsechno volne misto, vpravo akce tak siroka, jak potrebuje. */
+    private var wideOffer = false
+
+    /** Uzke policko (jen ikona), policko podle textu (`wrap`), nebo obycejne se stejnym dilem sirky. */
+    private fun slotWidth(tv: TextView, narrow: Boolean, wrap: Boolean = false) {
         val lp = tv.layoutParams as LinearLayout.LayoutParams
-        val width = if (narrow) dp(52f) else 0
-        val weight = if (narrow) 0f else 1f
+        val width = if (narrow) dp(52f) else if (wrap) LinearLayout.LayoutParams.WRAP_CONTENT else 0
+        val weight = if (narrow || wrap) 0f else 1f
         if (lp.width == width && lp.weight == weight) return
         lp.width = width
         lp.weight = weight
         tv.layoutParams = lp
+    }
+
+    /** Zmensi pismo nabidky (nejvys na 11 sp), aby byl odkaz nebo e-mail videt cely; delsi se pomalu posouva. */
+    private fun fitOffer(tv: TextView) {
+        val room = tv.width - tv.paddingLeft - tv.paddingRight
+        if (room <= 0) return
+        var size = 16f
+        while (size > 11f && tv.paint.measureText(tv.text.toString()) > room) {
+            size -= 1f
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        }
     }
 
     /** Ikona vlozeni: stejny obrazek jako tlacitko schranky v liste. */
@@ -606,19 +621,21 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         offerActionShown = action != null
         val phone = clip != null && !offerMasked && ClipOffer.kind(clip) == ClipOffer.Kind.PHONE
         phoneOffer = phone
+        val wide = action != null && !phone
+        wideOffer = wide
         // Pri vypoctu zadne navrhy slov: jen ikona kopirovani a vysledek.
         words = if (sum != null) listOf("", sum, "= $sum")
-        else if (clip != null) listOf(if (phone) PASTE_ICON else list.getOrNull(0) ?: "", clip, action ?: list.getOrNull(1) ?: "") else list
+        else if (clip != null) listOf(if (phone) PASTE_ICON else if (wide) "" else list.getOrNull(0) ?: "", clip, action ?: list.getOrNull(1) ?: "") else list
         highlighted = if (sum != null) 2 else if (clip != null) 1 else highlight
         for (d in dividers) d.visibility = VISIBLE
-        // U vypoctu zustanou jen dve policka (ikona a vysledek).
-        val pair = sum != null
+        // U vypoctu, odkazu a e-mailu zustanou jen dve policka.
+        val pair = sum != null || wide
         if (pair) dividers.getOrNull(0)?.visibility = GONE
         for (i in 0 until 3) {
             val tv = slots[i]
             tv.visibility = if (pair && i == 0) GONE else VISIBLE
             // Pri vypoctu je kopirovani v uzke bunce vlevo a vysledek ma zbytek sirky; u cisla je v uzke bunci vlozeni.
-            slotWidth(tv, (sum != null && i == 1) || (phone && i == 0))
+            slotWidth(tv, (sum != null && i == 1) || (phone && i == 0), wrap = wide && i == 2)
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (phone && i == 0) 22f else if (phone && i == 1) 18f else if (sum != null && i == 2) 20f else 16f)
             tv.ellipsize = TextUtils.TruncateAt.MIDDLE
             val w = words.getOrNull(i)?.takeIf { it.isNotEmpty() || offerShown && i == 1 }
@@ -639,7 +656,10 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
             else if (offerActionShown && i == 2) clipQuestion(words[1])
             else if (phone && i <= 1) context.getString(R.string.clip_paste_cd, words[1]) else shownText
         }
-        for (i in 0 until 3) slots[i].post { scrollers[i].update() }
+        for (i in 0 until 3) slots[i].post {
+            if (wideOffer && i == 1) fitOffer(slots[1])
+            scrollers[i].update()
+        }
     }
 
     /** Slova prave zobrazena v liste (bez stavoveho textu). */

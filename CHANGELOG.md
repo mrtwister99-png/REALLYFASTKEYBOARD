@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.284 – 2026-12-29
+
+- Ghost mode: okraje klávesnice pulzují mezi fialovou a tmavě modrou, každá strana opačně (bez animací zůstanou fialové).
+- Zkopírovaný odkaz a e-mail mají lištu pro sebe: vlevo celý odkaz nebo adresa, vpravo *Sdílet?* / *Napsat?*. Návrh slova vlevo v tu chvíli není.
+- Ukázka schránky III projde záložky Poslední, Připnuté, Odkazy, E-maily a Telefony; ukázka ghost módu říká, že trvá 5, 10 nebo 15 minut.
+
 ## 1.283 – 2026-12-29
 
 - Nová písma: GLF Cikutra (8 tlouštěk, umí háčky), Pixel12x10, Pixel12x10 Mono a Geet Block. Znaky, které v písmu chybí, se doplní z Oxania.

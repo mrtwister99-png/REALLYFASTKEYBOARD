@@ -5,7 +5,7 @@ package cz.reallyfast
 internal fun PrivacyActivity.showGhostHelp() {
     val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
     val view = DemoStageView(
-        this, colors, listOf(getString(R.string.typing_help_intro_ghost, RustBridge.settings.ghostMinutes)), { "" },
+        this, colors, listOf(getString(R.string.typing_help_intro_ghost)), { "" },
     ) { s, _ -> buildGhost(s) }
     showDemoDialog(view, listOf(R.string.typing_name_6), emptyList())
 }

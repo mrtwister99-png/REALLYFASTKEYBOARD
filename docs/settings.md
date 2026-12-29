@@ -52,7 +52,7 @@ Ve struktuře `Settings` je **182 klíčů**; v tabulkách níže jsou ta, kter�
 
 ## Gesta a schránka
 
-**Ghost mode** (délka `ghost_minutes`): dvojklep na tlačítko maker na zvolených 5, 10 nebo 15 minut (při zkopírování blikne po stranách zelená a v mezerníku proběhne „Zkopírováno! Nic se neukládá!“) zastaví veškeré zaznamenávání z psaní – učení slov a oprav, přizpůsobení swipe, záznam tahů, přidávání do slovníku, historii schránky (zkopírovaný text se dál nabídne v liště, jen z paměti), nedávná emoji i počítadlo tahů. Mezerník ukazuje `ghost mode` a odpočet, okraje klávesnice ztmavnou do fialova, na začátku i na konci klávesnice třikrát zabrní. Dalším dvojklepem se vypne dřív; ukončí ho i nové spuštění služby klávesnice. Je-li tlačítko maker skryté (`macro_key`), ghost mode nejde zapnout.
+**Ghost mode** (délka `ghost_minutes`): dvojklep na tlačítko maker na zvolených 5, 10 nebo 15 minut (při zkopírování blikne po stranách zelená a v mezerníku proběhne „Zkopírováno! Nic se neukládá!“) zastaví veškeré zaznamenávání z psaní – učení slov a oprav, přizpůsobení swipe, záznam tahů, přidávání do slovníku, historii schránky (zkopírovaný text se dál nabídne v liště, jen z paměti), nedávná emoji i počítadlo tahů. Mezerník ukazuje `ghost mode` a odpočet, okraje klávesnice pulzují mezi fialovou a tmavě modrou, každá strana opačně (bez animací jsou jen fialové), na začátku i na konci klávesnice třikrát zabrní. Dalším dvojklepem se vypne dřív; ukončí ho i nové spuštění služby klávesnice. Je-li tlačítko maker skryté (`macro_key`), ghost mode nejde zapnout.
 
 | Klíč | Výchozí | Rozsah / hodnoty | Co dělá | Kde v aplikaci |
 |---|---|---|---|---|

@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
+import android.graphics.Shader
 import android.graphics.Paint
 import android.os.SystemClock
 
@@ -62,7 +63,14 @@ private fun smooth(q: Float): Float {
     return t * t * (3f - 2f * t)
 }
 
-/** Tmave fialove okraje pod klavesami; pri najezdu i zatazeni se posouvaji od / za kraj. Bez alokace. */
+/**
+ * Podil druhe barvy (0 az 1) na leve strane ghost modu v case `now`; prava strana ma vzdy doplnek do jedne, takze strany
+ * pulzuji proti sobe.
+ */
+internal fun ghostPulse(now: Long): Float =
+    0.5f - 0.5f * kotlin.math.cos((now % GHOST_PULSE_MS) / GHOST_PULSE_MS.toFloat() * 2f * Math.PI.toFloat())
+
+/** Okraje pod klavesami, ktere se prelevaji mezi fialovou a tmave modrou; pri najezdu i zatazeni se posouvaji od / za kraj. Bez alokace. */
 internal fun KeyboardView.drawGhostEdges(canvas: Canvas, now: Long) {
     var shown = 1f
     if (ghostOutAt != 0L) {
@@ -83,16 +91,30 @@ internal fun KeyboardView.drawGhostEdges(canvas: Canvas, now: Long) {
     for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
     val edge = width * 0.15f
     val out = edge * (1f - shown)
-    glowPaint.alpha = 255
+    var pulse = 0f
+    if (animate) {
+        pulse = ghostPulse(now)
+        frameWake = minOf(frameWake, GHOST_PULSE_STEP_MS)
+    }
     canvas.save()
     canvas.translate(-out, 0f)
-    glowPaint.shader = ghostLeft
-    canvas.drawRect(0f, top, edge, height.toFloat(), glowPaint)
+    ghostSide(canvas, ghostLeft, ghostLeft2, pulse, 0f, edge, top)
     canvas.translate(2f * out, 0f)
-    glowPaint.shader = ghostRight
-    canvas.drawRect(width - edge, top, width.toFloat(), height.toFloat(), glowPaint)
+    ghostSide(canvas, ghostRight, ghostRight2, if (animate) 1f - pulse else 0f, width - edge, width.toFloat(), top)
     canvas.restore()
     glowPaint.shader = null
+    glowPaint.alpha = 255
+}
+
+/** Jedna strana: prvni barva a pres ni druha v podilu `mix`. */
+private fun KeyboardView.ghostSide(canvas: Canvas, first: Shader?, second: Shader?, mix: Float, left: Float, right: Float, top: Float) {
+    glowPaint.shader = first
+    glowPaint.alpha = (255f * (1f - mix)).toInt()
+    canvas.drawRect(left, top, right, height.toFloat(), glowPaint)
+    if (mix <= 0f) return
+    glowPaint.shader = second
+    glowPaint.alpha = (255f * mix).toInt()
+    canvas.drawRect(left, top, right, height.toFloat(), glowPaint)
 }
 
 /** Barva napisu ghost modu podle jasu klavesy. */

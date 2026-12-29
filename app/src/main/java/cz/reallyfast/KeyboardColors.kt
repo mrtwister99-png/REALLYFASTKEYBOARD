@@ -233,6 +233,8 @@ internal fun KeyboardView.prepareEdgeGlow(w: Int) {
     copiedRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, COPIED_GREEN, COPIED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
     ghostLeft = LinearGradient(0f, 0f, edge, 0f, GHOST_EDGE, GHOST_EDGE and 0x00FFFFFF, Shader.TileMode.CLAMP)
     ghostRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, GHOST_EDGE, GHOST_EDGE and 0x00FFFFFF, Shader.TileMode.CLAMP)
+    ghostLeft2 = LinearGradient(0f, 0f, edge, 0f, GHOST_EDGE2, GHOST_EDGE2 and 0x00FFFFFF, Shader.TileMode.CLAMP)
+    ghostRight2 = LinearGradient(w.toFloat(), 0f, w - edge, 0f, GHOST_EDGE2, GHOST_EDGE2 and 0x00FFFFFF, Shader.TileMode.CLAMP)
     savedGreenLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_GREEN, SAVED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
     savedGreenRight = LinearGradient(w.toFloat(), 0f, w - edge, 0f, SAVED_GREEN, SAVED_GREEN and 0x00FFFFFF, Shader.TileMode.CLAMP)
     savedBlueLeft = LinearGradient(0f, 0f, edge, 0f, SAVED_BLUE, SAVED_BLUE and 0x00FFFFFF, Shader.TileMode.CLAMP)

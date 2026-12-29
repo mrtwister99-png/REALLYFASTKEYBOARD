@@ -96,7 +96,12 @@ internal const val GHOST_IN_MS = 450L
 internal const val GHOST_OUT_MS = 700L
 /** Do kdy po otevreni nabidky maker se klep na jeji tlacitko bere jako dvojklep. */
 internal const val MACRO_DOUBLE_TAP_MS = 400L
-internal const val GHOST_EDGE = 0xC05B21B6.toInt()
+internal const val GHOST_EDGE = 0xD06D28D9.toInt()
+/** Druha barva okraju ghost modu: strany se mezi obema prelevaji, kazda opacne. */
+internal const val GHOST_EDGE2 = 0xD01E3A8A.toInt()
+internal const val GHOST_PULSE_MS = 3600L
+/** Pulz okraju bezi dlouho (az 15 minut), proto se prekresluje jen asi dvacetkrat za vterinu. */
+internal const val GHOST_PULSE_STEP_MS = 50L
 /** Jedno bliknuti po pridani slova (rozsviceni a zhasnuti); probehnou dve po sobe. */
 internal const val SAVED_BLINK_MS = 650L
 internal const val SAVED_GREEN = 0xFF22C55E.toInt()

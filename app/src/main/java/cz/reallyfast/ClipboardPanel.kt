@@ -96,14 +96,13 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
     /** Tlacitko zalozky `id`; null, kdyz se prave neukazuje. */
     internal fun tabView(id: Int): View? = tabs.findViewWithTag(id)
 
-    /** Posune radek zalozek tak, aby byla zalozka `id` videt. */
+    /** Plynule posune radek zalozek tak, aby byla zalozka `id` videt uprostred. */
     internal fun revealTab(id: Int) {
         val v = tabView(id) ?: return
-        (tabs.parent as HorizontalScrollView).scrollTo(if (id == TAB_RECENT) 0 else v.left, 0)
+        val scroll = tabs.parent as HorizontalScrollView
+        val x = (v.left + v.width / 2 - scroll.width / 2).coerceIn(0, maxOf(0, tabs.width - scroll.width))
+        android.animation.ObjectAnimator.ofInt(scroll, "scrollX", x).setDuration(if (RustBridge.settings.animations) 400L else 0L).start()
     }
-
-    /** Cast radku (`PART_*`) pro bod ukazky. */
-    internal fun rowPart(row: Int, part: Int): View? = (list.getChildAt(row) as? LinearLayout)?.getChildAt(part)
 
     fun refresh() {
         val all = sample ?: RustBridge.clipList()
@@ -163,10 +162,5 @@ class ClipboardPanel(context: Context, theme: Theme, private val callbacks: Call
         const val TAB_EMAILS = 3
         const val TAB_PHONES = 4
         const val TAB_NUMBERS = 5
-
-        /** Poradi casti v radku polozky. */
-        const val PART_TEXT = 0
-        const val PART_PIN = 1
-        const val PART_DELETE = 2
     }
 }

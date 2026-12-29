@@ -575,6 +575,8 @@ class KeyboardView(context: Context) : View(context) {
     internal var ghostBannerText = ""
     internal var ghostLeft: LinearGradient? = null
     internal var ghostRight: LinearGradient? = null
+    internal var ghostLeft2: LinearGradient? = null
+    internal var ghostRight2: LinearGradient? = null
     internal val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     internal var glowLeft: LinearGradient? = null
     internal var glowRight: LinearGradient? = null
