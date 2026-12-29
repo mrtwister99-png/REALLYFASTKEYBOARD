@@ -47,7 +47,7 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 - Nahoře se ukážou **3 návrhy** (nejlepší je napsané); klepnutím vybereš jiný.
 - Diakritika se doplní sama, takže tahem píšeš „prilis“ a vyjde „příliš“.
 - Slova, která klávesnice nezná, ji naučíš jednou klepáním; pak je rozpozná i tahem.
-- Citlivost se nastavuje v *Psaní a gesta → Swipe*, gesta na záložce *Gesta*. Vibrace, zvuk kláves a jeho hlasitost jsou v *Soukromí a systém → Zvuk* (v tichém režimu a na vibrace zvuk neslyšíš). Vede-li tah přes řadu čísel a nevyjde z něj žádné slovo, řada zčervená a ozve se krátký tón.
+- Citlivost se nastavuje v *Psaní a gesta → Swipe*, gesta na záložce *Gesta*. Vibrace, zvuk kláves (*Zvuk 1* systémový, *Zvuk 2* kliknutí, *Vesmír* kosmické tóny) a jeho hlasitost jsou v *Soukromí a systém → Zvuk* (v tichém režimu a na vibrace zvuk neslyšíš). Vede-li tah přes řadu čísel a nevyjde z něj žádné slovo, řada zčervená a ozve se krátký tón.
 - **Dvojklepnutí na napsané slovo** v liště návrhů otevře jeho opravu. Uložení (Enter) se změněným slovem ho opraví a přidá do osobního slovníku; uložení **beze změny** ho jen přidá do osobního slovníku (klávesnice ho pak neopravuje) a krátce zavibruje.
 - **Z mezerníku na čísla a zpátky:** totéž bez míření do lišty. Po swipu se otevře poslední slovo, jinak slovo, u kterého stojí kurzor (stačí do něj klepnout). Celý tah má trvat nejvýš asi vteřinu a půl; pomalejší tah nahoru dál posouvá kurzor po řádcích.
 - Pokud po tahu vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a příště nabídne správné výš.
@@ -72,7 +72,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | Gesto | Co dělá |
 |---|---|
 | tah vlevo z ⌫ | smaže slovo |
-| tah z krajní klávesy horní řady (1/q vlevo, 0/p vpravo) po klávesách dovnitř | rozvine vějíř znaků, pusť prst nad znakem (znaky nastavíš ve Swipe) |
+| tah z krajní klávesy horní řady (1/q vlevo, 0/p vpravo) po klávesách dovnitř | rozvine vějíř znaků, pusť prst nad znakem (znaky nastavíš v *Psaní a gesta → Gesta*) |
 | podržet Shift + klepat na ⌫ druhým prstem | **Zpět**: každé klepnutí vrátí další krok mazání (jen v paměti, v heslech ne) |
 | tah po mezerníku do stran | posouvá kurzor (rychlý švih = o slovo) |
 | tah z mezerníku nahoru / dolů | posouvá kurzor po řádcích, dokud držíš |
@@ -103,7 +103,7 @@ Makro je tvůj vlastní textový blok (podpis, adresa, pozdrav).
 4. **Makro na klávesu:** *Vzhled a rozložení → Klávesy* → **Makro** → vyber ho ze seznamu a klepni na klávesu v náhledu. Přidá se **na podržení** klávesy na další volné místo (klávesa zůstane, jak je;
    je-li makro první, má v rohu jeho malý obrázek). Když je klávesa plná, vybereš, co se nahradí. Je-li makro na klávese samo, vloží se rovnou; jinak si z nabídky vybereš tahem. Na jednu klávesu se vejdou až tři makra (na čárku a tečku pět), dohromady nejvýše 48.
 
-**Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nástroje → Osobní slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty. Po přidání projede mezerníkem hláška a po stranách klávesnice dvakrát blikne záře (žlutě a modře).
+**Přidání slova do slovníku:** tlačítkem **+** v liště (uloží rozepsané nebo poslední slovo, nebo celé slovo, ve kterém stojí kurzor; v prázdném poli nechá slovo napsat a Enter ho uloží), dvojklepem na slovo vložené tahem, v *Nástroje → Osobní slovník* ručně nebo importem; klávesnice se navíc učí z toho, co píšeš. Kulaté **?** ve Slovníku ukáže obě hlavní cesty. Po přidání projede mezerníkem hláška a po stranách klávesnice dvakrát blikne záře (zeleně a modře).
 
 ## 8. Diktování
 

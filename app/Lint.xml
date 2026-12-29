@@ -2,6 +2,5 @@
 <lint>
     <issue id="Typos" severity="ignore" />
     <issue id="ObsoleteSdkInt" severity="warning" />
-    <issue id="Unused" severity="warning" />
     <issue id="CustomViewStyleable" severity="ignore" />
 </lint>

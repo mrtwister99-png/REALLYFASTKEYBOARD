@@ -104,16 +104,7 @@ class IconView(context: Context, private val icon: Int) : View(context) {
                 canvas.drawLine(cx, cy + s * 0.35f, cx, cy + s * 1.15f, paint)
             }
             BACKSPACE -> {
-                path.moveTo(cx - s * 1.3f, cy)
-                path.lineTo(cx - s * 0.5f, cy - s * 0.8f)
-                path.lineTo(cx + s * 1.1f, cy - s * 0.8f)
-                path.lineTo(cx + s * 1.1f, cy + s * 0.8f)
-                path.lineTo(cx - s * 0.5f, cy + s * 0.8f)
-                path.close()
-                path.moveTo(cx - s * 0.1f, cy - s * 0.35f)
-                path.lineTo(cx + s * 0.6f, cy + s * 0.35f)
-                path.moveTo(cx + s * 0.6f, cy - s * 0.35f)
-                path.lineTo(cx - s * 0.1f, cy + s * 0.35f)
+                backspacePath(path, cx, cy, s)
                 canvas.drawPath(path, paint)
             }
         }

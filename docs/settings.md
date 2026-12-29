@@ -7,7 +7,7 @@ Přehled všech nastavení Tomovnice (`settings.json`). **Jediný zdroj pravdy j
 - **Kde v aplikaci:** čtyři oblasti se záložkami: *Psaní a gesta* (Klepání, Swipe, Gesta, Jazyk), *Vzhled* (Styly, Tvar, Barvy, Efekty, Klávesy, Waiting), *Nástroje* (Schránka, Osobní slovník, Makra, Hlas) a *Soukromí a systém* (Soukromí, Záloha, Zvuk, Aplikace). V Barvách a Waiting se nejdřív vybírá stav (Základ, Po klepnutí, Na stopě, Úspěšné slovo).
 - **Profily (styly) 1–5** ukládají jen klíče ze seznamu `STYLE_KEYS` v `settings.rs`: barvy, přechody, obrys, efekty, rozměry, polohy znaků a nápověd, tloušťky písma. Jazyk, rozložení, makra, přemapování kláves a chování psaní se do stylů neukládají.
 
-Ve struktuře `Settings` je **169 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
+Ve struktuře `Settings` je **182 klíčů**; v tabulkách níže jsou ta, která uživatel mění (část vnitřních klíčů, např. `style_slots`, `key_macros`, `macro_faces`, je v sekci Interní). Staré klíče `hover_text_color2`, `outline_hover_color2` a spol. UI už nenabízí, zůstávají jen kvůli starým `settings.json`.
 
 
 ## Jazyk, rozložení, spodní řada
@@ -41,7 +41,7 @@ Ve struktuře `Settings` je **169 klíčů**; v tabulkách níže jsou ta, kter�
 | `long_press_delay_ms` | `250` | 150 – 500 | Prodleva dlouhého stisku (ms). | Psaní a gesta → Klepání |
 | `vibration_ms` | `10` | 0 – 50 | Délka vibrace při stisku (ms), 0 = bez vibrace. | Soukromí a systém → Zvuk |
 | `sound_enabled` | `false` | zap / vyp | Systémový zvuk kláves; v tichém režimu a na vibrace není slyšet. | Soukromí a systém → Zvuk |
-| `sound_style` | `1` | `1` / `2` | Zvuk kláves: 1 = systémový, 2 = vlastní nahrávka kliknutí (16 krátkých vzorků v `res/raw/key2_*.wav`, při stisku se vybere jiný). | Soukromí a systém → Zvuk |
+| `sound_style` | `1` | `1` / `2` / `3` | Zvuk kláves: 1 = systémový, 2 = vlastní nahrávka kliknutí (16 krátkých vzorků v `res/raw/key2_*.wav`), 3 = *Vesmír* (11 syntetických tónů `key3_*.wav`, mezerník, Enter a ⌫ jsou hlubší). U 2 a 3 se při stisku vybere pokaždé jiný vzorek. | Soukromí a systém → Zvuk |
 | `sound_volume` | `100` | 10–100 % | Hlasitost zvuku kláves a chybového tónu, když tah přes číslicovou řadu nedá žádné slovo. | Soukromí a systém → Zvuk |
 | `erase_full_at` | `4.5` | 1–8 | Natahovací mazání: kde je plná rychlost a kde se klávesa přestane natahovat (v šířkách klávesy od ⌫; 4,5 = písmeno C). | Psaní a gesta → Gesta |
 | `voice_engine` | `off` | `off`, `offline`, `system` | Čím se diktuje: vypnuto (podržení Enteru nebo mikrofon otevře nastavení Hlas), model Whisper v telefonu, nebo služba rozpoznávání v telefonu (ta může použít internet). | Nástroje → Hlas |

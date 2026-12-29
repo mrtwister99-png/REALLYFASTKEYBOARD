@@ -368,7 +368,7 @@ internal fun KeyboardView.drawHalos(canvas: Canvas, now: Long, radius: Float) {
                 val ga = glowAmount(ki, now)
                 if (ga <= 0f) continue
                 val gcx = gk.vx + gk.vw / 2f
-            applyRainbow(gcx)
+                applyRainbow(gcx)
                 val gcy = gk.y + gk.h / 2f
                 val ghw = gk.vw / 2f - padX
                 val ghh = gk.h / 2f - padY

@@ -3,6 +3,7 @@ package cz.reallyfast
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Shader
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.max
@@ -10,6 +11,54 @@ import kotlin.math.min
 
 // Pruhy a upozorneni: Enter, ulozene slovo, citliva data, obecne informace.
 // Presunuto z KeyboardView.kt (rozsireni tridy), kresleni nealokuje.
+
+/** Mezernik na prave zobrazene klavesnici, nebo null. */
+internal fun KeyboardView.spaceKey(): Key? {
+    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) return keys[i]
+    return null
+}
+
+/** Zare po stranach pod klavesami: od spodu po horni radu, 15 % sirky z kazde strany. Bez alokace. */
+private fun KeyboardView.drawSideGlow(canvas: Canvas, a: Float, left: Shader?, right: Shader?) {
+    var top = height.toFloat()
+    for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
+    glowPaint.alpha = (255f * a).toInt().coerceIn(0, 255)
+    glowPaint.shader = left
+    canvas.drawRect(0f, top, width * 0.15f, height.toFloat(), glowPaint)
+    glowPaint.shader = right
+    canvas.drawRect(width * 0.85f, top, width.toFloat(), height.toFloat(), glowPaint)
+    glowPaint.shader = null
+}
+
+/** Draha textu beziciho mezernikem: sirka klavesy, sirka textu a 40 dp navic. Pripravi i velikost a pismo. */
+private fun KeyboardView.runningWidth(space: Key, text: String): Float {
+    textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale)
+    textPaint.typeface = labelFace
+    val w = space.vw - 2f * padX + textPaint.measureText(text) + 40f * density
+    textPaint.typeface = baseFace
+    return w
+}
+
+/** Text bezici uvnitr mezerniku zprava doleva; `q` 0..1 = kolik drahy uz ujel. Bez alokace. */
+internal fun KeyboardView.drawRunningText(canvas: Canvas, space: Key, text: String, color: Int, q: Float) {
+    val total = runningWidth(space, text)
+    val left = space.vx + padX
+    val right = space.vx + space.vw - padX
+    val cy = space.y + space.h / 2f
+    textPaint.color = color
+    textPaint.typeface = labelFace
+    canvas.save()
+    rect.set(left, space.y + padY, right, space.y + space.h - padY)
+    path.reset()
+    path.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
+    canvas.clipPath(path)
+    val keepAlign = textPaint.textAlign
+    textPaint.textAlign = Paint.Align.LEFT
+    canvas.drawText(text, right + 20f * density - total * q, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
+    textPaint.textAlign = keepAlign
+    canvas.restore()
+    textPaint.typeface = baseFace
+}
 
 /** Banner "slovo X je ulozeno!" - probehne 1x zprava doleva uvnitr mezerniku. */
 fun KeyboardView.showSavedWord(word: String) {
@@ -39,14 +88,7 @@ internal fun KeyboardView.drawSavedGlow(canvas: Canvas, now: Long) {
     val q = (dt % SAVED_BLINK_MS) / SAVED_BLINK_MS.toFloat()
     // Rychle rozsviceni, potom pozvolne zhasnuti.
     val a = if (q < 0.25f) q / 0.25f else 1f - (q - 0.25f) / 0.75f
-    var top = height.toFloat()
-    for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
-    glowPaint.alpha = (255f * a).toInt().coerceIn(0, 255)
-    glowPaint.shader = if (second) savedBlueLeft else savedGreenLeft
-    canvas.drawRect(0f, top, width * 0.15f, height.toFloat(), glowPaint)
-    glowPaint.shader = if (second) savedBlueRight else savedGreenRight
-    canvas.drawRect(width * 0.85f, top, width.toFloat(), height.toFloat(), glowPaint)
-    glowPaint.shader = null
+    if (second) drawSideGlow(canvas, a, savedBlueLeft, savedBlueRight) else drawSideGlow(canvas, a, savedGreenLeft, savedGreenRight)
 }
 
 /** Enter / Mazat navzdy: znak jede za klavesu do strany, pak 2 mini pulzy nahoru + 2 dolu. */
@@ -100,14 +142,7 @@ internal fun KeyboardView.drawCopiedGlow(canvas: Canvas, now: Long) {
     if (dt >= COPIED_MS) return
     val rise = min(1f, dt / 350f)
     val a = rise * rise * (3f - 2f * rise) * min(1f, (COPIED_MS - dt) / 600f)
-    var top = height.toFloat()
-    for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
-    glowPaint.alpha = (255f * a).toInt().coerceIn(0, 255)
-    glowPaint.shader = copiedLeft
-    canvas.drawRect(0f, top, width * 0.15f, height.toFloat(), glowPaint)
-    glowPaint.shader = copiedRight
-    canvas.drawRect(width * 0.85f, top, width.toFloat(), height.toFloat(), glowPaint)
-    glowPaint.shader = null
+    drawSideGlow(canvas, a, copiedLeft, copiedRight)
     frameAnimating = true
 }
 
@@ -119,29 +154,8 @@ internal fun KeyboardView.drawCopiedNotice(canvas: Canvas, now: Long): Boolean {
         copiedStart = 0L
         return true
     }
-    var space: Key? = null
-    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
-    if (space == null) return true
-    val left = space.vx + padX
-    val right = space.vx + space.vw - padX
-    val cy = space.y + space.h / 2f
-    textPaint.color = COPIED_GREEN
-    textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale)
-    textPaint.typeface = labelFace
-    val tw = textPaint.measureText(copiedText)
-    val total = (right - left) + tw + 40f * density
-    val x = right + 20f * density - total * (dt / COPIED_MS.toFloat())
-    canvas.save()
-    rect.set(left, space.y + padY, right, space.y + space.h - padY)
-    path.reset()
-    path.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
-    canvas.clipPath(path)
-    val keepAlign = textPaint.textAlign
-    textPaint.textAlign = Paint.Align.LEFT
-    canvas.drawText(copiedText, x, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
-    textPaint.textAlign = keepAlign
-    canvas.restore()
-    textPaint.typeface = baseFace
+    val space = spaceKey() ?: return true
+    drawRunningText(canvas, space, copiedText, COPIED_GREEN, dt / COPIED_MS.toFloat())
     return true
 }
 
@@ -163,14 +177,7 @@ internal fun KeyboardView.drawSensitiveGlow(canvas: Canvas, now: Long) {
     if (dt >= SENSITIVE_MS) return
     val rise = min(1f, dt / 700f)
     val a = rise * rise * (3f - 2f * rise) * min(1f, (SENSITIVE_MS - dt) / 900f)
-    var top = height.toFloat()
-    for (i in keys.indices) if (keys[i].y < top) top = keys[i].y
-    glowPaint.alpha = (255f * a).toInt().coerceIn(0, 255)
-    glowPaint.shader = glowLeft
-    canvas.drawRect(0f, top, width * 0.15f, height.toFloat(), glowPaint)
-    glowPaint.shader = glowRight
-    canvas.drawRect(width * 0.85f, top, width.toFloat(), height.toFloat(), glowPaint)
-    glowPaint.shader = null
+    drawSideGlow(canvas, a, glowLeft, glowRight)
     frameAnimating = true
 }
 
@@ -183,9 +190,7 @@ internal fun KeyboardView.drawSensitiveNotice(canvas: Canvas, now: Long): Boolea
         sensitiveText = ""
         return true
     }
-    var space: Key? = null
-    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
-    if (space == null) return true
+    val space = spaceKey() ?: return true
     val left = space.vx + padX
     val right = space.vx + space.vw - padX
     val cy = space.y + space.h / 2f
@@ -217,9 +222,7 @@ internal fun KeyboardView.drawSavedBanner(canvas: Canvas, now: Long): Boolean {
     if (savedBannerStart == 0L || savedBannerText.isEmpty()) return false
     val dur = SAVED_BANNER_MS; val dt = now - savedBannerStart
     if (dt >= dur) { savedBannerStart = 0L; savedBannerText = ""; savedBannerEndedAt = now; return true }
-    var space: Key? = null
-    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
-    if (space == null) return false
+    val space = spaceKey() ?: return false
     // Jen uvnitr vykreslene klavesy (bez mezer mezi klavesami), s jejimi zaoblenymi rohy.
     val left = space.vx + padX; val right = space.vx + space.vw - padX; val cy = space.y + space.h / 2f
     textPaint.color = (0xFFFFFF - (theme.key and 0xFFFFFF)) or 0xFF000000.toInt(); textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale); textPaint.typeface = labelFace
@@ -255,9 +258,7 @@ internal fun KeyboardView.drawSavedBanner(canvas: Canvas, now: Long): Boolean {
  */
 fun KeyboardView.showInfoNotice(text: String): Boolean {
     if (dictating || rowEditMode || sensitiveStart != 0L || ghostBannerStart != 0L) return false
-    var hasSpace = false
-    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { hasSpace = true; break }
-    if (!hasSpace) return false
+    if (spaceKey() == null) return false
     infoText = text.replace('\n', ' ')
     infoStart = SystemClock.uptimeMillis()
     infoDur = 0L
@@ -270,40 +271,19 @@ fun KeyboardView.showInfoNotice(text: String): Boolean {
 /** Informacni text bezi mezernikem zprava doleva; delsi text bezi dele, stejnou rychlosti. Bez alokace. */
 internal fun KeyboardView.drawInfoNotice(canvas: Canvas, now: Long): Boolean {
     if (infoStart == 0L) return false
-    var space: Key? = null
-    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
+    val space = spaceKey()
     if (space == null) {
         infoStart = 0L
         return true
     }
-    val left = space.vx + padX
-    val right = space.vx + space.vw - padX
-    val cy = space.y + space.h / 2f
-    textPaint.color = theme.text
-    textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale)
-    textPaint.typeface = labelFace
-    val tw = textPaint.measureText(infoText)
-    val total = (right - left) + tw + 40f * density
-    if (infoDur == 0L) infoDur = max(INFO_MIN_MS, (total / (INFO_DP_PER_MS * density)).toLong())
+    if (infoDur == 0L) infoDur = max(INFO_MIN_MS, (runningWidth(space, infoText) / (INFO_DP_PER_MS * density)).toLong())
     val dt = now - infoStart
     if (dt >= infoDur) {
         infoStart = 0L
         infoText = ""
-        textPaint.typeface = baseFace
         return true
     }
-    val x = right + 20f * density - total * (dt / infoDur.toFloat())
-    canvas.save()
-    rect.set(left, space.y + padY, right, space.y + space.h - padY)
-    path.reset()
-    path.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
-    canvas.clipPath(path)
-    val keepAlign = textPaint.textAlign
-    textPaint.textAlign = Paint.Align.LEFT
-    canvas.drawText(infoText, x, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
-    textPaint.textAlign = keepAlign
-    canvas.restore()
-    textPaint.typeface = baseFace
+    drawRunningText(canvas, space, infoText, theme.text, dt / infoDur.toFloat())
     return true
 }
 
@@ -333,8 +313,7 @@ internal fun KeyboardView.hideFix() {
 internal fun KeyboardView.drawFix(canvas: Canvas, now: Long): Boolean {
     if (fixStart == 0L) return false
     val dt = now - fixStart
-    var space: Key? = null
-    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
+    val space = spaceKey()
     if (space == null || dt >= FIX_SHOW_MS || sensitiveStart != 0L || ghostBannerStart != 0L || infoStart != 0L ||
         savedBannerStart != 0L || copiedStart != 0L) {
         fixStart = 0L

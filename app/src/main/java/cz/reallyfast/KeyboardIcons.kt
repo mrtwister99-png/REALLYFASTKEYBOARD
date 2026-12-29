@@ -1,6 +1,7 @@
 package cz.reallyfast
 
 import android.graphics.Canvas
+import android.graphics.Path
 import android.graphics.Paint
 import android.os.SystemClock
 import cz.reallyfast.KeyboardView.Key
@@ -70,9 +71,8 @@ internal fun KeyboardView.drawBackspaceBurst(canvas: Canvas, cx: Float, cy: Floa
     }
 }
 
-/** Ikona smazani (sipka s krizkem); pouziva ji klavesa i tlacitko na obrazovce diktovani. */
-internal fun KeyboardView.drawBackspaceIcon(canvas: Canvas, cx: Float, cy: Float, s: Float) {
-    path.reset()
+/** Obrys ikony smazani: sipka s krizkem. Kresli ho klavesa i `IconView`. */
+internal fun backspacePath(path: Path, cx: Float, cy: Float, s: Float) {
     path.moveTo(cx - s * 1.3f, cy)
     path.lineTo(cx - s * 0.5f, cy - s * 0.8f)
     path.lineTo(cx + s * 1.1f, cy - s * 0.8f)
@@ -83,6 +83,12 @@ internal fun KeyboardView.drawBackspaceIcon(canvas: Canvas, cx: Float, cy: Float
     path.lineTo(cx + s * 0.6f, cy + s * 0.35f)
     path.moveTo(cx + s * 0.6f, cy - s * 0.35f)
     path.lineTo(cx - s * 0.1f, cy + s * 0.35f)
+}
+
+/** Ikona smazani (sipka s krizkem); pouziva ji klavesa i tlacitko na obrazovce diktovani. */
+internal fun KeyboardView.drawBackspaceIcon(canvas: Canvas, cx: Float, cy: Float, s: Float) {
+    path.reset()
+    backspacePath(path, cx, cy, s)
     canvas.drawPath(path, stroke)
 }
 

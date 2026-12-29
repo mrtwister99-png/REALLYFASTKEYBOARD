@@ -322,9 +322,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
         updateBarVisibility()
         applyWindowColors()
         updateShift()
-        // Zvuk 2: vzorky nacist predem, aby hral uz prvni stisk.
-        if (settings.soundEnabled && settings.soundStyle == "2" && clicks == null) {
-            clicks = try { KeyClicks(this) } catch (_: Throwable) { null }
+        // Zvuky 2 a 3: vzorky nacist predem, aby hral uz prvni stisk.
+        if (settings.soundEnabled && KeyClicks.has(settings.soundStyle)) {
+            clicks = try { KeyClicks.of(this, settings.soundStyle, clicks) } catch (_: Throwable) { null }
         }
         // Kopie z doby, kdy klavesnice nebezela nebo ji system neohlasil.
         captureClipboard(changed = false)
@@ -413,9 +413,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onPressFeedback(key: KeyboardView.Key) {
         val s = settings
         if (s.vibrationMs > 0) vibrate(s.vibrationMs.toLong())
-        if (s.soundEnabled && s.soundStyle == "2") {
+        if (s.soundEnabled && KeyClicks.has(s.soundStyle)) {
             try {
-                (clicks ?: KeyClicks(this).also { clicks = it }).play(key.kind, s.soundVolume / 100f)
+                KeyClicks.of(this, s.soundStyle, clicks).also { clicks = it }.play(key.kind, s.soundVolume / 100f)
             } catch (_: Throwable) {
                 // zvuk neni kriticky
             }

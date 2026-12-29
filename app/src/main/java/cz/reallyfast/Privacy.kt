@@ -2,7 +2,6 @@ package cz.reallyfast
 
 import android.content.Intent
 import android.media.AudioManager
-import android.os.Bundle
 import android.provider.Settings as SystemSettings
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
@@ -34,7 +33,7 @@ class PrivacyActivity : HubScreen() {
         val s = RustBridge.settings
         val volume = s.soundVolume / 100f
         try {
-            if (s.soundStyle == "2") (clickPreview ?: KeyClicks(this).also { clickPreview = it }).play(KIND_CHAR, volume)
+            if (KeyClicks.has(s.soundStyle)) KeyClicks.of(this, s.soundStyle, clickPreview).also { clickPreview = it }.play(KIND_CHAR, volume)
             else (getSystemService(AUDIO_SERVICE) as? AudioManager)?.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, 0.6f * volume)
         } catch (_: Throwable) {
             // zvuk neni dulezity
@@ -123,7 +122,8 @@ class PrivacyActivity : HubScreen() {
                 switchRow(s, R.string.sound_enabled, "sound_enabled", hintRes = R.string.sound_enabled_hint)
                 sliderRow(s, R.string.sound_volume, "sound_volume", 10, 100, 1, 10) { getString(R.string.unit_percent, it) }
                 // Vyber druhu zvuku rovnou zvuk zapne: jinak by ukazka hrala, ale klavesnice mlcela.
-                choiceRow(s, R.string.sound_style, listOf("1", "2"), listOf(getString(R.string.sound_style_1), getString(R.string.sound_style_2)),
+                choiceRow(s, R.string.sound_style, listOf("1", KeyClicks.CLICKS, KeyClicks.SPACE),
+                    listOf(getString(R.string.sound_style_1), getString(R.string.sound_style_2), getString(R.string.sound_style_3)),
                     { RustBridge.settings.json.optString("sound_style", "1") }, { updateAll("sound_enabled" to true, "sound_style" to it) }, "sound_style")
             }
             else -> {

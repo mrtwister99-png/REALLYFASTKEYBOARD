@@ -1,10 +1,10 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **25. 12. 2026**, verze **1.249**. Řádky s „ověřeno 16. 12.“ se od té doby znovu neověřovaly. Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **29. 12. 2026**, verze **1.275**. Řádky s „ověřeno 16. 12.“ se od té doby znovu neověřovaly. Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 
-Technická příprava, texty a grafika jsou hotové. Zbývá to, co musíš udělat ty: **účet v Play Console, snímky obrazovky, zkouška na telefonech a vyplnění prohlášení**. Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
+Technická příprava, texty a grafika jsou hotové. Účet je založený. Zbývá: **písma od Khurasana, snímky obrazovky, zkouška na telefonech a vyplnění prohlášení**. Pokud máš nový osobní účet, počítej navíc s **nejméně 14 dny uzavřeného testu s 12 lidmi**.
 
 ## 1. Co už je hotové (ověřeno)
 
@@ -17,7 +17,7 @@ Technická příprava, texty a grafika jsou hotové. Zbývá to, co musíš udě
 | Bez oprávnění `INTERNET`, bez reklamních a analytických knihoven | ✅ |
 | Systémová záloha a přenos dat vypnuté | ✅ |
 | Veřejná adresa zásad ochrany soukromí | ✅ <https://mrtwister99-png.github.io/tomovnice-privacy/> odpovídá a aplikace na ni odkazuje v *O aplikaci*; **web je potřeba doplnit o část Webová galerie z [privacy.md](privacy.md)** |
-| Testy | ✅ 289 testů Rustu, 83 JVM testů |
+| Testy | ✅ 294 testů Rustu, 104 JVM testů, lint bez chyb |
 | Texty česky a anglicky | ✅ |
 | Ikona 512 × 512 | ✅ `branding/play-store-512.png`, 32bit PNG s alfou |
 | Hlavní grafika 1024 × 500 | ✅ `branding/play/feature-graphic-cs.png` a `-en.png`, PNG bez alfy |
@@ -35,7 +35,8 @@ Podrobnosti v [licence.md](licence.md).
 - [x] `raw/save.mp3` – autor ho po úpravách považuje za svou tvorbu.
 - [x] `drawable-nodpi/guest.png` – vyměněný za obrázek dodaný autorem.
 - [x] Ikony `ic_*.png` – vytvořil autor s pomocí AI a upravil je; u použitého AI nástroje ověřit, že výstupy smí být použité komerčně.
-- [x] Písma **Matcha Block**, **Vectroid** a **You're Gone** – licence ověřené na stránkách písem.
+- [x] Písma **Vectroid** a **You're Gone** – licence ověřené na stránkách písem.
+- [ ] Písma od autora **Khurasan** (Abrakadaboom, Eazy Chat, Matcha Block, Showclick, This Cafe) – zdarma i komerčně, ale o přibalení do aplikace se prohlášení nezmiňuje. Čeká se na odpověď autora; bez ní písma do vydání odstranit.
 - [x] Obličeje u maker – vytvořené s pomocí AI.
 - [x] Všechny obličeje u maker vytvořil autor s pomocí AI, aby nepřebíral cizí kresby.
 - [x] `face_youdontsay` – autor potvrdil, že obrázek vytvořila AI.
@@ -45,7 +46,7 @@ Podrobnosti v [licence.md](licence.md).
 
 Jádro je `GPL-2.0-or-later` (kvůli slovníku z Hunspell), takže s každou vydanou verzí musí být dostupný zdrojový kód a licence.
 
-- [x] Repozitář je veřejný a vydané verze se **označují tagem** (od `v1.191`). Před každým vydáním tag přidej, vede na něj tlačítko *Zdrojový kód*.
+- [x] Repozitář je veřejný a vydané verze se **označují tagem** (od `v1.191`; verze 1.253 až 1.274 tag nemají, nešly do obchodu). Před každým vydáním tag přidej, vede na něj tlačítko *Zdrojový kód*.
 - [x] *O aplikaci* má odkaz na zdrojový kód, plné znění licencí (i GPL) a zdroje dat (ČNK, Leipzig Corpora, Hunspell, whisper.cpp).
 
 ### 2.3 Sekce Podpořit
@@ -63,8 +64,8 @@ Tlačítko **?** v *O aplikaci* s příspěvkem (**DONATE**) je od verze 1.214 *
 
 ## 3. Účet v Play Console
 
-- [ ] Založit účet vývojáře (jednorázový poplatek 25 USD, platební kartou) a projít ověřením totožnosti.
-- [ ] Osobní účet: ověřit i **zařízení** – aplikace Play Console na telefonu bez rootu s Androidem 10 a novějším.
+- [x] Založit účet vývojáře (jednorázový poplatek 25 USD, platební kartou) a projít ověřením totožnosti.
+- [x] Osobní účet: ověřit i **zařízení** – aplikace Play Console na telefonu bez rootu s Androidem 10 a novějším.
 - [ ] Rozhodnout **osobní × firemní** účet:
   - **Osobní** (založený po 13. 11. 2023): před vydáním do produkce **uzavřený test s nejméně 12 testery, kteří jsou přihlášení 14 dní v kuse** (interní test se nepočítá; kdo se odhlásí a vrátí, začíná znovu). Potom se o produkci žádá formulářem a posouzení trvá zhruba týden. Sežeň radši 15–20 lidí, ať výpadek jednoho nevadí.
   - **Firemní**: test povinný není, ale potřebuje registrovanou firmu a číslo D-U-N-S.
@@ -81,6 +82,7 @@ Play chce **Android App Bundle** (`.aab`), ne APK:
 
 Výsledek: `app/build/outputs/bundle/release/app-release.aab`.
 
+- [x] Balíček nedělí jazyky (`language { enableSplit = false }`): jinak by po přepnutí jazyka v aplikaci chyběly texty.
 - [ ] Zapnout **Play App Signing** (tvůj klíč bude „upload key“).
 - [ ] **Zálohovat keystore a hesla** na dvě místa mimo počítač. Do gitu nepatří.
 - [ ] Každé nahrání musí mít vyšší `versionCode`.

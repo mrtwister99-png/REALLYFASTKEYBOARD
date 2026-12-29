@@ -62,7 +62,7 @@ pub const OP_AUTO_REPLACE: i32 = 60;
 pub const OP_CALC: i32 = 61;
 pub const OP_VARIANTS: i32 = 62;
 pub const OP_SWIPE_CONTEXT: i32 = 63;
-pub const OP_LOCATE_WORD: i32 = 64;
+// 64 je volne (drive hledani opraveneho slova).
 /// Klic z hesla zalohy: a = heslo, b = sul, num = pamet v KiB * 256 + pocet pruchodu; odpoved 32 bajtu (nebo nic).
 pub const OP_BACKUP_KEY: i32 = 65;
 /// Presne obnoveni stavu ze zalohy (vraceni importu): co v ni neni, se smaze.

@@ -126,34 +126,6 @@ pub fn last_word(before: &str) -> &str {
     &t[start..]
 }
 
-/// Najde ve `text` (text pred kurzorem) drive opravene slovo `word`, pred kterym stoji `lead`, a vrati, kolik
-/// UTF-16 jednotek textu je za nim. Slovo musi byt cele (ne cast delsiho). Z vice vyskytu vyhrava ten nejblize
-/// pozici `expected` (v UTF-16 jednotkach od zacatku textu), bez ni posledni.
-pub fn locate_word(text: &str, lead: &str, word: &str, expected: Option<usize>) -> Option<usize> {
-    if word.is_empty() {
-        return None;
-    }
-    let needle = format!("{lead}{word}");
-    let mut best: Option<(usize, usize)> = None; // (vzdalenost, konec slova v bajtech)
-    for (i, _) in text.char_indices() {
-        if !text[i..].starts_with(&needle) {
-            continue;
-        }
-        let start = i + lead.len();
-        let end = i + needle.len();
-        if text[..start].chars().next_back().is_some_and(char::is_alphabetic)
-            || text[end..].chars().next().is_some_and(char::is_alphabetic)
-        {
-            continue;
-        }
-        let distance = expected.map_or(0, |p| text[..start].encode_utf16().count().abs_diff(p));
-        if best.is_none_or(|(d, _)| distance <= d) {
-            best = Some((distance, end));
-        }
-    }
-    best.map(|(_, end)| text[end..].encode_utf16().count())
-}
-
 /// Posledni dve slova pred kurzorem (predposledni, posledni) pro trigramovou predikci.
 /// Konec vety mezi slovy kontext prerusi.
 pub fn last_two_words(before: &str) -> (&str, &str) {
@@ -260,20 +232,6 @@ mod tests {
         assert!(!double_space_period("Ahoj. "));
         assert!(!double_space_period(" "));
         assert!(!double_space_period("Ahoj"));
-    }
-
-    #[test]
-    fn locate_word_finds_the_corrected_word_later() {
-        // Za slovem je dalsi text; vysledek je jeho delka v UTF-16.
-        assert_eq!(locate_word("ahoj zítra přijdu 😀", "ahoj ", "zítra", Some(5)), Some(10));
-        // Stejne slovo napsane znovu: rozhodne puvodni pozice, bez ni posledni vyskyt.
-        assert_eq!(locate_word("zítra a zítra ", "", "zítra", Some(0)), Some(9));
-        assert_eq!(locate_word("zítra a zítra ", "", "zítra", None), Some(1));
-        // Cast delsiho slova se nepocita, zmeneny text pred slovem take ne.
-        assert_eq!(locate_word("pozítra zítrak", "", "zítra", None), None);
-        assert_eq!(locate_word("cau zítra ", "ahoj ", "zítra", None), None);
-        assert_eq!(locate_word("", "", "zítra", None), None);
-        assert_eq!(locate_word("zítra", "", "", None), None);
     }
 
     #[test]

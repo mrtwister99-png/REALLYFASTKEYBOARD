@@ -1,4 +1,4 @@
-fAZT! (cz.reallyfast)
+Tomovnice (cz.reallyfast)
 
 Jadro klavesnice (crates/keyboard-core) je sireno pod GPL-2.0-or-later (viz LICENSE),
 protoze obsahuje slovnik odvozeny z Hunspell cs_CZ.
@@ -27,6 +27,8 @@ Pisma (app/src/main/assets/fonts):
 - Super Bopstar (autor na DaFont: fsuarez913) - podle autora zdarma pro osobni i komercni pouziti
 
 Obrazky: obliceje maker, guest.png a ikony ic_*.png vytvoril autor aplikace s pomoci AI.
+
+Zvuky klaves (key2_*, key3_*) a ovladani (ui_*) jsou vlastni tvorba pro Tomovnici.
 
 Zvuky uvodu:
 - Shotgun Blast, Universfield (pixabay.com) - Pixabay Content License

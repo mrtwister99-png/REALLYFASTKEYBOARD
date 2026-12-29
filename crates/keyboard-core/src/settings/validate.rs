@@ -39,12 +39,12 @@ pub(super) fn fix_optional_color(value: &mut String) {
     }
 }
 
-/// Neznamy smer prechodu = shora.
 /// `color2_<stav>_<cast>`: prechod / stridani jedne casti klavesy (spolecna volba stavu ma jen `color2_<stav>`).
 fn is_part_mode(key: &str) -> bool {
     key.strip_prefix("color2_").is_some_and(|rest| rest.contains('_'))
 }
 
+/// Neznamy smer prechodu = shora.
 pub(super) fn fix_grad_dir(value: &mut String) {
     if !GRAD_DIRS.contains(&value.as_str()) {
         *value = "top".into();
@@ -423,7 +423,7 @@ impl Settings {
         let full = if self.erase_full_at.is_finite() { self.erase_full_at } else { d.erase_full_at };
         self.erase_full_at = (full.clamp(1.0, 8.0) * 100.0).round() / 100.0;
         self.sound_volume = self.sound_volume.clamp(10, 100);
-        if self.sound_style != "1" && self.sound_style != "2" {
+        if !SOUND_STYLES.contains(&self.sound_style.as_str()) {
             self.sound_style = "1".into();
         }
         fix_optional_color_or_rainbow(&mut self.tap_text_color2);

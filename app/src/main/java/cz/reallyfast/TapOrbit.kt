@@ -3,7 +3,6 @@ package cz.reallyfast
 import android.graphics.Canvas
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.max
-import kotlin.math.min
 
 // Efekt po klepnuti "Obvod": zarici cara vyjede ze stredu klavesy na hranu, obehne klavesu, vrati se kolem klavesy a zajede zpet do stredu.
 

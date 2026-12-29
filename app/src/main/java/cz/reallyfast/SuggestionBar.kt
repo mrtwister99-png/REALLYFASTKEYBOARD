@@ -358,14 +358,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         val width = itemW * list.size
         // Nad drzenym slovem, ale cely v sirce listy.
         val left = (anchor.left + anchor.width / 2 - width / 2).coerceIn(dp(8f), maxOf(dp(8f), this.width - dp(8f) - width))
-        val pw = android.widget.PopupWindow(row, width, h, false)
-        pw.isOutsideTouchable = true
-        pw.elevation = dp(8f).toFloat()
-        pw.setBackgroundDrawable(GradientDrawable().apply {
-            cornerRadius = dp(12f).toFloat()
-            setColor(theme.barBackground)
-            setStroke(dp(1f), theme.divider)
-        })
+        val pw = barPopup(row, width, h)
         try {
             pw.showAsDropDown(anchor, left - anchor.left, -(anchor.height + h + dp(4f)))
         } catch (_: Throwable) {
@@ -468,14 +461,7 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         val content: View = if (list.size > maxRows) {
             ScrollView(context).also { it.addView(col, ViewGroup.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)) }
         } else col
-        val pw = android.widget.PopupWindow(content, wPx, h, false)
-        pw.isOutsideTouchable = true
-        pw.elevation = dp(8f).toFloat()
-        pw.setBackgroundDrawable(GradientDrawable().apply {
-            cornerRadius = dp(12f).toFloat()
-            setColor(theme.barBackground)
-            setStroke(dp(1f), theme.divider)
-        })
+        val pw = barPopup(content, wPx, h)
         try {
             // Dolni okraj okna lezi 4 dp nad hornim okrajem kotvy, tedy primo nad ni.
             val x = if (wide) {
@@ -491,6 +477,19 @@ class SuggestionBar(context: Context, private var theme: Theme, private val call
         } catch (_: Throwable) {
             // okno nejde zobrazit (napr. klavesnice se zrovna zavira)
         }
+    }
+
+    /** Prazdne okno nad listou ve vzhledu listy; zavre ho klepnuti vedle. */
+    private fun barPopup(content: View, w: Int, h: Int): android.widget.PopupWindow {
+        val pw = android.widget.PopupWindow(content, w, h, false)
+        pw.isOutsideTouchable = true
+        pw.elevation = dp(8f).toFloat()
+        pw.setBackgroundDrawable(GradientDrawable().apply {
+            cornerRadius = dp(12f).toFloat()
+            setColor(theme.barBackground)
+            setStroke(dp(1f), theme.divider)
+        })
+        return pw
     }
 
     override fun onDetachedFromWindow() {

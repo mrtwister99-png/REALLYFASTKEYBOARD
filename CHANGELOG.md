@@ -2,6 +2,15 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.275 – 2026-12-29
+
+- Nový zvuk kláves *Vesmír*: jedenáct krátkých kosmických tónů, mezerník, Enter a ⌫ znějí hlouběji.
+- Oprava pádu z verze 1.274 na Androidu 8 až 14 (náhodné rozdání barev po swipu a při otevření klávesnice).
+- První stisk po zapnutí zvuku už respektuje nastavenou hlasitost.
+- Angličtina: sjednocené názvy (*suggestion bar*, *Backspace*) a opravené kostrbaté věty.
+- Balíček pro Google Play nese vždy oba jazyky, aby přepnutí jazyka v aplikaci fungovalo.
+- Úklid: společné kreslení hlášek v mezerníku a záře po stranách, nepoužité texty, importy a operace jádra pryč; doplněná dokumentace a seznam pro Google Play.
+
 ## 1.274 – 2026-12-29
 
 - *Waiting*: u *Střídání* se vybírá i pořadí barev, *Po sobě* nebo *Náhodně*, pro každý stav a každou část (znak, klávesa, obrys) zvlášť. V klidu se náhodné barvy rozdají znovu při každém otevření klávesnice.

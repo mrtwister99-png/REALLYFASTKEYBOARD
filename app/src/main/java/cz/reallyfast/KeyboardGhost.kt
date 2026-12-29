@@ -97,13 +97,18 @@ internal fun KeyboardView.drawGhostEdges(canvas: Canvas, now: Long) {
     glowPaint.shader = null
 }
 
+/** Barva napisu ghost modu podle jasu klavesy. */
+private fun KeyboardView.ghostTextColor(): Int {
+    val key = theme.key
+    val light = ((key shr 16 and 0xFF) * 299 + (key shr 8 and 0xFF) * 587 + (key and 0xFF) * 114) / 1000 > 140
+    return if (light) GHOST_TEXT_ON_LIGHT else GHOST_TEXT_ON_DARK
+}
+
 /** Mezernik v ghost modu: vlevo "ghost mode", vpravo odpocet. Bez alokace. */
 internal fun KeyboardView.drawGhostSpace(canvas: Canvas, k: KeyboardView.Key, cy: Float) {
     val left = k.vx + padX + 10f * density
     val right = k.vx + k.vw - padX - 10f * density
-    val key = theme.key
-    val light = ((key shr 16 and 0xFF) * 299 + (key shr 8 and 0xFF) * 587 + (key and 0xFF) * 114) / 1000 > 140
-    textPaint.color = if (light) GHOST_TEXT_ON_LIGHT else GHOST_TEXT_ON_DARK
+    textPaint.color = ghostTextColor()
     val need = textPaint.measureText(ghostLabel) + textPaint.measureText(ghostClock) + 8f * density
     val keepSize = textPaint.textSize
     if (need > right - left) textPaint.textSize = keepSize * (right - left) / need
@@ -125,30 +130,7 @@ internal fun KeyboardView.drawGhostNotice(canvas: Canvas, now: Long): Boolean {
         ghostBannerStart = 0L
         return true
     }
-    var space: KeyboardView.Key? = null
-    for (i in keys.indices) if (keys[i].kind == KIND_SPACE) { space = keys[i]; break }
-    if (space == null) return true
-    val left = space.vx + padX
-    val right = space.vx + space.vw - padX
-    val cy = space.y + space.h / 2f
-    val key = theme.key
-    val light = ((key shr 16 and 0xFF) * 299 + (key shr 8 and 0xFF) * 587 + (key and 0xFF) * 114) / 1000 > 140
-    textPaint.color = if (light) GHOST_TEXT_ON_LIGHT else GHOST_TEXT_ON_DARK
-    textPaint.textSize = min(rowH * 0.32f, 15f * density * fontScale)
-    textPaint.typeface = labelFace
-    val tw = textPaint.measureText(ghostBannerText)
-    val total = (right - left) + tw + 40f * density
-    val x = right + 20f * density - total * (dt / GHOST_BANNER_MS.toFloat())
-    canvas.save()
-    rect.set(left, space.y + padY, right, space.y + space.h - padY)
-    path.reset()
-    path.addRoundRect(rect, keyRadius, keyRadius, Path.Direction.CW)
-    canvas.clipPath(path)
-    val keepAlign = textPaint.textAlign
-    textPaint.textAlign = Paint.Align.LEFT
-    canvas.drawText(ghostBannerText, x, cy - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint)
-    textPaint.textAlign = keepAlign
-    canvas.restore()
-    textPaint.typeface = baseFace
+    val space = spaceKey() ?: return true
+    drawRunningText(canvas, space, ghostBannerText, ghostTextColor(), dt / GHOST_BANNER_MS.toFloat())
     return true
 }

@@ -172,6 +172,19 @@ internal fun KeyboardService.buildRecognitionListener(): RecognitionListener = o
         currentInputConnection?.setComposingText(dictated(text), 1)
     }
 
+    /** Vlozi rozpoznanou promluvu; souvisle diktovani se jen pozastavi, jinak skonci. */
+    private fun finishPhrase(ic: android.view.inputmethod.InputConnection, text: String) {
+        if (commitDictation(ic, text)) voiceSession = false
+        if (voiceSession) {
+            pauseSession()
+            return
+        }
+        endDictation()
+        voiceStatus = false
+        updateShift()
+        scheduleSuggestions()
+    }
+
     override fun onResults(results: Bundle?) {
         if (!dictating || voicePaused) return
         val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
@@ -194,15 +207,7 @@ internal fun KeyboardService.buildRecognitionListener(): RecognitionListener = o
             return
         }
         voicePrefs.edit().putInt("backend", backendIndex).apply() // tahle sluzba funguje
-        if (commitDictation(ic, text)) voiceSession = false
-        if (voiceSession) {
-            pauseSession()
-            return
-        }
-        endDictation()
-        voiceStatus = false
-        updateShift()
-        scheduleSuggestions()
+        finishPhrase(ic, text)
     }
 
     override fun onError(error: Int) {
@@ -217,15 +222,7 @@ internal fun KeyboardService.buildRecognitionListener(): RecognitionListener = o
         val ic = currentInputConnection
         if (dictationText.isNotBlank() && ic != null) {
             // Castecny prepis nezahazovat.
-            if (commitDictation(ic, dictationText)) voiceSession = false
-            if (voiceSession) {
-                pauseSession()
-                return
-            }
-            endDictation()
-            voiceStatus = false
-            updateShift()
-            scheduleSuggestions()
+            finishPhrase(ic, dictationText)
             return
         }
         val quiet = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT

@@ -1170,7 +1170,11 @@ fn sound_volume_is_clamped() {
 #[test]
 fn sound_style_is_validated() {
     assert_eq!(Settings::default().sound_style, "1");
-    assert_eq!(Settings::from_json(r#"{"sound_style":"2"}"#).unwrap().sound_style, "2");
+    for style in SOUND_STYLES {
+        let s = Settings::from_json(&format!(r#"{{"sound_style":"{style}"}}"#)).unwrap();
+        assert_eq!(s.sound_style, style);
+        assert_eq!(Settings::from_json(&s.to_json()).unwrap(), s);
+    }
     assert_eq!(Settings::from_json(r#"{"sound_style":"x"}"#).unwrap().sound_style, "1");
 }
 

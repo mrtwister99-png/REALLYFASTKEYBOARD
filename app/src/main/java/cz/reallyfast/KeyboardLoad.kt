@@ -3,7 +3,6 @@ package cz.reallyfast
 import cz.reallyfast.KeyboardView.Key
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
 import org.json.JSONObject
 
 // Nacteni rozlozeni klaves z jadra (i ukazkove rady a jedne klavesy) a maker na klavesach.

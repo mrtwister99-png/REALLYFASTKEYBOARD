@@ -15,8 +15,8 @@ android {
         applicationId = "cz.reallyfast"
         minSdk = 26
         targetSdk = 36
-        versionCode = 305
-        versionName = "1.274"
+        versionCode = 306
+        versionName = "1.275"
         ndk {
             // 64bit (arm64-v8a) i starsi 32bit telefony (armeabi-v7a); emulator x86_64 se nepodporuje.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -48,7 +48,7 @@ android {
     gradle.taskGraph.whenReady {
         val wantsRelease = allTasks.any { (it.name.startsWith("assemble") || it.name.startsWith("bundle")) && it.name.endsWith("Release") }
         if (wantsRelease && !hasReleaseKey) {
-            throw GradleException("reallyFAST!: chybi release.keystore, release.storePassword, release.keyAlias nebo release.keyPassword v local.properties - release se nepodepise debug klicem.")
+            throw GradleException("Tomovnice: chybi release.keystore, release.storePassword, release.keyAlias nebo release.keyPassword v local.properties - release se nepodepise debug klicem.")
         }
     }
     if (hasReleaseKey) {
@@ -74,6 +74,11 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+
+    // Jazyk aplikace se prepina uvnitr: z obchodu musi prijit cesky i anglicky, ne jen jazyk telefonu.
+    bundle {
+        language { enableSplit = false }
     }
 
     compileOptions {

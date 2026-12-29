@@ -1,6 +1,6 @@
 # Cizí obsah v aplikaci a jeho licence
 
-Stav k verzi 1.186.1. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
+Stav k verzi 1.275. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
 
 Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-later (viz [LICENSE](../LICENSE)), protože obsahuje slovník odvozený z Hunspell.
 
@@ -39,6 +39,8 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 | Soubory | Původ |
 |---|---|
 | `raw/key2_*.wav` (zvuky kláves) | nahrál je autor aplikace |
+| `raw/key3_*.wav` (zvuk *Vesmír*) | vytvořené pro tuto aplikaci vlastní syntézou, bez cizích vzorků |
+| `raw/ui_*.wav` (posuvníky, přepínače, výběry) | vytvořené pro tuto aplikaci |
 | `drawable-nodpi/maskot.png` | malá brokovnice z ikony aplikace (logo autora) |
 | ikona aplikace, `branding/` | logo dodané autorem aplikace |
 | `drawable-nodpi/face_*.png` (obrázky maker) | karty a čtyřlístek nakreslené pro tuto aplikaci; **všechny obličeje** (`face_skeptical`, `face_coco`, `face_wink`, `face_smug`, `face_fuu`, `face_facepalm`, `face_youdontsay`) vytvořil autor aplikace s pomocí AI, aby nepřebíral cizí kresby |
@@ -52,6 +54,11 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 
 | Soubory | Co zjistit |
 |---|---|
+| `Abrakadaboom.ttf`, `Eazy Chat.ttf`, `Matcha Block.ttf`, `Showclick.ttf`, `This Cafe.ttf` (Khurasan) | výslovný souhlas s **přibalením do aplikace**. E-mail autorovi je odeslaný, čeká se na odpověď. Bez ní do vydání soubory odstranit |
+| `Super Bopstar.ttf` | prohlášení autora je na DaFont jen jako poznámka: uložit snímek stránky s datem |
+| `vectroid.ttf`, `youregone.ttf`, `Gameplay.ttf` | uložit snímky stránek s licencí a datem; `youregone.ttf` používá profil 4, takže při odstranění je nutné změnit i `looks.rs` |
+
+**Kde všude se písmo odstraňuje:** soubor v `app/src/main/assets/fonts`, řádek `about_fonts` v obou `strings.xml`, `NOTICE`, `assets/licenses.txt`, tabulka výše. Profil s chybějícím písmem se sám vrátí na systémové.
 
 `drawable-nodpi/guest.png` vytvořil autor aplikace s pomocí AI.
 

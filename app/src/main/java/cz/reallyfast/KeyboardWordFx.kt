@@ -158,7 +158,7 @@ private fun KeyboardView.placeFly() {
  */
 fun KeyboardView.glowWord(word: String) {
     if (!glowEnabled || word.isEmpty()) return
-    doneSeed = random.nextInt(1, 1 shl 20)
+    doneSeed = 1 + random.nextInt(1 shl 20)
     if (glowFlipStyle) {
         val now = SystemClock.uptimeMillis()
         var n = 0

@@ -481,7 +481,7 @@ class KeyboardView(context: Context) : View(context) {
     /** Nove nahodne rozdani barev (pri otevreni klavesnice). */
     internal fun mixColors() {
         if (randMask == 0) return
-        mixSeed = random.nextInt(1, 1 shl 20)
+        mixSeed = 1 + random.nextInt(1 shl 20)
         invalidate()
     }
     private var tapCount = 0
@@ -882,7 +882,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /** Rotace pismenka po uspesnem tahu (styl "otoceni"): cil 90-180 stupnu na jednu stranu, krok 10 stupnu, vydrz 0,25 s, zpet. */
-   internal fun flipRotation(k: Key, now: Long): Float {
+    internal fun flipRotation(k: Key, now: Long): Float {
         if (k.flipAt == 0L) return 0f
         val dt = now - k.flipAt
         if (dt < 0L) return 0f
@@ -1258,7 +1258,7 @@ class KeyboardView(context: Context) : View(context) {
         reloadLayout()
     }
 
-    /** Posuny pismen (dx, dy v sirkach / vyskach klavesy) pro a az z; samé nuly = bez prizpusobeni. */
+    /** Posuny pismen (dx, dy v sirkach / vyskach klavesy) pro a az z; same nuly = bez prizpusobeni. */
     internal val tapOffsets = FloatArray(52)
 
     /** Nacte posuny z jadra (viz `RustBridge.tapOffsets`). */
@@ -1424,10 +1424,6 @@ class KeyboardView(context: Context) : View(context) {
     /** Barva klavesy `k` pri tahu: sude klavesy prvni barva, liche druha (kdyz je zadana). */
     internal fun passAlt(k: Key, c1: Int, c2: Int, next: Boolean, bit: Int): Int = if (next && c2 != 0 && isSecond(bit, k.passSeq)) c2 else c1
 
-    /**
-     * Intenzita rozsviceni klavesy 0..1 ve stylu "postupne": rozsviti se na prvni pozici pismene ve slove
-     * (plynule, zpomalene) a zustane svitit; po prodleve zhasnou vsechna pismena spolecne.
-     */
     /** Barva klavesy po tahu: duha, nebo dve barvy (v postupnem stylu podle poradi pismene, ve vybarveni podle sloupce klavesy). */
     internal fun swipeGlowCol(glow: Float, fillSide: Int, cx: Float): Int = when {
         glowRainbow && glow > 0f -> rainbow(if (glowCount > 1) glowHit / (glowCount - 1f) else 0f)
@@ -1437,6 +1433,10 @@ class KeyboardView(context: Context) : View(context) {
         else -> glowColor
     }
 
+    /**
+     * Intenzita rozsviceni klavesy 0..1 ve stylu "postupne": rozsviti se na prvni pozici pismene ve slove
+     * (plynule, zpomalene) a zustane svitit; po prodleve zhasnou vsechna pismena spolecne.
+     */
     internal fun glowAmount(index: Int, now: Long): Float {
         glowHit = -1
         val elapsed = now - glowStart

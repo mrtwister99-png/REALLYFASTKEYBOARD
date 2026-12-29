@@ -1,6 +1,6 @@
 # Texty a grafika pro stránku v Google Play
 
-Připraveno pro verzi **1.226**. Text mezi značkami zkopíruj do Play Console (*Růst → Záznam v obchodě*).
+Připraveno pro verzi **1.275**. Text mezi značkami zkopíruj do Play Console (*Růst → Záznam v obchodě*).
 
 ## Grafika
 
@@ -34,7 +34,9 @@ PSANÍ
 • Diakritika se při psaní tahem doplní sama
 • Návrhy slov, oprava překlepů a predikce dalšího slova
 • Osobní slovník, který se učí z toho, jak píšeš (dá se vypnout, prohlížet i mazat)
+• Samooprava je chvíli vidět v mezerníku a dvojklepem ji vrátíš
 • Gesta: mazání slova tahem, posun kurzoru a označování po mezerníku
+• Jednoruční režim: dvěma prsty přilepíš klávesnici ke straně
 
 SOUKROMÍ
 • Aplikace nemá oprávnění k internetu
@@ -52,7 +54,7 @@ NÁSTROJE
 VZHLED
 • Připravené styly a pět vlastních profilů
 • Barvy, přechody, duha, tvary a velikosti kláves, písma
-• Efekty po klepnutí a při psaní tahem
+• Efekty po klepnutí a při psaní tahem, tři druhy zvuku kláves
 • Vlastní znaky na klávesách a prohození kláves
 • Styl pošleš kamarádovi jako krátký kód
 
@@ -91,7 +93,9 @@ TYPING
 • Czech accents are added automatically when you swipe
 • Word suggestions, typo correction and next-word prediction
 • A personal dictionary that learns how you write (you can turn it off, browse it and delete from it)
-• Gestures: swipe to delete a word, move the cursor and select text from the spacebar
+• Automatic corrections show in the space bar for a moment and a double tap brings your word back
+• Gestures: swipe to delete a word, move the cursor and select text from the space bar
+• One-handed mode: two fingers stick the keyboard to one side
 
 PRIVACY
 • The app has no internet permission
@@ -109,7 +113,7 @@ TOOLS
 LOOKS
 • Ready-made styles and five profiles of your own
 • Colors, gradients, rainbow, key shapes and sizes, fonts
-• Effects for taps and swipes
+• Effects for taps and swipes, three key sounds
 • Your own characters on keys and key swapping
 • Send your style to a friend as a short code
 

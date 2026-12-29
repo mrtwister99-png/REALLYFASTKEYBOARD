@@ -38,9 +38,10 @@ Uživatel píše česky a neformálně; odpovídej **česky**, stručně a věcn
 Z kořene repozitáře (Windows: Git Bash nebo PowerShell):
 
 ```
-cd crates/keyboard-core && cargo test --lib          # rychlé testy jádra (289)
+cd crates/keyboard-core && cargo test --lib          # rychlé testy jádra (294)
 cd crates/keyboard-core && cargo test --all-targets  # vše včetně bin a benchů (pomalejší)
 ./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --console=plain   # JVM testy mostu + APK
+./gradlew.bat :app:lintDebug --console=plain   # pred kazdym vydanim: odhali volani, ktera na starsim Androidu chybi (NewApi)
 ```
 
 APK: `app/build/outputs/apk/debug/app-debug.apk`. Gradle při změně Rustu přeloží `libkeyboard_core.so` (cargo-ndk) a přepíše

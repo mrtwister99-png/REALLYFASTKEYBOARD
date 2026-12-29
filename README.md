@@ -9,8 +9,8 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.274** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 295 testy Rustu
-a 86 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
+**Stav:** verze **1.275** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 294 testy Rustu
+a 104 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
 Co zbývá před vydáním, je v [docs/todo-play.md](docs/todo-play.md).
 
 Běží na **Androidu 8.0 a novějším** (64bit i 32bit procesory ARM). Efekty kláves kreslí od Androidu 13 shadery, na starším je nahrazují jednodušší tvary.
@@ -29,7 +29,7 @@ Pokud máš v telefonu starší build „RustBoard“ (`cz.rustboard`), odinstal
 | [docs/user-guide.md](docs/user-guide.md) | Uživatelský návod: psaní tahem, diktování, makra, schránka, vzhled |
 | [docs/sharing-web.md](docs/sharing-web.md) | Sdílení odkazem: stránka a `assetlinks.json` na webu |
 | [docs/mereni-1.86.md](docs/mereni-1.86.md) | Měření plynulosti na telefonu a závěry z něj |
-| [docs/settings.md](docs/settings.md) | Seznam nastavení (169 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
+| [docs/settings.md](docs/settings.md) | Seznam nastavení (182 klíčů ve struktuře): klíč, výchozí hodnota, rozsah, kde je v aplikaci |
 | [docs/architecture.md](docs/architecture.md) | Architektura: Rust jádro ↔ JNI ↔ Kotlin, kam co patří, jak přidat nové nastavení |
 | [docs/privacy.md](docs/privacy.md) | Zásady ochrany soukromí; veřejně na <https://mrtwister99-png.github.io/tomovnice-privacy/> |
 | [docs/licence.md](docs/licence.md) | Licence cizích písem, dat a knihoven a co ještě ověřit před vydáním |
@@ -96,6 +96,8 @@ takže nic odeslat nemůže.
 | Úprava kláves | v nastavení lze na libovolnou klávesu dát jiný znak, až tři možnosti pro dlouhý stisk (znaky i makra, každá ve svém políčku) a prohodit ?123/Enter a Shift/⌫ (vždy s potvrzením Ano/Ne) |
 | Záloha a obnova | s heslem (citlivé šifrované, heslo nebo 12 slov) nebo bez hesla, vše nebo jednotlivě, volba které profily ponechat, náhled a vrácení, ukázky pod „?“ |
 | Záznam tahů | volitelný, ve výchozím stavu vypnutý; ukládá dráhy tahů s potvrzenými slovy pro ladění vah (nástroj `tune`) |
+| Zvuk kláves | systémový, nahraná kliknutí, nebo vesmírné tóny; hlasitost se nastavuje zvlášť |
+| Jednoruční režim | dva prsty od kraje dovnitř zmenší klávesnici a přilepí ji k jedné straně |
 | Přístupnost | TalkBack (popis každé klávesy), S Pen (hover nic nestiskne), landscape, split screen |
 
 **Ghost mode:** dvojklep na tlačítko maker (dalším se vypne) – 5, 10 nebo 15 minut (volí se v *Soukromí a systém*) se z psaní nic nezaznamenává (učení, slovník, historie schránky, nedávná emoji, záznam tahů). V mezerníku běží odpočet, okraje jsou tmavě fialové, začátek i konec ohlásí tři zabrnění.
@@ -191,9 +193,9 @@ Poznámky k odchylkám od zadání:
 ## 8. Testy a benchmarky
 
 ```
-scripts/ci.sh                      # cargo test (295 testů jádra + testy bin a benchů)
+scripts/ci.sh                      # cargo test (294 testů jádra + testy bin a benchů)
 scripts/ci.sh --bench --jni        # + benchmarky + JVM test JNI mostu
-gradlew.bat :app:testDebugUnitTest # 86 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
+gradlew.bat :app:testDebugUnitTest # 104 testů (JNI most načtený do JVM, shoda OP_* kódů Rust ↔ Kotlin, sdílení stylu, šifrování zálohy)
 ```
 
 Rychlá kontrola před commitem (z kořene repozitáře):
@@ -260,16 +262,15 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 
 ## 10. Známé limitace
 
-- **Na telefonu se zkouší ručně** (jeden typ zařízení, Galaxy S25 Ultra): vzhled, animace, gesta a chování v různých aplikacích;
-  na Androidu 8 až 12 a na 32bit telefonu aplikace zatím vyzkoušená není, ověřuje ji jen překlad a lint
-  automatické testy nepokrývají.
+- **Na telefonu se zkouší ručně** (jeden typ zařízení, Galaxy S25 Ultra): vzhled, animace, gesta a chování v různých aplikacích
+  automatické testy nepokrývají. Na Androidu 8 až 12 a na 32bit telefonu aplikace zatím vyzkoušená není, ověřuje ji jen překlad a lint.
 - Offline diktování píše text až po domluvení, jedna promluva má nejvýše 60 s a rychlost závisí na telefonu. Diktování přes službu telefonu závisí na jejím umu češtiny. V polích pro hesla je vypnuté.
 - Švih nahoru/dolů (Caps / schovat) musí být rychlý, dlouhý a téměř svislý; výjimečně se může splést
   se swipe psaním svislého slova. Lze vypnout.
 - Swipe nezná slova mimo slovník, dokud se je nenaučí tapem; nepíše víceslovné výrazy („na shledanou“).
 - Predikce se dívá nejvýš dvě slova zpět (trigramy); trigramy jsou jen z 300 tisíc vět korpusu, takže řidší spojení nezná.
 - Přizpůsobení swipe neukládá surové tahy – jen průměrný posun pro každé písmeno. Váhy skóre (0,6 / 0,25 / 0,15) se samy nemění.
-- Seznam maker na klávesnici ukazuje nejvýš 6 maker (ostatní jdou vložit zkratkou); na klávesy lze přiřadit nejvýš 16 maker.
+- Seznam maker na klávesnici ukazuje nejvýš 6 maker (ostatní jdou vložit zkratkou); na klávesy se vejde nejvýš 48 maker.
 - Automatická velká písmena se řídí příznaky textového pole; aplikace, které je nenastaví, je nedostanou.
 - Historie schránky se plní, jen když je Tomovnice aktivní klávesnice (omezení Androidu 10+).
 - Emoji: cca 300 kusů, bez variant barvy pleti.
@@ -283,5 +284,5 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Doladit váhy swipe podle reálných tahů.
 - Větší korpus pro trigramy, případně malý neuronový jazykový model.
 - Šifrování osobního slovníku klíčem z Android Keystore.
-- Jednoruční režim, plovoucí klávesnice, více jazyků.
-- Pro Google Play: vytvořit release keystore (mimo repozitář) a zveřejnit [zásady ochrany soukromí](docs/privacy.md).
+- Plovoucí klávesnice, více jazyků.
+- Pro Google Play: [docs/todo-play.md](docs/todo-play.md).

@@ -837,6 +837,9 @@ pub const MAX_KEY_MAP: usize = 64;
 pub const MAX_KEY_ALTS: usize = 64;
 /// Nejvyse tolik znaku ma vejir (z kazde strany).
 pub const MAX_FAN_LEN: usize = 5;
+/// Zvuky klaves: 1 = systemovy, 2 = nahrana kliknuti, 3 = vesmirne tony; musi sedet s `KeyClicks.kt`.
+pub const SOUND_STYLES: [&str; 3] = ["1", "2", "3"];
+
 /// Nejvyse tolik maker na klavesach dohromady; musi sedet s MAX_KEY_MACROS v Kotlinu.
 pub const MAX_KEY_MACROS: usize = 48;
 /// Kolik mist ma nabidka pri podrzeni klavesy (carka a tecka maji pet).

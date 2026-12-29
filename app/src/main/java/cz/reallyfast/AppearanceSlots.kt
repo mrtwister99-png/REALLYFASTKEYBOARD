@@ -14,7 +14,6 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.view.View
-import android.view.ViewGroup
 import cz.reallyfast.AppearanceActivity.Companion.AUTOSAVE_MS
 import cz.reallyfast.AppearanceActivity.Companion.KEY_CHOSEN_SLOT
 import cz.reallyfast.AppearanceActivity.Companion.STYLE_SLOTS

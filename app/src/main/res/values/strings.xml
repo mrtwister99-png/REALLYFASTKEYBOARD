@@ -191,7 +191,7 @@
     <string name="sec_feedback">Odezva</string>
     <string name="vibration">Vibrace při stisku</string>
     <string name="sound_enabled">Zvuk kláves</string>
-    <string name="sound_enabled_hint">Používá systémový zvuk: v tichém režimu a při vibracích není slyšet, hlasitost řídí posuvník Systém.</string>
+    <string name="sound_enabled_hint">Hraje přes systémovou hlasitost: v tichém režimu a při vibracích není slyšet, hlasitost řídí posuvník Systém.</string>
     <string name="sound_muted">Telefon je v tichém režimu nebo na vibrace, zvuk kláves neuslyšíš.</string>
     <string name="long_press_delay">Prodleva dlouhého stisku</string>
 
@@ -486,7 +486,7 @@
     <string name="sound_style">Druh zvuku</string>
     <string name="sound_style_1">Zvuk 1</string>
     <string name="sound_style_2">Zvuk 2</string>
-    <string name="macro_help_cd">Jak vytvořit makro</string>
+    <string name="sound_style_3">Vesmír</string>
     <string name="macro_help_title">Jak na makra</string>
     <string name="macro_help_intro">Makro je kousek textu, který klávesnice vloží za tebe: třeba e-mail, adresu nebo pozdrav. Každé makro má název, text a volitelný příkaz. Nejdřív ti ukážu, jak ho vytvoříš, a pak, jak ho používáš.</string>
     <string name="macro_help_s1">1. Do názvu napiš, o co jde.</string>
@@ -793,7 +793,6 @@
     <string name="profiles_result_theirs">Profil %1$d: ze zálohy č. %2$d</string>
     <string name="profiles_keep_n">Ponechat můj profil %1$d</string>
     <string name="profiles_skip_n">Profil %1$d ze zálohy</string>
-    <string name="backup_help">Ukázky: záloha a obnovení</string>
     <string name="backup_help_name_1">I. Uložení (export)</string>
     <string name="backup_help_name_2">II. Obnovení zálohy (import)</string>
     <string name="backup_help_name_3">Skin od kamaráda</string>
@@ -891,7 +890,7 @@
     <string name="share_font_not_included">Vlastní písmo v kódu není, příjemce uvidí systémové.</string>
     <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Matcha Block – Khurasan\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Eazy Chat – Khurasan\n• Bungee – The Bungee Project Authors (OFL)\n• Showclick, Abrakadaboom, This Cafe – Khurasan\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
     <string name="about_sounds_title">Zvuky</string>
-    <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno\n• Zvuk kláves „Zvuk 2“ – nahrál ho osobně autor aplikace\n• Zvuky posuvníků, přepínačů a výběrů – vlastní, vytvořené pro Tomovnici</string>
+    <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno\n• Zvuk kláves „Zvuk 2“ – nahrál ho osobně autor aplikace\n• Zvuk kláves „Vesmír“ – vlastní, vytvořený pro Tomovnici\n• Zvuky posuvníků, přepínačů a výběrů – vlastní, vytvořené pro Tomovnici</string>
     <string name="about_images_title">Obrázky a ikony</string>
     <string name="about_images">Obličeje u maker, obrázek na této stránce a ikony vznikly s pomocí AI a upravil je autor aplikace.</string>
     <string name="about_data_title">Slovníky a knihovny</string>
