@@ -2,6 +2,14 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.281 – 2026-12-29
+
+- Nový tah naváže na ocas toho předchozího: dokud ještě dojíždí, přeletí k prstu a jede dál s ním. Platí pro všechny ocasy.
+- Stopy a ocasy dobíhají i při psaní v náhledu Vzhledu a když si aplikace klávesnici načte znovu.
+- Nová stopa *Random linka*: projetá písmena spojí krátké čárky, každá začíná i končí na náhodném místě klávesy.
+- Nová animace úspěšného slova *All Stars*: klávesy slova se promění v hvězdičky, povyrostou a kolem proletí jiskry.
+- Oprava: nad číslicemi po klepnutí nezůstává proužek z uříznuté bubliny.
+
 ## 1.280 – 2026-12-29
 
 - Přepnutí profilu (Vzhled i úvod): starý profil zhasne, světlo po sobě problikne přes profily po cestě a rozsvítí se na novém.

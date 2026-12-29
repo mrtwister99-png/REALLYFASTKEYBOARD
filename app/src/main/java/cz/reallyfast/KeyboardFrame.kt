@@ -227,6 +227,7 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     for (run in glowRuns) {
         if (run.count == 0) continue
         val total = if (glowFill) fillInMs() + fillHoldMs() + FILL_OUT_MS
+        else if (glowStarStyle) StarWord.total(run.count)
         else (run.count - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS + BLINK_FADE_MS
         if (now - run.start >= total) run.count = 0 else frameGlowActive = true
     }
@@ -258,8 +259,11 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
     prepareDrawn(now)
     drawHalos(canvas, now, radius)
 
+    // Hvezdy presahuji sve klavesy, proto prijdou na radu az po ostatnich.
+    val stars = frameGlowActive && glowStarStyle
     for (ki in keys.indices) {
         val key = keys[ki]
+        if (stars && glowAmount(ki, now) > 0f) continue
         if (key.kind == KIND_SPACE) {
             fitSpaceShaders(key)
             drawKey(canvas, ki, key, now, radius, upper)
@@ -268,6 +272,8 @@ internal fun KeyboardView.drawKeys(canvas: Canvas) {
             drawKey(canvas, ki, key, now, radius, upper)
         }
     }
+
+    if (stars) for (ki in keys.indices) if (glowAmount(ki, now) > 0f) drawKey(canvas, ki, keys[ki], now, radius, upper)
 
     if (frameDrawnRide) drawDrawnRide(canvas)
     drawGhosts(canvas, now, radius)
@@ -357,7 +363,7 @@ internal fun KeyboardView.drawHalos(canvas: Canvas, now: Long, radius: Float) {
             val ghh = gk.h / 2f - padY
             gfx.draw(canvas, gcx - ghw - gpad, gcy - ghh - gpad, 2f * (ghw + gpad), 2f * (ghh + gpad), radius, gpad, ga, if (gk.neonCol != 0) gk.neonCol else neon)
         }
-        if (frameGlowActive && !glowFill) {
+        if (frameGlowActive && !glowFill && !glowStarStyle) {
             // Neon po tahu: zare kolem klaves slova (stejny shader), barvy jako u rozsviceni klaves.
             for (ki in keys.indices) {
                 val gk = keys[ki]
@@ -383,7 +389,9 @@ internal fun KeyboardView.drawOverlays(canvas: Canvas, now: Long, radius: Float)
     // Stopa a jiskry smi nanejvys do listy navrhu, nad ni uz ne.
     canvas.save()
     canvas.clipRect(0f, -topReach.toFloat(), width.toFloat(), height.toFloat())
+    if (frameGlowActive && glowStarStyle) drawStarSparks(canvas, now)
     if (drawTraceSmoke(canvas, now)) frameAnimating = true
+    if (traceLines && lineFx.draw(this, canvas, now)) frameAnimating = true
     if (drawTrail(canvas, now)) frameAnimating = true
     if (drawBurst(canvas, now)) frameAnimating = true
     canvas.restore()

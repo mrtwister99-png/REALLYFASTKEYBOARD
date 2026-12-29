@@ -526,6 +526,9 @@ class KeyboardView(context: Context) : View(context) {
     /** Stopa "Kour": z projetych klaves stoupa kour (viz TraceSmoke). */
     internal var traceSmoke = false
     internal var smokeFx: TraceSmoke? = null
+    /** Stopa "Random linka": carky mezi projetymi pismeny (viz TraceLines). */
+    internal var traceLines = false
+    internal val lineFx = TraceLines()
     internal var smokeGray = 0
     /** "Kresleni": cary poslednich tahu; `drawnNow` je ta nejnovejsi, ostatni dojizdeji. */
     internal val drawnLines = Array(DRAWN_SLOTS) { DrawnLine() }
@@ -706,6 +709,9 @@ class KeyboardView(context: Context) : View(context) {
     internal var glowFlipStyle = false
     /** 3D obrat: pismena se misto otoceni v rovine otoci kolem svisle osy. */
     internal var glowTurnStyle = false
+    /** All Stars: klavesy slova se zmeni na hvezdicky (viz StarWord). */
+    internal var glowStarStyle = false
+    internal val starPath = makeStarPath()
     internal val turnCamera = android.graphics.Camera()
     internal val turnMatrix = android.graphics.Matrix()
     internal var labelExtra = 0f
@@ -842,6 +848,11 @@ class KeyboardView(context: Context) : View(context) {
     internal var tailDown = 0L
     internal var tailEnded = 0L
     internal var tailLive = false
+    /** Navazani na novy tah (viz TailChase): stara draha s mostem, kolik px hlava ztraci, jak ohen dohorel, bod hlavy. */
+    internal val tailJoin = TailRun()
+    internal var tailLag = 0f
+    internal var tailBurn = 0f
+    internal val tailHead = FloatArray(3)
     internal var trailHeld = false // ukazka stopy v nastaveni: stopa nebledne, dokud se nenakresli cela
     internal var trailCol = theme.accent and 0x00FFFFFF
     internal var textCol2 = 0

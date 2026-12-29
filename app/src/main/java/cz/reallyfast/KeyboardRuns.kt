@@ -12,10 +12,14 @@ import kotlin.math.min
 
 /** Dojizdejici ocas predchoziho tahu (kopie jeho drahy). */
 internal class TailRun {
-    val pts = FloatArray(3 * MAX_SAMPLES)
+    val pts = FloatArray(3 * TAIL_MAX)
     var count = 0
     var downTime = 0L
     var endedAt = 0L
+    /** Hlava dohani prst po navazani na dalsi tah (TailChase): od kdy (0 = ne), o kolik px a jak byl ohen dohorely. */
+    var lagAt = 0L
+    var lag = 0f
+    var burn = 0f
 }
 
 /** Cara "Kresleni": draha, odjezd (trasa pres Smazat za okraj, jeji mereni, delka cary, doba jizdy) a stav v tomto snimku. */
@@ -95,17 +99,28 @@ internal fun KeyboardView.keepTail() {
             if (r.count == 0) { slot = r; break }
             if (r.endedAt < slot.endedAt) slot = r
         }
-        System.arraycopy(samples, 0, slot.pts, 0, trailCount * 3)
-        slot.count = trailCount
+        val join = tailJoin
+        System.arraycopy(join.pts, 0, slot.pts, 0, join.count * 3)
+        System.arraycopy(samples, 0, slot.pts, join.count * 3, trailCount * 3)
+        slot.count = join.count + trailCount
         slot.downTime = downTime
         slot.endedAt = trailEndedAt
+        slot.lagAt = if (join.count > 0) join.lagAt else 0L
+        slot.lag = join.lag
     }
+    dropTrail()
+}
+
+/** Ocas za prstem skoncil, i s casti navazanou z predchoziho tahu. */
+internal fun KeyboardView.dropTrail() {
     trailCount = 0
+    tailJoin.count = 0
 }
 
 /** Zahodi vsechny dobihajici animace (zmena rozlozeni, konec ukazky). */
 internal fun KeyboardView.clearRuns() {
-    trailCount = 0
+    dropTrail()
+    lineFx.clear()
     for (r in tailRuns) r.count = 0
     for (r in glowRuns) r.count = 0
     for (r in flyRuns) r.count = 0

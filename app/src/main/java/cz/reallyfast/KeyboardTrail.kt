@@ -61,32 +61,56 @@ internal fun KeyboardView.drawTrail(canvas: Canvas, now: Long): Boolean {
     var moving = false
     for (run in tailRuns) {
         if (run.count == 0) continue
-        useTail(run.pts, run.count, run.downTime, run.endedAt, false)
+        useTail(run.pts, run.count, run.downTime, run.endedAt, false, run)
         if (tailOver(now)) run.count = 0 else if (drawTail(canvas, now)) moving = true
     }
-    if (trailCount < 2) return moving
-    useTail(samples, trailCount, downTime, trailEndedAt, touchMode == T_SWIPE || trailHeld)
-    if (tailOver(now)) trailCount = 0 else if (drawTail(canvas, now)) moving = true
+    val join = tailJoin
+    val joined = join.count > 0
+    if (trailCount < (if (joined) 1 else 2)) return moving
+    if (joined) System.arraycopy(samples, 0, join.pts, join.count * 3, trailCount * 3)
+    useTail(if (joined) join.pts else samples, join.count + trailCount, downTime, trailEndedAt, touchMode == T_SWIPE || trailHeld, if (joined) join else null)
+    if (tailOver(now)) dropTrail() else if (drawTail(canvas, now)) moving = true
     return moving
 }
 
 /** Ktery ocas se bude kreslit. */
-private fun KeyboardView.useTail(pts: FloatArray, count: Int, down: Long, ended: Long, live: Boolean) {
+private fun KeyboardView.useTail(pts: FloatArray, count: Int, down: Long, ended: Long, live: Boolean, chase: TailRun?) {
     tailPts = pts
     tailCount = count
     tailDown = down
     tailEnded = ended
     tailLive = live
+    val now = SystemClock.uptimeMillis()
+    tailLag = chase?.lagNow(now) ?: 0f
+    tailBurn = if (chase != null && live && chase.lag > 0f) chase.burn * tailLag / chase.lag else 0f
 }
 
 /** Dojel konec ocasu az tam, kde prst skoncil? */
 private fun KeyboardView.tailCaught(): Boolean = tailPts[(tailCount - 1) * 3 + 2] <= tailTime()
 
 private fun KeyboardView.tailOver(now: Long): Boolean =
-    !tailLive && (!animate || tailCaught() || (fireTrail && meshTrail == MESH_OFF && now - tailEnded >= FIRE_OUT_MS))
+    !tailLive && tailLag <= 0f && (!animate || tailCaught() || (fireTrail && meshTrail == MESH_OFF && now - tailEnded >= FIRE_OUT_MS))
 
 /** Ocas se zuzuje a bledne smerem ke konci; po zvednuti prstu dojede za nim. */
 private fun KeyboardView.drawTail(canvas: Canvas, now: Long): Boolean {
+    if (tailLag <= 0f) return drawTailBody(canvas, now)
+    // Hlava teprve dohani prst: draha na chvili konci tam, kde hlava je.
+    val count = tailCount
+    val at = TailChase.head(tailPts, count, tailLag, tailHead)
+    val x = tailPts[at * 3]
+    val y = tailPts[at * 3 + 1]
+    val t = tailPts[at * 3 + 2]
+    System.arraycopy(tailHead, 0, tailPts, at * 3, 3)
+    tailCount = at + 1
+    drawTailBody(canvas, now)
+    tailPts[at * 3] = x
+    tailPts[at * 3 + 1] = y
+    tailPts[at * 3 + 2] = t
+    tailCount = count
+    return true
+}
+
+private fun KeyboardView.drawTailBody(canvas: Canvas, now: Long): Boolean {
     when {
         meshTrail != MESH_OFF -> trailMesh?.draw(this, canvas, now)
         fireTrail -> { drawFire(canvas, now); return true }
@@ -236,7 +260,7 @@ private fun KeyboardView.drawWavyTrail(canvas: Canvas) {
 private fun KeyboardView.drawFire(canvas: Canvas, now: Long) {
     // Sirka stopy (trail_width_dp, vychozi 4) meni velikost cele ohnive stopy: tloustku, plamen i zari hlavy.
     val dn = density * (trailWidthDp / 4f)
-    val burn = if (tailLive) 0f else ((now - tailEnded) / FIRE_OUT_MS).coerceIn(0f, 1f)
+    val burn = if (tailLive) tailBurn else ((now - tailEnded) / FIRE_OUT_MS).coerceIn(0f, 1f)
     val first = trailStart(FIRE_POINTS, TRAIL_LENGTH_DP)
     val span = max(1f, (tailCount - first - 1).toFloat())
     val bucket = (now / FIRE_FLICKER_MS).toInt()

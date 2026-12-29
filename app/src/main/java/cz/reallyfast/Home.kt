@@ -42,8 +42,8 @@ private val INDEX = listOf(
     Found(R.string.key_height, "tvar vyska sirka zaobleni mezery velikost pismo font tloustka stin obrys poloha shape vlastni nahrat vlozit ttf otf custom", LOOK, R.string.hub_look, 1),
     Found(R.string.custom_background, "barva barvy hex duha prechod gradient pozadi color", LOOK, R.string.hub_look, 2),
     Found(R.string.tap_effect_label, "efekt neon glitch plazma vybuch guma tvary trojuhelnik kolecko klepnuti effect", LOOK, R.string.hub_look, 3),
-    Found(R.string.trail_style_label, "ocas stopa kour smoke cara ohen neonovy stuha blesk tah tail trail", LOOK, R.string.hub_look, 4),
-    Found(R.string.glow_style_label, "uspesne slovo animace 3d obrat pixelious word", LOOK, R.string.hub_look, 4, part = 2),
+    Found(R.string.trail_style_label, "ocas stopa kour smoke random linka lines cara ohen neonovy stuha blesk tah tail trail", LOOK, R.string.hub_look, 4),
+    Found(R.string.glow_style_label, "uspesne slovo animace 3d obrat all stars hvezdy hvezdicky pixelious word", LOOK, R.string.hub_look, 4, part = 2),
     Found(R.string.keys_open, "premapovani klaves znaky podrzeni makro prohozeni enter shift", LOOK, R.string.hub_look, LOOK_KEYS),
     Found(R.string.clipboard_enabled, "schranka kopirovani historie clipboard", TOOLS, R.string.hub_tools, 0),
     Found(R.string.dictionary_open, "slovnik slova export import dictionary", TOOLS, R.string.hub_tools, 1),
@@ -143,7 +143,7 @@ private const val IME_TRIES = 12
 private fun SettingsActivity.swapKeyboard(host: LinearLayout, wait: Long, change: () -> Unit): Runnable {
     val field = testField
     val ime = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD) ?: ""
-    val ours = field != null && ime.startsWith("$packageName/")
+    val ours = ime.startsWith("$packageName/")
     val up = ours && field != null && keyboardShown(field)
     if (up) closeIme()
     val run = Runnable {

@@ -365,8 +365,8 @@ internal fun AppearanceActivity.buildTrace(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_trace_1))
     // Zdvih drzi trail_lift, ostatni vcetne vypnuti trail_extra.
     val current = { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" }
-    tileGrid(s, listOf("off", "classic", "lift", "press", "wave", "domino", "draw", "smoke"),
-        listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino), getString(R.string.trail_kind_draw), getString(R.string.trail_kind_smoke)),
+    tileGrid(s, listOf("off", "classic", "lift", "press", "wave", "domino", "draw", "smoke", "lines"),
+        listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino), getString(R.string.trail_kind_draw), getString(R.string.trail_kind_smoke), getString(R.string.trail_kind_lines)),
         2, ONLY_TRACE, SWIPE_SAMPLE,
         { j, v -> val plain = v == "classic" || v == "lift"; j.put("trail_extra", if (plain) "none" else v); j.put("trail_lift", v == "lift") },
         current,
@@ -376,8 +376,8 @@ internal fun AppearanceActivity.buildTrace(box: LinearLayout) {
 
 /** Uspesne slovo: dlazdice nasich animaci s ukazkami a u stylu Text misto, kam slovo doleti. */
 internal fun AppearanceActivity.buildWord(box: LinearLayout) {
-    val values = listOf("none", "neon", "paint", "ghost", "flip", "turn", "pixel")
-    val labels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip), getString(R.string.glow_style_turn), getString(R.string.glow_style_pixel))
+    val values = listOf("none", "neon", "paint", "ghost", "flip", "turn", "stars", "pixel")
+    val labels = listOf(getString(R.string.anim_none), getString(R.string.tap_effect_neon), getString(R.string.glow_style_paint), getString(R.string.glow_style_ghost), getString(R.string.glow_style_flip), getString(R.string.glow_style_turn), getString(R.string.glow_style_stars), getString(R.string.glow_style_pixel))
     val current = { val j = RustBridge.settings.json; if (j.optBoolean("swipe_glow")) j.optString("glow_style") else "none" }
     tileGrid(box, values, labels, 2, ONLY_WORD, SWIPE_SAMPLE, { j, v -> j.put("swipe_glow", v != "none"); if (v != "none") j.put("glow_style", v) }, current) { v ->
         if (v == "none") update("swipe_glow", false) else updateAll("swipe_glow" to true, "glow_style" to v)
@@ -500,8 +500,8 @@ internal fun AppearanceActivity.adjustRow(box: LinearLayout, labelRes: Int, butt
 }
 
 /** Popisy voleb: pod vyberem je vzdy jen popis te, ktera je prave zvolena. */
-private val TRACE_NOTES = mapOf("off" to R.string.fx_trace_off, "classic" to R.string.fx_trace_classic, "lift" to R.string.fx_trace_lift, "press" to R.string.fx_trace_press, "wave" to R.string.fx_trace_wave, "domino" to R.string.fx_trace_domino, "draw" to R.string.fx_trace_draw, "smoke" to R.string.fx_trace_smoke)
-private val WORD_NOTES = mapOf("none" to R.string.fx_word_none, "neon" to R.string.fx_word_neon, "paint" to R.string.fx_word_paint, "ghost" to R.string.fx_word_ghost, "flip" to R.string.fx_word_flip, "turn" to R.string.fx_word_turn, "pixel" to R.string.fx_word_pixel)
+private val TRACE_NOTES = mapOf("off" to R.string.fx_trace_off, "classic" to R.string.fx_trace_classic, "lift" to R.string.fx_trace_lift, "press" to R.string.fx_trace_press, "wave" to R.string.fx_trace_wave, "domino" to R.string.fx_trace_domino, "draw" to R.string.fx_trace_draw, "smoke" to R.string.fx_trace_smoke, "lines" to R.string.fx_trace_lines)
+private val WORD_NOTES = mapOf("none" to R.string.fx_word_none, "neon" to R.string.fx_word_neon, "paint" to R.string.fx_word_paint, "ghost" to R.string.fx_word_ghost, "flip" to R.string.fx_word_flip, "turn" to R.string.fx_word_turn, "stars" to R.string.fx_word_stars, "pixel" to R.string.fx_word_pixel)
 private val TAP_NOTES = mapOf("none" to R.string.fx_tap_none, "neon" to R.string.fx_tap_neon, "glitch" to R.string.fx_tap_glitch, "paint" to R.string.fx_tap_paint, "ghost" to R.string.fx_tap_ghost, "orbit" to R.string.fx_tap_orbit, "pop" to R.string.fx_tap_pop, "cut" to R.string.fx_tap_cut, "plasma" to R.string.fx_tap_plasma, "rubber" to R.string.fx_tap_rubber, "shape" to R.string.fx_tap_shape)
 
 private fun AppearanceActivity.effectNote(box: LinearLayout, notes: Map<String, Int>, current: () -> String) {

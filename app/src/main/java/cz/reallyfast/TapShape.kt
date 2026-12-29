@@ -21,6 +21,8 @@ internal const val SHAPE_DEMO_MS = 260L
 /** Cista logika (test ShapesTest). */
 internal object Shapes {
     const val KINDS = 8
+    /** Hvezda: jen pro uspesne slovo All Stars, Tvary ji nelosuji. */
+    const val STAR = KINDS
     const val POINTS = 72
     const val IN_MS = 190L
     /** Nejkratsi doba, po kterou je tvar videt i pri rychlem klepnuti. */
@@ -28,12 +30,16 @@ internal object Shapes {
     const val OUT_MS = 380L
 
     /** Body tvaru `kind` kolem nuly (x, y za sebou), velikost priblizne 1; bod i lezi (u kapky a srdicka priblizne) ve smeru i * 360 / POINTS stupnu. */
-    val unit: Array<FloatArray> = Array(KINDS) { kind ->
+    val unit: Array<FloatArray> = Array(KINDS + 1) { kind ->
         FloatArray(POINTS * 2).also { out ->
             for (i in 0 until POINTS) {
                 val a = 2f * PI.toFloat() * i / POINTS
                 val c = cos(a)
                 val s = sin(a)
+                if (kind == STAR) {
+                    star(i, out)
+                    continue
+                }
                 if (kind >= 6) {
                     curve(kind, a + PI.toFloat() / 2f, i * 2, out)
                     continue
@@ -52,6 +58,23 @@ internal object Shapes {
             }
         }
     }
+
+    /** Peticipa hvezda: jeji deset vrcholu pripadne na nejblizsi body, mezi nimi jsou rovne hrany. */
+    private fun star(i: Int, out: FloatArray) {
+        val from = i - POINTS * 3 / 4 + POINTS
+        val at = from % POINTS
+        var n = 0
+        while (n < 9 && corner(n + 1) <= at) n++
+        val f = (at - corner(n)) / (corner(n + 1) - corner(n)).toFloat()
+        val a = PI.toFloat() * n / 5f
+        val b = PI.toFloat() * (n + 1) / 5f
+        val ra = if (n % 2 == 0) 1.25f else 0.64f
+        val rb = if (n % 2 == 0) 0.64f else 1.25f
+        out[i * 2] = ra * sin(a) * (1f - f) + rb * sin(b) * f
+        out[i * 2 + 1] = -ra * cos(a) * (1f - f) - rb * cos(b) * f
+    }
+
+    private fun corner(n: Int): Int = (n * POINTS + 5) / 10
 
     /** Kapka (6) a srdicko (7) jako krivka; `t` = 0 je nahore uprostred (spicka, zarez) a roste po smeru hodin. */
     private fun curve(kind: Int, t: Float, at: Int, out: FloatArray) {

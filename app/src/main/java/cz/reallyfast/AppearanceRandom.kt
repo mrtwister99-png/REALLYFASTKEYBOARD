@@ -61,7 +61,7 @@ internal fun SettingsScreen.randomStyle() {
     m["tap_effect"] = pick("neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma", "rubber", "shape")
     m["neon_color"] = rb(hex())
     for (i in 1..6) m["paint_color$i"] = rb(hex())
-    m["glow_style"] = pick("neon", "paint", "ghost", "flip", "pixel", "turn")
+    m["glow_style"] = pick("neon", "paint", "ghost", "flip", "pixel", "turn", "stars")
     m["glow_color"] = rb(hex())
     m["trail_style"] = pick("line", "dashed", "fire", "pixel", "wavy", "neon", "ribbon", "bolt")
     m["trail_color"] = rb(hex())
@@ -73,7 +73,7 @@ internal fun SettingsScreen.randomStyle() {
     m["trail_width_dp"] = int(3, 8)
     m["trail_length_percent"] = int(60, 160)
     // Vzhled stopy: klasicka a zdvih drzi trail_lift, ostatni trail_extra.
-    val trace = pick("classic", "lift", "press", "wave", "domino", "draw", "smoke")
+    val trace = pick("classic", "lift", "press", "wave", "domino", "draw", "smoke", "lines")
     m["trail_extra"] = if (trace == "classic" || trace == "lift") "none" else trace
     m["trail_lift"] = trace == "lift"
     // Kazda uprava zvlast (kazda druha barva i kazdy smer prechodu); sance na zarazeni je nahodna: od jedne po vsechny.

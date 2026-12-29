@@ -165,6 +165,7 @@ internal fun KeyboardView.applyAppearance() {
     if (fillFx == null) fillFx = try { FillFx() } catch (_: Throwable) { null }
     popEffect = s.tapEffect == "pop"
     glowTurnStyle = s.glowStyle == "turn"
+    glowStarStyle = s.glowStyle == "stars"
     glowFlipStyle = s.glowStyle == "flip" || glowTurnStyle
     rubberEffect = s.tapEffect == "rubber"
     shapeEffect = s.tapEffect == "shape"
@@ -225,6 +226,9 @@ internal fun KeyboardView.applyAppearance() {
     traceDraw = s.trailExtra == "draw"
     // Bez animaci se klavesy jen obarvi jako u klasicke stopy.
     traceSmoke = s.trailExtra == "smoke" && s.animations
+    if (!traceSmoke) for (k in keys) k.clearSmoke()
+    traceLines = s.trailExtra == "lines"
+    if (!traceLines) lineFx.clear()
     if (traceSmoke && smokeFx == null) {
         TraceSmoke.warm()
         smokeFx = TraceSmoke()
@@ -390,6 +394,7 @@ internal fun KeyboardView.applySampleOnly() {
     if (sampleOnly != ONLY_TRACE) {
         traceOn = false
         traceSmoke = false
+        traceLines = false
         trailMotion = MOTION_NONE
     }
     if (sampleOnly != ONLY_WORD) glowEnabled = false

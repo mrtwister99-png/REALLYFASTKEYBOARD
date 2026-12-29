@@ -28,6 +28,7 @@ internal fun KeyboardView.applyTrailMotion(extra: String, lift: Boolean) {
 /** Zacatek tahu. */
 internal fun KeyboardView.motionStart() {
     dominoCount = 0
+    endLines()
 }
 
 /** Prst (nebo hlava ukazkove cary) je v bode x, y. */

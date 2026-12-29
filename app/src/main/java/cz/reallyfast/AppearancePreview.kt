@@ -24,6 +24,8 @@ internal fun AppearanceActivity.buildPreview(): LinearLayout {
     // Zivy nahled: dole, ve skutecne velikosti klavesnice; vyjizdi plynule po rozbaleni kategorie.
     val box = LinearLayout(this)
     box.orientation = LinearLayout.VERTICAL
+    // Bublina, ocas a jiskry z horni rady presahuji do radku Nahled; oriznute by z bubliny zbyl jen prouzek.
+    box.clipChildren = false
     val captionRow = LinearLayout(this)
     captionRow.gravity = Gravity.CENTER_VERTICAL
     captionRow.minimumHeight = dp(46f)

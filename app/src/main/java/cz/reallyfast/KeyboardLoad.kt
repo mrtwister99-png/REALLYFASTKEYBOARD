@@ -37,6 +37,27 @@ internal fun KeyboardView.reloadLayoutInner() {
             return
         }
         layoutShape = shape
+    } else if (!rowEditMode) {
+        // Klavesnice se casto nacita znovu jen kvuli textovemu poli: stejne klavesy zustanou a animace na nich dobehnou.
+        layoutJson = try {
+            RustBridge.layout(width, height, mode, preview && !previewTouch, null)
+        } catch (_: Throwable) {
+            null
+        }
+        val narrow = if (keyWidthDp > 0) minKeyUnit().toInt() else 0
+        val shape = "real,$width,$height,$mode,$previewTouch,$keyWidthDp,$narrow,$fit,$layoutJson"
+        if (layoutJson != null && shape == layoutShape && keys.isNotEmpty()) {
+            if (!pinching) cancelTouch()
+            popupKey = null
+            if (menuKind != MENU_KIND_QUICK) closeMenu()
+            resolveMacros()
+            applyLocks()
+            updateMetrics()
+            updateHintInfo()
+            invalidate()
+            return
+        }
+        layoutShape = shape
     } else {
         layoutShape = null
     }

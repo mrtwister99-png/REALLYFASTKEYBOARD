@@ -262,7 +262,8 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
     if (pts.size < 2) return
     stopFinger()
     handler.removeCallbacksAndMessages(demoToken)
-    for (k in keys) { k.passed = false; k.stopMotion() }
+    // Kour a pohyb z minuleho tahu dobehnou vedle noveho.
+    for (k in keys) k.passed = false
     dropLiveDrawn()
     keepTail()
     motionStart()
@@ -286,6 +287,7 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
     trailCount = 2
     val start = SystemClock.uptimeMillis()
     downTime = start
+    joinTail()
     for (step in 1..DEMO_SWIPE_STEPS) {
         val n = max(2, DEMO_TRAIL_POINTS * step / DEMO_SWIPE_STEPS)
         handler.postAtTime({
@@ -306,6 +308,7 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
         trailHeld = false
         val endAt = SystemClock.uptimeMillis()
         trailEndedAt = endAt
+        endLines(endAt)
         startBurst(endAt)
         motionEnd()
         // Po konci tahu prejete klavesy doznivaji, stejne jako po skutecnem tahu.
@@ -324,7 +327,8 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
  */
 internal fun KeyboardView.demoStrokeStart(x: Float, y: Float) {
     handler.removeCallbacksAndMessages(demoToken)
-    for (k in keys) { k.passed = false; k.stopMotion() }
+    // Kour a pohyb z minuleho tahu dobehnou vedle noveho.
+    for (k in keys) k.passed = false
     dropLiveDrawn()
     keepTail()
     motionStart()
@@ -333,6 +337,7 @@ internal fun KeyboardView.demoStrokeStart(x: Float, y: Float) {
     downTime = SystemClock.uptimeMillis()
     sampleCount = 0
     demoStrokeTo(x, y)
+    joinTail()
 }
 
 internal fun KeyboardView.demoStrokeTo(x: Float, y: Float) {
@@ -349,6 +354,7 @@ internal fun KeyboardView.demoStrokeEnd() {
     trailHeld = false
     val endAt = SystemClock.uptimeMillis()
     trailEndedAt = endAt
+    endLines(endAt)
     startBurst(endAt)
     motionEnd()
     for (k in keys) {
@@ -377,7 +383,7 @@ private const val AFTER_PAUSE_MS = 500L
 
 /** Bezi jeste nejaka animace po klepnuti nebo po tahu? Obarveni klepnutim na klavese zustava, na to se neceka. */
 private fun KeyboardView.demoBusy(): Boolean =
-    glowRunning() || flying() || bursting() || (drawTrailEnabled && trailCount > 0) ||
+    glowRunning() || flying() || bursting() || lineFx.busy() || (drawTrailEnabled && trailCount > 0) ||
         keys.any {
             it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.rubberAt != 0L || it.shapeAt != 0L || it.smoking() || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
                 it.orbitAt != 0L || it.plasmaAt != 0L || it.ringAt != 0L || it.passedFadeAt != 0L
@@ -567,8 +573,11 @@ internal fun KeyboardView.stopFinger() {
     if (fingerRunning) stopDemos()
 }
 
-/** Uzivatel se dotkl nahledu: zastavit rozehranou ukazku. */
-fun KeyboardView.stopDemos() {
+/**
+ * Zastavi rozehranou ukazku. S `finish` (uzivatel se dotkl nahledu) jen skonci jeji tah: co uz na klavesach bezi
+ * z ukazky nebo z predchoziho tahu uzivatele, v klidu dobehne.
+ */
+fun KeyboardView.stopDemos(finish: Boolean = false) {
     demoStretchEnd()
     handler.removeCallbacksAndMessages(demoToken)
     fingerRunning = false
@@ -577,15 +586,26 @@ fun KeyboardView.stopDemos() {
     if (touchMode == T_NONE) {
         for (k in keys) {
             if (k.pressed) press(k, false)
+            if (finish) {
+                if (k.passed) k.passedFadeAt = SystemClock.uptimeMillis()
+                k.passed = false
+                continue
+            }
             k.passed = false
             k.flipAt = 0L
             k.flipNextAt = 0L
             k.stopMotion()
         }
     }
+    if (trailHeld) {
+        trailEndedAt = SystemClock.uptimeMillis()
+        endLines(trailEndedAt)
+    }
     trailHeld = false
-    clearRuns()
-    hideWordOverlay()
+    if (!finish) {
+        clearRuns()
+        hideWordOverlay()
+    }
     spotUntil = 0L
     savedBannerStart = 0L
     savedGlowStart = 0L

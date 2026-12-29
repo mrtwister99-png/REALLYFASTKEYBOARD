@@ -63,6 +63,7 @@ internal fun KeyboardView.endPreview() {
 }
 
 internal fun KeyboardView.markPassed(k: KeyboardView.Key) {
+    if (traceLines) lineFx.reach(this, k, SystemClock.uptimeMillis())
     if (!k.passed) {
         k.passSeq = passCounter++
         startSmoke(k)

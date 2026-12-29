@@ -87,7 +87,7 @@ fn second_color_modes_default_to_gradient_and_reject_other_values() {
 #[test]
 fn trail_extra_is_validated_and_replaces_lift() {
     assert_eq!(Settings::default().trail_extra, "none");
-    for v in ["off", "press", "wave", "domino", "draw", "smoke"] {
+    for v in ["off", "press", "wave", "domino", "draw", "smoke", "lines"] {
         let s = Settings::from_json(&format!(r#"{{"trail_extra":"{v}","trail_lift":true}}"#)).unwrap();
         let back = Settings::from_json(&s.to_json()).unwrap();
         assert_eq!((back.trail_extra.as_str(), back.trail_lift), (v, false));
@@ -198,7 +198,7 @@ fn random_style_offers_everything() {
     let kotlin = include_str!("../../../../app/src/main/java/cz/reallyfast/AppearanceRandom.kt");
     let line = |start: &str| kotlin.lines().find(|l| l.contains(start)).unwrap_or_else(|| panic!("chybi radek {start}"));
     let mut wrong = Vec::new();
-    let traces = ["press", "wave", "domino", "draw", "smoke"];
+    let traces = ["press", "wave", "domino", "draw", "smoke", "lines"];
     for (start, values) in [
         ("m[\"tap_effect\"] = pick(", &TAP_EFFECTS[..]),
         ("m[\"glow_style\"] = pick(", &GLOW_STYLES[..]),
@@ -1012,7 +1012,7 @@ fn removed_glow_styles_and_face_effect() {
         let s = Settings::from_json(&format!(r#"{{"glow_style":"{old}"}}"#)).unwrap();
         assert_eq!(s.glow_style, "neon");
     }
-    for ok in ["neon", "paint", "ghost", "flip", "turn"] {
+    for ok in ["neon", "paint", "ghost", "flip", "turn", "stars"] {
         let s = Settings::from_json(&format!(r#"{{"glow_style":"{ok}"}}"#)).unwrap();
         assert_eq!(s.glow_style, ok);
     }

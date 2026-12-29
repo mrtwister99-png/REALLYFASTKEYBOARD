@@ -9,6 +9,9 @@ import kotlin.math.min
 // Presunuto z KeyboardView.kt (rozsireni tridy), kresleni nealokuje.
 
 /** Bublina s pismenem nad stisknutou klavesou. Vraci true, dokud bezi animace. */
+/** Jak velka cast bubliny se musi vejit nad klavesu, aby se ukazala. */
+private const val PREVIEW_LEAST = 0.7f
+
 internal fun KeyboardView.drawPreview(canvas: Canvas, now: Long): Boolean {
     val k = previewKey ?: return false
     var a = 1f
@@ -24,16 +27,17 @@ internal fun KeyboardView.drawPreview(canvas: Canvas, now: Long): Boolean {
     } else if (previewEndedAt != 0L) {
         a = 0f
     }
-    if (a <= 0f) {
+    val h = rowH * 1.02f
+    val bottom = k.y + 2f * density
+    val top = max(-overflowTop.toFloat() + 2f * density, bottom - h)
+    // Nad horni radou bez listy navrhu neni pro bublinu misto: zbyl by z ni jen prouzek nad klavesou.
+    if (a <= 0f || bottom - top < h * PREVIEW_LEAST) {
         previewKey = null
         return false
     }
     tintBubbles(k.vx + k.vw / 2f)
     val w = max(k.vw * 1.25f, 44f * density)
-    val h = rowH * 1.02f
     val cx = (k.vx + k.vw / 2f).coerceIn(w / 2f + density, width - w / 2f - density)
-    val bottom = k.y + 2f * density
-    val top = max(-overflowTop.toFloat() + 2f * density, bottom - h)
     val grow = 0.85f + 0.15f * a
     val hw = w / 2f * grow
     val mid = (top + bottom) / 2f

@@ -11,7 +11,7 @@ internal fun KeyboardView.handleTouch(e: MotionEvent): Boolean {
     // Nahled: volne misto nad prvni radou prekryva radek s popiskem, klepnuti tam patri jemu.
     if (preview && e.actionMasked == MotionEvent.ACTION_DOWN && e.y < skipTopPx) return false
     if (preview && previewTouch && e.actionMasked == MotionEvent.ACTION_DOWN) {
-        stopDemos()
+        stopDemos(finish = true)
         onUserTouch?.invoke()
     }
     if (preview && !previewTouch) {

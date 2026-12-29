@@ -21,7 +21,7 @@ internal fun KeyboardView.inVoiceButton(x: Float, y: Float, cx: Float): Boolean 
 
 /** Vlna po prejeti klavesy `k` z bodu (x, y); jen s animacemi. */
 internal fun KeyboardView.startRipple(k: Key, x: Float, y: Float) {
-    if (!animate || ringFx == null || traceDraw || traceSmoke) return
+    if (!animate || ringFx == null || traceDraw || traceSmoke || traceLines) return
     startRing(k, SystemClock.uptimeMillis(), false, ((x - k.vx) / max(1f, k.vw)).coerceIn(0f, 1f), ((y - k.y) / max(1f, k.h)).coerceIn(0f, 1f))
 }
 
@@ -117,6 +117,7 @@ internal fun KeyboardView.cancelTouch() {
     }
     if (touchMode == T_SWIPE) {
         trailEndedAt = endAt
+        endLines(endAt)
         invalidate()
     }
     press(downKey, false)
@@ -356,6 +357,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
                     keyAt(x, y)?.let { if (it.isLetter) { if (!it.passed) startRipple(it, x, y); markPassed(it) } }
                 }
                 trailCount = sampleCount
+                joinTail()
                 invalidate()
             }
         }

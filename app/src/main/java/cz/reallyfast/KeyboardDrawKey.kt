@@ -38,8 +38,15 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     if (k.liftAt != 0L) frameAnimating = true
     val rubber = k.rubberAt != 0L && updateRubber(k, now)
     val lifted = k.liftNow != 0f || k.scaleNow != 1f
-    val moving = lifted || rubber
     updateShape(k, now)
+    // All Stars: klavesa uspesneho slova je hvezda a trochu vetsi.
+    val star = if (frameGlowActive && glowStarStyle && glowAmount(ki, now) > 0f) starShape(now) else 0f
+    if (star > 0f) {
+        frameShape = Shapes.STAR
+        frameShapeA = star
+        frameShapeWide = false
+    }
+    val moving = lifted || rubber || star > 0f
     if (lifted) {
         fill.color = theme.keyShadow
         rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
@@ -48,6 +55,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     if (moving) {
         canvas.save()
         applyMotion(canvas, k)
+        if (star > 0f) (1f + StarWord.GROW * star).let { canvas.scale(it, it, k.vx + k.vw / 2f, k.y + k.h / 2f) }
     }
 
     applyRainbow(k.vx + k.vw / 2f)
@@ -143,8 +151,8 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     var keyColor = base
     if (p > 0f) keyColor = tint(keyColor, if (accentKey) theme.text else theme.keyPressed, if (accentKey) 0.25f * p else p)
-    // Pri "Kresleni" a "Kouri" se klavesa nevybarvuje, cara a kour se kresli zvlast.
-    val drawing = traceOn && (traceDraw || traceSmoke)
+    // Pri "Kresleni", "Kouri" a "Random lince" se klavesa nevybarvuje, stopa se kresli zvlast.
+    val drawing = traceOn && (traceDraw || traceSmoke || traceLines)
     if (drawing) {
         // nic
     } else if (k.passed) {

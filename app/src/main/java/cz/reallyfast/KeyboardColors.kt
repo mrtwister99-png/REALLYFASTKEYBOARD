@@ -211,8 +211,9 @@ internal fun KeyboardView.pickFill(index: Int): Int {
     return side
 }
 
-private fun runAmount(run: GlowRun, hit: Int, now: Long): Float {
+private fun KeyboardView.runAmount(run: GlowRun, hit: Int, now: Long): Float {
     val elapsed = now - run.start
+    if (glowStarStyle) return StarWord.shape(elapsed - hit * StarWord.STEP_MS).coerceIn(0f, 1f)
     val fadeT = elapsed - ((run.count - 1) * BLINK_STEP_MS + BLINK_RISE_MS + BLINK_HOLD_MS)
     val out = (fadeT / BLINK_FADE_MS.toFloat()).coerceIn(0f, 1f)
     val fade = 1f - out * out * (3f - 2f * out)
