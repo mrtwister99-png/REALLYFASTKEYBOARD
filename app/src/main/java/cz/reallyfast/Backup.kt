@@ -62,13 +62,12 @@ class BackupActivity : SubScreen() {
                     }
                 }
                 REQ_IMPORT -> {
-                    val json = readLimitedJson(uri)
-                    if (json == null) {
-                        notice(R.string.backup_restore_failed)
-                    } else if (SealedBackup.hasSealed(json)) {
-                        askUnlock(json, false)
-                    } else {
-                        confirmRestore(json)
+                    inBackground({ readLimitedJson(uri)?.let { it to SealedBackup.hasSealed(it) } }) { read ->
+                        when {
+                            read == null -> notice(R.string.backup_restore_failed)
+                            read.second -> askUnlock(read.first, false)
+                            else -> confirmRestore(read.first)
+                        }
                     }
                 }
             }
@@ -88,16 +87,16 @@ class BackupActivity : SubScreen() {
     }
 
     private fun writeBackup(uri: android.net.Uri, text: String) {
-        try {
-            contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+        inBackground({ writeText(uri, text) }) { written ->
+            if (written == null) {
+                notice(R.string.backup_export_failed)
+                return@inBackground
+            }
             AlertDialog.Builder(this)
                 .setTitle(R.string.backup_exported)
                 .setMessage(if (pendingSealed) R.string.backup_done_sealed else R.string.backup_done_plain)
                 .setPositiveButton(R.string.notice_ok, null)
                 .show()
-        } catch (e: Throwable) {
-            logFail("zaloha: zapis", e)
-            notice(R.string.backup_export_failed)
         }
     }
 
@@ -154,24 +153,6 @@ class BackupActivity : SubScreen() {
         imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
     }
 
-    /** Dlouha prace (odvozeni klice) mimo UI vlakno; mezitim okno "pracuji". */
-    private fun <T> inBackground(work: () -> T?, done: (T?) -> Unit) {
-        val wait = AlertDialog.Builder(this).setMessage(R.string.backup_working).setCancelable(false).show()
-        Thread {
-            val result = try {
-                work()
-            } catch (e: Throwable) {
-                logFail("zaloha: na pozadi", e)
-                null
-            }
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                wait.dismiss()
-                done(result)
-            }
-        }.start()
-    }
-
     // ------------------------------------------------------------------ export
 
     /** Zaloha z jadra doplnena o to, co drzi jen Kotlin: jazyk aplikace. */
@@ -184,22 +165,17 @@ class BackupActivity : SubScreen() {
         }
     }
 
-    /** Stav ze zalohy; null, kdyz ho soubor nenese (starsi zaloha). */
-    private fun lanternIn(json: String): Boolean? = try {
-        val o = org.json.JSONObject(json)
-        if (o.has("lantern")) o.getBoolean("lantern") else null
-    } catch (_: Throwable) {
-        null
-    }
+    /** Co ze zalohy drzi jen Kotlin; null = soubor to nenese (starsi zaloha) a soucasny stav zustane. */
+    private class Extras(val uiLang: String?, val lantern: Boolean?)
 
-    /** Jazyk aplikace ze zalohy; kdyz ho soubor nema (starsi zaloha), zustane soucasny. */
-    private fun applyUiLang(json: String) {
-        val lang = try {
-            org.json.JSONObject(json).optString("ui_language")
-        } catch (_: Throwable) {
-            ""
-        }
-        if (lang == UiLang.CS || lang == UiLang.EN) UiLang.set(this, lang)
+    private fun extras(json: String): Extras = try {
+        val o = org.json.JSONObject(json)
+        Extras(
+            o.optString("ui_language").takeIf { it == UiLang.CS || it == UiLang.EN },
+            if (o.has("lantern")) o.getBoolean("lantern") else null,
+        )
+    } catch (_: Throwable) {
+        Extras(null, null)
     }
 
     /** Postup: bez hesla / s heslem, vse / jednotlive, pak (s heslem: heslo, 12 slov, kontrola) a vyber mista. */
@@ -240,17 +216,22 @@ class BackupActivity : SubScreen() {
             notice(R.string.backup_nothing)
             return
         }
-        val selected = SealedBackup.select(fullBackup(), parts)
-        val sensitive = SealedBackup.hasSealable(selected)
-        when {
-            protect && sensitive -> sealAndSave(selected)
-            // Neni co sifrovat (nastaveni se nesifruje).
-            protect -> {
-                notice(R.string.backup_nothing_to_protect, long = true)
-                saveTo(selected, sealed = false)
+        inBackground({ SealedBackup.select(fullBackup(), parts).let { it to SealedBackup.hasSealable(it) } }) { made ->
+            if (made == null) {
+                notice(R.string.backup_export_failed)
+                return@inBackground
             }
-            sensitive -> confirmDanger(getString(R.string.backup_plain_warning), getString(R.string.backup_plain_go)) { saveTo(selected, sealed = false) }
-            else -> saveTo(selected, sealed = false)
+            val (selected, sensitive) = made
+            when {
+                protect && sensitive -> sealAndSave(selected)
+                // Neni co sifrovat (nastaveni se nesifruje).
+                protect -> {
+                    notice(R.string.backup_nothing_to_protect, long = true)
+                    saveTo(selected, sealed = false)
+                }
+                sensitive -> confirmDanger(getString(R.string.backup_plain_warning), getString(R.string.backup_plain_go)) { saveTo(selected, sealed = false) }
+                else -> saveTo(selected, sealed = false)
+            }
         }
     }
 
@@ -397,9 +378,10 @@ class BackupActivity : SubScreen() {
             .setPositiveButton(R.string.backup_unlock, null)
             .setNegativeButton(R.string.cancel, null)
             .setNeutralButton(R.string.backup_unlock_skip) { _, _ ->
-                val rest = SealedBackup.strip(json)
-                if (rest == null) notice(R.string.backup_restore_failed)
-                else confirmRestore(rest)
+                inBackground({ SealedBackup.strip(json) }) { rest ->
+                    if (rest == null) notice(R.string.backup_restore_failed)
+                    else confirmRestore(rest)
+                }
             }
             .showChecked(secure = true) { dlg ->
                 if (byWords) {
@@ -407,7 +389,7 @@ class BackupActivity : SubScreen() {
                     if (entropy == null) {
                         notice(R.string.words_invalid, long = true)
                     } else {
-                        opened(dlg, SealedBackup.openWithWords(json, entropy), entropy)
+                        inBackground({ SealedBackup.openWithWords(json, entropy) }) { opened(dlg, it ?: SealedBackup.Opened.Damaged, entropy) }
                     }
                 } else {
                     val password = entry.text.toString().toCharArray()
@@ -464,58 +446,59 @@ class BackupActivity : SubScreen() {
     }
 
     private fun undoImport() {
-        val json = try {
-            snapshotFile().readText()
-        } catch (_: Throwable) {
-            ""
+        inBackground({
+            val json = snapshotFile().readText()
+            if (RustBridge.replaceBackup(json) < 0) null else extras(json)
+        }) { extras ->
+            if (extras != null) {
+                extras.uiLang?.let { UiLang.set(this, it) }
+                extras.lantern?.let { Lantern.set(this, it) }
+            }
+            snapshotFile().delete()
+            notice(if (extras != null) R.string.backup_undone else R.string.backup_restore_failed)
+            finishRestore()
         }
-        val undone = RustBridge.replaceBackup(json) >= 0
-        if (undone) {
-            applyUiLang(json)
-            lanternIn(json)?.let { Lantern.set(this, it) }
-        }
-        snapshotFile().delete()
-        notice(if (undone) R.string.backup_undone else R.string.backup_restore_failed)
-        finishRestore()
     }
 
     /** Pred obnovou se ukaze, co soubor prinese; soucasny stav se ulozi, aby sel import vratit. */
     private fun confirmRestore(json: String) = chooseProfiles(json, ::showRestore)
 
     private fun showRestore(json: String, kept: Set<Int>?) {
-        val preview = importPreview(this, json)
-        if (preview == null) {
-            notice(R.string.backup_restore_failed)
-            return
-        }
-        val view = label(preview, 13f)
-        view.setPadding(dp(22f), dp(6f), dp(22f), dp(6f))
-        AlertDialog.Builder(this)
-            .setTitle(R.string.preview_title)
-            .setView(scrollOf(view))
-            .setPositiveButton(R.string.backup_restore) { _, _ ->
-                val saved = try {
-                    snapshotFile().writeText(fullBackup())
-                    true
-                } catch (e: Throwable) {
-                    logFail("zaloha: snimek pred obnovou", e)
-                    false
-                }
-                // Bez snimku by import nesel vratit.
-                val n = if (saved) RustBridge.importBackup(json) else -1
-                if (n >= 0) {
-                    applyUiLang(json)
-                    // Zaloha jen pridava: co uz tu sviti, nezhasne.
-                    if (lanternIn(json) == true) Lantern.set(this, true)
-                    notice(getString(R.string.backup_restored, n))
-                    if (kept != null) settleProfile(kept)
-                    imported()
-                } else {
-                    notice(R.string.backup_restore_failed)
-                }
+        inBackground({ importPreview(this, json) }) { preview ->
+            if (preview == null) {
+                notice(R.string.backup_restore_failed)
+                return@inBackground
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+            val view = label(preview, 13f)
+            view.setPadding(dp(22f), dp(6f), dp(22f), dp(6f))
+            AlertDialog.Builder(this)
+                .setTitle(R.string.preview_title)
+                .setView(scrollOf(view))
+                .setPositiveButton(R.string.backup_restore) { _, _ -> restore(json, kept) }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun restore(json: String, kept: Set<Int>?) {
+        inBackground({
+            // Bez snimku by import nesel vratit: kdyz se nezapise, vyjimka import zastavi.
+            snapshotFile().writeText(fullBackup())
+            val n = RustBridge.importBackup(json)
+            if (n < 0) null else n to extras(json)
+        }) { result ->
+            if (result == null) {
+                notice(R.string.backup_restore_failed)
+                return@inBackground
+            }
+            val (n, extras) = result
+            extras.uiLang?.let { UiLang.set(this, it) }
+            // Zaloha jen pridava: co uz tu sviti, nezhasne.
+            if (extras.lantern == true) Lantern.set(this, true)
+            notice(getString(R.string.backup_restored, n))
+            if (kept != null) settleProfile(kept)
+            imported()
+        }
     }
 
     /** Po obnove se vrati uvodni obrazovka postavena znovu (aby ukazovala obnovene nastaveni). */
@@ -523,30 +506,4 @@ class BackupActivity : SubScreen() {
         startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
         finish()
     }
-}
-
-private const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
-
-/** Obsah souboru jako text; null pri chybe nebo prilis velkem souboru. */
-internal fun Activity.readLimitedJson(uri: android.net.Uri): String? {
-    var result: String? = null
-    try {
-        contentResolver.openInputStream(uri)?.use { input ->
-            val out = java.io.ByteArrayOutputStream()
-            val buf = ByteArray(8192)
-            var total = 0
-            var exceeded = false
-            while (true) {
-                val n = input.read(buf)
-                if (n <= 0) break
-                total += n
-                if (total > MAX_IMPORT_BYTES) { exceeded = true; break }
-                out.write(buf, 0, n)
-            }
-            if (!exceeded) result = String(out.toByteArray(), Charsets.UTF_8)
-        }
-    } catch (_: Throwable) {
-        return null
-    }
-    return result
 }

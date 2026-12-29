@@ -104,6 +104,8 @@ object RustBridge {
     private const val PREFS = "reallyfast_backup"
     private const val PREF_SETTINGS = "settings_json"
     private const val PREF_DICT_STAMP = "dictionary_stamp"
+    /** Uzivatel uz vi, ze databaze nejde otevrit. */
+    private const val PREF_DB_TOLD = "database_told"
     private const val DICT_ASSET = "dictionary.bin"
 
     @Volatile
@@ -189,7 +191,26 @@ object RustBridge {
         }
         prefs.edit().putString(PREF_SETTINGS, settings.json.toString()).apply()
         initialized = true
+        warnAboutDatabase(app, prefs)
         loadDictionaryAsync(app)
+    }
+
+    /** Poskozena databaze (jadro zalozilo novou) nebo nedostupna: rekne se to jednou, ne pri kazdem startu. */
+    private fun warnAboutDatabase(app: Context, prefs: android.content.SharedPreferences) {
+        val state = try {
+            JSONObject(info())
+        } catch (_: Throwable) {
+            return
+        }
+        val works = state.optBoolean("db", true)
+        val told = prefs.getBoolean(PREF_DB_TOLD, false)
+        if (works == told) prefs.edit().putBoolean(PREF_DB_TOLD, !works).apply()
+        val message = when {
+            state.optBoolean("db_reset") -> R.string.db_reset
+            !works && !told -> R.string.db_missing
+            else -> return
+        }
+        mainHandler.post { app.notice(UiLang.wrap(app).getText(message), long = true) }
     }
 
     /** Slovnik se kopiruje z assets a nacita mimo UI vlakno - psani funguje hned. */

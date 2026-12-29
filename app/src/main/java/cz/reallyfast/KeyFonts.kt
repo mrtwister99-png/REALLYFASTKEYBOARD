@@ -13,7 +13,6 @@ import android.os.Build
 import android.provider.OpenableColumns
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 
@@ -111,7 +110,7 @@ internal object KeyFonts {
     fun importUser(context: Context, uri: Uri): Imported {
         var tmp: File? = null
         return try {
-            val data = readLimited(context, uri) ?: return Imported(ImportStatus.TOO_BIG)
+            val data = context.readLimited(uri, FontFile.MAX_BYTES) ?: return Imported(ImportStatus.TOO_BIG)
             val info = FontFile.inspect(data) ?: return Imported(ImportStatus.NOT_A_FONT)
             if (info.status == FontFile.Status.NO_LETTERS) return Imported(ImportStatus.NO_LETTERS)
             val have = userList(context)
@@ -138,21 +137,6 @@ internal object KeyFonts {
 
     fun deleteUser(context: Context, name: String) {
         userFile(context, name).delete()
-    }
-
-    /** Obsah souboru; null = vetsi nez FontFile.MAX_BYTES. */
-    private fun readLimited(context: Context, uri: Uri): ByteArray? {
-        val input = context.contentResolver.openInputStream(uri) ?: throw IOException("open")
-        input.use {
-            val out = ByteArrayOutputStream()
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val n = it.read(buffer)
-                if (n < 0) return out.toByteArray()
-                if (out.size() + n > FontFile.MAX_BYTES) return null
-                out.write(buffer, 0, n)
-            }
-        }
     }
 
     private fun displayName(context: Context, uri: Uri): String? = try {

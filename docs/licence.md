@@ -1,6 +1,6 @@
 # Cizí obsah v aplikaci a jeho licence
 
-Stav k verzi 1.277. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
+Stav k verzi 1.282.1. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
 
 Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-later (viz [LICENSE](../LICENSE)), protože obsahuje slovník odvozený z Hunspell.
 
@@ -15,9 +15,8 @@ Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-lat
 | You're Gone | Raymond Larabie | CC0 1.0 (poznámka autora na DaFont, ověřil autor aplikace 13. 12. 2026) | |
 | Black Ops One | The Black-Ops Project Authors | SIL Open Font License 1.1 (`BlackOpsOne-OFL.txt`) | přibalení do aplikace je povolené |
 | Bungee | The Bungee Project Authors (David Jonathan Ross) | SIL Open Font License 1.1 (`Bungee-OFL.txt`) | přibalení do aplikace je povolené |
-| Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (poznámka autora na stránce písma na DaFont, ověřil autor aplikace 13. 12. 2026) | |
 
-Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají). Ve verzi 1.276 z aplikace odešlo i pět písem od autora Khurasan (Abrakadaboom, Eazy Chat, Matcha Block, Showclick, This Cafe): jsou zdarma i komerčně, ale souhlas s přibalením do aplikace výslovný nebyl. Kdo je chce, vloží si je jako vlastní písmo.
+Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají). Ve verzi 1.276 z aplikace odešlo i pět písem od autora Khurasan (Abrakadaboom, Eazy Chat, Matcha Block, Showclick, This Cafe): jsou zdarma i komerčně, ale souhlas s přibalením do aplikace výslovný nebyl. Ze stejného důvodu odešel ve verzi 1.282.1 i Super Bopstar (fsuarez913, DaFont). Kdo je chce, vloží si je jako vlastní písmo.
 
 **Vlastní písma uživatelů:** aplikace je nešíří. Soubor zůstává v telefonu, není v kódu designu, v záloze ani v galerii. Před vložením i před přidáním do galerie aplikace upozorní, že licenci posuzuje uživatel; pro galerii musí dovolovat veřejné a komerční použití. V galerii je vidět jen snímek a případně odkaz na stránku písma.
 
@@ -53,7 +52,6 @@ Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 
 
 | Soubory | Co zjistit |
 |---|---|
-| `Super Bopstar.ttf` | prohlášení autora je na DaFont jen jako poznámka: uložit snímek stránky s datem |
 | `vectroid.ttf`, `youregone.ttf`, `Gameplay.ttf` | uložit snímky stránek s licencí a datem; `youregone.ttf` používá profil 4, takže při odstranění je nutné změnit i `looks.rs` |
 
 **Kde všude se písmo odstraňuje:** soubor v `app/src/main/assets/fonts`, řádek `about_fonts` v obou `strings.xml`, `NOTICE`, `assets/licenses.txt`, tabulka výše. Profil s chybějícím písmem se sám vrátí na systémové.

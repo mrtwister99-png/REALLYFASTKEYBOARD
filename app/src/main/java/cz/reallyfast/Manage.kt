@@ -319,9 +319,11 @@ class DictionaryActivity : SubScreen() {
             .setPositiveButton(R.string.learn_text_go) { _, _ ->
                 val text = field.text.toString().take(MAX_LEARN_CHARS)
                 if (text.isNotBlank()) {
-                    val (total, new) = RustBridge.learnText(text)
-                    notice(if (total > 0) getString(R.string.learn_text_done, total, new) else getString(R.string.learn_text_nothing))
-                    refresh()
+                    inBackground({ RustBridge.learnText(text) }) {
+                        val (total, new) = it ?: (0 to 0)
+                        notice(if (total > 0) getString(R.string.learn_text_done, total, new) else getString(R.string.learn_text_nothing))
+                        refresh()
+                    }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -368,28 +370,15 @@ class DictionaryActivity : SubScreen() {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
-        try {
-            when (requestCode) {
-                REQ_EXPORT -> {
-                    contentResolver.openOutputStream(uri, "wt")!!.use {
-                        it.write(RustBridge.exportUserDictionary().toByteArray(Charsets.UTF_8))
-                    }
-                    notice(R.string.dictionary_exported)
-                }
-                REQ_IMPORT -> {
-                    // Stejny strop jako u zalohy: omylem vybrany velky soubor nesmi zamrznout obrazovku.
-                    val json = contentResolver.openInputStream(uri)?.use { input ->
-                        val bytes = input.readUpTo(MAX_IMPORT_BYTES + 1)
-                        if (bytes.size > MAX_IMPORT_BYTES) "" else bytes.toString(Charsets.UTF_8)
-                    } ?: ""
-                    val n = RustBridge.importUserDictionary(json)
-                    val msg = if (n >= 0) getString(R.string.dictionary_imported, n) else getString(R.string.dictionary_import_failed)
-                    notice(msg)
-                    refresh()
-                }
+        when (requestCode) {
+            REQ_EXPORT -> inBackground({ writeText(uri, RustBridge.exportUserDictionary()) }) {
+                notice(if (it != null) R.string.dictionary_exported else R.string.backup_export_failed)
             }
-        } catch (_: Throwable) {
-            notice(R.string.dictionary_import_failed)
+            REQ_IMPORT -> inBackground({ readLimitedJson(uri)?.let { RustBridge.importUserDictionary(it) } }) {
+                val n = it ?: -1
+                notice(if (n >= 0) getString(R.string.dictionary_imported, n) else getString(R.string.dictionary_import_failed))
+                refresh()
+            }
         }
     }
 }
@@ -398,8 +387,6 @@ private const val FACES_IN_ROW = 5
 /** Nejdelsi text pro uceni najednou. */
 private const val MAX_LEARN_CHARS = 200_000
 
-/** Nejvetsi importovany soubor slovniku. */
-private const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
 
 /** Obrazky makra na vyber (poradi = index v `macro_faces` i v KeyboardView.faceBitmaps). */
 object MacroFaces {

@@ -58,6 +58,8 @@
     <string name="core_info_no_dict">slovník nenačten</string>
     <string name="core_info_db_ok">OK</string>
     <string name="core_info_db_missing">nedostupná</string>
+    <string name="db_reset">Databáze byla poškozená. Založila se nová, co šlo přečíst, zůstalo.</string>
+    <string name="db_missing">Databáze nejde otevřít: naučená slova, schránka a makra se neukládají.</string>
     <string name="file_backup">tomovnice-zaloha.json</string>
     <string name="file_dictionary">tomovnice-slovnik.json</string>
     <string name="file_swipe_log">tomovnice-tahy.json</string>
@@ -882,7 +884,7 @@
     <string name="font_import_too_big">Soubor je moc velký (nejvýš 10 MB).</string>
     <string name="font_import_failed">Písmo se nepodařilo vložit.</string>
     <string name="share_font_not_included">Vlastní písmo v kódu není, příjemce uvidí systémové.</string>
-    <string name="about_fonts">• Super Bopstar – fsuarez913 (DaFont)\n• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Bungee – The Bungee Project Authors (OFL)\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
+    <string name="about_fonts">• Gameplay – GeronimoFonts (CC BY-SA 3.0)\n• Oxanium – The Oxanium Project Authors (OFL)\n• Chango – Fontstage (OFL)\n• Black Ops One – The Black-Ops Project Authors (OFL)\n• Bungee – The Bungee Project Authors (OFL)\n• Vectroid a You\'re Gone – Ray Larabie (volná díla)</string>
     <string name="about_sounds_title">Zvuky</string>
     <string name="about_sounds">• Výstřel „Shotgun Blast“ – Universfield (pixabay.com)\n• Nabití „Shotgun Shoot and Reload“ – PieTheAnimator45 (freesound.org), CC BY 4.0, creativecommons.org/licenses/by/4.0, zkráceno\n• Zvuk kláves „Zvuk 2“ – nahrál ho osobně autor aplikace\n• Zvuk kláves „Vesmír“ – vlastní, vytvořený pro Tomovnici\n• Zvuky posuvníků, přepínačů a výběrů – vlastní, vytvořené pro Tomovnici</string>
     <string name="about_images_title">Obrázky a ikony</string>

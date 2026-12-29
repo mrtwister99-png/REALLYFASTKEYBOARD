@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.SpeechRecognizer
-import android.util.Log
 import java.util.concurrent.Executors
 import kotlin.math.log10
 import kotlin.math.max
@@ -62,7 +61,7 @@ class WhisperDictation(
                 it.startRecording()
             }
         } catch (t: Throwable) {
-            Log.w("tomovnice", "nahravani nezacalo", t)
+            logFail("diktovani: nahravani", t)
             main.post { if (mine == round) listener.onError(SpeechRecognizer.ERROR_AUDIO) }
             return
         }
@@ -157,7 +156,7 @@ class WhisperDictation(
                 WhisperNative.nativeTranscribe(handle, samples, language, translate, threads)?.let { String(it, Charsets.UTF_8).trim() }
             }
         } catch (t: Throwable) {
-            Log.w("tomovnice", "prepis selhal", t)
+            logFail("diktovani: prepis", t)
             null
         }
         main.post {

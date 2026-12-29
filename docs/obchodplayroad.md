@@ -17,7 +17,7 @@ Technická příprava, texty a grafika jsou hotové. Účet je založený. Zbýv
 | Bez oprávnění `INTERNET`, bez reklamních a analytických knihoven | ✅ |
 | Systémová záloha a přenos dat vypnuté | ✅ |
 | Veřejná adresa zásad ochrany soukromí | ✅ <https://mrtwister99-png.github.io/tomovnice-privacy/> odpovídá a aplikace na ni odkazuje v *O aplikaci*; **web je potřeba doplnit o část Webová galerie z [privacy.md](privacy.md)** |
-| Testy | ✅ 295 testů Rustu, 122 JVM testů, lint bez chyb |
+| Testy | ✅ 302 testů Rustu, 122 JVM testů, lint bez chyb |
 | Texty česky a anglicky | ✅ |
 | Ikona 512 × 512 | ✅ `branding/play-store-512.png`, 32bit PNG s alfou |
 | Hlavní grafika 1024 × 500 | ✅ `branding/play/feature-graphic-cs.png` a `-en.png`, PNG bez alfy |
@@ -40,7 +40,7 @@ Podrobnosti v [licence.md](licence.md).
 - [x] Obličeje u maker – vytvořené s pomocí AI.
 - [x] Všechny obličeje u maker vytvořil autor s pomocí AI, aby nepřebíral cizí kresby.
 - [x] `face_youdontsay` – autor potvrdil, že obrázek vytvořila AI.
-- [x] Písmo **Super Bopstar** – licence ověřená na stránce písma.
+- [x] Písmo **Super Bopstar** – z aplikace odebrané ve verzi 1.282.1 (chyběl výslovný souhlas s přibalením).
 
 ### 2.2 GPL a uvedení autorů
 

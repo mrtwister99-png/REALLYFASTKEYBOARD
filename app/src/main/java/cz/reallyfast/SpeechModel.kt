@@ -78,8 +78,9 @@ object SpeechModel {
                     }
                 }
             } ?: return Result.FAILED
+            if (!WhisperNative.available) return Result.NOT_A_MODEL
+            // Otisk znameho souboru staci; zkusebni nacteni by drzelo v pameti druhy model vedle toho pro diktovani.
             if (!known(hex(digest.digest()), temp.length())) return Result.UNKNOWN_FILE
-            if (!loads(temp)) return Result.NOT_A_MODEL
             if (temp.renameTo(target)) Result.OK else Result.FAILED
         } catch (_: Throwable) {
             Result.FAILED
@@ -112,13 +113,5 @@ object SpeechModel {
             1280 -> "large"
             else -> null
         }
-    }
-
-    /** Uriznute nebo poskozene stazeni knihovna odmitne uz pri nacteni. */
-    private fun loads(f: File): Boolean {
-        if (!WhisperNative.available) return false
-        val handle = WhisperNative.nativeLoad(f.absolutePath)
-        WhisperNative.nativeFree(handle)
-        return handle != 0L
     }
 }

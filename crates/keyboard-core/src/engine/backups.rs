@@ -84,14 +84,18 @@ impl Engine {
         }
         let n = self.user.import(&data.user);
         self.storage.replace_user(&self.user.export());
-        for c in &data.corrections {
-            let bad_good = !c.good.is_empty() && !learning::is_learnable(&c.good);
-            if c.bad.is_empty() || c.count == 0 || c.bad.chars().count() > 64 || bad_good {
-                continue;
+        let (user, storage) = (&mut self.user, &self.storage);
+        storage.batch(|| {
+            for c in data.corrections.iter().take(learning::MAX_CORRECTIONS) {
+                let bad_good = !c.good.is_empty() && !learning::is_learnable(&c.good);
+                if c.bad.is_empty() || c.count == 0 || c.bad.chars().count() > 64 || bad_good {
+                    continue;
+                }
+                if let Some(count) = user.merge_correction(&c.bad, &c.good, c.count) {
+                    storage.put_correction(&c.bad, &c.good, count);
+                }
             }
-            let count = self.user.merge_correction(&c.bad, &c.good, c.count);
-            self.storage.put_correction(&c.bad, &c.good, count);
-        }
+        });
         let mut known: Vec<((String, String, String), i64)> =
             self.macros.iter().map(|m| ((m.name.clone(), m.text.clone(), m.shortcut.clone()), m.id)).collect();
         let mut ids: Vec<(i64, i64)> = Vec::new();
@@ -170,9 +174,11 @@ impl Engine {
             self.storage.save_tap_model(&self.taps);
         }
         // Pripnute polozky schranky: pridaji se ty, ktere tam jeste nejsou (nejstarsi prvni, aby poradi zustalo).
-        for (i, t) in data.pinned_clips.iter().enumerate().rev() {
-            self.storage.clip_add_pinned(t, data.created + (data.pinned_clips.len() - i) as i64);
-        }
+        self.storage.batch(|| {
+            for (i, t) in data.pinned_clips.iter().enumerate().rev() {
+                self.storage.clip_add_pinned(t, data.created.saturating_add((data.pinned_clips.len() - i) as i64));
+            }
+        });
         n as i64
     }
 

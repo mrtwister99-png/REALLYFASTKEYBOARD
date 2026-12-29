@@ -1,4 +1,5 @@
 //! Kody operaci a priznaky pro `dispatch`; musi odpovidat RustBridge.kt.
+//! Chybejici cisla (26, 53, 54, 64) patrila zrusenym operacim; znovu se nepouzivaji.
 
 pub const OP_INIT: i32 = 1;
 pub const OP_LOAD_DICT: i32 = 2;
@@ -62,7 +63,6 @@ pub const OP_AUTO_REPLACE: i32 = 60;
 pub const OP_CALC: i32 = 61;
 pub const OP_VARIANTS: i32 = 62;
 pub const OP_SWIPE_CONTEXT: i32 = 63;
-// 64 je volne (drive hledani opraveneho slova).
 /// Klic z hesla zalohy: a = heslo, b = sul, num = pamet v KiB * 256 + pocet pruchodu; odpoved 32 bajtu (nebo nic).
 pub const OP_BACKUP_KEY: i32 = 65;
 /// Presne obnoveni stavu ze zalohy (vraceni importu): co v ni neni, se smaze.

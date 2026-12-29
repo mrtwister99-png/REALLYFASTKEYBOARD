@@ -2,6 +2,23 @@
 
 use super::*;
 
+/// Nejdelsi tah (cisel; klavesnice jich posila nejvys 3 na bod) a slovo, ktere import do zaznamu pusti.
+const MAX_POINTS: usize = 3 * 4096;
+const MAX_WORD_CHARS: usize = 64;
+
+/// Je tah ze souboru pouzitelny? (Soubor je cizi vstup.)
+fn sane(t: &storage::SwipeTrace) -> bool {
+    let g = &t.geom;
+    (0..=2).contains(&t.outcome)
+        && t.points.len().is_multiple_of(3)
+        && t.points.len() <= MAX_POINTS
+        && t.points.iter().all(|v| v.is_finite())
+        && [&t.word, &t.first].iter().all(|w| w.chars().count() <= MAX_WORD_CHARS)
+        && g.centers.iter().all(|c| c.0.is_finite() && c.1.is_finite())
+        && g.unit_w.is_finite()
+        && g.row_h.is_finite()
+}
+
 impl Engine {
     /// Zapomene rozdelany tah (zkusebni tah z nahledu se nema zapsat do zaznamu).
     pub fn discard_swipe_pending(&mut self) {
@@ -45,14 +62,15 @@ impl Engine {
         let mut added = 0;
         // Vic nez drzi zaznam se neprochazi (velky nebo skodny soubor nesmi aplikaci zastavit).
         let newest = traces.len().saturating_sub(storage::SWIPE_LOG_MAX as usize);
-        for t in &traces[newest..] {
-            let sane = (0..=2).contains(&t.outcome) && t.points.len() % 3 == 0 && t.points.iter().all(|v| v.is_finite());
-            if sane && !known.contains(t) {
-                self.storage.swipe_log_add_trace(t);
-                known.push(t.clone());
-                added += 1;
+        self.storage.batch(|| {
+            for t in &traces[newest..] {
+                if sane(t) && !known.contains(t) {
+                    self.storage.swipe_log_add_trace(t);
+                    known.push(t.clone());
+                    added += 1;
+                }
             }
-        }
+        });
         added
     }
 

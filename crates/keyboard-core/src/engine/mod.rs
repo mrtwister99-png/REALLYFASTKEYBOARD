@@ -54,9 +54,7 @@ impl Engine {
             let _ = storage.save_settings(&settings);
         }
         let mut user = storage.load_user();
-        for w in user.forget_stale(now) {
-            storage.delete_word(&w);
-        }
+        storage.delete_words(&user.forget_stale(now));
         storage.clip_expire(now, settings.clipboard_ttl_minutes);
         let macros = storage.macro_list();
         let voice = storage.voice_list();
@@ -155,6 +153,7 @@ impl Engine {
             "dicts": dicts,
             "user_words": self.user.len(),
             "db": self.storage.has_db(),
+            "db_reset": self.storage.was_reset(),
         })
         .to_string()
     }

@@ -103,7 +103,8 @@ Náhradní hodnoty v `Settings.kt` (pro čtení JSON) musí být stejné jako v�
   Součástí je editor klávesy (bublina), nastavování polohy znaku a nápovědy, výběr kláves k prohození a přiřazení maker.
 - Stavební prvky: `switchRow`, `valueSwitchRow`, `sliderRow`, `choiceRow`, `colorRow` (s barevným kolem, volitelně „Výchozí“ a „Duha“, volitelně `dependsOn`),
   `buttonRow`, `navRow`, `confirmDialog`.
-- **Zápisy do SQLite**: `Engine::learn()` zapisuje slovo, bigram, trigram a opravu v jedné transakci (`Storage::batch`; s `ROLLBACK` při panice nebo selhání `COMMIT`). Když se databáze neotevře, klávesnice běží jen v paměti; stav je vidět v O aplikaci (`db: ok` / `db: nedostupna`).
+- **Zápisy do SQLite**: `Engine::learn()` zapisuje slovo, bigram, trigram a opravu v jedné transakci (`Storage::batch`; s `ROLLBACK` při panice nebo selhání `COMMIT`). Poškozenou databázi `Storage::open` pozná (`PRAGMA quick_check`), odloží ji jako `reallyfast.db.bad`, založí novou a přenese řádky, které jdou přečíst; odložený soubor smaže další start. Když se databáze neotevře vůbec, klávesnice běží jen v paměti. Obojí se uživateli jednou oznámí a stav je vidět v O aplikaci (`db: OK` / `db: nedostupná`).
+- **Import** (záloha, slovník, záznam tahů) je cizí vstup: soubor nejvýš 15 MB, v jádru stropy na slova, kontexty, následníky, opravy i délku tahu. Čtení, import i export běží přes `inBackground` mimo hlavní vlákno.
 - **Styly 1–5**: pole `style_slots` v nastavení; ukládání a načítání dělá Rust (`OP_STYLE_SAVE` / `OP_STYLE_LOAD`), takže seznam klíčů vzhledu (`STYLE_KEYS`) existuje jen na jednom místě.
   Klíče, které do stylu patří, se přidávají do `STYLE_KEYS` (jinak se nový vzhledový prvek do stylů neuloží).
 

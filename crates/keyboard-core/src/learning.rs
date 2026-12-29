@@ -2,7 +2,7 @@
 //! osobni bigramy a postupne zapominani. Vse zustava v zarizeni.
 
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 const DAY_MS: i64 = 86_400_000;
 /// Polocas rozpadu osobni frekvence.
@@ -10,6 +10,12 @@ const HALF_LIFE_DAYS: f32 = 90.0;
 /// Pocet pouziti, pri kterem je osobni frekvence nasycena.
 const SATURATION: f32 = 30.0;
 const MAX_FOLLOWERS: usize = 12;
+/// Kolik nahrad si pamatuje jedno opravovane slovo.
+const MAX_REPLACEMENTS: usize = 32;
+/// Stropy importu: vic uz soubor neprida (co uz ve slovniku je, zustava). Bezne psani se k nim ani nepriblizi.
+const MAX_WORDS: usize = 100_000;
+const MAX_CONTEXTS: usize = 200_000;
+pub const MAX_CORRECTIONS: usize = 50_000;
 /// Kolik pouziti potrebuje slovo mimo vestaveny slovnik, aby platilo za zname (preklep napsany jednou se neusadi).
 pub const CONFIRMED_USES: u32 = 2;
 
@@ -87,6 +93,41 @@ fn bump(list: &mut Vec<(String, u32)>, word: &str) -> (u32, Vec<String>) {
     (count, gone)
 }
 
+/// Prida naslednika nactene z uloziste; do plneho seznamu uz ne (uloziste je vydava od nejsilnejsiho).
+fn put(list: &mut Vec<(String, u32)>, word: &str, count: u32, max: usize) {
+    let full = list.len() >= max;
+    match list.iter_mut().find(|(w, _)| w == word) {
+        Some(e) => e.1 = count,
+        None if !full => list.push((word.to_string(), count)),
+        None => {}
+    }
+}
+
+/// Slouci naslednici ze souboru (kontext, slovo, pocet): pocet = maximum, v kazdem kontextu zustane jen
+/// `MAX_FOLLOWERS` nejsilnejsich. Doba roste s poctem polozek linearne, i kdyz maji vsechny stejny kontext.
+fn merge_followers<'a>(map: &mut HashMap<String, Vec<(String, u32)>>, items: impl Iterator<Item = (String, &'a str, u32)>) {
+    let mut incoming: HashMap<String, HashMap<&str, u32>> = HashMap::new();
+    for (ctx, word, count) in items {
+        let words = incoming.entry(ctx).or_default();
+        let c = words.entry(word).or_insert(0);
+        *c = (*c).max(count);
+    }
+    for (ctx, mut words) in incoming {
+        if map.len() >= MAX_CONTEXTS && !map.contains_key(&ctx) {
+            continue;
+        }
+        let list = map.entry(ctx).or_default();
+        for (w, c) in list.iter_mut() {
+            if let Some(other) = words.remove(w.as_str()) {
+                *c = (*c).max(other);
+            }
+        }
+        list.extend(words.into_iter().map(|(w, c)| (w.to_string(), c)));
+        list.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        list.truncate(MAX_FOLLOWERS);
+    }
+}
+
 /// Slovo vhodne k uceni: 1-30 znaku, jen pismena (a apostrof uvnitr).
 pub fn is_learnable(word: &str) -> bool {
     let n = word.chars().count();
@@ -99,7 +140,7 @@ pub fn is_learnable(word: &str) -> bool {
 /// a klesa s casem od posledniho pouziti (zapominani).
 pub fn strength_of(w: UserWord, now: i64) -> f32 {
     let base = ((1.0 + w.count as f32).ln() / (1.0 + SATURATION).ln()).min(1.0);
-    let age_days = ((now - w.last_used).max(0) / DAY_MS) as f32;
+    let age_days = (now.saturating_sub(w.last_used).max(0) / DAY_MS) as f32;
     base * 0.5f32.powf(age_days / HALF_LIFE_DAYS)
 }
 
@@ -158,11 +199,7 @@ impl UserDict {
     }
 
     pub fn insert_bigram(&mut self, w1: &str, w2: &str, count: u32) {
-        let list = self.bigrams.entry(w1.to_string()).or_default();
-        match list.iter_mut().find(|(w, _)| w == w2) {
-            Some(e) => e.1 = count,
-            None => list.push((w2.to_string(), count)),
-        }
+        put(self.bigrams.entry(w1.to_string()).or_default(), w2, count, MAX_FOLLOWERS);
     }
 
     /// Zaznamena pouziti slova (a dvojice s predchozim slovem).
@@ -207,24 +244,35 @@ impl UserDict {
     }
 
     pub fn remove(&mut self, word: &str) -> bool {
-        let removed = self.words.remove(word).is_some();
-        self.encs.remove(word);
-        self.corrections.remove(word);
-        let lower = word.to_lowercase();
+        self.remove_all(std::slice::from_ref(&word)) > 0
+    }
+
+    /// Smaze slova i vse, co na ne odkazuje, jednim pruchodem. Vraci pocet smazanych.
+    pub fn remove_all<S: AsRef<str>>(&mut self, gone: &[S]) -> usize {
+        if gone.is_empty() {
+            return 0;
+        }
+        let words: HashSet<&str> = gone.iter().map(|w| w.as_ref()).collect();
+        let lower: HashSet<String> = words.iter().map(|w| w.to_lowercase()).collect();
+        let mut removed = 0;
+        for w in &words {
+            removed += usize::from(self.words.remove(*w).is_some());
+            self.encs.remove(*w);
+            self.corrections.remove(*w);
+        }
         // Smazane slovo se nesmi nabizet ani jako nahrada za opravene.
         for list in self.corrections.values_mut() {
-            list.retain(|(w, _)| w.to_lowercase() != lower);
+            list.retain(|(w, _)| !lower.contains(&w.to_lowercase()));
         }
         self.corrections.retain(|_, l| !l.is_empty());
         for list in self.trigrams.values_mut() {
-            list.retain(|(w, _)| w != word);
+            list.retain(|(w, _)| !words.contains(w.as_str()));
         }
-        self.trigrams.retain(|ctx, l| !l.is_empty() && !ctx.split(' ').any(|w| w == lower));
-        self.bigrams.remove(&word.to_lowercase());
+        self.trigrams.retain(|ctx, l| !l.is_empty() && !ctx.split(' ').any(|w| lower.contains(w)));
         for list in self.bigrams.values_mut() {
-            list.retain(|(w, _)| w != word);
+            list.retain(|(w, _)| !words.contains(w.as_str()));
         }
-        self.bigrams.retain(|_, l| !l.is_empty());
+        self.bigrams.retain(|w1, l| !l.is_empty() && !lower.contains(w1));
         removed
     }
 
@@ -242,14 +290,12 @@ impl UserDict {
             .words
             .iter()
             .filter(|(_, w)| {
-                let age = (now - w.last_used) / DAY_MS;
+                let age = now.saturating_sub(w.last_used) / DAY_MS;
                 (w.count <= 1 && age > 30) || (w.count < 5 && age > 180) || age > 365
             })
             .map(|(k, _)| k.clone())
             .collect();
-        for w in &stale {
-            self.remove(w);
-        }
+        self.remove_all(&stale);
         stale
     }
 
@@ -288,32 +334,21 @@ impl UserDict {
             if !is_learnable(&w.word) || w.count == 0 {
                 continue;
             }
+            if self.words.len() >= MAX_WORDS && !self.words.contains_key(&w.word) {
+                continue;
+            }
             let e = self.words.entry(w.word.clone()).or_insert(UserWord { count: 0, last_used: w.last_used });
             e.count = e.count.max(w.count);
             e.last_used = e.last_used.max(w.last_used);
             self.sync_enc(&w.word);
             n += 1;
         }
-        for b in &data.bigrams {
-            if !is_learnable(&b.w1) || !is_learnable(&b.w2) || b.count == 0 {
-                continue;
-            }
-            let list = self.bigrams.entry(b.w1.to_lowercase()).or_default();
-            match list.iter_mut().find(|(w, _)| *w == b.w2) {
-                Some(e) => e.1 = e.1.max(b.count),
-                None => list.push((b.w2.clone(), b.count)),
-            }
-        }
-        for t in &data.trigrams {
-            if t.count == 0 || !is_learnable(&t.w2) || t.w1.split(' ').count() != 2 || !t.w1.split(' ').all(is_learnable) {
-                continue;
-            }
-            let list = self.trigrams.entry(t.w1.to_lowercase()).or_default();
-            match list.iter_mut().find(|(w, _)| *w == t.w2) {
-                Some(e) => e.1 = e.1.max(t.count),
-                None => list.push((t.w2.clone(), t.count)),
-            }
-        }
+        let bigrams = data.bigrams.iter().filter(|b| b.count > 0 && is_learnable(&b.w1) && is_learnable(&b.w2));
+        merge_followers(&mut self.bigrams, bigrams.map(|b| (b.w1.to_lowercase(), b.w2.as_str(), b.count)));
+        let trigrams = data.trigrams.iter().filter(|t| {
+            t.count > 0 && is_learnable(&t.w2) && t.w1.split(' ').count() == 2 && t.w1.split(' ').all(is_learnable)
+        });
+        merge_followers(&mut self.trigrams, trigrams.map(|t| (t.w1.to_lowercase(), t.w2.as_str(), t.count)));
         n
     }
 }
@@ -325,11 +360,7 @@ impl UserDict {
     }
 
     pub fn insert_trigram(&mut self, ctx: &str, word: &str, count: u32) {
-        let list = self.trigrams.entry(ctx.to_string()).or_default();
-        match list.iter_mut().find(|(w, _)| w == word) {
-            Some(e) => e.1 = count,
-            None => list.push((word.to_string(), count)),
-        }
+        put(self.trigrams.entry(ctx.to_string()).or_default(), word, count, MAX_FOLLOWERS);
     }
 
     /// Zaznamena trojici (prev2, prev) -> word. Vraci (kontext, slovo, pocet) k ulozeni.
@@ -354,11 +385,7 @@ impl UserDict {
     }
 
     pub fn insert_correction(&mut self, bad: &str, good: &str, count: u32) {
-        let list = self.corrections.entry(bad.to_string()).or_default();
-        match list.iter_mut().find(|(g, _)| g == good) {
-            Some(e) => e.1 = count,
-            None => list.push((good.to_string(), count)),
-        }
+        put(self.corrections.entry(bad.to_string()).or_default(), good, count, MAX_REPLACEMENTS);
     }
 
     /// Uzivatel nahradil `bad` slovem `good` (nebo ho smazal, kdyz je `good` prazdne).
@@ -388,18 +415,20 @@ impl UserDict {
         v
     }
 
-    /// Slouci opravu ze zalohy (pocet = maximum). Vraci novy pocet k ulozeni.
-    pub fn merge_correction(&mut self, bad: &str, good: &str, count: u32) -> u32 {
+    /// Slouci opravu ze zalohy (pocet = maximum). Vraci novy pocet k ulozeni, None = slovo uz ma nahrad dost.
+    pub fn merge_correction(&mut self, bad: &str, good: &str, count: u32) -> Option<u32> {
         let list = self.corrections.entry(bad.to_string()).or_default();
+        let full = list.len() >= MAX_REPLACEMENTS;
         match list.iter_mut().find(|(g, _)| g == good) {
             Some(e) => {
                 e.1 = e.1.max(count);
-                e.1
+                Some(e.1)
             }
-            None => {
+            None if !full => {
                 list.push((good.to_string(), count));
-                count
+                Some(count)
             }
+            None => None,
         }
     }
 
@@ -557,9 +586,9 @@ mod tests {
         u.note_correction("mas", "máš");
         u.note_correction("blbost", "");
         u.note_correction("blbost", "");
-        assert_eq!(u.merge_correction("mas", "máš", 5), 5);
-        assert_eq!(u.merge_correction("mas", "máš", 2), 5);
-        assert_eq!(u.merge_correction("nove", "nové", 1), 1);
+        assert_eq!(u.merge_correction("mas", "máš", 5), Some(5));
+        assert_eq!(u.merge_correction("mas", "máš", 2), Some(5));
+        assert_eq!(u.merge_correction("nove", "nové", 1), Some(1));
         assert_eq!(
             u.corrections_list(),
             vec![
@@ -578,5 +607,63 @@ mod tests {
         let mut u = UserDict::new();
         u.learn("ahoj", "", NOW);
         assert!(u.strength("Ahoj", NOW) > 0.0);
+    }
+
+    fn letters(mut i: usize) -> String {
+        (0..5)
+            .map(|_| {
+                let c = (b'a' + (i % 26) as u8) as char;
+                i /= 26;
+                c
+            })
+            .collect()
+    }
+
+    #[test]
+    fn import_keeps_only_strongest_followers() {
+        let mut u = UserDict::new();
+        u.insert_bigram("a", "moje", 7);
+        let pair = |w1: &str, i: usize| ExportBigram { w1: w1.into(), w2: letters(i), count: 1 + (i % 100) as u32 };
+        let data = Export {
+            bigrams: (0..60_000).map(|i| pair("a", i)).collect(),
+            trigrams: (0..60_000).map(|i| pair("a b", i)).collect(),
+            ..Export::default()
+        };
+        let t = std::time::Instant::now();
+        u.import(&data);
+        // Drive kvadraticky (desitky sekund); mez je volna, aby test nepadal na pomalem pocitaci.
+        assert!(t.elapsed().as_secs() < 5, "import trval {:?}", t.elapsed());
+        assert_eq!(u.next_words("a").len(), MAX_FOLLOWERS);
+        assert_eq!(u.next_after("a", "b").len(), MAX_FOLLOWERS);
+        assert!(u.next_words("a").iter().all(|(_, c)| *c == 100));
+    }
+
+    #[test]
+    fn import_caps_words_but_keeps_own() {
+        let mut u = UserDict::new();
+        u.learn("Vlastní", "", NOW);
+        let words = (0..MAX_WORDS + 50).map(|i| ExportWord { word: letters(i), count: 2, last_used: NOW }).collect();
+        u.import(&Export { words, ..Export::default() });
+        assert_eq!(u.len(), MAX_WORDS);
+        assert!(u.get("Vlastní").is_some());
+    }
+
+    #[test]
+    fn corrections_of_one_word_are_capped() {
+        let mut u = UserDict::new();
+        for i in 0..MAX_REPLACEMENTS {
+            assert!(u.merge_correction("mas", &letters(i), 1).is_some());
+        }
+        assert_eq!(u.merge_correction("mas", "navic", 1), None);
+        assert_eq!(u.merge_correction("mas", &letters(0), 9), Some(9));
+    }
+
+    #[test]
+    fn extreme_dates_do_not_overflow() {
+        let mut u = UserDict::new();
+        u.insert_word("davne", 9, i64::MIN);
+        u.insert_word("budouci", 9, i64::MAX);
+        assert!(u.strength("budouci", NOW) > 0.0);
+        assert_eq!(u.forget_stale(NOW), vec!["davne".to_string()]);
     }
 }

@@ -5,8 +5,7 @@
 //! krizovou kompilaci OpenSSL pro Android a ChaCha20Poly1305 dalsi kryptografickou
 //! zavislost mimo povoleny seznam (serde, serde_json, rusqlite, fst).
 //! Data lezi v privatnim adresari aplikace (/data/data/cz.reallyfast/files), ktery je
-//! chranen sandboxem Androidu a na S25 Ultra sifrovan systemovym file-based encryption
-//! (klice v hardwarovem Keystore). Aplikace nema opravneni INTERNET a zalohy jsou vypnute
+//! chranen sandboxem Androidu a sifrovan systemovym file-based encryption. Aplikace nema opravneni INTERNET a zalohy jsou vypnute
 //! (allowBackup=false), takze data zarizeni neopusti a pri odinstalaci se smazou.
 
 use crate::clipboard::{self, ClipItem};
@@ -17,7 +16,8 @@ use crate::swipe::Calibration;
 use crate::tap::TapModel;
 use crate::voice::VoiceCommand;
 use crate::settings::Settings;
-use rusqlite::{params, Connection};
+use rusqlite::types::Value;
+use rusqlite::{params, params_from_iter, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io;
@@ -25,6 +25,8 @@ use std::path::{Path, PathBuf};
 
 const SETTINGS_FILE: &str = "settings.json";
 const DB_FILE: &str = "reallyfast.db";
+/// Poskozena databaze odlozena stranou; smaze ji dalsi start s databazi v poradku.
+const BAD_DB_FILE: &str = "reallyfast.db.bad";
 const EMOJI_RECENT_MAX: usize = 32;
 /// Nejvyse tolik tahu se drzi v zaznamu (nejstarsi se mazou).
 pub const SWIPE_LOG_MAX: i64 = 1000;
@@ -82,6 +84,8 @@ pub struct SwipeLogFile {
 pub struct Storage {
     dir: Option<PathBuf>,
     conn: Option<Connection>,
+    /// Databaze byla poskozena a pri tomhle startu se zalozila nova.
+    reset: bool,
 }
 
 fn open_db(path: Option<&Path>) -> Option<Connection> {
@@ -96,21 +100,100 @@ fn open_db(path: Option<&Path>) -> Option<Connection> {
     Some(conn)
 }
 
+/// Soubory databaze: hlavni a pomocne (WAL).
+fn db_files(path: &Path) -> [PathBuf; 3] {
+    ["", "-wal", "-shm"].map(|end| {
+        let mut name = path.as_os_str().to_owned();
+        name.push(end);
+        PathBuf::from(name)
+    })
+}
+
+fn remove_db(path: &Path) {
+    for f in db_files(path) {
+        let _ = fs::remove_file(f);
+    }
+}
+
+/// Odlozi databazi i s pomocnymi soubory; false = hlavni soubor presunout nejde.
+fn move_db(from: &Path, to: &Path) -> bool {
+    let (from, to) = (db_files(from), db_files(to));
+    for i in 1..3 {
+        let _ = fs::rename(&from[i], &to[i]);
+    }
+    fs::rename(&from[0], &to[0]).is_ok()
+}
+
+/// Je soubor databaze prokazatelne poskozeny? Jina chyba (plne uloziste, zamek) neni duvod ho odlozit.
+fn is_damaged(path: &Path) -> bool {
+    if !path.is_file() {
+        return false;
+    }
+    let check = Connection::open(path).and_then(|c| c.query_row("PRAGMA quick_check(1)", [], |r| r.get::<_, String>(0)));
+    match check {
+        Ok(verdict) => verdict != "ok",
+        Err(e) => matches!(e.sqlite_error_code(), Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase)),
+    }
+}
+
+/// Prenese z poskozene databaze do nove radky, ktere jdou jeste precist.
+fn rescue(bad: &Path, new: &Connection) {
+    let Ok(old) = Connection::open(bad) else { return };
+    let _ = new.execute_batch("BEGIN;");
+    for table in [
+        "user_words", "user_bigrams", "user_trigrams", "corrections", "clipboard", "emoji_recent", "macros", "voice_commands",
+        "key_calibration", "tap_calibration", "swipe_log",
+    ] {
+        let Ok(mut read) = old.prepare(&format!("SELECT * FROM {table}")) else { continue };
+        let names: Vec<String> = read.column_names().iter().map(|c| c.to_string()).collect();
+        let marks = vec!["?"; names.len()].join(", ");
+        let sql = format!("INSERT OR IGNORE INTO {table} ({}) VALUES ({marks})", names.join(", "));
+        let (Ok(mut write), Ok(mut rows)) = (new.prepare(&sql), read.query([])) else { continue };
+        while let Ok(Some(row)) = rows.next() {
+            let values: Result<Vec<Value>, _> = (0..names.len()).map(|i| row.get::<_, Value>(i)).collect();
+            if let Ok(values) = values {
+                let _ = write.execute(params_from_iter(values));
+            }
+        }
+    }
+    let _ = new.execute_batch("COMMIT;");
+}
+
 impl Storage {
     /// Otevre uloziste v adresari aplikace. Kdyz databaze nejde otevrit,
     /// klavesnice bezi dal jen s daty v pameti (zadny crash).
     pub fn open(dir: &Path) -> Storage {
         let _ = fs::create_dir_all(dir);
-        Storage { dir: Some(dir.to_path_buf()), conn: open_db(Some(&dir.join(DB_FILE))) }
+        let path = dir.join(DB_FILE);
+        let bad = dir.join(BAD_DB_FILE);
+        if !is_damaged(&path) {
+            let conn = open_db(Some(&path));
+            if conn.is_some() && bad.exists() {
+                remove_db(&bad);
+            }
+            return Storage { dir: Some(dir.to_path_buf()), conn, reset: false };
+        }
+        remove_db(&bad);
+        let moved = move_db(&path, &bad);
+        let conn = if moved { open_db(Some(&path)) } else { None };
+        if let Some(c) = &conn {
+            rescue(&bad, c);
+        }
+        Storage { dir: Some(dir.to_path_buf()), reset: conn.is_some(), conn }
     }
 
     /// Uloziste jen v pameti (testy).
     pub fn in_memory() -> Storage {
-        Storage { dir: None, conn: open_db(None) }
+        Storage { dir: None, conn: open_db(None), reset: false }
     }
 
     pub fn has_db(&self) -> bool {
         self.conn.is_some()
+    }
+
+    /// Zalozila se pri tomhle startu nova databaze misto poskozene?
+    pub fn was_reset(&self) -> bool {
+        self.reset
     }
 
     // ------------------------------------------------------------------ nastaveni
@@ -148,21 +231,21 @@ impl Storage {
                 }
             }
         }
-        if let Ok(mut st) = conn.prepare("SELECT w1, w2, count FROM user_bigrams") {
+        if let Ok(mut st) = conn.prepare("SELECT w1, w2, count FROM user_bigrams ORDER BY count DESC") {
             if let Ok(rows) = st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, u32>(2)?))) {
                 for (a, b, c) in rows.flatten() {
                     user.insert_bigram(&a, &b, c);
                 }
             }
         }
-        if let Ok(mut st) = conn.prepare("SELECT ctx, w, count FROM user_trigrams") {
+        if let Ok(mut st) = conn.prepare("SELECT ctx, w, count FROM user_trigrams ORDER BY count DESC") {
             if let Ok(rows) = st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, u32>(2)?))) {
                 for (a, b, c) in rows.flatten() {
                     user.insert_trigram(&a, &b, c);
                 }
             }
         }
-        if let Ok(mut st) = conn.prepare("SELECT bad, good, count FROM corrections WHERE count > 0") {
+        if let Ok(mut st) = conn.prepare("SELECT bad, good, count FROM corrections WHERE count > 0 ORDER BY good = '' DESC, count DESC") {
             if let Ok(rows) = st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, u32>(2)?))) {
                 for (a, b, c) in rows.flatten() {
                     // Delsi text (drive i obsah makra) do oprav nepatri.
@@ -257,6 +340,34 @@ impl Storage {
                 params![word, word.to_lowercase()],
             );
         }
+    }
+
+    /// Smaze vic slov najednou se vsim, co na ne odkazuje (jako `delete_word`, ale jednim pruchodem tabulkami).
+    pub fn delete_words(&self, words: &[String]) {
+        let Some(conn) = &self.conn else { return };
+        if words.is_empty() {
+            return;
+        }
+        let run = || -> rusqlite::Result<()> {
+            conn.execute_batch("CREATE TEMP TABLE IF NOT EXISTS gone (word TEXT PRIMARY KEY, low TEXT NOT NULL); DELETE FROM gone;")?;
+            let mut st = conn.prepare("INSERT OR IGNORE INTO gone (word, low) VALUES (?1, ?2)")?;
+            for w in words {
+                st.execute(params![w, w.to_lowercase()])?;
+            }
+            conn.execute_batch(
+                "DELETE FROM user_words WHERE word IN (SELECT word FROM gone);
+                 DELETE FROM user_trigrams WHERE w IN (SELECT word FROM gone)
+                    OR substr(ctx, 1, instr(ctx, ' ') - 1) IN (SELECT low FROM gone)
+                    OR substr(ctx, instr(ctx, ' ') + 1) IN (SELECT low FROM gone);
+                 DELETE FROM corrections WHERE bad IN (SELECT word FROM gone)
+                    OR good IN (SELECT word FROM gone) OR good IN (SELECT low FROM gone);
+                 DELETE FROM user_bigrams WHERE w2 IN (SELECT word FROM gone) OR w1 IN (SELECT low FROM gone);
+                 DELETE FROM gone;",
+            )
+        };
+        self.batch(|| {
+            let _ = run();
+        });
     }
 
     /// Smaze jednoho naslednika (`trigram` = z trojic, `key` je pak kontext dvou slov).
@@ -957,5 +1068,79 @@ mod tests {
         let words: Vec<String> = st.load_user().export().words.into_iter().map(|w| w.word).collect();
         assert!(words.contains(&"ulozene".to_string()));
         assert!(!words.contains(&"zahozene".to_string()));
+    }
+
+    #[test]
+    fn garbage_database_is_set_aside_once() {
+        let dir = temp_dir("garbage");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(DB_FILE), vec![0x5a; 20_000]).unwrap();
+        let st = Storage::open(&dir);
+        assert!(st.has_db() && st.was_reset());
+        assert!(dir.join(BAD_DB_FILE).exists());
+        st.put_word("nove", 3, NOW);
+        drop(st);
+        // Dalsi start: vse v poradku, odlozeny soubor (jsou v nem osobni data) zmizi.
+        let st = Storage::open(&dir);
+        assert!(st.has_db() && !st.was_reset());
+        assert!(!dir.join(BAD_DB_FILE).exists());
+        assert!(st.load_user().get("nove").is_some());
+        drop(st);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn damaged_page_keeps_readable_rows() {
+        let dir = temp_dir("page");
+        let st = Storage::open(&dir);
+        assert!(st.has_db() && !st.was_reset());
+        st.put_correction("mas", "máš", 4);
+        st.batch(|| {
+            for i in 0..3000 {
+                st.put_word(&format!("slovo{i:05}"), 3, NOW);
+            }
+        });
+        drop(st);
+        let path = dir.join(DB_FILE);
+        let mut bytes = fs::read(&path).unwrap();
+        let at = bytes.len() / 4096 / 2 * 4096;
+        bytes[at..at + 4096].fill(0xff);
+        fs::write(&path, bytes).unwrap();
+        let st = Storage::open(&dir);
+        assert!(st.has_db() && st.was_reset());
+        assert_eq!(st.load_user().corrections_list().len(), 1);
+        drop(st);
+        assert!(!Storage::open(&dir).was_reset());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn delete_words_matches_delete_word() {
+        let fill = || {
+            let st = Storage::in_memory();
+            for w in ["Řeka", "les", "pole"] {
+                st.put_word(w, 1, NOW);
+            }
+            st.put_bigram("řeka", "teče", 1);
+            st.put_bigram("les", "Řeka", 1);
+            st.put_bigram("les", "pole", 1);
+            st.put_trigram("řeka je", "tu", 1);
+            st.put_trigram("ta řeka", "tu", 1);
+            st.put_trigram("za řekami", "pole", 1);
+            st.put_trigram("a pak", "les", 1);
+            st.put_correction("reka", "řeka", 1);
+            st.put_correction("lex", "les", 1);
+            st.put_correction("poke", "pole", 1);
+            st
+        };
+        let (one, many) = (fill(), fill());
+        one.delete_word("Řeka");
+        one.delete_word("les");
+        many.delete_words(&["Řeka".to_string(), "les".to_string()]);
+        let (a, b) = (one.load_user(), many.load_user());
+        assert_eq!(a.export(), b.export());
+        assert_eq!(a.corrections_list(), b.corrections_list());
+        assert_eq!(b.export().words.len(), 1);
+        assert_eq!(b.export().trigrams.len(), 1);
     }
 }

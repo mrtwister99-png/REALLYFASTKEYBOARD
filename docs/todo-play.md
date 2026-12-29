@@ -15,7 +15,7 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 ## Co ještě chybí u písma
 
 1. **Licence:** ✅ pět písem od Khurasana bez výslovného souhlasu je z aplikace pryč (1.276).
-2. **Důkazy (před vydáním):** snímky stránek s licencí a datem u Super Bopstar, Vectroid, You're Gone a Gameplay.
+2. **Důkazy (před vydáním):** snímky stránek s licencí a datem u písem Vectroid, You're Gone a Gameplay.
 3. **Přejmenování vlastního písma (může počkat):** nahrání, kontrola, mazání i doplnění háčků hotové jsou.
 
 ## Doporučené pořadí
@@ -84,7 +84,8 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 ## 6. Licence a oficiality
 
 - [x] **Khurasan** (Abrakadaboom, Eazy Chat, Showclick, This Cafe, Matcha Block): odebráno ve verzi 1.276. Ve starší historii gitu soubory zůstávají.
-- [ ] **Super Bopstar, Vectroid, You're Gone, Gameplay:** znovu projít podmínky, schovat si snímky stránek s datem.
+- [x] **Super Bopstar:** odebráno ve verzi 1.282.1 (stejný důvod jako u Khurasana).
+- [ ] **Vectroid, You're Gone, Gameplay:** znovu projít podmínky, schovat si snímky stránek s datem.
 - [x] **Vlastní písma uživatelů** (1.277): základ přibalený od nás, vlastní soubor na odpovědnost uživatele, upozornění při vložení i před galerií.
 - [x] Galerie (web 1.25): pravidla `/pravidla` (za práva k písmu na snímku odpovídá autor příspěvku), kontakt, tlačítka *Nahlásit* a *Smazat*, přehled nahlášených pro správce. **Zbývá na serveru:** nastavit `GALLERY_ADMINS` a galerii restartovat.
 - [ ] Podmínky AI nástroje, kterým vznikly ikony a obličeje (komerční použití).

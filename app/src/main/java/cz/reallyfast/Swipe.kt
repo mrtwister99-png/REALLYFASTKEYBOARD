@@ -230,19 +230,16 @@ class SwipeActivity : HubScreen() {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
-        try {
-            if (requestCode == REQ_LOG_EXPORT) {
-                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(RustBridge.exportSwipeLog().toByteArray(Charsets.UTF_8)) }
-                notice(R.string.swipe_log_exported)
-            } else if (requestCode == REQ_LOG_IMPORT) {
-                val json = readLimitedJson(uri)
-                val n = if (json == null) -1L else RustBridge.importSwipeLog(json).toLong()
+        when (requestCode) {
+            REQ_LOG_EXPORT -> inBackground({ writeText(uri, RustBridge.exportSwipeLog()) }) {
+                notice(if (it != null) R.string.swipe_log_exported else R.string.backup_export_failed)
+            }
+            REQ_LOG_IMPORT -> inBackground({ readLimitedJson(uri)?.let { RustBridge.importSwipeLog(it) } }) {
+                val n = it ?: -1
                 paintLogCount()
-                if (n >= 0) notice(getString(R.string.swipe_log_imported, n))
+                if (n >= 0) notice(getString(R.string.swipe_log_imported, n.toLong()))
                 else notice(R.string.swipe_log_import_failed)
             }
-        } catch (_: Throwable) {
-            notice(R.string.backup_export_failed)
         }
     }
 

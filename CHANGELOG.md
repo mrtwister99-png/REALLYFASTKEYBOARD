@@ -2,6 +2,13 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.282.1 – 2026-12-29
+
+- Import zálohy, slovníku i záznamu tahů má stropy: poškozený nebo škodný soubor už klávesnici trvale nezpomalí. Čtení, import i export běží na pozadí, obrazovka nezamrzne.
+- Poškozená databáze se odloží, založí se nová, přenese se, co jde přečíst, a klávesnice to jednou oznámí.
+- Odebrané písmo Super Bopstar (chyběl výslovný souhlas s přibalením); kdo ho měl, dostane systémové.
+- Drobnosti: diktování nezapisuje do logu text chyb, model řeči se při nahrání nenačítá podruhé, čtení souborů je na jednom místě. Nové APK zatím nevyšlo.
+
 ## 1.282 – 2026-12-29
 
 - Sdílení klávesnice je bez QR kódu. Odkaz zůstává ve zprávě *Odeslat kamarádovi*.

@@ -5,6 +5,7 @@ package cz.reallyfast
 import android.content.Context
 import android.graphics.Rect
 import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
@@ -15,6 +16,7 @@ import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
 
 // Rozdily mezi verzemi Androidu (od 8.0) na jednom miste: vibrace, okraje obrazovky, systemove listy a cteni souboru.
@@ -93,6 +95,25 @@ internal fun lightNavigationBar(window: Window, light: Boolean) {
         window.decorView.systemUiVisibility = if (light) old or flag else old and flag.inv()
     }
 }
+
+/** Nejvetsi soubor, ktery se prijme k importu (zaloha, slovnik, zaznam tahu). */
+private const val MAX_IMPORT_BYTES = 15 * 1024 * 1024
+
+/** Obsah souboru; null = je vetsi nez `max`. Kdyz nejde otevrit, vyhodi vyjimku. */
+internal fun Context.readLimited(uri: Uri, max: Int): ByteArray? =
+    (contentResolver.openInputStream(uri) ?: throw IOException("open")).use { it.readUpTo(max + 1) }.takeIf { it.size <= max }
+
+/** Soubor k importu jako text; null pri chybe nebo prilis velkem souboru. Volat mimo hlavni vlakno. */
+internal fun Context.readLimitedJson(uri: Uri): String? = try {
+    readLimited(uri, MAX_IMPORT_BYTES)?.toString(Charsets.UTF_8)
+} catch (e: Throwable) {
+    logFail("import: cteni", e)
+    null
+}
+
+/** Zapise text do souboru, ktery vybral uzivatel (prepise ho); chyba = vyjimka. Volat mimo hlavni vlakno. */
+internal fun Context.writeText(uri: Uri, text: String) =
+    contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
 
 /** Precte nejvyse `max` bajtu ze vstupu. */
 internal fun InputStream.readUpTo(max: Int): ByteArray {

@@ -38,8 +38,10 @@ private fun sameSlots(a: JSONArray, b: JSONArray?): Boolean {
  * Kdyz zaloha nese jine profily nez telefon, zepta se, co s nimi, a vrati zalohu s vyslednymi profily.
  * `done(json, kept)`: `kept` = null, kdyz se profily neresily.
  */
-internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>?) -> Unit) {
-    val theirs = RustBridge.backupSlots(json)
+internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>?) -> Unit) =
+    inBackground({ RustBridge.backupSlots(json) }) { chooseProfiles(json, it, done) }
+
+private fun BackupActivity.chooseProfiles(json: String, theirs: JSONArray?, done: (String, Set<Int>?) -> Unit) {
     val mine = RustBridge.settings.json.optJSONArray("style_slots")
     if (theirs == null || mine == null || theirs.length() < SLOTS || mine.length() < SLOTS || sameSlots(theirs, mine)) {
         done(json, null)
@@ -181,14 +183,11 @@ internal fun BackupActivity.chooseProfiles(json: String, done: (String, Set<Int>
             }
             val slots = JSONArray()
             for (i in 0 until SLOTS) slots.put(if (plan[i] == ProfilePlan.MINE) mine.get(i) else theirs.get(plan[i]))
-            val out = try {
-                JSONObject(json).also { it.getJSONObject("settings").put("style_slots", slots) }.toString()
-            } catch (_: Throwable) {
-                null
-            }
             dialog.dismiss()
-            if (out == null) notice(R.string.backup_restore_failed)
-            else done(out, kept.toSet())
+            inBackground({ JSONObject(json).also { it.getJSONObject("settings").put("style_slots", slots) }.toString() }) { out ->
+                if (out == null) notice(R.string.backup_restore_failed)
+                else done(out, kept.toSet())
+            }
         }
 }
 
