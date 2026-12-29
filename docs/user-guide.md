@@ -47,6 +47,7 @@ Prstem nepouštěj displej a jeď přes písmena slova; po zvednutí se slovo na
 - Slova, která klávesnice nezná, ji naučíš jednou klepáním; pak je rozpozná i tahem.
 - Citlivost se nastavuje v *Psaní a gesta → Swipe*, gesta na záložce *Gesta*. Vibrace, zvuk kláves a jeho hlasitost jsou v *Soukromí a systém → Zvuk* (v tichém režimu a na vibrace zvuk neslyšíš). Vede-li tah přes řadu čísel a nevyjde z něj žádné slovo, řada zčervená a ozve se krátký tón.
 - **Dvojklepnutí na napsané slovo** v liště návrhů otevře jeho opravu. Uložení (Enter) se změněným slovem ho opraví a přidá do osobního slovníku; uložení **beze změny** ho jen přidá do osobního slovníku (klávesnice ho pak neopravuje) a krátce zavibruje.
+- **Z mezerníku na čísla a zpátky:** totéž bez míření do lišty. Po swipu se otevře poslední slovo, jinak slovo, u kterého stojí kurzor (stačí do něj klepnout). Celý tah má trvat nejvýš asi vteřinu a půl; pomalejší tah nahoru dál posouvá kurzor po řádcích.
 - Pokud po tahu vybereš jinou alternativu nebo slovo hned smažeš, klávesnice si to zapamatuje a příště nabídne správné výš.
 - **Háček až napodruhé:** po tahu **podrž slovo** v liště a nad ním vyjede vějíř podob (rada · ráda · řada). Sklouzni na správnou a pusť, nebo pusť hned a klepni.
 - **Předchozí slova:** když jsou dvě slova nakreslená stejným tahem (byt / být), rozhoduje i to, co jsi napsal před nimi. Jasně nakreslené slovo kontext nepřebije.
@@ -73,6 +74,7 @@ Podržíš-li slovo v liště, které nemá podoby s diakritikou, vyjedou nad n�
 | podržet Shift + klepat na ⌫ druhým prstem | **Zpět**: každé klepnutí vrátí další krok mazání (jen v paměti, v heslech ne) |
 | tah po mezerníku do stran | posouvá kurzor (rychlý švih = o slovo) |
 | tah z mezerníku nahoru / dolů | posouvá kurzor po řádcích, dokud držíš |
+| z mezerníku nahoru na čísla a hned zpátky na mezerník | otevře slovo u kurzoru k úpravě a uložení (ukázka: *Psaní a gesta → Swipe → ? → VIII*) |
 | podržený mezerník + tah do strany | označuje text po slovech |
 | podržený mezerník + tah nahoru / dolů | označuje text po řádcích |
 | rychlý švih nahoru | Caps |

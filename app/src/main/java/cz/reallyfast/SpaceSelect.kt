@@ -76,6 +76,59 @@ internal fun lineDelay(y: Float): Long {
     return LINE_SLOW_MS - ((LINE_SLOW_MS - LINE_FAST_MS) * q).toLong()
 }
 
+/** Jak dlouho smi trvat cesta z mezerniku na horni radu a zpatky; pomalejsi tah je obycejny posun kurzoru. */
+internal const val TRIP_MS = 1500L
+
+/** Hlida tah z mezerniku az na horni radu klaves (cisla) a zpatky na mezernik, ktery otevre upravu slova. */
+internal class TripWatch {
+    private var leftAt = 0L
+    private var top = false
+
+    fun reset() {
+        leftAt = 0L
+        top = false
+    }
+
+    /** Prst je ve vysce `y`; `startY` = kde se polozil, `slop` = kdy uz se hybe, `topLine` = spodek horni rady. */
+    fun move(y: Float, time: Long, startY: Float, slop: Float, topLine: Float) {
+        if (leftAt == 0L && kotlin.math.abs(y - startY) > slop) leftAt = time
+        if (y <= topLine) top = true
+    }
+
+    /** Pusteni prstu ve vysce `y`: byl nahore a vcas se vratil na mezernik (`spaceTop` = jeho horni hrana)? */
+    fun done(y: Float, time: Long, spaceTop: Float): Boolean = top && leftAt > 0L && y >= spaceTop && time - leftAt <= TRIP_MS
+}
+
+/**
+ * Slovo u kurzoru: `left` znaku pred kurzorem a `right` za nim; `gap` jsou mezery mezi slovem a kurzorem (jsou i
+ * soucasti `left`).
+ */
+internal class WordSpan(val word: String, val left: Int, val right: Int, val gap: Int) {
+    /** Je slovo v poli porad na svem miste? */
+    fun matches(before: String, after: String): Boolean {
+        val cut = left - gap
+        return before.endsWith(word.substring(0, cut) + " ".repeat(gap)) && after.startsWith(word.substring(cut))
+    }
+}
+
+private const val SPAN_LIMIT = 48
+
+/** Slovo, ve kterem (nebo na jehoz kraji) kurzor stoji, jinak posledni slovo pred mezerami; null = zadne. */
+internal fun wordAround(before: String, after: String): WordSpan? {
+    val letter = { c: Char -> c.isLetter() || c == '\'' }
+    var left = before.takeLastWhile(letter).trimStart('\'')
+    val right = after.takeWhile(letter)
+    var gap = 0
+    if (left.isEmpty() && right.isEmpty()) {
+        val core = before.trimEnd(' ')
+        gap = before.length - core.length
+        left = core.takeLastWhile(letter).trimStart('\'')
+    }
+    val word = left + right
+    if (word.length > SPAN_LIMIT || word.none { it.isLetter() }) return null
+    return WordSpan(word, left.length + gap, right.length, gap)
+}
+
 /** Prodleva mezi slovy: cim dal je prst od mista drzeni, tim rychleji. */
 internal fun selectDelay(offset: Float): Long {
     val q = ((kotlin.math.abs(offset) - SELECT_START) / (SELECT_FULL - SELECT_START)).coerceIn(0f, 1f)

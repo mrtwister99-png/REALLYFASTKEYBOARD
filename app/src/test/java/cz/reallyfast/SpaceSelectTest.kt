@@ -69,4 +69,44 @@ class SpaceSelectTest {
         assertEquals(0, lineDirection(0.25f, 0))
         assertTrue(lineDelay(1f) < lineDelay(0.35f))
     }
+
+    /** Tah z mezerniku (y = 450) na cisla (rada 0 az 100) a zpatky; `ms` je cas mezi body. */
+    private fun trip(ms: Long, vararg ys: Float): Boolean {
+        val w = TripWatch()
+        for ((i, y) in ys.withIndex()) w.move(y, 1000L + i * ms, 450f, 40f, 100f)
+        return w.done(ys.last(), 1000L + (ys.size - 1) * ms, 400f)
+    }
+
+    @Test
+    fun tripToNumbersAndBackOpensEdit() {
+        assertTrue(trip(150L, 450f, 250f, 60f, 250f, 440f))
+        // Nedojel na cisla, nevratil se, nebo to trvalo moc dlouho (obycejny posun po radcich).
+        assertFalse(trip(150L, 450f, 250f, 150f, 250f, 440f))
+        assertFalse(trip(150L, 450f, 250f, 60f, 250f))
+        assertFalse(trip(600L, 450f, 250f, 60f, 250f, 440f))
+        // Dlouhe drzeni na miste pred tahem se nepocita.
+        val w = TripWatch()
+        w.move(450f, 0L, 450f, 40f, 100f)
+        w.move(60f, 5000L, 450f, 40f, 100f)
+        assertTrue(w.done(440f, 5600L, 400f))
+        w.reset()
+        assertFalse(w.done(440f, 5600L, 400f))
+    }
+
+    @Test
+    fun wordAroundCursor() {
+        fun check(before: String, after: String, word: String, left: Int, right: Int, gap: Int) {
+            val s = wordAround(before, after)!!
+            assertEquals(word, s.word)
+            assertEquals(listOf(left, right, gap), listOf(s.left, s.right, s.gap))
+            assertTrue(s.matches(before, after))
+        }
+        check("m\u016fj To", "m\u00edk je", "Tom\u00edk", 2, 3, 0)
+        check("ahoj", " svete", "ahoj", 4, 0, 0)
+        check("ahoj  ", "", "ahoj", 6, 0, 2)
+        check("ahoj ", "svete", "svete", 0, 5, 0)
+        assertEquals(null, wordAround("", ""))
+        assertEquals(null, wordAround("12. ", ""))
+        assertFalse(wordAround("ahoj ", "")!!.matches("cau ", ""))
+    }
 }

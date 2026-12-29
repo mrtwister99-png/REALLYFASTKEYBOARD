@@ -197,7 +197,7 @@
 
     <string name="sec_gestures">Gesta</string>
     <string name="gesture_delete_word">Tah vlevo z ⌫ smaže slovo</string>
-    <string name="gesture_space_cursor">Tah po mezerníku posouvá kurzor, po podržení označuje text (i po řádcích nahoru a dolů)</string>
+    <string name="gesture_space_cursor">Tah po mezerníku posouvá kurzor, po podržení označuje text (i po řádcích nahoru a dolů). Tah na čísla a hned zpátky otevře úpravu slova</string>
     <string name="gesture_swipe_up_caps">Švih nahoru zapne Caps Lock</string>
     <string name="gesture_swipe_down_hide">Švih dolů schová klávesnici</string>
     <string name="gesture_pinch_resize">Pinch mění výšku klávesnice</string>
@@ -1118,4 +1118,18 @@
     <string name="colors_help_trace">Swipe: jen stopa na projetých klávesách.</string>
     <string name="colors_help_word">Swipe: jen úspěšné slovo.</string>
     <string name="colors_help_all">A teď swipe se vším všudy.</string>
+    <string name="swipe_help_tab_viii">Ukázka VIII</string>
+    <string name="swipe_name_8">VIII. Uprav a ulož slovo</string>
+    <string name="swipe_help_edit_intro">Napsalo se jiné slovo, než chceš? Polož prst na mezerník, vyjeď nahoru na čísla a hned zpátky na mezerník. Slovo se otevře v liště, přepíšeš ho a Enterem uložíš do slovníku. Příště ho klávesnice nabídne.\n\nStejně upravíš i starší slovo: nejdřív do něj klepni.</string>
+    <string name="swipe_help_edit_word">ahoj</string>
+    <string name="swipe_help_edit_add">ky</string>
+    <string name="swipe_help_edit_text">Můj kamarád Tom je tady</string>
+    <string name="swipe_help_edit_pick">Tom</string>
+    <string name="swipe_help_edit_pick_add">ino</string>
+    <string name="swipe_help_edit_up">Z mezerníku nahoru na čísla…</string>
+    <string name="swipe_help_edit_back">…a hned zpátky na mezerník.</string>
+    <string name="swipe_help_edit_type">Slovo je v liště. Přepiš ho, jak chceš.</string>
+    <string name="swipe_help_edit_enter">Enter slovo opraví a uloží.</string>
+    <string name="swipe_help_edit_saved">Hotovo. Příště ho klávesnice nabídne.</string>
+    <string name="swipe_help_edit_tap">Starší slovo: klepni do něj.</string>
 </resources>

@@ -2,6 +2,13 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.268 – 2026-12-29
+
+- Nové gesto: z mezerníku nahoru na čísla a hned zpátky na mezerník otevře v liště slovo u kurzoru (po swipu to poslední). Přepíšeš ho a Enter ho opraví a uloží do slovníku. Funguje i na starší slovo, do kterého předtím klepneš.
+- *Swipe* má osmou ukázku: Uprav a ulož slovo.
+- Karty při přepnutí záložky odjíždějí a přijíždějí i v *Soukromí a systému*; příjezd je delší než odjezd.
+- Otazníky v nadpisu jsou blíž u sebe.
+
 ## 1.267 – 2026-12-29
 
 - *Vzhled a rozložení → Klávesy* má otazník se dvěma ukázkami: Úprava kláves (jiný znak, znaky při podržení, prohození, makro, návrat k původní) a Emoji (podržení tlačítka maker, záložky, hledání podle názvu).

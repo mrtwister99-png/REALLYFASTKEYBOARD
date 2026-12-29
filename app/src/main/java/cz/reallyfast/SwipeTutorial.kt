@@ -3,7 +3,7 @@ package cz.reallyfast
 import java.text.Normalizer
 
 // Ukazky ve Swipe ("?"): I. psani tahem, II. tah s diakritikou a zdvojenymi pismeny, III. mazani tahem,
-// IV. posun kurzoru, V. oznacovani, VI. vejir znaku, VII. velikost; skutecna klavesnice a bod, ktery tahne.
+// IV. posun kurzoru, V. oznacovani, VI. vejir znaku, VII. velikost, VIII. uprava slova; skutecna klavesnice a bod, ktery tahne.
 
 internal fun SwipeActivity.showSwipeHelp() {
     val colors = MacroTutorialColors(bg, field, AppColors.RAISED, text, dim, accent)
@@ -16,6 +16,7 @@ internal fun SwipeActivity.showSwipeHelp() {
             getString(R.string.swipe_help_classic_intro), getString(R.string.swipe_help_intro), getString(R.string.swipe_help_erase_intro),
             getString(R.string.swipe_help_cursor_intro), getString(R.string.swipe_help_space_intro),
             getString(R.string.swipe_help_fan_intro), getString(R.string.swipe_help_pinch_intro),
+            getString(R.string.swipe_help_edit_intro),
         ),
         { if (it == 2) erase else if (it == 3) move else if (it == 4) select else "" },
     ) { s, demo ->
@@ -26,7 +27,8 @@ internal fun SwipeActivity.showSwipeHelp() {
             3 -> buildCursor(s, move)
             4 -> buildSelect(s, select)
             5 -> buildFan(s)
-            else -> buildPinch(s)
+            6 -> buildPinch(s)
+            else -> buildEdit(s)
         }
     }
     // Za vejirem jeste stranka s poznamkou o vlastnich znacich.
@@ -36,11 +38,12 @@ internal fun SwipeActivity.showSwipeHelp() {
         view,
         listOf(
             R.string.swipe_name_1, R.string.swipe_name_2, R.string.swipe_name_3, R.string.swipe_name_4, R.string.swipe_name_5,
-            R.string.swipe_name_6, R.string.swipe_name_7,
+            R.string.swipe_name_6, R.string.swipe_name_7, R.string.swipe_name_8,
         ),
         listOf(
             R.string.swipe_help_tab_write, R.string.swipe_help_tab_erase, R.string.swipe_help_tab_space, R.string.swipe_help_tab_iv,
             R.string.swipe_help_tab_v, R.string.swipe_help_tab_vi, R.string.swipe_help_tab_vii,
+            R.string.swipe_help_tab_viii,
         ),
     )
 }
@@ -394,6 +397,133 @@ private fun SwipeActivity.buildSelect(s: DemoStageView, sample: String) {
         s.caption.text = getString(R.string.swipe_help_space_done)
     }
     s.endAt = paragraphEnd + 2800L
+}
+
+/**
+ * VIII.: slovo po tahu a potom starsi slovo ve vete: z mezerniku na cisla a zpatky, prepsat v liste, Enter ulozi.
+ */
+private fun SwipeActivity.buildEdit(s: DemoStageView) {
+    val space = { s.keyOfKind(KIND_SPACE) }
+    val enter = { s.keyOfKind(KIND_ENTER) }
+    val hint = getString(R.string.fix_word_hint)
+
+    /** Gesto od casu `from`, dopsani `add` za `word` a ulozeni; `done` upravi text v poli. Vraci cas konce. */
+    fun edit(from: Long, word: String, add: String, done: (String) -> Unit): Long {
+        s.at(from) { s.posOf(space())?.let { s.moveDot(it, from, 800L) } }
+        val down = from + 1000L
+        s.at(down) {
+            s.tapDot(down)
+            s.pressKey(space(), hold = true)
+            s.caption.text = getString(R.string.swipe_help_edit_up)
+        }
+        s.at(down + 300L) {
+            val x = s.posOf(space())?.first
+            val top = s.posOf(s.keyboard.keys.minByOrNull { it.y })?.second
+            if (x != null && top != null) s.moveDot(x to top, down + 300L, 650L)
+        }
+        val back = down + 1050L
+        s.at(back) {
+            s.caption.text = getString(R.string.swipe_help_edit_back)
+            s.posOf(space())?.let { s.moveDot(it, back, 650L) }
+        }
+        val open = back + 800L
+        s.at(open) {
+            s.releaseKey(space())
+            s.bar.showSearch(word, emptyList(), hint)
+            s.caption.text = getString(R.string.swipe_help_edit_type)
+        }
+        val type = open + 1300L
+        for ((i, c) in add.withIndex()) {
+            val t = type + i * SEGMENT_MS
+            s.at(t) { s.posOf(s.keyFor(c))?.let { s.moveDot(it, t, 450L) } }
+            s.at(t + 500L) {
+                s.pressKey(s.keyFor(c))
+                s.bar.showSearch(word + add.substring(0, i + 1), emptyList(), hint)
+            }
+        }
+        val save = type + add.length * SEGMENT_MS + 1100L
+        s.at(save - 800L) {
+            s.caption.text = getString(R.string.swipe_help_edit_enter)
+            s.posOf(enter())?.let { s.moveDot(it, save - 800L, 650L) }
+        }
+        s.at(save) {
+            s.tapDot(save)
+            s.pressKey(enter())
+            s.bar.markConfirmed()
+            s.bar.hideSearch()
+            done(word + add)
+        }
+        s.at(save + 900L) {
+            s.caption.text = getString(R.string.swipe_help_edit_saved)
+            s.bar.setStatus(getString(R.string.word_corrected, word + add))
+            s.keyboard.showSavedWord(word + add)
+        }
+        return save + 4600L
+    }
+
+    // Slovo napsane tahem.
+    val word = getString(R.string.swipe_help_edit_word)
+    s.at(0L) {
+        s.caption.text = getString(R.string.swipe_help_swiping)
+        s.moveDot(s.centerPos(), 0L, 1L, jump = true)
+    }
+    s.at(300L) { s.posOf(s.keyFor(word[0]))?.let { s.moveDot(it, 300L, 700L) } }
+    val down = 1100L
+    s.at(down) {
+        s.holdDot(true)
+        center(s, word[0])?.let { s.keyboard.demoStrokeStart(it.first, it.second) }
+    }
+    val total = CLASSIC_SEGMENT_MS * (word.length - 1)
+    var step = STEP_MS
+    while (step < total + STEP_MS) {
+        val e = minOf(step, total)
+        val i = minOf((e / CLASSIC_SEGMENT_MS).toInt(), word.length - 2)
+        val f = (e - i * CLASSIC_SEGMENT_MS) / CLASSIC_SEGMENT_MS.toFloat()
+        val at = down + e
+        s.at(at) {
+            val a = center(s, word[i])
+            val b = center(s, word[i + 1])
+            if (a != null && b != null) {
+                val x = a.first + (b.first - a.first) * f
+                val y = a.second + (b.second - a.second) * f
+                s.moveDot(s.keyboardPos(x, y), at, 1L, jump = true)
+                s.keyboard.demoStrokeTo(x, y)
+            }
+        }
+        step += STEP_MS
+    }
+    val up = down + total + 60L
+    s.at(up) {
+        s.holdDot(false)
+        s.keyboard.demoStrokeEnd()
+        s.field.text = "$word "
+        s.bar.setSuggestions(listOf(word, "", ""), 0)
+    }
+    val second = edit(up + 1500L, word, getString(R.string.swipe_help_edit_add)) { s.field.text = "$it " }
+
+    // Starsi slovo uprostred vety.
+    val sentence = getString(R.string.swipe_help_edit_text)
+    val picked = getString(R.string.swipe_help_edit_pick)
+    val start = sentence.indexOf(picked).coerceAtLeast(0)
+    val end = start + picked.length
+    s.at(second) {
+        s.bar.setSuggestions(listOf("", "", ""))
+        s.field.text = sentence
+        s.field.cursor = sentence.length
+        s.caption.text = getString(R.string.swipe_help_edit_tap)
+        s.moveDot(s.fieldPos(s.field.spanCenterX(start, end)), second, 900L)
+    }
+    s.at(second + 1100L) {
+        s.tapDot(second + 1100L)
+        s.field.cursor = end
+        s.field.underStart = start
+        s.field.underEnd = end
+    }
+    s.endAt = edit(second + 2300L, picked, getString(R.string.swipe_help_edit_pick_add)) {
+        s.field.text = sentence.replaceRange(start, end, it)
+        s.field.cursor = start + it.length
+        s.field.underEnd = start + it.length
+    } - 1000L
 }
 
 /** VII.: dva prsty dal od sebe se pritahnou a klavesnice se zmensi; pak naopak roztahnou a klavesnice naroste (zive). */

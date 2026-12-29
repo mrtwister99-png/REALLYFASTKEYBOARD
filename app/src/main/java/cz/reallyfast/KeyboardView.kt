@@ -163,6 +163,8 @@ class KeyboardView(context: Context) : View(context) {
         /** Po podrzeni mezerniku: vychyleni prstu od mista drzeni v sirkach klavesy (oznacovani textu). */
         fun onSelectMove(x: Float, y: Float) {}
         fun onSelectEnd() {}
+        /** Konec tahu po mezerniku; `edit` = prst dojel na horni radu a zpatky na mezernik (uprava slova). */
+        fun onSpaceTrip(edit: Boolean) {}
         /** Pinch zacal: nasleduji prubezne zmeny meritka od vychozi velikosti klavesnice. */
         fun onPinchStart() {}
         /** Prubezne meritko pinche (prst dnes / prst na zacatku); vola se pri kazdem pohybu. */
@@ -1030,6 +1032,7 @@ class KeyboardView(context: Context) : View(context) {
     /** Osy tahu po mezerniku (0 jeste zadna, bity AXIS_SIDE a AXIS_LINES) a prave probihajici posun po radcich. */
     internal var spaceAxis = 0
     internal var lineDir = 0
+    internal val tripWatch = TripWatch()
     internal var lineY = 0f
     internal val lineRepeat = object : Runnable {
         override fun run() {

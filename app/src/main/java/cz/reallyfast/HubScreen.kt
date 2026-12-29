@@ -31,8 +31,11 @@ private const val EXTRA_FROM = "from_tab"
 /** Kdy prepnuti zacalo (`uptimeMillis`): vyber a otazniky na nove obrazovce na nej navazou. */
 private const val EXTRA_SINCE = "since"
 
-/** Jak dlouho odjizdi jedna karta. */
+/** Jak dlouho odjizdi a prijizdi jedna karta a rozestup mezi kartami: prijezd je znatelne pomalejsi nez odjezd. */
 private const val LEAVE_MS = 260L
+private const val LEAVE_STEP_MS = 40L
+private const val ENTER_MS = 900L
+private const val ENTER_STEP_MS = 90L
 
 /**
  * Rozcestnik s nadpisem, zalozkami a zkusebnim polem ukotvenym dole (tam se otevre prava klavesnice,
@@ -63,7 +66,7 @@ abstract class HubScreen : SettingsScreen() {
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.fitsSystemWindows = true
-        head = hubHead(root, titleRes, descRes, tabs, h, { i -> if (h?.screens?.get(i) != null) leaveTo(h, i, tab, content) else showTab(i) }) { helpFor(tab)?.invoke() }
+        head = hubHead(root, titleRes, descRes, tabs, h, { i -> pickTab(h, i) }) { helpFor(tab)?.invoke() }
 
         scroll = ScrollView(this)
         content = contentColumn()
@@ -81,12 +84,33 @@ abstract class HubScreen : SettingsScreen() {
         }
         if (savedInstanceState == null) head.start(cameFrom(), cameSince())
         showTab(first)
-        if (h === TOOLS_HUB && savedInstanceState == null && cameFrom() >= 0) slideIn(content)
+        if (h != null && savedInstanceState == null && cameFrom() >= 0) slideIn(content)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(EXTRA_TAB, tab)
+    }
+
+    /** Prepnuti zalozky: v oblastech s vlastnimi obrazovkami karty nejdriv odjedou a nove pak prijedou. */
+    private fun pickTab(h: Hub?, i: Int) {
+        if (h?.screens?.get(i) != null) {
+            leaveTo(h, i, tab, content)
+            return
+        }
+        if (h == null || i == tab || !canSlide()) {
+            showTab(i)
+            return
+        }
+        tabLeaving = true
+        currentBubble?.hide(immediate = true)
+        content.postDelayed({
+            tabLeaving = false
+            if (!isFinishing && !isDestroyed) {
+                showTab(i)
+                slideIn(content)
+            }
+        }, slideOut(content))
     }
 
     protected fun showTab(i: Int) {
@@ -153,19 +177,24 @@ internal fun SettingsScreen.hubHead(root: LinearLayout, titleRes: Int, descRes: 
     head.setPadding(dp(16f), dp(14f), dp(16f), 0)
     val titleRow = title(head, getString(titleRes)).parent as LinearLayout
     titleRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+    // Vic otazniku vedle sebe stoji tesne u sebe; pri rozsviceni kousek presahnou sve misto.
+    val helps = hub?.helps ?: listOf(-1)
+    val dotWidth = dp(if (helps.size > 1) 33f else 42f)
+    titleRow.clipChildren = false
     val dots = ArrayList<Pair<Int, HelpDot>>()
     lateinit var made: HubHead
     val pick: (Int) -> Unit = { i ->
         made.switch(i)
         onPick(i)
     }
-    for (own in hub?.helps ?: listOf(-1)) {
+    for (own in helps) {
         val dot = HelpDot(this)
         val hit = FrameLayout(this)
+        hit.clipChildren = false
         hit.contentDescription = getString(R.string.swipe_help_title) + if (own >= 0) ": " + getString(tabs[own]) else ""
         hit.addView(dot, FrameLayout.LayoutParams(dp(30f), dp(30f), Gravity.CENTER))
         hit.setOnClickListener { if (dot.lit) onHelp() else pick(own) }
-        titleRow.addView(hit, LinearLayout.LayoutParams(dp(42f), dp(48f)))
+        titleRow.addView(hit, LinearLayout.LayoutParams(dotWidth, dp(48f)))
         dots.add(own to dot)
     }
     head.addView(label(getString(descRes), 13f, dim), rowParams())
@@ -241,12 +270,15 @@ internal fun SettingsScreen.slideIn(column: LinearLayout) {
             val sides = SideDraw()
             for (v in cards(column)) {
                 v.translationX = sides.next(v) * wide
-                v.animate().translationX(0f).setStartDelay(min(sides.order, 8) * 70L).setDuration(520L).setInterpolator(DecelerateInterpolator(2f)).start()
+                v.animate().translationX(0f).setStartDelay(min(sides.order, 8) * ENTER_STEP_MS).setDuration(ENTER_MS).setInterpolator(DecelerateInterpolator(2f)).start()
             }
             return true
         }
     })
 }
+
+/** Jsou animace zapnute v aplikaci i v telefonu? */
+private fun canSlide(): Boolean = RustBridge.settings.animations && ValueAnimator.areAnimatorsEnabled()
 
 /** Karty, ktere jsou videt, odjedou po sobe do stran. Vrati, za jak dlouho (ms) budou pryc. */
 private fun SettingsScreen.slideOut(column: LinearLayout): Long {
@@ -262,18 +294,18 @@ private fun SettingsScreen.slideOut(column: LinearLayout): Long {
             continue
         }
         val to = sides.next(v) * wide
-        val wait = min(sides.order, 5) * 40L
+        val wait = min(sides.order, 5) * LEAVE_STEP_MS
         v.animate().translationX(to).setStartDelay(wait).setDuration(LEAVE_MS).setInterpolator(AccelerateInterpolator(1.5f)).start()
         total = wait + LEAVE_MS
     }
     return total
 }
 
-/** Prepne na zalozku `i` na jine obrazovce; v Nastrojich nejdriv odjedou karty soucasne zalozky (`column`). */
+/** Prepne na zalozku `i` na jine obrazovce; nejdriv odjedou karty soucasne zalozky (`column`). */
 internal fun SettingsScreen.leaveTo(hub: Hub, i: Int, from: Int, column: LinearLayout) {
     if (tabLeaving) return
     val since = SystemClock.uptimeMillis()
-    if (hub !== TOOLS_HUB || !RustBridge.settings.animations || !ValueAnimator.areAnimatorsEnabled()) {
+    if (!canSlide()) {
         openHubTab(hub, i, from, since)
         return
     }

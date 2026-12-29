@@ -211,6 +211,20 @@ fn swipe_context_applies_to_one_swipe_only() {
     assert_eq!(e.swipe(&path, false, NOW)[0], "být");
 }
 
+/// Slovo prepsane po tahu (oprava a ulozeni do slovniku) se pri stejnem tahu priste nabidne prvni.
+#[test]
+fn edited_swipe_word_is_offered_next_time() {
+    let mut e = engine_with_dict();
+    let g = e.layout(1440.0, 1000.0, MODE_LETTERS, true).geom();
+    for (bad, good) in [("ahoj", "ahojky"), ("pes", "pés")] {
+        let path = swipe::ideal_path(good, &g, 12);
+        assert!(!e.swipe(&path, false, NOW).iter().any(|w| w == good), "{good}");
+        e.note_correction(bad, good);
+        assert!(e.add_user_word(good, NOW));
+        assert_eq!(e.swipe(&path, false, NOW)[0], good);
+    }
+}
+
 #[test]
 fn swipe_disabled_or_without_layout_returns_nothing() {
     let mut e = engine_with_dict();

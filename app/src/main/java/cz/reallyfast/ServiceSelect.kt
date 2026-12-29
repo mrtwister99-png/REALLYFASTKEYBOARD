@@ -54,9 +54,7 @@ internal fun KeyboardService.moveSpaceSelect(x: Float, y: Float) {
     if (s == null) {
         if (side == 0 && line == 0) return
         val ic = currentInputConnection ?: return
-        flushSwipeLearning()
-        commitComposing(ic)
-        lastSwipe = null
+        beginSpaceTrip(ic)
         lastFix = null
         autoSpace = false
         s = captureSelection(ic)

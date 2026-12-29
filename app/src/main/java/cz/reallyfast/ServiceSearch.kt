@@ -15,6 +15,7 @@ internal fun KeyboardService.beginSearch(add: Boolean, edit: Boolean, target: Sw
     addWordMode = add
     editWordMode = edit
     editTarget = target
+    editSpan = null
     lastWordTapAt = 0L
     searchQuery.setLength(0)
     searchQuery.append(initial)
@@ -56,6 +57,12 @@ internal fun KeyboardService.startEditWord(ls: SwipeCommit) {
     beginSearch(add = true, edit = true, target = ls, initial = ls.word)
 }
 
+/** Totez pro slovo u kurzoru (`before` = text pred nim): prepise se na svem miste. */
+internal fun KeyboardService.startEditSpan(span: WordSpan, before: String) {
+    startEditWord(SwipeCommit(span.word, span.word, before))
+    editSpan = span
+}
+
 /** Enter v rezimu opravy: zmenene slovo prepise to ze swipe, nezmenene se jen prida do slovniku, prazdne nic nedela. */
 internal fun KeyboardService.finishEditWord(target: SwipeCommit, query: String) {
     if (query.isEmpty()) {
@@ -70,19 +77,23 @@ internal fun KeyboardService.finishEditWord(target: SwipeCommit, query: String) 
         return
     }
     val ic = currentInputConnection ?: return closeSearch(true)
-    val replace = ic.endsWithBefore(target.text)
+    val span = editSpan
+    if (span != null) commitComposing(ic)
+    val replace = if (span == null) ic.endsWithBefore(target.text)
+    else span.matches(ic.textBefore(span.left), ic.getTextAfterCursor(span.right, 0)?.toString() ?: "")
     bar?.markConfirmed()
     closeSearch(false)
     if (replace) {
-        val newText = (if (target.text.startsWith(" ")) " " else "") + query + " "
+        // Slovo u kurzoru si nechava mezery, ktere za nim byly; po tahu je za slovem vzdy jedna.
+        val newText = if (span != null) query + " ".repeat(span.gap) else (if (target.text.startsWith(" ")) " " else "") + query + " "
         ic.beginBatchEdit()
-        ic.deleteSurroundingText(target.text.length, 0)
+        ic.deleteSurroundingText(span?.left ?: target.text.length, span?.right ?: 0)
         ic.commitText(newText, 1)
         ic.endBatchEdit()
         if (!noLearning) RustBridge.correction(target.word, query)
         val ok = !Ghost.active && RustBridge.addUserWord(query)
         lastSwipe = null
-        autoSpace = true
+        autoSpace = span == null || span.gap > 0
         updateShift()
         scheduleSuggestions()
         if (ok) {
@@ -108,6 +119,7 @@ internal fun KeyboardService.closeSearch(refresh: Boolean) {
     addWordMode = false
     editWordMode = false
     editTarget = null
+    editSpan = null
     lastWordTapAt = 0L
     searchQuery.setLength(0)
     syncBarToMode()

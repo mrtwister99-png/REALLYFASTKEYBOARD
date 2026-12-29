@@ -100,6 +100,7 @@ internal fun KeyboardView.cancelTouch() {
         invalidate()
     }
     if (touchMode == T_SELECT) listener?.onSelectEnd()
+    listener?.onSpaceTrip(false)
     closeFan()
     // Nabidka drzena prstem po preruseni dotyku nesmi zustat viset.
     if (!menuSticky) closeMenu()
@@ -212,6 +213,7 @@ internal fun KeyboardView.startPrimary(id: Int, x: Float, y: Float, time: Long) 
     cursorMoved = false
     consumedDx = 0f
     spaceAxis = 0
+    tripWatch.reset()
     stopCursorLines()
     lastX = x
     lastY = y
@@ -305,6 +307,12 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
     val dx = x - downX
     val dy = y - downY
     val slop = 0.4f * unitW
+    if (touchMode == T_SPACE || touchMode == T_SELECT) {
+        // Rychly tah muze horni radu projet mezi dvema snimky: berou se i mezilehle body.
+        val topLine = rowTops[0] + rowH
+        for (h in 0 until e.historySize) tripWatch.move(e.getHistoricalY(idx, h), e.getHistoricalEventTime(h), downY, slop, topLine)
+        tripWatch.move(y, e.eventTime, downY, slop, topLine)
+    }
     when (touchMode) {
         T_MENU -> {
             val sel = menuAt(x, y)
@@ -411,6 +419,9 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
     val dy = e.getY(idx) - downY
     val dt = (e.eventTime - downTime).toFloat()
     val l = listener ?: return
+    // Z mezerniku na cisla a zpatky na mezernik: uprava slova u kurzoru.
+    val trip = (touchMode == T_SPACE || touchMode == T_SELECT) && RustBridge.settings.gestureSpaceCursor && rowCount > 1 &&
+        e.getX(idx) in k.x - unitW..k.x + k.w + unitW && tripWatch.done(e.getY(idx), e.eventTime, k.y)
     when (touchMode) {
         T_POPUP -> popupAlts.getOrNull(popupSel)?.let {
             if (it == MACRO_ITEM) popupKey?.let { key -> l.onKeyHold(key) } else l.onAltText(it)
@@ -441,9 +452,12 @@ internal fun KeyboardView.upPrimary(e: MotionEvent) {
             invalidate()
         }
         // Po oznacovani zustane vyber; podrzeni bez tahu nedela nic.
-        T_SELECT -> if (cursorMoved) l.onSelectEnd()
+        T_SELECT -> {
+            if (cursorMoved) l.onSelectEnd()
+            if (trip) l.onSpaceTrip(true)
+        }
         T_FAN -> finishFan()
-        T_SPACE -> if (!cursorMoved && !longPressFired) {
+        T_SPACE -> if (trip) l.onSpaceTrip(true) else if (!cursorMoved && !longPressFired) {
             val g = if (moved) RustBridge.gesture(k.kind, dx, dy, dt, unitW, rowH) else RustBridge.ACTION_NONE
             if (g != RustBridge.ACTION_NONE) l.onGestureAction(g) else l.onKeyTap(k)
         }

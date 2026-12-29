@@ -201,7 +201,7 @@
 
     <string name="sec_gestures">Gestures</string>
     <string name="gesture_delete_word">Swipe left from ⌫ deletes a word</string>
-    <string name="gesture_space_cursor">Swiping on space moves the cursor, holding then swiping selects text (also line by line, up and down)</string>
+    <string name="gesture_space_cursor">Swiping on space moves the cursor, holding then swiping selects text (also line by line, up and down). Up to the numbers and straight back opens the word for editing</string>
     <string name="gesture_swipe_up_caps">Flick up turns on Caps Lock</string>
     <string name="gesture_swipe_down_hide">Flick down hides the keyboard</string>
     <string name="gesture_pinch_resize">Pinch resizes the keyboard</string>
@@ -1118,4 +1118,18 @@
     <string name="colors_help_trace">Swipe: only the trace on the keys you passed.</string>
     <string name="colors_help_word">Swipe: only the successful word.</string>
     <string name="colors_help_all">And now a swipe with everything.</string>
+    <string name="swipe_help_tab_viii">Demo VIII</string>
+    <string name="swipe_name_8">VIII. Edit and save a word</string>
+    <string name="swipe_help_edit_intro">Got a different word than you wanted? Put your finger on the space bar, swipe up to the numbers and straight back to the space bar. The word opens in the bar, you rewrite it and Enter saves it to your dictionary. Next time the keyboard will offer it.\n\nAn older word works the same way: tap it first.</string>
+    <string name="swipe_help_edit_word">hello</string>
+    <string name="swipe_help_edit_add">ooo</string>
+    <string name="swipe_help_edit_text">My friend Tom is here</string>
+    <string name="swipe_help_edit_pick">Tom</string>
+    <string name="swipe_help_edit_pick_add">my</string>
+    <string name="swipe_help_edit_up">From the space bar up to the numbers…</string>
+    <string name="swipe_help_edit_back">…and straight back to the space bar.</string>
+    <string name="swipe_help_edit_type">The word is in the bar. Rewrite it as you like.</string>
+    <string name="swipe_help_edit_enter">Enter corrects the word and saves it.</string>
+    <string name="swipe_help_edit_saved">Done. The keyboard will offer it next time.</string>
+    <string name="swipe_help_edit_tap">An older word: tap it.</string>
 </resources>

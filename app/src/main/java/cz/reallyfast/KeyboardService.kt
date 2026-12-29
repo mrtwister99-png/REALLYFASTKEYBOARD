@@ -111,6 +111,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     /** Oprava slova ze swipe (dvojklep na slovo v liste): puvodni vlozeni, ktere se prepise. */
     internal var editWordMode = false
     internal var editTarget: SwipeCommit? = null
+    /** Upravuje se slovo u kurzoru (ne posledni tah): kde v poli lezi. */
+    internal var editSpan: WordSpan? = null
+    /** Bezici tah po mezerniku: stav pred nim. */
+    internal var spaceTrip: SpaceTripStart? = null
     internal var lastWordTapAt = 0L
     internal var lastWordTapIndex = -1
     internal val searchQuery = StringBuilder()
@@ -456,6 +460,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
 
     override fun onSelectEnd() = endSpaceSelect()
 
+    override fun onSpaceTrip(edit: Boolean) = endSpaceTrip(edit)
+
     override fun onKeyTap(key: KeyboardView.Key) {
         if (dictating) cancelDictation() // psani behem diktovani poslech ukonci
         when (key.kind) {
@@ -649,8 +655,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onCursorSteps(steps: Int) {
         if (searchMode) return
         val ic = currentInputConnection ?: return
-        flushSwipeLearning()
-        commitComposing(ic)
+        beginSpaceTrip(ic)
         autoSpace = false
         val code = if (steps < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
         repeat(min(abs(steps), 40)) { sendDownUpKeyEvents(code) }
@@ -660,8 +665,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener,
     override fun onCursorLine(direction: Int) {
         if (searchMode) return
         val ic = currentInputConnection ?: return
-        flushSwipeLearning()
-        commitComposing(ic)
+        beginSpaceTrip(ic)
         autoSpace = false
         val edge = if (direction < 0) ic.getTextBeforeCursor(1, 0) else ic.getTextAfterCursor(1, 0)
         if (edge != null && edge.isEmpty()) return
