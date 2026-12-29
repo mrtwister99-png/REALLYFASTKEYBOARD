@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.281.1 – 2026-12-29
+
+- Úklid upozornění Android Studia: nepoužité importy a proměnné, skládané texty přesunuté do překladů, popisy u správných funkcí. Chování se nemění, nové APK kvůli tomu nevyšlo.
+
 ## 1.281 – 2026-12-29
 
 - Nový tah naváže na ocas toho předchozího: dokud ještě dojíždí, přeletí k prstu a jede dál s ním. Platí pro všechny ocasy.

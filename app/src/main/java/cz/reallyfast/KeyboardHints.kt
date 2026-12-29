@@ -43,7 +43,7 @@ internal fun KeyboardView.drawHintPass(canvas: Canvas, now: Long, radius: Float)
 internal fun KeyboardView.drawCutHint(canvas: Canvas, k: Key, text: String, now: Long, radius: Float): Boolean {
     if (k.cutAt == 0L) return false
     val t = now - k.cutAt
-    if (t < 0L || t >= CUT_FLY_MS + CUT_GAP_MS) return false
+    if (t !in 0L until CUT_FLY_MS + CUT_GAP_MS) return false
     if (t >= CUT_FLY_MS) return true
     val q = t / CUT_FLY_MS.toFloat()
     val ease = q * q

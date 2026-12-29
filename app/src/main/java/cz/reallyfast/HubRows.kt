@@ -4,7 +4,7 @@ import android.widget.LinearLayout
 
 /** Rozbalovaci blok se vzacnymi volbami; obsah se postavi hned, jen je schovany. */
 internal fun SettingsScreen.advanced(parent: LinearLayout, build: (LinearLayout) -> Unit) {
-    val head = buttonView(getString(R.string.advanced) + "  \u203A", dim) {}
+    val head = buttonView(getString(R.string.advanced_closed), dim) {}
     val lp = rowParams()
     lp.topMargin = dp(16f)
     parent.addView(head, lp)
@@ -18,7 +18,7 @@ internal fun SettingsScreen.advanced(parent: LinearLayout, build: (LinearLayout)
     head.setOnClickListener {
         val open = body.visibility != android.view.View.VISIBLE
         body.visibility = if (open) android.view.View.VISIBLE else android.view.View.GONE
-        head.text = getString(R.string.advanced) + if (open) "  \u2304" else "  \u203A"
+        head.text = getString(if (open) R.string.advanced_open else R.string.advanced_closed)
     }
 }
 

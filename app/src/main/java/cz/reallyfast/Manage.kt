@@ -27,7 +27,7 @@ abstract class SubScreen : SettingsScreen() {
     /** Obrazovka se prave otevrela (ne obnova po otoceni). */
     private var fresh = true
 
-    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         fresh = savedInstanceState == null
     }

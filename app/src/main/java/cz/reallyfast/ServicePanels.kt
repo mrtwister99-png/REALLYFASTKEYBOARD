@@ -203,12 +203,6 @@ internal fun KeyboardService.handleAddWordClicked() {
     }
 }
 
-/**
- * Zaznamena zkopirovany text do historie. Bezi jen na udalost systemu (zadny polling).
- * Citlive polozky (EXTRA_IS_SENSITIVE) a text, ktery vypada jako heslo, se neukladaji
- * (kontrolu hesla dela Rust). Nic se nikam neodesila.
- */
-/** `changed` = vola system pri zkopirovani; jinak dobirani pri zobrazeni, jen kdyz je ve schrance neco noveho. */
 /** Dvojite silne zabrneni: citliva informace ve schrance (plati i pri vypnute vibraci klaves). */
 internal fun KeyboardService.vibrateTwice() {
     try {
@@ -233,6 +227,12 @@ internal fun KeyboardService.noticeCopied() {
     if (isInputViewShown) keyboard?.showCopiedNotice() else copiedPendingAt = SystemClock.uptimeMillis()
 }
 
+/**
+ * Zaznamena zkopirovany text do historie. Bezi jen na udalost systemu (zadny polling).
+ * Citlive polozky (EXTRA_IS_SENSITIVE) a text, ktery vypada jako heslo, se neukladaji
+ * (kontrolu hesla dela Rust). Nic se nikam neodesila.
+ * `changed` = vola system pri zkopirovani; jinak dobirani pri zobrazeni, jen kdyz je ve schrance neco noveho.
+ */
 internal fun KeyboardService.captureClipboard(changed: Boolean = true) {
     if (!settings.clipboardEnabled) {
         // Historie je vypnuta: obsah se necte, jen se ukaze, ze se neco zkopirovalo.

@@ -18,6 +18,7 @@ import cz.reallyfast.AppearanceActivity.Companion.AUTOSAVE_MS
 import cz.reallyfast.AppearanceActivity.Companion.KEY_CHOSEN_SLOT
 import cz.reallyfast.AppearanceActivity.Companion.STYLE_SLOTS
 import cz.reallyfast.AppearanceActivity.Companion.UI_PREFS
+import org.json.JSONArray
 import org.json.JSONObject
 
 // Profily vzhledu 1-5, ukladani a sdileni.
@@ -35,8 +36,8 @@ internal fun slotMatches(i: Int): Boolean {
 /** Stejna hodnota nastaveni; cisla se smi lisit zaokrouhlenim (0.356 a 0.35600000619888306), jinak by se profil tvaril jako neulozeny. */
 internal fun sameValue(a: Any?, b: Any?): Boolean = when {
     a is Number && b is Number -> kotlin.math.abs(a.toDouble() - b.toDouble()) < 1e-5
-    a is org.json.JSONObject && b is org.json.JSONObject -> a.length() == b.length() && a.keys().asSequence().all { b.has(it) && sameValue(a.opt(it), b.opt(it)) }
-    a is org.json.JSONArray && b is org.json.JSONArray -> a.length() == b.length() && (0 until a.length()).all { sameValue(a.opt(it), b.opt(it)) }
+    a is JSONObject && b is JSONObject -> a.length() == b.length() && a.keys().asSequence().all { b.has(it) && sameValue(a.opt(it), b.opt(it)) }
+    a is JSONArray && b is JSONArray -> a.length() == b.length() && (0 until a.length()).all { sameValue(a.opt(it), b.opt(it)) }
     else -> a?.toString() == b?.toString()
 }
 

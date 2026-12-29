@@ -1028,7 +1028,9 @@
     <string name="quick_suggestions">Lišta návrhů</string>
     <string name="sec_fixes">Opravy a návrhy</string>
     <string name="sec_typing_auto">Psaní bez přemýšlení</string>
-    <string name="advanced">Pokročilé</string>
+    <string name="advanced_closed">Pokročilé\u0020\u0020›</string>
+    <string name="advanced_open">Pokročilé\u0020\u0020⌄</string>
+    <string name="intro_page_of">%1$d / %2$d</string>
     <string name="swipe_count_label">slov napsaných swipem</string>
     <string name="fx_sub_swipe">Při tahu</string>
     <string name="colors_intro">Vyber stav a uprav jen barvy, které v něm vidíš.</string>
@@ -1043,6 +1045,8 @@
     <string name="dictionary_cleanup">Návrh na pročištění</string>
     <string name="cleanup_nothing">Žádné podezřelé překlepy jsem nenašel.</string>
     <string name="cleanup_item">%1$s   (podobné: %2$s)</string>
+    <string name="cleanup_checked">☑\u0020\u0020%1$s   (podobné: %2$s)</string>
+    <string name="cleanup_unchecked">☐\u0020\u0020%1$s   (podobné: %2$s)</string>
     <string name="cleanup_remove">Odebrat (%1$d)</string>
     <string name="cleanup_all">Označit vše</string>
     <string name="clip_name_3">III. Schránka a funkce</string>

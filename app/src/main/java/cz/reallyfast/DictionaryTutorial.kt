@@ -277,7 +277,7 @@ private fun DictionaryActivity.buildCleanup(s: ScreenDemoView) {
     var remove: TextView? = null
     fun paint(checked: Int) {
         for ((i, row) in rows.withIndex()) {
-            row.text = (if (i < checked) "\u2611  " else "\u2610  ") + getString(R.string.cleanup_item, pairs[i].first, pairs[i].second)
+            row.text = getString(if (i < checked) R.string.cleanup_checked else R.string.cleanup_unchecked, pairs[i].first, pairs[i].second)
             row.setTextColor(if (i < checked) accent else text)
         }
         remove?.text = getString(R.string.cleanup_remove, checked)
@@ -286,7 +286,7 @@ private fun DictionaryActivity.buildCleanup(s: ScreenDemoView) {
     s.at(0L) { s.caption.text = getString(R.string.dict_clean_open) }
     s.tap(1600L, { screen.cleanup }) {
         val card = overlayCard(s, R.string.dictionary_cleanup)
-        for (i in pairs.indices) {
+        repeat(pairs.size) {
             val row = label("", 14f)
             row.setPadding(0, dp(12f), 0, dp(12f))
             card.addView(row, rowParams())

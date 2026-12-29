@@ -1,5 +1,6 @@
 package cz.reallyfast
 
+import android.annotation.SuppressLint
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -31,6 +32,7 @@ private const val MODES = 4
  * ma nahodny zpusob plneni, zacatek a smer; barva porad prechazi duhou. V onDraw se nic nealokuje.
  * S polomerem rohu `corner` (px) vyplnuje misto kolecka zaobleny obdelnik.
  */
+@SuppressLint("ViewConstructor")
 internal class RandomRingView(context: Context, private val corner: Float = 0f) : View(context) {
     private val d = resources.displayMetrics.density
     private val random = java.util.Random()

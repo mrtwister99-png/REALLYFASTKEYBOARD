@@ -8,10 +8,10 @@ import kotlin.math.min
 // Bublina nad klavesou a nabidky znaku.
 // Presunuto z KeyboardView.kt (rozsireni tridy), kresleni nealokuje.
 
-/** Bublina s pismenem nad stisknutou klavesou. Vraci true, dokud bezi animace. */
 /** Jak velka cast bubliny se musi vejit nad klavesu, aby se ukazala. */
 private const val PREVIEW_LEAST = 0.7f
 
+/** Bublina s pismenem nad stisknutou klavesou. Vraci true, dokud bezi animace. */
 internal fun KeyboardView.drawPreview(canvas: Canvas, now: Long): Boolean {
     val k = previewKey ?: return false
     var a = 1f

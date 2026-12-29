@@ -537,6 +537,7 @@ class ConfettiView(context: Context, private val ox: Float, private val oy: Floa
  * Duhovy obrys kolem kulateho tlacitka, ktery porad dokola: nabehne cely kolem dokola a pak odbehne zpet do nuly
  * (zadny obrys) a znovu. Cesta, mericka i shader se pripravi pri zmene velikosti; v onDraw se nic nealokuje.
  */
+@SuppressLint("ViewConstructor")
 class RainbowRingView(
     context: Context,
     private val colors: IntArray = intArrayOf(0xFFFF3B30.toInt(), 0xFFFFD60A.toInt(), 0xFF34C759.toInt(), 0xFF00C7FF.toInt(), 0xFF5E5CE6.toInt(), 0xFFFF2D95.toInt(), 0xFFFF3B30.toInt()),

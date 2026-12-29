@@ -55,11 +55,11 @@ internal const val LOCKS_HINT = 2
 internal const val ONLY_TAIL = 1
 internal const val ONLY_TRACE = 2
 internal const val ONLY_WORD = 3
-/** Delka viditelne stopy za prstem (asi 5 klaves) a nejvyssi pocet vzorku, ze kterych se kresli. */
 /** Delka ohnive stopy. */
 internal const val TRAIL_LENGTH_DP = 220f
 /** Cara, carkovana a pixelova stopa jsou o tretinu delsi. */
 internal const val LINE_TRAIL_LENGTH_DP = 293f
+/** Nejvyssi pocet vzorku, ze kterych se stopa za prstem kresli. */
 internal const val TRAIL_POINTS = 320
 internal const val MAX_SAMPLES = 2000
 internal const val BURST_POINTS = 56

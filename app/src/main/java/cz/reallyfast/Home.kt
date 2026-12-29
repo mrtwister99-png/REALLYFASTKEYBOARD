@@ -211,7 +211,7 @@ private fun SettingsActivity.buildSearch(container: LinearLayout) {
 /** Ctyri prepinace, ktere se meni nejcasteji. */
 private fun SettingsActivity.buildQuick(container: LinearLayout) {
     heading(container, R.string.home_quick)
-    val items = listOf<Pair<Int, Pair<() -> Boolean, (Boolean) -> Unit>>>(
+    val items = listOf(
         R.string.tab_swipe to ({ RustBridge.settings.json.optBoolean("swipe_enabled") } to { v: Boolean -> update("swipe_enabled", v) }),
         R.string.auto_replace to ({ RustBridge.settings.json.optBoolean("auto_replace") } to { v: Boolean -> update("auto_replace", v) }),
         R.string.quick_vibration to ({ RustBridge.settings.json.optInt("vibration_ms") > 0 } to { v: Boolean -> update("vibration_ms", if (v) 10 else 0) }),

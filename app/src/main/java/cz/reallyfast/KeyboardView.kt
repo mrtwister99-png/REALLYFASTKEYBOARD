@@ -8,7 +8,6 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PathMeasure
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -310,7 +309,7 @@ class KeyboardView(context: Context) : View(context) {
     internal val gradFit = android.graphics.Matrix()
     internal var spaceFitted = false
     /** Prechody pouzite na mezerniku (sestavuje updateMetrics, pri kresleni se nealokuje). */
-    internal var spaceShaderArr: Array<android.graphics.Shader?> = emptyArray()
+    internal var spaceShaderArr: Array<Shader?> = emptyArray()
 
     /** O kolik px nahore se klavesy prekryvaji s listou navrhu (volne misto nad prvni radou patri liste); tam se nic nekresli. */
     var skipTopPx = 0

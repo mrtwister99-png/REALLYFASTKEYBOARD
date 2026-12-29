@@ -73,7 +73,7 @@ internal fun BaseScreen.showIntroPages(onDone: () -> Unit): AlertDialog {
         val withDot = pages[page] == R.string.intro_page3
         dot.visibility = if (withDot) View.VISIBLE else View.GONE
         after.visibility = if (withDot) View.VISIBLE else View.GONE
-        number.text = "${page + 1} / ${pages.size}"
+        number.text = getString(R.string.intro_page_of, page + 1, pages.size)
         back.visibility = if (page == 0) View.INVISIBLE else View.VISIBLE
         next.setText(if (page == pages.lastIndex) R.string.notice_ok else R.string.intro_next)
         scroll.scrollTo(0, 0)
@@ -97,11 +97,11 @@ internal fun BaseScreen.showIntroPages(onDone: () -> Unit): AlertDialog {
     return dialog
 }
 
-/** Ztmaveni pres celou obrazovku s kulatym otvorem nad `target`; reaguje jen klepnuti do otvoru. */
-@SuppressLint("ViewConstructor")
 /** O kolik se nejvic zvetsi pulzujici otaznik. */
 internal const val PULSE_SCALE = 1.35f
 
+/** Ztmaveni pres celou obrazovku s kulatym otvorem nad `target`; reaguje jen klepnuti do otvoru. */
+@SuppressLint("ViewConstructor")
 internal class Spotlight(context: Context, private val target: View, private val onTap: () -> Unit) : View(context) {
     private val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
     private val here = IntArray(2)

@@ -28,7 +28,7 @@ internal object FontFile {
     /** null = soubor neni pouzitelne pismo .ttf / .otf. */
     fun inspect(data: ByteArray): Info? {
         val size = data.size.toLong()
-        if (size < 12 || size > MAX_BYTES) return null
+        if (size !in 12..MAX_BYTES) return null
         val magic = u32(data, 0)
         if (magic != TAG_TRUETYPE && magic != TAG_OTTO && magic != TAG_TRUE) return null
         val count = u16(data, 4)

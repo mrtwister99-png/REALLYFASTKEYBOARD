@@ -91,7 +91,7 @@ class AppearanceActivity : SettingsScreen() {
     internal val catLevelBoxes = ArrayList<ArrayList<LinearLayout>>()
     internal val catPart = IntArray(8)
     internal val catPartBars = ArrayList<StateBar?>()
-    /** Zalozky nahore; `tabCats[i]` je obsah, ktery zalozka otevre. */
+    /** Zalozky nahore; `tabCats` je obsah, ktery zalozka se stejnym poradim otevre. */
     internal val tabPills = ArrayList<TextView>()
     internal val tabCats = intArrayOf(CAT_STYLES, CAT_SHAPE, CAT_COLORS, CAT_TAP, CAT_KEYS, CAT_WAITING)
     internal lateinit var tabNeon: NeonTabs

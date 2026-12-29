@@ -258,7 +258,7 @@ private fun AppearanceActivity.tileGrid(
     }
     // Neuplny posledni radek: prazdna mista, at maji dlazdice stejnou sirku.
     if (values.size % columns != 0) {
-        for (i in values.size % columns until columns) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).also { it.leftMargin = dp(8f) })
+        repeat(columns - values.size % columns) { row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).also { it.leftMargin = dp(8f) }) }
     }
     val mark = {
         val cur = current()

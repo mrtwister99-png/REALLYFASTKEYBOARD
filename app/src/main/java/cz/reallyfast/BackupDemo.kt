@@ -221,7 +221,7 @@ private class BackupDemoView(context: Context, private val colors: MacroTutorial
         val q = (since.toFloat() / MOVE_MS).coerceIn(0f, 1f)
         val ease = q * q * (3f - 2f * q)
         val after = since - MOVE_MS
-        val pulse = if (frame.tap && after >= 0L && after < PULSE_MS) after.toFloat() / PULSE_MS else 0f
+        val pulse = if (frame.tap && after in 0L until PULSE_MS) after.toFloat() / PULSE_MS else 0f
         drawFinger(
             canvas, paint, (px + (frame.x - px) * ease) * width, (py + (frame.y - py) * ease) * d, d, colors.accent,
             frame.held, pulse,

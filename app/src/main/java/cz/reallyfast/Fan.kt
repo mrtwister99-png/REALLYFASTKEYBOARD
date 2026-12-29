@@ -121,7 +121,7 @@ internal fun KeyboardView.moveFan(x: Float, y: Float) {
 internal fun KeyboardView.finishFan() {
     val sel = fanSel
     val k = fanKey
-    if (k != null && sel >= 0 && sel < fanCount()) {
+    if (k != null && sel in 0 until fanCount()) {
         // Zatahovani zacit driv, nez napsany znak pripadne prekresli klavesnici.
         closeFan(sel)
         listener?.onPressFeedback(k)

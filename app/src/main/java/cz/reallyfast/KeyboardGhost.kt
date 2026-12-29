@@ -2,9 +2,7 @@ package cz.reallyfast
 
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Path
 import android.os.SystemClock
-import kotlin.math.min
 
 // Vzhled ghost modu na klavesnici: fialove okraje, napis a odpocet v mezerniku a bezici hlasky.
 

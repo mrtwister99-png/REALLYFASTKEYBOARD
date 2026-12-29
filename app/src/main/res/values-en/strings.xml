@@ -1028,7 +1028,9 @@
     <string name="quick_suggestions">Suggestion bar</string>
     <string name="sec_fixes">Corrections and suggestions</string>
     <string name="sec_typing_auto">Effortless typing</string>
-    <string name="advanced">Advanced</string>
+    <string name="advanced_closed">Advanced\u0020\u0020›</string>
+    <string name="advanced_open">Advanced\u0020\u0020⌄</string>
+    <string name="intro_page_of">%1$d / %2$d</string>
     <string name="swipe_count_label">words typed by swiping</string>
     <string name="fx_sub_swipe">While swiping</string>
     <string name="colors_intro">Pick a state and change only the colors you see in it.</string>
@@ -1043,6 +1045,8 @@
     <string name="dictionary_cleanup">Suggest a cleanup</string>
     <string name="cleanup_nothing">No likely typos found.</string>
     <string name="cleanup_item">%1$s   (similar: %2$s)</string>
+    <string name="cleanup_checked">☑\u0020\u0020%1$s   (similar: %2$s)</string>
+    <string name="cleanup_unchecked">☐\u0020\u0020%1$s   (similar: %2$s)</string>
     <string name="cleanup_remove">Remove (%1$d)</string>
     <string name="cleanup_all">Select all</string>
     <string name="clip_name_3">III. Clipboard and its features</string>

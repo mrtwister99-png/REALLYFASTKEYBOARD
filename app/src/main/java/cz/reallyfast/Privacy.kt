@@ -10,10 +10,10 @@ import android.widget.TextView
 private const val SAMPLE_TIMES = 5
 private const val SAMPLE_GAP_MS = 260L
 
-/** Rozcestnik Soukromi a system: ghost mode, zaloha, zvuk a veci kolem aplikace. */
 /** Zelena splneneho kroku aktivace (i na uvodni obrazovce). */
 internal const val DONE_GREEN = 0xFF10B981.toInt()
 
+/** Rozcestnik Soukromi a system: ghost mode, zaloha, zvuk a veci kolem aplikace. */
 class PrivacyActivity : HubScreen() {
     override val hub = PRIVACY_HUB
 

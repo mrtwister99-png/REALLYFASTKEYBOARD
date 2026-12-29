@@ -79,7 +79,7 @@ internal class DemoField(context: Context, private val colors: MacroTutorialColo
         rebuild()
     }
 
-    fun cursorIndex(): Int = if (cursor < 0 || cursor > text.length) text.length else cursor
+    fun cursorIndex(): Int = if (cursor !in 0..text.length) text.length else cursor
 
     /** Vodorovny stred casti textu [from, to) na prvnim radku v souradnicich pole. */
     fun spanCenterX(from: Int, to: Int): Float {
@@ -841,6 +841,7 @@ internal class DemoStageView(
     private var strip: OneHandStrip? = null
 
     /** Jednorucni rezim v ukazce: lista a klavesy u jedne strany (-1 vlevo, 1 vpravo), vedle pruh; 0 = cela sirka. */
+    @SuppressLint("RtlHardcoded") // strana displeje, ne smer pisma
     fun setOneHand(side: Int) {
         strip?.let { removeView(it) }
         strip = null

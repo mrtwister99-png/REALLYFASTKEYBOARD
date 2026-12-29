@@ -512,13 +512,13 @@ object RustBridge {
 
     // ------------------------------------------------------------------ osobni slovnik
 
-    data class UserWord(val word: String, val count: Int, val lastUsed: Long)
+    data class UserWord(val word: String, val count: Int)
 
     fun userWords(): List<UserWord> = try {
         val arr = JSONArray(call(OP_USER_WORDS))
         List(arr.length()) { i ->
             val o = arr.getJSONObject(i)
-            UserWord(o.getString("word"), o.getInt("count"), o.getLong("last_used"))
+            UserWord(o.getString("word"), o.getInt("count"))
         }
     } catch (_: Throwable) {
         emptyList()
@@ -586,7 +586,7 @@ object RustBridge {
 
     /** Profily 1-5 ze zalohy (overene v jadru); null = zaloha zadne nema. Nic nemeni. */
     fun backupSlots(json: String): JSONArray? = try {
-        org.json.JSONArray(call(OP_BACKUP_SLOTS, json))
+        JSONArray(call(OP_BACKUP_SLOTS, json))
     } catch (_: Throwable) {
         null
     }

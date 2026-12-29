@@ -7,10 +7,6 @@ import kotlin.math.sin
 
 // Efekt po klepnuti "Rez": klavesa se rozpuli, pulky odpadnou a narodi se nova.
 
-/**
- * Styl "rez" po dopadu slova: kazde pismeno se rozrizne ve 30-70 % vysky (nahodny sklon rezu) a obe poloviny
- * odpadnou od rezu (nahoru/dolu kolmo na rez, k tomu tiaz a nahodne natoceni). `q` = 0..1 postup padani. Bez alokace.
- */
 /** Meritko klavesy po rezu: 0 behem letu pulek a prodlevy, pak se klavesa narodi (s malym presahem). */
 internal fun cutScale(t: Long): Float {
     if (t < CUT_FLY_MS + CUT_GAP_MS) return 0f
@@ -19,7 +15,7 @@ internal fun cutScale(t: Long): Float {
     return 1f + 2.70158f * x * x * x + 1.70158f * x * x
 }
 
-/** Dve pulky klavesy (se znakem) se rozleti do stran, padaji a miznou. Bez alokace. */
+/** Dve pulky klavesy (se znakem) se rozleti do stran, padaji a miznou. `q` = 0..1 postup padani. Bez alokace. */
 internal fun KeyboardView.drawCutHalves(canvas: Canvas, k: Key, cx: Float, cy: Float, hw: Float, hh: Float, radius: Float, q: Float, color: Int, fg: Int, outline: Int, upper: Boolean) {
     val ease = q * q
     val reach = hw * 0.9f * q
