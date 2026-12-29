@@ -75,7 +75,9 @@
         <item>Zvířata</item>
         <item>Jídlo</item>
         <item>Aktivity</item>
+        <item>Cestování a věci</item>
         <item>Symboly</item>
+        <item>Vlajky</item>
     </string-array>
 
     <string name="settings_subtitle">Offline rychlá swipe klávesnice</string>
@@ -401,7 +403,6 @@
     <string name="key_macro_face_n">Obrázek %1$d</string>
     <string name="word_saved_banner">slovo %1$s je uloženo!</string>
     <string name="cat_tap_anim">Po klepnutí</string>
-    <string name="cat_swipe">Swipe</string>
     <string name="cat_waiting">Waiting</string>
     <string name="sec_layout_dims">Rozměry</string>
     <string name="sec_layout_pos">Poloha</string>
@@ -779,7 +780,10 @@
     <string name="layout_pick_first">Nejdřív klepni na klávesu v náhledu.</string>
     <string name="layout_test_off_first">Nejdřív vypni TEST a klepni na klávesu.</string>
     <string name="news_title">Co je nového</string>
-    <string name="news_body">• Nové logo\n\n• Upgrade nastavení</string>
+    <string name="news_body">• Nové nastavení aplikace</string>
+    <string name="news_gallery">• Nové nastavení galerie</string>
+    <string name="news_effects">Nové efekty:</string>
+    <string name="news_effect">• %1$s (%2$s)</string>
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">klikni na písmenko a tím zamkneš písmenko</string>
     <string name="profiles_title">Profily ze zálohy</string>
@@ -938,8 +942,6 @@
     <string name="swipe_help_cursor_touch">Znovu mezerník: drž ho a nečekej, rovnou táhni.</string>
     <string name="swipe_help_cursor_up">Od tohoto bodu nahoru: kurzor jede po řádcích nahoru.</string>
     <string name="swipe_help_cursor_down">Drž dál a vrať se dolů, pod bod: kurzor jede dolů.</string>
-    <string name="news_word">• Nový efekt úspěšného slova: Pixelious</string>
-    <string name="news_trace">• Nový efekt stopy: Kreslení</string>
     <string name="clip_drag_empty">Schránka je prázdná.</string>
     <string name="menu_language">Jazyk: %1$s</string>
     <string name="menu_lang_auto">automaticky</string>

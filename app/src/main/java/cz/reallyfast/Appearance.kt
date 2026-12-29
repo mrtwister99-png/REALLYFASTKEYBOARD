@@ -377,17 +377,16 @@ class AppearanceActivity : SettingsScreen() {
     private fun build(container: LinearLayout) {
         container.setPadding(dp(16f), dp(4f), dp(16f), dp(20f))
         extraOpen = Lantern.lit(this)
-        catDefs.add(CatDef(R.string.tab_styles, listOf { buildStyles(it) }))
-        catDefs.add(CatDef(R.string.tab_shape, listOf { buildShape(it) }))
-        catDefs.add(CatDef(R.string.tab_colors, listOf { buildColorStates(it) }))
-        catDefs.add(CatDef(R.string.cat_tap_anim, listOf { buildTapFx(it) }))
+        catDefs.add(CatDef(listOf { buildStyles(it) }))
+        catDefs.add(CatDef(listOf { buildShape(it) }))
+        catDefs.add(CatDef(listOf { buildColorStates(it) }))
+        catDefs.add(CatDef(listOf { buildTapFx(it) }))
         catDefs.add(CatDef(
-            R.string.cat_swipe,
             listOf({ buildTail(it) }, { buildTrace(it) }, { buildWord(it) }),
             parts = listOf(R.string.swipe_part_tail, R.string.swipe_part_trace, R.string.swipe_part_word),
         ))
-        catDefs.add(CatDef(R.string.tab_keys, listOf { buildCatKeys(it) }))
-        catDefs.add(CatDef(R.string.cat_waiting, listOf { buildCatWaiting(it) }))
+        catDefs.add(CatDef(listOf { buildCatKeys(it) }))
+        catDefs.add(CatDef(listOf { buildCatWaiting(it) }))
         for (d in catDefs) buildCategory(container, d)
         updateActions()
         val wanted = intent?.getIntExtra(EXTRA_TAB, CAT_STYLES) ?: CAT_STYLES
@@ -431,8 +430,6 @@ class AppearanceActivity : SettingsScreen() {
         const val EXTRA_SHARE_CODE = "share_code"
         /** Cast obsahu (u efektu pri tahu: 0 ocas, 1 stopa, 2 uspesne slovo). */
         const val EXTRA_PART = "part"
-        const val EFFECT_DRAW = "draw"
-        const val EFFECT_PIXEL = "pixel"
         const val STYLE_SLOTS = 5
         const val TEST_WORDS = 3
         /** Pruhledna zluta zare kolem rozsviceneho tlacitka TEST. */

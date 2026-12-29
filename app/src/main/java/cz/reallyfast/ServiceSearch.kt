@@ -42,7 +42,7 @@ internal fun KeyboardService.updateSearch() {
     val q = searchQuery.toString()
     if (editWordMode) bar?.showSearch(q, emptyList(), getString(R.string.fix_word_hint))
     else if (addWordMode) bar?.showSearch(q, emptyList(), getString(R.string.add_word_hint))
-    else bar?.showSearch(q, RustBridge.emojiSearch(q))
+    else bar?.showSearch(q, EmojiFont.only(RustBridge.emojiSearch(q)))
 }
 
 internal fun KeyboardService.showAddWordResult(ok: Boolean, word: String) {

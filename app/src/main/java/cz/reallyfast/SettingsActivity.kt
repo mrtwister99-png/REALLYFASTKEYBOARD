@@ -27,7 +27,23 @@ private const val NEWS_TEXT = 0xFFF2F2F5.toInt()
 const val EXTRA_REQUEST_MIC = "request_mic"
 
 private const val NEWS_PREFS = "news"
-private const val NEWS_SEEN = "seen"
+/** S novym obsahem okna se cislo zvedne, aby otaznik zase upozornil. */
+private const val NEWS_SEEN = "seen_2"
+
+/** Novy efekt: nazev, kde se pouziva a klic pro `AppearanceActivity.openEffect`. */
+private class NewsEffect(val name: Int, val kind: Int, val key: String)
+
+private val NEWS_EFFECTS = listOf(
+    NewsEffect(R.string.tap_effect_rubber, R.string.cat_tap_anim, "tap:rubber"),
+    NewsEffect(R.string.tap_effect_shape, R.string.cat_tap_anim, "tap:shape"),
+    NewsEffect(R.string.trail_style_neon, R.string.swipe_part_tail, "tail:neon"),
+    NewsEffect(R.string.trail_style_ribbon, R.string.swipe_part_tail, "tail:ribbon"),
+    NewsEffect(R.string.trail_style_bolt, R.string.swipe_part_tail, "tail:bolt"),
+    NewsEffect(R.string.trail_kind_smoke, R.string.swipe_part_trace, "trace:smoke"),
+    NewsEffect(R.string.trail_kind_lines, R.string.swipe_part_trace, "trace:lines"),
+    NewsEffect(R.string.glow_style_turn, R.string.swipe_part_word, "word:turn"),
+    NewsEffect(R.string.glow_style_stars, R.string.swipe_part_word, "word:stars"),
+)
 
 /**
  * Hlavni obrazovka: jazyk a zkusebni pole, par rychlych nastaveni, rozcestnik na podobrazovky a aktivace
@@ -165,26 +181,25 @@ class SettingsActivity : SettingsScreen() {
             .setPositiveButton(R.string.notice_ok) { _, _ -> onOk?.invoke() }
             .setCancelable(onOk == null)
             .create()
-        // Nove efekty: cely radek vede na jejich vyber s ukazkou.
-        for ((caption, effect) in listOf(R.string.news_word to AppearanceActivity.EFFECT_PIXEL, R.string.news_trace to AppearanceActivity.EFFECT_DRAW)) {
-            val line = label(getString(caption) + "  \u203A", 16f, HELP_YELLOW)
+        // Odkaz: cely radek je podtrzeny a da se na nej klepnout.
+        fun link(caption: String, open: () -> Unit) {
+            val line = label("$caption  \u203A", 16f, HELP_YELLOW)
             line.gravity = Gravity.CENTER_VERTICAL
             line.minHeight = dp(48f)
             line.paintFlags = line.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
-            line.setOnClickListener {
-                dialog.dismiss()
-                onOk?.invoke()
-                startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_EFFECT, effect))
-            }
+            line.setOnClickListener { open() }
             column.addView(line, rowParams())
         }
-        // Odkaz na webovou galerii vzhledu (otevre se v prohlizeci).
-        val gallery = label(getString(R.string.gallery_nav) + "  \u203A", 16f, HELP_YELLOW)
-        gallery.gravity = Gravity.CENTER_VERTICAL
-        gallery.minHeight = dp(48f)
-        gallery.paintFlags = gallery.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
-        gallery.setOnClickListener { openGallery() }
-        column.addView(gallery, rowParams())
+        link(getString(R.string.news_gallery)) { openGallery() }
+        column.addView(label(getString(R.string.news_effects), 16f, NEWS_TEXT).also { it.setPadding(0, dp(10f), 0, 0) }, rowParams())
+        // Nove efekty vedou na svuj vyber s ukazkou.
+        for (effect in NEWS_EFFECTS) {
+            link(getString(R.string.news_effect, getString(effect.name), getString(effect.kind))) {
+                dialog.dismiss()
+                onOk?.invoke()
+                startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_EFFECT, effect.key))
+            }
+        }
         dialog.show()
         frameDialog(dialog, HELP_YELLOW)
     }

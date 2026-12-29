@@ -256,7 +256,7 @@ private fun AppearanceActivity.buildEmoji(s: DemoStageView) {
         s.at(t) { s.posOf(s.keyFor(c))?.let { s.moveDot(it, t, TYPE_CHAR_MS * 6 / 10) } }
         s.at(t + TYPE_CHAR_MS * 6 / 10) {
             s.pressKey(s.keyFor(c))
-            found = RustBridge.emojiSearch(query.substring(0, i + 1))
+            found = EmojiFont.only(RustBridge.emojiSearch(query.substring(0, i + 1)))
             s.bar.showSearch(query.substring(0, i + 1), found)
         }
     }

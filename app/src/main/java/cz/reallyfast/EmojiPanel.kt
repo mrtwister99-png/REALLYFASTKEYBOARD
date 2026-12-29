@@ -71,7 +71,18 @@ class EmojiGrid(context: Context) : View(context) {
     }
 }
 
-/** Panel emoji: kategorie (nedavne, smajlici, zvirata, jidlo, aktivity, symboly) + hledani. */
+/** Ktere emoji pismo telefonu umi: starsi Android novejsi znaky nema a ukazal by misto nich prazdny ctverecek. */
+internal object EmojiFont {
+    private const val VARIATION = "\uFE0F"
+    private val paint = Paint()
+    private val known = HashMap<String, Boolean>()
+
+    fun only(items: List<String>): List<String> = items.filter { e ->
+        known.getOrPut(e) { paint.hasGlyph(e) || paint.hasGlyph(e.replace(VARIATION, "")) }
+    }
+}
+
+/** Panel emoji: kategorie (nedavne, smajlici, zvirata, jidlo, aktivity, cestovani a veci, symboly, vlajky) + hledani. */
 @SuppressLint("ViewConstructor", "SetTextI18n") // ABC je popisek tlacitka, ne prekladany text
 class EmojiPanel(context: Context, theme: Theme, private val callbacks: Callbacks) : KeyboardPanel(context, theme, { callbacks.onPanelBack() }) {
     interface Callbacks {
@@ -81,7 +92,7 @@ class EmojiPanel(context: Context, theme: Theme, private val callbacks: Callback
         fun onPanelBackspace()
     }
 
-    private val tabs = ArrayList<TextView>(6)
+    private val tabs = ArrayList<TextView>(8)
     internal val grid = EmojiGrid(context)
     /** Tlacitko hledani (cil bodu v ukazce). */
     internal val searchView: View
@@ -89,7 +100,7 @@ class EmojiPanel(context: Context, theme: Theme, private val callbacks: Callback
     private var category = 1
 
     init {
-        val icons = listOf("🕘", "😀", "🐶", "🍎", "⚽", "❤️")
+        val icons = listOf("🕘", "😀", "🐶", "🍎", "⚽", "🚗", "❤️", "🏁")
         val names = context.resources.getStringArray(R.array.emoji_categories)
         for (i in icons.indices) {
             val tv = TextView(context).apply {
@@ -137,7 +148,7 @@ class EmojiPanel(context: Context, theme: Theme, private val callbacks: Callback
             t.background = if (i == cat) rounded(theme.key, dp(12f).toFloat()) else null
             t.alpha = if (i == cat) 1f else 0.6f
         }
-        val list = RustBridge.emojiCategory(cat)
+        val list = EmojiFont.only(RustBridge.emojiCategory(cat))
         grid.items = list
         empty.visibility = if (list.isEmpty()) VISIBLE else GONE
         scroll.scrollTo(0, 0)

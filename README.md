@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.286** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 302 testy Rustu
+**Stav:** verze **1.287** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 302 testy Rustu
 a 122 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
 Co zbývá před vydáním, je v [docs/todo-play.md](docs/todo-play.md).
 
@@ -92,7 +92,7 @@ takže nic odeslat nemůže.
 | Diktování | ve výchozím stavu vypnuté, zapíná se v nastavení Hlas (offline model Whisper, nebo služba telefonu); spouští ho podržení Enteru nebo tlačítko s mikrofonem; po každé promluvě se pozastaví a pokračuje se ▶; křížek ho ukončí; vlastní hlasové povely (smazat slovo, nový řádek, vložit text …) |
 | Rychlá nabídka | podržení `?123`: schránka, nastavení klávesnice |
 | Schránka | historie 100 položek, automatické mazání (výchozí 60 min), připnutí, smazání všeho, hesla a kódy se neukládají; podržením ikony v liště a tažením nahoru se zkopírovaný text přetáhne na místo vložení (v aplikacích, které přetažení textu přijímají) |
-| Emoji | podržením tlačítka maker; nedávné, smajlíci, zvířata, jídlo, aktivity, symboly + hledání podle názvu (česky i anglicky) |
+| Emoji | podržením tlačítka maker; nedávné, smajlíci, zvířata, jídlo, aktivity, cestování a věci, symboly, vlajky + hledání podle názvu (česky i anglicky) |
 | Úprava kláves | v nastavení lze na libovolnou klávesu dát jiný znak, až tři možnosti pro dlouhý stisk (znaky i makra, každá ve svém políčku) a prohodit ?123/Enter a Shift/⌫ (vždy s potvrzením Ano/Ne) |
 | Záloha a obnova | s heslem (citlivé šifrované, heslo nebo 12 slov) nebo bez hesla, vše nebo jednotlivě, volba které profily ponechat, náhled a vrácení, ukázky pod „?“ |
 | Záznam tahů | volitelný, ve výchozím stavu vypnutý; ukládá dráhy tahů s potvrzenými slovy pro ladění vah (nástroj `tune`) |
@@ -275,7 +275,7 @@ Podrobně v [docs/privacy.md](docs/privacy.md). Ve zkratce:
 - Seznam maker na klávesnici ukazuje nejvýš 6 maker (ostatní jdou vložit zkratkou); na klávesy se vejde nejvýš 48 maker.
 - Automatická velká písmena se řídí příznaky textového pole; aplikace, které je nenastaví, je nedostanou.
 - Historie schránky se plní, jen když je Tomovnice aktivní klávesnice (omezení Androidu 10+).
-- Emoji: cca 300 kusů, bez variant barvy pleti.
+- Emoji: přes 1700 kusů včetně vlajek, bez variant barvy pleti. Znaky, které písmo telefonu neumí, se neukážou.
 - Split/floating klávesnice pro foldables není; rozložení se jen přizpůsobí šířce.
 - Gradient znaků a výška přechodů je přibližná (počítá se z velikosti písma, ne z přesné výšky glyfu).
 - targetSdk 36. Pro Google Play je nutný vlastní release klíč (viz sestavení) a zásady ochrany soukromí.

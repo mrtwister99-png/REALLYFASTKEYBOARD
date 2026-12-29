@@ -79,7 +79,9 @@
         <item>Animals</item>
         <item>Food</item>
         <item>Activities</item>
+        <item>Travel and objects</item>
         <item>Symbols</item>
+        <item>Flags</item>
     </string-array>
 
     <string name="settings_subtitle">Fast offline swipe keyboard</string>
@@ -401,7 +403,6 @@
     <string name="key_macro_face_n">Image %1$d</string>
     <string name="word_saved_banner">word %1$s saved!</string>
     <string name="cat_tap_anim">After tap</string>
-    <string name="cat_swipe">Swipe</string>
     <string name="cat_waiting">Waiting</string>
     <string name="sec_layout_dims">Dimensions</string>
     <string name="sec_layout_pos">Position</string>
@@ -779,7 +780,10 @@
     <string name="layout_pick_first">Tap a key in the preview first.</string>
     <string name="layout_test_off_first">Turn TEST off and tap a key first.</string>
     <string name="news_title">What\'s new</string>
-    <string name="news_body">• New logo\n\n• Improved settings</string>
+    <string name="news_body">• New app settings</string>
+    <string name="news_gallery">• New gallery settings</string>
+    <string name="news_effects">New effects:</string>
+    <string name="news_effect">• %1$s (%2$s)</string>
     <string name="lock_tip_title">!TIP!</string>
     <string name="lock_tip">tap a letter to lock it</string>
     <string name="profiles_title">Profiles in the backup</string>
@@ -938,8 +942,6 @@
     <string name="swipe_help_cursor_touch">The space bar again: hold it and drag without waiting.</string>
     <string name="swipe_help_cursor_up">Above this point: the cursor moves up line by line.</string>
     <string name="swipe_help_cursor_down">Keep holding and go back below the point: it moves down.</string>
-    <string name="news_word">• New effect after a word: Pixelious</string>
-    <string name="news_trace">• New trace effect: Drawing</string>
     <string name="clip_drag_empty">The clipboard is empty.</string>
     <string name="menu_language">Language: %1$s</string>
     <string name="menu_lang_auto">Automatic</string>

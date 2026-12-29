@@ -9,15 +9,13 @@ import cz.reallyfast.AppearanceActivity.Companion.CAT_STYLES
 import cz.reallyfast.AppearanceActivity.Companion.CAT_SWIPE
 import cz.reallyfast.AppearanceActivity.Companion.CAT_TAP
 import cz.reallyfast.AppearanceActivity.Companion.CAT_WAITING
-import cz.reallyfast.AppearanceActivity.Companion.EFFECT_DRAW
 import cz.reallyfast.AppearanceActivity.Companion.TEST_HALO
 
 // Zalozky obrazovky Vzhled a prepinani jejich obsahu.
 // Presunuto z Appearance.kt, kde zustava stav obrazovky.
 
-/** Jedna zalozka (u efektu dve): nazev, zamcena?, a builder obsahu. */
+/** Jedna zalozka (u efektu dve): builder obsahu a jestli je zamcena. */
 internal class CatDef(
-    val titleRes: Int,
     val levels: List<(LinearLayout) -> Unit>,
     var locked: Boolean = false,
     /** Casti obsahu (vybrana je vzdy jedna); `levels` pak jdou po castech. */
@@ -122,15 +120,23 @@ internal fun AppearanceActivity.buildCategory(container: LinearLayout, def: CatD
     catPartBars.add(partBar)
 }
 
-/**
- * Otevre Efekty pri tahu na prislusne casti a nastavi dany efekt, ktery hned bezi v nahledu.
- */
+/** Otevre vyber efektu a nastavi ten zadany (`druh:hodnota`, treba `tail:neon`), hned bezi v nahledu. */
 internal fun AppearanceActivity.openEffect(which: String) {
-    val trace = which == EFFECT_DRAW
+    val value = which.substringAfter(':')
+    val kind = which.substringBefore(':')
+    if (kind == "tap") {
+        expandCat(CAT_TAP)
+        updateAll("key_glow" to true, "tap_effect" to value)
+        return
+    }
     expandCat(CAT_SWIPE)
-    catPart[CAT_SWIPE] = if (trace) 1 else 2
+    catPart[CAT_SWIPE] = when (kind) { "tail" -> 0; "trace" -> 1; else -> 2 }
     showLevel(CAT_SWIPE)
-    if (trace) updateAll("trail_extra" to "draw", "trail_lift" to false) else updateAll("swipe_glow" to true, "glow_style" to "pixel")
+    when (kind) {
+        "tail" -> updateAll("swipe_trail" to true, "trail_style" to value)
+        "trace" -> updateAll("trail_extra" to value, "trail_lift" to false)
+        else -> updateAll("swipe_glow" to true, "glow_style" to value)
+    }
 }
 
 /** Zobrazi obsah `index` (postavi se pri prvnim zobrazeni). */

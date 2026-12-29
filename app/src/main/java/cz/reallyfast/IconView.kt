@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
 import android.view.View
 
 /** Jednoducha carova ikona kreslena na Canvas (zadne bitmapy, zadne zavislosti na fontu). */
@@ -42,7 +41,6 @@ class IconView(context: Context, private val icon: Int) : View(context) {
         strokeJoin = Paint.Join.ROUND
     }
     private val path = Path()
-    private val rect = RectF()
 
     // Schranka a mikrofon jsou vektory (res/drawable); barvi se stejnou barvou jako ostatni ikony.
     private val picture: android.graphics.drawable.Drawable? = when (icon) {

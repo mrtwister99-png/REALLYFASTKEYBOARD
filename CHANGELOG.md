@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.287 – 2026-12-29
+
+- Emoji: místo necelých 300 je jich přes 1700, přibyly kategorie *Cestování a věci* a *Vlajky*. Hledání dává napřed celá slova. Co telefon neumí nakreslit, se neukáže.
+- *Co je nového* má nový obsah: nastavení aplikace a galerie a devět nových efektů, každý s odkazem rovnou na jeho výběr.
+- Úklid nepoužitého kódu podle Android Studia.
+
 ## 1.286 – 2026-12-29
 
 - Ukázka maker má stejné okno jako ostatní: *I. Nové makro* a *II. Použití makra*, s přepínačem nahoře a žlutým obrysem.
