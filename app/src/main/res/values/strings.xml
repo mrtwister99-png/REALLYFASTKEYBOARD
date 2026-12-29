@@ -876,7 +876,7 @@
     <string name="font_note">Pozor: ne každé písmo má všechny znaky (třeba háčky a čárky) a nemusí se zobrazovat správně. Chybějící znaky se doplní písmem Oxanium.</string>
     <string name="font_add">Vložit vlastní písmo</string>
     <string name="font_add_hint">Soubor .ttf nebo .otf. S vlastním písmem nemusí některé funkce jít (třeba změna tloušťky).</string>
-    <string name="font_add_warning">Vyber soubor písma .ttf nebo .otf.\n\nTloušťku u vlastního písma měnit nejde. Některé znaky v něm mohou chybět (od Androidu 10 se doplní písmem Oxanium) nebo sedět jinak.\n\nPísmo zůstane jen v tomto telefonu, není součástí kódu designu ani zálohy.</string>
+    <string name="font_add_warning">Vyber soubor písma .ttf nebo .otf.\n\nTloušťku u vlastního písma měnit nejde. Některé znaky v něm mohou chybět (od Androidu 10 se doplní písmem Oxanium) nebo sedět jinak.\n\nPísmo zůstane jen v tomto telefonu, není součástí kódu designu ani zálohy.\n\nPísmo vkládáš na vlastní odpovědnost: ověř si, že ti ho jeho licence dovoluje používat. Když chceš klávesnici ukázat v galerii, musí licence dovolovat i veřejné a komerční použití.</string>
     <string name="font_add_pick">Vybrat soubor</string>
     <string name="font_own">%1$s · vlastní</string>
     <string name="font_delete">Smazat písmo %1$s</string>
@@ -1165,4 +1165,9 @@
     <string name="trail_style_bolt">Blesk</string>
     <string name="glow_style_turn">3D obrat</string>
     <string name="fx_word_turn">Písmena na klávesách slova se jedno po druhém otočí v prostoru kolem své osy.</string>
+    <string name="tap_effect_shape">Tvary</string>
+    <string name="fx_tap_shape">Klávesa se promění v trojúhelník, kolečko, čtverec, šestiúhelník nebo obdélník a po puštění se vrátí. Pokaždé jiný tvar.</string>
+    <string name="trail_kind_smoke">Kouř</string>
+    <string name="fx_trace_smoke">Projeté klávesy se zakouří, kouř stoupá vzhůru a rozplyne se. Má barvu stopy, bez ní je šedý.</string>
+    <string name="gallery_font_warning">Tahle klávesnice používá tvoje vlastní písmo %1$s.\n\nDo galerie jde jen snímek a kód designu, soubor písma ne. Kdo si kód vloží, uvidí systémové písmo.\n\nPokračuj jen tehdy, když licence písma dovoluje veřejné a komerční použití. Odpovídáš za to ty, aplikace licenci nekontroluje.</string>
 </resources>

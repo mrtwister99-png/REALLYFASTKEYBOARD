@@ -349,8 +349,8 @@ internal fun KeyboardView.drawHalos(canvas: Canvas, now: Long, radius: Float) {
         val gpad = 10f * density
         for (gi in keys.indices) {
             val gk = keys[gi]
-            // Bez efektu se klavesa jen prebarvi, zadna zare kolem; u Gumy by zare prozrazovala puvodni tvar.
-            if (!neonEnabled || rubberEffect || gk.neonAt == 0L || (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE)) continue
+            // Bez efektu se klavesa jen prebarvi, zadna zare kolem; u Gumy a Tvaru by zare prozrazovala puvodni tvar.
+            if (!neonEnabled || rubberEffect || shapeEffect || gk.neonAt == 0L || (gk.kind != KIND_CHAR && gk.kind != KIND_SPACE)) continue
             val ga = neonAmount(gk, now)
             if (ga <= 0f) continue
             val gcx = gk.vx + gk.vw / 2f
@@ -386,6 +386,7 @@ internal fun KeyboardView.drawOverlays(canvas: Canvas, now: Long, radius: Float)
     // Stopa a jiskry smi nanejvys do listy navrhu, nad ni uz ne.
     canvas.save()
     canvas.clipRect(0f, -topReach.toFloat(), width.toFloat(), height.toFloat())
+    if (drawTraceSmoke(canvas, now)) frameAnimating = true
     if (drawTrail(canvas, now)) frameAnimating = true
     if (drawBurst(canvas, now)) frameAnimating = true
     canvas.restore()

@@ -39,10 +39,11 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     val rubber = k.rubberAt != 0L && updateRubber(k, now)
     val lifted = k.liftNow != 0f || k.scaleNow != 1f
     val moving = lifted || rubber
+    updateShape(k, now)
     if (lifted) {
         fill.color = theme.keyShadow
         rect.set(k.vx + padX, k.y + padY, k.vx + k.vw - padX, k.y + k.h - padY)
-        canvas.drawRoundRect(rect, radius, radius, fill)
+        drawBox(canvas, radius, fill)
     }
     if (moving) {
         canvas.save()
@@ -127,7 +128,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         // Plochy "stin" = tmavsi obrys posunuty o 1.5 dp dolu (zadny blur -> zadna cena navic).
         fill.color = if (frameShadowSpot > 0f) Theme.blend(theme.keyShadow, theme.accent, frameShadowSpot) else theme.keyShadow
         rect.set(cx - hw, cy - hh + shadowOffset * frameShadowMul * (1f - p), cx + hw, cy + hh + shadowOffset * frameShadowMul * (1f - p))
-        canvas.drawRoundRect(rect, radius, radius, fill)
+        drawBox(canvas, radius, fill)
     } else if (!curFill && (drawShadow || frameShadowSpot > 0f) && p < 1f && (outlineCol != 0 || (k.isDigit && digitOutlineCol != 0))) {
         // Klavesa bez vyplne: stin je jen spodni pulka obrysu posunuta dolu, vnitrek zustane pruhledny.
         val down = shadowOffset * frameShadowMul * (1f - p)
@@ -137,13 +138,13 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         rect.set(cx - hw, cy - hh + down, cx + hw, cy + hh + down)
         canvas.save()
         canvas.clipRect(cx - hw - stroke.strokeWidth, cy + down, cx + hw + stroke.strokeWidth, cy + hh + down + stroke.strokeWidth)
-        canvas.drawRoundRect(rect, radius, radius, stroke)
+        drawBox(canvas, radius, stroke)
         canvas.restore()
     }
     var keyColor = base
     if (p > 0f) keyColor = tint(keyColor, if (accentKey) theme.text else theme.keyPressed, if (accentKey) 0.25f * p else p)
-    // Pri "Kresleni" se klavesa nevybarvuje, cara se kresli pres celou klavesnici.
-    val drawing = traceOn && traceDraw
+    // Pri "Kresleni" a "Kouri" se klavesa nevybarvuje, cara a kour se kresli zvlast.
+    val drawing = traceOn && (traceDraw || traceSmoke)
     if (drawing) {
         // nic
     } else if (k.passed) {
@@ -177,7 +178,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
         if (ovA > 0f) {
             fill.color = Color.argb((255f * ovA).toInt().coerceIn(0, 255), ovR.toInt(), ovG.toInt(), ovB.toInt())
-            canvas.drawRoundRect(rect, radius, radius, fill)
+            drawBox(canvas, radius, fill)
         }
     } else if (gradKey) {
         // Prechod z barvy klavesy do druhe barvy: platno se posune na stred klavesy, kde je shader vystredeny.
@@ -187,18 +188,18 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         fill.color = WHITE
         fill.alpha = 255
         fill.shader = shader
-        canvas.drawRoundRect(rect, radius, radius, fill)
+        drawBox(canvas, radius, fill)
         fill.shader = null
         if (ovA > 0f) {
             fill.color = Color.argb((255f * ovA).toInt().coerceIn(0, 255), ovR.toInt(), ovG.toInt(), ovB.toInt())
-            canvas.drawRoundRect(rect, radius, radius, fill)
+            drawBox(canvas, radius, fill)
         }
         canvas.restore()
         rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
     } else {
         fill.color = keyColor
         rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-        canvas.drawRoundRect(rect, radius, radius, fill)
+        drawBox(canvas, radius, fill)
     }
     if (paintA > 0f && !accentKey && pIdx >= 0) {
         // Barvy: vlna barvy se rozleje po klavese (shader), po case vybledne.
@@ -280,7 +281,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         share *= 1f - paintA
     }
     if (k.passed) {
-        if (!(traceOn && traceDraw)) {
+        if (!drawing) {
             fg = Theme.blend(fg, theme.onAccent, 0.55f)
             share *= 0.45f
         }
@@ -292,7 +293,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
         }
     } else if (passedFade > 0f) {
         // Doznivani znaku stopy po zvednuti prstu, stejne jako u klavesy a obrysu.
-        if (!(traceOn && traceDraw)) {
+        if (!drawing) {
             fg = Theme.blend(fg, theme.onAccent, 0.55f * passedFade)
             share *= 1f - 0.55f * passedFade
         }
@@ -387,6 +388,7 @@ internal fun KeyboardView.drawKey(canvas: Canvas, ki: Int, k: Key, now: Long, ra
     }
     drawKeyFace(canvas, ki, k, now, cx, cy, hw, hh, dimKey, accentKey, fg, share, tapF, charOc, popTime, popS, popA, upper)
     if (k.popAt != 0L && popTime >= 0L) drawPopSparks(canvas, k, cx, cy, hw, hh, radius, nc, popTime)
+    frameShape = -1
     if (moving) canvas.restore()
 }
 
@@ -398,7 +400,7 @@ internal fun KeyboardView.keyOverlay(canvas: Canvas, shader: Shader?, a: Float, 
     rect.set(-hw, -hh, hw, hh)
     fill.shader = shader
     fill.color = (WHITE and 0x00FFFFFF) or ((255f * a).toInt().coerceIn(0, 255) shl 24)
-    canvas.drawRoundRect(rect, radius, radius, fill)
+    drawBox(canvas, radius, fill)
     fill.shader = null
     canvas.restore()
 }
@@ -414,7 +416,7 @@ internal fun KeyboardView.outlineOverlay(canvas: Canvas, shader: Shader?, a: Flo
     outlinePaint.strokeWidth = outlineW
     outlinePaint.shader = shader
     outlinePaint.color = (WHITE and 0x00FFFFFF) or ((255f * a).toInt().coerceIn(0, 255) shl 24)
-    canvas.drawRoundRect(rect, r, r, outlinePaint)
+    drawBox(canvas, r, outlinePaint)
     outlinePaint.shader = null
     canvas.restore()
 }
@@ -476,19 +478,19 @@ internal fun KeyboardView.drawKeyOutline(canvas: Canvas, k: Key, cx: Float, cy: 
                 rect.set(-hw + ins, -hh + ins, hw - ins, hh - ins)
                 outlinePaint.color = WHITE
                 outlinePaint.shader = os
-                canvas.drawRoundRect(rect, r, r, outlinePaint)
+                drawBox(canvas, r, outlinePaint)
                 outlinePaint.shader = null
                 if (share < 1f) {
                     // Barva stavu pres prechod: pri doznivani se prechod vraci plynule, ne skokem.
                     outlinePaint.color = oc
                     outlinePaint.alpha = (Color.alpha(oc) * (1f - share)).toInt().coerceIn(0, 255)
-                    canvas.drawRoundRect(rect, r, r, outlinePaint)
+                    drawBox(canvas, r, outlinePaint)
                 }
                 canvas.restore()
             } else {
                 outlinePaint.color = if (dimKey) mixArgb(oc, theme.background, 0.7f) else oc
                 rect.set(cx - hw + ins, cy - hh + ins, cx + hw - ins, cy + hh - ins)
-                canvas.drawRoundRect(rect, r, r, outlinePaint)
+                drawBox(canvas, r, outlinePaint)
             }
         }
         if (!special && !noOutline && cutS > 0f) {
@@ -511,7 +513,7 @@ internal fun KeyboardView.drawKeyEffects(canvas: Canvas, k: Key, now: Long, cx: 
         outlinePaint.strokeWidth = outlineW
         outlinePaint.shader = tapOutShader
         outlinePaint.color = (WHITE and 0x00FFFFFF) or ((255f * tapF).toInt().coerceIn(0, 255) shl 24)
-        canvas.drawRoundRect(rect, tr, tr, outlinePaint)
+        drawBox(canvas, tr, outlinePaint)
         outlinePaint.shader = null
         canvas.restore()
     }

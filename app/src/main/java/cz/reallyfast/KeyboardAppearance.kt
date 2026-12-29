@@ -167,6 +167,7 @@ internal fun KeyboardView.applyAppearance() {
     glowTurnStyle = s.glowStyle == "turn"
     glowFlipStyle = s.glowStyle == "flip" || glowTurnStyle
     rubberEffect = s.tapEffect == "rubber"
+    shapeEffect = s.tapEffect == "shape"
     bgDir = gradDirCode(s.bgGradDir)
     keyDir = gradDirCode(s.keyGradDir)
     digitKeyDir = gradDirCode(s.digitKeyGradDir)
@@ -222,6 +223,13 @@ internal fun KeyboardView.applyAppearance() {
     trailLength = s.trailLengthPercent / 100f
     traceOn = s.trailExtra != "off"
     traceDraw = s.trailExtra == "draw"
+    // Bez animaci se klavesy jen obarvi jako u klasicke stopy.
+    traceSmoke = s.trailExtra == "smoke" && s.animations
+    if (traceSmoke && smokeFx == null) {
+        TraceSmoke.warm()
+        smokeFx = TraceSmoke()
+    }
+    smokeGray = Theme.blend(theme.text, theme.background, 0.3f)
     if (!traceDraw) { drawnLive = false; drawnEndAt = 0L; drawnRideMs = 0L }
     drawnPaint.color = Theme.parse(s.traceKeyColor, 0).let { if (it == 0) theme.accent else it }
     drawnPaint.strokeWidth = (1.5f + s.trailWidthDp * 1.1f) * density
@@ -381,6 +389,7 @@ internal fun KeyboardView.applySampleOnly() {
     if (sampleOnly != ONLY_TAIL) drawTrailEnabled = false
     if (sampleOnly != ONLY_TRACE) {
         traceOn = false
+        traceSmoke = false
         trailMotion = MOTION_NONE
     }
     if (sampleOnly != ONLY_WORD) glowEnabled = false

@@ -1,6 +1,6 @@
 # Finální TODO před Google Play
 
-Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.276). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
+Sepsáno 24. 12. 2026, upraveno 29. 12. 2026 (verze 1.277). Podrobnosti k obchodu (účet, prohlášení, stránka v obchodě) jsou v [obchodplayroad.md](obchodplayroad.md).
 
 Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to ještě bude doupravovat podle zkoušení v telefonu.
 
@@ -85,6 +85,8 @@ Značka ✅ znamená hotové a zkontrolované testy a na emulátoru; dál se to 
 
 - [x] **Khurasan** (Abrakadaboom, Eazy Chat, Showclick, This Cafe, Matcha Block): odebráno ve verzi 1.276. Ve starší historii gitu soubory zůstávají.
 - [ ] **Super Bopstar, Vectroid, You're Gone, Gameplay:** znovu projít podmínky, schovat si snímky stránek s datem.
+- [x] **Vlastní písma uživatelů** (1.277): základ přibalený od nás, vlastní soubor na odpovědnost uživatele, upozornění při vložení i před galerií.
+- [ ] Galerie: do pravidel napsat, že za práva k písmu na snímku odpovídá autor příspěvku, a mít kontakt pro nahlášení a smazání.
 - [ ] Podmínky AI nástroje, kterým vznikly ikony a obličeje (komerční použití).
 - [ ] Zvuky, slovníky, whisper.cpp: porovnat [licence.md](licence.md), `NOTICE` a `licenses.txt`.
 - [ ] Název „Tomovnice“: ověřit, že není cizí ochranná známka ani aplikace v Play.

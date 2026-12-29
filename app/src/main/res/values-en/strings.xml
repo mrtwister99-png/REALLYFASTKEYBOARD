@@ -876,7 +876,7 @@
     <string name="font_note">Note: not every font has all characters (such as accents), and some may not display correctly. Missing characters are filled in with the Oxanium font.</string>
     <string name="font_add">Add your own font</string>
     <string name="font_add_hint">A .ttf or .otf file. Some features may not work with your own font (such as changing the weight).</string>
-    <string name="font_add_warning">Pick a .ttf or .otf font file.\n\nThe weight of your own font cannot be changed. Some characters may be missing (filled in with Oxanium on Android 10 and newer) or sit differently.\n\nThe font stays only in this phone, it is not part of the design code or the backup.</string>
+    <string name="font_add_warning">Pick a .ttf or .otf font file.\n\nThe weight of your own font cannot be changed. Some characters may be missing (filled in with Oxanium on Android 10 and newer) or sit differently.\n\nThe font stays only in this phone, it is not part of the design code or the backup.\n\nYou add the font at your own responsibility: check that its license lets you use it. To show the keyboard in the gallery, the license must also allow public and commercial use.</string>
     <string name="font_add_pick">Pick a file</string>
     <string name="font_own">%1$s · your own</string>
     <string name="font_delete">Delete font %1$s</string>
@@ -1165,4 +1165,9 @@
     <string name="trail_style_bolt">Lightning</string>
     <string name="glow_style_turn">3D turn</string>
     <string name="fx_word_turn">The letters on the keys of the word turn around their own axis in space, one after another.</string>
+    <string name="tap_effect_shape">Shapes</string>
+    <string name="fx_tap_shape">The key turns into a triangle, circle, square, hexagon or rectangle and changes back when you let go. A different shape every time.</string>
+    <string name="trail_kind_smoke">Smoke</string>
+    <string name="fx_trace_smoke">The keys you pass fill with smoke that rises and fades away. It has the trace color, or gray if none is set.</string>
+    <string name="gallery_font_warning">This keyboard uses your own font %1$s.\n\nOnly the picture and the design code go to the gallery, not the font file. Anyone who enters the code will see the system font.\n\nContinue only if the font license allows public and commercial use. This is your responsibility, the app does not check the license.</string>
 </resources>

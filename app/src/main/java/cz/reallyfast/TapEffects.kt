@@ -46,6 +46,8 @@ internal fun KeyboardView.startTapEffect(k: Key, at: Long, demo: Boolean = false
                 k.rubberAt = at
                 k.rubberUp = if (demo) at + RUBBER_DEMO_MS else 0L
             }
+            // Tvary: klavesa se pod prstem promeni v jiny tvar a po pusteni se vrati; barvi se jako Neon.
+            if (shapeEffect && animate) startShape(k, at, demo)
         }
     }
 }

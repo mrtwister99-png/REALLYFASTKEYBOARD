@@ -87,7 +87,7 @@ fn second_color_modes_default_to_gradient_and_reject_other_values() {
 #[test]
 fn trail_extra_is_validated_and_replaces_lift() {
     assert_eq!(Settings::default().trail_extra, "none");
-    for v in ["off", "press", "wave", "domino", "draw"] {
+    for v in ["off", "press", "wave", "domino", "draw", "smoke"] {
         let s = Settings::from_json(&format!(r#"{{"trail_extra":"{v}","trail_lift":true}}"#)).unwrap();
         let back = Settings::from_json(&s.to_json()).unwrap();
         assert_eq!((back.trail_extra.as_str(), back.trail_lift), (v, false));
@@ -946,7 +946,7 @@ fn outline_and_effect_color2_are_style_keys() {
 
 #[test]
 fn orbit_and_pop_tap_effects_are_valid() {
-    for e in ["orbit", "pop", "cut", "plasma", "rubber"] {
+    for e in ["orbit", "pop", "cut", "plasma", "rubber", "shape"] {
         let s = Settings::from_json(&format!(r#"{{"tap_effect":"{e}"}}"#)).unwrap();
         assert_eq!(s.tap_effect, e);
         let back = Settings::from_json(&s.to_json()).unwrap();

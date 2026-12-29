@@ -1,6 +1,6 @@
 # Cizí obsah v aplikaci a jeho licence
 
-Stav k verzi 1.276. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
+Stav k verzi 1.277. Stručný seznam je i v souboru [NOTICE](../NOTICE); autory písem aplikace uvádí v *O aplikaci*.
 
 Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-later (viz [LICENSE](../LICENSE)), protože obsahuje slovník odvozený z Hunspell.
 
@@ -18,6 +18,8 @@ Zdrojový kód je veřejný na GitHubu. Jádro klávesnice je pod GPL-2.0-or-lat
 | Super Bopstar | fsuarez913 (DaFont) | „Free for personal use & commercial use“ (poznámka autora na stránce písma na DaFont, ověřil autor aplikace 13. 12. 2026) | |
 
 Kvůli licencím byla odstraněna písma Stabillo Medium a Gunplay 3D (ve verzi 1.157; ve starší historii repozitáře zůstávají). Ve verzi 1.276 z aplikace odešlo i pět písem od autora Khurasan (Abrakadaboom, Eazy Chat, Matcha Block, Showclick, This Cafe): jsou zdarma i komerčně, ale souhlas s přibalením do aplikace výslovný nebyl. Kdo je chce, vloží si je jako vlastní písmo.
+
+**Vlastní písma uživatelů:** aplikace je nešíří. Soubor zůstává v telefonu, není v kódu designu, v záloze ani v galerii. Před vložením i před přidáním do galerie aplikace upozorní, že licenci posuzuje uživatel; pro galerii musí dovolovat veřejné a komerční použití. V galerii je vidět jen snímek a případně odkaz na stránku písma.
 
 ## Slovníky, knihovny a modely
 

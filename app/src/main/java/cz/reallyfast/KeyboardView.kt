@@ -98,6 +98,13 @@ class KeyboardView(context: Context) : View(context) {
         /** Efekt Guma: cas stisku (0 = nic), cas pusteni (0 = prst ji porad drzi) a roztazeni v tomto snimku. */
         var rubberAt = 0L
         var rubberUp = 0L
+        /** Efekt Tvary: cas stisku (0 = nic), cas pusteni (0 = prst ji porad drzi) a tvar. */
+        var shapeAt = 0L
+        var shapeUp = 0L
+        var shapeKind = 0
+        /** Stopa Kour: kdy se klavesa zakourila (0 = nekouri se) a zrno oblacku. */
+        var smokeAt = 0L
+        var smokeSeed = 0
         var stretchX = 1f
         var stretchY = 1f
         /** Kazda druha klavesa v rade (pro druhou barvu "dalsi klavesa"). */
@@ -577,6 +584,10 @@ class KeyboardView(context: Context) : View(context) {
     internal var traceOn = true
     /** Stopa "Kresleni": misto vybarveni celych klaves zustava po prstu tenka cara jen na klavesach. */
     internal var traceDraw = false
+    /** Stopa "Kour": z projetych klaves stoupa kour (viz TraceSmoke). */
+    internal var traceSmoke = false
+    internal var smokeFx: TraceSmoke? = null
+    internal var smokeGray = 0
     internal val drawnPath = Path()
     /** Cast jedouci cary, ktera uz prejela konec nakreslene drahy: ta jedina lezi nad klavesami. */
     internal val drawnOverPath = Path()
@@ -678,6 +689,14 @@ class KeyboardView(context: Context) : View(context) {
     internal var burstSeed = 0f
     internal var popEffect = false
     internal var rubberEffect = false
+    /** Efekt Tvary: posledni tvar a promena klavesy, ktera se prave kresli (-1 = obycejna klavesa). */
+    internal var shapeEffect = false
+    internal var shapeLast = -1
+    internal var frameShape = -1
+    internal var frameShapeA = 0f
+    internal var frameShapeWide = false
+    internal val shapePath = Path()
+    internal val shapePt = FloatArray(2)
     internal var meshTrail = MESH_OFF
     internal var trailMesh: TrailMesh? = null
     internal var fireTrail = false
@@ -1403,7 +1422,10 @@ class KeyboardView(context: Context) : View(context) {
     fun stripTopFor(key: Key): Float = if (altsDemo && popupKey === key) popupTop else key.y
 
     internal fun markPassed(k: Key) {
-        if (!k.passed) k.passSeq = passCounter++
+        if (!k.passed) {
+            k.passSeq = passCounter++
+            startSmoke(k)
+        }
         k.passed = true
     }
 
@@ -1515,6 +1537,7 @@ class KeyboardView(context: Context) : View(context) {
         } else {
             if (k.neonAt == -1L) k.neonAt = if (animate) now else 0L
             if (k.rubberAt != 0L && k.rubberUp == 0L) k.rubberUp = now
+            if (k.shapeAt != 0L && k.shapeUp == 0L) k.shapeUp = now
         }
         invalidate()
     }

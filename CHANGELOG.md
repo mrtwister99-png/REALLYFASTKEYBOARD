@@ -2,6 +2,12 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.277 – 2026-12-29
+
+- Nová stopa *Kouř*: projeté klávesy se zakouří, kouř stoupá vzhůru a rozplyne se.
+- Nový efekt po klepnutí *Tvary*: klávesa se promění v trojúhelník, kolečko, čtverec, šestiúhelník nebo obdélník, pokaždé jinak, a zase se vrátí.
+- Vlastní písmo: upozornění, že licenci posuzuje uživatel, při vložení i před přidáním klávesnice do galerie.
+
 ## 1.276 – 2026-12-29
 
 - Z aplikace zmizela písma Abrakadaboom, Eazy Chat, Matcha Block, Showclick a This Cafe (licence nezmiňuje přibalení do aplikace). Profil, který některé používal, přejde na systémové písmo; vlastní soubor jde vložit v *Tvar → Písmo*.

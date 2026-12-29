@@ -396,7 +396,7 @@ impl Settings {
         fix_optional_color_or_rainbow(&mut self.trace_hint_color);
         fix_optional_color_or_rainbow(&mut self.passed_hint_color);
         // Vzdy plati jen jedna stopa: jina stopa (i vypnuta, "off") vypina zdvih.
-        if !["none", "off", "press", "wave", "domino", "draw"].contains(&self.trail_extra.as_str()) {
+        if !["none", "off", "press", "wave", "domino", "draw", "smoke"].contains(&self.trail_extra.as_str()) {
             self.trail_extra = "none".into();
         }
         if self.trail_extra != "none" {

@@ -262,7 +262,7 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
     if (pts.size < 2) return
     stopFinger()
     handler.removeCallbacksAndMessages(demoToken)
-    for (k in keys) { k.passed = false; k.liftAt = 0L }
+    for (k in keys) { k.passed = false; k.liftAt = 0L; k.smokeAt = 0L }
     motionStart()
     // Lomena cara pres klavesy slova do bufferu vzorku (stejny jako u skutecneho tahu).
     val segs = pts.size - 1
@@ -322,7 +322,7 @@ internal fun KeyboardView.runDemoPath(pts: List<Key>) {
  */
 internal fun KeyboardView.demoStrokeStart(x: Float, y: Float) {
     handler.removeCallbacksAndMessages(demoToken)
-    for (k in keys) { k.passed = false; k.liftAt = 0L }
+    for (k in keys) { k.passed = false; k.liftAt = 0L; k.smokeAt = 0L }
     motionStart()
     touchMode = T_NONE
     trailCount = 0
@@ -376,7 +376,7 @@ private const val AFTER_PAUSE_MS = 500L
 private fun KeyboardView.demoBusy(): Boolean =
     glowCount > 0 || flyCount > 0 || burstAt != 0L || (drawTrailEnabled && trailCount > 0) ||
         keys.any {
-            it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.rubberAt != 0L || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
+            it.flipAt != 0L || it.liftAt != 0L || it.neonAt != 0L || it.rubberAt != 0L || it.shapeAt != 0L || it.smokeAt != 0L || it.tapAt != 0L || it.popAt != 0L || it.cutAt != 0L ||
                 it.orbitAt != 0L || it.plasmaAt != 0L || it.ringAt != 0L || it.passedFadeAt != 0L
         }
 
@@ -577,6 +577,7 @@ fun KeyboardView.stopDemos() {
             k.passed = false
             k.flipAt = 0L
             k.liftAt = 0L
+            k.smokeAt = 0L
         }
     }
     trailHeld = false

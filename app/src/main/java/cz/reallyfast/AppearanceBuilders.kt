@@ -218,8 +218,8 @@ private fun AppearanceActivity.buildDoneColors(box: LinearLayout) {
 }
 
 internal fun AppearanceActivity.tapEffects(): Pair<List<String>, List<String>> = Pair(
-    listOf("none", "neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma", "rubber"),
-    listOf(getString(R.string.effect_none), getString(R.string.tap_effect_neon), getString(R.string.tap_effect_glitch), getString(R.string.tap_effect_paint), getString(R.string.tap_effect_ghost), getString(R.string.tap_effect_orbit), getString(R.string.tap_effect_pop), getString(R.string.glow_style_cut), getString(R.string.tap_effect_plasma), getString(R.string.tap_effect_rubber)),
+    listOf("none", "neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma", "rubber", "shape"),
+    listOf(getString(R.string.effect_none), getString(R.string.tap_effect_neon), getString(R.string.tap_effect_glitch), getString(R.string.tap_effect_paint), getString(R.string.tap_effect_ghost), getString(R.string.tap_effect_orbit), getString(R.string.tap_effect_pop), getString(R.string.glow_style_cut), getString(R.string.tap_effect_plasma), getString(R.string.tap_effect_rubber), getString(R.string.tap_effect_shape)),
 )
 
 /**
@@ -365,8 +365,8 @@ internal fun AppearanceActivity.buildTrace(box: LinearLayout) {
     val s = section(box, getString(R.string.swipe_trace_1))
     // Zdvih drzi trail_lift, ostatni vcetne vypnuti trail_extra.
     val current = { val j = RustBridge.settings.json; val extra = j.optString("trail_extra", "none"); if (extra != "none") extra else if (j.optBoolean("trail_lift")) "lift" else "classic" }
-    tileGrid(s, listOf("off", "classic", "lift", "press", "wave", "domino", "draw"),
-        listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino), getString(R.string.trail_kind_draw)),
+    tileGrid(s, listOf("off", "classic", "lift", "press", "wave", "domino", "draw", "smoke"),
+        listOf(getString(R.string.trail_kind_off), getString(R.string.trail_kind_classic), getString(R.string.trail_kind_lift), getString(R.string.trail_kind_press), getString(R.string.trail_kind_wave), getString(R.string.trail_kind_domino), getString(R.string.trail_kind_draw), getString(R.string.trail_kind_smoke)),
         2, ONLY_TRACE, SWIPE_SAMPLE,
         { j, v -> val plain = v == "classic" || v == "lift"; j.put("trail_extra", if (plain) "none" else v); j.put("trail_lift", v == "lift") },
         current,
@@ -500,9 +500,9 @@ internal fun AppearanceActivity.adjustRow(box: LinearLayout, labelRes: Int, butt
 }
 
 /** Popisy voleb: pod vyberem je vzdy jen popis te, ktera je prave zvolena. */
-private val TRACE_NOTES = mapOf("off" to R.string.fx_trace_off, "classic" to R.string.fx_trace_classic, "lift" to R.string.fx_trace_lift, "press" to R.string.fx_trace_press, "wave" to R.string.fx_trace_wave, "domino" to R.string.fx_trace_domino, "draw" to R.string.fx_trace_draw)
+private val TRACE_NOTES = mapOf("off" to R.string.fx_trace_off, "classic" to R.string.fx_trace_classic, "lift" to R.string.fx_trace_lift, "press" to R.string.fx_trace_press, "wave" to R.string.fx_trace_wave, "domino" to R.string.fx_trace_domino, "draw" to R.string.fx_trace_draw, "smoke" to R.string.fx_trace_smoke)
 private val WORD_NOTES = mapOf("none" to R.string.fx_word_none, "neon" to R.string.fx_word_neon, "paint" to R.string.fx_word_paint, "ghost" to R.string.fx_word_ghost, "flip" to R.string.fx_word_flip, "turn" to R.string.fx_word_turn, "pixel" to R.string.fx_word_pixel)
-private val TAP_NOTES = mapOf("none" to R.string.fx_tap_none, "neon" to R.string.fx_tap_neon, "glitch" to R.string.fx_tap_glitch, "paint" to R.string.fx_tap_paint, "ghost" to R.string.fx_tap_ghost, "orbit" to R.string.fx_tap_orbit, "pop" to R.string.fx_tap_pop, "cut" to R.string.fx_tap_cut, "plasma" to R.string.fx_tap_plasma, "rubber" to R.string.fx_tap_rubber)
+private val TAP_NOTES = mapOf("none" to R.string.fx_tap_none, "neon" to R.string.fx_tap_neon, "glitch" to R.string.fx_tap_glitch, "paint" to R.string.fx_tap_paint, "ghost" to R.string.fx_tap_ghost, "orbit" to R.string.fx_tap_orbit, "pop" to R.string.fx_tap_pop, "cut" to R.string.fx_tap_cut, "plasma" to R.string.fx_tap_plasma, "rubber" to R.string.fx_tap_rubber, "shape" to R.string.fx_tap_shape)
 
 private fun AppearanceActivity.effectNote(box: LinearLayout, notes: Map<String, Int>, current: () -> String) {
     val note = label("", 13f, dim)

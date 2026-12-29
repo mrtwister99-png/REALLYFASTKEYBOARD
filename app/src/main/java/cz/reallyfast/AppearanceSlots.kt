@@ -352,6 +352,13 @@ internal fun SettingsScreen.saveSnapshot() {
  * Nic se neodesila, formular vyplni a potvrdi clovek.
  */
 internal fun SettingsScreen.addToGallery() {
+    val font = RustBridge.settings.keyFont
+    if (!KeyFonts.isUser(font)) return openGalleryForm()
+    // Vlastni pismo: snimek ho verejne ukaze, licenci musi posoudit clovek.
+    confirmDialog(getString(R.string.gallery_font_warning, KeyFonts.title(font)), getString(R.string.backup_continue), getString(R.string.cancel), false) { openGalleryForm() }
+}
+
+private fun SettingsScreen.openGalleryForm() {
     val code = ShareCode.encode(RustBridge.shareExport())
     if (code.isEmpty()) {
         notice(R.string.share_failed)

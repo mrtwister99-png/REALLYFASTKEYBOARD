@@ -21,7 +21,7 @@ internal fun KeyboardView.inVoiceButton(x: Float, y: Float, cx: Float): Boolean 
 
 /** Vlna po prejeti klavesy `k` z bodu (x, y); jen s animacemi. */
 internal fun KeyboardView.startRipple(k: Key, x: Float, y: Float) {
-    if (!animate || ringFx == null || traceDraw) return
+    if (!animate || ringFx == null || traceDraw || traceSmoke) return
     k.ringAt = SystemClock.uptimeMillis()
     k.ringBad = false
     k.ringX = ((x - k.vx) / max(1f, k.vw)).coerceIn(0f, 1f)
@@ -343,6 +343,7 @@ internal fun KeyboardView.movePrimary(e: MotionEvent, idx: Int) {
                 touchMode = T_SWIPE
                 swipeOnDigits = false
                 k.neonAt = 0L // pri tahu se klavesa nerozsveti
+                k.shapeAt = 0L
                 motionStart()
                 motionAt(downX, downY)
                 motionAt(x, y)

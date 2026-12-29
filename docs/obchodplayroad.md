@@ -1,6 +1,6 @@
 # Cesta do obchodu Google Play
 
-Stav ke dni **29. 12. 2026**, verze **1.276**. Řádky s „ověřeno 16. 12.“ se od té doby znovu neověřovaly. Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
+Stav ke dni **29. 12. 2026**, verze **1.277**. Řádky s „ověřeno 16. 12.“ se od té doby znovu neověřovaly. Pravidla Googlu se mění: před odesláním si je ověř na odkazech dole.
 
 ## Stručně
 

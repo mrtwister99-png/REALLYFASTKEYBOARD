@@ -18,7 +18,7 @@ pub const KEY_PLACES: [&str; 2] = ["left", "right"];
 pub const ONE_HAND: [&str; 3] = ["off", "left", "right"];
 pub const THEMES: [&str; 4] = ["dark", "light", "oled_black", "custom"];
 pub const GLOW_STYLES: [&str; 6] = ["neon", "paint", "ghost", "flip", "pixel", "turn"];
-pub const TAP_EFFECTS: [&str; 9] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma", "rubber"];
+pub const TAP_EFFECTS: [&str; 10] = ["neon", "glitch", "paint", "ghost", "orbit", "pop", "cut", "plasma", "rubber", "shape"];
 /// Vzhled stopy za prstem pri tahu: cara, nebo horici cara (ohen a dohorivajici stopy).
 pub const TRAIL_STYLES: [&str; 8] = ["line", "dashed", "fire", "pixel", "wavy", "neon", "ribbon", "bolt"];
 /// Druha barva: prechod uvnitr klavesy, stridani po sobe, stridani nahodne.
@@ -431,7 +431,7 @@ pub struct Settings {
     pub color2_done_outline: String,
     /// Zdvih: klavesy projete tahem se nadzvednou a po chvili klesnou.
     pub trail_lift: bool,
-    /// Jina stopa misto zdvihu: "none", "press", "wave", "domino", "draw" (tenka cara po draze prstu).
+    /// Jina stopa misto zdvihu: "none", "press", "wave", "domino", "draw" (tenka cara po draze prstu), "smoke" (projete klavesy se zakouri).
     pub trail_extra: String,
     /// Barva obrysu znaku (prazdna = barva obrysu klavesy, jinak akcent).
     pub char_outline_color: String,
