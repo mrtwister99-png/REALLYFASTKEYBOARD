@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.293 – 2026-12-30
+
+- Hlavní obrazovka: odjíždějící karty jsou vidět až k okraji displeje, dřív je kousek před ním uřízl neviditelný okraj.
+
 ## 1.292 – 2026-12-30
 
 - První spuštění: při aktivaci je vidět jen název, ozubená kola a kroky aktivace. Po uvítání nejdřív přijede celá obrazovka a teprve pak se ztmaví a začne pulzovat otazník.

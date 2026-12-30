@@ -61,6 +61,13 @@ internal class HomeMotion(
     var arriving = false
         private set
 
+    init {
+        // Polozky jedou az za okraj displeje: vnitrni okraj stranky je nesmi oriznout.
+        column.clipChildren = false
+        column.clipToPadding = false
+        (column.parent as? ViewGroup)?.clipChildren = false
+    }
+
     private val wide get() = column.resources.displayMetrics.widthPixels.toFloat()
     private val tall get() = column.resources.displayMetrics.heightPixels.toFloat()
 
