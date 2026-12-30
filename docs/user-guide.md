@@ -12,7 +12,7 @@ Po spuštění z plochy se ukáže krátký úvod: brokovnice, výstřel a nabit
 3. Klepni na **2. Vybrat Tomovnici jako aktivní** a zvol Tomovnici.
 4. Jakmile je Tomovnice aktivní, blok z hlavní obrazovky zmizí. Najdeš ho v *Soukromí a systém → Aplikace*, kde jsou splněné kroky zeleně s fajfkou; tam se přepíná i jazyk aplikace (CZ / EN).
 
-Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání a potom zakrytá obrazovka, na které svítí jen otazník. Pod ním jsou dvě stránky: kde co najdeš a co je nového; zavřít jdou až na druhé tlačítkem OK. Pak zůstanou jen ozubená kola, zespodu vyjede zbytek obrazovky a nakonec název Tomovnice.
+Po první aktivaci klávesnice se ukáže čtyřstránkové uvítání (do té doby je vidět jen název, ozubená kola a aktivace). Po něm zespodu vyjede zbytek obrazovky a nakonec název Tomovnice, pak se obrazovka ztmaví a začne pulzovat otazník. Pod ním jsou dvě stránky: kde co najdeš a co je nového; zavřít jdou až na druhé tlačítkem OK.
 
 Když na hlavní obrazovce otevřeš další stránku, ostatní položky odjedou do stran, vybraná poslední doprava. Po návratu zase přijedou.
 

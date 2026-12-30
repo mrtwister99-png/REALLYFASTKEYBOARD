@@ -2,6 +2,10 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.292 – 2026-12-30
+
+- První spuštění: při aktivaci je vidět jen název, ozubená kola a kroky aktivace. Po uvítání nejdřív přijede celá obrazovka a teprve pak se ztmaví a začne pulzovat otazník.
+
 ## 1.291 – 2026-12-30
 
 - První spuštění: otazník má dvě stránky (kde co najdeš a co je nového) a zavře se až na druhé. Pak zůstanou jen ozubená kola, zespodu vyjede zkušební pole, profily, hledání a zbytek a nakonec název Tomovnice.

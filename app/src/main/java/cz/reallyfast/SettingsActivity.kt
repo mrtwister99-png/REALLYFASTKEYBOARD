@@ -174,9 +174,8 @@ class SettingsActivity : SettingsScreen() {
 
     /**
      * Okno otazniku o dvou strankach: kde co hledat a co je noveho. Zavrit jde az na druhe tlacitkem OK.
-     * `onClose` dostane, jestli se misto na hlavni obrazovku jde rovnou na efekt.
      */
-    private fun showNews(onClose: ((Boolean) -> Unit)? = null) {
+    private fun showNews(onClose: (() -> Unit)? = null) {
         newsSeen()
         fun page(): LinearLayout {
             val column = LinearLayout(this)
@@ -222,7 +221,7 @@ class SettingsActivity : SettingsScreen() {
         for (effect in NEWS_EFFECTS) {
             link(getString(R.string.news_effect, getString(effect.name), getString(effect.kind))) {
                 dialog.dismiss()
-                onClose?.invoke(true)
+                onClose?.invoke()
                 startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_EFFECT, effect.key))
             }
         }
@@ -246,17 +245,17 @@ class SettingsActivity : SettingsScreen() {
                 show(true)
             } else {
                 dialog.dismiss()
-                onClose?.invoke(false)
+                onClose?.invoke()
             }
         }
         back.setOnClickListener { show(false) }
         show(false)
     }
 
-    /** Po aktivaci klavesnice: nejdriv stranky uvitani, potom otaznik s novinkami. Kazde jen jednou. */
+    /** Po aktivaci klavesnice: stranky uvitani, prijezd obrazovky a otaznik s novinkami. Kazde jen jednou. */
     private fun maybeIntro(active: Boolean) {
         window.decorView.removeCallbacks(introLater)
-        if (!active || introDialog != null || spotlight != null) return
+        if (!active || introDialog != null || spotlight != null || motion?.arriving == true) return
         val stage = Intro.stage(this)
         if (stage == Intro.DONE) return
         // Az dobehne uvodni obrazek.
@@ -268,7 +267,8 @@ class SettingsActivity : SettingsScreen() {
             introDialog = showIntroPages {
                 introDialog = null
                 Intro.reach(this, Intro.NEWS)
-                showSpotlight()
+                val m = motion
+                if (m == null) showSpotlight() else m.arrive { if (!isFinishing && !isDestroyed) showSpotlight() }
             }
         } else {
             showSpotlight()
@@ -283,24 +283,22 @@ class SettingsActivity : SettingsScreen() {
             it.clearFocus()
         }
         scrollView?.scrollTo(0, 0)
-        // Zkusebni pole je hned pod otaznikem: jeho okraj nesmi v otvoru vykukovat.
-        testField?.visibility = View.INVISIBLE
         val cover = Spotlight(this, target) {
-            showNews { elsewhere ->
+            showNews {
                 Intro.reach(this, Intro.DONE)
-                // Pod tmou zustanou jen ozubena kola; zbytek prijede, az bude obrazovka zase videt.
-                motion?.hide()
-                testField?.visibility = View.VISIBLE
                 val old = spotlight
                 spotlight = null
                 if (old != null) {
                     if (canSlide()) old.animate().alpha(0f).setDuration(COVER_MS).withEndAction { (old.parent as? ViewGroup)?.removeView(old) }.start()
                     else (old.parent as? ViewGroup)?.removeView(old)
                 }
-                if (!elsewhere) motion?.arrive()
+                updateStatus()
             }
         }
         spotlight = cover
+        // Pod tmou blika jen otaznik.
+        stopBlink()
+        pulseNews(target)
         if (canSlide()) {
             cover.alpha = 0f
             cover.animate().alpha(1f).setDuration(COVER_MS).start()
@@ -313,7 +311,6 @@ class SettingsActivity : SettingsScreen() {
         inFront = true
         updateStatus()
         motion?.comeBack()
-        motion?.arrive()
         // Profily se mohly zmenit na jine obrazovce.
         paintProfiles?.invoke()
     }
@@ -404,7 +401,8 @@ class SettingsActivity : SettingsScreen() {
         news.contentDescription = getString(R.string.news_title)
         news.setOnClickListener { showNews() }
         newsDot = news
-        pulseNews(news)
+        // Pred uvitanim jeste ne: otaznik zacne pulzovat, az se kolem nej setmi.
+        if (Intro.stage(this) != Intro.PAGES) pulseNews(news)
         langRow.addView(news, LinearLayout.LayoutParams(dp(34f), dp(34f)))
         langRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         val codes = listOf(UiLang.CS, UiLang.EN)
@@ -608,6 +606,14 @@ class SettingsActivity : SettingsScreen() {
         val active = current.startsWith("$packageName/")
         placeActivation(active)
         dimRest(!active)
+        // Pred uvitanim je videt jen nazev, ozubena kola a aktivace, po aktivaci jen kola.
+        if (Intro.stage(this) == Intro.PAGES) {
+            motion?.hide(activationBlock)
+            if (active) {
+                stopLogo()
+                motion?.hideTitle()
+            }
+        }
         statusView?.setText(
             when {
                 active -> R.string.setup_status_active
@@ -636,7 +642,7 @@ class SettingsActivity : SettingsScreen() {
         selectMark?.setDone(active, markReady)
         markReady = true
         // Zbyvajici krok nastaveni blika obrysem: 1. povolit klavesnici v systemu, 2. vybrat ji; kdyz je vse hotove, zhasne.
-        blinkOutline(if (active) (if (typedOnce) null else testField) else if (enabled) selectButton else enableButton)
+        blinkOutline(if (active) (if (typedOnce || spotlight != null) null else testField) else if (enabled) selectButton else enableButton)
         maybeIntro(active)
     }
 

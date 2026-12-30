@@ -34,6 +34,8 @@ private const val GEARS_ONLY_MS = 900L
 private const val RISE_MS = 900L
 private const val RISE_STEP_MS = 190L
 private const val RISE_MAX = 6
+/** Chvile klidu, nez se po prijezdu obrazovka ztmavi. */
+private const val SETTLE_MS = 500L
 
 internal class HomeMotion(
     private val column: LinearLayout,
@@ -53,6 +55,10 @@ internal class HomeMotion(
 
     /** Obsah je schovany a ceka na `arrive`. */
     var hidden = false
+        private set
+
+    /** Prvni prijezd prave bezi. */
+    var arriving = false
         private set
 
     private val wide get() = column.resources.displayMetrics.widthPixels.toFloat()
@@ -103,7 +109,7 @@ internal class HomeMotion(
      * `canOpen` = obrazovka je porad v popredi; jinak se jen ceka na navrat.
      */
     fun leave(chosen: View, left: List<View>, canOpen: () -> Boolean, open: () -> Unit) {
-        if (away || hidden) return
+        if (away || hidden || arriving) return
         if (!canSlide()) {
             open()
             return
@@ -154,21 +160,36 @@ internal class HomeMotion(
         moved.clear()
     }
 
-    /** Pred prvnim prijezdem: zustanou jen ozubena kola. */
-    fun hide() {
-        if (hidden || away || !canSlide()) return
+    /** Pred prvnim prijezdem: karty jsou pryc z obrazovky, zustane nazev, ozubena kola a `keep` (aktivace). */
+    fun hide(keep: View?) {
+        if (hidden || away || arriving) return
         stop()
         hidden = true
-        title.progress = 0f
-        subtitle.translationX = -wide
-        for (i in column.indexOfChild(first) until column.childCount) column.getChildAt(i).translationY = tall
+        for (i in column.indexOfChild(first) until column.childCount) {
+            val v = column.getChildAt(i)
+            if (v !== keep) v.translationY = tall
+        }
     }
 
-    /** Karty vyjedou zespoda jedna po druhe (nadpis se svou kartou) a jako posledni prijede nazev. */
-    fun arrive() {
+    /** Po aktivaci zmizi i nazev: prijede az jako posledni. */
+    fun hideTitle() {
         if (!hidden) return
+        title.progress = 0f
+        subtitle.translationX = -wide
+    }
+
+    /** Karty vyjedou zespoda jedna po druhe (nadpis se svou kartou) a jako posledni prijede nazev; pak se zavola `done`. */
+    fun arrive(done: () -> Unit) {
+        if (!hidden) return done()
         stop()
         hidden = false
+        if (!canSlide()) {
+            for (i in column.indexOfChild(first) until column.childCount) column.getChildAt(i).translationY = 0f
+            title.progress = 1f
+            subtitle.translationX = 0f
+            return done()
+        }
+        arriving = true
         var order = 0
         for (i in column.indexOfChild(first) until column.childCount) {
             val v = column.getChildAt(i)
@@ -185,5 +206,9 @@ internal class HomeMotion(
             start()
         })
         run(subtitle, View.TRANSLATION_X, 0f, end + TITLE_TOTAL_MS / 2, RISE_MS, DecelerateInterpolator(2f))
+        later(end + TITLE_TOTAL_MS + SETTLE_MS) {
+            arriving = false
+            done()
+        }
     }
 }

@@ -13,7 +13,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 
-// Uvitani po prvni aktivaci klavesnice: nekolik stranek textu a pak zakryta obrazovka, na ktere sviti jen
+// Uvitani po prvni aktivaci klavesnice: nekolik stranek textu prijezd hlavni obrazovky a pak ztmaveni, ve kterem sviti jen
 // otaznik s novinkami. Kam az uzivatel dosel, se pamatuje jen v telefonu.
 
 internal object Intro {
@@ -100,7 +100,10 @@ internal fun BaseScreen.showIntroPages(onDone: () -> Unit): AlertDialog {
 /** O kolik se nejvic zvetsi pulzujici otaznik. */
 internal const val PULSE_SCALE = 1.35f
 
-/** Zakryje celou obrazovku barvou pozadi, zustane jen kulaty otvor nad `target`; reaguje jen klepnuti do otvoru. */
+/** Barva ztmaveni: obsah pod ni je videt stejne slabe jako pri aktivaci. */
+private const val COVER = 0xC01F1617.toInt()
+
+/** Ztmavi celou obrazovku, naplno zustane jen kulaty otvor nad `target`; reaguje jen klepnuti do otvoru. */
 @SuppressLint("ViewConstructor")
 internal class Spotlight(context: Context, private val target: View, private val onTap: () -> Unit) : View(context) {
     private val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
@@ -119,13 +122,13 @@ internal class Spotlight(context: Context, private val target: View, private val
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(AppColors.BG)
+        canvas.drawColor(COVER)
         getLocationInWindow(here)
         target.getLocationInWindow(there)
         // Cil se muze zvetsovat a zmensovat (scale): vyrez se pocita pro nejvetsi velikost, at ho tma neprekryje.
         cx = there[0] - here[0] + target.width * target.scaleX / 2f
         cy = there[1] - here[1] + target.height * target.scaleY / 2f
-        radius = target.width * PULSE_SCALE / 2f + slack / 3f
+        radius = target.width * PULSE_SCALE / 2f
         canvas.drawCircle(cx, cy, radius, hole)
         // Poloha cile se muze jeste pohnout (schovani klavesnice, systemove listy).
         postInvalidateDelayed(50L)
