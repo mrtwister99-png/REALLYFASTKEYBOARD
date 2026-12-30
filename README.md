@@ -9,7 +9,7 @@ Oprávnění: `VIBRATE` a `RECORD_AUDIO` (jen pro diktování).
 
 **Autor:** Tomáš Pavlíček, loyo.gruup@gmail.com
 
-**Stav:** verze **1.290** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 305 testy Rustu
+**Stav:** verze **1.291** (`versionName` v `app/build.gradle.kts`). Funkce a vzhled se dál ladí. Pokryto 305 testy Rustu
 a 122 JVM testy; plynulost kreslení změřena na telefonu ([docs/mereni-1.86.md](docs/mereni-1.86.md)), novější vzhled a efekty zatím ne (viz [Známé limitace](#10-známé-limitace)).
 Co zbývá před vydáním, je v [docs/todo-play.md](docs/todo-play.md).
 
@@ -130,6 +130,7 @@ app/                               Android aplikace (Kotlin, bez AndroidX)
     DemoWindow.kt                  okno ukázek „?“ (záložky a tlačítka)
     HelpDot.kt                     kulatý otazník (žlutý, s pulzujícím obrysem)
     Intro.kt                       uvítání po první aktivaci klávesnice
+    HomeMotion.kt                  odjezdy a příjezdy položek hlavní obrazovky
     WordOverlay.kt                 průhledná vrstva nad klávesnicí pro letící slovo stylu Text
     AppearanceWordPlace.kt         nastavení, kam slovo stylu Text doletí
     AboutActivity.kt               o aplikaci: zdroje dat, odkaz na zdrojový kód a licence (assets/licenses.txt)

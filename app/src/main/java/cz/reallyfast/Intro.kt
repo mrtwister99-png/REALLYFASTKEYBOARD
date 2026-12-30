@@ -13,7 +13,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 
-// Uvitani po prvni aktivaci klavesnice: nekolik stranek textu a pak ztmavena obrazovka, na ktere sviti jen
+// Uvitani po prvni aktivaci klavesnice: nekolik stranek textu a pak zakryta obrazovka, na ktere sviti jen
 // otaznik s novinkami. Kam az uzivatel dosel, se pamatuje jen v telefonu.
 
 internal object Intro {
@@ -100,7 +100,7 @@ internal fun BaseScreen.showIntroPages(onDone: () -> Unit): AlertDialog {
 /** O kolik se nejvic zvetsi pulzujici otaznik. */
 internal const val PULSE_SCALE = 1.35f
 
-/** Ztmaveni pres celou obrazovku s kulatym otvorem nad `target`; reaguje jen klepnuti do otvoru. */
+/** Zakryje celou obrazovku barvou pozadi, zustane jen kulaty otvor nad `target`; reaguje jen klepnuti do otvoru. */
 @SuppressLint("ViewConstructor")
 internal class Spotlight(context: Context, private val target: View, private val onTap: () -> Unit) : View(context) {
     private val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
@@ -119,7 +119,7 @@ internal class Spotlight(context: Context, private val target: View, private val
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(0xDB000000.toInt())
+        canvas.drawColor(AppColors.BG)
         getLocationInWindow(here)
         target.getLocationInWindow(there)
         // Cil se muze zvetsovat a zmensovat (scale): vyrez se pocita pro nejvetsi velikost, at ho tma neprekryje.

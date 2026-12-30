@@ -779,6 +779,8 @@
     <string name="voice_help_downloads">Stažené soubory</string>
     <string name="layout_pick_first">Nejdřív klepni na klávesu v náhledu.</string>
     <string name="layout_test_off_first">Nejdřív vypni TEST a klepni na klávesu.</string>
+    <string name="find_title">Kde co najdeš</string>
+    <string name="find_body">Kdybys v aplikaci něco nevěděl, koukej po ? v kolečku – většinou je odpověď tam.\n\nA kdybys potřeboval něco rychle najít, použij vyhledávání – najdeš to hned.</string>
     <string name="news_title">Co je nového</string>
     <string name="news_body">• Nové nastavení aplikace</string>
     <string name="news_gallery">• Nové nastavení galerie</string>

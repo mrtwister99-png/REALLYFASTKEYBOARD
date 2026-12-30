@@ -5,6 +5,7 @@ import android.content.Intent
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -61,7 +62,7 @@ private fun plain(s: String): String =
 
 /** Otevre rozcestnik na zalozce `tab`; u Vzhledu je to cislo obsahu (3 = efekt po klepnuti, 4 = pri tahu). */
 private fun SettingsActivity.open(target: Class<*>, tab: Int, part: Int) {
-    startActivity(Intent(this, target).putExtra(EXTRA_TAB, tab).putExtra(AppearanceActivity.EXTRA_PART, part))
+    openPage(Intent(this, target).putExtra(EXTRA_TAB, tab).putExtra(AppearanceActivity.EXTRA_PART, part))
 }
 
 internal fun SettingsActivity.buildHome(container: LinearLayout) {
@@ -201,7 +202,7 @@ private fun SettingsActivity.buildSearch(container: LinearLayout) {
                 item.setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
                 item.addView(label(getString(f.label), 15f))
                 item.addView(label(getString(f.hub), 12f, dim))
-                item.setOnClickListener { open(f.target, f.tab, f.part) }
+                item.setOnClickListener { leaveFor(item) { open(f.target, f.tab, f.part) } }
                 results.addView(item, rowParams().also { it.topMargin = dp(6f) })
             }
         }
@@ -262,6 +263,7 @@ private fun SettingsActivity.buildHubs(container: LinearLayout) {
         Hub(R.string.hub_tools, R.string.hub_tools_desc, R.drawable.ic_nav_slovnik, TOOLS, listOf(R.string.clipboard, R.string.sec_dictionary, R.string.macros, R.string.voice_open)),
         Hub(R.string.hub_privacy, R.string.hub_privacy_desc, R.drawable.ic_nav_zaloha, PRIVACY, listOf(R.string.tab_privacy, R.string.tab_backup, R.string.tab_sound, R.string.tab_app)),
     )
+    val cards = ArrayList<View>()
     for (h in hubs) {
         val card = LinearLayout(this)
         card.gravity = Gravity.CENTER_VERTICAL
@@ -290,13 +292,15 @@ private fun SettingsActivity.buildHubs(container: LinearLayout) {
         card.clipChildren = false
         card.clipToPadding = false
         card.addView(arrow, LinearLayout.LayoutParams(dp(24f), dp(24f)))
-        // Sipka se zleva doprava vyplni modrou, odleti za okraj displeje a pak se otevre obrazovka.
+        cards.add(card)
+        // Sipka se zleva doprava vyplni modrou a odleti za okraj; zbytek zatim odjede, vybrana karta posledni.
         card.setOnClickListener {
-            if (!arrow.isEnabled) return@setOnClickListener
+            if (!arrow.isEnabled || leaving) return@setOnClickListener
             val at = IntArray(2)
             arrow.getLocationInWindow(at)
-            arrow.play(accent, false, (window.decorView.width - at[0] + dp(8f)).toFloat()) {
-                startActivity(Intent(this, h.target))
+            arrow.play(accent, false, (window.decorView.width - at[0] + dp(8f)).toFloat()) {}
+            leaveFor(card, cards) {
+                openPage(Intent(this, h.target))
                 arrow.postDelayed({ arrow.returnHome() }, 500L)
             }
         }

@@ -2,6 +2,11 @@
 
 Jedna věta za verzi, nejnovější nahoře. Čísla verzí odpovídají commitům (`vX.Y: …`).
 
+## 1.291 – 2026-12-30
+
+- První spuštění: otazník má dvě stránky (kde co najdeš a co je nového) a zavře se až na druhé. Pak zůstanou jen ozubená kola, zespodu vyjede zkušební pole, profily, hledání a zbytek a nakonec název Tomovnice.
+- Hlavní obrazovka: při otevření další stránky všechno ostatní odjede, každé jinak rychle a jiným směrem, vybraná položka poslední doprava. Po návratu se vše vrátí.
+
 ## 1.290 – 2026-12-29
 
 - Efekty po klepnutí běží skoro dvakrát déle (Neon, Plazma, Duch, Výbuch, Řez, Glitch, Guma, Tvary; Obvod o čtvrtinu, Barvy držely dlouho už dřív).

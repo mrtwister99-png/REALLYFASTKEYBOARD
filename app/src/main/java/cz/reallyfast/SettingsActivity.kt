@@ -26,9 +26,12 @@ private const val NEWS_TEXT = 0xFFF2F2F5.toInt()
 /** Klavesnice zada o povoleni mikrofonu (sluzba o nej pozadat nemuze). */
 const val EXTRA_REQUEST_MIC = "request_mic"
 
+/** Jak dlouho se zatmi a zase rozsviti obrazovka kolem otazniku. */
+private const val COVER_MS = 400L
+
 private const val NEWS_PREFS = "news"
 /** S novym obsahem okna se cislo zvedne, aby otaznik zase upozornil. */
-private const val NEWS_SEEN = "seen_2"
+private const val NEWS_SEEN = "seen_3"
 
 /** Novy efekt: nazev, kde se pouziva a klic pro `AppearanceActivity.openEffect`. */
 private class NewsEffect(val name: Int, val kind: Int, val key: String)
@@ -91,6 +94,9 @@ class SettingsActivity : SettingsScreen() {
     /** Uvitani: okno se strankami a ztmaveni s otaznikem novinek. */
     private var introDialog: android.app.AlertDialog? = null
     private var spotlight: View? = null
+    /** Odjezdy a prijezdy polozek teto obrazovky. */
+    private var motion: HomeMotion? = null
+    private var inFront = false
     private val introLater = Runnable { if (!isFinishing) updateStatus() }
 
     // ------------------------------------------------------------------ zivotni cyklus
@@ -166,20 +172,40 @@ class SettingsActivity : SettingsScreen() {
         newsDot?.scaleY = 1f
     }
 
-    /** Okno "Co je noveho"; s `onOk` ho zavre jen tlacitko OK. */
-    private fun showNews(onOk: (() -> Unit)? = null) {
+    /**
+     * Okno otazniku o dvou strankach: kde co hledat a co je noveho. Zavrit jde az na druhe tlacitkem OK.
+     * `onClose` dostane, jestli se misto na hlavni obrazovku jde rovnou na efekt.
+     */
+    private fun showNews(onClose: ((Boolean) -> Unit)? = null) {
         newsSeen()
-        val column = LinearLayout(this)
-        column.orientation = LinearLayout.VERTICAL
-        column.setPadding(dp(24f), dp(12f), dp(24f), 0)
+        fun page(): LinearLayout {
+            val column = LinearLayout(this)
+            column.orientation = LinearLayout.VERTICAL
+            column.setPadding(dp(24f), dp(12f), dp(24f), 0)
+            return column
+        }
+        val find = page()
+        find.addView(HelpDot(this), LinearLayout.LayoutParams(dp(48f), dp(48f)).also {
+            it.gravity = Gravity.CENTER_HORIZONTAL
+            it.bottomMargin = dp(14f)
+        })
+        find.addView(label(getString(R.string.find_body), 16f, NEWS_TEXT).also { it.setLineSpacing(0f, 1.2f) })
+        val column = page()
         column.addView(label(getString(R.string.news_body), 16f, NEWS_TEXT))
+        val holder = LinearLayout(this)
+        holder.orientation = LinearLayout.VERTICAL
+        holder.addView(find, rowParams())
+        holder.addView(column, rowParams())
+        val number = label("", 12f, dim).also { it.gravity = Gravity.CENTER }
+        holder.addView(number, rowParams().also { it.topMargin = dp(16f) })
         val scroll = ScrollView(this)
-        scroll.addView(column)
+        scroll.addView(holder)
         val dialog = android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.news_title)
+            .setTitle(R.string.find_title)
             .setView(scroll)
-            .setPositiveButton(R.string.notice_ok) { _, _ -> onOk?.invoke() }
-            .setCancelable(onOk == null)
+            .setPositiveButton(R.string.intro_next, null)
+            .setNegativeButton(R.string.intro_back, null)
+            .setCancelable(false)
             .create()
         // Odkaz: cely radek je podtrzeny a da se na nej klepnout.
         fun link(caption: String, open: () -> Unit) {
@@ -196,12 +222,35 @@ class SettingsActivity : SettingsScreen() {
         for (effect in NEWS_EFFECTS) {
             link(getString(R.string.news_effect, getString(effect.name), getString(effect.kind))) {
                 dialog.dismiss()
-                onOk?.invoke()
+                onClose?.invoke(true)
                 startActivity(Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_EFFECT, effect.key))
             }
         }
         dialog.show()
         frameDialog(dialog, HELP_YELLOW)
+        val next = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+        val back = dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)
+        var last = false
+        fun show(second: Boolean) {
+            last = second
+            dialog.setTitle(if (second) R.string.news_title else R.string.find_title)
+            find.visibility = if (second) View.GONE else View.VISIBLE
+            column.visibility = if (second) View.VISIBLE else View.GONE
+            back.visibility = if (second) View.VISIBLE else View.INVISIBLE
+            next.setText(if (second) R.string.notice_ok else R.string.intro_next)
+            number.text = getString(R.string.intro_page_of, if (second) 2 else 1, 2)
+            scroll.scrollTo(0, 0)
+        }
+        next.setOnClickListener {
+            if (!last) {
+                show(true)
+            } else {
+                dialog.dismiss()
+                onClose?.invoke(false)
+            }
+        }
+        back.setOnClickListener { show(false) }
+        show(false)
     }
 
     /** Po aktivaci klavesnice: nejdriv stranky uvitani, potom otaznik s novinkami. Kazde jen jednou. */
@@ -234,25 +283,43 @@ class SettingsActivity : SettingsScreen() {
             it.clearFocus()
         }
         scrollView?.scrollTo(0, 0)
+        // Zkusebni pole je hned pod otaznikem: jeho okraj nesmi v otvoru vykukovat.
+        testField?.visibility = View.INVISIBLE
         val cover = Spotlight(this, target) {
-            showNews {
+            showNews { elsewhere ->
                 Intro.reach(this, Intro.DONE)
-                spotlight?.let { (it.parent as? ViewGroup)?.removeView(it) }
+                // Pod tmou zustanou jen ozubena kola; zbytek prijede, az bude obrazovka zase videt.
+                motion?.hide()
+                testField?.visibility = View.VISIBLE
+                val old = spotlight
                 spotlight = null
+                if (old != null) {
+                    if (canSlide()) old.animate().alpha(0f).setDuration(COVER_MS).withEndAction { (old.parent as? ViewGroup)?.removeView(old) }.start()
+                    else (old.parent as? ViewGroup)?.removeView(old)
+                }
+                if (!elsewhere) motion?.arrive()
             }
         }
         spotlight = cover
+        if (canSlide()) {
+            cover.alpha = 0f
+            cover.animate().alpha(1f).setDuration(COVER_MS).start()
+        }
         addContentView(cover, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     override fun onResume() {
         super.onResume()
+        inFront = true
         updateStatus()
+        motion?.comeBack()
+        motion?.arrive()
         // Profily se mohly zmenit na jine obrazovce.
         paintProfiles?.invoke()
     }
 
     override fun onPause() {
+        inFront = false
         stopBlink()
         stopLogo()
         super.onPause()
@@ -262,6 +329,7 @@ class SettingsActivity : SettingsScreen() {
         window.decorView.removeCallbacks(introLater)
         introDialog?.dismiss()
         introDialog = null
+        motion?.stop()
         stopLogo()
         super.onDestroy()
     }
@@ -313,7 +381,8 @@ class SettingsActivity : SettingsScreen() {
             logoSlide = a
             a.start()
         }
-        container.addView(label(getString(R.string.settings_subtitle), 14f, dim))
+        val subtitle = label(getString(R.string.settings_subtitle), 14f, dim)
+        container.addView(subtitle)
 
         if (!RustBridge.isLoaded) {
             val warn = label(getString(R.string.core_missing), 14f, danger)
@@ -325,6 +394,7 @@ class SettingsActivity : SettingsScreen() {
         val box = cardBox(container).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(50f) }
         testCard = box
         mainColumn = container
+        motion = HomeMotion(container, logo, subtitle, box)
         // Prepinac jazyka aplikace CZ / EN (vychozi cesky), hned nahore.
         val langRow = LinearLayout(this)
         langRow.gravity = Gravity.END or Gravity.CENTER_VERTICAL
@@ -458,7 +528,7 @@ class SettingsActivity : SettingsScreen() {
     /** Radek Galerie s obihajicim cervenomodrym obrysem (stejny pohyb jako u nahodneho stylu). */
     internal fun galleryRow(box: LinearLayout) {
         val at = box.childCount
-        navRow(box, getString(R.string.gallery_nav), R.drawable.ic_nav_galerie, tint = true) { openGallery() }
+        navRow(box, getString(R.string.gallery_nav), R.drawable.ic_nav_galerie, tint = true) { leaveFor(box) { openGallery() } }
         val row = box.getChildAt(at)
         box.removeViewAt(at)
         row.setPadding(dp(8f), 0, dp(8f), 0)
@@ -476,8 +546,24 @@ class SettingsActivity : SettingsScreen() {
         box.addView(frame, lp)
     }
 
+    /** Polozky odjedou (`left` doleva, `chosen` posledni doprava) a teprve potom se otevre dalsi stranka. */
+    internal fun leaveFor(chosen: View, left: List<View> = emptyList(), open: () -> Unit) {
+        val m = motion ?: return open()
+        closeIme()
+        m.leave(chosen, left, { inFront && !isFinishing && !isDestroyed }, open)
+    }
+
+    /** Otevre obrazovku; kdyz uz vse odjelo, bez systemoveho prechodu. */
+    internal fun openPage(page: Intent) {
+        startActivity(page)
+        if (motion?.away == true) @Suppress("DEPRECATION") overridePendingTransition(0, 0)
+    }
+
+    internal val leaving: Boolean get() = motion?.away == true
+
     /** Systemove zpet na hlavni obrazovce se nejdriv zepta (bublina se zavira driv, v BaseScreen). */
     override fun onBackRequested(): Boolean {
+        if (leaving) return true
         confirmDialog(getString(R.string.leave_settings_confirm), getString(R.string.leave), getString(R.string.stay), true) { finish() }
         return true
     }

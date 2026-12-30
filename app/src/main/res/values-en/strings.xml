@@ -779,6 +779,8 @@
     <string name="voice_help_downloads">Downloads</string>
     <string name="layout_pick_first">Tap a key in the preview first.</string>
     <string name="layout_test_off_first">Turn TEST off and tap a key first.</string>
+    <string name="find_title">Where to find things</string>
+    <string name="find_body">If you are not sure about something in the app, look for the ? in a circle – the answer is usually there.\n\nAnd if you need to find something quickly, use the search – you will find it right away.</string>
     <string name="news_title">What\'s new</string>
     <string name="news_body">• New app settings</string>
     <string name="news_gallery">• New gallery settings</string>
